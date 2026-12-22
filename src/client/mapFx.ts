@@ -277,6 +277,80 @@ interface Burst {
   step: (k: number) => void;
 }
 
+const WAVE_VS = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const WAVE_FS = /* glsl */ `
+uniform float uTime, uOn;
+uniform vec3 uDeep, uFoam;
+varying vec2 vUv;
+void main() {
+  // u across the front, v from the trough (0) up over the lip (1).
+  float edge = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+  float streak = 0.5 + 0.5 * sin(vUv.x * 40.0 + uTime * 3.0 + sin(vUv.y * 9.0 - uTime * 4.0) * 2.0);
+  float foam = smoothstep(0.62, 0.95, vUv.y + streak * 0.12);
+  vec3 col = mix(uDeep, uFoam, foam);
+  float a = (0.35 + 0.5 * vUv.y + 0.3 * foam) * edge * uOn;
+  gl_FragColor = vec4(col, a);
+}`;
+
+const WAKE_FS = /* glsl */ `
+uniform float uTime, uOn;
+uniform vec3 uDeep, uFoam;
+varying vec2 vUv;
+void main() {
+  // f: 1 at the front of the wave, 0 at the far end of its wake.
+  float f = 1.0 - vUv.y;
+  float edge = smoothstep(0.0, 0.2, vUv.x) * smoothstep(1.0, 0.8, vUv.x);
+  float ripple = 0.5 + 0.5 * sin(vUv.y * 30.0 + uTime * 6.0 + sin(vUv.x * 12.0) * 1.5);
+  float foam = smoothstep(0.82, 0.97, f + ripple * 0.05) * (1.0 - smoothstep(0.985, 1.0, f));
+  vec3 col = mix(uDeep, uFoam, foam);
+  float a = (pow(f, 1.5) * (0.55 + 0.3 * ripple) + foam) * edge * uOn;
+  gl_FragColor = vec4(col, a);
+}`;
+
+/** A curling wave crest, 3 tiles across (x), rising and curling forward (+z). */
+function crestGeometry() {
+  const across = 16, up = 12, W = 3.1;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let j = 0; j <= up; j++) {
+    const v = j / up;
+    // The profile: a slope up the back, then the lip curling over to the front.
+    const a = v * Math.PI * 0.85;
+    const z = -1.0 + Math.sin(a) * 1.0 + v * 0.6;
+    const y = (1 - Math.cos(a)) * 0.8;
+    for (let i = 0; i <= across; i++) {
+      const u = i / across;
+      // The middle runs a little ahead of the ends.
+      pos.push((u - 0.5) * W, y, z + Math.sin(u * Math.PI) * 0.18);
+      uv.push(u, v);
+    }
+  }
+  for (let j = 0; j < up; j++)
+    for (let i = 0; i < across; i++) {
+      const a = j * (across + 1) + i, b = a + 1, c = a + across + 1, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+
+interface WaveRig {
+  root: THREE.Group;
+  crest: THREE.Mesh;
+  spray: THREE.Sprite[];
+  wake: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  gone: number | null;
+  target: THREE.Vector3;
+}
+
 export class MapFx {
   private flares = new Map<string, FlareFx>();
   private bursts: Burst[] = [];
@@ -288,6 +362,7 @@ export class MapFx {
   private drift = new Map<number, THREE.Group>();
   private ripples = new Map<number, { g: THREE.Group; rings: THREE.Mesh[] }>();
   private streaks = new Map<number, THREE.Mesh>();
+  private waves = new Map<number, WaveRig>();
 
   constructor(private scene: THREE.Object3D, private guildColors: readonly string[]) {}
 
@@ -513,6 +588,69 @@ export class MapFx {
       });
     }
     for (const [id, r] of this.ripples) if (!slow.has(id)) (this.scene.remove(r.g), this.ripples.delete(id));
+
+    // Waves: a curling crest rolling across the field, spray off its lip, a foam wake behind.
+    const seenW = new Set<number>();
+    for (const v of pw?.waves ?? []) {
+      seenW.add(v.id);
+      const at = tile(v.x, v.y), ahead = tile(v.x + v.dx, v.y + v.dy);
+      let r = this.waves.get(v.id);
+      if (!r) {
+        const root = new THREE.Group();
+        const crest = new THREE.Mesh(
+          crestGeometry(),
+          new THREE.ShaderMaterial({
+            vertexShader: WAVE_VS,
+            fragmentShader: WAVE_FS,
+            uniforms: { uTime: { value: 0 }, uOn: { value: 0 }, uDeep: { value: new THREE.Color("#1d8fa0") }, uFoam: { value: new THREE.Color("#f4ffff") } },
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          }),
+        );
+        const wake = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.2, 3),
+          new THREE.ShaderMaterial({
+            vertexShader: WAVE_VS,
+            fragmentShader: WAKE_FS,
+            uniforms: { uTime: { value: 0 }, uOn: { value: 0 }, uDeep: { value: new THREE.Color("#2ec4c7") }, uFoam: { value: new THREE.Color("#ffffff") } },
+            transparent: true,
+            depthWrite: false,
+          }),
+        );
+        wake.rotation.x = -Math.PI / 2;
+        wake.position.set(0, 0.05, -1.2);
+        const spray = Array.from({ length: 10 }, () => new THREE.Sprite(additive("#eaffff", 0)));
+        root.add(crest, wake, ...spray);
+        // It rises from just behind where it was set off.
+        root.position.set(at.x - (ahead.x - at.x) * 0.6, 0, at.z - (ahead.z - at.z) * 0.6);
+        root.rotation.y = Math.atan2(ahead.x - at.x, ahead.z - at.z);
+        this.scene.add(root);
+        r = { root, crest, spray, wake, gone: null, target: new THREE.Vector3() };
+        this.waves.set(v.id, r);
+      }
+      r.target.set(at.x, 0, at.z);
+    }
+    for (const [id, r] of this.waves) {
+      if (!seenW.has(id)) r.gone ??= time;
+      const k = 1 - Math.exp(-dt * 10);
+      r.root.position.lerp(r.target, k);
+      const fade = r.gone === null ? 1 : Math.max(0, 1 - (time - r.gone) / 0.6);
+      const u = (r.crest.material as THREE.ShaderMaterial).uniforms;
+      u.uTime!.value = time;
+      u.uOn!.value = Math.min(1, (u.uOn!.value as number) + dt * 3) * fade;
+      // Sinking as it ends.
+      r.crest.scale.y = 0.4 + 0.6 * fade;
+      r.wake.material.uniforms.uTime!.value = time;
+      r.wake.material.uniforms.uOn!.value = u.uOn!.value;
+      r.spray.forEach((s, i) => {
+        const ph = (time * 1.3 + i / r!.spray.length) % 1;
+        s.position.set(((i * 0.37) % 1 - 0.5) * 2.8, 0.95 + ph * 0.6, 0.35 + ph * 0.3);
+        s.scale.setScalar(0.12 + 0.18 * (1 - ph));
+        s.material.opacity = (1 - ph) * 0.8 * fade;
+      });
+      if (fade <= 0) (this.scene.remove(r.root), this.waves.delete(id));
+    }
 
     // Inertia: a pink streak trailing a coasting orb.
     const coast = new Set(pw?.coast ?? []);

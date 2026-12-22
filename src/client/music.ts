@@ -41,6 +41,8 @@ const STAND_IN: Record<string, string> = {};
 const LOOP_FROM: Record<string, number> = {
   // Harvest Cross: Midnight Lantern Chase (Noiz), its first 66 s, then a 69 s loop.
   "dark-harvest": 66.27,
+  // Lighthouse Point: a Mureka placeholder (Ladi, 22 Dec), its first 35 s, then a 104.5 s loop.
+  "lighthouse-point": 35.08,
 };
 /** Shrines with a faster track for action, and where in it the loop starts (s). */
 const CHASE: Record<string, number> = {

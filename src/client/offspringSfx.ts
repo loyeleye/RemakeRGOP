@@ -71,6 +71,56 @@ function askMaskPack() {
     });
 }
 
+// Lighthouse Point's own sounds, in audio/point.pack.json (ElevenLabs sound effects made 2026-12-22, shipped inside
+// the pack as the terms ask): the Ferry's bell as it comes in, its payout, a step aboard, a nightshade on you and one
+// put out, a mask going under on the drowned road, and the beam passing over.
+const POINT_NAMES = ["ferry-bell", "ferry-pay", "ferry-board", "shade-on", "shade-out", "road-dive", "beam-sweep"] as const;
+type PointName = (typeof POINT_NAMES)[number];
+let pointBuffers: Partial<Record<PointName, AudioBuffer>> = {};
+let pointAsked = false;
+let shadeHeard = -99;
+
+function askPointPack() {
+  if (pointAsked || !ctx) return;
+  pointAsked = true;
+  loadPack("audio/point.pack.json", POINT_NAMES)
+    .then((b) => (pointBuffers = b))
+    .catch(() => {
+      /* missing: the Ferry and the nightshades stay silent */
+    });
+}
+
+/** The lighthouse beam passing over the listener (the page knows the map, so it says when). */
+export function beamSound() {
+  playAt(pointBuffers["beam-sweep"], 0.55, 0, 0);
+}
+
+/** Lighthouse Point, between two ticks: the Ferry coming in and paying out, steps on and off it, nightshades, dives. */
+function pointSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: number, me: number) {
+  const f = snap.harvest?.ferry, was = prev.harvest?.ferry;
+  if (!f || !was) return;
+  const play = (n: PointName, x: number, y: number, gain = 1) => playAt(pointBuffers[n], gain, x - mx, y - my);
+  const mine = snap.players.find((p) => p.id === me);
+  if (f.at >= 0 && was.at < 0) play("ferry-bell", f.x, f.y);
+  // A payout to my own guild is heard wherever I am; another guild's, from where the Ferry is.
+  for (const k of f.paid) mine && k.guild === mine.guild ? playAt(pointBuffers["ferry-pay"], 0.9, 0, 0) : play("ferry-pay", f.x, f.y, 0.7);
+  const before = new Map(prev.players.map((p) => [p.id, p]));
+  for (const p of snap.players) {
+    const o = before.get(p.id);
+    if (!o) continue;
+    if ((p.hv?.role === "aboard") !== (o.hv?.role === "aboard")) play("ferry-board", f.x, f.y);
+    if (p.hv?.dive && !o.hv?.dive) play("road-dive", p.x, p.y);
+  }
+  // A nightshade on me: its hiss, again every few seconds while it stays.
+  if (mine?.hurt?.by === "shade" && mine.hurt.at === snap.tick && snap.tick - shadeHeard >= 5) {
+    shadeHeard = snap.tick;
+    playAt(pointBuffers["shade-on"], 1, 0, 0);
+  }
+  // One that was close and is gone: a defender has put it out.
+  const still = new Set((snap.standers ?? []).map((s) => s.id));
+  for (const s of prev.standers ?? []) if (!still.has(s.id) && Math.hypot(s.x - mx, s.y - my) <= 7) play("shade-out", s.x, s.y);
+}
+
 function playMask(n: MaskName, dx: number, dy: number, delay = 0) {
   return playAt(maskBuffers[n], 1, dx, dy, delay);
 }
@@ -252,6 +302,7 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
   // Dark Harvest: the masks' own sounds; and a rival cage charging within earshot hums, from no side in particular
   // (the player isn't told where it is), and stops when its charge does.
   if (snap.harvest) (askFistPack(), askMaskPack(), maskSounds(prev, snap, mx, my));
+  if (snap.harvest?.ferry) (askPointPack(), pointSounds(prev, snap, mx, my, me));
   const heard = !!snap.players.find((p) => p.id === me)?.hv?.hum, had = !!prev.players.find((p) => p.id === me)?.hv?.hum;
   if (heard && !had) {
     cageHum?.stop();

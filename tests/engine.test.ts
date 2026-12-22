@@ -1,10 +1,11 @@
-import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, POINT_WISPS, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, ROAD, SWEEP, FERRY, SHADES, ferryAt, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
-import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
+import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
+import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
 function openShrine(dawnSpawns = [pt(13, 3)], duskSpawns = [pt(13, 23)]): Shrine {
@@ -41,7 +42,8 @@ describe("shrines", () => {
   });
 
   it("let every start reach every spawn's neighbourhood", () => {
-    for (const s of allShrines()) {
+    // (A map of islands is crossed by teleporter, not on foot: its own tests check every guild can reach everywhere.)
+    for (const s of allShrines().filter((x) => !x.gimmicks.harvest?.isles)) {
       for (const start of s.starts.flat()) {
         for (const spawn of s.wispSpawns.flat()) {
           // Walk it as a lamplighter would: re-planning after every slide across ice.
@@ -82,7 +84,8 @@ describe("shrines", () => {
   });
 
   it("have four-way versions that are the same from all four sides", () => {
-    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4)) {
+    // (Lighthouse Point's teleporters and staircases are drawn afresh each round, so its quarters can't match.)
+    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4 && !x.gimmicks.harvest?.isles)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -151,7 +154,7 @@ describe("shrines", () => {
   });
 
   it("a shrine drawn whole is fair without being the same turned round: equal walks, near-equal wisps", () => {
-    const lop = allShrines().filter((x) => x.lopsided);
+    const lop = allShrines().filter((x) => x.lopsided && !x.gimmicks.harvest?.isles);
     expect(lop.map((s) => s.id)).toContain("ember-road");
     for (const s of lop) {
       const b = s.board, W = b.width;
@@ -3893,9 +3896,9 @@ describe("Dark Harvest roles", () => {
     mask(g, 1, spot.x, spot.y);
     expect(m.hv!.role).toBe("mask");
     // Using what it carries does nothing, and it is still in hand.
-    g.command(1, { use: {} });
+    g.command(1, { use: { at: pt(m.pos.x + 2, m.pos.y) } });
     g.step();
-    expect(g.tideUntil[m.guild]).toBeLessThanOrEqual(g.tick);
+    expect(g.waves).toHaveLength(0);
     expect(m.items[0]?.kind).toBe("tide");
     // It walks over one and leaves it lying, though it has a hand free.
     m.items = [null];
@@ -3917,9 +3920,9 @@ describe("Dark Harvest roles", () => {
     g.command(1, { hv: { k: "unmask" } });
     steps(g, HARVEST.back + 2);
     expect(m.hv!.role).toBe("gatherer");
-    g.command(1, { use: {} });
+    g.command(1, { use: { at: pt(m.pos.x + 1, m.pos.y) } });
     g.step();
-    expect(g.tideUntil[m.guild]).toBeGreaterThan(g.tick);
+    expect(g.waves).toHaveLength(1);
     expect(m.items[0] ?? null).toBeNull();
   });
 
@@ -6123,5 +6126,426 @@ describe("Thornwood Maze", () => {
     expect(mazeSight(b, new Set(), pt(1, 2), [])[2 * 7 + 5]).toBe(0);
     expect(mazeSight(b, new Set([k]), pt(1, 2), [])[2 * 7 + 5]).toBe(1);
     expect(mazeSight(b, new Set(), pt(1, 2), [{ x: 5, y: 2, r: 0 }])[2 * 7 + 5]).toBe(1);
+  });
+});
+
+describe("Lighthouse Point", () => {
+  const harvest = { harvest: true, roundTicks: 900 };
+  const at = (s: Shrine, x: number, y: number) => pt(s.board.center.x + x, s.board.center.y + y);
+  // A walkable spot (from the centre) that fits, nearest the first dark island first.
+  const find2 = (s: Shrine, fits: (x: number, y: number) => boolean): readonly [number, number] => {
+    const [ix, iy] = s.gimmicks.harvest!.isles!.dark[0]!, c = s.board.center;
+    for (let r = 0; r < 40; r++)
+      for (let y = iy - r; y <= iy + r; y++)
+        for (let x = ix - r; x <= ix + r; x++)
+          if (Math.max(Math.abs(x - ix), Math.abs(y - iy)) === r && s.board.passable(pt(c.x + x, c.y + y), Mover.Walker) && fits(x, y)) return [x, y];
+    throw new Error("no spot");
+  };
+
+  it("is islands in a sea, and every round's teleporters still let each guild reach everywhere", () => {
+    const seen = new Set<string>();
+    for (const teams of [2, 4])
+      for (const seed of [0, 1, 2, 9, 31]) {
+        const s = shrineFor("lighthouse-point", teams, seed);
+        expect(reachesAll(s), `${teams} guilds, seed ${seed}`).toBe(true);
+        expect(s.starts.length).toBe(teams);
+        // Sea between the islands: the lighthouse island, a dark island and a home aren't joined on foot.
+        expect(s.board.tile(at(s, 0, -50))).toBe(Tile.Water);
+        expect(s.board.walkPath(at(s, 0, 0), s.starts[0]![0]!).length).toBe(0);
+        seen.add(JSON.stringify(s.gimmicks.portals));
+      }
+    // Where they lead is drawn again each round.
+    expect(seen.size).toBeGreaterThan(3);
+  });
+
+  it("plays one of four island sets each round: twelve islands of mixed sizes, scattered, not turned copies of each other", () => {
+    // Every set turns up, about as often as the others.
+    const count = [0, 0, 0, 0];
+    for (let seed = 0; seed < 400; seed++) count[lighthouseSet(seed)]!++;
+    for (const n of count) expect(n).toBeGreaterThan(70);
+    // And the map a round plays is that round's set.
+    const sets = new Set<string>();
+    for (let seed = 1; seed <= 4; seed++) {
+      const dark = shrineFor("lighthouse-point", 4, seed).gimmicks.harvest!.isles!.dark;
+      expect(dark).toEqual(LIGHTHOUSE_SETS[lighthouseSet(seed)]!.dark);
+      sets.add(JSON.stringify(dark));
+    }
+    expect(sets.size).toBe(4);
+    for (const json of sets) {
+      const dark = JSON.parse(json) as [number, number, number][];
+      expect(dark.length).toBe(12);
+      const sizes = dark.map(([, , r]) => r);
+      expect(Math.max(...sizes)).toBeGreaterThanOrEqual(2 * Math.min(...sizes));
+      // Not the same turned a quarter: few islands have a twin where a quarter-turn would put them.
+      const twins = dark.filter(([x, y, r]) => dark.some(([u, v, q]) => Math.hypot(u + y, v - x) < 8 && Math.abs(q - r) <= 2));
+      expect(twins.length, json).toBeLessThan(4);
+    }
+  }, 20000);
+
+  it("has three teleporters on each dark island and home, four of them to the lighthouse island, and escapes home from its tiers", () => {
+    for (const seed of [0, 4, 12]) {
+      const s = shrineFor("lighthouse-point", 4, seed), plan = s.gimmicks.harvest!, isles = plan.isles!, c = s.board.center;
+      // Which island a tile is on: a dark island by its number, a home by its corner.
+      const portals = s.gimmicks.portals!, near = (x: number, y: number, isle: readonly number[]) => {
+        const k = isles.dark.indexOf(isle as never);
+        if (k >= 0) return quarterOf(plan, x - c.x, y - c.y) === ISLE0 + k;
+        return Math.hypot(x - c.x - isle[0]!, y - c.y - isle[1]!) <= isle[2]! + 3;
+      };
+      expect(isles.dark.length).toBe(12);
+      for (const isle of [...isles.dark, ...isles.homes]) expect(portals.filter(([x, y]) => near(x!, y!, isle)).length).toBe(3);
+      const toLight = portals.filter(([, , tx, ty]) => Math.hypot(tx! - c.x, ty! - c.y) <= isles.light);
+      expect(toLight.length).toBe(4);
+      // ...each from a different dark island, never from a home.
+      expect(new Set(toLight.map(([x, y]) => isles.dark.findIndex((d) => near(x!, y!, d)))).size).toBe(4);
+      expect(toLight.some(([x, y]) => isles.homes.some((h) => near(x!, y!, h)))).toBe(false);
+      // A home's three go to three different dark islands.
+      for (const h of isles.homes) {
+        const to = portals.filter(([x, y]) => near(x!, y!, h)).map(([, , tx, ty]) => isles.dark.findIndex((d) => near(tx!, ty!, d)));
+        expect(new Set(to).size, `${to}`).toBe(3);
+        expect(to.includes(-1)).toBe(false);
+      }
+      const escapes = s.gimmicks.escapes!;
+      expect(escapes.length).toBeGreaterThanOrEqual(6);
+      for (const [x, y] of escapes) expect(Math.hypot(x! - c.x, y! - c.y)).toBeLessThanOrEqual(isles.light);
+    }
+  });
+
+  it("climbs the lighthouse island a tier at a time, only by its one staircase on each", () => {
+    for (const seed of [0, 3, 8]) {
+      const s = shrineFor("lighthouse-point", 4, seed), b = s.board, c = b.center;
+      expect([b.level(at(s, 25, 0)), b.level(at(s, 15, 0)), b.level(at(s, 2, 2))]).toEqual([0, 1, 2]);
+      // Round the whole edge of each tier there's one staircase, all in one piece, and the only way up is by it.
+      const W = b.width;
+      for (const [inner, lo, hi] of [[19, 0, 1], [10, 1, 2]] as const) {
+        const stair: number[] = [];
+        for (let y = -inner - 3; y <= inner + 3; y++)
+          for (let x = -inner - 3; x <= inner + 3; x++) {
+            const r = Math.hypot(x, y);
+            if (r >= inner - 3 && r <= inner + 3 && b.tile(pt(c.x + x, c.y + y)) === Tile.Stair) stair.push((c.y + y) * W + c.x + x);
+          }
+        expect(stair.length, `seed ${seed} tier ${inner}`).toBeGreaterThan(0);
+        const left = new Set(stair.slice(1)), open = [stair[0]!];
+        while (open.length) {
+          const k = open.pop()!;
+          for (const d of DIRS) if (left.delete(k + d.y * W + d.x)) open.push(k + d.y * W + d.x);
+        }
+        expect(left.size, `seed ${seed} tier ${inner}: stairs in more than one place`).toBe(0);
+        // Away from it, the tier's edge can't be stepped up.
+        const [sx, sy] = [(stair[0]! % W) - c.x, Math.floor(stair[0]! / W) - c.y], away = Math.atan2(sy, sx) + Math.PI;
+        const out = pt(Math.round(c.x + Math.cos(away) * (inner + 1)), Math.round(c.y + Math.sin(away) * (inner + 1)));
+        const inn = pt(Math.round(c.x + Math.cos(away) * (inner - 2)), Math.round(c.y + Math.sin(away) * (inner - 2)));
+        expect([b.level(out), b.level(inn)]).toEqual([lo, hi]);
+        const path = b.walkPath(out, inn);
+        expect(path.length, `seed ${seed} tier ${inner}`).toBeGreaterThan(0);
+        expect(path.some((q) => b.tile(q) === Tile.Stair), `seed ${seed} tier ${inner}`).toBe(true);
+      }
+    }
+  });
+
+  it("takes a gatherer through a teleporter one way only, and an escape takes them home", () => {
+    const s = shrineFor("lighthouse-point", 2, 5), W = s.board.width;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3, undefined, harvest);
+    const p = g.players[0]!;
+    const [x, y, tx, ty] = s.gimmicks.portals![0]!;
+    // Walk onto it from beside it.
+    const by = DIRS.map((d) => pt(x! + d.x, y! + d.y)).find((q) => s.board.passable(q, Mover.Walker) && !s.gimmicks.portals!.some(([a, b]) => a === q.x && b === q.y))!;
+    p.pos = p.prev = by;
+    g.command(1, { action: { kind: "walk", to: pt(x!, y!) } });
+    g.step();
+    expect([p.pos.x, p.pos.y]).toEqual([tx, ty]);
+    // Its landing is no teleporter back.
+    expect(s.gimmicks.portals!.some(([a, b]) => a === tx && b === ty)).toBe(false);
+    const [ex, ey] = s.gimmicks.escapes![0]!;
+    const off = DIRS.map((d) => pt(ex! + d.x, ey! + d.y)).find((q) => s.board.passable(q, Mover.Walker) && s.board.level(q) === s.board.level(pt(ex!, ey!)))!;
+    p.pos = p.prev = off;
+    g.command(1, { action: { kind: "walk", to: pt(ex!, ey!) } });
+    g.step();
+    expect(cheb(p.pos, s.starts[0]![0]!), `${p.pos.x - W},${p.pos.y}`).toBeLessThanOrEqual(2);
+  });
+
+  it("lets a mask hunt its own island, the one across the ring and the lighthouse island, and no other", () => {
+    const s = shrineFor("lighthouse-point", 4, 0), plan = s.gimmicks.harvest!, isles = plan.isles!;
+    const across = oppositeIsle(isles, ISLE0), other = [1, 2, 3].map((k) => ISLE0 + k).find((k) => k !== across)!;
+    const [ox, oy] = isles.dark[0]!, [ax, ay] = isles.dark[across - ISLE0]!, [nx, ny] = isles.dark[other - ISLE0]!, [hx, hy] = isles.homes[0]!;
+    // Across: the island most nearly on the far side of the lighthouse.
+    const turn = (u: number, v: number) => Math.abs(Math.atan2(Math.sin(u - v), Math.cos(u - v)));
+    expect(turn(Math.atan2(ay!, ax!), Math.atan2(-oy!, -ox!))).toBeLessThan(1.2);
+    expect(quarterOf(plan, ox!, oy!)).toBe(ISLE0);
+    expect([maskMay(plan, ox!, oy!, ISLE0), maskMay(plan, ax!, ay!, ISLE0), maskMay(plan, 3, 3, ISLE0)]).toEqual([true, true, true]);
+    expect([maskMay(plan, nx!, ny!, ISLE0), maskMay(plan, hx!, hy!, ISLE0)]).toEqual([false, false]);
+    // Choosing: a dark island is a choice, a quarter of Harvest Cross isn't.
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3, undefined, harvest);
+    const p = g.players[0]!;
+    p.pos = p.prev = g.arches[0]!;
+    g.command(1, { hv: { k: "arch", kind: "standard" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    g.command(1, { hv: { k: "quarter", q: 1 } });
+    g.step();
+    expect(p.hv!.quarter).toBe(-1);
+    g.command(1, { hv: { k: "quarter", q: ISLE0 + 2 } });
+    g.step();
+    expect(p.hv!.quarter).toBe(ISLE0 + 2);
+  });
+
+  it("sweeps a beam round once every 90 seconds that never lights the lighthouse island", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, isles = plan.isles!;
+    // Straight up at the start, then round clockwise: a quarter lap later it points east.
+    expect([inSweep(plan, 0, -60, 0), inSweep(plan, 60, 0, 0), inSweep(plan, -60, 0, 0)]).toEqual([true, false, false]);
+    expect([inSweep(plan, 60, 0, SWEEP.lap / 4), inSweep(plan, 0, -60, SWEEP.lap / 4), inSweep(plan, 0, -60, SWEEP.lap)]).toEqual([true, false, true]);
+    // Wider out at the edge than near the lighthouse island.
+    const width = (r: number) => [...Array(40).keys()].filter((k) => inSweep(plan, k - 20, -r, 0)).length;
+    expect(width(130)).toBeGreaterThan(width(35) + 6);
+    // Never on the lighthouse island.
+    for (let t = 0; t < SWEEP.lap; t += 5) expect(inSweep(plan, 0, -(isles.light - 1), t)).toBe(false);
+    // The warning: what it will sweep in the next few seconds, not yet in it.
+    expect([inSweep(plan, 20, -60, 0), inSweep(plan, 20, -60, 0, SWEEP.warn), inSweep(plan, 40, -60, 0, SWEEP.warn)]).toEqual([false, true, false]);
+    // And the beam counts as light: not a mask's ground while it's there.
+    expect([quarterOf(plan, 0, -60, 0), maskMay(plan, 0, -60, quarterOf(plan, 0, -60), 0)]).toEqual([-1, false]);
+  });
+
+  it("puts out a mask the beam reaches, as the beam and not a defender, unless it is under the sea on the drowned road", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, c = s.board.center;
+    // A mask on the first dark island, standing still where it is, and another at that island's road end.
+    const open = find2(s, (x, y) => quarterOf(plan, x, y) === ISLE0);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const p = g.players[0]!;
+    p.pos = p.prev = pt(c.x + open[0], c.y + open[1]);
+    p.hv = { ...p.hv!, role: "mask", kind: "needle", quarter: ISLE0, since: 0, face: 0, charge: null, eat: null, back: -1 };
+    for (let t = 0; t < SWEEP.lap + 2 && p.hv.role === "mask"; t++) {
+      p.hv.since = g.tick;
+      g.step();
+    }
+    expect([p.hv.role, p.hv.swept, p.hv.by]).toEqual(["down", true, undefined]);
+    // At the road end, just before the beam comes, it dives: under for ROAD.dive ticks, unseen, and it surfaces on the
+    // island across, where the beam is a long way off. The beam passes over the road end while it's under.
+    const end = g.roadEnd(ISLE0, PLAZA)!, across = oppositeIsle(plan.isles!, ISLE0);
+    const g2 = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
+    const m = g2.players[0]!;
+    m.pos = m.prev = end;
+    m.hv = { ...m.hv!, role: "mask", kind: "needle", quarter: ISLE0, since: 0, face: 0, charge: null, eat: null, back: -1 };
+    while (!inSweep(plan, end.x - c.x, end.y - c.y, g2.tick + 3)) (m.hv.since = g2.tick), g2.step();
+    g2.command(1, { hv: { k: "dive", q: across } });
+    g2.step();
+    expect(m.hv.dive).toBeTruthy();
+    // A rival sees nothing of it while it's under.
+    expect(g2.snapshotFor(2).players.some((q) => q.id === 1)).toBe(false);
+    for (let t = 0; t < ROAD.dive; t++) (m.hv.since = g2.tick), g2.step();
+    expect(m.hv.role).toBe("mask");
+    expect(m.hv.dive).toBeNull();
+    expect(quarterOf(plan, m.pos.x - c.x, m.pos.y - c.y)).toBe(across);
+    // It can't dive from away from the road, or to an island that isn't one of its three.
+    const g3 = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const f = g3.players[0]!;
+    f.pos = f.prev = pt(c.x + open[0], c.y + open[1]);
+    f.hv = { ...f.hv!, role: "mask", kind: "needle", quarter: ISLE0, since: 0, face: 0, charge: null, eat: null, back: -1 };
+    g3.command(1, { hv: { k: "dive", q: across } });
+    g3.step();
+    expect(cheb(f.pos, end) > ROAD.reach ? f.hv.dive ?? null : null).toBeNull();
+    f.pos = f.prev = end;
+    const other = [...Array(12).keys()].map((k) => ISLE0 + k).find((q) => q !== ISLE0 && q !== across)!;
+    g3.command(1, { hv: { k: "dive", q: other } });
+    g3.step();
+    expect(f.hv.dive ?? null).toBeNull();
+  });
+
+  it("has mask bots take the drowned road ahead of the beam, so few are caught", () => {
+    const s = shrineFor("lighthouse-point", 4, 2), ps = ([0, 1, 2, 3] as const).flatMap((gd) => [1, 2].map((k) => ({ id: gd * 10 + k, guild: gd, name: `B${gd}${k}` })));
+    const g = new Game(s, ps, 4, undefined, harvest);
+    let dives = 0, swept = 0, stints = 0;
+    const was = new Map<number, string>(), under = new Map<number, boolean>();
+    for (let t = 0; t < 900; t++) {
+      for (const p of ps) {
+        const cmd = botCommand(g, p.id, BOT_HARD);
+        if (cmd) g.command(p.id, cmd);
+      }
+      g.step();
+      for (const p of g.players) {
+        const r = p.hv?.role ?? "";
+        if (r === "mask" && was.get(p.id) !== "mask") stints++;
+        if (r === "down" && was.get(p.id) === "mask" && p.hv!.swept) swept++;
+        if (p.hv?.dive && !under.get(p.id)) dives++;
+        was.set(p.id, r);
+        under.set(p.id, !!p.hv?.dive);
+      }
+    }
+    expect(dives).toBeGreaterThan(4);
+    expect(swept).toBeLessThan(stints / 3);
+  }, 60000);
+
+  it("gives each guild three wisps on every dark island, two on the lighthouse island on tiers drawn at random, and brings a banked one back on the same island", () => {
+    const tierSeen = [0, 0, 0];
+    for (const seed of [1, 2, 3, 4]) {
+      const s = shrineFor("lighthouse-point", 4, seed), b = s.board, c = b.center, plan = s.gimmicks.harvest!;
+      const g = new Game(s, ([0, 1, 2, 3] as const).map((gd) => ({ id: gd + 1, guild: gd, name: `G${gd}` })), 4, undefined, harvest);
+      const ground = (q: Pt) => {
+        const r = quarterOf(plan, q.x - c.x, q.y - c.y);
+        return r >= ISLE0 ? `isle${r - ISLE0}` : r === PLAZA ? `tier${b.level(q)}` : "home";
+      };
+      const count = () => {
+        const n = new Map<string, number>();
+        for (const w of g.wisps) n.set(`${ground(w.pos)}/${w.guild}`, (n.get(`${ground(w.pos)}/${w.guild}`) ?? 0) + 1);
+        return n;
+      };
+      const n = count();
+      expect(g.wisps.length).toBe(4 * (12 * POINT_WISPS.isle + POINT_WISPS.light + POINT_WISPS.home));
+      for (let gd = 0; gd < 4; gd++) {
+        for (let i = 0; i < 12; i++) expect(n.get(`isle${i}/${gd}`)).toBe(POINT_WISPS.isle);
+        expect([0, 1, 2].reduce((a, t) => a + (n.get(`tier${t}/${gd}`) ?? 0), 0)).toBe(POINT_WISPS.light);
+        expect(n.get(`home/${gd}`)).toBe(POINT_WISPS.home);
+      }
+      for (let t = 0; t < 3; t++) for (let gd = 0; gd < 4; gd++) tierSeen[t]! += n.get(`tier${t}/${gd}`) ?? 0;
+      // Bank one of guild 0's on island 0: it lies on that island's brazier, and the next tick takes it in.
+      const z = g.braziers.find((q) => q.isle === 0)!, w = g.wisps.find((q) => q.guild === 0 && ground(q.pos) === "isle0")!;
+      w.pos = w.prev = z.pos;
+      for (let t = 0; t < 3; t++) g.step();
+      expect(g.isleTally[0]!.holder).toBe(0);
+      expect(count().get("isle0/0")).toBe(POINT_WISPS.isle);
+    }
+    // Over the four sets (32 wisps) every tier of the lighthouse island had some.
+    expect(tierSeen.reduce((a, k) => a + k, 0)).toBe(32);
+    expect(Math.min(...tierSeen)).toBeGreaterThan(3);
+  });
+
+  it("keeps each island's dock and its drowned road well apart, on every island set", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = shrineFor("lighthouse-point", 4, seed);
+      s.gimmicks.harvest!.isles!.dark.forEach((_, i) => {
+        const dock = dockOf(s, i)!, road = roadEnd(s, ISLE0 + i, PLAZA)!;
+        expect(Math.hypot(dock.x - road.x, dock.y - road.y)).toBeGreaterThanOrEqual(20);
+      });
+    }
+  });
+
+  it("sends the Ferry round with the beam, calling once a lap at every dark island's dock", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), c = s.board.center;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const calls = g.ferryCalls;
+    expect(calls.map((k) => k.isle).sort((a, b) => a - b)).toEqual(s.gimmicks.harvest!.isles!.dark.map((_, i) => i));
+    calls.forEach((k, i) => {
+      expect(k.wait).toBeGreaterThanOrEqual(2);
+      expect(k.wait).toBeLessThanOrEqual(FERRY.wait);
+      // It has left one dock, with a tick or more under way, before it is due at the next.
+      const next = i + 1 < calls.length ? calls[i + 1]!.at : calls[0]!.at + SWEEP.lap;
+      expect(next - k.at).toBeGreaterThan(k.wait);
+      // And it waits beside that dock, on the lighthouse's side of it.
+      const at = ferryAt(c, calls, k.at)!;
+      expect(at.docked).toBe(i);
+      expect(Math.hypot(at.x - k.dock.x, at.y - k.dock.y)).toBeLessThan(FERRY.off + 0.5);
+    });
+    // Over a lap it is docked exactly as long as its waits add up to.
+    let docked = 0;
+    for (let t = 0; t < SWEEP.lap; t++) if (ferryAt(c, calls, t)!.docked >= 0) docked++;
+    expect(docked).toBe(calls.reduce((n, k) => n + k.wait, 0));
+  });
+
+  it("puts a wisp banked on a dark island on that island's tally, and pays its holder when the Ferry calls", () => {
+    const s = shrineFor("lighthouse-point", 4, 5);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
+    const call = g.ferryCalls[Math.floor(g.ferryCalls.length / 2)]!, z = g.braziers.find((k) => k.isle === call.isle)!, t = g.isleTally[call.isle]!;
+    const bank = (guild: number) => {
+      const w = g.wisps.find((k) => k.guild === guild)!;
+      w.pos = w.prev = pt(z.pos.x + 1, z.pos.y);
+      w.frozen = 0;
+      g.step();
+    };
+    // Well before the Ferry is due there.
+    while ((g.tick + 20) % SWEEP.lap > call.at) g.step();
+    expect([t.holder, t.tally]).toEqual([-1, 0]);
+    bank(0);
+    expect([t.holder, t.tally, g.scores[0]]).toEqual([0, FERRY.claim, 0]);
+    bank(0);
+    expect([t.holder, t.tally]).toEqual([0, FERRY.claim * 2]);
+    // A rival's wisp wears it down, and at nothing the island is neutral; their next claims it.
+    bank(1);
+    bank(1);
+    expect([t.holder, t.tally]).toEqual([-1, 0]);
+    bank(1);
+    expect([t.holder, t.tally, g.scores[1]]).toEqual([1, FERRY.claim, 0]);
+    // The Ferry calls: the holder is paid the island's value, and the island is neutral again with a new value drawn.
+    const value = t.value;
+    expect(value).toBeGreaterThanOrEqual(FERRY.value[0]);
+    expect(value).toBeLessThanOrEqual(FERRY.value[1]);
+    while (g.tick % SWEEP.lap !== call.at) g.step();
+    expect(g.scores).toEqual([0, value, 0, 0]);
+    expect([t.holder, t.tally]).toEqual([-1, 0]);
+    expect(g.snapshot().harvest!.ferry!.paid).toEqual([{ isle: call.isle, guild: 1, points: value }]);
+    expect(g.snapshot().harvest!.isles![call.isle]).toEqual([-1, 0, t.value]);
+    // Homes pay nothing on this map, and the brazier under the lighthouse pays three at once.
+    const home = g.braziers.find((k) => k.home === 0)!, top = g.braziers.find((k) => cheb(k.pos, s.board.center) <= 1)!;
+    expect([home.worth, top.worth, top.isle]).toEqual([0, FERRY.top, undefined]);
+    const w = g.wisps.find((k) => k.guild === 0)!;
+    w.pos = w.prev = pt(top.pos.x + 1, top.pos.y);
+    g.step();
+    expect(g.scores[0]).toBe(FERRY.top);
+  });
+
+  it("carries a gatherer who boards at a dock to the next island, out of every mask's reach, with the wisp they hold", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, c = s.board.center;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
+    const p = g.players[0]!, from = g.ferryCalls[2]!, to = g.ferryCalls[3]!;
+    // Nobody boards a Ferry that isn't in.
+    p.pos = p.prev = from.dock;
+    while (g.ferryDock()) g.step();
+    g.command(1, { hv: { k: "board" } });
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    while (g.ferryDock() !== from) (p.pos = p.prev = from.dock), g.step();
+    const w = g.wisps.find((k) => k.guild === 0)!;
+    w.pos = w.prev = pt(from.dock.x, from.dock.y);
+    w.holder = 1;
+    g.command(1, { hv: { k: "board" } });
+    g.step();
+    expect(p.hv!.role).toBe("aboard");
+    // Everyone sees who is on the Ferry, and the wisp aboard; a mask may not come by the dock while its lamp is there.
+    expect(g.snapshotFor(2).players.some((q) => q.id === 1 && q.hv?.role === "aboard")).toBe(true);
+    expect(g.snapshot().harvest!.ferry!.cargo).toEqual([w.id]);
+    expect(g.ferryLit(from.dock)).toBe(true);
+    while (g.ferryDock() !== to) g.step();
+    expect(samePt(p.pos, to.dock)).toBe(true);
+    expect(samePt(w.pos, to.dock)).toBe(true);
+    g.command(1, { hv: { k: "alight" } });
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    expect(quarterOf(plan, p.pos.x - c.x, p.pos.y - c.y)).toBe(ISLE0 + to.isle);
+    expect(g.snapshot().harvest!.ferry!.cargo).toEqual([]);
+    expect(cheb(w.pos, to.dock)).toBeLessThanOrEqual(3);
+  });
+
+  it("keeps nightshades on each tier of the lighthouse island, taking a point a tick from a gatherer they reach but never from a defender", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    expect([0, 1, 2].map((tier) => g.standers.filter((k) => b.level(k.home) === tier).length)).toEqual([...SHADES.tiers]);
+    const p = g.players[0]!, shade = g.standers[0]!;
+    const beside = DIRS.map((d) => pt(shade.pos.x + d.x, shade.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === b.level(shade.pos))!;
+    g.scores[0] = 2;
+    p.pos = p.prev = beside;
+    g.step();
+    expect(g.scores[0]).toBe(2 - SHADES.take);
+    for (let t = 0; t < 4; t++) (p.pos = p.prev = pt(shade.pos.x + (beside.x - shade.prev.x), shade.pos.y + (beside.y - shade.prev.y))), g.step();
+    // (Never below nothing.)
+    expect(g.scores[0]).toBe(0);
+    // A defender puts out the one it comes up to, and it is back at its post a few ticks later.
+    g.scores[0] = 5;
+    p.hv = { ...p.hv!, defUntil: g.tick + 50, flames: 3 };
+    p.pos = p.prev = DIRS.map((d) => pt(shade.pos.x + d.x, shade.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker))!;
+    g.step();
+    expect(shade.out).toBe(true);
+    expect(g.scores[0]).toBe(5);
+    p.pos = p.prev = s.starts[0]![0]!;
+    for (let t = 0; t <= SHADES.back; t++) g.step();
+    expect([shade.out, samePt(shade.pos, shade.home)]).toEqual([false, true]);
+  });
+
+  it("gives a bot a way from home to the lighthouse by a chain of teleporters, and back by an escape", () => {
+    for (const seed of [0, 6]) {
+      const s = shrineFor("lighthouse-point", 4, seed);
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3, undefined, harvest);
+      const home = s.starts[0]![0]!, top = s.board.center;
+      const there = harvestWay(g, home, top, 0);
+      expect(there.hop, `seed ${seed}`).not.toBeNull();
+      expect(there.ticks).toBeLessThan(200);
+      expect(Number.isFinite(harvestWay(g, top, home, 0).ticks)).toBe(true);
+    }
   });
 });

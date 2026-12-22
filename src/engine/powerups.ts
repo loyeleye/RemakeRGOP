@@ -18,7 +18,7 @@ export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
   double: null,
   chain: null,
   freeze: "spot",
-  tide: null,
+  tide: "spot",
   eye: "spot",
   wall: "spot",
   dark: null,
@@ -36,7 +36,7 @@ export const POWER_NAMES: Record<PowerKind, string> = {
   double: "Double Pull",
   chain: "Static Chain",
   freeze: "Freeze",
-  tide: "Tide",
+  tide: "Wave",
   eye: "Evil Eye",
   wall: "Earth Wall",
   dark: "Darkness",
@@ -54,7 +54,7 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   double: "Pull two of your wisps at once: pick one, then another.",
   chain: "Your wisps link up when they pass through each other. Bank one and the rest drift in after it.",
   freeze: "Pick a spot: rival wisps within 8 tiles of it freeze.",
-  tide: "Rival wisps move at half speed on water.",
+  tide: "Click a spot: a wave 3 tiles wide rolls from there, away from you, carrying every orb it passes.",
   eye: "Pick a spot: an offspring wakes there after 15 s and hunts everyone. Stay out of its gaze.",
   dark: "After 10 s the whole map goes dark for everyone. Stay near light to keep warm.",
   wall: "Pick a tile to raise a wall that nobody can pass.",
@@ -109,8 +109,9 @@ export const POWER = {
   placeReach: 10,
   /** Static chain: 20 s. */
   chain: s(20),
-  /** Tide: rival orbs on water at half speed for 12 s. */
-  tide: s(12),
+  /** Wave (the Tide token): rolls this many tiles, a tile a tick, 3 tiles wide (1 either side). */
+  wave: 6,
+  waveHalf: 1,
   /** Inertia: 20 s on yourself, 10 s on someone else, given to anyone within 10 tiles. */
   inertiaSelf: s(20),
   inertiaOther: s(10),
@@ -331,8 +332,8 @@ export interface PowerSnapshot {
   drift: number[];
   /** Flares: glowing until `lit` ticks from now, then burning for `left`. */
   flares: { x: number; y: number; r: number; guild: number; lit: number; left: number }[];
-  /** Ticks left of each guild's Tide (0 when none). */
-  tide: number[];
+  /** Waves rolling: the middle of the front, its direction, tiles left, and the orbs it carries. */
+  waves: { id: number; guild: number; x: number; y: number; dx: number; dy: number; left: number; carry: number[] }[];
   /** Orbs coasting under Inertia, by id. */
   coast: number[];
   /** Offspring from Evil Eyes: asleep (wakes in `wake` ticks) or hunting (`left` ticks to live). */
@@ -366,6 +367,9 @@ export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean
     case "freeze":
     case "flare":
       return cheb(from, at) <= POWER.placeReach;
+    case "tide":
+      // It rolls away from you, so not on your own tile.
+      return cheb(from, at) <= POWER.placeReach && !(from.x === at.x && from.y === at.y);
     case "fetch":
       return cheb(from, at) <= POWER.fetchReach && board.passable(at, Mover.Walker);
     default:

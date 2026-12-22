@@ -245,29 +245,45 @@ describe("power-ups", () => {
     expect(a1!.lead).toBeNull();
   });
 
-  it("Tide: rival orbs on water move every other tick; your own and solar ones don't slow", () => {
-    const shrine = openShrine();
-    for (let x = 5; x <= 12; x++) shrine.board.tiles[5 * shrine.board.width + x] = Tile.Water;
-    const g = new Game(shrine, duo, 7, 1, { powerups: true });
-    const theirs = g.wisps.find((w) => w.guild === 1)!;
-    theirs.pos = theirs.prev = pt(12, 5);
+  it("Wave: rolls 6 tiles away from you from the spot you click, 3 wide, carrying every orb it passes", () => {
+    const g = game(2);
+    const me = player(g, 1);
+    me.pos = me.prev = pt(5, 5);
+    const [a, b2] = [g.wisps.find((w) => w.guild === 0)!, g.wisps.find((w) => w.guild === 1)!];
+    // One of each guild in its path: one on the front's edge, one further on.
+    a.pos = a.prev = pt(8, 6);
+    b2.pos = b2.prev = pt(10, 4);
+    const others = g.wisps.filter((w) => w !== a && w !== b2);
+    for (const [i, w] of others.entries()) w.pos = w.prev = pt(20 + (i % 3), 18 + i);
     give(g, 1, "tide");
-    g.command(1, { use: {} });
+    // Not on your own tile: nothing happens and the item stays.
+    g.command(1, { use: { at: me.pos } });
     g.step();
-    const b = player(g, 2);
-    b.pos = pt(3, 5);
-    const xs: number[] = [];
-    for (let i = 0; i < 6; i++) {
-      g.command(2, { action: { kind: "staff", wisp: theirs.id } });
-      g.step();
-      xs.push(theirs.pos.x);
-    }
-    // Pulled along the water toward b: it only moves on even ticks.
-    const moves = xs.slice(1).filter((x, i) => x !== xs[i]).length;
-    expect(moves).toBeLessThanOrEqual(3);
-    expect(xs[xs.length - 1]).toBeLessThan(12);
-    for (let i = 0; i < POWER.tide; i++) g.step();
-    expect(g.snapshot().power!.tide[0]).toBe(0);
+    expect(me.items[0]?.kind).toBe("tide");
+    g.command(1, { use: { at: pt(7, 5) } });
+    g.step();
+    expect(me.items[0] ?? null).toBeNull();
+    expect(g.snapshot().power!.waves).toHaveLength(1);
+    for (let i = 0; i < 8; i++) g.step();
+    expect(g.waves).toHaveLength(0);
+    // It started at x 7 and rolled 6 tiles: the first orb joined at x 8 and went to x 13, the second at 10.
+    expect(a.pos).toEqual(pt(13, 6));
+    expect(b2.pos).toEqual(pt(13, 4));
+  });
+
+  it("Wave: an orb stops where something blocks it; the wave rolls on", () => {
+    const shrine = openShrine();
+    shrine.board.tiles[10 * shrine.board.width + 11] = Tile.Wall;
+    const g = new Game(shrine, duo, 7, 2, { powerups: true });
+    const me = player(g, 1);
+    me.pos = me.prev = pt(5, 10);
+    const w = g.wisps.find((q) => q.guild === 1)!;
+    w.pos = w.prev = pt(8, 10);
+    for (const o of g.wisps) if (o !== w) o.pos = o.prev = pt(20, 3 + o.id);
+    give(g, 1, "tide");
+    g.command(1, { use: { at: pt(7, 10) } });
+    for (let i = 0; i < 9; i++) g.step();
+    expect(w.pos).toEqual(pt(10, 10));
   });
 
   it("Flare: after its glow, a rival orb moving into it vanishes and appears elsewhere", () => {

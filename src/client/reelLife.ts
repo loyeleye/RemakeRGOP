@@ -32,7 +32,7 @@ const REEL_BOTS: Record<number, BotStyle> = {
 };
 
 const noPower = (): PowerSnapshot => ({
-  tokens: [], walls: [], frozen: [], pulses: [], solar: [], chain: [], drift: [], flares: [], tide: [], coast: [], eyes: [], bugs: [], dark: null,
+  tokens: [], walls: [], frozen: [], pulses: [], solar: [], chain: [], drift: [], flares: [], waves: [], coast: [], eyes: [], bugs: [], dark: null,
 });
 
 /** A walker that strolls tile paths to random spots, stopping now and then to look about. */

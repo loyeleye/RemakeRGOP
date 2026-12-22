@@ -5,7 +5,7 @@ import { HARVEST } from "../src/engine/harvest.js";
 import { Mover } from "../src/engine/board.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
-import type { ServerMsg } from "../src/engine/protocol.js";
+import { HARVEST_SECONDS, type ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
 
 const manualClock = (): Clock & { fire(): void } => {
@@ -423,6 +423,38 @@ describe("room", () => {
     expect(a.last("tick")!.snap.players.some((p) => p.name === "Ada")).toBe(true);
   });
 
+  it("Lighthouse Point: the room passes Dark Harvest orders on though the map has no cart (the arch, and the Ferry)", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "vote", shrine: "lighthouse-point" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    expect(game.shrine.id).toBe("lighthouse-point");
+    expect(game.cart).toBeFalsy();
+    const ada = game.players.find((p) => p.name === "Ada")!;
+    // Inside the arch, and back out.
+    ada.pos = ada.prev = game.arches[ada.guild]!;
+    a.send({ t: "act", hv: { k: "tent" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("picking");
+    a.send({ t: "act", hv: { k: "leave" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("gatherer");
+    // Onto the Ferry from the dock it waits at, and off again.
+    while (!game.ferryDock() || game.ferryNow()!.left < 4) clock.fire();
+    ada.pos = ada.prev = game.ferryDock()!.dock;
+    a.send({ t: "act", hv: { k: "board" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("aboard");
+    a.send({ t: "act", hv: { k: "alight" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("gatherer");
+  });
+
   it("Dark Harvest: every order a role can give goes through the room to the game, the mask's jump among them", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
@@ -712,8 +744,10 @@ describe("the bot banks wisps on every shrine", () => {
     // A big Bonfire shrine is played as Bonfire, at its own length: it's only offered that way, and
     // its brazier is too far from the gates for a two-minute timed round.
     const bonfire = shrine.bonfireHold > 0;
-    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : ROUND_TICKS;
-    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : {};
+    // A map of islands can only be played as Dark Harvest (there's no walking between them), at its usual length.
+    const isles = !!shrine.gimmicks.harvest?.isles;
+    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : isles ? Math.round((HARVEST_SECONDS.start * 1000) / TICK_MS) : ROUND_TICKS;
+    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : isles ? { harvest: true, roundTicks: ticks } : {};
     it(`${shrine.name}: ${bonfire ? "holds the bonfire alone" : "banks alone round the archways, but not too fast"}`, () => {
       const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3, undefined, opts);
       for (let t = 0; t < ticks; t++) {
@@ -723,7 +757,10 @@ describe("the bot banks wisps on every shrine", () => {
       }
       expect(g.scores[0]).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 3);
       // The big islands are the low-scoring ones. (Bonfire has no banking to pace.)
-      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : 30);
+      // (Nine minutes of Dark Harvest, against the two of a timed round.)
+      // (On the islands a lone guild holds every island it banks on, so the Ferry pays it each time: 89 to 205 over 36 rounds,
+      // measured 22 Dec with island values of 4 to 20 and three wisps a guild on every island.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.
     it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {

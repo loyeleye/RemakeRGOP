@@ -18,10 +18,11 @@ import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
-import { CART_CLEAR, HARVEST, inBand, quarterOf, railLine, railLoop, type HarvestPlan } from "./harvest.js";
+import { CART_CLEAR, HARVEST, POINT_WISPS, inBand, quarterOf, railLine, railLoop, type HarvestPlan } from "./harvest.js";
 /** The Dark Harvest plan counts from the centre of its square. */
 const HV_C = (DARK_HARVEST.size - 1) / 2;
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
+import { LIGHTHOUSE, LIGHTHOUSE_ISLES, LIGHTHOUSE_SETS, lighthouseLayout, lighthouseSet, type LighthouseLayout } from "./lighthousePlan.js";
 
 /** A set piece from a shrine's model kit. */
 export interface Dress {
@@ -163,6 +164,10 @@ export interface Gimmicks {
   maze?: boolean;
   /** Teleport stones (`O`), in pairs: [x, y, x, y] in board tiles. Whoever or whatever comes to rest on one is at the other. */
   stones?: number[][];
+  /** One-way teleporters (`O`): [x, y, to x, to y] in board tiles. Whoever or whatever comes to rest on the first is at the second. */
+  portals?: number[][];
+  /** Escape teleporters (`O`): [x, y] in board tiles. A gatherer or defender who steps onto one is back at their own home. */
+  escapes?: number[][];
   /** Groves: [fist x, fist y, prize x, prize y] in tiles from the centre. A fist guards each grove's timed power-up. */
   groves?: number[][];
   /**
@@ -576,6 +581,15 @@ const CARAVAN_FOUR = {
   route: [0, 1, 2, 3].flatMap((k) => CARAVAN_QUARTER.map(([x, y]) => { let p = [x!, y!]; for (let i = 0; i < k; i++) p = [p[1]!, -p[0]!]; return p; })),
   stops: [0, 4, 9, 13, 18, 22, 27, 31], speed: 6, wait: 10, pause: 3, light: 3,
 };
+
+/** Lighthouse Point as first drawn: the islands, and one draw of its teleporters and staircases. */
+const LIGHTHOUSE_BASE: LighthouseLayout = (() => {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const lay = lighthouseLayout(0, attempt);
+    if (lay) return lay;
+  }
+  throw new Error("lighthouse-point: no layout");
+})();
 
 export const SHRINE_DEFS: ShrineDef[] = [
   {
@@ -1657,6 +1671,24 @@ export const SHRINE_DEFS: ShrineDef[] = [
     four: { whole: true },
   },
   {
+    id: "lighthouse-point",
+    name: "Lighthouse Point",
+    blurb: "Built for Dark Harvest. Twelve dark islands, big and small, in a black sea round a lighthouse, in one of four layouts each round. Teleporters link the islands, and where each one leads changes every round.",
+    // Drawn in code (lighthousePlan.ts): the lighthouse island in the middle, twelve dark islands scattered round it (one of
+    // four sets each round), a home in each corner.
+    scale: 1,
+    rings: [],
+    gimmicks: { harvest: { home: LIGHTHOUSE.corner, rail: 0, band: [0, 0], lines: [], isles: LIGHTHOUSE_ISLES }, portals: LIGHTHOUSE_BASE.portals, escapes: LIGHTHOUSE_BASE.escapes },
+    modes: ["harvest"],
+    // Each guild's: three on every dark island, two on the lighthouse island, two at home (see POINT_WISPS).
+    wisps: LIGHTHOUSE.isles * POINT_WISPS.isle + POINT_WISPS.light + POINT_WISPS.home,
+    spawnBand: [8, 200],
+    rows: [],
+    fullRows: LIGHTHOUSE_BASE.two,
+    fourRows: LIGHTHOUSE_BASE.four,
+    four: { whole: true },
+  },
+  {
     id: "thornwood-maze",
     name: "Thornwood Maze",
     blurb: "Built for Bonfire. A great hedge maze, and you see only what the hedges let you. Thin hedges can be cut and grow back, slides take you down off the high corners, and teleport stones in the blind alleys cross the whole maze. A fist guards the Solar Jump in each grove. Rounds here run six minutes or more.",
@@ -1917,6 +1949,8 @@ const TILE_OF: Record<string, Tile> = {
   T: Tile.Spoke,
   L: Tile.Lamp,
   U: Tile.High,
+  // Two levels up: the top of a hill.
+  K: Tile.Peak,
   // A hollow (low ground).
   V: Tile.Low,
   S: Tile.Stair,
@@ -2018,7 +2052,8 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   });
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);
-  board.gentle = !!def.gimmicks?.harvest;
+  // Harvest Cross's hills roll; Lighthouse Point's tiers are climbed by their stairs.
+  board.gentle = !!def.gimmicks?.harvest && !def.gimmicks.harvest.isles;
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) tiles[(board.center.y + dy) * width + board.center.x + dx] = Tile.Brazier;
   if (def.gimmicks?.gatehouses)
@@ -2428,6 +2463,7 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {
   const base = shrineById(id);
   if (seed && base.gimmicks.maze) return mazeShrine(base.id, teams, seed);
+  if (seed && base.gimmicks.harvest?.isles) return lighthouseShrine(base.id, teams, seed);
   if (seed && base.gimmicks.harvest) return harvestShrine(base.id, teams, seed);
   if (teams <= 2 || base.maxGuilds < teams) return base;
   let four = FOUR_WAY.get(base.id);
@@ -2636,6 +2672,64 @@ function harvestShrine(id: string, teams: number, seed: number): Shrine {
   }
   if (teams === 3) return { ...s, teams, wispSpawns: s.wispSpawns.slice(0, teams), starts: s.starts.slice(0, teams) };
   return s;
+}
+
+/**
+ * Lighthouse Point for a round: the same islands, with the teleporters' routes and the staircases drawn from `seed`.
+ * A draw that would leave somewhere out of reach is passed over for the next.
+ */
+function lighthouseShrine(id: string, teams: number, seed: number): Shrine {
+  const kind = teams >= 3 ? 4 : 2;
+  const key = `${id}~${kind}~${seed}`;
+  let s = MAZES.get(key);
+  if (!s) {
+    const def = SHRINE_DEFS.find((d) => d.id === id)!;
+    // The round's island set, and its teleporters and staircases.
+    const isles = LIGHTHOUSE_SETS[lighthouseSet(seed)]!;
+    for (let attempt = 0; attempt < 24 && !s; attempt++) {
+      const lay = lighthouseLayout(seed, attempt, isles);
+      if (!lay) continue;
+      try {
+        const gimmicks = { ...def.gimmicks, harvest: { ...def.gimmicks!.harvest!, isles }, portals: lay.portals, escapes: lay.escapes };
+        const made = kind === 4 ? fourWayFrom({ ...def, fourRows: lay.four, gimmicks }, 0) : buildShrine({ ...def, fullRows: lay.two, gimmicks });
+        if (reachesAll(made)) s = { ...made, seed };
+      } catch {
+        // This draw doesn't build: try the next.
+      }
+    }
+    s ??= shrineFor(id, kind);
+    if (MAZES.size >= 6) MAZES.delete(MAZES.keys().next().value!);
+    MAZES.set(key, s);
+  }
+  if (teams === 3) return { ...s, teams, wispSpawns: s.wispSpawns.slice(0, teams), starts: s.starts.slice(0, teams) };
+  return s;
+}
+
+/**
+ * Can every guild get everywhere and back: on foot, by the one-way teleporters, and home by the escape ones?
+ * (Islands in a sea: walking alone reaches nothing past your own shore.)
+ */
+export function reachesAll(s: Shrine): boolean {
+  const b = s.board, W = b.width;
+  const hops = new Map<number, number>();
+  for (const [x, y, tx, ty] of s.gimmicks.portals ?? []) hops.set(y! * W + x!, ty! * W + tx!);
+  const escapes = new Set((s.gimmicks.escapes ?? []).map(([x, y]) => y! * W + x!));
+  let all = 0;
+  for (let i = 0; i < b.tiles.length; i++) if (b.passable(pt(i % W, Math.floor(i / W)), Mover.Walker)) all++;
+  for (const st of s.starts) {
+    const home = st[0]!.y * W + st[0]!.x, seen = new Set([home]), open = [home];
+    while (open.length) {
+      const i = open.pop()!, p = pt(i % W, Math.floor(i / W));
+      const next: number[] = [];
+      const hop = hops.get(i);
+      if (hop !== undefined) next.push(hop);
+      else if (escapes.has(i)) next.push(home);
+      else for (const d of DIRS) if (b.canStep(p, d.x, d.y, Mover.Walker)) next.push(i + d.y * W + d.x);
+      for (const n of next) if (!seen.has(n)) (seen.add(n), open.push(n));
+    }
+    if (seen.size !== all) return false;
+  }
+  return true;
 }
 
 // The last few mazes drawn: a room plays one for a round, and its screens ask for it every frame.

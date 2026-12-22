@@ -268,7 +268,7 @@ export class Room {
         if (!this.game || this.phase !== "playing") return;
         const action = cleanAction(msg.action, this.game.wisps.length, this.game.board.width, this.game.board.height);
         const use = cleanUse(msg.use, this.game.board.width, this.game.board.height);
-        const hv = this.game.cart ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
+        const hv = this.game.braziers.length ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
         this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use, hv });
         return;
       }
@@ -537,7 +537,7 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
  * (the type sees to that), or the room would drop it and the button for it would do nothing.
  */
 const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "mask" | "quarter" | "spot" | "wisp" | "wisp or none" | "player"> = {
-  tent: "nothing", leave: "nothing", arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", ride: "nothing", strike: "player", release: "nothing",
+  tent: "nothing", leave: "nothing", arch: "mask", unmask: "nothing", dive: "quarter", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", ride: "nothing", board: "nothing", alight: "nothing", strike: "player", release: "nothing",
 };
 
 /** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */
@@ -555,7 +555,8 @@ function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): Harves
       // Which mask is taken at the arch: one of the four, or the standard when it doesn't say.
       return order(MASK_KINDS.includes(r.kind as MaskKind) ? { kind: r.kind } : {});
     case "quarter":
-      return int(r.q, 4) ? order({ q: r.q }) : undefined;
+      // (A quarter of Harvest Cross, 0 to 3, or one of Lighthouse Point's dark islands, from 8.)
+      return int(r.q, 32) ? order({ q: r.q }) : undefined;
     case "spot":
       return int(r.x, w) && int(r.y, h) ? order({ x: r.x, y: r.y }) : undefined;
     case "wisp":
