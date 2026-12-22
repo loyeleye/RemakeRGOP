@@ -3161,8 +3161,7 @@ export class World {
     // one with a gold house carved on it for the escapes home. Both runes face the view.)
     lay(plan.isles ? "lighthouse-point/portal-stone" : "boundary-stone", stones);
     lay(plan.isles ? "lighthouse-point/escape-stone" : "boundary-stone", homeStones);
-    // (Its own sea-stone model is being remade; until it lands these stand on the teleporter stone, under a red glow.)
-    lay("lighthouse-point/portal-stone", dangerStones);
+    lay("lighthouse-point/danger-stone", dangerStones);
     // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
     // each post to ride it in.
     const posts: Spot[] = [], ropes: THREE.BufferGeometry[] = [], parked: ParkedSeat[] = [];
