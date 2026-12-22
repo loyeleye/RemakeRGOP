@@ -334,7 +334,7 @@ export const ROAD = { reach: 2, dive: 8 } as const;
  * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
  */
 /** (`size`: the boat, long by wide, in tiles. `off`: how far off the dock, toward the lighthouse, its middle waits: half its width and the jetty.) */
-export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 4.75 } as const;
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 6.2, pier: 3.4 } as const;
 
 /**
  * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island and `home` at home (to kindle).
@@ -357,6 +357,15 @@ export const POINT_GOLD = { count: 8, top: 1, first: 10, gap: 50 } as const;
  * who puts it out by coming within a tile; it is back `back` ticks later where it started. Masks it ignores.
  */
 export const SHADES = { tiers: [4, 3, 1], see: 9, take: 1, shy: 4, back: 4 } as const;
+
+/**
+ * The way the Ferry lies while it waits at a call: broadside to the pier, so its side is against the pier's head and
+ * its ends are clear of it. Of the two ways round, the one nearer the way it was already heading (`was`, radians).
+ */
+export function ferryBerth(call: FerryCall, was: number): number {
+  const a = Math.atan2(call.out.x, -call.out.y), turn = Math.abs(((a - was + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+  return turn <= Math.PI / 2 ? a : a + Math.PI;
+}
 
 /** One of the Ferry's calls: at which island (its number among the dark ones), its dock, the tick of each lap it arrives and how long it waits. */
 /** (`out` is the way the dock's pier runs, straight out from its shore: a unit step. The Ferry waits off the dock that way.) */

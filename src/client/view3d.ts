@@ -21,7 +21,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, FERRY, ferryRound, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1994,7 +1994,7 @@ export class World {
   /** Lighthouse Point: the lighthouse, the Ferry and its docks, each island's value over its brazier, and the nightshades. */
   /** Lighthouse Point: how high the Ferry's deck is over the water, for whoever rides it (it goes by which boat is drawn). */
   private ferryDeck = 0.85;
-  private point: { all: THREE.Group; boat: THREE.Group; lamp: THREE.Mesh; labels: { sp: THREE.Sprite; cv: HTMLCanvasElement; tex: THREE.CanvasTexture; key: string }[]; shades: Map<number, THREE.Sprite>; was: { x: number; y: number; tick: number } | null; at: { x: number; y: number } | null } | null = null;
+  private point: { all: THREE.Group; boat: THREE.Group; calls: FerryCall[]; lamp: THREE.Mesh; labels: { sp: THREE.Sprite; cv: HTMLCanvasElement; tex: THREE.CanvasTexture; key: string }[]; shades: Map<number, THREE.Sprite>; was: { x: number; y: number; tick: number } | null; at: { x: number; y: number } | null } | null = null;
   /** The glare is drawn by itself, over the finished frame: in the main scene its white would bloom across the whole screen. */
   private glareScene = new THREE.Scene();
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
@@ -4517,20 +4517,22 @@ export class World {
         const dx = k.out.x, dy = k.out.y, d = 1, jetty = new THREE.Group();
         // (A broad pier of pale planks on dark piles, with a lit lantern post at each seaward corner and a tall
         // signal lamp at its head: it has to read as a dock from the far side of an island. Ladi, 22 Dec.)
-        const LEN = 4.4, WIDE = 2.4;
+        const LEN = FERRY.pier, WIDE = 2.4, HEAD = LEN - 0.6 - 0.25;
         for (let i = 0; i < 8; i++) put(new THREE.Mesh(new THREE.BoxGeometry(LEN / 8 - 0.06, 0.12, WIDE), i % 2 ? plank : plank2), -0.6 + (i + 0.5) * (LEN / 8), 0.42, 0, jetty);
         for (const side of [1, -1]) {
           put(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.16, 0.14), wood), -0.6 + LEN / 2, 0.36, side * (WIDE / 2 - 0.05), jetty);
-          for (const px of [-0.4, 1.0, 2.4, 3.7]) put(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), wood), px, 0.1, side * (WIDE / 2), jetty);
-          const post = put(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.7, 6), wood), 3.7, 1.3, side * (WIDE / 2), jetty);
+          for (const px of [-0.4, 0.75, 1.9, HEAD]) put(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), wood), px, 0.1, side * (WIDE / 2), jetty);
+          const post = put(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.7, 6), wood), HEAD, 1.3, side * (WIDE / 2), jetty);
           void post;
-          put(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.3), lampGlass), 3.7, 2.25, side * (WIDE / 2), jetty);
+          put(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.3), lampGlass), HEAD, 2.25, side * (WIDE / 2), jetty);
           const halo = glowSprite("#ffd98a", 1.9, 0.6);
-          put(halo, 3.7, 2.25, side * (WIDE / 2), jetty);
+          put(halo, HEAD, 2.25, side * (WIDE / 2), jetty);
         }
-        // Mooring rope along the sides, and the pier's own pool of lamplight on the planks.
-        const lightPool = glowSprite("#ffc870", 5.5, 0.22);
-        put(lightPool, 2.2, 0.7, 0, jetty);
+        // The pier's own pool of lamplight on the planks.
+        // (Laid flat just over the deck: a sprite standing in it was cut off by the planks along a hard line.)
+        const lightPool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({ map: GLOW, color: "#ffc870", transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
+        lightPool.rotation.x = -Math.PI / 2;
+        put(lightPool, HEAD - 0.6, 0.5, 0, jetty);
         jetty.rotation.y = -Math.atan2(dy / d, dx / d);
         put(jetty, this.worldX(b, k.dock.x), Math.max(0, this.groundY(b, k.dock.x, k.dock.y)), this.worldZ(b, k.dock.y));
       }
@@ -4583,7 +4585,7 @@ export class World {
         put(sp, this.worldX(b, c.x + x), this.groundY(b, c.x + x, c.y + y) + 4.2, this.worldZ(b, c.y + y));
         return { sp, cv, tex, key: "" };
       });
-      this.point = { all, boat, lamp, labels, shades: new Map(), was: null, at: null };
+      this.point = { all, boat, lamp, labels, calls, shades: new Map(), was: null, at: null };
       this.scene.add(all);
     }
     const pt = this.point, f = hv.ferry;
@@ -4597,6 +4599,9 @@ export class World {
     const k = Math.min(1, st.t), fx = pt.was.x + (f.x - pt.was.x) * k, fy = pt.was.y + (f.y - pt.was.y) * k;
     pt.boat.position.set(this.worldX(b, fx), 0.12 + 0.05 * Math.sin(time * 2.1), this.worldZ(b, fy));
     if (Math.hypot(f.x - pt.was.x, f.y - pt.was.y) > 0.05) pt.boat.rotation.y = -Math.atan2(f.y - pt.was.y, f.x - pt.was.x);
+    // At a dock it lies broadside to the pier, its side against the pier's head.
+    const berth = f.at >= 0 ? pt.calls.find((q) => q.isle === f.at) : undefined;
+    if (berth) pt.boat.rotation.y = -ferryBerth(berth, -pt.boat.rotation.y);
     pt.boat.rotation.z = 0.03 * Math.sin(time * 1.6);
     (pt.lamp.material as THREE.MeshBasicMaterial).color.setScalar(0.9 + 0.1 * Math.sin(time * 5));
     // The signs: the island's value, ringed in its holder's colour, with the tally under it. Redrawn only on a change.

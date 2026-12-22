@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, beamSound, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { FERRY, ferryRound, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
+import { FERRY, ferryBerth, ferryRound, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -1034,6 +1034,9 @@ function ferryRiders(now: GameSnapshot) {
   const from = ferryWas && ferryWas.tick === now.tick - 1 ? ferryWas : f;
   // Each rider has a place on the deck (four across, in rows along it), turned with the boat; cargo lies down its middle.
   if (Math.hypot(f.x - from.x, f.y - from.y) > 0.05) ferryHead = Math.atan2(f.y - from.y, f.x - from.x);
+  // (At a dock it lies broadside to the pier, as it is drawn.)
+  const berth = f.at >= 0 ? ferryCalls().find((k) => k.isle === f.at) : undefined;
+  if (berth) ferryHead = ferryBerth(berth, ferryHead);
   const ux = Math.cos(ferryHead), uy = Math.sin(ferryHead), rows = Math.max(1, Math.floor((FERRY.size[0] - 2.5) / 1.2) + 1);
   const place = (i: number, across: number) => {
     const along = ((i % rows) - (rows - 1) / 2) * 1.2;
