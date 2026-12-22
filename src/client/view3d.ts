@@ -3308,6 +3308,41 @@ export class World {
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
       const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = this.groundY(b, h.x, h.y);
+      // Lighthouse Point's homes take no wisps, so no fire burns there to be mistaken for a brazier (Ladi, 22 Dec):
+      // a tall lashed-timber lantern tower stands at each, with a steady pale lamp and no flame.
+      if (plan.isles && Math.abs(Math.abs(h.x - c.x) - plan.home) <= 1 && Math.abs(Math.abs(h.y - c.y) - plan.home) <= 1) {
+        const tower = new THREE.Group();
+        const timber = new THREE.MeshStandardMaterial({ color: "#8a6a48", roughness: 0.9, emissive: "#2a1c10", emissiveIntensity: 0.6 });
+        const rope = new THREE.MeshStandardMaterial({ color: "#d8c9a0", roughness: 1, emissive: "#3a3424", emissiveIntensity: 0.5 });
+        const glass = new THREE.MeshBasicMaterial({ color: "#fff4cf" });
+        for (let k = 0; k < 3; k++) {
+          const a = (k / 3) * Math.PI * 2 + 0.5, leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 3.5, 6), timber);
+          leg.position.set(Math.cos(a) * 0.42, 1.7, Math.sin(a) * 0.42);
+          leg.rotation.set(Math.sin(a) * 0.24, 0, -Math.cos(a) * 0.24);
+          tower.add(leg);
+        }
+        for (const [y, r] of [[1.2, 0.36], [2.5, 0.2]] as const) {
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(r, 0.035, 5, 12), rope);
+          tie.rotation.x = Math.PI / 2;
+          tie.position.y = y;
+          tower.add(tie);
+        }
+        const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.1, 8), timber);
+        deck.position.y = 3.4;
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.34, 0.9, 8), glass);
+        lamp.position.y = 3.92;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.42, 8), new THREE.MeshStandardMaterial({ color: "#c9b070", roughness: 1, emissive: "#4a3c1c", emissiveIntensity: 0.8 }));
+        roof.position.y = 4.58;
+        tower.add(deck, lamp, roof);
+        tower.position.set(x, up, z);
+        tower.scale.setScalar(1.45);
+        g.add(tower);
+        const halo = glowSprite("#fff0c0", 4.2, 0.5);
+        halo.position.set(x, up + 5.7, z);
+        g.add(halo);
+        pools.push([h.x, h.y, 8, "rgba(255,236,190,0.8)"]);
+        continue;
+      }
       baskets.push({ x, y: up, z, sx: 1.25, sy: 1.25, sz: 1.25 });
       pools.push([h.x, h.y, 8, "rgba(255,160,70,0.95)"]);
       const fire = particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
@@ -4475,17 +4510,27 @@ export class World {
       });
       put(tower, cx, g0, cz);
       // A jetty at each island's dock, out over the water toward the lighthouse.
-      const wood = mat("#6d5238", "#1a120a", 0.5);
+      const wood = mat("#6d5238", "#1a120a", 0.5), plank = mat("#c9a878", "#3a2a16", 0.7), plank2 = mat("#b8935f", "#33230f", 0.7);
+      const lampGlass = new THREE.MeshBasicMaterial({ color: "#ffe2a0" });
       const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)));
       for (const k of calls) {
         const dx = c.x - k.dock.x, dy = c.y - k.dock.y, d = Math.hypot(dx, dy) || 1, jetty = new THREE.Group();
-        put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.1), wood), 1.1, 0.32, 0, jetty);
-        for (const [px, pz] of [[0, 0.5], [0, -0.5], [2.3, 0.5], [2.3, -0.5]] as const) put(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 6), wood), px, 0.25, pz, jetty);
-        put(new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffd98a" })), 2.3, 0.85, 0.5, jetty);
-        withModel("lighthouse-point/jetty", (o) => {
-          for (const ch of [...jetty.children]) ch.visible = false;
-          jetty.add(o);
-        });
+        // (A broad pier of pale planks on dark piles, with a lit lantern post at each seaward corner and a tall
+        // signal lamp at its head: it has to read as a dock from the far side of an island. Ladi, 22 Dec.)
+        const LEN = 4.4, WIDE = 2.4;
+        for (let i = 0; i < 8; i++) put(new THREE.Mesh(new THREE.BoxGeometry(LEN / 8 - 0.06, 0.12, WIDE), i % 2 ? plank : plank2), -0.6 + (i + 0.5) * (LEN / 8), 0.42, 0, jetty);
+        for (const side of [1, -1]) {
+          put(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.16, 0.14), wood), -0.6 + LEN / 2, 0.36, side * (WIDE / 2 - 0.05), jetty);
+          for (const px of [-0.4, 1.0, 2.4, 3.7]) put(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), wood), px, 0.1, side * (WIDE / 2), jetty);
+          const post = put(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.7, 6), wood), 3.7, 1.3, side * (WIDE / 2), jetty);
+          void post;
+          put(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.3), lampGlass), 3.7, 2.25, side * (WIDE / 2), jetty);
+          const halo = glowSprite("#ffd98a", 1.9, 0.6);
+          put(halo, 3.7, 2.25, side * (WIDE / 2), jetty);
+        }
+        // Mooring rope along the sides, and the pier's own pool of lamplight on the planks.
+        const lightPool = glowSprite("#ffc870", 5.5, 0.22);
+        put(lightPool, 2.2, 0.7, 0, jetty);
         jetty.rotation.y = -Math.atan2(dy / d, dx / d);
         put(jetty, this.worldX(b, k.dock.x), Math.max(0, this.groundY(b, k.dock.x, k.dock.y)), this.worldZ(b, k.dock.y));
       }

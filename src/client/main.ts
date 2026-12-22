@@ -1194,6 +1194,8 @@ function renderHarvest() {
       if (h.role !== "landing" && hvScale) (cam.scale = hvScale), (hvScale = 0);
     }
     if (h.role === "landing") cam.follow = false;
+    // Sent home: the view goes with you at once, wherever you had moved it to.
+    if (h.role === "down") cam.follow = true;
     // Put out by a defender: the screen goes white for a moment as the mask goes into the light, and you are told who.
     if (h.role === "down" && hvRole === "mask") {
       putOutFlash();
@@ -2039,6 +2041,8 @@ const stickEnd = () => {
 stick.addEventListener("pointerup", stickEnd);
 stick.addEventListener("pointercancel", stickEnd);
 /** The tick of the last teleport the camera answered, and whether the viewer was on a caravan last frame. */
+/** Where you stood at the last tick seen, to notice being moved a long way at once. */
+let jumpAt: { x: number; y: number; tick: number } | null = null;
 let portSeen = -1;
 let wasRiding = false;
 $("ride-cam").onclick = () => {
@@ -2691,6 +2695,9 @@ function frame(now: number) {
   const ride = snap.caravans?.find((c) => c.riders.includes(me));
   if (mine?.port && portSeen !== snap.tick) cam.follow = true;
   if (mine?.port) portSeen = snap.tick;
+  // Moved a long way in one step (sent home by a hit, surfaced from a dive): the view finds you again.
+  if (mine && jumpAt && jumpAt.tick !== snap.tick && Math.max(Math.abs(mine.x - jumpAt.x), Math.abs(mine.y - jumpAt.y)) > 8) cam.follow = true;
+  if (mine && jumpAt?.tick !== snap.tick) jumpAt = { x: mine.x, y: mine.y, tick: snap.tick };
   if (ride && !wasRiding) cam.follow = true;
   if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
   wasRiding = !!ride;
