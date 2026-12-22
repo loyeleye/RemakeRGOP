@@ -400,7 +400,7 @@ const FEATURED_LINES: Record<string, string> = {
   "six-hearths": "A desert town with day and night",
   "aqueduct-courts": "A canal town on cracking ice",
   "dark-harvest": "A ploughed plain crossed by lantern light",
-  "lighthouse-point": "Dark islands round a lighthouse",
+  "lighthouse-point": "Dark islands around a lighthouse",
 };
 const MODE_NAMES: Record<MatchMode, string> = { timed: "Timed", score: "Score", bonfire: "Bonfire", lastlight: "Last light", harvest: "Dark Harvest" };
 /** The one match type a map is made for (the big Bonfire maps, Harvest Cross), or null for a map that plays every type. */
@@ -646,7 +646,7 @@ const MODE_HINTS: Record<MatchMode, string> = {
 /** The hint for a match type on a given map: Lighthouse Point plays Dark Harvest without a centre or a cart. */
 function modeHint(mode: MatchMode, shrine?: string): string {
   if (mode === "harvest" && shrine && shrineById(shrine).gimmicks.harvest?.isles)
-    return "Each dark island has a value. Bank wisps at its brazier to build your guild's tally there; rivals' wisps wear it down. When the Ferry calls, the guild holding the island is paid its value. Teleporters link the islands and lead somewhere new every round, or ride the Ferry from an island's dock. The beam puts out any mask it reaches, and nightshades guard the lighthouse island. Most points when time runs out wins.";
+    return "Bank wisps at an island's brazier to take hold of it. When the Ferry docks there, the guild holding the island scores its value. Get around by teleporter or ride the Ferry. The lighthouse beam knocks out masks, and nightshades guard the golden wisps on the lighthouse island. Highest score when time runs out wins.";
   return MODE_HINTS[mode];
 }
 
@@ -1072,10 +1072,10 @@ function harvestNews(was: GameSnapshot | null, now: GameSnapshot) {
   if (!was?.harvest || !now.harvest) return;
   const a = was.players.find((p) => p.id === me), b = now.players.find((p) => p.id === me);
   // Lighthouse Point: the Ferry has paid my guild for an island, or a nightshade is on me.
-  for (const k of now.harvest.ferry?.paid ?? []) if (b && k.guild === b.guild) toast(`The Ferry paid your guild ${k.points} for an island`);
+  for (const k of now.harvest.ferry?.paid ?? []) if (b && k.guild === b.guild) toast(`Ferry payout: +${k.points}`);
   if (b?.hurt?.by === "shade" && b.hurt.at === now.tick && performance.now() - shadeTold > 6000) {
     shadeTold = performance.now();
-    toast("A nightshade is on you: it takes a point from your guild every moment it stays");
+    toast("Nightshade! It drains your guild's points while it's on you");
   }
   if (!a?.hv || !b?.hv || a.hv.role !== "gatherer" || b.hv.role !== "gatherer") return;
   const hit = b.hurt?.by === "eye" && b.hurt.at === now.tick;
@@ -1209,7 +1209,7 @@ function renderHarvest() {
     if (h.role === "down" && hvRole === "mask") {
       putOutFlash();
       const by = h.by !== undefined ? snap?.players.find((q) => q.id === h.by)?.name : undefined;
-      toast(h.swept ? "Caught by the lighthouse beam" : by ? `Defeated by ${by}` : "Defeated by a defender");
+      toast(h.swept ? "Caught in the lighthouse beam" : by ? `Defeated by ${by}` : "Defeated by a defender");
     }
     hvRole = h.role;
     hvAim = null;
@@ -1251,9 +1251,9 @@ function renderHarvest() {
   else if (h.role === "aboard") {
     // Lighthouse Point, on the Ferry: off at any dock it calls at, or stay aboard.
     const f = snap.harvest?.ferry, secs = f ? hvSecs(f.left) : 0;
-    chip = { name: "On the Ferry", sub: f && f.at >= 0 ? "leaves in" : "next dock in", secs };
-    need = f && f.at >= 0 ? "At a dock. Step off here, or stay aboard for the next island" : "Nothing reaches you on the Ferry";
-    btns.push({ k: "alight", label: "Step off", ico: "land", key: "F", big: true, tip: "Step off onto this island's dock, with the wisps you brought", off: !f || f.at < 0, why: "The Ferry is between docks" });
+    chip = { name: "Aboard the Ferry", sub: f && f.at >= 0 ? "departs in" : "docks in", secs };
+    need = f && f.at >= 0 ? "Docked. Step off, or ride on to the next island" : "You're safe aboard the Ferry";
+    btns.push({ k: "alight", label: "Step off", ico: "land", key: "F", big: true, tip: "Go ashore with your wisps", off: !f || f.at < 0, why: "Wait for the next dock" });
   } else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
@@ -1286,8 +1286,8 @@ function renderHarvest() {
     else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${cancel}`;
     else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Tap to turn it" : "It follows your mouse"}. ${cancel}`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
-    else if (h.dive) need = "Under the sea on the drowned road…";
-    else if (road?.coming) need = road.here ? "The beam is coming! Dive now" : "The beam is coming! Get to the drowned road, the ring of pale stones on your shore, and dive";
+    else if (h.dive) need = "Diving…";
+    else if (road?.coming) need = road.here ? "The beam is coming! Dive now" : "The beam is coming! Dive at the ring of pale stones on the shore";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
     else if (kind === "cage") idle = h.unseen ? `Hold ${touch ? "Catch" : "G"} to open a catch unseen: the longer, the wider. Rivals within ${HARVEST.cageHear} tiles hear it` : "They can still see you, for a moment";
     else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
@@ -1295,7 +1295,7 @@ function renderHarvest() {
     btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck || gazing, why: off ? "The mask is already coming off" : gazing ? lockedWhy : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
     // Lighthouse Point: by an end of the drowned road, a button for each place it goes from here.
     for (const r of road?.ways ?? [])
-      btns.push({ k: `dive${r.to}`, label: r.label, ico: "jump", key: r.key, tip: `Dive along the drowned road: you surface ${r.where} about ${Math.round((ROAD.dive * TICK_MS) / 1000)} seconds later, out of the beam's reach while you're under`, off: gazing || stuck, why: gazing ? lockedWhy : "Stuck for a moment" });
+      btns.push({ k: `dive${r.to}`, label: r.label, ico: "jump", key: r.key, tip: `Dive under the beam and surface ${r.where} in about ${Math.round((ROAD.dive * TICK_MS) / 1000)} seconds`, off: gazing || stuck, why: gazing ? lockedWhy : "Stuck for a moment" });
     if (k.jumps) {
       const wait = h.jumpIn !== undefined;
       btns.push({ k: "jump", label: "Jump", ico: "jump", key: "J", tip: `Leap up to ${HARVEST.jump} tiles`, on: hvAim === "jump", off: wait || gazing, why: gazing && !wait ? lockedWhy : `Jump is ready again in ${hvSecs(h.jumpIn)}s`, badge: wait ? `${hvSecs(h.jumpIn)}` : undefined, left: wait ? 1 - part(h.jumpIn, HARVEST.jumpEvery) : h.jump !== undefined ? 1 - part(h.jump, HARVEST.jumpCharge) : undefined });
@@ -1347,13 +1347,13 @@ function renderHarvest() {
       const here = hvQuarterAt(Math.round(mine.x), Math.round(mine.y)) - ISLE0, t = tallies[here];
       if (t) {
         const [holder, tally, value] = t;
-        chip ??= { name: `Island worth ${value}`, sub: holder < 0 ? "unclaimed" : holder === mine.guild ? `yours, tally ${tally}` : `${GUILD_NAMES[holder]}'s, tally ${tally}` };
+        chip ??= { name: `Island · ${value} pts`, sub: holder < 0 ? "Unclaimed" : holder === mine.guild ? `Yours · Hold ${tally}` : `${GUILD_NAMES[holder]} · Hold ${tally}` };
         const call = ferryCalls().find((k) => k.isle === here);
         const due = f.at === here ? 0 : f.next === here ? f.left : -1;
-        if (!need && due > 0 && due <= 16) idle = `The Ferry calls here in ${hvSecs(due)}s: it pays whoever holds the island`;
+        if (!need && due > 0 && due <= 16) idle = `Ferry arrives in ${hvSecs(due)}s. Hold the island to get paid`;
         if (call && f.at === here && Math.max(Math.abs(call.dock.x - mine.x), Math.abs(call.dock.y - mine.y)) <= FERRY.reach)
-          btns.push({ k: "board", label: "Board", ico: "line", key: "F", tip: "Step onto the Ferry with the wisps your staff holds. It calls at every island in turn", badge: `${hvSecs(f.left)}` });
-        else if (!need && f.at === here) idle = "The Ferry is in. Its dock is on the shore facing the lighthouse";
+          btns.push({ k: "board", label: "Board", ico: "line", key: "F", tip: "Board with the wisps you're holding. The Ferry stops at every island", badge: `${hvSecs(f.left)}` });
+        else if (!need && f.at === here) idle = "The Ferry is here. Board at the dock facing the lighthouse";
       }
     }
     // Beside a lantern line's post: one press to take the line, with no need to find the post's very tile.

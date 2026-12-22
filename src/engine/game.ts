@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, POINT_GOLD, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -1420,7 +1420,9 @@ export class Game {
     if (this.harvesting && this.shrine.gimmicks.harvest?.isles) this.shadeTick();
     for (const w of this.wisps) w.pullers = [];
     if (this.opts.powerups) this.powerTick();
-    if (this.opts.golden) (this.opts.harvest ? this.harvestGold() : this.goldTick());
+    // (Lighthouse Point's golden wisps are part of the map: they come whether or not the lobby's golden wisp setting is on.)
+    if (this.shrine.gimmicks.harvest?.isles && this.opts.harvest) this.pointGold();
+    else if (this.opts.golden) (this.opts.harvest ? this.harvestGold() : this.goldTick());
     this.goldLoose();
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
@@ -2239,7 +2241,7 @@ export class Game {
   private pointFields: Pt[][] | null = null;
   /**
    * Lighthouse Point: a wisp goes where its guild is shortest of them. Each guild keeps POINT_WISPS.isle on every dark
-   * island, .light on the lighthouse island (on any tier) and .home at home, so one banked comes back on the same ground.
+   * island and .home at home, so one banked comes back on the same ground. None lie on the lighthouse island (see pointGold).
    */
   private placePointWisp(w: Wisp, taken: Set<string>): boolean {
     const plan = this.shrine.gimmicks.harvest, isles = plan?.isles;
@@ -2275,7 +2277,7 @@ export class Game {
     }
     const have = new Array<number>(n + 2).fill(0);
     for (const o of this.wisps) if (o !== w && o.guild === w.guild) have[one(ground(o.pos))]!++;
-    const want = (k: number) => (k < n ? POINT_WISPS.isle : k === n ? POINT_WISPS.light : POINT_WISPS.home);
+    const want = (k: number) => (k < n ? POINT_WISPS.isle : k === n ? 0 : POINT_WISPS.home);
     let short: number[] = [], most = 0;
     for (let k = 0; k <= n + 1; k++) {
       const d = want(k) - have[k]!;
@@ -2284,8 +2286,7 @@ export class Game {
     }
     if (!short.length) return false;
     const k = short[this.rng.int(short.length)]!;
-    // On the lighthouse island the tier is drawn afresh, each as likely as the next.
-    const spots = k < n ? this.pointFields[k]! : k === n ? this.pointFields[n + this.rng.int(tiers)]! : this.shrine.wispSpawns[w.guild] ?? [];
+    const spots = k < n ? this.pointFields[k]! : this.shrine.wispSpawns[w.guild] ?? [];
     const free = spots.filter((s) => !taken.has(key(s)));
     const from = free.length ? free : spots;
     if (!from.length) return false;
@@ -4092,6 +4093,56 @@ export class Game {
       w.stirred = false;
       w.idle = 0;
       this.goldOf[q] = w.id;
+    }
+  }
+
+  private tierBag: number[] = [];
+  /** A tier of the lighthouse island, each as likely as the next: drawn from a shuffled bag of the three, so no run of draws leaves one out. */
+  private pointTier(): number {
+    if (!this.tierBag.length) {
+      this.tierBag = SHADES.tiers.map((_, t) => t);
+      for (let i = this.tierBag.length - 1; i > 0; i--) {
+        const j = this.rng.int(i + 1);
+        [this.tierBag[i], this.tierBag[j]] = [this.tierBag[j]!, this.tierBag[i]!];
+      }
+    }
+    return this.tierBag.pop()!;
+  }
+  private pointGoldOf: (number | null)[] = [];
+  private pointGoldNext: number[] = [];
+  /**
+   * Lighthouse Point: the lighthouse island keeps POINT_GOLD.count golden wisps, each set down on a tier drawn at
+   * random, and POINT_GOLD.top more that are always on its top tier. Each is one of a guild's own loose wisps turned golden (the guild with the fewest of its own out as gold
+   * gives the next), and goes back to its guild's islands once it is banked.
+   */
+  private pointGold() {
+    const isles = this.shrine.gimmicks.harvest?.isles, fields = this.pointFields;
+    if (!isles || !fields) return;
+    const n = isles.dark.length;
+    for (let k = 0; k < POINT_GOLD.count + POINT_GOLD.top; k++) {
+      this.pointGoldNext[k] ??= POINT_GOLD.first;
+      const id = this.pointGoldOf[k];
+      if (id !== null && id !== undefined) {
+        if (this.wisps[id]?.golden) continue;
+        this.pointGoldOf[k] = null;
+        this.pointGoldNext[k] = this.tick + POINT_GOLD.gap;
+      }
+      if (this.tick < this.pointGoldNext[k]!) continue;
+      const taken = new Set(this.wisps.map((w) => key(w.pos)));
+      const spots = fields[n + (k < POINT_GOLD.count ? this.pointTier() : SHADES.tiers.length - 1)]!.filter((s) => !taken.has(key(s)));
+      const out = new Array<number>(this.teams).fill(0);
+      for (const w of this.wisps) if (w.golden) out[w.home ?? w.guild]!++;
+      const least = Math.min(...out);
+      const pool = this.wisps.filter((w) => !w.golden && out[w.guild] === least && w.holder === null && !w.touched && w.frozen <= this.tick && w.lead === null);
+      if (!spots.length || !pool.length) continue;
+      const w = pool[this.rng.int(pool.length)]!;
+      this.letGo(w);
+      w.pos = w.prev = spots[this.rng.int(spots.length)]!;
+      w.target = null;
+      w.golden = true;
+      w.stirred = false;
+      w.idle = 0;
+      this.pointGoldOf[k] = w.id;
     }
   }
 
