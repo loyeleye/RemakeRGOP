@@ -726,7 +726,8 @@ describe("the bot banks wisps on every shrine", () => {
       expect(g.scores[0]).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 3);
       // The big islands are the low-scoring ones. (Bonfire has no banking to pace.)
       // (Nine minutes of Dark Harvest, against the two of a timed round.)
-      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 60 : 30);
+      // (On the islands a lone guild holds every island it banks on, so the Ferry pays it each time: 57 to 81 over six rounds, measured 22 Dec.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 110 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.
     it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {
