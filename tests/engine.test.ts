@@ -6640,7 +6640,25 @@ describe("Lighthouse Point", () => {
     expect([g.standers.length, extras()]).toEqual([base, 0]);
   });
 
-  it("has nightshades keep away from every offspring on the lighthouse island, a guild's mask and an Evil Eye's alike", () => {
+  it("moves a nightshade one tile every two ticks toward a gatherer it sees", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const shade = g.standers[0]!, tier = b.level(shade.pos), start = shade.pos;
+    const spots: Pt[] = [];
+    for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const q = pt(start.x + dx, start.y + dy); if (b.inside(q) && b.passable(q, Mover.Walker) && b.level(q) === tier && Math.round(Math.hypot(dx, dy)) === 7) spots.push(q); }
+    const prey = g.players[0]!, at = spots[0]!;
+    let steps = 0;
+    for (let i = 0; i < 6; i++) {
+      prey.pos = prey.prev = at;
+      const was = shade.pos;
+      g.step();
+      if (shade.pos.x !== was.x || shade.pos.y !== was.y) steps++;
+      expect(Math.max(Math.abs(shade.pos.x - was.x), Math.abs(shade.pos.y - was.y))).toBeLessThanOrEqual(1);
+    }
+    expect(steps).toBe(3);
+  });
+
+  it("has nightshades ignore every offspring on the lighthouse island, a guild's mask and an Evil Eye's alike", () => {
     for (const evil of [false, true]) {
       const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
       const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
@@ -6654,10 +6672,9 @@ describe("Lighthouse Point", () => {
       else { const m = g.players[1]!; m.hv = { ...m.hv!, role: "mask" }; m.pos = m.prev = by; }
       const start = shade.pos;
       g.step();
-      // It backs off from the offspring; it does not close on the gatherer behind it.
+      // It comes on for the gatherer as if the offspring were not there.
       expect(shade.out).toBe(false);
-      expect(Math.hypot(by.x - shade.pos.x, by.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(by.x - start.x, by.y - start.y));
-      expect(Math.hypot(at.x - shade.pos.x, at.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(at.x - start.x, at.y - start.y) - 0.5);
+      expect(Math.hypot(at.x - shade.pos.x, at.y - shade.pos.y)).toBeLessThan(Math.hypot(at.x - start.x, at.y - start.y));
     }
   });
 

@@ -2133,6 +2133,10 @@ stick.addEventListener("pointercancel", stickEnd);
 /** Where you stood at the last tick seen, to notice being moved a long way at once. */
 let jumpAt: { x: number; y: number; tick: number } | null = null;
 let portSeen = -1;
+/** Farther than this from where you land, the view cuts there; and the tick it last did, and when the view last followed. */
+const FAR_CUT = 40;
+let camCut = -1;
+let followAt = 0;
 let wasRiding = false;
 $("ride-cam").onclick = () => {
   cam.follow = !cam.follow;
@@ -2797,9 +2801,13 @@ function draw(now: number) {
   // you had moved the view away. Boarding a caravan locks it to the ride until you move the view yourself.
   const ride = snap.caravans?.find((c) => c.riders.includes(me));
   if (mine?.port && portSeen !== snap.tick) cam.follow = true;
+  // Moved a long way in one step (sent home by a hit, surfaced from a dive, a teleport whose tick was never drawn): the view finds you again.
+  const leapt = !!mine && !!jumpAt && jumpAt.tick !== snap.tick && Math.max(Math.abs(mine.x - jumpAt.x), Math.abs(mine.y - jumpAt.y)) > 8;
+  if (leapt) cam.follow = true;
+  // Across the sea (Lighthouse Point's teleporters carry you a hundred tiles and more), the view cuts to where you land:
+  // gliding there showed open water for seconds on a slow frame rate, which read as the view not moving at all (Ladi, 22 Dec).
+  if (mine && cam.follow && ((mine.port && portSeen !== snap.tick) || leapt) && Math.hypot(mine.x + 0.5 - cam.cx, mine.y + 0.5 - cam.cy) > FAR_CUT) (cam.cx = mine.x + 0.5), (cam.cy = mine.y + 0.5), (camCut = snap.tick);
   if (mine?.port) portSeen = snap.tick;
-  // Moved a long way in one step (sent home by a hit, surfaced from a dive): the view finds you again.
-  if (mine && jumpAt && jumpAt.tick !== snap.tick && Math.max(Math.abs(mine.x - jumpAt.x), Math.abs(mine.y - jumpAt.y)) > 8) cam.follow = true;
   if (mine && jumpAt?.tick !== snap.tick) jumpAt = { x: mine.x, y: mine.y, tick: snap.tick };
   if (ride && !wasRiding) cam.follow = true;
   if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
@@ -2812,15 +2820,20 @@ function draw(now: number) {
   document.body.classList.toggle("riding", !!ride && !ride.standing);
   if (cam.follow && mine) {
     if (cam.compact || cam.zoomedIn) {
-      const tx = mine.px + (mine.x - mine.px) * t + 0.5;
-      const ty = mine.py + (mine.y - mine.py) * t + 0.5;
-      cam.cx += (tx - cam.cx) * 0.2;
-      cam.cy += (ty - cam.cy) * 0.2;
+      // After a cut the view stays on the landing: your figure is still drawn crossing from where you left for the rest of that tick.
+      const cut = camCut === snap.tick;
+      const tx = (cut ? mine.x : mine.px + (mine.x - mine.px) * t) + 0.5;
+      const ty = (cut ? mine.y : mine.py + (mine.y - mine.py) * t) + 0.5;
+      // The same glide at any frame rate: a fifth of the way each sixtieth of a second.
+      const ease = 1 - Math.pow(0.8, Math.min(12, (now - followAt) / (1000 / 60)));
+      cam.cx += (tx - cam.cx) * ease;
+      cam.cy += (ty - cam.cy) * ease;
     } else {
       cam.cx = shrine.board.width / 2;
       cam.cy = shrine.board.height / 2 + 0.5;
     }
   }
+  followAt = now;
   cam.clamp(shrine.board);
   const flames = new Map<number, Flame>(room.players.map((p) => [p.id, p.flame]));
   const lit = document.body.classList.contains("touch") ? padTarget() : hoverWisp;

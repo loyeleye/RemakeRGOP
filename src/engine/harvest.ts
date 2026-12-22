@@ -352,15 +352,15 @@ export const POINT_GOLD = { count: 8, top: 1, first: 10, gap: 50 } as const;
 
 /**
  * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.
- * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile a tick. One that reaches a gatherer
+ * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile every `pace` ticks (Ladi, 22 Dec: 2, and 2 points a strike). One that reaches a gatherer
  * (within a tile) strikes once: it takes `hit` points from their guild, never below 0, and is gone, to appear `back`
  * ticks later somewhere else on its tier, at least `far` tiles from any gatherer. It keeps `shy` tiles clear of a
- * defender, who puts it out by coming within a tile; that one is back `back` ticks later where it started. It keeps the
- * same `shy` tiles clear of every offspring, a guild's masks and an Evil Eye's alike, and never comes back beside one.
+ * defender, who puts it out by coming within a tile; that one is back `back` ticks later where it started. Offspring, a
+ * guild's masks and an Evil Eye's alike, mean nothing to it: it neither keeps away from them nor goes for them.
  * The island answers to scoring (Ladi, 22 Dec): for every `per` points all guilds have banked on it in the last `tab`
  * ticks (30 s) one more nightshade walks it, up to `most` more, on a tier drawn at random. As the tab falls the extras go.
  */
-export const SHADES = { tiers: [2, 1, 1], see: 9, hit: 5, shy: 4, back: 4, far: 12, tab: 50, per: 10, most: 8 } as const;
+export const SHADES = { tiers: [2, 1, 1], see: 9, hit: 2, pace: 2, shy: 4, back: 4, far: 12, tab: 50, per: 10, most: 8 } as const;
 
 /**
  * The way the Ferry lies while it waits at a call: broadside to the pier, so its side is against the pier's head and
