@@ -3915,31 +3915,28 @@ export class World {
             float r = length(t), shrink = smoothstep(uPlaza.x, uPlaza.x + uPlaza.y, r);
             float e = m - ((uBand.x + uBand.y * pow(min(1.0, r / uBand.z), 1.3) + 1.0) * shrink - 1.0);
             float q = -t.y > abs(t.x) ? 0.0 : t.x > abs(t.y) ? 1.0 : t.y > abs(t.x) ? 2.0 : 3.0;
-            // As Ladi drew it (21 Dec): what the mask may see (its own quarter, and the plaza), a clean
-            // band of light all round that, and nothing past it. The light is the two bands along its own
-            // quarter, and a ring round the plaza wherever another quarter lies behind it.
+            // Its own quarter, and the plaza every quarter opens onto. Round the plaza, where another
+            // quarter lies behind it, the light closes in a ring as wide as the bands there, so the plaza
+            // opens only toward its own quarter (Ladi, 21 Dec).
             bool own = abs(q - uQuarter) < 0.5, plaza = r < uPlaza.x;
             bool mine = e > 0.0 && (own || plaza);
-            vec2 u = uQuarter < 0.5 ? vec2(0.0, -1.0) : uQuarter < 1.5 ? vec2(1.0, 0.0) : uQuarter < 2.5 ? vec2(0.0, 1.0) : vec2(-1.0, 0.0);
-            float ahead = dot(t, u), ringOut = uPlaza.x + uPlaza.y;
-            // How much of this tile is light: its own two bands, and the ring.
-            float onBand = (1.0 - smoothstep(-0.3, 0.3, e)) * smoothstep(-0.5, 0.5, ahead);
-            float onRing = own ? 0.0 : 1.0 - smoothstep(ringOut - 0.3, ringOut + 0.3, r);
-            float lit = max(onBand, onRing);
+            float ring = own ? 1e3 : plaza ? uPlaza.x - r : max(0.0, r - uPlaza.x - 2.0);
+            // How far this tile is from the light: a band (none where they have faded out in the plaza) or the ring.
+            float d = min(e <= 0.0 ? 0.0 : plaza ? 1e3 : e, ring);
             // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
             float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
             vec3 light = vec3(1.0, 0.985, 0.95) * live;
             // The mask itself stays a shape against the light when it stands at the very edge: the glare thins just round it.
             float near = distance(t, uMe + vec2(0.0, -0.3));
             if (mine) {
-              // What it may see: clear, but for a faint glow hard against the light.
-              float d = min(plaza ? 1e3 : e, own ? 1e3 : uPlaza.x - r);
-              float g = pow(max(0.0, 1.0 - d / 1.2), 2.0) * uLook.z * 0.5;
+              // Its own quarter: only the glare that spills in, strongest hard against the light.
+              float g = pow(max(0.0, 1.0 - d / uLook.x), 2.4) * uLook.z;
               gl_FragColor = vec4(light, g * mix(0.25, 1.0, smoothstep(1.5, 3.2, near)));
               return;
             }
-            // The band of light, then nothing.
-            gl_FragColor = vec4(mix(vec3(0.012, 0.016, 0.05), light, lit), mix(0.5, 1.0, smoothstep(0.8, 2.2, near)));
+            // On a band, or past one: the wall, then nothing.
+            float k = smoothstep(0.0, uLook.y, d);
+            gl_FragColor = vec4(mix(light, vec3(0.012, 0.016, 0.05), k), mix(0.5, 1.0, smoothstep(0.8, 2.2, near)));
           }`,
         transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
       });
