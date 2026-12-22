@@ -336,8 +336,12 @@ export const ROAD = { reach: 2, dive: 8 } as const;
 /** (`size`: the boat, long by wide, in tiles. `off`: how far off the dock, toward the lighthouse, its middle waits: half its width and the jetty.) */
 export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 4.75 } as const;
 
-/** Lighthouse Point: the wisps each guild has lying about: on every dark island, on each tier of the lighthouse island, and at home (to kindle). */
-export const POINT_WISPS = { isle: 3, tier: 3, home: 2 } as const;
+/**
+ * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island, `home` at home (to kindle) and
+ * `light` on the lighthouse island, eight there between four guilds (Ladi, 22 Dec). Each of those lies on whichever
+ * of the island's three tiers the dice give it, one chance in three each, and again each time it comes back.
+ */
+export const POINT_WISPS = { isle: 3, light: 2, home: 2 } as const;
 
 /**
  * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.

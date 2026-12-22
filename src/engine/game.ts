@@ -2239,7 +2239,7 @@ export class Game {
   private pointFields: Pt[][] | null = null;
   /**
    * Lighthouse Point: a wisp goes where its guild is shortest of them. Each guild keeps POINT_WISPS.isle on every dark
-   * island, .tier on each tier of the lighthouse island and .home at home, so one banked comes back on the same ground.
+   * island, .light on the lighthouse island (on any tier) and .home at home, so one banked comes back on the same ground.
    */
   private placePointWisp(w: Wisp, taken: Set<string>): boolean {
     const plan = this.shrine.gimmicks.harvest, isles = plan?.isles;
@@ -2250,6 +2250,8 @@ export class Game {
       const r = harvestQuarter(plan, q.x - c.x, q.y - c.y);
       return r >= ISLE0 ? r - ISLE0 : r === PLAZA ? n + Math.min(tiers - 1, b.level(q)) : n + tiers;
     };
+    // (For the count, the lighthouse island is one ground: a guild's wisps there lie on any of its tiers.)
+    const one = (k: number) => (k < n ? k : k < n + tiers ? n : n + 1);
     if (!this.pointFields) {
       const fields: Pt[][] = Array.from({ length: n + tiers }, () => []);
       for (const q of this.shrine.spawnField) {
@@ -2271,18 +2273,19 @@ export class Game {
         }
       this.pointFields = fields;
     }
-    const have = new Array<number>(n + tiers + 1).fill(0);
-    for (const o of this.wisps) if (o !== w && o.guild === w.guild) have[ground(o.pos)]!++;
-    const want = (k: number) => (k < n ? POINT_WISPS.isle : k < n + tiers ? POINT_WISPS.tier : POINT_WISPS.home);
+    const have = new Array<number>(n + 2).fill(0);
+    for (const o of this.wisps) if (o !== w && o.guild === w.guild) have[one(ground(o.pos))]!++;
+    const want = (k: number) => (k < n ? POINT_WISPS.isle : k === n ? POINT_WISPS.light : POINT_WISPS.home);
     let short: number[] = [], most = 0;
-    for (let k = 0; k <= n + tiers; k++) {
+    for (let k = 0; k <= n + 1; k++) {
       const d = want(k) - have[k]!;
       if (d > most) (most = d), (short = [k]);
       else if (d === most && d > 0) short.push(k);
     }
     if (!short.length) return false;
     const k = short[this.rng.int(short.length)]!;
-    const spots = k < n + tiers ? this.pointFields[k]! : this.shrine.wispSpawns[w.guild] ?? [];
+    // On the lighthouse island the tier is drawn afresh, each as likely as the next.
+    const spots = k < n ? this.pointFields[k]! : k === n ? this.pointFields[n + this.rng.int(tiers)]! : this.shrine.wispSpawns[w.guild] ?? [];
     const free = spots.filter((s) => !taken.has(key(s)));
     const from = free.length ? free : spots;
     if (!from.length) return false;

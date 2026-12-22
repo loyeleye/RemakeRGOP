@@ -6373,7 +6373,8 @@ describe("Lighthouse Point", () => {
     expect(swept).toBeLessThan(stints / 3);
   }, 60000);
 
-  it("gives each guild three wisps on every dark island and on each tier of the lighthouse island, and brings a banked one back on the same island", () => {
+  it("gives each guild three wisps on every dark island, two on the lighthouse island on tiers drawn at random, and brings a banked one back on the same island", () => {
+    const tierSeen = [0, 0, 0];
     for (const seed of [1, 2, 3, 4]) {
       const s = shrineFor("lighthouse-point", 4, seed), b = s.board, c = b.center, plan = s.gimmicks.harvest!;
       const g = new Game(s, ([0, 1, 2, 3] as const).map((gd) => ({ id: gd + 1, guild: gd, name: `G${gd}` })), 4, undefined, harvest);
@@ -6387,12 +6388,13 @@ describe("Lighthouse Point", () => {
         return n;
       };
       const n = count();
-      expect(g.wisps.length).toBe(4 * (12 * POINT_WISPS.isle + 3 * POINT_WISPS.tier + POINT_WISPS.home));
+      expect(g.wisps.length).toBe(4 * (12 * POINT_WISPS.isle + POINT_WISPS.light + POINT_WISPS.home));
       for (let gd = 0; gd < 4; gd++) {
         for (let i = 0; i < 12; i++) expect(n.get(`isle${i}/${gd}`)).toBe(POINT_WISPS.isle);
-        for (let t = 0; t < 3; t++) expect(n.get(`tier${t}/${gd}`)).toBe(POINT_WISPS.tier);
+        expect([0, 1, 2].reduce((a, t) => a + (n.get(`tier${t}/${gd}`) ?? 0), 0)).toBe(POINT_WISPS.light);
         expect(n.get(`home/${gd}`)).toBe(POINT_WISPS.home);
       }
+      for (let t = 0; t < 3; t++) for (let gd = 0; gd < 4; gd++) tierSeen[t]! += n.get(`tier${t}/${gd}`) ?? 0;
       // Bank one of guild 0's on island 0: it lies on that island's brazier, and the next tick takes it in.
       const z = g.braziers.find((q) => q.isle === 0)!, w = g.wisps.find((q) => q.guild === 0 && ground(q.pos) === "isle0")!;
       w.pos = w.prev = z.pos;
@@ -6400,6 +6402,9 @@ describe("Lighthouse Point", () => {
       expect(g.isleTally[0]!.holder).toBe(0);
       expect(count().get("isle0/0")).toBe(POINT_WISPS.isle);
     }
+    // Over the four sets (32 wisps) every tier of the lighthouse island had some.
+    expect(tierSeen.reduce((a, k) => a + k, 0)).toBe(32);
+    expect(Math.min(...tierSeen)).toBeGreaterThan(3);
   });
 
   it("keeps each island's dock and its drowned road well apart, on every island set", () => {
