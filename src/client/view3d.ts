@@ -3918,11 +3918,12 @@ export class World {
             // Its own quarter, and the plaza every quarter opens onto.
             bool own = abs(q - uQuarter) < 0.5, plaza = r < uPlaza.x;
             bool mine = e > 0.0 && (own || plaza);
-            // Round the plaza, a wall of light shuts off the other three quarters where the bands stop
-            // short, open only toward its own (Ladi, 21 Dec): how far this tile is from that wall.
-            float wall = own ? 1e3 : abs(r - uPlaza.x);
-            // (Where the bands have faded out in the plaza, they cast no glare.)
-            float d = e <= 0.0 ? 0.0 : min(e + (1.0 - shrink) * 50.0, wall);
+            // How far this tile is from the light of a band. (Where the bands have faded out in the plaza, they cast none.)
+            float d = e <= 0.0 ? 0.0 : e + (plaza ? 50.0 : 0.0);
+            // Round the plaza, a clean ring of light shuts off the other three quarters where the bands
+            // stop short, open only toward its own (Ladi, 21 Dec). It spills a little into the plaza.
+            float ring = own ? 1e3 : abs(r - (uPlaza.x + 0.75)) - 0.75;
+            if (!own && plaza) d = min(d, max(0.0, ring) * 2.5);
             // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
             float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
             vec3 light = vec3(1.0, 0.985, 0.95) * live;
@@ -3934,8 +3935,9 @@ export class World {
               gl_FragColor = vec4(light, g * mix(0.25, 1.0, smoothstep(1.5, 3.2, near)));
               return;
             }
-            // On a band, or past one: the wall, then nothing.
-            float k = smoothstep(0.0, uLook.y, d);
+            // On a band, or past one: the wall, then nothing. The ring is light all through, and gives way
+            // at its outer edge to whatever lies past it.
+            float k = min(smoothstep(0.0, uLook.y, d), smoothstep(0.0, 3.0, ring));
             gl_FragColor = vec4(mix(light, vec3(0.012, 0.016, 0.05), k), mix(0.5, 1.0, smoothstep(0.8, 2.2, near)));
           }`,
         transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
