@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -2236,7 +2236,68 @@ export class Game {
     }));
   }
 
+  private pointFields: Pt[][] | null = null;
+  /**
+   * Lighthouse Point: a wisp goes where its guild is shortest of them. Each guild keeps POINT_WISPS.isle on every dark
+   * island, .tier on each tier of the lighthouse island and .home at home, so one banked comes back on the same ground.
+   */
+  private placePointWisp(w: Wisp, taken: Set<string>): boolean {
+    const plan = this.shrine.gimmicks.harvest, isles = plan?.isles;
+    if (!plan || !isles) return false;
+    const b = this.board, c = b.center, n = isles.dark.length, tiers = SHADES.tiers.length;
+    // Grounds: the dark islands, then the lighthouse island's tiers, then (last) home.
+    const ground = (q: Pt) => {
+      const r = harvestQuarter(plan, q.x - c.x, q.y - c.y);
+      return r >= ISLE0 ? r - ISLE0 : r === PLAZA ? n + Math.min(tiers - 1, b.level(q)) : n + tiers;
+    };
+    if (!this.pointFields) {
+      const fields: Pt[][] = Array.from({ length: n + tiers }, () => []);
+      for (const q of this.shrine.spawnField) {
+        const k = ground(q);
+        if (k < n || (k < n + tiers && b.level(q) === 0)) fields[k]!.push(q);
+      }
+      // The upper tiers are not in the shrine's field: any open floor there, off the stairs and the teleporters, a step clear of the braziers.
+      const W = b.width, gm = this.shrine.gimmicks;
+      const stones = new Set([...(gm.portals ?? []).flatMap(([ax, ay, bx, by]) => [ay! * W + ax!, by! * W + bx!]), ...(gm.escapes ?? []).map(([x, y]) => y! * W + x!)]);
+      const byBrazier = (q: Pt) => {
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (b.inside(pt(q.x + dx, q.y + dy)) && b.tile(pt(q.x + dx, q.y + dy)) === Tile.Brazier) return true;
+        return false;
+      };
+      for (let y = c.y - isles.light; y <= c.y + isles.light; y++)
+        for (let x = c.x - isles.light; x <= c.x + isles.light; x++) {
+          const q = pt(x, y);
+          if (!b.inside(q) || b.level(q) < 1 || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Stair || stones.has(y * W + x) || byBrazier(q)) continue;
+          if (harvestQuarter(plan, x - c.x, y - c.y) === PLAZA) fields[n + Math.min(tiers - 1, b.level(q))]!.push(q);
+        }
+      this.pointFields = fields;
+    }
+    const have = new Array<number>(n + tiers + 1).fill(0);
+    for (const o of this.wisps) if (o !== w && o.guild === w.guild) have[ground(o.pos)]!++;
+    const want = (k: number) => (k < n ? POINT_WISPS.isle : k < n + tiers ? POINT_WISPS.tier : POINT_WISPS.home);
+    let short: number[] = [], most = 0;
+    for (let k = 0; k <= n + tiers; k++) {
+      const d = want(k) - have[k]!;
+      if (d > most) (most = d), (short = [k]);
+      else if (d === most && d > 0) short.push(k);
+    }
+    if (!short.length) return false;
+    const k = short[this.rng.int(short.length)]!;
+    const spots = k < n + tiers ? this.pointFields[k]! : this.shrine.wispSpawns[w.guild] ?? [];
+    const free = spots.filter((s) => !taken.has(key(s)));
+    const from = free.length ? free : spots;
+    if (!from.length) return false;
+    w.pos = from[this.rng.int(from.length)]!;
+    w.prev = w.pos;
+    w.target = null;
+    w.rimTicks = 0;
+    w.holder = null;
+    w.grip = Grip.Free;
+    taken.add(key(w.pos));
+    return true;
+  }
+
   private placeWisp(w: Wisp, taken: Set<string>) {
+    if (this.shrine.gimmicks.harvest?.isles && this.placePointWisp(w, taken)) return;
     // A big shrine keeps a couple of each guild's wisps by its own gate: a sure place to go when you're behind.
     const need = this.shrine.gateWisps;
     const gate = need ? this.gateSpots()[w.guild] : undefined;

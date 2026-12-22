@@ -18,7 +18,7 @@ import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
-import { CART_CLEAR, HARVEST, inBand, quarterOf, railLine, railLoop, type HarvestPlan } from "./harvest.js";
+import { CART_CLEAR, HARVEST, POINT_WISPS, inBand, quarterOf, railLine, railLoop, type HarvestPlan } from "./harvest.js";
 /** The Dark Harvest plan counts from the centre of its square. */
 const HV_C = (DARK_HARVEST.size - 1) / 2;
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
@@ -1680,7 +1680,8 @@ export const SHRINE_DEFS: ShrineDef[] = [
     rings: [],
     gimmicks: { harvest: { home: LIGHTHOUSE.corner, rail: 0, band: [0, 0], lines: [], isles: LIGHTHOUSE_ISLES }, portals: LIGHTHOUSE_BASE.portals, escapes: LIGHTHOUSE_BASE.escapes },
     modes: ["harvest"],
-    wisps: 26,
+    // Each guild's: three on every dark island, three on each tier of the lighthouse island, two at home (see POINT_WISPS).
+    wisps: LIGHTHOUSE.isles * POINT_WISPS.isle + 3 * POINT_WISPS.tier + POINT_WISPS.home,
     spawnBand: [8, 200],
     rows: [],
     fullRows: LIGHTHOUSE_BASE.two,

@@ -335,6 +335,9 @@ export const ROAD = { reach: 2, dive: 8 } as const;
  */
 export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3 } as const;
 
+/** Lighthouse Point: the wisps each guild has lying about: on every dark island, on each tier of the lighthouse island, and at home (to kindle). */
+export const POINT_WISPS = { isle: 3, tier: 3, home: 2 } as const;
+
 /**
  * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.
  * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile a tick; every tick it is on one

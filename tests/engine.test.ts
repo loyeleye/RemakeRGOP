@@ -1,4 +1,4 @@
-import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, ROAD, SWEEP, FERRY, SHADES, ferryAt, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, POINT_WISPS, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, ROAD, SWEEP, FERRY, SHADES, ferryAt, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -6372,6 +6372,35 @@ describe("Lighthouse Point", () => {
     expect(dives).toBeGreaterThan(4);
     expect(swept).toBeLessThan(stints / 3);
   }, 60000);
+
+  it("gives each guild three wisps on every dark island and on each tier of the lighthouse island, and brings a banked one back on the same island", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = shrineFor("lighthouse-point", 4, seed), b = s.board, c = b.center, plan = s.gimmicks.harvest!;
+      const g = new Game(s, ([0, 1, 2, 3] as const).map((gd) => ({ id: gd + 1, guild: gd, name: `G${gd}` })), 4, undefined, harvest);
+      const ground = (q: Pt) => {
+        const r = quarterOf(plan, q.x - c.x, q.y - c.y);
+        return r >= ISLE0 ? `isle${r - ISLE0}` : r === PLAZA ? `tier${b.level(q)}` : "home";
+      };
+      const count = () => {
+        const n = new Map<string, number>();
+        for (const w of g.wisps) n.set(`${ground(w.pos)}/${w.guild}`, (n.get(`${ground(w.pos)}/${w.guild}`) ?? 0) + 1);
+        return n;
+      };
+      const n = count();
+      expect(g.wisps.length).toBe(4 * (12 * POINT_WISPS.isle + 3 * POINT_WISPS.tier + POINT_WISPS.home));
+      for (let gd = 0; gd < 4; gd++) {
+        for (let i = 0; i < 12; i++) expect(n.get(`isle${i}/${gd}`)).toBe(POINT_WISPS.isle);
+        for (let t = 0; t < 3; t++) expect(n.get(`tier${t}/${gd}`)).toBe(POINT_WISPS.tier);
+        expect(n.get(`home/${gd}`)).toBe(POINT_WISPS.home);
+      }
+      // Bank one of guild 0's on island 0: it lies on that island's brazier, and the next tick takes it in.
+      const z = g.braziers.find((q) => q.isle === 0)!, w = g.wisps.find((q) => q.guild === 0 && ground(q.pos) === "isle0")!;
+      w.pos = w.prev = z.pos;
+      for (let t = 0; t < 3; t++) g.step();
+      expect(g.isleTally[0]!.holder).toBe(0);
+      expect(count().get("isle0/0")).toBe(POINT_WISPS.isle);
+    }
+  });
 
   it("keeps each island's dock and its drowned road well apart, on every island set", () => {
     for (const seed of [1, 2, 3, 4]) {
