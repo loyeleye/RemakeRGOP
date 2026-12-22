@@ -3913,7 +3913,8 @@ export class World {
             float m = min(abs(t.x - t.y), abs(t.x + t.y)) * 0.70710678;
             // As bandHalf: the bands draw in to a point and stop short of the plaza round the bonfire.
             float r = length(t), shrink = smoothstep(uPlaza.x, uPlaza.x + uPlaza.y, r);
-            float e = m - ((uBand.x + uBand.y * pow(min(1.0, r / uBand.z), 1.3) + 1.0) * shrink - 1.0);
+            float bh = (uBand.x + uBand.y * pow(min(1.0, r / uBand.z), 1.3) + 1.0) * shrink - 1.0;
+            float e = m - bh;
             float q = -t.y > abs(t.x) ? 0.0 : t.x > abs(t.y) ? 1.0 : t.y > abs(t.x) ? 2.0 : 3.0;
             // Its own quarter, and the plaza every quarter opens onto. Round the plaza, where another
             // quarter lies behind it, the light closes in a ring as wide as the bands there, so the plaza
@@ -3921,8 +3922,15 @@ export class World {
             bool own = abs(q - uQuarter) < 0.5, plaza = r < uPlaza.x;
             bool mine = e > 0.0 && (own || plaza);
             float ring = own ? 1e3 : plaza ? uPlaza.x - r : max(0.0, r - uPlaza.x - 2.0);
-            // How far this tile is from the light: a band (none where they have faded out in the plaza) or the ring.
-            float d = min(e <= 0.0 ? 0.0 : plaza ? 1e3 : e, ring);
+            // How far this tile is from the light: the two bands along its own quarter, or the ring. The arms
+            // of the cross between the other quarters cast no glare (Ladi, 21 Dec): they're nothing to a mask.
+            vec2 u = uQuarter < 0.5 ? vec2(0.0, -1.0) : uQuarter < 1.5 ? vec2(1.0, 0.0) : uQuarter < 2.5 ? vec2(0.0, 1.0) : vec2(-1.0, 0.0);
+            vec2 o = vec2(dot(t, u), dot(t, vec2(-u.y, u.x)));
+            vec2 a1 = vec2(0.70710678, 0.70710678), a2 = vec2(0.70710678, -0.70710678);
+            float r1 = dot(o, a1) > 0.0 ? abs(o.x * a1.y - o.y * a1.x) : length(o);
+            float r2 = dot(o, a2) > 0.0 ? abs(o.x * a2.y - o.y * a2.x) : length(o);
+            float eOwn = min(r1, r2) - bh;
+            float d = plaza ? ring : min(own ? max(0.0, e) : max(0.0, eOwn), ring);
             // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
             float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
             vec3 light = vec3(1.0, 0.985, 0.95) * live;
