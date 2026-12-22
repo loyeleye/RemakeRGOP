@@ -1680,7 +1680,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     rings: [],
     gimmicks: { harvest: { home: LIGHTHOUSE.corner, rail: 0, band: [0, 0], lines: [], isles: LIGHTHOUSE_ISLES }, portals: LIGHTHOUSE_BASE.portals, escapes: LIGHTHOUSE_BASE.escapes },
     modes: ["harvest"],
-    // Each guild's: three on every dark island, two on the lighthouse island, two at home (see POINT_WISPS).
+    // Each guild's: three on every dark island, one on the lighthouse island (kindling) and two at home (see POINT_WISPS).
     wisps: LIGHTHOUSE.isles * POINT_WISPS.isle + POINT_WISPS.light + POINT_WISPS.home,
     spawnBand: [8, 200],
     rows: [],

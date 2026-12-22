@@ -337,11 +337,17 @@ export const ROAD = { reach: 2, dive: 8 } as const;
 export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 4.75 } as const;
 
 /**
- * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island, `home` at home (to kindle) and
- * `light` on the lighthouse island, eight there between four guilds (Ladi, 22 Dec). Each of those lies on whichever
- * of the island's three tiers the dice give it, one chance in three each, and again each time it comes back.
+ * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island and `home` at home (to kindle).
+ * The lighthouse island has golden wisps (Ladi, 22 Dec; see POINT_GOLD), and beside them `light` of each guild's own,
+ * on a tier drawn at random: kindling, so a gatherer there can still make themselves a defender.
  */
-export const POINT_WISPS = { isle: 3, light: 2, home: 2 } as const;
+export const POINT_WISPS = { isle: 3, light: 1, home: 2 } as const;
+/**
+ * The lighthouse island's golden wisps: `count` of them out at a time, each on whichever of its three tiers the dice
+ * give it. Anyone can pull one and a touch claims it, as with any golden wisp. The first come `first` ticks in; when
+ * one is banked its place is filled `gap` ticks later (30 seconds).
+ */
+export const POINT_GOLD = { count: 4, first: 10, gap: 50 } as const;
 
 /**
  * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.
