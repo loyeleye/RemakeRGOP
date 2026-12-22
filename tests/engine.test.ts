@@ -1,10 +1,10 @@
-import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
-import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
+import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
 function openShrine(dawnSpawns = [pt(13, 3)], duskSpawns = [pt(13, 23)]): Shrine {
@@ -41,7 +41,8 @@ describe("shrines", () => {
   });
 
   it("let every start reach every spawn's neighbourhood", () => {
-    for (const s of allShrines()) {
+    // (A map of islands is crossed by teleporter, not on foot: its own tests check every guild can reach everywhere.)
+    for (const s of allShrines().filter((x) => !x.gimmicks.harvest?.isles)) {
       for (const start of s.starts.flat()) {
         for (const spawn of s.wispSpawns.flat()) {
           // Walk it as a lamplighter would: re-planning after every slide across ice.
@@ -82,7 +83,8 @@ describe("shrines", () => {
   });
 
   it("have four-way versions that are the same from all four sides", () => {
-    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4)) {
+    // (Lighthouse Point's teleporters and staircases are drawn afresh each round, so its quarters can't match.)
+    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4 && !x.gimmicks.harvest?.isles)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -151,7 +153,7 @@ describe("shrines", () => {
   });
 
   it("a shrine drawn whole is fair without being the same turned round: equal walks, near-equal wisps", () => {
-    const lop = allShrines().filter((x) => x.lopsided);
+    const lop = allShrines().filter((x) => x.lopsided && !x.gimmicks.harvest?.isles);
     expect(lop.map((s) => s.id)).toContain("ember-road");
     for (const s of lop) {
       const b = s.board, W = b.width;
@@ -6123,5 +6125,135 @@ describe("Thornwood Maze", () => {
     expect(mazeSight(b, new Set(), pt(1, 2), [])[2 * 7 + 5]).toBe(0);
     expect(mazeSight(b, new Set([k]), pt(1, 2), [])[2 * 7 + 5]).toBe(1);
     expect(mazeSight(b, new Set(), pt(1, 2), [{ x: 5, y: 2, r: 0 }])[2 * 7 + 5]).toBe(1);
+  });
+});
+
+describe("Lighthouse Point", () => {
+  const harvest = { harvest: true, roundTicks: 900 };
+  const at = (s: Shrine, x: number, y: number) => pt(s.board.center.x + x, s.board.center.y + y);
+
+  it("is islands in a sea, and every round's teleporters still let each guild reach everywhere", () => {
+    const seen = new Set<string>();
+    for (const teams of [2, 4])
+      for (const seed of [0, 1, 2, 9, 31]) {
+        const s = shrineFor("lighthouse-point", teams, seed);
+        expect(reachesAll(s), `${teams} guilds, seed ${seed}`).toBe(true);
+        expect(s.starts.length).toBe(teams);
+        // Sea between the islands: the lighthouse island, a dark island and a home aren't joined on foot.
+        expect(s.board.tile(at(s, 0, -50))).toBe(Tile.Water);
+        expect(s.board.walkPath(at(s, 0, 0), s.starts[0]![0]!).length).toBe(0);
+        seen.add(JSON.stringify(s.gimmicks.portals));
+      }
+    // Where they lead is drawn again each round.
+    expect(seen.size).toBeGreaterThan(3);
+  });
+
+  it("has three teleporters on each dark island and home, four of them to the lighthouse island, and escapes home from its tiers", () => {
+    for (const seed of [0, 4, 12]) {
+      const s = shrineFor("lighthouse-point", 4, seed), plan = s.gimmicks.harvest!, isles = plan.isles!, c = s.board.center;
+      const portals = s.gimmicks.portals!, near = (x: number, y: number, [ix, iy, r]: readonly number[]) => Math.hypot(x - c.x - ix!, y - c.y - iy!) <= r! + 3;
+      for (const isle of [...isles.dark, ...isles.homes]) expect(portals.filter(([x, y]) => near(x!, y!, isle)).length).toBe(3);
+      const toLight = portals.filter(([, , tx, ty]) => Math.hypot(tx! - c.x, ty! - c.y) <= isles.light);
+      expect(toLight.length).toBe(4);
+      // ...each from a different dark island, never from a home.
+      expect(new Set(toLight.map(([x, y]) => isles.dark.findIndex((d) => near(x!, y!, d)))).size).toBe(4);
+      expect(toLight.some(([x, y]) => isles.homes.some((h) => near(x!, y!, h)))).toBe(false);
+      // A home's three go to three different dark islands.
+      for (const h of isles.homes) {
+        const to = portals.filter(([x, y]) => near(x!, y!, h)).map(([, , tx, ty]) => isles.dark.findIndex((d) => near(tx!, ty!, d)));
+        expect(new Set(to).size, `${to}`).toBe(3);
+        expect(to.includes(-1)).toBe(false);
+      }
+      const escapes = s.gimmicks.escapes!;
+      expect(escapes.length).toBeGreaterThanOrEqual(6);
+      for (const [x, y] of escapes) expect(Math.hypot(x! - c.x, y! - c.y)).toBeLessThanOrEqual(isles.light);
+    }
+  });
+
+  it("climbs the lighthouse island a tier at a time, only by its one staircase on each", () => {
+    for (const seed of [0, 3, 8]) {
+      const s = shrineFor("lighthouse-point", 4, seed), b = s.board, c = b.center;
+      expect([b.level(at(s, 25, 0)), b.level(at(s, 15, 0)), b.level(at(s, 2, 2))]).toEqual([0, 1, 2]);
+      // Round the whole edge of each tier there's one staircase, all in one piece, and the only way up is by it.
+      const W = b.width;
+      for (const [inner, lo, hi] of [[19, 0, 1], [10, 1, 2]] as const) {
+        const stair: number[] = [];
+        for (let y = -inner - 3; y <= inner + 3; y++)
+          for (let x = -inner - 3; x <= inner + 3; x++) {
+            const r = Math.hypot(x, y);
+            if (r >= inner - 3 && r <= inner + 3 && b.tile(pt(c.x + x, c.y + y)) === Tile.Stair) stair.push((c.y + y) * W + c.x + x);
+          }
+        expect(stair.length, `seed ${seed} tier ${inner}`).toBeGreaterThan(0);
+        const left = new Set(stair.slice(1)), open = [stair[0]!];
+        while (open.length) {
+          const k = open.pop()!;
+          for (const d of DIRS) if (left.delete(k + d.y * W + d.x)) open.push(k + d.y * W + d.x);
+        }
+        expect(left.size, `seed ${seed} tier ${inner}: stairs in more than one place`).toBe(0);
+        // Away from it, the tier's edge can't be stepped up.
+        const [sx, sy] = [(stair[0]! % W) - c.x, Math.floor(stair[0]! / W) - c.y], away = Math.atan2(sy, sx) + Math.PI;
+        const out = pt(Math.round(c.x + Math.cos(away) * (inner + 1)), Math.round(c.y + Math.sin(away) * (inner + 1)));
+        const inn = pt(Math.round(c.x + Math.cos(away) * (inner - 2)), Math.round(c.y + Math.sin(away) * (inner - 2)));
+        expect([b.level(out), b.level(inn)]).toEqual([lo, hi]);
+        const path = b.walkPath(out, inn);
+        expect(path.length, `seed ${seed} tier ${inner}`).toBeGreaterThan(0);
+        expect(path.some((q) => b.tile(q) === Tile.Stair), `seed ${seed} tier ${inner}`).toBe(true);
+      }
+    }
+  });
+
+  it("takes a gatherer through a teleporter one way only, and an escape takes them home", () => {
+    const s = shrineFor("lighthouse-point", 2, 5), W = s.board.width;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3, undefined, harvest);
+    const p = g.players[0]!;
+    const [x, y, tx, ty] = s.gimmicks.portals![0]!;
+    // Walk onto it from beside it.
+    const by = DIRS.map((d) => pt(x! + d.x, y! + d.y)).find((q) => s.board.passable(q, Mover.Walker) && !s.gimmicks.portals!.some(([a, b]) => a === q.x && b === q.y))!;
+    p.pos = p.prev = by;
+    g.command(1, { action: { kind: "walk", to: pt(x!, y!) } });
+    g.step();
+    expect([p.pos.x, p.pos.y]).toEqual([tx, ty]);
+    // Its landing is no teleporter back.
+    expect(s.gimmicks.portals!.some(([a, b]) => a === tx && b === ty)).toBe(false);
+    const [ex, ey] = s.gimmicks.escapes![0]!;
+    const off = DIRS.map((d) => pt(ex! + d.x, ey! + d.y)).find((q) => s.board.passable(q, Mover.Walker) && s.board.level(q) === s.board.level(pt(ex!, ey!)))!;
+    p.pos = p.prev = off;
+    g.command(1, { action: { kind: "walk", to: pt(ex!, ey!) } });
+    g.step();
+    expect(cheb(p.pos, s.starts[0]![0]!), `${p.pos.x - W},${p.pos.y}`).toBeLessThanOrEqual(2);
+  });
+
+  it("lets a mask hunt its own island, the one across the ring and the lighthouse island, and no other", () => {
+    const s = shrineFor("lighthouse-point", 4, 0), plan = s.gimmicks.harvest!, isles = plan.isles!;
+    const [ox, oy] = isles.dark[0]!, [ax, ay] = isles.dark[4]!, [nx, ny] = isles.dark[1]!, [hx, hy] = isles.homes[0]!;
+    expect(oppositeIsle(isles, ISLE0)).toBe(ISLE0 + 4);
+    expect(quarterOf(plan, ox!, oy!)).toBe(ISLE0);
+    expect([maskMay(plan, ox!, oy!, ISLE0), maskMay(plan, ax!, ay!, ISLE0), maskMay(plan, 3, 3, ISLE0)]).toEqual([true, true, true]);
+    expect([maskMay(plan, nx!, ny!, ISLE0), maskMay(plan, hx!, hy!, ISLE0)]).toEqual([false, false]);
+    // Choosing: a dark island is a choice, a quarter of Harvest Cross isn't.
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3, undefined, harvest);
+    const p = g.players[0]!;
+    p.pos = p.prev = g.arches[0]!;
+    g.command(1, { hv: { k: "arch", kind: "standard" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    g.command(1, { hv: { k: "quarter", q: 1 } });
+    g.step();
+    expect(p.hv!.quarter).toBe(-1);
+    g.command(1, { hv: { k: "quarter", q: ISLE0 + 2 } });
+    g.step();
+    expect(p.hv!.quarter).toBe(ISLE0 + 2);
+  });
+
+  it("gives a bot a way from home to the lighthouse by a chain of teleporters, and back by an escape", () => {
+    for (const seed of [0, 6]) {
+      const s = shrineFor("lighthouse-point", 4, seed);
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3, undefined, harvest);
+      const home = s.starts[0]![0]!, top = s.board.center;
+      const there = harvestWay(g, home, top, 0);
+      expect(there.hop, `seed ${seed}`).not.toBeNull();
+      expect(there.ticks).toBeLessThan(200);
+      expect(Number.isFinite(harvestWay(g, top, home, 0).ticks)).toBe(true);
+    }
   });
 });

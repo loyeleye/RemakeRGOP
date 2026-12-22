@@ -8,7 +8,7 @@
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
 import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Wisp } from "./game.js";
-import { HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, isBehind, maskMay, PLAZA, quarterFacing, quarterOf, railLoop, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, isBehind, maskMay, PLAZA, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -665,8 +665,84 @@ function harvestHops(game: Game): Hop[] {
     const A = pt(ax!, ay!), B = pt(bx!, by!);
     hops.push({ from: A, to: B, ticks: 1, by: "stone" }, { from: B, to: A, ticks: 1, by: "stone" });
   }
+  // Lighthouse Point's teleporters go one way only.
+  for (const [ax, ay, bx, by] of game.shrine.gimmicks.portals ?? []) hops.push({ from: pt(ax!, ay!), to: pt(bx!, by!), ticks: 1, by: "stone" });
   hopCache.set(game, hops);
   return hops;
+}
+
+/** Each walkable tile's piece of land (an island, a home, the lighthouse island), or -1 for the sea. Only for maps of islands. */
+const landCache = new WeakMap<Game, Int32Array>();
+function landOf(game: Game): Int32Array {
+  let land = landCache.get(game);
+  if (land) return land;
+  const b = game.board, W = b.width;
+  land = new Int32Array(b.tiles.length).fill(-1);
+  let n = 0;
+  for (let i = 0; i < land.length; i++) {
+    if (land[i] !== -1 || !b.passable(pt(i % W, Math.floor(i / W)), Mover.Walker)) continue;
+    const open = [i];
+    land[i] = n;
+    while (open.length) {
+      const k = open.pop()!, p = pt(k % W, Math.floor(k / W));
+      for (const d of DIRS) {
+        const q = k + d.y * W + d.x;
+        if (land[q] === -1 && b.canStep(p, d.x, d.y, Mover.Walker)) (land[q] = n), open.push(q);
+      }
+    }
+    n++;
+  }
+  landCache.set(game, land);
+  return land;
+}
+
+/**
+ * Over a sea of islands: the quickest chain of teleporters from `from` to `to`, its first one, and the whole trip's
+ * length in ticks. Null when there is no way.
+ */
+function isleWay(game: Game, from: Pt, to: Pt, guild?: number): { first: Pt; ticks: number; hop: Hop | null } | null {
+  const land = landOf(game), W = game.board.width;
+  // (A spot nobody stands on, such as a brazier, is on the land round it.)
+  const landAt = (p: Pt) => {
+    for (let r = 0; r <= 2; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          const n = land[(p.y + dy) * W + p.x + dx];
+          if (n !== undefined && n >= 0) return n;
+        }
+    return -1;
+  };
+  const goal = landAt(to), here = landAt(from);
+  if (here === goal) return { first: to, ticks: runTicks(from, to), hop: null };
+  // Dijkstra over where each teleporter lets you out, from where you stand. (Only a handful of teleporters: plain arrays do.)
+  // An escape teleporter is one more, for whoever's home it takes them to.
+  const start = guild === undefined ? undefined : game.shrine.starts[guild]?.[0];
+  const escapes: Hop[] = start ? (game.shrine.gimmicks.escapes ?? []).map(([x, y]) => ({ from: pt(x!, y!), to: start, ticks: 1, by: "stone" })) : [];
+  const hops = [...harvestHops(game).filter((h) => h.by === "stone"), ...escapes];
+  const best = hops.map(() => Infinity), firstOf: (Hop | null)[] = hops.map(() => null), done = hops.map(() => false);
+  const at = (i: number) => land[hops[i]!.from.y * W + hops[i]!.from.x];
+  hops.forEach((h, i) => {
+    if (at(i) === here) (best[i] = runTicks(from, h.from) + 1 + h.ticks), (firstOf[i] = h);
+  });
+  let out: { first: Pt; ticks: number; hop: Hop | null } | null = null;
+  for (;;) {
+    let i = -1;
+    for (let k = 0; k < hops.length; k++) if (!done[k] && best[k]! < Infinity && (i < 0 || best[k]! < best[i]!)) i = k;
+    if (i < 0) break;
+    done[i] = true;
+    const h = hops[i]!, there = land[h.to.y * W + h.to.x];
+    if (there === goal) {
+      const t = best[i]! + runTicks(h.to, to);
+      if (!out || t < out.ticks) out = { first: firstOf[i]!.from, ticks: t, hop: firstOf[i]! };
+      continue;
+    }
+    for (let k = 0; k < hops.length; k++) {
+      if (done[k] || at(k) !== there) continue;
+      const t = best[i]! + runTicks(h.to, hops[k]!.from) + 1 + hops[k]!.ticks;
+      if (t < best[k]!) (best[k] = t), (firstOf[k] = firstOf[i]!);
+    }
+  }
+  return out;
 }
 
 /**
@@ -695,7 +771,9 @@ const runTicks = (a: Pt, b: Pt) => cheb(a, b) / 2;
  * The quickest way for a gatherer to get from `from` to `to`: on foot, or by one lantern line or pair of
  * stones when that takes a good piece out of the trip. `first` is where to walk to now.
  */
-export function harvestWay(game: Game, from: Pt, to: Pt): { first: Pt; ticks: number; hop: Hop | null } {
+export function harvestWay(game: Game, from: Pt, to: Pt, guild?: number): { first: Pt; ticks: number; hop: Hop | null } {
+  // Over the sea there is no walking: only a chain of teleporters. (No way at all, and it might as well walk at it.)
+  if (game.shrine.gimmicks.harvest?.isles) return isleWay(game, from, to, guild) ?? { first: to, ticks: Infinity, hop: null };
   const foot = { first: to, ticks: runTicks(from, to), hop: null as Hop | null };
   if (foot.ticks < HV_BOT.hopOver) return foot;
   let best = foot;
@@ -723,7 +801,9 @@ export function harvestStep(game: Game, me: Me, cmd: Command | null, onto: Pt | 
   if (act.kind !== "walk") return cmd;
   const run = game.onBand(me.pos) ? HARVEST.bandRun : 2;
   const steps = me.run && me.mudUntil <= game.tick ? (me.speedUntil > game.tick ? Math.max(POWER.speedSteps, run) : run) : 1;
-  const stray = harvestHops(game).filter((hop) => cheb(hop.from, me.pos) >= 1 && cheb(hop.from, me.pos) <= steps && cheb(hop.from, act.to) < cheb(me.pos, act.to) && !(onto && samePt(onto, hop.from)));
+  // (An escape teleporter home is one to keep off too, unless it's the one meant.)
+  const outs = (game.shrine.gimmicks.escapes ?? []).map(([x, y]): Hop => ({ from: pt(x!, y!), to: pt(x!, y!), ticks: 1, by: "stone" }));
+  const stray = [...harvestHops(game), ...outs].filter((hop) => cheb(hop.from, me.pos) >= 1 && cheb(hop.from, me.pos) <= steps && cheb(hop.from, act.to) < cheb(me.pos, act.to) && !(onto && samePt(onto, hop.from)));
   if (!stray.length) return cmd;
   // The way it will go: the path it is on, or for a new order the one the game is about to find.
   const path = !cmd?.action && me.pathGoal && samePt(me.pathGoal, act.to) ? me.path : game.board.walkPath(me.pos, act.to);
@@ -803,10 +883,11 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       my.looks = 0;
       my.bait = null;
       // (Word of one in the plaza: the quarter that side of it.)
-      let q = word ? (quarter(word.at) === PLAZA ? quarterFacing(word.at.x - c.x, word.at.y - c.y) : quarter(word.at)) : -1;
+      let q = word ? (quarter(word.at) === PLAZA ? quarterFacing(word.at.x - c.x, word.at.y - c.y, plan) : quarter(word.at)) : -1;
+      if (!regionsOf(plan).includes(q)) q = -1;
       if (q < 0) {
-        const beside = [...new Set(homes.flatMap((z) => [z.y < c.y ? 0 : 2, z.x > c.x ? 1 : 3]))];
-        q = beside.length ? beside[Math.floor(rand() * beside.length)]! : Math.floor(rand() * 4);
+        const beside = [...new Set(homes.flatMap((z) => regionsBeside(plan, z.x - c.x, z.y - c.y)))], all = regionsOf(plan);
+        q = beside.length ? beside[Math.floor(rand() * beside.length)]! : all[Math.floor(rand() * all.length)]!;
       }
       note(game, me.id, { intent: `harvest: choosing quarter ${q}` });
       return { hv: { k: "quarter", q } };
@@ -1152,7 +1233,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   };
   // A walk somewhere, by a lantern line or a stone when that is the quicker way.
   const go = (to: Pt, why: string): Command | null => {
-    const way = harvestWay(game, me.pos, to);
+    const way = harvestWay(game, me.pos, to, me.guild);
     if (!way.hop) return stride(to, why);
     const name = way.hop.by === "line" ? "lantern line" : "stone";
     hint.onto = way.first;
@@ -1344,7 +1425,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     if (w.guild !== me.guild || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
     // Where a mask was a little while ago is no place to stand pulling.
     if (my.scare && scared <= HV_BOT.wary && cheb(my.scare.at, w.pos) <= HV_BOT.wide) continue;
-    const reach = 2 * harvestWay(game, me.pos, w.pos).ticks;
+    const reach = 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks;
     if (cartAt >= 0) {
       // Lying by the rails with the cart on its way: it is as good as banked. Leave it there.
       let waits = false;

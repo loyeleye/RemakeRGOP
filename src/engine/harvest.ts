@@ -10,7 +10,27 @@ export interface HarvestPlan {
   band: readonly [number, number];
   /** Lantern lines: a cable between two posts (from the centre). Come to a post and you slide to the other. */
   lines: readonly (readonly (readonly number[])[])[];
+  /**
+   * Lighthouse Point: a map of islands in a sea instead of a cross of light. There are no bands and no cart
+   * (`rail` is 0); the homes are the lit ground, and each dark island is a hunting ground of its own.
+   */
+  isles?: Isles;
 }
+
+/**
+ * Lighthouse Point's islands, in tiles from the centre: the lighthouse island (its shore tier out to `light`,
+ * the middle tier inside `tiers[0]`, the top inside `tiers[1]`), the ring of dark islands and the corner homes,
+ * each [x, y, radius].
+ */
+export interface Isles {
+  light: number;
+  tiers: readonly [number, number];
+  dark: readonly (readonly [number, number, number])[];
+  homes: readonly (readonly [number, number, number])[];
+}
+
+/** The first dark island's number as a hunting ground: the islands are ISLE0, ISLE0 + 1 and on round the ring. */
+export const ISLE0 = 8;
 
 /**
  * Dark Harvest's numbers. A wisp within `bank` tiles of a brazier is banked at once. Braziers out in
@@ -234,6 +254,7 @@ export function archOf(board: Board, home: Pt): Pt {
  * within `plaza` tiles of the bonfire there's no band at all (under 0), only the dark plaza.
  */
 export function bandHalf(plan: HarvestPlan, dx: number, dy: number): number {
+  if (plan.isles) return -1;
   const r = Math.hypot(dx, dy), d = r / Math.hypot(plan.home, plan.home);
   const base = plan.band[0] + plan.band[1] * Math.min(1, d) ** 1.3;
   const t = Math.min(1, Math.max(0, (r - HARVEST.plaza) / HARVEST.plazaFade)), k = t * t * (3 - 2 * t);
@@ -262,13 +283,25 @@ export function inGrass(plan: HarvestPlan, dx: number, dy: number): boolean {
   return grassAt(dx, dy) > 0.03 && !inBand(plan, dx, dy) && !onRails(plan, dx, dy);
 }
 
+/**
+ * How far into the light a spot (from the centre) lies, in tiles: over 0 inside it, under 0 out in the dark. The light
+ * is the bands of Harvest Cross, or the homes on the isles.
+ */
+export function lightInto(plan: HarvestPlan, dx: number, dy: number): number {
+  if (plan.isles) return Math.max(...plan.isles.homes.map(([x, y, r]) => r + 1 - Math.hypot(dx - x, dy - y)));
+  return bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
+}
+
 /** Is this spot (from the centre) on a light band? */
 export function inBand(plan: HarvestPlan, dx: number, dy: number): boolean {
+  // On the isles the homes are the lit ground.
+  if (plan.isles) return plan.isles.homes.some(([x, y, r]) => Math.hypot(dx - x, dy - y) <= r + 1);
   return Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2 <= bandHalf(plan, dx, dy);
 }
 
 /** The quarter a spot (from the centre) is in: 0 top, 1 right, 2 bottom, 3 left, PLAZA (4) round the bonfire, or -1 on a band. */
 export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
+  if (plan.isles) return isleOf(plan.isles, dx, dy);
   if (inBand(plan, dx, dy)) return -1;
   if (Math.hypot(dx, dy) < HARVEST.plaza) return PLAZA;
   return -dy > Math.abs(dx) ? 0 : dx > Math.abs(dy) ? 1 : dy > Math.abs(dx) ? 2 : 3;
@@ -280,12 +313,87 @@ export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
  */
 export function maskMay(plan: HarvestPlan, dx: number, dy: number, quarter: number): boolean {
   const q = quarterOf(plan, dx, dy);
-  return quarter >= 0 && (q === quarter || q === PLAZA);
+  if (quarter < 0) return false;
+  // On the isles a mask may also go to the island straight across the ring (by the drowned road, when it is built).
+  if (plan.isles && q >= ISLE0 && quarter >= ISLE0) return q === quarter || q === oppositeIsle(plan.isles, quarter) || q === PLAZA;
+  return q === quarter || q === PLAZA;
 }
 
-/** The dark quarter a spot is in or faces (0 top, 1 right, 2 bottom, 3 left), however near the centre. */
-export function quarterFacing(dx: number, dy: number): number {
+/**
+ * The dark quarter a spot is in or faces (0 top, 1 right, 2 bottom, 3 left), however near the centre. On the
+ * isles, the dark island it faces from the centre.
+ */
+export function quarterFacing(dx: number, dy: number, plan?: HarvestPlan): number {
+  if (plan?.isles) {
+    const a = Math.atan2(dy, dx), dark = plan.isles.dark;
+    let best = 0;
+    for (let i = 1; i < dark.length; i++) if (Math.abs(turnTo(a, Math.atan2(dark[i]![1], dark[i]![0]))) < Math.abs(turnTo(a, Math.atan2(dark[best]![1], dark[best]![0])))) best = i;
+    return ISLE0 + best;
+  }
   return -dy > Math.abs(dx) ? 0 : dx > Math.abs(dy) ? 1 : dy > Math.abs(dx) ? 2 : 3;
+}
+
+/** The hunting grounds a mask may be sent to: the four quarters, or the dark islands. */
+export function regionsOf(plan: HarvestPlan): number[] {
+  return plan.isles ? plan.isles.dark.map((_, i) => ISLE0 + i) : [0, 1, 2, 3];
+}
+
+/** The hunting grounds beside a home (from the centre): the two quarters either side of its corner, or the two dark islands nearest it. */
+export function regionsBeside(plan: HarvestPlan, dx: number, dy: number): number[] {
+  if (plan.isles)
+    return plan.isles.dark
+      .map(([x, y], i) => ({ i: ISLE0 + i, d: Math.hypot(x - dx, y - dy) }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2)
+      .map((o) => o.i);
+  return [dy < 0 ? 0 : 2, dx > 0 ? 1 : 3];
+}
+
+/** Where a region's masks come down when they don't choose (from the centre): a quarter's outer edge, or a dark island's middle. */
+export function regionLanding(plan: HarvestPlan, quarter: number, half: number): [number, number] {
+  if (plan.isles && quarter >= ISLE0) {
+    const [x, y] = plan.isles.dark[quarter - ISLE0]!;
+    return [x, y];
+  }
+  const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][quarter]!;
+  return [dx! * half, dy! * half];
+}
+
+/** The dark island straight across the ring from this one. */
+export function oppositeIsle(isles: Isles, quarter: number): number {
+  const n = isles.dark.length;
+  return ISLE0 + ((quarter - ISLE0 + n / 2) % n);
+}
+
+const isleGrids = new WeakMap<Isles, { half: number; grid: Int8Array }>();
+
+/**
+ * The hunting ground a spot (from the centre) is in on the isles: the dark island's number, PLAZA on the lighthouse
+ * island, -1 on a home (lit). The sea counts as the nearest island's, so a mask can see out over the water by its own shore.
+ */
+function isleOf(isles: Isles, dx: number, dy: number): number {
+  let g = isleGrids.get(isles);
+  if (!g) {
+    const half = Math.ceil(Math.max(...isles.homes.map(([x, y, r]) => Math.max(Math.abs(x), Math.abs(y)) + r))) + 40, side = 2 * half + 1, grid = new Int8Array(side * side);
+    for (let y = -half; y <= half; y++)
+      for (let x = -half; x <= half; x++) {
+        // Nearest island by its shore: the lighthouse island, a dark island, or a home.
+        let best = Math.hypot(x, y) - isles.light, id = PLAZA;
+        isles.dark.forEach(([ix, iy, r], i) => {
+          const d = Math.hypot(x - ix, y - iy) - r;
+          if (d < best) (best = d), (id = ISLE0 + i);
+        });
+        for (const [ix, iy, r] of isles.homes) {
+          const d = Math.hypot(x - ix, y - iy) - r - 1;
+          if (d < best) (best = d), (id = -1);
+        }
+        grid[(y + half) * side + x + half] = id;
+      }
+    isleGrids.set(isles, (g = { half, grid }));
+  }
+  const x = Math.round(dx), y = Math.round(dy), h = g.half;
+  if (Math.abs(x) > h || Math.abs(y) > h) return -1;
+  return g.grid[(y + h) * (2 * h + 1) + x + h]!;
 }
 
 /** Under 1, each loop of rail is broader than a plain clover leaf (tools/dark-harvest-plan.py draws with the same number). */
@@ -317,6 +425,12 @@ const lines = new WeakMap<HarvestPlan, Float32Array>();
 export function railLine(plan: HarvestPlan): Float32Array {
   const had = lines.get(plan);
   if (had) return had;
+  // No rails at all (the isles have the Ferry instead).
+  if (plan.rail <= 0) {
+    const none = new Float32Array(0);
+    lines.set(plan, none);
+    return none;
+  }
   const out: number[] = [], STEP = 0.25, R = plan.rail, { ring, turn, ease } = RAIL_ROUND;
   const put = (x: number, y: number) => {
     const n = out.length;
