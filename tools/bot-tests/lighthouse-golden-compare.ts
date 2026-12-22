@@ -17,6 +17,7 @@ const bump = (c: string) => (cat[c] = (cat[c] ?? 0) + 1);
 const acc: Record<number, { centre: number; tier: number; shade: number; other: number; n: number }> = {};
 const slot = (gu: number) => (acc[gu] ??= { centre: 0, tier: 0, shade: 0, other: 0, n: 0 });
 let sample = true;
+let nsSum = 0, nsPeak = 0, nsTicks = 0;
 for (let t = 0; t < TICKS; t++) {
   for (const p of ps) {
     const me = g.players.find((q: any) => q.id === p.id);
@@ -33,6 +34,7 @@ for (let t = 0; t < TICKS; t++) {
     if (cmd) g.command(p.id, cmd);
   }
   g.step();
+  { const act = g.standers.filter((x: any) => !x.out).length; nsSum += act; nsPeak = Math.max(nsPeak, act); nsTicks++; }
   const hv = g.snapshot().harvest;
   for (const k of hv.banked) {
     if (!lh.has(k.guild)) continue;
@@ -51,4 +53,4 @@ const tot = Object.values(cat).reduce((a, b) => a + b, 0);
 const pct = Object.entries(cat).map(([k, v]) => `${k} ${(100 * v / tot).toFixed(0)}%`).join(", ");
 const lhRows = lhg.map((x) => slot(x));
 const sum = (f: (a: any) => number) => lhRows.reduce((s, a) => s + f(a), 0) / lhg.length;
-console.log(`seed ${seed} lh=${[...lh].join("")} shades=${process.argv[4] ?? "on"} | LH per guild: centre ${sum((a) => a.centre).toFixed(1)} tier ${sum((a) => a.tier).toFixed(1)} other ${sum((a) => a.other).toFixed(1)} shade ${sum((a) => a.shade).toFixed(1)} score ${lhg.map((x) => g.scores[x]).join("/")} | DEF score ${defg.map((x) => g.scores[x]).join("/")} | LH time: ${pct}`);
+console.log(`seed ${seed} lh=${[...lh].join("")} shades=${process.argv[4] ?? "on"} | LH per guild: centre ${sum((a) => a.centre).toFixed(1)} tier ${sum((a) => a.tier).toFixed(1)} other ${sum((a) => a.other).toFixed(1)} shade ${sum((a) => a.shade).toFixed(1)} score ${lhg.map((x) => g.scores[x]).join("/")} | NS avg ${(nsSum / Math.max(1, nsTicks)).toFixed(2)} peak ${nsPeak} | DEF score ${defg.map((x) => g.scores[x]).join("/")} | LH time: ${pct}`);
