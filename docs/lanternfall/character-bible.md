@@ -715,6 +715,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 - **Others have fallen from the sky [L, 4 Dec 9:10 PM].** Several. Most do not survive the drop. The Offering is
   "indiscriminate of age", so children have fallen too, besides Solenne. Some of those children are taken in by
   people on the low grounds; "others don't have such a lucky fate" [L, 10:25 PM]. The Fixer says so when asked.
+- **Offspring do not need air [L, 21 Dec 8:17 PM].** Ladi: "We've never specified whether they need air or not in the story. I think it's fair to say that they don't". They can walk the seabed fully under water (first used for the Dark Harvest drowned road).
 - **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
 - **Where the wreck city is built [L, 4 Dec 8:17 AM].** Nobody builds on top of the fallen islands. People
   build under and between the wrecks "so their lights don't travel as far". So from outside, the town's light
