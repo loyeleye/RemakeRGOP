@@ -1484,7 +1484,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   } else if (game.tick >= my.maskAt && my.asked !== -2) my.maskAt = game.tick + Math.floor(HV_BOT.maskEvery / 2);
 
   if (plan.isles && quarter(me.pos) === PLAZA && h.defUntil <= game.tick) {
-    // Lighthouse Point: a nightshade close by. It gets away from it before anything else: each tick one is on it costs a point.
+    // Lighthouse Point: a nightshade close by. It gets away from it before anything else: one that reaches it costs its guild SHADES.hit points.
     const shades = game.standers.filter((s) => !s.out && b.level(s.pos) === b.level(me.pos) && Math.hypot(s.pos.x - me.pos.x, s.pos.y - me.pos.y) <= 4.5);
     if (shades.length) {
       const clear = (q: Pt) => Math.min(...shades.map((s) => Math.hypot(s.pos.x - q.x, s.pos.y - q.y)));

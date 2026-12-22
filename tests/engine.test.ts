@@ -6539,19 +6539,34 @@ describe("Lighthouse Point", () => {
     expect(cheb(w.pos, to.dock)).toBeLessThanOrEqual(3);
   });
 
-  it("keeps nightshades on each tier of the lighthouse island, taking a point a tick from a gatherer they reach but never from a defender", () => {
+  it("keeps nightshades on each tier of the lighthouse island: one that reaches a gatherer strikes once and comes back elsewhere, and none strikes a defender", () => {
     const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
     const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
     expect([0, 1, 2].map((tier) => g.standers.filter((k) => b.level(k.home) === tier).length)).toEqual([...SHADES.tiers]);
-    const p = g.players[0]!, shade = g.standers[0]!;
-    const beside = DIRS.map((d) => pt(shade.pos.x + d.x, shade.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === b.level(shade.pos))!;
-    g.scores[0] = 2;
+    expect(g.standers.length).toBe(6);
+    const p = g.players[0]!, struck = g.standers[1]!, post = struck.home, tier = b.level(post);
+    const beside = DIRS.map((d) => pt(struck.pos.x + d.x, struck.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === tier)!;
+    g.scores[0] = SHADES.hit + 2;
     p.pos = p.prev = beside;
     g.step();
-    expect(g.scores[0]).toBe(2 - SHADES.take);
-    for (let t = 0; t < 4; t++) (p.pos = p.prev = pt(shade.pos.x + (beside.x - shade.prev.x), shade.pos.y + (beside.y - shade.prev.y))), g.step();
+    // One strike, and it is gone.
+    expect(g.scores[0]).toBe(2);
+    expect(struck.out).toBe(true);
+    g.step();
+    expect(g.scores[0]).toBe(2);
+    for (let t = 0; t <= SHADES.back; t++) g.step();
+    // Back on its own tier, somewhere else, far from the gatherer it struck.
+    expect(struck.out).toBe(false);
+    expect(b.level(struck.home)).toBe(tier);
+    expect(Math.hypot(struck.home.x - post.x, struck.home.y - post.y)).toBeGreaterThan(3);
+    expect(Math.hypot(struck.home.x - p.pos.x, struck.home.y - p.pos.y)).toBeGreaterThanOrEqual(SHADES.far);
     // (Never below nothing.)
+    const shade = g.standers[0]!;
+    g.scores[0] = 2;
+    p.pos = p.prev = DIRS.map((d) => pt(shade.pos.x + d.x, shade.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === b.level(shade.pos))!;
+    g.step();
     expect(g.scores[0]).toBe(0);
+    for (let t = 0; t <= SHADES.back + 1; t++) (p.pos = p.prev = s.starts[0]![0]!), g.step();
     // A defender puts out the one it comes up to, and it is back at its post a few ticks later.
     g.scores[0] = 5;
     p.hv = { ...p.hv!, defUntil: g.tick + 50, flames: 3 };

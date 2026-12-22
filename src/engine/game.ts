@@ -2856,6 +2856,8 @@ export class Game {
   private ferryPaid: { isle: number; guild: number; points: number }[] = [];
   /** Lighthouse Point: the nightshades put out, and the tick each comes back. */
   private shadeBack = new Map<number, number>();
+  /** Those that struck a gatherer: each comes back at a new post. */
+  private shadeMoved = new Set<number>();
   /** The Harvest Cart: where on its rails it is and was, and the ticks of the wisps lately banked in it. */
   cart: { i: number; pi: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
   private rails: Pt[] = [];
@@ -3805,7 +3807,8 @@ export class Game {
   /**
    * The nightshades of the lighthouse island. Each keeps to its own tier: it comes a tile a tick for the nearest
    * gatherer it sees there, keeps clear of defenders (who put it out from a tile off), and wanders when it sees nobody.
-   * Each one on a gatherer takes a point from their guild that tick. One put out is back a few ticks later at its post.
+   * One that reaches a gatherer strikes once (SHADES.hit points from their guild) and is gone, back a few ticks later
+   * somewhere else on its tier. One a defender puts out is back a few ticks later at its post.
    */
   private shadeTick() {
     const b = this.board, plan = this.shrine.gimmicks.harvest!, c = b.center;
@@ -3815,7 +3818,17 @@ export class Game {
     const taken = new Set(this.standers.filter((s) => !s.out).map((s) => key(s.pos)));
     for (const s of this.standers) {
       if (s.out) {
-        if ((this.shadeBack.get(s.id) ?? 0) <= this.tick && !taken.has(key(s.home))) (s.out = false), (s.pos = s.prev = s.home), taken.add(key(s.home));
+        if ((this.shadeBack.get(s.id) ?? 0) > this.tick) continue;
+        // One that struck comes back somewhere else on its tier, well away from every gatherer there.
+        if (this.shadeMoved.delete(s.id)) {
+          const tier = b.level(s.home), W = b.width, n = plan.isles!.dark.length;
+          const open = (this.pointFields?.[n + tier] ?? []).filter((q) => !taken.has(key(q)) && b.tile(q) !== Tile.Stair && !this.stones.has(q.y * W + q.x) && !this.escapes.has(q.y * W + q.x));
+          const clear = (q: Pt) => Math.min(Infinity, ...prey.map((p) => Math.hypot(p.pos.x - q.x, p.pos.y - q.y)));
+          const far = open.filter((q) => clear(q) >= SHADES.far);
+          const spot = far.length ? far[this.rng.int(far.length)]! : open.sort((x, y) => clear(y) - clear(x))[0];
+          if (spot) s.home = spot;
+        }
+        if (!taken.has(key(s.home))) (s.out = false), (s.pos = s.prev = s.home), taken.add(key(s.home));
         continue;
       }
       s.prev = s.pos;
@@ -3855,11 +3868,17 @@ export class Game {
       if (next) (taken.delete(key(s.pos)), (s.pos = next), taken.add(key(next)));
       for (const g of gatherers) {
         if (cheb(g.pos, s.pos) > 1 || b.level(g.pos) !== tier) continue;
-        const had = this.scores[g.guild] ?? 0, loss = Math.min(had, SHADES.take);
+        const had = this.scores[g.guild] ?? 0, loss = Math.min(had, SHADES.hit);
         this.scores[g.guild] = had - loss;
         g.hurtAt = this.tick;
         g.hurtBy = "shade";
         if (loss > 0) this.harvestBanked.push({ x: g.pos.x, y: g.pos.y, guild: g.guild, points: -loss });
+        // It strikes once and is gone, to come back somewhere else.
+        s.out = true;
+        taken.delete(key(s.pos));
+        this.shadeBack.set(s.id, this.tick + SHADES.back);
+        this.shadeMoved.add(s.id);
+        break;
       }
     }
   }
@@ -4149,7 +4168,9 @@ export class Game {
       }
       if (this.tick < this.pointGoldNext[k]!) continue;
       const taken = new Set(this.wisps.map((w) => key(w.pos)));
-      const spots = fields[n + (k < POINT_GOLD.count ? this.pointTier() : SHADES.tiers.length - 1)]!.filter((s) => !taken.has(key(s)));
+      // (Never within a brazier's reach: one set down there was banked on the spot, 5 points to its guild for nothing.)
+      const clear = (s: Pt) => this.braziers.every((z) => Math.hypot(z.pos.x - s.x, z.pos.y - s.y) > HARVEST.bank + 2);
+      const spots = fields[n + (k < POINT_GOLD.count ? this.pointTier() : SHADES.tiers.length - 1)]!.filter((s) => !taken.has(key(s)) && clear(s));
       const out = new Array<number>(this.teams).fill(0);
       for (const w of this.wisps) if (w.golden) out[w.home ?? w.guild]!++;
       const least = Math.min(...out);

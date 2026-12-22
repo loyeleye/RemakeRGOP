@@ -4630,7 +4630,7 @@ export class World {
       }
       l.tex.needsUpdate = true;
     });
-    // The nightshades: a blur that never quite holds still, where each is this tick.
+    // The nightshades: a blur that never quite holds still, on the tile each is on this tick.
     const seen = new Set<number>();
     for (const sh of st.snap.standers ?? []) {
       seen.add(sh.id);
@@ -4641,9 +4641,13 @@ export class World {
         pt.all.add(sp);
         pt.shades.set(sh.id, sp);
       }
-      const x = sh.px + (sh.x - sh.px) * k, y = sh.py + (sh.y - sh.py) * k;
-      sp.position.set(this.worldX(b, x), 1.3 + this.groundY(b, sh.x, sh.y), this.worldZ(b, y));
-      sp.material.opacity = Math.min(0.92, sp.material.opacity + 0.06);
+      // It doesn't glide: it is gone from one tile and there on the next, dim for a moment as it arrives (Ladi, 22 Dec).
+      if (sp.userData.x !== sh.x || sp.userData.y !== sh.y) {
+        if (sp.userData.x !== undefined) sp.material.opacity = 0.12;
+        (sp.userData.x = sh.x), (sp.userData.y = sh.y);
+      }
+      sp.position.set(this.worldX(b, sh.x), 1.3 + this.groundY(b, sh.x, sh.y), this.worldZ(b, sh.y));
+      sp.material.opacity = Math.min(0.92, sp.material.opacity + 0.09);
       sp.scale.x = 1.5 + 0.12 * Math.sin(time * 7 + sh.id);
     }
     for (const [id, sp] of pt.shades)

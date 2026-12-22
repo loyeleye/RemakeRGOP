@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, beamSound, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { FERRY, ferryBerth, ferryRound, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
+import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -1063,11 +1063,11 @@ let shadeTold = 0;
 function harvestNews(was: GameSnapshot | null, now: GameSnapshot) {
   if (!was?.harvest || !now.harvest) return;
   const a = was.players.find((p) => p.id === me), b = now.players.find((p) => p.id === me);
-  // Lighthouse Point: the Ferry has paid my guild for an island, or a nightshade is on me.
+  // Lighthouse Point: the Ferry has paid my guild for an island, or a nightshade has struck me.
   for (const k of now.harvest.ferry?.paid ?? []) if (b && k.guild === b.guild) toast(`Ferry payout: +${k.points}`);
-  if (b?.hurt?.by === "shade" && b.hurt.at === now.tick && performance.now() - shadeTold > 6000) {
+  if (b?.hurt?.by === "shade" && b.hurt.at === now.tick && performance.now() - shadeTold > 1500) {
     shadeTold = performance.now();
-    toast("Nightshade! It drains your guild's points while it's on you");
+    toast(`A nightshade got you: −${SHADES.hit} points`);
   }
   if (!a?.hv || !b?.hv || a.hv.role !== "gatherer" || b.hv.role !== "gatherer") return;
   const hit = b.hurt?.by === "eye" && b.hurt.at === now.tick;
