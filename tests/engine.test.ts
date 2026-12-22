@@ -6348,7 +6348,7 @@ describe("Lighthouse Point", () => {
     expect(p.hv!.quarter).toBe(ISLE0 + 2);
   });
 
-  it("sweeps a beam round once every 90 seconds that never lights the lighthouse island", () => {
+  it("sweeps a beam round once every 180 seconds that never lights the lighthouse island", () => {
     const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, isles = plan.isles!;
     // Straight up at the start, then round clockwise: a quarter lap later it points east.
     expect([inSweep(plan, 0, -60, 0), inSweep(plan, 60, 0, 0), inSweep(plan, -60, 0, 0)]).toEqual([true, false, false]);
@@ -6359,7 +6359,7 @@ describe("Lighthouse Point", () => {
     // Never on the lighthouse island.
     for (let t = 0; t < SWEEP.lap; t += 5) expect(inSweep(plan, 0, -(isles.light - 1), t)).toBe(false);
     // The warning: what it will sweep in the next few seconds, not yet in it.
-    expect([inSweep(plan, 20, -60, 0), inSweep(plan, 20, -60, 0, SWEEP.warn), inSweep(plan, 40, -60, 0, SWEEP.warn)]).toEqual([false, true, false]);
+    expect([inSweep(plan, 10, -60, 0), inSweep(plan, 10, -60, 0, SWEEP.warn), inSweep(plan, 40, -60, 0, SWEEP.warn)]).toEqual([false, true, false]);
     // And the beam counts as light: not a mask's ground while it's there.
     expect([quarterOf(plan, 0, -60, 0), maskMay(plan, 0, -60, quarterOf(plan, 0, -60), 0)]).toEqual([-1, false]);
   });
@@ -6504,6 +6504,31 @@ describe("Lighthouse Point", () => {
     }
   });
 
+  it("keeps the Ferry on the water all the way round, its hull clear of every shore but at a berth, on all four island sets", () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed < 40 && seen.size < 4; seed++) {
+      const s = shrineFor("lighthouse-point", 4, seed), sig = JSON.stringify(s.gimmicks.portals), b = s.board;
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest), calls = g.ferryCalls;
+      const land = (x: number, y: number, r: number) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const q = pt(Math.round(x) + dx, Math.round(y) + dy); if (b.inside(q) && b.tile(q) !== Tile.Water) return true; } return false; };
+      const berths = calls.map((k) => ({ x: k.dock.x + k.out.x * FERRY.off, y: k.dock.y + k.out.y * FERRY.off }));
+      for (let t = 0; t < SWEEP.lap; t += 0.5) {
+        const f = ferryAt(b.center, calls, t)!;
+        expect(land(f.x, f.y, 0)).toBe(false);
+        if (f.docked < 0 && !berths.some((q) => Math.hypot(q.x - f.x, q.y - f.y) < FERRY.off + 4)) expect(land(f.x, f.y, FERRY.hull - 1)).toBe(false);
+      }
+      // One speed all the way round: no leg is sailed at more than half as fast again as the whole.
+      const whole = calls.reduce((n, k) => n + k.run![k.run!.length - 1]!, 0) / (SWEEP.lap - calls.length * FERRY.wait);
+      calls.forEach((k, i) => {
+        const next = calls[(i + 1) % calls.length]!, gap = ((next.at - k.at + SWEEP.lap) % SWEEP.lap) - k.wait;
+        expect(k.wait).toBe(FERRY.wait);
+        expect(k.run![k.run!.length - 1]! / gap).toBeLessThan(whole * 1.5);
+      });
+    }
+    expect(seen.size).toBe(4);
+  });
+
   it("sends the Ferry round with the beam, calling once a lap at every dark island's dock", () => {
     const s = shrineFor("lighthouse-point", 4, 5), c = s.board.center;
     const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
@@ -6640,7 +6665,25 @@ describe("Lighthouse Point", () => {
     expect([g.standers.length, extras()]).toEqual([base, 0]);
   });
 
-  it("has nightshades keep away from every offspring on the lighthouse island, a guild's mask and an Evil Eye's alike", () => {
+  it("moves a nightshade one tile every two ticks toward a gatherer it sees", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const shade = g.standers[0]!, tier = b.level(shade.pos), start = shade.pos;
+    const spots: Pt[] = [];
+    for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const q = pt(start.x + dx, start.y + dy); if (b.inside(q) && b.passable(q, Mover.Walker) && b.level(q) === tier && Math.round(Math.hypot(dx, dy)) === 7) spots.push(q); }
+    const prey = g.players[0]!, at = spots[0]!;
+    let steps = 0;
+    for (let i = 0; i < 6; i++) {
+      prey.pos = prey.prev = at;
+      const was = shade.pos;
+      g.step();
+      if (shade.pos.x !== was.x || shade.pos.y !== was.y) steps++;
+      expect(Math.max(Math.abs(shade.pos.x - was.x), Math.abs(shade.pos.y - was.y))).toBeLessThanOrEqual(1);
+    }
+    expect(steps).toBe(3);
+  });
+
+  it("has nightshades ignore every offspring on the lighthouse island, a guild's mask and an Evil Eye's alike", () => {
     for (const evil of [false, true]) {
       const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
       const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
@@ -6654,10 +6697,9 @@ describe("Lighthouse Point", () => {
       else { const m = g.players[1]!; m.hv = { ...m.hv!, role: "mask" }; m.pos = m.prev = by; }
       const start = shade.pos;
       g.step();
-      // It backs off from the offspring; it does not close on the gatherer behind it.
+      // It comes on for the gatherer as if the offspring were not there.
       expect(shade.out).toBe(false);
-      expect(Math.hypot(by.x - shade.pos.x, by.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(by.x - start.x, by.y - start.y));
-      expect(Math.hypot(at.x - shade.pos.x, at.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(at.x - start.x, at.y - start.y) - 0.5);
+      expect(Math.hypot(at.x - shade.pos.x, at.y - shade.pos.y)).toBeLessThan(Math.hypot(at.x - start.x, at.y - start.y));
     }
   });
 

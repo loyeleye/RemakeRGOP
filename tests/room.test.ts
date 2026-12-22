@@ -628,7 +628,7 @@ describe("room", () => {
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
-    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true, readyCheck: false });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true });
     a.send({ t: "match", seconds: 301 }); // off the steps: ignored
     a.send({ t: "match", seconds: 60 });
     expect(a.last("room")!.room.match.seconds).toBe(60);
@@ -678,6 +678,50 @@ describe("room", () => {
     back.send({ t: "hello", name: "Ada", token });
     expect(back.last("welcome")!.you).toBe(a.last("welcome")!.you);
     expect(back.last("tick")).toBeDefined();
+  });
+
+  it.each(["countdown", "playing"] as const)("the only player closes the game and comes back during %s: the round carries on and they can move", (phase) => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "bot", guild: 1 });
+    a.send({ t: "start" });
+    for (let i = 0; i < (phase === "playing" ? COUNTDOWN_TICKS + 3 : 1); i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe(phase);
+    a.conn.close();
+    const back = client(room);
+    back.send({ t: "hello", name: "Ada", token: a.last("welcome")!.token });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const me = back.last("welcome")!.you;
+    const at = () => back.last("tick")!.snap.players.find((p) => p.id === me)!;
+    const was = at(), tick = back.last("tick")!.snap.tick;
+    const { center } = shrineFor(back.last("room")!.room.shrine, 2).board;
+    back.send({ t: "act", action: { kind: "walk", to: { x: center.x, y: center.y + 6 } } });
+    for (let i = 0; i < 4; i++) clock.fire();
+    expect(back.last("tick")!.snap.tick).toBe(tick + 4);
+    expect([at().x, at().y]).not.toEqual([was.x, was.y]);
+  });
+
+  it("the old connection closing late doesn't cut off the player who has already come back", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    const token = a.last("welcome")!.token;
+    const back = client(room);
+    back.send({ t: "hello", name: "Ada", token });
+    a.conn.close(); // in the lobby this used to take the seat away
+    expect(back.last("room")!.room.players).toHaveLength(1);
+    back.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const again = client(room);
+    again.send({ t: "hello", name: "Ada", token });
+    const tick = again.last("tick")!.snap.tick;
+    back.conn.close();
+    for (let i = 0; i < 3; i++) clock.fire();
+    expect(again.last("tick")!.snap.tick).toBe(tick + 3);
+    expect(again.last("room")!.room.players[0]!.connected).toBe(true);
   });
 
   it("caps guilds at 4", () => {
@@ -760,6 +804,7 @@ describe("the bot banks wisps on every shrine", () => {
       // (Nine minutes of Dark Harvest, against the two of a timed round.)
       // (On the islands a lone guild holds every island it banks on, so the Ferry pays it each time: 89 to 205 over 36 rounds,
       // measured 22 Dec with island values of 4 to 20 and three wisps a guild on every island.)
+      // (Later on 22 Dec: island values of 5 to 30 with the Ferry calling half as often, a 180 second lap. Six rounds then scored 119 to 151; the ceiling stays.)
       if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.
