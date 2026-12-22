@@ -122,6 +122,12 @@ export class Camera {
     this.scale = Math.min(this.w, this.h) / 12;
   }
 
+  /** A board too big to play from the whole-board view (Lighthouse Point): it opens close in on the player, about 24 tiles high. */
+  bigBoardZoom(board: Board) {
+    this.board = board;
+    this.scale = Math.min(this.w, this.h) / 24;
+  }
+
   update() {
     const b = this.board;
     const ox = b ? b.width / 2 : 13;
@@ -4205,10 +4211,21 @@ export class World {
       const stone = mat("#b9b3a6", "#2a2620", 0.4), band = mat("#8c2f2a", "#2a0d0b", 0.4), dark = mat("#2b2f3a", "#0a0c12", 0.5);
       for (const [dx, dz] of [[-1.7, -1.7], [1.7, -1.7], [1.7, 1.7], [-1.7, 1.7]] as const) put(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 3, 8), stone), dx, 1.5, dz, tower);
       put(new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.9, 0.5, 16), stone), 0, 3.25, 0, tower);
-      [stone, band, stone, band].forEach((m, i) => put(new THREE.Mesh(new THREE.CylinderGeometry(2.3 - (i + 1) * 0.22, 2.3 - i * 0.22, 2, 16), m), 0, 4.5 + i * 2, 0, tower));
-      put(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.25, 16), dark), 0, 11.6, 0, tower);
-      const lamp = put(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.5, 12), new THREE.MeshBasicMaterial({ color: "#fff3c4" })), 0, 12.5, 0, tower) as THREE.Mesh;
-      put(new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.2, 12), dark), 0, 13.85, 0, tower);
+      // (Above the platform: plain shapes, until the modelled tower loads and stands on the platform in their place. The
+      // legs stay, so that the brazier under it can be seen and reached.)
+      const shapes = new THREE.Group();
+      tower.add(shapes);
+      [stone, band, stone, band].forEach((m, i) => put(new THREE.Mesh(new THREE.CylinderGeometry(2.3 - (i + 1) * 0.22, 2.3 - i * 0.22, 2, 16), m), 0, 4.5 + i * 2, 0, shapes));
+      put(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.25, 16), dark), 0, 11.6, 0, shapes);
+      const lamp = put(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.5, 12), new THREE.MeshBasicMaterial({ color: "#fff3c4" })), 0, 12.5, 0, shapes) as THREE.Mesh;
+      put(new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.2, 12), dark), 0, 13.85, 0, shapes);
+      withModel("lighthouse-point/lighthouse", (o) => {
+        const k = 11 / 14.9;
+        o.scale.setScalar(k);
+        o.position.set(0, 3.5, 0);
+        shapes.visible = false;
+        tower.add(o);
+      });
       put(tower, cx, g0, cz);
       // A jetty at each island's dock, out over the water toward the lighthouse.
       const wood = mat("#6d5238", "#1a120a", 0.5);
@@ -4218,6 +4235,10 @@ export class World {
         put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.1), wood), 1.1, 0.32, 0, jetty);
         for (const [px, pz] of [[0, 0.5], [0, -0.5], [2.3, 0.5], [2.3, -0.5]] as const) put(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 6), wood), px, 0.25, pz, jetty);
         put(new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffd98a" })), 2.3, 0.85, 0.5, jetty);
+        withModel("lighthouse-point/jetty", (o) => {
+          for (const ch of [...jetty.children]) ch.visible = false;
+          jetty.add(o);
+        });
         jetty.rotation.y = -Math.atan2(dy / d, dx / d);
         put(jetty, this.worldX(b, k.dock.x), Math.max(0, this.groundY(b, k.dock.x, k.dock.y)), this.worldZ(b, k.dock.y));
       }
@@ -4230,6 +4251,14 @@ export class World {
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: "#ffdf9a", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
       glow.scale.set(5, 5, 1);
       put(glow, -1.05, 2.3, 0, boat);
+      withModel("lighthouse-point/ferry", (o) => {
+        for (const ch of [...boat.children]) if (ch !== glow) ch.visible = false;
+        // (A smaller, fainter glow than the plain boat's: this one would wash the model's wood out.)
+        glow.position.set(-1.37, 1.51, 0.22);
+        glow.scale.set(2.4, 2.4, 1);
+        glow.material.opacity = 0.4;
+        boat.add(o);
+      });
       all.add(boat);
       // A sign over each dark island's brazier.
       const labels = isles.dark.map(([x, y]) => {

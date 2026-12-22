@@ -2661,6 +2661,7 @@ function frame(now: number) {
   cam.board = shrine.board;
   if (cam.scale === 0) {
     if (cam.compact) cam.phoneZoom();
+    else if (shrine.board.width > 200) cam.bigBoardZoom(shrine.board);
     else cam.fitBoard(shrine.board);
   }
   const t = Math.min(1, (now - snapAt) / tickMs);
