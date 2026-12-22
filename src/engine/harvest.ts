@@ -333,7 +333,8 @@ export const ROAD = { reach: 2, dive: 8 } as const;
  * the `big` biggest draw twice and keep the higher, the `big` smallest keep the lower, the rest draw once.
  * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
  */
-export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3 } as const;
+/** (`size`: the boat, long by wide, in tiles. `off`: how far off the dock, toward the lighthouse, its middle waits: half its width and the jetty.) */
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 4.75 } as const;
 
 /** Lighthouse Point: the wisps each guild has lying about: on every dark island, on each tier of the lighthouse island, and at home (to kindle). */
 export const POINT_WISPS = { isle: 3, tier: 3, home: 2 } as const;
@@ -369,7 +370,7 @@ export function ferryRound(center: Pt, docks: readonly (Pt | null)[]): FerryCall
 /**
  * Where the Ferry is on a tick: at a dock (`docked`, the call's number, with `left` ticks until it goes), or on its way
  * from call `from` to call `to`, a fraction `t` of the way there (`left` ticks until it arrives). `x`, `y` are in board tiles:
- * a tile and a half off the dock toward the lighthouse while it waits, and round with the beam between.
+ * FERRY.off tiles off the dock toward the lighthouse while it waits, and round with the beam between.
  */
 export function ferryAt(center: Pt, calls: readonly FerryCall[], tick: number): { docked: number; from: number; to: number; t: number; left: number; x: number; y: number } | null {
   const n = calls.length;
@@ -381,7 +382,7 @@ export function ferryAt(center: Pt, calls: readonly FerryCall[], tick: number): 
   const to = (from + 1) % n, a = calls[from]!, b = calls[to]!;
   const off = (c: FerryCall) => {
     const dx = center.x - c.dock.x, dy = center.y - c.dock.y, d = Math.hypot(dx, dy) || 1;
-    return { x: c.dock.x + (dx / d) * 1.5, y: c.dock.y + (dy / d) * 1.5 };
+    return { x: c.dock.x + (dx / d) * FERRY.off, y: c.dock.y + (dy / d) * FERRY.off };
   };
   const A = off(a);
   if (since < a.wait) return { docked: from, from, to, t: 0, left: a.wait - since, x: A.x, y: A.y };

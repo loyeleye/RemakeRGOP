@@ -6426,7 +6426,7 @@ describe("Lighthouse Point", () => {
       // And it waits beside that dock, on the lighthouse's side of it.
       const at = ferryAt(c, calls, k.at)!;
       expect(at.docked).toBe(i);
-      expect(Math.hypot(at.x - k.dock.x, at.y - k.dock.y)).toBeLessThan(2);
+      expect(Math.hypot(at.x - k.dock.x, at.y - k.dock.y)).toBeLessThan(FERRY.off + 0.5);
     });
     // Over a lap it is docked exactly as long as its waits add up to.
     let docked = 0;

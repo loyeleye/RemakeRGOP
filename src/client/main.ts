@@ -1027,12 +1027,32 @@ function ferryCalls(): ReturnType<typeof ferryRound> {
  * at the last dock, where nothing reaches them.)
  */
 let ferryWas: { x: number; y: number; tick: number } | null = null;
+let ferryHead = 0;
 function ferryRiders(now: GameSnapshot) {
   const f = now.harvest?.ferry;
   if (!f) return void (ferryWas = null);
   const from = ferryWas && ferryWas.tick === now.tick - 1 ? ferryWas : f;
-  for (const p of now.players) if (p.hv?.role === "aboard") (p.px = from.x), (p.py = from.y), (p.x = f.x), (p.y = f.y);
-  for (const w of now.wisps) if (f.cargo.includes(w.id)) (w.px = from.x), (w.py = from.y), (w.x = f.x), (w.y = f.y);
+  // Each rider has a place on the deck (four across, in rows along it), turned with the boat; cargo lies down its middle.
+  if (Math.hypot(f.x - from.x, f.y - from.y) > 0.05) ferryHead = Math.atan2(f.y - from.y, f.x - from.x);
+  const ux = Math.cos(ferryHead), uy = Math.sin(ferryHead), rows = Math.max(1, Math.floor((FERRY.size[0] - 2.5) / 1.2) + 1);
+  const place = (i: number, across: number) => {
+    const along = ((i % rows) - (rows - 1) / 2) * 1.2;
+    return { x: ux * along - uy * across, y: uy * along + ux * across };
+  };
+  let n = 0;
+  for (const p of now.players)
+    if (p.hv?.role === "aboard") {
+      // (Four columns, none down the middle: the ship's mast stands there.)
+      const o = place(Math.floor(n / 4), [-0.5, 0.5, -1.35, 1.35][n % 4]!);
+      n++;
+      (p.px = from.x + o.x), (p.py = from.y + o.y), (p.x = f.x + o.x), (p.y = f.y + o.y);
+    }
+  let m = 0;
+  for (const w of now.wisps)
+    if (f.cargo.includes(w.id)) {
+      const o = place(m++, 0.6);
+      (w.px = from.x + o.x), (w.py = from.y + o.y), (w.x = f.x + o.x), (w.y = f.y + o.y);
+    }
   ferryWas = { x: f.x, y: f.y, tick: now.tick };
 }
 
