@@ -4534,7 +4534,7 @@ export class World {
       // A pier at each island's dock, straight out from its shore (dockWay).
       const wood = mat("#6d5238", "#1a120a", 0.5), plank = mat("#c9a878", "#3a2a16", 0.7), plank2 = mat("#b8935f", "#33230f", 0.7);
       const lampGlass = new THREE.MeshBasicMaterial({ color: "#ffe2a0" });
-      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)), isles.dark.map((_, i) => dockWay(st.shrine, i)));
+      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)), isles.dark.map((_, i) => dockWay(st.shrine, i)), st.shrine.board);
       for (const k of calls) {
         const dx = k.out.x, dy = k.out.y, d = 1, jetty = new THREE.Group();
         // (A broad pier of pale planks on dark piles, with a lit lantern post at each seaward corner and a tall

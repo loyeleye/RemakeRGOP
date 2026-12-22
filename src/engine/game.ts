@@ -3745,7 +3745,7 @@ export class Game {
       else if (q >= ISLE0) (z.isle = q - ISLE0), (z.worth = 1);
       else z.worth = cheb(z.pos, c) <= 1 ? FERRY.top : FERRY.tier;
     }
-    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)), isles.dark.map((_, i) => dockWay(this.shrine, i)));
+    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)), isles.dark.map((_, i) => dockWay(this.shrine, i)), this.board);
     this.isleTally = isles.dark.map((_, i) => ({ holder: -1, tally: 0, value: this.isleValue(i) }));
     // Nightshades: so many to a tier, spread round it, each on open ground of its own tier.
     const b = this.board, rings = [[isles.tiers[0] + 2, isles.light - 2], [isles.tiers[1] + 2, isles.tiers[0] - 2], [3, isles.tiers[1] - 2]] as const;

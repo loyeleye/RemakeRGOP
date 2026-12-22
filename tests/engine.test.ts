@@ -6348,7 +6348,7 @@ describe("Lighthouse Point", () => {
     expect(p.hv!.quarter).toBe(ISLE0 + 2);
   });
 
-  it("sweeps a beam round once every 90 seconds that never lights the lighthouse island", () => {
+  it("sweeps a beam round once every 180 seconds that never lights the lighthouse island", () => {
     const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, isles = plan.isles!;
     // Straight up at the start, then round clockwise: a quarter lap later it points east.
     expect([inSweep(plan, 0, -60, 0), inSweep(plan, 60, 0, 0), inSweep(plan, -60, 0, 0)]).toEqual([true, false, false]);
@@ -6359,7 +6359,7 @@ describe("Lighthouse Point", () => {
     // Never on the lighthouse island.
     for (let t = 0; t < SWEEP.lap; t += 5) expect(inSweep(plan, 0, -(isles.light - 1), t)).toBe(false);
     // The warning: what it will sweep in the next few seconds, not yet in it.
-    expect([inSweep(plan, 20, -60, 0), inSweep(plan, 20, -60, 0, SWEEP.warn), inSweep(plan, 40, -60, 0, SWEEP.warn)]).toEqual([false, true, false]);
+    expect([inSweep(plan, 10, -60, 0), inSweep(plan, 10, -60, 0, SWEEP.warn), inSweep(plan, 40, -60, 0, SWEEP.warn)]).toEqual([false, true, false]);
     // And the beam counts as light: not a mask's ground while it's there.
     expect([quarterOf(plan, 0, -60, 0), maskMay(plan, 0, -60, quarterOf(plan, 0, -60), 0)]).toEqual([-1, false]);
   });
@@ -6502,6 +6502,31 @@ describe("Lighthouse Point", () => {
         expect(Math.hypot(dock.x - road.x, dock.y - road.y)).toBeGreaterThanOrEqual(20);
       });
     }
+  });
+
+  it("keeps the Ferry on the water all the way round, its hull clear of every shore but at a berth, on all four island sets", () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed < 40 && seen.size < 4; seed++) {
+      const s = shrineFor("lighthouse-point", 4, seed), sig = JSON.stringify(s.gimmicks.portals), b = s.board;
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest), calls = g.ferryCalls;
+      const land = (x: number, y: number, r: number) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const q = pt(Math.round(x) + dx, Math.round(y) + dy); if (b.inside(q) && b.tile(q) !== Tile.Water) return true; } return false; };
+      const berths = calls.map((k) => ({ x: k.dock.x + k.out.x * FERRY.off, y: k.dock.y + k.out.y * FERRY.off }));
+      for (let t = 0; t < SWEEP.lap; t += 0.5) {
+        const f = ferryAt(b.center, calls, t)!;
+        expect(land(f.x, f.y, 0)).toBe(false);
+        if (f.docked < 0 && !berths.some((q) => Math.hypot(q.x - f.x, q.y - f.y) < FERRY.off + 4)) expect(land(f.x, f.y, FERRY.hull - 1)).toBe(false);
+      }
+      // One speed all the way round: no leg is sailed at more than half as fast again as the whole.
+      const whole = calls.reduce((n, k) => n + k.run![k.run!.length - 1]!, 0) / (SWEEP.lap - calls.length * FERRY.wait);
+      calls.forEach((k, i) => {
+        const next = calls[(i + 1) % calls.length]!, gap = ((next.at - k.at + SWEEP.lap) % SWEEP.lap) - k.wait;
+        expect(k.wait).toBe(FERRY.wait);
+        expect(k.run![k.run!.length - 1]! / gap).toBeLessThan(whole * 1.5);
+      });
+    }
+    expect(seen.size).toBe(4);
   });
 
   it("sends the Ferry round with the beam, calling once a lap at every dark island's dock", () => {

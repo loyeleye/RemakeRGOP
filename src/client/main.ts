@@ -1103,7 +1103,7 @@ function ferryCalls(): ReturnType<typeof ferryRound> {
   if (key !== hvCallsKey) {
     const shrine = shrineFor(room.shrine, room.teams, room.seed), isles = shrine.gimmicks.harvest?.isles;
     hvCallsKey = key;
-    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => dockOf(shrine, i)), isles.dark.map((_, i) => dockWay(shrine, i))) : [];
+    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => dockOf(shrine, i)), isles.dark.map((_, i) => dockWay(shrine, i)), shrine.board) : [];
   }
   return hvCalls;
 }
@@ -1143,6 +1143,48 @@ function ferryRiders(now: GameSnapshot) {
       (w.px = from.x + o.x), (w.py = from.y + o.y), (w.x = f.x + o.x), (w.y = f.y + o.y);
     }
   ferryWas = { x: f.x, y: f.y, tick: now.tick };
+}
+
+/**
+ * Lighthouse Point: a countdown over every dock in view (Ladi, 22 Dec), so anyone on an island can see how long until
+ * the Ferry calls there. "Ferry 1:24" while it is away, amber for the last ten seconds; "Boarding 0:04" while it is
+ * in, counting down to when it leaves. Minutes and seconds, in figures that don't shift as they change.
+ */
+function drawFerryTimers(g: CanvasRenderingContext2D, t: number) {
+  const f = snap?.harvest?.ferry;
+  if (!f || !snap) return;
+  const secs = (ticks: number) => Math.max(0, Math.ceil(((ticks - t) * tickMs) / 1000));
+  for (const call of ferryCalls()) {
+    const at = cam.toScreen(call.dock.x + 0.5 + call.out.x * 1.5, call.dock.y + 0.5 + call.out.y * 1.5, 3.2);
+    if (at.x < -80 || at.y < -30 || at.x > cam.w + 80 || at.y > cam.h + 30) continue;
+    const here = f.at === call.isle;
+    const due = here ? f.left : ((((call.at - snap.tick) % SWEEP.lap) + SWEEP.lap) % SWEEP.lap) || SWEEP.lap;
+    const s = secs(due), soon = !here && s <= 10;
+    const label = here ? "Boarding" : "Ferry", time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    g.save();
+    g.font = "600 12px system-ui, sans-serif";
+    const lw = g.measureText(label).width;
+    g.font = "700 14px system-ui, sans-serif";
+    // (Sized for the widest figures, so the plate keeps its width through the count.)
+    const tw = g.measureText("0:00").width, w = lw + tw + 26, hgt = 24, x = Math.round(at.x - w / 2), y = Math.round(at.y - hgt / 2);
+    g.beginPath();
+    g.roundRect(x, y, w, hgt, 12);
+    g.fillStyle = here ? "rgba(34, 58, 40, 0.9)" : "rgba(14, 12, 24, 0.82)";
+    g.fill();
+    g.lineWidth = 1.5;
+    g.strokeStyle = here ? "#9be7a8" : soon ? "#ffc266" : "rgba(243, 238, 226, 0.45)";
+    g.stroke();
+    g.textBaseline = "middle";
+    g.textAlign = "left";
+    g.font = "600 12px system-ui, sans-serif";
+    g.fillStyle = "rgba(243, 238, 226, 0.8)";
+    g.fillText(label, x + 10, y + hgt / 2 + 0.5);
+    g.font = "700 14px system-ui, sans-serif";
+    g.textAlign = "right";
+    g.fillStyle = here ? "#c9f7d0" : soon ? "#ffc266" : "#f3eee2";
+    g.fillText(time, x + w - 10, y + hgt / 2 + 0.5);
+    g.restore();
+  }
 }
 
 let shadeTold = 0;
@@ -2849,6 +2891,7 @@ function draw(now: number) {
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now, (id) => world?.wispScreen(id));
+  drawFerryTimers(g, t);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
