@@ -2524,6 +2524,14 @@ export class World {
             mat.color.multiplyScalar(0.5);
             if (mat.emissiveIntensity) mat.emissiveIntensity *= 0.45;
           }
+          // (Lighthouse Point's teleporter stones stand in the dark under their own coloured glow: the stone is lifted
+          // well clear of black and its carved rune burns bright, or neither reads from above.)
+          if (mat && name.endsWith("-stone") && name.includes("/") && !mat.userData.lifted) {
+            mat.userData.lifted = true;
+            if (mat.name === "stone_rune") mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 3);
+            else (mat.color.multiplyScalar(2.6), mat.emissive.set("#6a6458"), (mat.emissiveIntensity = 1));
+            return;
+          }
           // (A piece coloured by its vertices has no picture to glow with: it is brightened, and given a faint even glow.)
           if (mat && !mat.userData.lifted && !mat.map && mat.vertexColors) {
             mat.userData.lifted = true;
@@ -3126,9 +3134,8 @@ export class World {
     lay("flower-clump", flowers, false);
 
     // Teleport stones: an old carved standing stone in a violet pool of light.
-    // (Lighthouse Point's teleporters, one way only, are the same stones, standing only where they're stepped on;
-    // its escape teleporters home have a gold pool instead.)
-    const stones: Spot[] = [];
+    // (Lighthouse Point's teleporters, one way only, stand only where they're stepped on; its escapes home have a gold pool.)
+    const stones: Spot[] = [], homeStones: Spot[] = [];
     const pads: [number, number, string, string][] = [
       ...(shrine.gimmicks.stones ?? []).flatMap(([ax, ay, bx, by]) => [[ax!, ay!], [bx!, by!]]),
       ...(shrine.gimmicks.portals ?? []).map(([x, y]) => [x!, y!]),
@@ -3143,10 +3150,13 @@ export class World {
       const glow = glowSprite(hue, 2.6, 0.6);
       glow.position.set(x, y0 + 1.0, z);
       g.add(glow);
-      stones.push({ x, y: y0, z: z - 0.15 });
+      (hue === "#ffcf6a" ? homeStones : stones).push({ x, y: y0, z: z - 0.15 });
       pools.push([sx, sy, 3, pool]);
     }
-    lay("boundary-stone", stones);
+    // (Lighthouse Point's stones are its own: a mossy stone with a violet spiral for the teleporters, and a sandstone
+    // one with a gold house carved on it for the escapes home. Both runes face the view.)
+    lay(plan.isles ? "lighthouse-point/portal-stone" : "boundary-stone", stones);
+    lay(plan.isles ? "lighthouse-point/escape-stone" : "boundary-stone", homeStones);
     // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
     // each post to ride it in.
     const posts: Spot[] = [], ropes: THREE.BufferGeometry[] = [], parked: ParkedSeat[] = [];
@@ -3304,39 +3314,14 @@ export class World {
     lay("lantern-pole", poles);
 
     // An iron fire basket in every brazier but the centre's, which has the shrine's own.
-    const baskets: Spot[] = [];
+    const baskets: Spot[] = [], towers: Spot[] = [];
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
       const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = this.groundY(b, h.x, h.y);
       // Lighthouse Point's homes take no wisps, so no fire burns there to be mistaken for a brazier (Ladi, 22 Dec):
-      // a tall lashed-timber lantern tower stands at each, with a steady pale lamp and no flame.
+      // a tall timber lantern tower stands at each (modelled, 6.5 tall, its glass lamp at 5.7), with a steady pale lamp and no flame.
       if (plan.isles && Math.abs(Math.abs(h.x - c.x) - plan.home) <= 1 && Math.abs(Math.abs(h.y - c.y) - plan.home) <= 1) {
-        const tower = new THREE.Group();
-        const timber = new THREE.MeshStandardMaterial({ color: "#8a6a48", roughness: 0.9, emissive: "#2a1c10", emissiveIntensity: 0.6 });
-        const rope = new THREE.MeshStandardMaterial({ color: "#d8c9a0", roughness: 1, emissive: "#3a3424", emissiveIntensity: 0.5 });
-        const glass = new THREE.MeshBasicMaterial({ color: "#fff4cf" });
-        for (let k = 0; k < 3; k++) {
-          const a = (k / 3) * Math.PI * 2 + 0.5, leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 3.5, 6), timber);
-          leg.position.set(Math.cos(a) * 0.42, 1.7, Math.sin(a) * 0.42);
-          leg.rotation.set(Math.sin(a) * 0.24, 0, -Math.cos(a) * 0.24);
-          tower.add(leg);
-        }
-        for (const [y, r] of [[1.2, 0.36], [2.5, 0.2]] as const) {
-          const tie = new THREE.Mesh(new THREE.TorusGeometry(r, 0.035, 5, 12), rope);
-          tie.rotation.x = Math.PI / 2;
-          tie.position.y = y;
-          tower.add(tie);
-        }
-        const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.1, 8), timber);
-        deck.position.y = 3.4;
-        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.34, 0.9, 8), glass);
-        lamp.position.y = 3.92;
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.42, 8), new THREE.MeshStandardMaterial({ color: "#c9b070", roughness: 1, emissive: "#4a3c1c", emissiveIntensity: 0.8 }));
-        roof.position.y = 4.58;
-        tower.add(deck, lamp, roof);
-        tower.position.set(x, up, z);
-        tower.scale.setScalar(1.45);
-        g.add(tower);
+        towers.push({ x, y: up, z });
         const halo = glowSprite("#fff0c0", 4.2, 0.5);
         halo.position.set(x, up + 5.7, z);
         g.add(halo);
@@ -3354,6 +3339,7 @@ export class World {
       g.add(glow);
     }
     lay("fire-basket", baskets);
+    lay("lighthouse-point/lantern-tower", towers);
     // The heart of the cross: the festival bonfire, a great stack of timber, where the stone brazier stands on other maps.
     lay("bonfire", [{ x: this.worldX(b, c.x), z: this.worldZ(b, c.y), sx: 2.2, sy: 2.2, sz: 2.2 }]);
     // Its firelight reaches only a few tiles: the plaza round it is dark, and no safer for the fire (Ladi, 21 Dec).
