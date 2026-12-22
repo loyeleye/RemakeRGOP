@@ -5,7 +5,7 @@ import { Tile, type Board } from "../engine/board.js";
 import { GOLDEN, type GameSnapshot } from "../engine/game.js";
 import { POWER, POWER_COLORS, type PowerKind } from "../engine/powerups.js";
 import type { Camera } from "./view3d.js";
-import { GUILD_COLORS, goldLook, bugModelReady, offspringModelReady, tokenModelReady } from "./view3d.js";
+import { GUILD_COLORS, bugModelReady, offspringModelReady, tokenModelReady } from "./view3d.js";
 
 export interface Aim {
   kind: PowerKind;
@@ -419,9 +419,8 @@ export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSn
     const r = Math.max(13, cam.scale * 0.7);
     const glow = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 1.6);
     // (Faint: the wisp itself is white now, and a strong gold wash over it turned it yellow.)
-    const kind = goldLook();
-    glow.addColorStop(0, kind === "deep" ? "rgba(255, 225, 120, 0.55)" : kind === "amber" ? "rgba(255, 214, 140, 0.16)" : "rgba(255, 255, 255, 0.06)");
-    glow.addColorStop(1, kind === "deep" ? "rgba(255, 200, 60, 0)" : "rgba(255, 190, 90, 0)");
+    glow.addColorStop(0, "rgba(255, 255, 255, 0.06)");
+    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
     g.fillStyle = glow;
     g.beginPath();
     g.arc(s.x, s.y, r * 1.6, 0, Math.PI * 2);
