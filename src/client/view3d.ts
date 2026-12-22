@@ -2725,13 +2725,14 @@ export class World {
     const QUARTER = Math.PI / 2;
     const corn: Spot[][] = [[], [], []], stooks: Spot[] = [], bales: Spot[] = [], tufts: Spot[] = [], flowers: Spot[] = [];
     // (Lighthouse Point's thickets are wild bushes, not corn: nobody has sown anything there.)
-    const bushes: Spot[][] = [[], []];
+    const bushes: Spot[][] = [[], [], []];
     for (let y = 0; y < H; y++)
       for (let x = 0; x < W; x++) {
         const t = tl(x, y), wx = this.worldX(b, x), wz = this.worldZ(b, y), r = hash(x * 3 + 7, y * 5 + 11);
         if (t === Tile.Wall && plan.isles) {
-          const k = 1.25 + r * 0.6, j = hash(x * 11 + 1, y * 7 + 3);
-          bushes[j < 0.5 ? 0 : 1]!.push({ x: wx + (j - 0.5) * 0.4, z: wz + (r - 0.5) * 0.4, rot: r * 360, sx: k, sy: k * (1.1 + j * 0.4), sz: k });
+          // (Jungle bushes at their own size, give or take a seventh, each turned its own way so their leaves run together.)
+          const k = 0.88 + r * 0.3, j = hash(x * 11 + 1, y * 7 + 3);
+          bushes[Math.min(2, Math.floor(j * 3))]!.push({ x: wx + (j - 0.5) * 0.4, z: wz + (r - 0.5) * 0.4, rot: r * 360, sx: k, sy: k * (0.95 + j * 0.25), sz: k });
         } else if (t === Tile.Wall) {
           // Corn stands in rows across the view (its cards would be edge-on turned the other way); at a block's edge, now and then, a stook or a bale.
           const rim = tl(x + 1, y) !== Tile.Wall || tl(x - 1, y) !== Tile.Wall || tl(x, y + 1) !== Tile.Wall || tl(x, y - 1) !== Tile.Wall;
@@ -2961,8 +2962,9 @@ export class World {
         }
       for (const name in scene) lay(`lighthouse-point/island/${name}`, scene[name]!);
     }
-    lay("nature/bush-a", bushes[0]!);
-    lay("nature/bush-b", bushes[1]!);
+    lay("lighthouse-point/island/jungle-bush-a", bushes[0]!);
+    lay("lighthouse-point/island/jungle-bush-b", bushes[1]!);
+    lay("lighthouse-point/island/jungle-bush-c", bushes[2]!);
     if (tufts.length) {
       // A field, not tufts: each card is a stretch of a long row of single blades, drawn here blade by blade, every one
       // its own height, lean and shade. Rows overlap front to back, so only tips and the odd gap show, and the
