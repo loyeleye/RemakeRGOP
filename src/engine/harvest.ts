@@ -29,6 +29,12 @@ export interface Isles {
   homes: readonly (readonly [number, number, number])[];
   /** Each dark island's shape, as the round lobes it's made of (the first is its main one, at `dark`'s spot). */
   lobes?: readonly (readonly (readonly [number, number, number])[])[];
+  /**
+   * The beam's shadows: 1 where a thicket stands between a tile and the lighthouse, close enough that the beam
+   * can't reach it. Indexed from the map's top left corner, `size` tiles a side (centre at size >> 1).
+   */
+  readonly shade?: Uint8Array;
+  readonly size?: number;
 }
 
 /** The first dark island's number as a hunting ground: the islands are ISLE0, ISLE0 + 1 and on round the ring. */
@@ -141,6 +147,8 @@ export interface HarvestRole {
   since: number;
   /** Down: the defender who put the mask out. */
   by?: number;
+  /** Down: the lighthouse beam put it out (Lighthouse Point). */
+  swept?: boolean;
   hover: Pt | null;
   land: Pt | null;
   quarter: number;
@@ -294,16 +302,49 @@ export function lightInto(plan: HarvestPlan, dx: number, dy: number): number {
   return bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
 }
 
-/** Is this spot (from the centre) on a light band? */
-export function inBand(plan: HarvestPlan, dx: number, dy: number): boolean {
-  // On the isles the homes are the lit ground.
-  if (plan.isles) return plan.isles.homes.some(([x, y, r]) => Math.hypot(dx - x, dy - y) <= r + 1);
+/**
+ * Lighthouse Point's beam. It turns clockwise once every `lap` ticks (90 seconds), pointing straight up at tick 0.
+ * Its half-width grows from `near` tiles at the lighthouse island's shore to `far` at the map's edge, `edge` tiles
+ * out. It never lights the lighthouse island itself. `warn` ticks ahead, the ground it is about to sweep shows.
+ */
+export const SWEEP = { lap: 150, near: 2, far: 8, edge: 140, warn: 8 } as const;
+
+/** Where the beam points on this tick, as an angle (screen axes: 0 is right, growing clockwise). */
+export function sweepAngle(tick: number): number {
+  return -Math.PI / 2 + (2 * Math.PI * tick) / SWEEP.lap;
+}
+
+/** The beam's half-width this far out from the centre. */
+export function sweepHalf(isles: Isles, r: number): number {
+  return SWEEP.near + (SWEEP.far - SWEEP.near) * Math.min(1, Math.max(0, (r - isles.light) / (SWEEP.edge - isles.light)));
+}
+
+/** Is this spot (from the centre) in the beam on this tick, or, with `ahead`, at any time in the next `ahead` ticks? */
+export function inSweep(plan: HarvestPlan, dx: number, dy: number, tick: number, ahead = 0): boolean {
+  const isles = plan.isles;
+  if (!isles) return false;
+  const r = Math.hypot(dx, dy);
+  if (r <= isles.light + 1) return false;
+  // In a thicket's shadow: the beam can't reach here.
+  if (isles.shade && isles.size) {
+    const C = isles.size >> 1, x = Math.round(dx) + C, y = Math.round(dy) + C;
+    if (x >= 0 && y >= 0 && x < isles.size && y < isles.size && isles.shade[y * isles.size + x]) return false;
+  }
+  const a = Math.asin(Math.min(1, sweepHalf(isles, r) / r)), turn = 2 * Math.PI;
+  const d = ((((Math.atan2(dy, dx) - sweepAngle(tick)) % turn) + turn + Math.PI) % turn) - Math.PI;
+  return d >= -a && d <= (turn * ahead) / SWEEP.lap + a;
+}
+
+/** Is this spot (from the centre) on a light band? With a tick, Lighthouse Point's beam counts too. */
+export function inBand(plan: HarvestPlan, dx: number, dy: number, tick?: number): boolean {
+  // On the isles the homes are the lit ground, and the beam wherever it is.
+  if (plan.isles) return plan.isles.homes.some(([x, y, r]) => Math.hypot(dx - x, dy - y) <= r + 1) || (tick !== undefined && inSweep(plan, dx, dy, tick));
   return Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2 <= bandHalf(plan, dx, dy);
 }
 
 /** The quarter a spot (from the centre) is in: 0 top, 1 right, 2 bottom, 3 left, PLAZA (4) round the bonfire, or -1 on a band. */
-export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
-  if (plan.isles) return isleOf(plan.isles, dx, dy);
+export function quarterOf(plan: HarvestPlan, dx: number, dy: number, tick?: number): number {
+  if (plan.isles) return tick !== undefined && inSweep(plan, dx, dy, tick) ? -1 : isleOf(plan.isles, dx, dy);
   if (inBand(plan, dx, dy)) return -1;
   if (Math.hypot(dx, dy) < HARVEST.plaza) return PLAZA;
   return -dy > Math.abs(dx) ? 0 : dx > Math.abs(dy) ? 1 : dy > Math.abs(dx) ? 2 : 3;
@@ -313,8 +354,8 @@ export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
  * May a mask of this quarter be here? Anywhere in its own quarter, and in the plaza, which every quarter
  * opens onto; but a mask that went into the plaza from one quarter can only come back out into that one.
  */
-export function maskMay(plan: HarvestPlan, dx: number, dy: number, quarter: number): boolean {
-  const q = quarterOf(plan, dx, dy);
+export function maskMay(plan: HarvestPlan, dx: number, dy: number, quarter: number, tick?: number): boolean {
+  const q = quarterOf(plan, dx, dy, tick);
   if (quarter < 0) return false;
   // On the isles a mask may also go to the island straight across the ring (by the drowned road, when it is built).
   if (plan.isles && q >= ISLE0 && quarter >= ISLE0) return q === quarter || q === oppositeIsle(plan.isles, quarter) || q === PLAZA;

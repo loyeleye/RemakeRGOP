@@ -21,7 +21,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, grassAt, inBand, lightInto, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, grassAt, inBand, lightInto, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1983,6 +1983,8 @@ export class World {
   private shroud: { mesh: THREE.Mesh; tex: THREE.DataTexture; known: Uint8Array; now: Uint8Array; key: string; hid: THREE.Object3D[] } | null = null;
   /** Dark Harvest, as a mask sees it: the cross as a wall of blinding light, with nothing to be seen past it. */
   private glare: THREE.Mesh | null = null;
+  /** Lighthouse Point's beam: the light on the ground everyone sees, and the wall of glare a mask sees. */
+  private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; tex: THREE.DataTexture } | null = null;
   /** The glare is drawn by itself, over the finished frame: in the main scene its white would bloom across the whole screen. */
   private glareScene = new THREE.Scene();
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
@@ -3938,6 +3940,7 @@ export class World {
       sh.tex.needsUpdate = true;
     }
     this.drawGlare(st, time, me);
+    this.drawSweep(st, time, me);
     const seen = (x: number, y: number) => sh!.now[Math.round(y) * W + Math.round(x)] === 1;
     const hide = (o: THREE.Object3D | undefined) => {
       if (o && o.visible) (o.visible = false, sh!.hid.push(o));
@@ -4033,6 +4036,118 @@ export class World {
     u.uQuarter!.value = quarter;
     const k = Math.min(1, st.t);
     (u.uMe!.value as THREE.Vector2).set(me.px + (me.x - me.px) * k - b.center.x, me.py + (me.y - me.py) * k - b.center.y);
+  }
+
+  /**
+   * Lighthouse Point's beam (Ladi, Dec 2026). It turns from the lighthouse out to the map's edge, widening as it
+   * goes; thickets cast shadows it can't reach. A pale wedge on the ground shows where it will sweep in the next
+   * few seconds. Everyone sees it as warm light on the ground. To a mask it is a blinding wall, like Harvest
+   * Cross's bands, drawn over the finished frame; the wedge shows to a mask too, as its warning.
+   */
+  private drawSweep(st: DrawState, time: number, me: DrawState["snap"]["players"][number]) {
+    const isles = st.shrine.gimmicks.harvest?.isles, b = st.shrine.board;
+    if (!st.snap.harvest || !isles?.shade || !isles.size) {
+      if (this.sweep) this.sweep.ground.visible = this.sweep.glare.visible = false;
+      return;
+    }
+    if (!this.sweep) {
+      // The shadows, softened a little at their edges.
+      const N = isles.size, data = new Uint8Array(N * N * 4), sh = isles.shade;
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          let sum = 0;
+          for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) sum += sh[Math.min(N - 1, Math.max(0, y + v)) * N + Math.min(N - 1, Math.max(0, x + u))]! * (u || v ? 1 : 4);
+          data[(y * N + x) * 4] = Math.min(255, Math.round((sum / 12) * 255 * 1.4));
+        }
+      const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+      tex.magFilter = tex.minFilter = THREE.LinearFilter;
+      tex.needsUpdate = true;
+      const make = (mask: boolean) => {
+        const mat = new THREE.ShaderMaterial({
+          uniforms: {
+            uAngle: { value: 0 }, uTime: { value: 0 }, uShade: { value: tex }, uN: { value: N },
+            uSize: { value: new THREE.Vector2(b.width, b.height) }, uCentre: { value: new THREE.Vector2(b.center.x, b.center.y) },
+            uSweep: { value: new THREE.Vector4(isles.light, SWEEP.near, SWEEP.far, SWEEP.edge) },
+            uWarn: { value: (2 * Math.PI * SWEEP.warn) / SWEEP.lap },
+            uLook: { value: new THREE.Vector3(GLARE.spill, GLARE.far, GLARE.wash) },
+          },
+          // The tile under each point, from the centre of the map: x east, y south, as the plan counts them. The
+          // light on the ground lies over the land itself; a mask's wall is one flat sheet.
+          vertexShader: mask
+            ? `uniform vec2 uSize, uCentre; varying vec2 vT;
+              void main() { vT = vec2(position.x + uSize.x * 0.5 - 0.5, uSize.y * 0.5 - position.y - 0.5) - uCentre; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
+            : `attribute vec2 aTile; varying vec2 vT;
+              void main() { vT = aTile; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            uniform float uAngle, uTime, uN, uWarn; uniform vec2 uSize, uCentre; uniform vec4 uSweep; uniform vec3 uLook;
+            uniform sampler2D uShade; varying vec2 vT;
+            void main() {
+              vec2 t = vT;
+              float r = length(t);
+              if (r <= uSweep.x + 0.5) discard;
+              // How far round from the beam's middle this pixel lies, in tiles along its circle: over 0 is ahead of it.
+              float d = mod(atan(t.y, t.x) - uAngle + 3.14159265, 6.28318531) - 3.14159265, off = d * r;
+              float h = uSweep.y + (uSweep.z - uSweep.y) * clamp((r - uSweep.x) / (uSweep.w - uSweep.x), 0.0, 1.0);
+              float lit = 1.0 - texture2D(uShade, (t + floor(uN * 0.5) + 0.5) / uN).r;
+              float beam = (1.0 - smoothstep(h - 1.2, h + 0.6, abs(off))) * lit;
+              float span = uWarn * r;
+              float wedge = off > h - 0.5 ? (1.0 - smoothstep(span * 0.5, span + h, off)) * lit : 0.0;
+              float live = 0.965 + 0.025 * sin(uTime * 1.7 - r * 0.2) + 0.01 * sin(uTime * 7.3);
+              ${mask
+                ? `// A mask: the beam is a white wall, its glare spilling a few tiles out; the wedge a pale warning.
+              float spill = pow(max(0.0, 1.0 - (abs(off) - h) / uLook.x), 2.4) * uLook.z * lit;
+              // (A thicket's shadow is a grey pocket in the wall: somewhere to hide.)
+              float all = 1.0 - smoothstep(h - 1.2, h + 0.6, abs(off));
+              float a = max(max(max(beam * 0.97, all * 0.3), spill), wedge * 0.3);
+              if (a < 0.01) discard;
+              gl_FragColor = vec4(vec3(1.0, 0.985, 0.95) * live, a);`
+                : `// Everyone else: warm light on the ground, brightest along its middle, and a faint wedge ahead.
+              float core = 1.0 - smoothstep(0.0, h + 0.6, abs(off));
+              float a = beam * (0.24 + 0.22 * core) * live + wedge * 0.06;
+              if (a < 0.005) discard;
+              gl_FragColor = vec4(vec3(1.0, 0.9, 0.68) * a, 1.0);`}
+            }`,
+          transparent: true, depthWrite: false, fog: false,
+          ...(mask ? { depthTest: false, toneMapped: false } : { blending: THREE.AdditiveBlending }),
+        });
+        if (mask) {
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b.width, b.height), mat);
+          mesh.rotation.x = -Math.PI / 2;
+          mesh.position.y = 0.7;
+          mesh.frustumCulled = false;
+          return mesh;
+        }
+        // A sheet with a point on every tile, just over the ground (or the water), so the light lies on the land.
+        const W = b.width, H = b.height, pos = new Float32Array(W * H * 3), tile = new Float32Array(W * H * 2), idx: number[] = [];
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            const i = y * W + x;
+            pos.set([this.worldX(b, x), Math.max(this.groundY(b, x, y), 0.03) + 0.3, this.worldZ(b, y)], i * 3);
+            tile.set([x - b.center.x, y - b.center.y], i * 2);
+            if (x < W - 1 && y < H - 1) idx.push(i, i + W, i + 1, i + 1, i + W, i + W + 1);
+          }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute("aTile", new THREE.BufferAttribute(tile, 2));
+        geo.setIndex(idx);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.frustumCulled = false;
+        return mesh;
+      };
+      this.sweep = { ground: make(false), glare: make(true), tex };
+      this.scene.add(this.sweep.ground);
+      this.glareScene.add(this.sweep.glare);
+    }
+    // Where the beam points now, between the last tick and this one.
+    const angle = sweepAngle(st.snap.tick - 1 + Math.min(1, st.t));
+    const mask = me.hv?.role === "mask";
+    for (const m of [this.sweep.ground, this.sweep.glare]) {
+      const u = (m.material as THREE.ShaderMaterial).uniforms;
+      u.uAngle!.value = angle;
+      u.uTime!.value = time;
+    }
+    this.sweep.ground.visible = !mask;
+    this.sweep.glare.visible = mask;
   }
 
   /**
@@ -5265,6 +5380,13 @@ export class World {
     this.shroud = null;
     if (this.glare) (this.glareScene.remove(this.glare), this.glare.geometry.dispose(), (this.glare.material as THREE.Material).dispose());
     this.glare = null;
+    if (this.sweep) {
+      this.scene.remove(this.sweep.ground);
+      this.glareScene.remove(this.sweep.glare);
+      for (const m of [this.sweep.ground, this.sweep.glare]) (m.geometry.dispose(), (m.material as THREE.Material).dispose());
+      this.sweep.tex.dispose();
+    }
+    this.sweep = null;
     this.slideY.clear();
     this.nightK = 0;
     this.glowSpans = [];
@@ -8622,7 +8744,8 @@ export class World {
     this.renderer.info.reset();
     this.composer.render();
     if (this.glare && !st.snap.harvest) this.glare.visible = false;
-    if (this.glare?.visible) {
+    if (this.sweep && !st.snap.harvest) this.sweep.glare.visible = false;
+    if (this.glare?.visible || this.sweep?.glare.visible) {
       // A mask's wall of light, laid over the finished frame.
       const clear = this.renderer.autoClear;
       this.renderer.autoClear = false;

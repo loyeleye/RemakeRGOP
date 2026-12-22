@@ -629,7 +629,7 @@ const MODE_HINTS: Record<MatchMode, string> = {
 /** The hint for a match type on a given map: Lighthouse Point plays Dark Harvest without a centre or a cart. */
 function modeHint(mode: MatchMode, shrine?: string): string {
   if (mode === "harvest" && shrine && shrineById(shrine).gimmicks.harvest?.isles)
-    return "Bank wisps at any brazier out on the dark islands. Teleporters link the islands, and where each one leads changes every round. Most points when time runs out wins.";
+    return "Bank wisps at any brazier out on the dark islands. Teleporters link the islands, and where each one leads changes every round. The lighthouse beam is safe ground, and it puts out any mask it reaches: masks hide in thicket shadows. Most points when time runs out wins.";
   return MODE_HINTS[mode];
 }
 
@@ -1112,7 +1112,7 @@ function renderHarvest() {
     if (h.role === "down" && hvRole === "mask") {
       putOutFlash();
       const by = h.by !== undefined ? snap?.players.find((q) => q.id === h.by)?.name : undefined;
-      toast(by ? `Defeated by ${by}` : "Defeated by a defender");
+      toast(h.swept ? "Caught by the lighthouse beam" : by ? `Defeated by ${by}` : "Defeated by a defender");
     }
     hvRole = h.role;
     hvAim = null;

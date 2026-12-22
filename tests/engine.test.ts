@@ -1,4 +1,4 @@
-import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, SWEEP, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -6132,6 +6132,15 @@ describe("Thornwood Maze", () => {
 describe("Lighthouse Point", () => {
   const harvest = { harvest: true, roundTicks: 900 };
   const at = (s: Shrine, x: number, y: number) => pt(s.board.center.x + x, s.board.center.y + y);
+  // A walkable spot (from the centre) that fits, nearest the first dark island first.
+  const find2 = (s: Shrine, fits: (x: number, y: number) => boolean): readonly [number, number] => {
+    const [ix, iy] = s.gimmicks.harvest!.isles!.dark[0]!, c = s.board.center;
+    for (let r = 0; r < 40; r++)
+      for (let y = iy - r; y <= iy + r; y++)
+        for (let x = ix - r; x <= ix + r; x++)
+          if (Math.max(Math.abs(x - ix), Math.abs(y - iy)) === r && s.board.passable(pt(c.x + x, c.y + y), Mover.Walker) && fits(x, y)) return [x, y];
+    throw new Error("no spot");
+  };
 
   it("is islands in a sea, and every round's teleporters still let each guild reach everywhere", () => {
     const seen = new Set<string>();
@@ -6277,6 +6286,50 @@ describe("Lighthouse Point", () => {
     g.command(1, { hv: { k: "quarter", q: ISLE0 + 2 } });
     g.step();
     expect(p.hv!.quarter).toBe(ISLE0 + 2);
+  });
+
+  it("sweeps a beam round once every 90 seconds that never lights the lighthouse island and stops at thicket shadows", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, isles = plan.isles!;
+    // Straight up at the start, then round clockwise: a quarter lap later it points east.
+    expect([inSweep(plan, 0, -60, 0), inSweep(plan, 60, 0, 0), inSweep(plan, -60, 0, 0)]).toEqual([true, false, false]);
+    expect([inSweep(plan, 60, 0, SWEEP.lap / 4), inSweep(plan, 0, -60, SWEEP.lap / 4), inSweep(plan, 0, -60, SWEEP.lap)]).toEqual([true, false, true]);
+    // Wider out at the edge than near the lighthouse island.
+    const width = (r: number) => [...Array(40).keys()].filter((k) => inSweep(plan, k - 20, -r, 0)).length;
+    expect(width(130)).toBeGreaterThan(width(35) + 6);
+    // Never on the lighthouse island.
+    for (let t = 0; t < SWEEP.lap; t += 5) expect(inSweep(plan, 0, -(isles.light - 1), t)).toBe(false);
+    // The warning: what it will sweep in the next few seconds, not yet in it.
+    expect([inSweep(plan, 20, -60, 0), inSweep(plan, 20, -60, 0, SWEEP.warn), inSweep(plan, 40, -60, 0, SWEEP.warn)]).toEqual([false, true, false]);
+    // Out on the islands, a thicket's shadow: never swept, all lap.
+    const N = isles.size!, C = N >> 1;
+    const shaded = [...isles.shade!.keys()].filter((i) => isles.shade![i]).map((i) => [(i % N) - C, Math.floor(i / N) - C] as const);
+    expect(shaded.length).toBeGreaterThan(200);
+    for (const [x, y] of shaded.slice(0, 50)) for (let t = 0; t < SWEEP.lap; t++) expect(inSweep(plan, x, y, t)).toBe(false);
+    // And the beam counts as light: not a mask's ground while it's there.
+    expect([quarterOf(plan, 0, -60, 0), maskMay(plan, 0, -60, quarterOf(plan, 0, -60), 0)]).toEqual([-1, false]);
+  });
+
+  it("puts out a mask the beam reaches, as the beam and not a defender, unless it hides in a shadow", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, c = s.board.center, isles = plan.isles!;
+    const N = isles.size!, C = N >> 1;
+    // Open ground on a dark island, and a shadow on one.
+    const open = find2(s, (x, y) => !isles.shade![(y + C) * N + x + C] && quarterOf(plan, x, y) >= ISLE0);
+    const hid = find2(s, (x, y) => !!isles.shade![(y + C) * N + x + C] && quarterOf(plan, x, y) >= ISLE0);
+    for (const [spot, swept] of [[open, true], [hid, false]] as const) {
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+      const p = g.players[0]!;
+      p.pos = p.prev = pt(c.x + spot[0], c.y + spot[1]);
+      p.hv = { ...p.hv!, role: "mask", kind: "needle", quarter: quarterOf(plan, spot[0], spot[1]), since: 0, face: 0, charge: null, eat: null, back: -1 };
+      // Wait for the beam, standing still.
+      let down = false;
+      for (let t = 0; t < SWEEP.lap + 2 && !down; t++) {
+        p.hv.since = g.tick;
+        g.step();
+        down = p.hv.role === "down";
+      }
+      expect(down, `${spot}`).toBe(swept);
+      if (swept) expect([p.hv.swept, p.hv.by]).toEqual([true, undefined]);
+    }
   });
 
   it("gives a bot a way from home to the lighthouse by a chain of teleporters, and back by an escape", () => {

@@ -81,10 +81,43 @@ export const LIGHTHOUSE_SETS: Isles[] = (() => {
   const sets: Isles[] = [];
   for (let s = 1; sets.length < 4; s++) {
     const isles = drawIsles(s);
-    if (isles) sets.push(isles);
+    if (isles) sets.push(withShade(isles));
   }
   return sets;
 })();
+
+/**
+ * How far behind a thicket its shadow from the beam reaches, in tiles. A mask that ducks into one when the
+ * warning comes lets the beam pass over it (Ladi, 22 Dec).
+ */
+export const SHADE_LENGTH = 5;
+
+/** The island set with its shadows from the beam, worked out the first time they're asked for. */
+function withShade(isles: Isles): Isles {
+  let shade: Uint8Array | undefined;
+  Object.defineProperty(isles, "shade", { enumerable: false, get: () => (shade ??= shadeOf(isles)) });
+  Object.defineProperty(isles, "size", { enumerable: false, value: LIGHTHOUSE.size });
+  return isles;
+}
+
+/** 1 on every tile with a thicket between it and the lighthouse, no more than SHADE_LENGTH tiles away. */
+function shadeOf(isles: Isles): Uint8Array {
+  const N = LIGHTHOUSE.size, C = N >> 1, g = groundOf(isles).g, out = new Uint8Array(N * N);
+  const thicket = (x: number, y: number) => g[C + y]?.[C + x] === "#";
+  for (let y = -C; y <= C; y++)
+    for (let x = -C; x <= C; x++) {
+      const r = Math.hypot(x, y);
+      if (r <= isles.light || g[C + y]![C + x] === "~" || thicket(x, y)) continue;
+      for (let k = 1; k <= SHADE_LENGTH; k++) {
+        const f = 1 - k / r;
+        if (thicket(Math.round(x * f), Math.round(y * f))) {
+          out[(C + y) * N + C + x] = 1;
+          break;
+        }
+      }
+    }
+  return out;
+}
 
 /** Which island set a round's seed plays: spread so that one round's set says nothing of the next's. */
 export function lighthouseSet(seed: number): number {
