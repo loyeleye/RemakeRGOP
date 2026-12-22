@@ -1537,7 +1537,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   };
   let trip: { w: Wisp; z: Pt; cost: number; j: number } | null = null;
   for (const w of game.wisps) {
-    if (w.guild !== me.guild || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
+    // (Lighthouse Point, test: any loose golden wisp on the island can be claimed by touch, whoever's it is.)
+    const goldFree = !!style.lighthouseOnly && !!w.golden && !w.goldHeld;
+    if ((w.guild !== me.guild && !goldFree) || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
     if (style.lighthouseOnly && plan.isles && quarter(w.pos) !== PLAZA) continue;
     // Where a mask was a little while ago is no place to stand pulling.
     if (my.scare && scared <= HV_BOT.wary && cheb(my.scare.at, w.pos) <= HV_BOT.wide) continue;
