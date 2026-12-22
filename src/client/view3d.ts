@@ -19,7 +19,7 @@ import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.j
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryRound, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
@@ -4509,12 +4509,12 @@ export class World {
         tower.add(o);
       });
       put(tower, cx, g0, cz);
-      // A jetty at each island's dock, out over the water toward the lighthouse.
+      // A pier at each island's dock, straight out from its shore (dockWay).
       const wood = mat("#6d5238", "#1a120a", 0.5), plank = mat("#c9a878", "#3a2a16", 0.7), plank2 = mat("#b8935f", "#33230f", 0.7);
       const lampGlass = new THREE.MeshBasicMaterial({ color: "#ffe2a0" });
-      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)));
+      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)), isles.dark.map((_, i) => dockWay(st.shrine, i)));
       for (const k of calls) {
-        const dx = c.x - k.dock.x, dy = c.y - k.dock.y, d = Math.hypot(dx, dy) || 1, jetty = new THREE.Group();
+        const dx = k.out.x, dy = k.out.y, d = 1, jetty = new THREE.Group();
         // (A broad pier of pale planks on dark piles, with a lit lantern post at each seaward corner and a tall
         // signal lamp at its head: it has to read as a dock from the far side of an island. Ladi, 22 Dec.)
         const LEN = 4.4, WIDE = 2.4;
