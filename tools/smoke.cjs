@@ -36,7 +36,7 @@ async function pullNearestOwn(page) {
   await host.screenshot({ path: `${out}/lobby-desktop.png` });
   await phone.screenshot({ path: `${out}/lobby-phone.png` });
   await host.click("#start");
-  await host.waitForFunction(() => window.lanternfall.room()?.phase === "playing", null, { timeout: 10000 });
+  await host.waitForFunction(() => window.lanternfall.room()?.phase === "playing", null, { timeout: 60000 });
   for (let i = 0; i < 20; i++) {
     await pullNearestOwn(host);
     const tp = await phone.evaluate(() => {

@@ -27,11 +27,23 @@ export interface LobbyPlayer {
   coop?: boolean;
   /** The shrine this player votes for in the lobby (people only). */
   vote?: string;
+  /** People only, while the round waits to start (phase "loading"): what this player is still doing. */
+  wait?: WaitState;
 }
+
+/** loading: their map isn't built yet. pending: it is, but they haven't pressed Ready. ready: nothing left to do. */
+export type WaitState = "loading" | "pending" | "ready";
+
+/**
+ * How long the round waits before someone can start it without the missing players: the host after 15 s, and
+ * after a minute anybody who is ready (the host may be the one who's missing). In ticks of the room's clock.
+ */
+export const START_ANYWAY = { host: 25, anyone: 100 } as const;
 
 export type BotLevelName = "easy" | "medium" | "hard";
 
-export type Phase = "lobby" | "countdown" | "playing" | "results";
+/** loading: the round is set up, and waits for every player to load the map (and press Ready, with the ready check on). */
+export type Phase = "lobby" | "loading" | "countdown" | "playing" | "results";
 
 /** A guild's seats in an ordinary round. */
 export const SEATS_PER_GUILD = 4;
@@ -64,6 +76,8 @@ export interface RoomView {
   match: MatchSettings;
   players: LobbyPlayer[];
   countdown: number;
+  /** While loading: who may start the round without the players it's waiting for, once it has waited a while. */
+  startAnyway?: "host" | "anyone";
   lastScores: number[] | null;
   /** The guild that won the last round (Last light: the last one lit), or null for a tie. */
   lastWinner: number | null;
@@ -82,6 +96,8 @@ export interface MatchSettings {
   golden: boolean;
   /** Dark Harvest: each mask comes off by itself after its own time. On by default. */
   maskTimer?: boolean;
+  /** Ready check: the round also waits for every player to press Ready. Off by default. */
+  readyCheck?: boolean;
   /** Set when the leading shrine is built for one match type and has overridden the host's pick: that shrine's id. */
   modeSetBy?: string;
 }
@@ -97,7 +113,13 @@ export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
 export const SCORE_CAP_SECONDS = 600;
 
 export type ClientMsg =
-  | { t: "hello"; name: string; token?: string }
+  | { t: "hello"; name: string; token?: string; loads?: boolean }
+  /** The map is built and its models are in: this player no longer holds up the round. */
+  | { t: "loaded" }
+  /** The ready check: ready, or not after all. */
+  | { t: "ready"; on: boolean }
+  /** Start without the players still missing (see START_ANYWAY). */
+  | { t: "startAnyway" }
   | { t: "guild"; guild: Guild }
   | { t: "flame"; flame: Flame }
   | { t: "shrine"; shrine: string }
@@ -108,7 +130,7 @@ export type ClientMsg =
   | { t: "tokenRate"; rate: number }
   /** The item screen: the random power-ups that can turn up. */
   | { t: "items"; items: Partial<ItemSettings> }
-  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean; maskTimer?: boolean }
+  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean; maskTimer?: boolean; readyCheck?: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }

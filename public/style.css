@@ -920,3 +920,55 @@ canvas#board.masked { filter: grayscale(1) contrast(1.08); }
 @media (prefers-reduced-motion: reduce) {
   .put-out-flash { animation-duration: 0.5s; background: rgba(255, 240, 200, 0.45); }
 }
+
+/* The loading screen: the map's picture, the rules, and each player's state until the round starts. */
+.muster {
+  position: absolute; inset: 0; z-index: 31; display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 3.4vh, 34px); overflow: hidden auto;
+  padding: max(64px, calc(env(safe-area-inset-top) + 56px)) 20px 0; text-align: center; font-family: var(--f-ui); background: #0e0b16;
+  transition: opacity 0.45s ease;
+}
+.muster.out { opacity: 0; pointer-events: none; }
+.muster > * { position: relative; flex: none; }
+.muster > .ms-bg { position: fixed; inset: 0; background: center / cover no-repeat; }
+.ms-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 7, 18, 0.72), rgba(10, 7, 18, 0.6) 35%, rgba(10, 7, 18, 0.92)); }
+.muster > #ms-leave { position: absolute; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); }
+.ms-head { max-width: 640px; margin-top: auto; }
+.ms-head h2 { margin: 0; font-family: var(--f-display); font-weight: 400; letter-spacing: 0.06em; font-size: clamp(32px, 6vw, 56px); line-height: 1.1; color: #fff3dc; text-shadow: 0 0 24px rgba(255, 170, 70, 0.5), 0 2px 10px #000; }
+.ms-call { margin: 8px 0 0; font-size: 20px; font-weight: 700; color: #ffe3b0; text-shadow: 0 2px 8px #000; }
+.ms-hint { margin: 8px 0 0; text-wrap: balance; font-size: 16px; line-height: 1.45; color: #e2dbe9; text-shadow: 0 1px 6px #000; }
+.ms-guilds { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 40px; width: 100%; max-width: 1180px; }
+.ms-guild { flex: 1 1 230px; max-width: 320px; text-align: left; }
+.ms-guild h3 { margin: 0 0 4px; padding-bottom: 6px; font-family: var(--f-display); font-weight: 400; font-size: 21px; letter-spacing: 0.06em; color: var(--g); border-bottom: 1px solid color-mix(in srgb, var(--g) 45%, transparent); }
+.ms-guild ul { list-style: none; margin: 0; padding: 0; }
+.ms-guild li { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 17px; text-shadow: 0 1px 6px #000; }
+.ms-guild .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--fc); box-shadow: 0 0 8px var(--fc); }
+.ms-guild .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-guild .state { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; color: #c3bbd0; }
+.ms-guild .state::before { content: ""; box-sizing: border-box; width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; }
+.ms-guild .loading .state::before { border-color: rgba(255, 255, 255, 0.25); border-top-color: #fff; animation: ms-spin 0.9s linear infinite; }
+.ms-guild .pending .state { color: #ffc56e; }
+.ms-guild .ready .state { color: #8ff0a8; }
+.ms-guild .ready .state::before { width: 7px; height: 13px; margin: -3px 3px 0; border-radius: 0; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+.ms-guild .away { opacity: 0.6; }
+.ms-guild .away .state::before { display: none; }
+.ms-guild .bots { color: #b9b1c6; font-size: 15px; padding-left: 20px; }
+@keyframes ms-spin { to { transform: rotate(360deg); } }
+.ms-foot { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 420px; min-height: 160px; margin-bottom: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+/* However long the list of players, the bar and the Ready button stay in reach. */
+.muster > .ms-foot { position: sticky; bottom: 0; }
+@media (max-width: 600px), (max-height: 640px) { .ms-foot::before { content: ""; position: absolute; z-index: -1; inset: -36px -50vw 0; background: linear-gradient(180deg, rgba(10, 7, 18, 0), rgba(10, 7, 18, 0.94) 40px); } }
+.ms-load { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 15px; font-variant-numeric: tabular-nums; color: #e2dbe9; }
+.ms-load i { display: block; width: 100%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.ms-load b { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #ffb347, #ffe9a0); transition: width 0.25s ease; }
+.ms-status { margin: 0; font-size: 17px; color: #f3eee2; text-shadow: 0 1px 6px #000; }
+#ms-ready { max-width: 340px; height: 56px; padding: 0; border-radius: 14px; background: linear-gradient(180deg, #ffc266, #ff9a3c); color: #221505; font-family: var(--f-display); font-weight: 400; font-size: 22px; letter-spacing: 0.08em; box-shadow: 0 0 28px rgba(255, 160, 60, 0.5); }
+#ms-ready.on { background: rgba(14, 11, 22, 0.6); color: var(--ink); border: 1px solid #ffffff44; box-shadow: none; }
+#ms-ready:hover { filter: brightness(1.07); }
+.muster button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .ms-hint { font-size: 15px; }
+  .ms-foot { min-height: 0; }
+  .ms-guilds { flex-direction: column; align-items: center; flex-wrap: nowrap; gap: 14px; }
+  .ms-guild { flex: none; width: 100%; max-width: 420px; }
+}
+@media (prefers-reduced-motion: reduce) { .muster { transition: none; } .ms-guild .loading .state::before { animation-duration: 3s; } }
