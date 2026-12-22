@@ -2461,6 +2461,16 @@ export class World {
         for (let ty = iy - 1; ty <= iy + 1 && shade < 1; ty++)
           for (let tx = ix - 1; tx <= ix + 1; tx++)
             if (cornAt(tx, ty)) shade = Math.max(shade, 1 - Math.hypot(Math.max(tx - fx, 0, fx - tx - 1), Math.max(ty - fy, 0, fy - ty - 1)) / 0.7);
+        // On the islands the same shade lies at the foot of every bank: the ground below a higher tier is dark for a
+        // tile and a half out from it, which is what shows from above that the tier stands over it.
+        if (plan.isles) {
+          const lv = (tx: number, ty: number) => { const t = tx >= 0 && ty >= 0 && tx < W && ty < H ? b.tiles[ty * W + tx] : undefined; return t === Tile.Peak ? 2 : t === Tile.High ? 1 : t === Tile.Stair ? -1 : 0; };
+          const own = lv(ix, iy);
+          if (own >= 0)
+            for (let ty = iy - 2; ty <= iy + 2; ty++)
+              for (let tx = ix - 2; tx <= ix + 2; tx++)
+                if (lv(tx, ty) > own) shade = Math.max(shade, 1 - Math.hypot(Math.max(tx - fx, 0, fx - tx - 1), Math.max(ty - fy, 0, fy - ty - 1)) / 1.5);
+        }
         const into = lightInto(plan, dx, dy);
         const lit = Math.min(1, Math.max(0, into * 1.5 + 0.5 + (hash(x * 7 + 3, y * 13 + 1) - 0.5) * 0.5));
         mask[o] = lit * 255;
@@ -2547,7 +2557,7 @@ export class World {
     // them eased over a couple of tiles. Each tile has a height, as a share of the full rise. Everything that stands
     // on the ground (groundY) and the ground's own mesh read the same table, so nothing floats or sinks.
     let rise = new Float32Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rise[y * W + x] = peak(x, y) ? 2.24 : high(x, y) ? 1.12 : tl(x, y) === Tile.Low ? -0.7 : tl(x, y) === Tile.Water ? -0.6 : 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rise[y * W + x] = peak(x, y) ? (plan.isles ? 3.0 : 2.24) : high(x, y) ? (plan.isles ? 1.5 : 1.12) : tl(x, y) === Tile.Low ? -0.7 : tl(x, y) === Tile.Water ? -0.6 : 0;
     // A staircase climbs between the tiers it joins: halfway between the lowest and highest ground round it.
     for (let y = 2; y < H - 2; y++)
       for (let x = 2; x < W - 2; x++) {
@@ -2577,7 +2587,7 @@ export class World {
           if (tl(x, y) === Tile.Water || tl(x, y) === Tile.Stair) continue;
           let ramp = false;
           for (let ey = -2; ey <= 2 && !ramp; ey++) for (let ex = -2; ex <= 2; ex++) if (tl(x + ex, y + ey) === Tile.Stair) { ramp = true; break; }
-          if (!ramp) rise[y * W + x] = rise[y * W + x]! * 0.2 + sheer[y * W + x]! * 0.8;
+          if (!ramp) rise[y * W + x] = rise[y * W + x]! * 0.06 + sheer[y * W + x]! * 0.94;
         }
     }
     // And a slow swell under everything, so even the flat field is never quite level.
@@ -2913,11 +2923,100 @@ export class World {
       // A field, not tufts: each card is a stretch of a long row of single blades, drawn here blade by blade, every one
       // its own height, lean and shade. Rows overlap front to back, so only tips and the odd gap show, and the
       // foot of a row is lost in the one before it. Dark where the blades leave the soil, pale at their tips.
-      const BW = 1024, BH = 256, bc = document.createElement("canvas");
+      const BW = plan.isles ? 2048 : 1024, BH = plan.isles ? 512 : 256, bc = document.createElement("canvas");
       bc.width = BW;
       bc.height = BH;
       const bk = bc.getContext("2d")!;
-      for (let n = 0; n < 560; n++) {
+      if (plan.isles) {
+        // Lighthouse Point: not grass but what grows wild by the water. Ferns, arching low, and cattails standing over
+        // them, each drawn frond by frond and head by head. (Three times across the seam, as the blades are.)
+        bk.lineCap = "round";
+        const across = (x0: number, draw: (x: number) => void) => { for (const off of [-BW, 0, BW]) draw(x0 + off); };
+        // A frond: a stem that arches over to one side, with leaflets down both sides that shorten to its tip.
+        const frond = (x: number, len: number, bend: number, g: number) => {
+          const steps = 22;
+          let px = x, py = BH, ang = -Math.PI / 2 + bend * 0.25;
+          for (let k = 0; k < steps; k++) {
+            const t = k / steps, seg = len / steps;
+            ang += (bend * 1.5) / steps;
+            const nx = px + Math.cos(ang) * seg, ny = py + Math.sin(ang) * seg;
+            const shade = 0.55 + 0.45 * t;
+            bk.strokeStyle = `rgb(${52 * shade + g * 30},${96 * shade + g * 50},${44 * shade + g * 16})`;
+            bk.lineWidth = 3.2 * (1 - t) + 1;
+            bk.beginPath();
+            bk.moveTo(px, py);
+            bk.lineTo(nx, ny);
+            bk.stroke();
+            if (k > 2) {
+              // Leaflets: longest a third of the way up, each a tapered blade swept toward the tip.
+              const leaf = len * 0.2 * Math.sin(Math.min(1, t * 1.15) * Math.PI) ** 0.7 + 3;
+              bk.fillStyle = `rgb(${62 * shade + g * 36},${128 * shade + g * 52},${56 * shade + g * 18})`;
+              for (const side of [-1, 1]) {
+                const a = ang + side * 1.15, tx = nx + Math.cos(a) * leaf + Math.cos(ang) * leaf * 0.35, ty = ny + Math.sin(a) * leaf + Math.sin(ang) * leaf * 0.35;
+                const wx = Math.cos(ang) * seg * 0.55, wy = Math.sin(ang) * seg * 0.55;
+                bk.beginPath();
+                bk.moveTo(nx - wx, ny - wy);
+                bk.quadraticCurveTo((nx + tx) / 2 + wx, (ny + ty) / 2 + wy, tx, ty);
+                bk.quadraticCurveTo((nx + tx) / 2, (ny + ty) / 2, nx + wx * 0.3, ny + wy * 0.3);
+                bk.fill();
+              }
+            }
+            px = nx;
+            py = ny;
+          }
+        };
+        // Cattails behind: two or three strap leaves, a stalk, the brown head near its top and a thin spike over that.
+        for (let n = 0; n < 64; n++) {
+          const r1 = hash(n * 3 + 1, 117), r2 = hash(n * 7 + 2, 129), r3 = hash(n * 11 + 5, 141), r4 = hash(n * 13 + 3, 153);
+          const tall = BH * (0.68 + r2 * 0.3), lean = (r3 - 0.5) * 60, v = 0.75 + r4 * 0.25;
+          across(r1 * BW, (x) => {
+            for (let l = 0; l < 3; l++) {
+              const ll = (hash(n * 5 + l, 71) - 0.5) * 150, lh = tall * (0.55 + hash(n + l * 9, 83) * 0.35), lw = 5 + hash(n * 3 + l, 97) * 4;
+              const grad = bk.createLinearGradient(0, BH, 0, BH - lh);
+              grad.addColorStop(0, `rgb(${40 * v},${70 * v},${42 * v})`);
+              grad.addColorStop(1, `rgb(${118 * v},${158 * v},${84 * v})`);
+              bk.fillStyle = grad;
+              bk.beginPath();
+              bk.moveTo(x - lw, BH);
+              bk.quadraticCurveTo(x - lw * 0.6 + ll * 0.2, BH - lh * 0.6, x + ll, BH - lh);
+              bk.quadraticCurveTo(x + lw * 0.6 + ll * 0.2, BH - lh * 0.6, x + lw, BH);
+              bk.fill();
+            }
+            const topX = x + lean, topY = BH - tall;
+            bk.strokeStyle = `rgb(${96 * v},${118 * v},${62 * v})`;
+            bk.lineWidth = 4;
+            bk.beginPath();
+            bk.moveTo(x, BH);
+            bk.quadraticCurveTo(x + lean * 0.3, BH - tall * 0.5, topX, topY);
+            bk.stroke();
+            // The head, along the stalk's last stretch.
+            const hx = x + lean * 0.86, hy = BH - tall * 0.9, head = BH * (0.11 + r4 * 0.05);
+            bk.save();
+            bk.translate(hx, hy);
+            bk.rotate(Math.atan2(lean * 0.6, tall * 0.5));
+            const hg = bk.createLinearGradient(-9, 0, 9, 0);
+            hg.addColorStop(0, `rgb(${58 * v},${36 * v},${22 * v})`);
+            hg.addColorStop(0.45, `rgb(${112 * v},${72 * v},${42 * v})`);
+            hg.addColorStop(1, `rgb(${84 * v},${50 * v},${28 * v})`);
+            bk.fillStyle = hg;
+            bk.beginPath();
+            bk.roundRect(-9, -head / 2, 18, head, 9);
+            bk.fill();
+            bk.restore();
+          });
+        }
+        // Ferns in front: a clump of fronds from one foot, fanned out both ways.
+        for (let n = 0; n < 46; n++) {
+          const r1 = hash(n * 3 + 2, 217), r2 = hash(n * 7 + 1, 229), fronds = 4 + Math.floor(hash(n * 5 + 3, 241) * 3);
+          across(r1 * BW, (x) => {
+            for (let f = 0; f < fronds; f++) {
+              const spread = (f / (fronds - 1) - 0.5) * 2;
+              frond(x + spread * 6, BH * (0.36 + r2 * 0.22) * (1 - Math.abs(spread) * 0.18), spread * 1.05 + (hash(n + f * 7, 251) - 0.5) * 0.3, hash(n * 9 + f, 263));
+            }
+          });
+        }
+      }
+      for (let n = 0; n < (plan.isles ? 0 : 560); n++) {
         const r1 = hash(n * 3 + 1, 17), r2 = hash(n * 7 + 2, 29), r3 = hash(n * 11 + 5, 41), r4 = hash(n * 13 + 3, 53);
         const x0 = r1 * BW, tall = BH * (0.4 + r2 * r2 * 0.58), lean = (r3 - 0.5) * 110 * (0.35 + r2), wide = 1.3 + r4 * 1.7, v = 120 + r4 * 95;
         const grad = bk.createLinearGradient(0, BH, 0, BH - tall);
@@ -2954,16 +3053,14 @@ export class World {
       const upright = new THREE.Vector3(0, 1, 0);
       tufts.forEach((p, i) => {
         // Each card is turned a little about its foot, so the rows don't all run dead level and end in steps.
-        // (Lighthouse Point: reeds, not a hayfield. Taller, in uneven clumps, some standing half again over their neighbours.)
+        // (Lighthouse Point: ferns and cattails, not a hayfield. Taller, in uneven clumps, some standing half again over their neighbours.)
         const wild = plan.isles ? 1.35 + (hash(Math.round(p.x / 2.5) * 3 + 1, Math.round(p.z / 2.5) * 7 + 2) > 0.6 ? 0.45 : 0) + hash(i * 3 + 5, i * 11 + 1) * 0.25 : 1;
         m.compose(at.set(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(upright, (hash(i * 7 + 1, i * 3 + 2) - 0.5) * 0.7), sc.set(p.sx! * 1.3, p.sy! * 1.05 * wild, 1));
         field.setMatrixAt(i, m);
         const v = 0.62 + p.rot! * 0.3;
-        if (plan.isles) {
-          // Dune greens with straw among them, clump by clump: clearly not the scrub underfoot, and not Harvest Cross's pale field.
-          const straw = hash(Math.round(p.x / 3) * 5 + 2, Math.round(p.z / 3) * 3 + 9) * 0.7 + hash(i * 13 + 3, i * 5 + 7) * 0.3;
-          field.setColorAt(i, tint.setRGB(v * (0.8 + straw * 0.55), v * (1.22 + straw * 0.08), v * (0.6 + straw * 0.12)));
-        } else field.setColorAt(i, tint.setRGB(v, v, v));
+        // (The ferns and cattails carry their own greens: only each card's brightness varies, and they are lifted a little to show at night.)
+        const lift = plan.isles ? 1.25 : 1;
+        field.setColorAt(i, tint.setRGB(v * lift, v * lift, v * lift));
         cuts[i] = hash(i * 5 + 3, i * 3 + 1);
       });
       card.setAttribute("aCut", new THREE.InstancedBufferAttribute(cuts, 1));
@@ -3330,6 +3427,7 @@ export class World {
               // The patch meets the ploughed earth along a line, ragged at the scale of a clod, where the plough stopped.
               float onTurf = smoothstep(0.44, 0.56, m.g + (patchy(t * 2.6 + 11.0) - 0.5) * 0.5 + (patchy(t * 7.0) - 0.5) * 0.2);
               vec3 col = mix(earth, turf, onTurf);
+              float wildFace = 0.0;
               if (uWild > 0.5) {
                 // Unexplored islands: nothing was ever ploughed here. Rough matted scrub over dark earth, bare in
                 // patches, and pale sand along the water.
@@ -3340,18 +3438,31 @@ export class World {
                 col = mix(wildEarth, wildTurf, max(scrub, onTurf * 0.6));
                 vec3 sand = vec3(0.60, 0.53, 0.40) * (0.75 + 0.5 * dirt.g) * (0.9 + 0.2 * patchy(t * 4.0));
                 col = mix(col, sand, m.a);
+                // A bank between two tiers is too steep for anything to grow on: bare rock in rough beds, earth-brown
+                // near its foot and paler toward its lip, with a dark seam where two beds meet. This is what shows the drop.
+                float face = smoothstep(0.10, 0.34, 1.0 - clamp(vLand.y, 0.0, 1.0));
+                float bed = vLand.z * 2.6 + patchy(t * 0.9) * 0.9;
+                float seam = smoothstep(0.0, 0.12, abs(fract(bed) - 0.5));
+                vec3 rock = mix(vec3(0.105, 0.085, 0.07), vec3(0.20, 0.18, 0.165), patchy(vec2(floor(bed) * 7.3, t.x * 0.6 + t.y * 0.6))) * (0.55 + 0.45 * seam) * (0.8 + 0.4 * dirt.g);
+                // Dark at its foot and paler toward its lip, so each bank reads as a wall of rock standing up.
+                rock *= mix(0.45, 1.25, smoothstep(0.05, 0.95, fract(vLand.z / 1.5 - 0.03)));
+                col = mix(col, rock, face);
+                wildFace = face;
               }
               col = mix(col, dirt * vec3(1.15, 1.1, 1.0), m.r);
               vec3 lit = texture2D(tLight, vUv).rgb * 3.2;
               // Corn keeps the ground under it, and a little way round it, in its own shade.
-              lit *= 1.0 - 0.5 * smoothstep(0.05, 0.9, m.b);
+              lit *= 1.0 - mix(0.5, 0.62, uWild) * smoothstep(0.05, 0.9, m.b);
               // The avenues hold a little lantern warmth along their whole run, so they read from far off.
               lit += vec3(0.30, 0.22, 0.13) * m.r;
               // Hills: slopes that face the view catch the night's light, those turned away fall into shade,
               // and the crowns stand a little paler than the field.
               // Any slope is darker than level ground, so a rise or a dip reads from far off; a hollow's floor lies in shadow.
               float steep = 1.0 - clamp(vLand.y, 0.0, 1.0);
-              lit *= max(0.3, 1.0 + clamp(vLand.z, -1.2, 1.8) * 0.22 - vLand.x * 0.9 - smoothstep(0.004, 0.07, steep) * 0.42);
+              lit *= max(0.3, 1.0 + clamp(vLand.z, -1.2, 1.8) * 0.22 - vLand.x * 0.9 * (1.0 - wildFace * 0.6) - smoothstep(0.004, 0.07, steep) * 0.42 * (1.0 - wildFace * 0.75));
+              // (A rock face is seen by the night's own light as well, or a bank turned from every lantern would be a black band.)
+              lit = max(lit, vec3(0.36, 0.34, 0.42) * wildFace);
+              lit = mix(lit, min(lit, vec3(1.6)), wildFace);
               gl_FragColor = vec4(col * lit, 1.0);
               #include <tonemapping_fragment>
               #include <colorspace_fragment>
