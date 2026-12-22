@@ -334,7 +334,7 @@ export const ROAD = { reach: 2, dive: 8 } as const;
  * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
  */
 /** (`size`: the boat, long by wide, in tiles. `off`: how far off the dock, toward the lighthouse, its middle waits: half its width and the jetty.) */
-export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 4.75 } as const;
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 6.2, pier: 3.4 } as const;
 
 /**
  * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island and `home` at home (to kindle).
@@ -358,16 +358,27 @@ export const POINT_GOLD = { count: 8, top: 1, first: 10, gap: 50 } as const;
  */
 export const SHADES = { tiers: [4, 3, 1], see: 9, take: 1, shy: 4, back: 4 } as const;
 
+/**
+ * The way the Ferry lies while it waits at a call: broadside to the pier, so its side is against the pier's head and
+ * its ends are clear of it. Of the two ways round, the one nearer the way it was already heading (`was`, radians).
+ */
+export function ferryBerth(call: FerryCall, was: number): number {
+  const a = Math.atan2(call.out.x, -call.out.y), turn = Math.abs(((a - was + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+  return turn <= Math.PI / 2 ? a : a + Math.PI;
+}
+
 /** One of the Ferry's calls: at which island (its number among the dark ones), its dock, the tick of each lap it arrives and how long it waits. */
-export interface FerryCall { isle: number; dock: Pt; at: number; wait: number }
+/** (`out` is the way the dock's pier runs, straight out from its shore: a unit step. The Ferry waits off the dock that way.) */
+export interface FerryCall { isle: number; dock: Pt; at: number; wait: number; out: Pt }
 
 /** The Ferry's round, from each island's dock: in the order the beam reaches them, spaced so that it can wait at each. */
-export function ferryRound(center: Pt, docks: readonly (Pt | null)[]): FerryCall[] {
+export function ferryRound(center: Pt, docks: readonly (Pt | null)[], ways: readonly (Pt | null)[] = []): FerryCall[] {
   const calls: FerryCall[] = [];
   docks.forEach((dock, isle) => {
     if (!dock) return;
     const turn = (((Math.atan2(dock.y - center.y, dock.x - center.x) + Math.PI / 2) / (Math.PI * 2)) % 1 + 1) % 1;
-    calls.push({ isle, dock, at: Math.round(turn * SWEEP.lap) % SWEEP.lap, wait: FERRY.wait });
+    const dx = center.x - dock.x, dy = center.y - dock.y, d = Math.hypot(dx, dy) || 1;
+    calls.push({ isle, dock, at: Math.round(turn * SWEEP.lap) % SWEEP.lap, wait: FERRY.wait, out: ways[isle] ?? { x: dx / d, y: dy / d } });
   });
   calls.sort((a, b) => a.at - b.at || a.isle - b.isle);
   for (let i = 1; i < calls.length; i++) calls[i]!.at = Math.max(calls[i]!.at, calls[i - 1]!.at + FERRY.gap);
@@ -381,7 +392,7 @@ export function ferryRound(center: Pt, docks: readonly (Pt | null)[]): FerryCall
 /**
  * Where the Ferry is on a tick: at a dock (`docked`, the call's number, with `left` ticks until it goes), or on its way
  * from call `from` to call `to`, a fraction `t` of the way there (`left` ticks until it arrives). `x`, `y` are in board tiles:
- * FERRY.off tiles off the dock toward the lighthouse while it waits, and round with the beam between.
+ * FERRY.off tiles off the dock, straight out from its shore, while it waits, and round with the beam between.
  */
 export function ferryAt(center: Pt, calls: readonly FerryCall[], tick: number): { docked: number; from: number; to: number; t: number; left: number; x: number; y: number } | null {
   const n = calls.length;
@@ -391,10 +402,7 @@ export function ferryAt(center: Pt, calls: readonly FerryCall[], tick: number): 
   let from = n - 1, since = k - (calls[n - 1]!.at - SWEEP.lap);
   for (let i = 0; i < n; i++) if (calls[i]!.at <= k) (from = i), (since = k - calls[i]!.at);
   const to = (from + 1) % n, a = calls[from]!, b = calls[to]!;
-  const off = (c: FerryCall) => {
-    const dx = center.x - c.dock.x, dy = center.y - c.dock.y, d = Math.hypot(dx, dy) || 1;
-    return { x: c.dock.x + (dx / d) * FERRY.off, y: c.dock.y + (dy / d) * FERRY.off };
-  };
+  const off = (c: FerryCall) => ({ x: c.dock.x + c.out.x * FERRY.off, y: c.dock.y + c.out.y * FERRY.off });
   const A = off(a);
   if (since < a.wait) return { docked: from, from, to, t: 0, left: a.wait - since, x: A.x, y: A.y };
   const gap = ((b.at - a.at + SWEEP.lap - 1) % SWEEP.lap) + 1 - a.wait, t = Math.min(1, (since - a.wait) / Math.max(1, gap)), B = off(b);

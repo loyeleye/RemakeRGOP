@@ -449,6 +449,26 @@ export function dockOf(shrine: Shrine, isle: number): Pt | null {
   return ends.get(key)!;
 }
 
+/**
+ * The way an island's pier runs: straight out from the shore at its dock, away from the land round it (a unit step).
+ * A dock is the island's nearest ground to the lighthouse, but the shore there seldom faces it squarely, and a pier
+ * laid toward the lighthouse left some shores at a slant (Ladi, 22 Dec). It never turns more than a quarter away.
+ */
+export function dockWay(shrine: Shrine, isle: number): Pt | null {
+  const dock = dockOf(shrine, isle), b = shrine.board, c = b.center;
+  if (!dock) return null;
+  const tx = c.x - dock.x, ty = c.y - dock.y, tl = Math.hypot(tx, ty) || 1;
+  let lx = 0, ly = 0;
+  for (let y = -5; y <= 5; y++)
+    for (let x = -5; x <= 5; x++) {
+      const q = pt(dock.x + x, dock.y + y);
+      if (x * x + y * y <= 25 && b.inside(q) && b.tile(q) !== Tile.Water) (lx -= x), (ly -= y);
+    }
+  const l = Math.hypot(lx, ly);
+  if (l < 1e-6 || (lx * tx + ly * ty) / (l * tl) < 0.5) return { x: tx / tl, y: ty / tl };
+  return { x: lx / l, y: ly / l };
+}
+
 /** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. */
 function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean): Pt | null {
   const plan = shrine.gimmicks.harvest!, b = shrine.board, c = b.center;
@@ -3694,7 +3714,7 @@ export class Game {
       else if (q >= ISLE0) (z.isle = q - ISLE0), (z.worth = 1);
       else z.worth = cheb(z.pos, c) <= 1 ? FERRY.top : FERRY.tier;
     }
-    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)));
+    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)), isles.dark.map((_, i) => dockWay(this.shrine, i)));
     this.isleTally = isles.dark.map((_, i) => ({ holder: -1, tally: 0, value: this.isleValue(i) }));
     // Nightshades: so many to a tier, spread round it, each on open ground of its own tier.
     const b = this.board, rings = [[isles.tiers[0] + 2, isles.light - 2], [isles.tiers[1] + 2, isles.tiers[0] - 2], [3, isles.tiers[1] - 2]] as const;
