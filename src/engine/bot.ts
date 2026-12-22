@@ -37,6 +37,8 @@ export interface BotStyle {
    * island and banks them at its braziers. Used to compare a lighthouse-only strategy with the default bot.
    */
   lighthouseOnly?: boolean;
+  /** TEST ONLY: a rival that from tick `from` keeps taking a `kind` mask and hunting on the lighthouse island (`quarter`). */
+  hunter?: { from: number; kind: MaskKind; quarter: number };
   /** Before each new move, stand still for a random number of ticks in this range. */
   wait?: [number, number];
   /**
@@ -946,6 +948,11 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return null;
   }
   if (h.role === "choosing") {
+    // TEST: the hunter's mask goes to the lighthouse island.
+    if (style.hunter && h.quarter < 0) {
+      note(game, me.id, { intent: "hunter: choosing the lighthouse island" });
+      return { hv: { k: "quarter", q: style.hunter.quarter } };
+    }
     const homes = game.braziers.filter((z) => z.home >= 0 && z.home !== me.guild).map((z) => z.pos);
     const word = [...team.tips.values()].filter((t) => game.tick - t.tick <= HV_BOT.word).sort((x, y) => y.tick - x.tick)[0];
     if (h.quarter < 0) {
@@ -1476,6 +1483,17 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const arch = game.arches[me.guild];
   const out = game.players.filter((p) => p.guild === me.guild && p.hv && p.hv.role !== "gatherer").length;
   const mates = game.players.filter((p) => p.guild === me.guild).length;
+  if (style.hunter && game.tick >= style.hunter.from && arch && !defender && h.lock <= game.tick) {
+    // TEST: the hunter takes its mask at the arch whenever it is a gatherer, from the hunt's start on.
+    my.asked = -2;
+    if (near(arch) <= 2) {
+      my.asked = game.tick;
+      note(game, me.id, { intent: `hunter: through the arch, for the ${style.hunter.kind} mask` });
+      return { hv: { k: "arch", kind: style.hunter.kind } };
+    }
+    const by = nearestWalkable(game, arch, me.pos);
+    if (by) return go(by, "hunter: going to the arch for a mask");
+  }
   if (arch && !defender && !style.lighthouseOnly && game.tick >= my.maskAt && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
     my.asked = -2;
     if (near(arch) <= 2) {
