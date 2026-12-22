@@ -3912,11 +3912,17 @@ export class World {
             vec2 t = vec2(vAt.x + uSize.x * 0.5 - 0.5, uSize.y * 0.5 - vAt.y - 0.5) - uCentre;
             float m = min(abs(t.x - t.y), abs(t.x + t.y)) * 0.70710678;
             // As bandHalf: the bands draw in to a point and stop short of the plaza round the bonfire.
-            float r = length(t), k = smoothstep(uPlaza.x, uPlaza.x + uPlaza.y, r);
-            float e = m - ((uBand.x + uBand.y * pow(min(1.0, r / uBand.z), 1.3) + 1.0) * k - 1.0);
+            float r = length(t), shrink = smoothstep(uPlaza.x, uPlaza.x + uPlaza.y, r);
+            float e = m - ((uBand.x + uBand.y * pow(min(1.0, r / uBand.z), 1.3) + 1.0) * shrink - 1.0);
             float q = -t.y > abs(t.x) ? 0.0 : t.x > abs(t.y) ? 1.0 : t.y > abs(t.x) ? 2.0 : 3.0;
             // Its own quarter, and the plaza every quarter opens onto.
-            bool mine = e > 0.0 && (abs(q - uQuarter) < 0.5 || r < uPlaza.x);
+            bool own = abs(q - uQuarter) < 0.5, plaza = r < uPlaza.x;
+            bool mine = e > 0.0 && (own || plaza);
+            // Round the plaza, a wall of light shuts off the other three quarters where the bands stop
+            // short, open only toward its own (Ladi, 21 Dec): how far this tile is from that wall.
+            float wall = own ? 1e3 : abs(r - uPlaza.x);
+            // (Where the bands have faded out in the plaza, they cast no glare.)
+            float d = e <= 0.0 ? 0.0 : min(e + (1.0 - shrink) * 50.0, wall);
             // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
             float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
             vec3 light = vec3(1.0, 0.985, 0.95) * live;
@@ -3924,12 +3930,12 @@ export class World {
             float near = distance(t, uMe + vec2(0.0, -0.3));
             if (mine) {
               // Its own quarter: only the glare that spills in, strongest hard against the light.
-              float g = pow(max(0.0, 1.0 - e / uLook.x), 2.4) * uLook.z;
+              float g = pow(max(0.0, 1.0 - d / uLook.x), 2.4) * uLook.z;
               gl_FragColor = vec4(light, g * mix(0.25, 1.0, smoothstep(1.5, 3.2, near)));
               return;
             }
             // On a band, or past one: the wall, then nothing.
-            float k = smoothstep(0.0, uLook.y, max(0.0, e));
+            float k = smoothstep(0.0, uLook.y, d);
             gl_FragColor = vec4(mix(light, vec3(0.012, 0.016, 0.05), k), mix(0.5, 1.0, smoothstep(0.8, 2.2, near)));
           }`,
         transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
