@@ -48,6 +48,8 @@ const LOOP_FROM: Record<string, number> = {
 const CHASE: Record<string, number> = {
   // Harvest Cross: the first battle take (Noiz), its loudest 2 minutes as one loop.
   "dark-harvest": 0,
+  // Lighthouse Point: a Mureka chase take (Ladi, 22 Dec), cut to one 80 s loop.
+  "lighthouse-point": 0,
 };
 
 function buffer(id: string) {
