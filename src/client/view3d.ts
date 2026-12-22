@@ -43,8 +43,11 @@ THREE.ShaderChunk.normal_fragment_begin = THREE.ShaderChunk.normal_fragment_begi
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
 export const GUILD_NAMES: readonly string[] = ["Dawn", "Dusk", "Tide", "Grove"];
-/** The glow of a golden wisp: a deeper, redder gold than the Dawn guild's yellow. */
-const WISP_GOLD = "#ffa51f";
+/** The glow of a golden wisp: white with a slight amber tint (Ladi, 22 Dec), so it is no guild's colour and not the Dawn guild's yellow. */
+const WISP_GOLD = "#fff0d6";
+/** Which golden look is drawn. Four are on trial for Ladi to pick from (22 Dec); `?gold=` picks one on a test page. */
+export type GoldLook = "white" | "amber" | "strands" | "deep";
+export const goldLook = (): GoldLook => ((globalThis as { __goldLook?: GoldLook }).__goldLook ?? "amber");
 
 const PITCH = THREE.MathUtils.degToRad(56);
 const FOV = 38;
@@ -1865,8 +1868,9 @@ interface WispRig {
   lastY: number;
   /** How it is drawn now: 0 as itself, 1 a dim hollow ring, 2 bright white. The last two are what a mask sees. */
   look: 0 | 1 | 2;
-  /** A golden wisp: drawn white at the heart in a deep gold glow, whichever guild it came from (Ladi, 22 Dec). */
+  /** A golden wisp: drawn white with a slight amber tint, whichever guild it came from (Ladi, 22 Dec). */
   gold?: boolean;
+  strands?: THREE.Group;
   ring: THREE.Mesh | null;
 }
 
@@ -8330,11 +8334,26 @@ export class World {
     (rig.core.material as THREE.MeshBasicMaterial).color.set(col).multiplyScalar(3);
     // (White lights all three channels at once, so its halo is turned down to glow about as wide as a guild's does.)
     rig.halo.material.color.set(col).multiplyScalar(look === 2 ? 1.3 : 2);
-    // Golden: a white heart in a deep gold glow, so it is told from the Dawn guild's yellow and never shows another guild's colour.
+    // Golden: white, with a slight amber tint to its glow, so it is told from the Dawn guild's yellow and never shows another guild's colour.
+    // (White lights all three channels at once, so the glow is turned down as it is for a mask's white.)
     if (gold && look === 0) {
-      (rig.core.material as THREE.MeshBasicMaterial).color.set("#fffdf2").multiplyScalar(3);
-      rig.halo.material.color.set(WISP_GOLD).multiplyScalar(2.4);
+      const kind = goldLook();
+      (rig.core.material as THREE.MeshBasicMaterial).color.set(kind === "deep" ? "#fffdf2" : "#ffffff").multiplyScalar(3);
+      if (kind === "deep") rig.halo.material.color.set("#ffa51f").multiplyScalar(2.4);
+      else rig.halo.material.color.set(kind === "amber" ? WISP_GOLD : "#ffffff").multiplyScalar(kind === "amber" ? 1.35 : kind === "strands" ? 0.35 : 1.25);
     }
+    // Strands: a mote of each guild's colour circling a white wisp.
+    if (gold && look === 0 && goldLook() === "strands" && !rig.strands) {
+      rig.strands = new THREE.Group();
+      GUILD_COLORS.forEach((c, i) => {
+        const m = glowSprite(c, 0.85, 1);
+        const a = (i / GUILD_COLORS.length) * Math.PI * 2;
+        m.position.set(Math.cos(a) * 0.55, Math.sin(a * 2) * 0.12, Math.sin(a) * 0.55);
+        rig.strands!.add(m);
+      });
+      rig.root.add(rig.strands);
+    }
+    if (rig.strands) rig.strands.visible = gold && look === 0 && goldLook() === "strands";
     rig.halo.scale.setScalar(gold && look === 0 ? 1.9 : 1.5);
     rig.core.visible = rig.halo.visible = look !== 1;
     // (Its trail is its guild's colour, so a golden one goes without.)
@@ -8598,6 +8617,7 @@ export class World {
       const look = maskEyes < 0 || w.gold ? 0 : w.guild === maskEyes ? 1 : 2;
       // (A golden wisp changes hands, so its guild is checked too.)
       if (look !== rig.look || !!w.gold !== !!rig.gold || (w.gold && guildWas !== w.guild)) this.wispLook(rig, look, !!w.gold);
+      if (rig.strands?.visible) rig.strands.rotation.y = time * 2.4 + w.id;
       if (look === 1) {
         rig.glow = 0;
         rig.ring!.quaternion.copy(this.cam.three.quaternion);
