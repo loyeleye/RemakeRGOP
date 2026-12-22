@@ -3135,11 +3135,15 @@ export class World {
 
     // Teleport stones: an old carved standing stone in a violet pool of light.
     // (Lighthouse Point's teleporters, one way only, stand only where they're stepped on; its escapes home have a gold pool.)
-    const stones: Spot[] = [], homeStones: Spot[] = [];
+    const stones: Spot[] = [], homeStones: Spot[] = [], dangerStones: Spot[] = [];
     const pads: [number, number, string, string][] = [
       ...(shrine.gimmicks.stones ?? []).flatMap(([ax, ay, bx, by]) => [[ax!, ay!], [bx!, by!]]),
-      ...(shrine.gimmicks.portals ?? []).map(([x, y]) => [x!, y!]),
     ].map(([x, y]) => [x!, y!, "#b478ff", "rgba(150,90,255,0.5)"]);
+    // (A teleporter that lands you on the lighthouse island, among the nightshades, is marked for danger: red, on a stone of its own. Ladi, 22 Dec.)
+    for (const [x, y, tx, ty] of shrine.gimmicks.portals ?? []) {
+      const toLight = !!plan.isles && Math.hypot(tx! - c.x, ty! - c.y) <= plan.isles.light;
+      pads.push(toLight ? [x!, y!, "#ff4a3a", "rgba(255,70,50,0.5)"] : [x!, y!, "#b478ff", "rgba(150,90,255,0.5)"]);
+    }
     for (const [x, y] of shrine.gimmicks.escapes ?? []) pads.push([x!, y!, "#ffcf6a", "rgba(255,190,90,0.5)"]);
     for (const [sx, sy, hue, pool] of pads) {
       const x = this.worldX(b, sx), z = this.worldZ(b, sy), y0 = plan.isles ? this.groundY(b, sx, sy) : 0;
@@ -3150,13 +3154,15 @@ export class World {
       const glow = glowSprite(hue, 2.6, 0.6);
       glow.position.set(x, y0 + 1.0, z);
       g.add(glow);
-      (hue === "#ffcf6a" ? homeStones : stones).push({ x, y: y0, z: z - 0.15 });
+      (hue === "#ffcf6a" ? homeStones : hue === "#ff4a3a" ? dangerStones : stones).push({ x, y: y0, z: z - 0.15 });
       pools.push([sx, sy, 3, pool]);
     }
     // (Lighthouse Point's stones are its own: a mossy stone with a violet spiral for the teleporters, and a sandstone
     // one with a gold house carved on it for the escapes home. Both runes face the view.)
     lay(plan.isles ? "lighthouse-point/portal-stone" : "boundary-stone", stones);
     lay(plan.isles ? "lighthouse-point/escape-stone" : "boundary-stone", homeStones);
+    // (Its own sea-stone model is being remade; until it lands these stand on the teleporter stone, under a red glow.)
+    lay("lighthouse-point/portal-stone", dangerStones);
     // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
     // each post to ride it in.
     const posts: Spot[] = [], ropes: THREE.BufferGeometry[] = [], parked: ParkedSeat[] = [];
