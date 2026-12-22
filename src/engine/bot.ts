@@ -32,6 +32,11 @@ export interface BotStyle {
   pick?: [number, number];
   /** Chance per decision to lapse and play like the Medium bot for that decision. */
   lapse?: number;
+  /**
+   * TEST ONLY (Lighthouse Point): never masks, never boards the Ferry, and fetches only the wisps on the lighthouse
+   * island and banks them at its braziers. Used to compare a lighthouse-only strategy with the default bot.
+   */
+  lighthouseOnly?: boolean;
   /** Before each new move, stand still for a random number of ticks in this range. */
   wait?: [number, number];
   /**
@@ -1471,7 +1476,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const arch = game.arches[me.guild];
   const out = game.players.filter((p) => p.guild === me.guild && p.hv && p.hv.role !== "gatherer").length;
   const mates = game.players.filter((p) => p.guild === me.guild).length;
-  if (arch && !defender && game.tick >= my.maskAt && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
+  if (arch && !defender && !style.lighthouseOnly && game.tick >= my.maskAt && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
     my.asked = -2;
     if (near(arch) <= 2) {
       my.asked = game.tick;
@@ -1524,7 +1529,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return b.passable(at, Mover.Walker) && !isHop(at) && game.inReach({ ...me, pos: at, mode: "pull" }, w) && clearPull(game, w.pos, at) && !overStone(game, at, w.pos) ? d : -1;
   };
   // The trip that costs least: my way to the wisp, and its way to a brazier that pays us, or to the rails ahead of the cart.
-  const pays = game.braziers.filter((z) => z.worth > 0 && (z.home === -1 || z.home === me.guild));
+  const pays = game.braziers.filter((z) => z.worth > 0 && (z.home === -1 || z.home === me.guild) && !(style.lighthouseOnly && z.isle !== undefined));
   const taken = new Set(game.players.filter((p) => p.guild === me.guild && p.id !== me.id && p.action.kind === "staff").map((p) => (p.action as { wisp: number }).wisp));
   const claimed = (w: Wisp) => {
     const k = team!.claims.get(w.id);
@@ -1533,6 +1538,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   let trip: { w: Wisp; z: Pt; cost: number; j: number } | null = null;
   for (const w of game.wisps) {
     if (w.guild !== me.guild || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
+    if (style.lighthouseOnly && plan.isles && quarter(w.pos) !== PLAZA) continue;
     // Where a mask was a little while ago is no place to stand pulling.
     if (my.scare && scared <= HV_BOT.wary && cheb(my.scare.at, w.pos) <= HV_BOT.wide) continue;
     const reach = 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks + (plan.isles && quarter(w.pos) === PLAZA ? 14 + 10 * game.standers.filter((sh) => !sh.out && Math.hypot(sh.pos.x - w.pos.x, sh.pos.y - w.pos.y) <= 10).length : 0);
@@ -1582,7 +1588,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       if (!trip || cost < trip.cost) trip = { w, z: z.pos, cost, j: -1 };
     }
   }
-  if (plan.isles) {
+  if (plan.isles && !style.lighthouseOnly) {
     // Lighthouse Point: with nothing of its own to fetch on this island, it takes the Ferry on from the dock.
     const f = game.ferryNow(), here = quarter(me.pos), calls = game.ferryCalls;
     const mine = f ? calls.find((k) => ISLE0 + k.isle === here) : undefined;
