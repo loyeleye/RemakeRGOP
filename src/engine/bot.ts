@@ -566,7 +566,7 @@ const onLight = new WeakMap<Game, Map<number, number>>();
  * Lighthouse Point: a mask bot takes the drowned road ahead of the beam, to the island across or the lighthouse
  * island, whichever the beam reaches last; and off the lighthouse island again once there's nobody to hunt there.
  */
-function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly Lamplighter[], walk: (to: Pt, why: string) => Command | null): Command | null | undefined {
+function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly Lamplighter[], walk: (to: Pt, why: string) => Command | null, hunt = false): Command | null | undefined {
   const plan = game.shrine.gimmicks.harvest!, isles = plan.isles!, c = game.board.center;
   const here = quarterOf(plan, me.pos.x - c.x, me.pos.y - c.y);
   const ends = [h.quarter, oppositeIsle(isles, h.quarter), PLAZA].filter((e) => game.roadGoes(h.quarter, here, e) && game.roadEnd(here, e) && game.roadEnd(e, here));
@@ -585,6 +585,11 @@ function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly La
     }
     return walk(end, `harvest mask: to the drowned road, ${why}`);
   };
+  // TEST (hunter): from its dark island, straight down the drowned road to the lighthouse island, and it stays there hunting.
+  if (hunt) {
+    if (here === PLAZA) return undefined;
+    if (here >= ISLE0 && game.roadEnd(here, PLAZA)) return go(PLAZA, "hunter: to the lighthouse island");
+  }
   let seen = onLight.get(game);
   if (!seen) onLight.set(game, (seen = new Map()));
   if (here !== PLAZA) seen.delete(me.id);
@@ -948,11 +953,6 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return null;
   }
   if (h.role === "choosing") {
-    // TEST: the hunter's mask goes to the lighthouse island.
-    if (style.hunter && h.quarter < 0) {
-      note(game, me.id, { intent: "hunter: choosing the lighthouse island" });
-      return { hv: { k: "quarter", q: style.hunter.quarter } };
-    }
     const homes = game.braziers.filter((z) => z.home >= 0 && z.home !== me.guild).map((z) => z.pos);
     const word = [...team.tips.values()].filter((t) => game.tick - t.tick <= HV_BOT.word).sort((x, y) => y.tick - x.tick)[0];
     if (h.quarter < 0) {
@@ -1007,7 +1007,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     const q = h.quarter, inQ = (p: Pt) => maskMay(plan, p.x - c.x, p.y - c.y, q, game.tick);
     // Lighthouse Point: the drowned road, ahead of the beam.
     if (plan.isles && h.charge === null && h.eat === null) {
-      const road = roadMove(game, me, h, gatherers, walk);
+      const road = roadMove(game, me, h, gatherers, walk, !!style.hunter);
       if (road !== undefined) return road;
     }
     const nearest = (x: { pos: Pt }, y: { pos: Pt }) => near(x.pos) - near(y.pos);

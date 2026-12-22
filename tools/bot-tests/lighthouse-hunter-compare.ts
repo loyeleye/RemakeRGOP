@@ -2,7 +2,7 @@ import { Game } from "../../src/engine/game.js";
 import { shrineFor } from "../../src/engine/maps.js";
 import { botCommand, botTraces, type BotStyle } from "../../src/engine/bot.js";
 import { PLAZA, quarterOf, SHADES } from "../../src/engine/harvest.js";
-// argv: seed, lhGuilds (e.g. "01"), mode ("none" | "hunt"). Env: MOST, HIT, HUNT_FROM (ticks, default 120), HUNT_KIND (default standard).
+// argv: seed, lhGuilds (e.g. "01"), mode ("none" | "hunt" | "selftest"). Env: MOST, HUNT_FROM (ticks, default 120), HUNT_KIND (default standard).
 const seed = +process.argv[2]!, lh = new Set((process.argv[3] ?? "01").split("").map(Number));
 const mode = process.argv[4] ?? "none";
 if (process.env.MOST) (SHADES as any).most = +process.env.MOST;
@@ -22,39 +22,56 @@ const styleOf = (p: any): BotStyle => {
   return { pushy: 0.5, sloppiness: 0 } as BotStyle;
 };
 const onIsle = (pos: any) => quarterOf(plan, pos.x - g.board.center.x, pos.y - g.board.center.y) === PLAZA;
-let defMaskIsle = 0, hunterMaskIsle = 0, hunterMask = 0, hunterTicks = 0, hunterStuck = 0, catchesIsle = 0, catchesNearHunter = 0, rivalCaught = 0;
 const prevRole = new Map<number, string>();
-const hunterIntents: Record<string, number> = {};
+// Catches: a gatherer sent home by a mask (fist grab or gaze) is caught. harvestHome is the one place that sends a gatherer home
+// from a catch; a mask recovering from a strike is also sent home, but its role was 'down' the tick before, not 'gatherer'.
+let catches = 0, catchesIsle = 0, catchesNearHunter = 0, catchesLH = 0;
+const orig = g.harvestHome.bind(g);
+g.harvestHome = (p: any) => {
+  if (prevRole.get(p.id) === "gatherer") {
+    catches++;
+    if (onIsle(p.pos)) {
+      catchesIsle++;
+      if (lh.has(p.guild)) catchesLH++;
+      const near = g.players.some((q: any) => q.id === hunterId && q.hv?.role === "mask" && Math.max(Math.abs(q.pos.x - p.pos.x), Math.abs(q.pos.y - p.pos.y)) <= 8);
+      if (near) catchesNearHunter++;
+    }
+  }
+  return orig(p);
+};
+if (mode === "selftest") {
+  // Deliberate catch on the lighthouse island: a gatherer stands on a brazier there, and a mask catch sends it home.
+  const b = g.braziers.find((z: any) => z.isle === undefined && z.worth > 0);
+  const p = g.players.find((q: any) => q.id === 1)!;
+  p.pos = { ...b.pos }; p.prev = { ...b.pos }; prevRole.set(p.id, "gatherer");
+  g.harvestHome(p);
+  console.log(`selftest: caught=${catches} onIsle=${catchesIsle} lh=${catchesLH} (expect 1 1 1)`);
+  process.exit(0);
+}
+let defMaskIsle = 0, hunterMask = 0, hunterMaskIsle = 0, hunterTicks = 0, hunterAtDock = 0, hunterIdle = 0, hunterPos: string[] = [];
 for (let t = 0; t < TICKS; t++) {
   for (const p of ps) {
     const cmd = botCommand(g, p.id, styleOf(p), undefined as any);
     if (p.id === hunterId && hunt && t >= from) {
       const intent: string = botTraces(g).get(p.id)?.intent ?? "";
-      const key = (intent.match(/^[a-z ]+/i)?.[0] ?? "none").slice(0, 40);
-      hunterIntents[key] = (hunterIntents[key] ?? 0) + 1;
-      if (!cmd && !/mask|arch|hunter/.test(intent)) hunterStuck++;
+      if (!cmd && !/mask|arch|hunter|harvest/.test(intent)) hunterIdle++;
     }
     if (cmd) g.command(p.id, cmd);
   }
   g.step();
   for (const p of g.players) {
-    const role = p.hv?.role, was = prevRole.get(p.id);
+    const role = p.hv?.role;
     if (!lh.has(p.guild) && p.guild !== hunterGuild && role === "mask" && onIsle(p.pos)) defMaskIsle++;
     if (p.id === hunterId && hunt && t >= from) {
       hunterTicks++;
       if (role === "mask") { hunterMask++; if (onIsle(p.pos)) hunterMaskIsle++; }
     }
-    if (role === "down" && was === "gatherer" && onIsle(p.pos)) {
-      catchesIsle++;
-      const near = g.players.some((q: any) => q.id === hunterId && q.hv?.role === "mask" && Math.max(Math.abs(q.pos.x - p.pos.x), Math.abs(q.pos.y - p.pos.y)) <= 8);
-      if (near) catchesNearHunter++;
-      if (lh.has(p.guild)) rivalCaught++;
-    }
-    prevRole.set(p.id, role);
   }
+  const hp = g.players.find((q: any) => q.id === hunterId);
+  if (hunt && hp && t >= from && t % 60 === 0) hunterPos.push(`${hp.hv?.role}${onIsle(hp.pos) ? "@PLAZA" : ""}`);
+  for (const p of g.players) prevRole.set(p.id, p.hv?.role);
   if (g.over) break;
 }
 const lhg = [...lh];
 const lhNet = lhg.map((x) => g.scores[x]);
-const top = Object.entries(hunterIntents).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k.trim()}:${v}`).join("|");
-console.log(`seed ${seed} lh=${[...lh].join("")} mode=${mode} | LH net ${lhNet.join("/")} (avg ${(lhNet.reduce((a, b) => a + b, 0) / lhNet.length).toFixed(1)}) | hunter guild ${hunterGuild} score ${g.scores[hunterGuild]} | other default ${defG.filter((x) => x !== hunterGuild).map((x) => g.scores[x]).join("/")} | defender masks on island ticks ${defMaskIsle} | catches on island ${catchesIsle} (of LH guilds ${rivalCaught}, with hunter mask within 8: ${catchesNearHunter}) | hunter ticks ${hunterTicks}, mask ticks ${hunterMask}, mask on island ${hunterMaskIsle}, idle w/o intent ${hunterStuck} | hunter intents ${top}`);
+console.log(`seed ${seed} lh=${[...lh].join("")} mode=${mode} | LH net ${lhNet.join("/")} (avg ${(lhNet.reduce((a, b) => a + b, 0) / lhNet.length).toFixed(1)}) | hunter guild ${hunterGuild} score ${g.scores[hunterGuild]} | other default ${defG.filter((x) => x !== hunterGuild).map((x) => g.scores[x]).join("/")} | default masks on island ticks ${defMaskIsle} | catches all ${catches}, on island ${catchesIsle} (LH guilds ${catchesLH}, hunter mask within 8 ${catchesNearHunter}) | hunter ticks ${hunterTicks}, mask ticks ${hunterMask}, mask on island ${hunterMaskIsle}, idle w/o intent ${hunterIdle} | hunter samples ${hunterPos.join(" ")}`);
