@@ -23,6 +23,7 @@ import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWa
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
+import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
@@ -318,6 +319,7 @@ function withModel(path: string, use: (o: THREE.Object3D) => void) {
       const m = o as THREE.Mesh;
       if (m.isMesh) m.castShadow = m.receiveShadow = true;
     });
+    if (isPlantModel(path)) asPlant(g.scene);
     const waiting = kitModels.get(path) as ((o: THREE.Object3D) => void)[];
     kitModels.set(path, g.scene);
     waiting.forEach((f) => f(g.scene.clone()));
@@ -365,6 +367,9 @@ export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
  */
 const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, core: "#ffffff" };
 const SPENT = new THREE.Color("#5a5d63");
+const WISP_GEO = new THREE.SphereGeometry(0.24, 24, 16);
+/** The walls and boulders of a shrine that are plants, so wisps show faintly through them (seeThrough.ts). */
+const PLANT_PROPS = new Set<PropKind>(["glowtree", "flowerbed", "hydrangea", "hedge", "corn"]);
 /** Dark Harvest: a mask sees its own guild's wisps as dim hollow rings, turned to face the view. */
 const WISP_RING_GEO = new THREE.RingGeometry(0.24, 0.33, 28);
 const WISP_RING_MAT = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
@@ -1922,6 +1927,8 @@ export class World {
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
+  /** What shows of wisps and teleporters where a plant covers them. */
+  private seeThrough = new SeeThrough(this.scene, WISP_GEO, GLOW);
   private wispLights: THREE.PointLight[] = [];
   private wispMid = new THREE.Vector3();
   /** Power-up effects on the map in 3D: flares, freeze, frozen orbs, solar, chain, tide, inertia. */
@@ -2149,7 +2156,9 @@ export class World {
 
     // Counted across all of a frame's passes (drawStats), so reset by hand before each frame.
     this.renderer.info.autoReset = false;
+    // (With a stencil, which is how wisps and teleporters show through plants: see seeThrough.ts.)
     this.composer = new EffectComposer(this.renderer);
+    this.composer.renderTarget1.stencilBuffer = this.composer.renderTarget2.stencilBuffer = true;
     this.composer.addPass(new RenderPass(this.scene, cam.three));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.9);
     // Bloom blurs whatever is bright, and a broken pixel (NaN or infinite) blurs into a black block that covers the
@@ -2313,7 +2322,7 @@ export class World {
       tuft.setColorAt(n, col.setRGB(shade * 1.08, shade * 1.12, shade));
     });
     body.castShadow = body.receiveShadow = tuft.castShadow = true;
-    g.add(body, tuft);
+    g.add(asPlant(body), asPlant(tuft));
 
     // Slides first, so everything after stands at the right height: steep bare ground from the height down to the lane, two tiles long.
     const scree = new THREE.MeshStandardMaterial({ color: "#8a7350", roughness: 1, side: THREE.DoubleSide });
@@ -2386,7 +2395,7 @@ export class World {
           solid.add(full);
         }
       }
-      g.add(group);
+      g.add(asPlant(group));
       hedges.push({ group, thin, solid, k: 1, cells: h.tiles, kind: h.kind });
     }
 
@@ -2398,14 +2407,17 @@ export class World {
         const up = (dx: number, dy: number) => (b.tile(pt(x! + dx, y! + dy)) === Tile.High ? HIGH_Y : 0);
         const wx = this.worldX(b, x!), wz = this.worldZ(b, y!), gy = Math.max(up(1, 0), up(-1, 0), up(0, 1), up(0, -1));
         this.slideY.set(y! * W + x!, gy);
+        const ring = asHideable(new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 1, 0.12), rock, 5)), one = new THREE.Object3D();
         for (let k = 0; k < 5; k++) {
           const a = (k / 5) * Math.PI * 2 + 0.3;
-          const st = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5 + hash(x! * 31 + y!, k) * 0.3, 0.12), rock);
-          st.position.set(wx + Math.cos(a) * 0.62, gy + 0.3, wz + Math.sin(a) * 0.62);
-          st.rotation.y = -a;
-          st.castShadow = true;
-          g.add(st);
+          one.position.set(wx + Math.cos(a) * 0.62, gy + 0.3, wz + Math.sin(a) * 0.62);
+          one.rotation.y = -a;
+          one.scale.y = 0.5 + hash(x! * 31 + y!, k) * 0.3;
+          one.updateMatrix();
+          ring.setMatrixAt(k, one.matrix);
         }
+        ring.castShadow = true;
+        g.add(ring, stoneCopy(ring));
         const disc = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: "#58ffd0", transparent: true, opacity: 0.55 }));
         disc.rotation.x = -Math.PI / 2;
         disc.position.set(wx, gy + 0.03, wz);
@@ -2413,6 +2425,7 @@ export class World {
         const glow = glowSprite("#58ffd0", 1.8, 0.7);
         glow.position.set(wx, gy + 0.5, wz);
         g.add(glow);
+        this.seeThrough.pad(disc, glow, g);
         stones.push(glow);
       }
     this.maze = { hedges, stones, fists: new Map() };
@@ -2518,7 +2531,7 @@ export class World {
     };
     // ---- the kit (models/dark-harvest): every piece is 1 unit a tile, base on y 0, front +Z.
     type Spot = { x: number; y?: number; z: number; rot?: number; sx?: number; sy?: number; sz?: number };
-    const lay = (name: string, spots: Spot[], shadow = true, lift = 0.3) => {
+    const lay = (name: string, spots: Spot[], shadow = true, lift = 0.3, teleporter = false) => {
       if (!spots.length) return;
       withModel(name.includes("/") ? name : `dark-harvest/${name}`, (o) => {
         o.updateMatrixWorld(true);
@@ -2574,7 +2587,9 @@ export class World {
             im.receiveShadow = true;
             im.frustumCulled = k !== "";
             if (k !== "") im.computeBoundingSphere();
+            im.renderOrder = part.renderOrder;
             g.add(im);
+            if (teleporter) g.add(stoneCopy(asHideable(im)));
           }
         });
       });
@@ -2946,7 +2961,7 @@ export class World {
         });
         card.setAttribute("aCut", new THREE.InstancedBufferAttribute(cuts, 1));
         stand.frustumCulled = false;
-        g.add(stand);
+        g.add(asPlant(stand));
       }
     }
     lay("stook", stooks);
@@ -3136,7 +3151,7 @@ export class World {
       });
       card.setAttribute("aCut", new THREE.InstancedBufferAttribute(cuts, 1));
       field.frustumCulled = false;
-      g.add(field);
+      g.add(asPlant(field));
     }
     lay("flower-clump", flowers, false);
 
@@ -3162,14 +3177,15 @@ export class World {
       const glow = glowSprite(hue, 2.6, 0.6);
       glow.position.set(x, y0 + 1.0, z);
       g.add(glow);
+      this.seeThrough.pad(disc, glow, g);
       (hue === "#ffcf6a" ? homeStones : hue === "#ff4a3a" ? dangerStones : stones).push({ x, y: y0, z: z - 0.15 });
       pools.push([sx, sy, 3, pool]);
     }
     // (Lighthouse Point's stones are its own: a mossy stone with a violet spiral for the teleporters, and a sandstone
     // one with a gold house carved on it for the escapes home. Both runes face the view.)
-    lay(plan.isles ? "lighthouse-point/portal-stone" : "boundary-stone", stones);
-    lay(plan.isles ? "lighthouse-point/escape-stone" : "boundary-stone", homeStones);
-    lay("lighthouse-point/danger-stone", dangerStones, true, 0.85);
+    lay(plan.isles ? "lighthouse-point/portal-stone" : "boundary-stone", stones, true, 0.3, true);
+    lay(plan.isles ? "lighthouse-point/escape-stone" : "boundary-stone", homeStones, true, 0.3, true);
+    lay("lighthouse-point/danger-stone", dangerStones, true, 0.85, true);
     // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
     // each post to ride it in.
     const posts: Spot[] = [], ropes: THREE.BufferGeometry[] = [], parked: ParkedSeat[] = [];
@@ -5861,6 +5877,7 @@ export class World {
     });
     this.shrineGroup.clear();
     this.propSlots = [];
+    this.seeThrough.clearPads();
     this.vents = [];
     this.plates = [];
     this.bridges = [];
@@ -6102,6 +6119,7 @@ export class World {
             });
             im.castShadow = !this.low;
             im.receiveShadow = true;
+            im.renderOrder = part.renderOrder;
             g.add(im);
           });
         });
@@ -8024,7 +8042,7 @@ export class World {
     const rnd = (k: number) => fract(Math.sin(seed * 91.7 + k * 13.1) * 43758.5);
     const proc = makeTileProp(kind, height, seed);
     if (proc) {
-      group.add(proc);
+      group.add(PLANT_PROPS.has(kind) ? asPlant(proc) : proc);
       return;
     }
     const model = models[kind as ModelName];
@@ -8308,10 +8326,10 @@ export class World {
     const col = GUILD_COLORS[guild]!;
     const root = new THREE.Group();
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 24, 16),
+      WISP_GEO,
       new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(3) }),
     );
-    root.add(core);
+    root.add(asHideable(core));
     const halo = glowSprite(col, 1.5, 0.8);
     root.add(halo);
     const trail = particles(this.low ? 24 : 48, col, "#ffffff", 0.32, 0.9, 0.15, 0.15);
@@ -8572,6 +8590,7 @@ export class World {
     const seenW = new Set<number>();
     const wispPos = new Map<number, THREE.Vector3>();
     this.wispDrawn.clear();
+    this.seeThrough.begin();
     let rimPulse = 0;
     for (const w of st.snap.wisps) {
       seenW.add(w.id);
@@ -8604,10 +8623,12 @@ export class World {
         rig.ring!.quaternion.copy(this.cam.three.quaternion);
         rig.ring!.scale.setScalar(s * (st.hoverWisp === w.id ? 1.3 : 1));
       }
+      else this.seeThrough.orb(rig.root.position, rig.core, rig.halo, this.cam.three.quaternion);
       if (w.rim > 0) rimPulse = Math.max(rimPulse, 1);
       wispPos.set(w.id, rig.root.position.clone());
       this.wispDrawn.set(w.id, { x, y, h: 0.75 + this.groundY(b, x, y) });
     }
+    this.seeThrough.end(this.cam.three.quaternion);
     for (const [id, rig] of this.wisps) if (!seenW.has(id)) (this.scene.remove(rig.root), this.wisps.delete(id));
     // A light for every wisp is the dearest thing on a big map (thirty wisps, thirty lights on every
     // surface). A fixed handful of real lights goes to the wisps nearest the middle of the view; the
