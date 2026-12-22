@@ -1595,8 +1595,8 @@ function glowSprite(color: string, size: number, opacity = 1) {
   return s;
 }
 
-/** Lighthouse Point: whether teleporters that lead to the lighthouse island get their own red stone (models/lighthouse-point/danger-stone.glb). Off until Ladi approves a take. */
-const DANGER_STONE = false;
+/** Lighthouse Point: whether teleporters that lead to the lighthouse island get their own red stone (models/lighthouse-point/danger-stone.glb). On since Ladi okayed the Sogni take (22 Dec). */
+const DANGER_STONE = true;
 
 /** Dark Harvest: a defender's light. How far it reaches over the ground (tiles), and how finely its sheet is cut. */
 const WARD = { color: "#ffb45a", reach: 2.6, rings: 6, seg: 28, halo: 3.1 };
@@ -2529,7 +2529,7 @@ export class World {
           }
           // (Lighthouse Point's teleporter stones stand in the dark under their own coloured glow: the stone is lifted
           // well clear of black and its carved rune burns bright, or neither reads from above.)
-          if (mat && name.endsWith("-stone") && name.includes("/") && !mat.userData.lifted) {
+          if (mat && name.endsWith("-stone") && name.includes("/") && !mat.userData.lifted && (!mat.map || mat.name === "stone_rune")) {
             mat.userData.lifted = true;
             if (mat.name === "stone_rune") mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 3);
             else (mat.color.multiplyScalar(2.6), mat.emissive.set("#6a6458"), (mat.emissiveIntensity = 1));
@@ -3165,7 +3165,7 @@ export class World {
     // one with a gold house carved on it for the escapes home. Both runes face the view.)
     lay(plan.isles ? "lighthouse-point/portal-stone" : "boundary-stone", stones);
     lay(plan.isles ? "lighthouse-point/escape-stone" : "boundary-stone", homeStones);
-    lay("lighthouse-point/danger-stone", dangerStones);
+    lay("lighthouse-point/danger-stone", dangerStones, true, 0.85);
     // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
     // each post to ride it in.
     const posts: Spot[] = [], ropes: THREE.BufferGeometry[] = [], parked: ParkedSeat[] = [];
