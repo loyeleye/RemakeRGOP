@@ -644,6 +644,8 @@ export const SHRINE_DEFS: ShrineDef[] = [
     isle: { radius: 13, squareness: 2.6, coves: 0.1, heads: 0.08, seed: 7, turn: Math.PI / 4, waves: [[2, 0.42, 0]] },
     rings: [{ radius: 5, style: "pinwheel", marks: [{ x: 7, y: 3, c: "^", turns: true }, { x: 8, y: 5, c: "^", turns: true }] }],
     gimmicks: { vents: 5 },
+    // A fifth of its wisps can turn up anywhere a wisp can reach from 11 tiles out, to the map's edge (Ladi, 21 Dec).
+    farSpawns: { band: [11, 99], share: 0.2 },
     rows: [
       "                                     ",
       "                                     ",

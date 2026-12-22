@@ -1262,9 +1262,59 @@ function makePetals(x: number, z: number, seed: number): THREE.Group {
 
 /** Sundial: how many ticks before the shadows swing their next place shows. */
 const SUNDIAL_WARN = 5;
+/** A sundial shadow's width in the world: room for its widest, softest far end. */
+const SHADE_WIDE = 2;
+/** How much of a sundial shadow's length (from its far end) its sides curve in over to a point. */
+const SHADE_POINT = 0.2;
+/** About how long a sundial shadow runs, in tiles (12.4 to 13.8 on Sundial Court): sizes its rounded corners. */
+const SHADE_LONG = 13;
 const shadeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-const shadeMat = new THREE.MeshBasicMaterial({ color: "#120c24", transparent: true, opacity: 0.72, depthWrite: false });
-const shadeNextMat = new THREE.MeshBasicMaterial({ color: "#2a2050", transparent: true, opacity: 0.25, depthWrite: false });
+let shadeTex: THREE.CanvasTexture | null = null;
+/**
+ * A sundial shadow, drawn once: crisp and dark by the dial's peg, a little wider, softer and paler
+ * toward its far end (as a real shadow's edge blurs the farther it falls), whose sides then curve in
+ * to a sharp point. By the dial its corners are a little rounded.
+ * Along the picture is along the shadow; across is SHADE_WIDE world units.
+ */
+function sundialShadeTex(): THREE.CanvasTexture {
+  if (shadeTex) return shadeTex;
+  const W = 256, H = 64;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(W, H);
+  const smooth = (a: number, b: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let x = 0; x < W; x++) {
+    const u = (x + 0.5) / W;
+    // Half its width and the blur of its edge, in world units: the shadow line's tiles stay covered.
+    // Over its last stretch the sides curve in to a sharp point, and the edge sharpens with them.
+    const t = Math.max(0, (u - (1 - SHADE_POINT)) / SHADE_POINT);
+    const narrow = (1 - t) ** 1.8;
+    // By the dial its two corners are a little rounded (the shadows run about 13 tiles).
+    const along = u * SHADE_LONG, r = 0.2;
+    const round = along < r ? r - Math.sqrt(r * r - (r - along) ** 2) : 0;
+    const half = (0.56 + 0.14 * u) * narrow - round, blur = (0.05 + 0.2 * u) * (0.25 + 0.75 * narrow);
+    const ends = smooth(0, 0.004, u);
+    for (let y = 0; y < H; y++) {
+      const d = Math.abs((y + 0.5) / H - 0.5) * SHADE_WIDE;
+      const edge = smooth(half + blur, half - blur, d);
+      const core = 0.82 + 0.18 * Math.max(0, 1 - (d / half) ** 2);
+      const a = edge * core * ends * (1 - 0.15 * u);
+      const i = (y * W + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+      img.data[i + 3] = Math.round(a * 255);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  shadeTex = new THREE.CanvasTexture(c);
+  shadeTex.colorSpace = THREE.SRGBColorSpace;
+  shadeTex.anisotropy = 4;
+  return shadeTex;
+}
 
 function poolMask(b: Board, kind: Tile, underBridges = false): THREE.Texture | null {
   const PX = 16;
@@ -1834,8 +1884,15 @@ export class World {
   private cracks = new Map<number, THREE.LineSegments>();
   private iceKey = "";
   private mists: THREE.Group[] = [];
-  /** Sundial shadows: what's drawn now (position and whether the next one shows) and its meshes. */
-  private shade: { key: string; group: THREE.Group } | null = null;
+  /** Sundial shadows: the pair cast now and the faint pair of where they fall next, how long each runs at each place, and where the swing has got to. */
+  private shade: {
+    group: THREE.Group;
+    now: { pivot: THREE.Group; mat: THREE.MeshBasicMaterial; sides: THREE.Mesh[] };
+    next: { pivot: THREE.Group; mat: THREE.MeshBasicMaterial; sides: THREE.Mesh[] };
+    lens: [number, number][];
+    ang: number;
+    len: number[];
+  } | null = null;
   private mossRigs = new Map<number, THREE.Group>();
   private mossHp = new Map<number, { hp: number; hit: number }>();
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
@@ -2934,7 +2991,8 @@ export class World {
     // a little further out or in, whichever is nearest, so the cart and its bed pass clear.
     const poles: Spot[] = [];
     for (const [ux, uy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const)
-      for (let d = 8; d < plan.home - 3; d += 6)
+      // (From where the avenue begins: none stand in the dark plaza round the fire.)
+      for (let d = Math.ceil((HARVEST.plaza + HARVEST.plazaFade) / Math.SQRT2) + 1; d < plan.home - 3; d += 6)
         for (const side of [1, -1]) {
           const edge = bandHalf(plan, ux * d, uy * d), nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
           const stand = [0.9, 1.4, 0.4, 1.9, 2.4, 2.9, 3.4, 3.9]
@@ -2970,7 +3028,8 @@ export class World {
     lay("fire-basket", baskets);
     // The heart of the cross: the festival bonfire, a great stack of timber, where the stone brazier stands on other maps.
     lay("bonfire", [{ x: this.worldX(b, c.x), z: this.worldZ(b, c.y), sx: 2.2, sy: 2.2, sz: 2.2 }]);
-    pools.push([c.x, c.y, 11, "rgba(255,150,70,0.5)"]);
+    // Its firelight reaches only a few tiles: the plaza round it is dark, and no safer for the fire (Ladi, 21 Dec).
+    pools.push([c.x, c.y, 5, "rgba(255,150,70,0.35)"]);
 
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
     // It is a disc with the field cut out of it, so that none of it lies under the field: seen from far off (the
@@ -3843,17 +3902,35 @@ export class World {
           uBand: { value: new THREE.Vector3(plan.band[0], plan.band[1], Math.hypot(plan.home, plan.home)) },
           uLook: { value: new THREE.Vector3(GLARE.spill, GLARE.far, GLARE.wash) },
           uMe: { value: new THREE.Vector2() },
+          uPlaza: { value: new THREE.Vector2(HARVEST.plaza, HARVEST.plazaFade) },
         },
         vertexShader: "varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
         fragmentShader: `
-          uniform float uTime, uQuarter; uniform vec2 uSize, uCentre, uMe; uniform vec3 uBand, uLook; varying vec2 vAt;
+          uniform float uTime, uQuarter; uniform vec2 uSize, uCentre, uMe, uPlaza; uniform vec3 uBand, uLook; varying vec2 vAt;
           void main() {
             // The tile under this pixel, from the centre of the map: x east, y south, as the plan counts them.
             vec2 t = vec2(vAt.x + uSize.x * 0.5 - 0.5, uSize.y * 0.5 - vAt.y - 0.5) - uCentre;
             float m = min(abs(t.x - t.y), abs(t.x + t.y)) * 0.70710678;
-            float e = m - (uBand.x + uBand.y * pow(min(1.0, length(t) / uBand.z), 1.3));
+            // As bandHalf: the bands draw in to a point and stop short of the plaza round the bonfire.
+            float r = length(t), shrink = smoothstep(uPlaza.x, uPlaza.x + uPlaza.y, r);
+            float bh = (uBand.x + uBand.y * pow(min(1.0, r / uBand.z), 1.3) + 1.0) * shrink - 1.0;
+            float e = m - bh;
             float q = -t.y > abs(t.x) ? 0.0 : t.x > abs(t.y) ? 1.0 : t.y > abs(t.x) ? 2.0 : 3.0;
-            bool mine = e > 0.0 && abs(q - uQuarter) < 0.5;
+            // Its own quarter, and the plaza every quarter opens onto. Round the plaza, where another
+            // quarter lies behind it, the light closes in a ring as wide as the bands there, so the plaza
+            // opens only toward its own quarter (Ladi, 21 Dec).
+            bool own = abs(q - uQuarter) < 0.5, plaza = r < uPlaza.x;
+            bool mine = e > 0.0 && (own || plaza);
+            float ring = own ? 1e3 : plaza ? uPlaza.x - r : max(0.0, r - uPlaza.x - 2.0);
+            // How far this tile is from the light: the two bands along its own quarter, or the ring. The arms
+            // of the cross between the other quarters cast no glare (Ladi, 21 Dec): they're nothing to a mask.
+            vec2 u = uQuarter < 0.5 ? vec2(0.0, -1.0) : uQuarter < 1.5 ? vec2(1.0, 0.0) : uQuarter < 2.5 ? vec2(0.0, 1.0) : vec2(-1.0, 0.0);
+            vec2 o = vec2(dot(t, u), dot(t, vec2(-u.y, u.x)));
+            vec2 a1 = vec2(0.70710678, 0.70710678), a2 = vec2(0.70710678, -0.70710678);
+            float r1 = dot(o, a1) > 0.0 ? abs(o.x * a1.y - o.y * a1.x) : length(o);
+            float r2 = dot(o, a2) > 0.0 ? abs(o.x * a2.y - o.y * a2.x) : length(o);
+            float eOwn = min(r1, r2) - bh;
+            float d = plaza ? ring : min(own ? max(0.0, e) : max(0.0, eOwn), ring);
             // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
             float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
             vec3 light = vec3(1.0, 0.985, 0.95) * live;
@@ -3861,12 +3938,12 @@ export class World {
             float near = distance(t, uMe + vec2(0.0, -0.3));
             if (mine) {
               // Its own quarter: only the glare that spills in, strongest hard against the light.
-              float g = pow(max(0.0, 1.0 - e / uLook.x), 2.4) * uLook.z;
+              float g = pow(max(0.0, 1.0 - d / uLook.x), 2.4) * uLook.z;
               gl_FragColor = vec4(light, g * mix(0.25, 1.0, smoothstep(1.5, 3.2, near)));
               return;
             }
             // On a band, or past one: the wall, then nothing.
-            float k = smoothstep(0.0, uLook.y, max(0.0, e));
+            float k = smoothstep(0.0, uLook.y, d);
             gl_FragColor = vec4(mix(light, vec3(0.012, 0.016, 0.05), k), mix(0.5, 1.0, smoothstep(0.8, 2.2, near)));
           }`,
         transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
@@ -5002,39 +5079,71 @@ export class World {
     return y - b.height / 2 + 0.5;
   }
 
-  /** The sundial's two shadows, and for the last few ticks a faint mark of where they fall next. */
-  private drawShade(b: Board, tick: number) {
+  /**
+   * The sundial's two shadows, and for the last few ticks a faint mark of where they fall next.
+   * When the dial moves on, the shadows swing round to their new place over a moment, rather than
+   * jumping there.
+   */
+  private drawShade(b: Board, tick: number, dt: number, time: number) {
     const period = this.gimmicks.sundial!;
     const k = sundialStep(tick, period);
     const soon = period - (tick % period) <= SUNDIAL_WARN;
-    const key = `${k}${soon ? "+" : ""}`;
-    if (this.shade?.key === key) return;
-    if (this.shade) this.shrineGroup.remove(this.shade.group);
-    const group = new THREE.Group();
-    // Each shadow is one long band from the dial's mark to the far end of its tiles, so the
-    // see-through bands never overlap themselves.
-    const lay = (step: number, mat: THREE.Material, y: number) => {
-      const c = b.center;
-      for (const a of [(step * Math.PI) / 4, (step * Math.PI) / 4 + Math.PI]) {
-        const ux = Math.cos(a), uy = Math.sin(a);
-        let far = SUNDIAL_FROM;
-        for (const p of sundialTiles(b, step)) {
-          const along = (p.x - c.x) * ux + (p.y - c.y) * uy;
-          if (along > 0) far = Math.max(far, along);
-        }
-        const from = SUNDIAL_FROM - 0.5, len = far + 0.5 - from;
-        const m = new THREE.Mesh(shadeGeo, mat);
-        m.scale.set(len, 1, 1.25);
-        m.rotation.y = -a;
-        const mid = from + len / 2;
-        m.position.set(this.worldX(b, c.x) + ux * mid, y, this.worldZ(b, c.y) + uy * mid);
-        group.add(m);
-      }
+    const c = b.center;
+    if (!this.shade) {
+      // How far each of the two shadows runs at each of the eight places: to the end of its tiles.
+      const lens = Array.from({ length: 8 }, (_, step) => {
+        const tiles = sundialTiles(b, step);
+        return [0, Math.PI].map((turn) => {
+          const a = (step * Math.PI) / 4 + turn;
+          const ux = Math.cos(a), uy = Math.sin(a);
+          let far = SUNDIAL_FROM;
+          for (const p of tiles) {
+            const along = (p.x - c.x) * ux + (p.y - c.y) * uy;
+            const across = Math.abs(-(p.x - c.x) * uy + (p.y - c.y) * ux);
+            if (along > 0 && across < 1) far = Math.max(far, along);
+          }
+          return far + 0.5 - (SUNDIAL_FROM - 0.5);
+        }) as [number, number];
+      });
+      const pair = (color: string, opacity: number, y: number) => {
+        const mat = new THREE.MeshBasicMaterial({ color, map: sundialShadeTex(), transparent: true, opacity, depthWrite: false });
+        const pivot = new THREE.Group();
+        pivot.position.set(this.worldX(b, c.x), y, this.worldZ(b, c.y));
+        const sides = [0, 1].map((s) => {
+          const m = new THREE.Mesh(shadeGeo, mat);
+          m.rotation.y = s ? Math.PI : 0;
+          pivot.add(m);
+          return m;
+        });
+        return { pivot, mat, sides };
+      };
+      const now = pair("#120c24", 0.9, 0.04);
+      const next = pair("#2a2050", 0.3, 0.035);
+      const group = new THREE.Group();
+      group.add(now.pivot, next.pivot);
+      this.shrineGroup.add(group);
+      this.shade = { group, now, next, lens, ang: (k * Math.PI) / 4, len: [...lens[k]!] };
+    }
+    const sh = this.shade;
+    const place = (p: typeof sh.now, ang: number, len: readonly number[]) => {
+      p.pivot.rotation.y = -ang;
+      p.sides.forEach((m, s) => {
+        m.scale.set(len[s]!, 1, SHADE_WIDE);
+        m.position.x = (s ? -1 : 1) * (SUNDIAL_FROM - 0.5 + len[s]! / 2);
+      });
     };
-    lay(k, shadeMat, 0.04);
-    if (soon) lay((k + 1) % 8, shadeNextMat, 0.035);
-    this.shrineGroup.add(group);
-    this.shade = { key, group };
+    // Swing the shortest way round to where the dial says, easing in.
+    const want = (k * Math.PI) / 4;
+    const turn = ((((want - sh.ang) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    const ease = Math.min(1, dt * 9);
+    sh.ang = Math.abs(turn) < 0.002 ? want : sh.ang + turn * ease;
+    sh.len = sh.len.map((l, s) => l + (sh.lens[k]![s]! - l) * ease);
+    place(sh.now, sh.ang, sh.len);
+    sh.next.pivot.visible = soon;
+    if (soon) {
+      place(sh.next, ((k + 1) * Math.PI) / 4, sh.lens[(k + 1) % 8]!);
+      sh.next.mat.opacity = 0.22 + 0.12 * Math.sin(time * 5);
+    }
   }
 
   // -------------------------------------------------------------- the static shrine
@@ -7636,7 +7745,7 @@ export class World {
       for (const pl of this.plates) pl.glow.emissiveIntensity += ((on.has(pl.i) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     }
     if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
-    if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick);
+    if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     const steam = this.gimmicks.steam;
     if (steam) {
       // A cloud over each vent: it swells when the vent puffs and thins away when it stops.

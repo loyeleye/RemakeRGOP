@@ -90,19 +90,23 @@ describe("bots and power-ups", () => {
   });
 
   it("pick up and use items through a whole bot round on a real shrine", () => {
+    // Easy bots pick up few items and hold some (Dark while behind, say) for the whole round, so
+    // one round can pass with nothing used: across a few rounds, every level uses something.
     for (const style of [BOT_EASY, BOT_MEDIUM, BOT_HARD]) {
-      const g = new Game(shrineFor("ember-quarry", 2), duo, 3, 6, { powerups: true, tokenGap: 8 });
       const used = new Set<string>();
-      let seed = 12345;
-      const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-      for (let i = 0; i < 400 && !g.finished; i++) {
-        for (const p of g.players) {
-          const before = p.items[0]?.kind;
-          const cmd = botCommand(g, p.id, style, rand);
-          if (cmd) g.command(p.id, cmd);
-          if (before && cmd?.use) used.add(before);
+      for (const start of [12345, 4, 6, 7]) {
+        const g = new Game(shrineFor("ember-quarry", 2), duo, 3, 6, { powerups: true, tokenGap: 8 });
+        let seed = start;
+        const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+        for (let i = 0; i < 400 && !g.finished; i++) {
+          for (const p of g.players) {
+            const before = p.items[0]?.kind;
+            const cmd = botCommand(g, p.id, style, rand);
+            if (cmd) g.command(p.id, cmd);
+            if (before && cmd?.use) used.add(before);
+          }
+          g.step();
         }
-        g.step();
       }
       expect(used.size).toBeGreaterThan(0);
     }
