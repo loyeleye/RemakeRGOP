@@ -133,10 +133,14 @@ export type HarvestOrder =
   /** Kindle a wisp of your own: the one named, or with none named, the closest one within reach. */
   | { k: "burn"; wisp?: number }
   | { k: "ride" }
+  /** Lighthouse Point: step onto the Ferry from its dock while it waits there, and off it at a dock it has called at. */
+  | { k: "board" }
+  | { k: "alight" }
   | { k: "strike"; id: number };
 
 export interface HarvestRole {
-  role: "gatherer" | "picking" | "choosing" | "landing" | "mask" | "down";
+  /** ("aboard": riding the Ferry on Lighthouse Point, where nothing reaches them.) */
+  role: "gatherer" | "picking" | "choosing" | "landing" | "mask" | "down" | "aboard";
   /** The mask they wear, or last wore. */
   kind: MaskKind;
   /** The tick this role's clock started (picking, choosing, landing, down). */
@@ -314,6 +318,78 @@ export const SWEEP = { lap: 150, near: 2, far: 8, edge: 140, warn: 8 } as const;
  * beam's reach while it's under. It goes from its own island to the one across, or to the lighthouse island, and back.
  */
 export const ROAD = { reach: 2, dive: 8 } as const;
+
+/**
+ * Lighthouse Point's Ferry (Ladi, 21 Dec). It goes round with the beam and calls at every dark island's dock once a
+ * lap, in the order the beam reaches them: it waits `wait` ticks at a dock (less where the next island is close
+ * behind, but never under 2), with calls at least `gap` ticks apart. A gatherer within `reach` tiles of the dock
+ * steps aboard while it waits, and off again at any dock it calls at. Its lamp keeps masks `lamp` tiles off the
+ * dock while it is in.
+ *
+ * Each dark island keeps a tally. A wisp banked at its brazier scores nothing on the spot: it adds `claim` to the
+ * tally for the guild that holds the island (a neutral island is claimed by it), and takes `claim` off for a rival;
+ * at 0 the island is neutral again. When the Ferry calls, the holder is paid the island's value, the island goes
+ * neutral and draws a new value from `value`[0] to `value`[1]. Bigger islands tend to draw more (Ladi, 22 Dec):
+ * the `big` biggest draw twice and keep the higher, the `big` smallest keep the lower, the rest draw once.
+ * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
+ */
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [2, 10], big: 4, tier: 1, top: 3 } as const;
+
+/**
+ * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.
+ * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile a tick; every tick it is on one
+ * (within a tile) it takes `take` point from their guild, never below 0. It keeps `shy` tiles clear of a defender,
+ * who puts it out by coming within a tile; it is back `back` ticks later where it started. Masks it ignores.
+ */
+export const SHADES = { tiers: [6, 4, 2], see: 9, take: 1, shy: 4, back: 4 } as const;
+
+/** One of the Ferry's calls: at which island (its number among the dark ones), its dock, the tick of each lap it arrives and how long it waits. */
+export interface FerryCall { isle: number; dock: Pt; at: number; wait: number }
+
+/** The Ferry's round, from each island's dock: in the order the beam reaches them, spaced so that it can wait at each. */
+export function ferryRound(center: Pt, docks: readonly (Pt | null)[]): FerryCall[] {
+  const calls: FerryCall[] = [];
+  docks.forEach((dock, isle) => {
+    if (!dock) return;
+    const turn = (((Math.atan2(dock.y - center.y, dock.x - center.x) + Math.PI / 2) / (Math.PI * 2)) % 1 + 1) % 1;
+    calls.push({ isle, dock, at: Math.round(turn * SWEEP.lap) % SWEEP.lap, wait: FERRY.wait });
+  });
+  calls.sort((a, b) => a.at - b.at || a.isle - b.isle);
+  for (let i = 1; i < calls.length; i++) calls[i]!.at = Math.max(calls[i]!.at, calls[i - 1]!.at + FERRY.gap);
+  calls.forEach((c, i) => {
+    const next = i + 1 < calls.length ? calls[i + 1]!.at : calls[0]!.at + SWEEP.lap;
+    c.wait = Math.max(2, Math.min(FERRY.wait, next - c.at - 2));
+  });
+  return calls;
+}
+
+/**
+ * Where the Ferry is on a tick: at a dock (`docked`, the call's number, with `left` ticks until it goes), or on its way
+ * from call `from` to call `to`, a fraction `t` of the way there (`left` ticks until it arrives). `x`, `y` are in board tiles:
+ * a tile and a half off the dock toward the lighthouse while it waits, and round with the beam between.
+ */
+export function ferryAt(center: Pt, calls: readonly FerryCall[], tick: number): { docked: number; from: number; to: number; t: number; left: number; x: number; y: number } | null {
+  const n = calls.length;
+  if (!n) return null;
+  const k = ((tick % SWEEP.lap) + SWEEP.lap) % SWEEP.lap;
+  // The last call it has reached, perhaps on the lap before.
+  let from = n - 1, since = k - (calls[n - 1]!.at - SWEEP.lap);
+  for (let i = 0; i < n; i++) if (calls[i]!.at <= k) (from = i), (since = k - calls[i]!.at);
+  const to = (from + 1) % n, a = calls[from]!, b = calls[to]!;
+  const off = (c: FerryCall) => {
+    const dx = center.x - c.dock.x, dy = center.y - c.dock.y, d = Math.hypot(dx, dy) || 1;
+    return { x: c.dock.x + (dx / d) * 1.5, y: c.dock.y + (dy / d) * 1.5 };
+  };
+  const A = off(a);
+  if (since < a.wait) return { docked: from, from, to, t: 0, left: a.wait - since, x: A.x, y: A.y };
+  const gap = ((b.at - a.at + SWEEP.lap - 1) % SWEEP.lap) + 1 - a.wait, t = Math.min(1, (since - a.wait) / Math.max(1, gap)), B = off(b);
+  // Round the lighthouse, not straight across: the angle and the distance out each go evenly from one dock to the next.
+  const a0 = Math.atan2(A.y - center.y, A.x - center.x), r0 = Math.hypot(A.x - center.x, A.y - center.y), r1 = Math.hypot(B.x - center.x, B.y - center.y);
+  let turn = Math.atan2(B.y - center.y, B.x - center.x) - a0;
+  while (turn < -0.2) turn += Math.PI * 2;
+  const ang = a0 + turn * t, r = r0 + (r1 - r0) * t;
+  return { docked: -1, from, to, t, left: Math.max(1, Math.round(gap * (1 - t))), x: center.x + Math.cos(ang) * r, y: center.y + Math.sin(ang) * r };
+}
 
 /** Where the beam points on this tick, as an angle (screen axes: 0 is right, growing clockwise). */
 export function sweepAngle(tick: number): number {

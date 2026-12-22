@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { HARVEST, inSweep, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
+import { FERRY, ferryRound, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -61,6 +61,7 @@ function onServer(m: ServerMsg) {
       noteTokens(snap, m.snap);
       prevSnap = snap && snap.tick === m.snap.tick - 1 ? snap : null;
       snap = m.snap;
+      ferryRiders(m.snap);
       harvestNews(prevSnap, m.snap);
       {
         const mine = m.snap.players.find((p) => p.id === me);
@@ -629,7 +630,7 @@ const MODE_HINTS: Record<MatchMode, string> = {
 /** The hint for a match type on a given map: Lighthouse Point plays Dark Harvest without a centre or a cart. */
 function modeHint(mode: MatchMode, shrine?: string): string {
   if (mode === "harvest" && shrine && shrineById(shrine).gimmicks.harvest?.isles)
-    return "Bank wisps at any brazier out on the dark islands. Teleporters link the islands, and where each one leads changes every round. The lighthouse beam is safe ground, and it puts out any mask it reaches: masks dive along the drowned road to get ahead of it. Most points when time runs out wins.";
+    return "Each dark island has a value. Bank wisps at its brazier to build your guild's tally there; rivals' wisps wear it down. When the Ferry calls, the guild holding the island is paid its value. Teleporters link the islands and lead somewhere new every round, or ride the Ferry from an island's dock. The beam puts out any mask it reaches, and nightshades guard the lighthouse island. Most points when time runs out wins.";
   return MODE_HINTS[mode];
 }
 
@@ -1003,9 +1004,43 @@ const hvMine = () => (snap?.harvest ? snap.players.find((q) => q.id === me) : un
 const hvSecs = (ticks: number | undefined) => Math.max(ticks ? 1 : 0, Math.ceil(((ticks ?? 0) * TICK_MS - Math.min(TICK_MS, performance.now() - snapAt)) / 1000));
 
 /** Dark Harvest: what just happened to me, said in words when the screen alone doesn't say it. */
+/** Lighthouse Point: the Ferry's calls on this round's map (each island's dock and when it is due), worked out once a round. */
+let hvCallsKey = "", hvCalls: ReturnType<typeof ferryRound> = [];
+function ferryCalls(): ReturnType<typeof ferryRound> {
+  if (!room) return [];
+  const key = `${room.shrine}:${room.teams}:${room.seed}`;
+  if (key !== hvCallsKey) {
+    const shrine = shrineFor(room.shrine, room.teams, room.seed), isles = shrine.gimmicks.harvest?.isles;
+    hvCallsKey = key;
+    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => roadEnd(shrine, ISLE0 + i, PLAZA))) : [];
+  }
+  return hvCalls;
+}
+
+/**
+ * Lighthouse Point: whoever is aboard the Ferry, and the wisps they brought, are drawn on it. (The room keeps them
+ * at the last dock, where nothing reaches them.)
+ */
+let ferryWas: { x: number; y: number; tick: number } | null = null;
+function ferryRiders(now: GameSnapshot) {
+  const f = now.harvest?.ferry;
+  if (!f) return void (ferryWas = null);
+  const from = ferryWas && ferryWas.tick === now.tick - 1 ? ferryWas : f;
+  for (const p of now.players) if (p.hv?.role === "aboard") (p.px = from.x), (p.py = from.y), (p.x = f.x), (p.y = f.y);
+  for (const w of now.wisps) if (f.cargo.includes(w.id)) (w.px = from.x), (w.py = from.y), (w.x = f.x), (w.y = f.y);
+  ferryWas = { x: f.x, y: f.y, tick: now.tick };
+}
+
+let shadeTold = 0;
 function harvestNews(was: GameSnapshot | null, now: GameSnapshot) {
   if (!was?.harvest || !now.harvest) return;
   const a = was.players.find((p) => p.id === me), b = now.players.find((p) => p.id === me);
+  // Lighthouse Point: the Ferry has paid my guild for an island, or a nightshade is on me.
+  for (const k of now.harvest.ferry?.paid ?? []) if (b && k.guild === b.guild) toast(`The Ferry paid your guild ${k.points} for an island`);
+  if (b?.hurt?.by === "shade" && b.hurt.at === now.tick && performance.now() - shadeTold > 6000) {
+    shadeTold = performance.now();
+    toast("A nightshade is on you: it takes a point from your guild every moment it stays");
+  }
   if (!a?.hv || !b?.hv || a.hv.role !== "gatherer" || b.hv.role !== "gatherer") return;
   const hit = b.hurt?.by === "eye" && b.hurt.at === now.tick;
   // Sent home is a long way in one tick; a line or a stone is too, but nothing has hurt them.
@@ -1177,7 +1212,13 @@ function renderHarvest() {
     if (h.quarter !== undefined && touch) btns.push({ k: "land", label: "Land", ico: "land", big: true, tip: "Come down on the spot you tapped", off: !hvSpot, why: "Tap a spot in this quarter first" });
   } else if (h.role === "landing") chip = { name: "Landing", secs: hvSecs(h.left), left: part(h.left, HARVEST.warn) };
   else if (h.role === "down") chip = { name: "Mask removed", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
-  else if (h.role === "mask") {
+  else if (h.role === "aboard") {
+    // Lighthouse Point, on the Ferry: off at any dock it calls at, or stay aboard.
+    const f = snap.harvest?.ferry, secs = f ? hvSecs(f.left) : 0;
+    chip = { name: "On the Ferry", sub: f && f.at >= 0 ? "leaves in" : "next dock in", secs };
+    need = f && f.at >= 0 ? "At a dock. Step off here, or stay aboard for the next island" : "Nothing reaches you on the Ferry";
+    btns.push({ k: "alight", label: "Step off", ico: "land", key: "F", big: true, tip: "Step off onto this island's dock, with the wisps you brought", off: !f || f.at < 0, why: "The Ferry is between docks" });
+  } else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
     const road = !h.dive ? hvRoad(h.quarter) : null;
@@ -1264,6 +1305,21 @@ function renderHarvest() {
     // Only while one of your own wisps is close enough to kindle: that is the only time it can do anything.
     const fuel = h.role === "gatherer" && !h.ride && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
     if (fuel) btns.push({ k: "burn", label: "Kindle", ico: "flames", key: "K", tone: "amber", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
+    // Lighthouse Point: on a dark island, what it is worth and who holds it; and at its dock while the Ferry is in, a way aboard.
+    const f = snap.harvest?.ferry, tallies = snap.harvest?.isles;
+    if (f && tallies && h.role === "gatherer") {
+      const here = hvQuarterAt(Math.round(mine.x), Math.round(mine.y)) - ISLE0, t = tallies[here];
+      if (t) {
+        const [holder, tally, value] = t;
+        chip ??= { name: `Island worth ${value}`, sub: holder < 0 ? "unclaimed" : holder === mine.guild ? `yours, tally ${tally}` : `${GUILD_NAMES[holder]}'s, tally ${tally}` };
+        const call = ferryCalls().find((k) => k.isle === here);
+        const due = f.at === here ? 0 : f.next === here ? f.left : -1;
+        if (!need && due > 0 && due <= 16) idle = `The Ferry calls here in ${hvSecs(due)}s: it pays whoever holds the island`;
+        if (call && f.at === here && Math.max(Math.abs(call.dock.x - mine.x), Math.abs(call.dock.y - mine.y)) <= FERRY.reach)
+          btns.push({ k: "board", label: "Board", ico: "line", key: "F", tip: "Step onto the Ferry with the wisps your staff holds. It calls at every island in turn", badge: `${hvSecs(f.left)}` });
+        else if (!need && f.at === here) idle = "The Ferry is in. Its dock is on the shore facing the lighthouse";
+      }
+    }
     // Beside a lantern line's post: one press to take the line, with no need to find the post's very tile.
     if (h.post && h.role === "gatherer" && !h.ride) btns.push({ k: "ride", label: "Ride", ico: "line", key: "L", tip: "Take the lantern line to the far post" });
   }
@@ -1387,6 +1443,7 @@ $("hv-bar").addEventListener("click", (e) => {
   // One press, and the closest wisp of yours within reach goes: no second click when a mask is on you.
   else if (k === "burn") act({ hv: { k: "burn" } });
   else if (k === "ride") act({ hv: { k: "ride" } });
+  else if (k === "board" || k === "alight") act({ hv: { k } });
   else if (k.startsWith("dive")) act({ hv: { k: "dive", q: Number(k.slice(4)) } });
   else if (k === "gaze" || k === "jump" || k === "dash") hvAim = hvAim === k ? null : k;
   hvKey = "";

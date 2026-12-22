@@ -8,7 +8,7 @@
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
 import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
-import { HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
+import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -657,6 +657,12 @@ interface HarvestMem {
   stuck: Map<string, { at: Pt; tick: number }>;
 }
 
+/** The pull each bot has in hand: which wisp to which brazier, the nearest it has got the wisp, and when that was. */
+const pullsFor = new WeakMap<Game, Map<number, { tag: string; best: number; tick: number; /** Close by and still short: it is being drawn in from on the brazier itself, since this tick. */ close?: number }>>();
+
+/** Lighthouse Point: the island each bot last boarded the Ferry at, so that it doesn't step straight back off there. */
+const ferryFrom = new WeakMap<Game, Map<number, number>>();
+
 /** What a guild's bots tell each other. */
 interface HarvestTeam {
   /** Rival gatherers seen out in the dark: where, and when. */
@@ -921,6 +927,17 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     }
   }
   if (h.role === "down" || h.role === "landing" || h.role === "picking") return null;
+  if (h.role === "aboard") {
+    // On the Ferry: it steps off at the first other island where one of its guild's wisps lies, or after most of a lap.
+    const dock = game.ferryDock(), from = ferryFrom.get(game)?.get(me.id);
+    if (!dock || dock.isle === from) return null;
+    const here = ISLE0 + dock.isle;
+    if (game.wisps.some((w) => w.guild === me.guild && quarter(w.pos) === here) || game.tick - h.since >= SWEEP.lap * 0.6) {
+      note(game, me.id, { intent: `harvest: stepping off the Ferry at island ${dock.isle}` });
+      return { hv: { k: "alight" } };
+    }
+    return null;
+  }
   if (h.role === "choosing") {
     const homes = game.braziers.filter((z) => z.home >= 0 && z.home !== me.guild).map((z) => z.pos);
     const word = [...team.tips.values()].filter((t) => game.tick - t.tick <= HV_BOT.word).sort((x, y) => y.tick - x.tick)[0];
@@ -1447,12 +1464,34 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     if (by) return go(by, "harvest: going to the arch for a mask");
   } else if (game.tick >= my.maskAt && my.asked !== -2) my.maskAt = game.tick + Math.floor(HV_BOT.maskEvery / 2);
 
+  if (plan.isles && quarter(me.pos) === PLAZA && h.defUntil <= game.tick) {
+    // Lighthouse Point: a nightshade close by. It gets away from it before anything else: each tick one is on it costs a point.
+    const shades = game.standers.filter((s) => !s.out && b.level(s.pos) === b.level(me.pos) && Math.hypot(s.pos.x - me.pos.x, s.pos.y - me.pos.y) <= 4.5);
+    if (shades.length) {
+      const clear = (q: Pt) => Math.min(...shades.map((s) => Math.hypot(s.pos.x - q.x, s.pos.y - q.y)));
+      let best: Pt | null = null, most = clear(me.pos);
+      for (let dy = -4; dy <= 4; dy++)
+        for (let dx = -4; dx <= 4; dx++) {
+          const q = pt(me.pos.x + dx, me.pos.y + dy);
+          if (!b.inside(q) || !b.passable(q, Mover.Walker) || b.level(q) !== b.level(me.pos) || isHop(q)) continue;
+          const d = clear(q);
+          if (d > most + 0.5 && b.walkPath(me.pos, q, true).length <= 6) (best = q), (most = d);
+        }
+      // An escape teleporter on this tier, if one is closer than the nightshade is to it: straight home.
+      const outs = (game.shrine.gimmicks.escapes ?? []).map(([x, y]) => pt(x!, y!)).filter((q) => b.level(q) === b.level(me.pos) && cheb(q, me.pos) <= 14 && clear(q) > cheb(q, me.pos) / 2 + 1);
+      const out = outs.sort((x, y) => cheb(x, me.pos) - cheb(y, me.pos))[0];
+      if (out) return go(out, "harvest: to an escape teleporter, away from a nightshade");
+      if (best) return go(best, "harvest: getting away from a nightshade");
+    }
+  }
   if (rand() < style.sloppiness) return null;
   const fixMode = me.mode !== "pull" || undefined;
   // Keep hold of a wisp that is still coming.
   if (me.action.kind === "staff") {
     const w = game.wisps[me.action.wisp];
-    if (w && me.beam === w.id && w.target && near(w.pos) > 1) return null;
+    // (Looked at again every so often, in case it has stopped coming: see the pull's watch below.)
+    const pull = pullsFor.get(game)?.get(me.id);
+    if (w && me.beam === w.id && w.target && near(w.pos) > 1 && (!pull || game.tick - pull.tick <= 25)) return null;
   }
   // Where the cart should be by now, going by the guild's last sight of it. (Not when that is old, or it was running then: the guess would be too far out.)
   const N = rails.length;
@@ -1466,7 +1505,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return b.passable(at, Mover.Walker) && !isHop(at) && game.inReach({ ...me, pos: at, mode: "pull" }, w) && clearPull(game, w.pos, at) && !overStone(game, at, w.pos) ? d : -1;
   };
   // The trip that costs least: my way to the wisp, and its way to a brazier that pays us, or to the rails ahead of the cart.
-  const pays = game.braziers.filter((z) => z.home === -1 || z.home === me.guild);
+  const pays = game.braziers.filter((z) => z.worth > 0 && (z.home === -1 || z.home === me.guild));
   const taken = new Set(game.players.filter((p) => p.guild === me.guild && p.id !== me.id && p.action.kind === "staff").map((p) => (p.action as { wisp: number }).wisp));
   const claimed = (w: Wisp) => {
     const k = team!.claims.get(w.id);
@@ -1477,7 +1516,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     if (w.guild !== me.guild || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
     // Where a mask was a little while ago is no place to stand pulling.
     if (my.scare && scared <= HV_BOT.wary && cheb(my.scare.at, w.pos) <= HV_BOT.wide) continue;
-    const reach = 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks;
+    const reach = 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks + (plan.isles && quarter(w.pos) === PLAZA ? 14 + 10 * game.standers.filter((sh) => !sh.out && Math.hypot(sh.pos.x - w.pos.x, sh.pos.y - w.pos.y) <= 10).length : 0);
     if (cartAt >= 0) {
       // Lying by the rails with the cart on its way: it is as good as banked. Leave it there.
       let waits = false;
@@ -1499,11 +1538,39 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       }
     }
     for (const z of pays) {
+      // Lighthouse Point: a wisp is banked on the island it lies on (there is sea between it and any other brazier).
+      if (plan.isles && quarter(z.pos) !== quarter(w.pos)) continue;
       // Not the brazier it has just found this wisp can't be pulled toward.
       const no = my.stuck.size ? my.stuck.get(`${w.id}>${z.pos.x},${z.pos.y}`) : undefined;
       if (no && cheb(no.at, w.pos) <= HV_BOT.stuckBy && game.tick - no.tick <= HV_BOT.stuck) continue;
-      const cost = reach + Math.hypot(w.pos.x - z.pos.x, w.pos.y - z.pos.y) * 1.2 - (z.worth - 1) * 6 - (w.golden ? 10 : 0);
+      let cost = reach + Math.hypot(w.pos.x - z.pos.x, w.pos.y - z.pos.y) * 1.2 - (z.worth - 1) * 6 - (w.golden ? 10 : 0);
+      if (z.isle !== undefined) {
+        // Lighthouse Point: an island is worth its value to whoever holds it when the Ferry calls. A rival's hold
+        // has to be worn down first; one of our own that is well ahead needs no more.
+        const t = game.isleTally[z.isle]!;
+        cost -= (t.value / FERRY.value[1]) * 8;
+        if (t.holder >= 0 && t.holder !== me.guild) cost += t.tally * 1.5;
+        else if (t.holder === me.guild && t.tally >= FERRY.claim * 3) cost += 6;
+      } else if (plan.isles) cost += 3;
       if (!trip || cost < trip.cost) trip = { w, z: z.pos, cost, j: -1 };
+    }
+  }
+  if (plan.isles) {
+    // Lighthouse Point: with nothing of its own to fetch on this island, it takes the Ferry on from the dock.
+    const f = game.ferryNow(), here = quarter(me.pos), calls = game.ferryCalls;
+    const mine = f ? calls.find((k) => ISLE0 + k.isle === here) : undefined;
+    if (f && mine && (!trip || quarter(trip.w.pos) !== here)) {
+      const docked = f.docked >= 0 && calls[f.docked] === mine, due = docked ? 0 : calls[f.to] === mine ? f.left : Infinity;
+      if (docked && cheb(me.pos, mine.dock) <= FERRY.reach) {
+        let froms = ferryFrom.get(game);
+        if (!froms) ferryFrom.set(game, (froms = new Map()));
+        froms.set(me.id, mine.isle);
+        note(game, me.id, { intent: `harvest: boarding the Ferry at island ${mine.isle}` });
+        return { hv: { k: "board" } };
+      }
+      // It is in, or nearly: to the dock, if that can be made before it goes.
+      const there = runTicks(me.pos, mine.dock);
+      if (due <= 12 && there + 1 < due + (docked ? f.left : mine.wait)) return cheb(me.pos, mine.dock) <= 1 ? null : go(nearestWalkable(game, mine.dock, me.pos) ?? mine.dock, "harvest: to the dock, for the Ferry");
     }
   }
   if (!trip) return null;
@@ -1525,6 +1592,14 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
         break;
       }
   }
+  {
+    const pull = pullsFor.get(game)?.get(me.id);
+    if (pull?.close !== undefined && pull.tag === `${w.id}>${z.x},${z.y}` && game.tick - pull.close <= 20) {
+      if (!samePt(me.pos, z)) return { ...(go(z, `harvest: onto the brazier at ${off(game, z)}, to draw wisp ${w.id} in`) ?? {}), toggleMode: fixMode };
+      note(game, me.id, { intent: `harvest: drawing wisp ${w.id} in from on the brazier at ${off(game, z)}` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
+  }
   if (!spot) {
     // Beside it, and still nowhere to pull it from: something a wisp can't cross lies between it and that brazier.
     // It goes to another brazier, or the bot goes for another wisp.
@@ -1536,6 +1611,21 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return go(nearestWalkable(game, w.pos, me.pos) ?? w.pos, `harvest: going to wisp ${w.id}`);
   }
   if (samePt(spot, me.pos) || (!forCart && game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos) && !overStone(game, me.pos, w.pos) && near(w.pos) > 1 && Math.hypot(me.pos.x - z.x, me.pos.y - z.y) < d)) {
+    // A pull that gets the wisp no nearer for a long while (a bay or a thicket lies between) is given up: another brazier, or another wisp.
+    let pulls = pullsFor.get(game);
+    if (!pulls) pullsFor.set(game, (pulls = new Map()));
+    const pull = pulls.get(me.id), tag = `${w.id}>${z.x},${z.y}`;
+    if (!pull || pull.tag !== tag || d < pull.best - 0.5) pulls.set(me.id, { tag, best: d, tick: game.tick });
+    else if (!forCart && game.tick - pull.tick > 25 && pull.close === undefined && d <= 4 && b.passable(z, Mover.Walker)) {
+      // It lies just short of the brazier: stood on the brazier itself, the staff draws it the last step in.
+      pull.close = game.tick;
+    } else if (!forCart && game.tick - pull.tick > 25 && (pull.close === undefined || game.tick - pull.close > 20)) {
+      pulls.delete(me.id);
+      my.stuck.set(tag, { at: w.pos, tick: game.tick });
+      note(game, me.id, { intent: `harvest: wisp ${w.id} comes no nearer the brazier at ${off(game, z)}` });
+      // (The staff comes off it, or the bot would stand holding it for good.)
+      return { action: { kind: "walk", to: me.pos } };
+    }
     note(game, me.id, { intent: `harvest: pulling wisp ${w.id} to ${where}` });
     return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
   }
