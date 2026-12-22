@@ -2954,10 +2954,16 @@ export class World {
       const upright = new THREE.Vector3(0, 1, 0);
       tufts.forEach((p, i) => {
         // Each card is turned a little about its foot, so the rows don't all run dead level and end in steps.
-        m.compose(at.set(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(upright, (hash(i * 7 + 1, i * 3 + 2) - 0.5) * 0.7), sc.set(p.sx! * 1.3, p.sy! * 1.05, 1));
+        // (Lighthouse Point: reeds, not a hayfield. Taller, in uneven clumps, some standing half again over their neighbours.)
+        const wild = plan.isles ? 1.35 + (hash(Math.round(p.x / 2.5) * 3 + 1, Math.round(p.z / 2.5) * 7 + 2) > 0.6 ? 0.45 : 0) + hash(i * 3 + 5, i * 11 + 1) * 0.25 : 1;
+        m.compose(at.set(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(upright, (hash(i * 7 + 1, i * 3 + 2) - 0.5) * 0.7), sc.set(p.sx! * 1.3, p.sy! * 1.05 * wild, 1));
         field.setMatrixAt(i, m);
         const v = 0.62 + p.rot! * 0.3;
-        field.setColorAt(i, tint.setRGB(v, v, v));
+        if (plan.isles) {
+          // Dune greens with straw among them, clump by clump: clearly not the scrub underfoot, and not Harvest Cross's pale field.
+          const straw = hash(Math.round(p.x / 3) * 5 + 2, Math.round(p.z / 3) * 3 + 9) * 0.7 + hash(i * 13 + 3, i * 5 + 7) * 0.3;
+          field.setColorAt(i, tint.setRGB(v * (0.8 + straw * 0.55), v * (1.22 + straw * 0.08), v * (0.6 + straw * 0.12)));
+        } else field.setColorAt(i, tint.setRGB(v, v, v));
         cuts[i] = hash(i * 5 + 3, i * 3 + 1);
       });
       card.setAttribute("aCut", new THREE.InstancedBufferAttribute(cuts, 1));
