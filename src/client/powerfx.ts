@@ -406,7 +406,7 @@ function shade(g: CanvasRenderingContext2D, cam: Camera, x: number, y: number, n
 /**
  * Match-type marks that don't need power-ups: a gold crown of sparks on the golden wisp.
  */
-export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSnapshot, prev: GameSnapshot | null, t: number, now: number) {
+export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSnapshot, prev: GameSnapshot | null, t: number, now: number, drawn?: (id: number) => { x: number; y: number } | null | undefined) {
   // (The Bonfire ring itself is drawn in 3D: bonfireFx.ts.)
   const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, t);
   for (const w of snap.wisps) {
@@ -414,7 +414,8 @@ export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSn
     const pv = prev?.wisps.find((q) => q.id === w.id);
     const x = (pv ? lerp(pv.x, w.x) : w.x) + 0.5;
     const y = (pv ? lerp(pv.y, w.y) : w.y) + 0.5;
-    const s = cam.toScreen(x, y, 0.75);
+    // Where the wisp is drawn, raised ground and all: on Lighthouse Point's tiers the ring and its ×5 sat below the orb.
+    const s = drawn?.(w.id) ?? cam.toScreen(x, y, 0.75);
     const r = Math.max(13, cam.scale * 0.7);
     const glow = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 1.6);
     glow.addColorStop(0, "rgba(255, 225, 120, 0.55)");

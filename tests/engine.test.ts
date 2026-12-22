@@ -2,7 +2,7 @@ import { CART_HALF, POINT_WISPS, POINT_GOLD, cageReach, cartOnLine, cartTiles, g
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
+import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
@@ -1032,6 +1032,66 @@ describe("match types", () => {
     expect(w.goldHeld).toBe(true);
     for (let k = 0; k < GOLDEN.loose + 2; k++) g.step();
     expect(w.goldHeld).toBe(false);
+  });
+
+  it("gives a rival who clicks a wisp first two ticks on it before its guild takes it back, but not without the energy, and not against a staff already on it", () => {
+    const set = () => {
+      const g = new Game(openShrine(), two, 7, 2, { roundTicks: 1000 });
+      const w = g.wisps.find((o) => o.guild === 0)!, i = g.wisps.indexOf(w);
+      const own = g.players.find((p) => p.guild === 0)!, rival = g.players.find((p) => p.guild === 1)!;
+      own.pos = own.prev = pt(10, 8);
+      rival.pos = rival.prev = pt(13, 12);
+      w.pos = w.prev = pt(13, 8);
+      rival.energy = 80;
+      rival.mode = "push";
+      return { g, w, i, own, rival };
+    };
+    // The rival clicks first. The wisp's guild clicks the tick after: the rival keeps it that tick, and loses it the next.
+    {
+      const { g, w, i, own, rival } = set();
+      g.command(rival.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.holder).toBe(rival.id);
+      g.command(own.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.holder).toBe(rival.id);
+      expect(own.slipped).toBe(false);
+      g.step();
+      expect(w.holder).toBe(own.id);
+      expect(rival.slipped).toBe(true);
+    }
+    // Both on the same tick: the wisp's guild has it.
+    {
+      const { g, w, i, own, rival } = set();
+      g.command(rival.id, { action: { kind: "staff", wisp: i } });
+      g.command(own.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      g.step();
+      expect(w.holder).toBe(own.id);
+    }
+    // Its guild's staff is already on it: the rival's click is turned away, as before.
+    {
+      const { g, w, i, own, rival } = set();
+      g.command(own.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      g.command(rival.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.holder).toBe(own.id);
+      expect(rival.slipped).toBe(true);
+    }
+    // Too little energy to push: no hold, so nothing to keep.
+    {
+      const { g, w, i, own, rival } = set();
+      // (A tick's rest refills some before the staff lands, so start from nothing.)
+      rival.energy = 0;
+      expect(FOE_ENERGY.refill).toBeLessThan(FOE_ENERGY.cost);
+      g.command(rival.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.holder).toBeNull();
+      g.command(own.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.holder).toBe(own.id);
+    }
   });
 
   it("Bonfire: the wisps left in the ring go when the fire moves on", () => {
@@ -6537,6 +6597,24 @@ describe("Lighthouse Point", () => {
     expect(quarterOf(plan, p.pos.x - c.x, p.pos.y - c.y)).toBe(ISLE0 + to.isle);
     expect(g.snapshot().harvest!.ferry!.cargo).toEqual([]);
     expect(cheb(w.pos, to.dock)).toBeLessThanOrEqual(3);
+  });
+
+  it("Lighthouse Point: power-ups appear on the dark islands and the lighthouse island, not only at the homes", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), c = s.board.center, plan = s.gimmicks.harvest!;
+    const g = new Game(s, [1, 2, 3, 4].map((id) => ({ id, guild: (id - 1) as 0 | 1 | 2 | 3, name: "P" + id })), 4, undefined, { harvest: true, powerups: true, roundTicks: 3000 });
+    const seen = new Set<number>(), far: number[] = [];
+    for (let t = 0; t < 900; t++) {
+      g.step();
+      for (const k of g.tokens) {
+        seen.add(quarterOf(plan, k.x - c.x, k.y - c.y));
+        far.push(Math.min(...s.starts.map((st) => Math.hypot(st[0]!.x - k.x, st[0]!.y - k.y))));
+        // (Never on a teleporter stone or in the sea.)
+        expect(s.board.passable(pt(k.x, k.y), Mover.Walker)).toBe(true);
+      }
+    }
+    expect(seen.has(PLAZA)).toBe(true);
+    expect([...seen].filter((q) => q >= ISLE0).length).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...far)).toBeGreaterThan(40);
   });
 
   it("calls up one more nightshade for every ten points banked on the lighthouse island in the last 30 seconds, and lets them go as the tab falls", () => {

@@ -2836,7 +2836,7 @@ function draw(now: number) {
   if (loading) return loadDrawn();
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
-  drawMatch(g, cam, snap, prevSnap, t, now);
+  drawMatch(g, cam, snap, prevSnap, t, now, (id) => world?.wispScreen(id));
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;

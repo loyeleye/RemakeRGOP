@@ -94,7 +94,7 @@ describe("golden wisp", () => {
 });
 
 describe("rival orbs", () => {
-  it("the owner's staff wins its own orb back from a rival's push", () => {
+  it("the owner's staff wins its own orb back from a rival's push, once the rival who clicked first has had it two ticks", () => {
     const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6);
     const w = g.wisps.find((q) => q.guild === 0)!;
     // On open ground, two tiles clear either side (where it spawned may have a pillar beside it).
@@ -111,7 +111,13 @@ describe("rival orbs", () => {
     g.step();
     g.command(1, { action: { kind: "staff", wisp: w.id } });
     g.step();
+    // The rival clicked first, with nobody on it: theirs for this tick too. The owner's staff stays on it.
     expect(a.beam).toBe(w.id);
+    expect(a.slipped).toBe(false);
+    expect(w.holder).toBe(b.id);
+    // Then it is the owner's again. (The push drives it at the owner, who backs off from it, so stand them clear of it first.)
+    a.pos = a.prev = { x: w.pos.x - 3, y: w.pos.y } as never;
+    g.step();
     expect(a.slipped).toBe(false);
     expect(w.holder).toBe(a.id);
   });
