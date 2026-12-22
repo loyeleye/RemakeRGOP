@@ -1595,6 +1595,9 @@ function glowSprite(color: string, size: number, opacity = 1) {
   return s;
 }
 
+/** Lighthouse Point: whether teleporters that lead to the lighthouse island get their own red stone (models/lighthouse-point/danger-stone.glb). Off until Ladi approves a take. */
+const DANGER_STONE = false;
+
 /** Dark Harvest: a defender's light. How far it reaches over the ground (tiles), and how finely its sheet is cut. */
 const WARD = { color: "#ffb45a", reach: 2.6, rings: 6, seg: 28, halo: 3.1 };
 /** How strongly each part shows at full strength: the halo, the pool on the ground, and the pool over what stands in it. */
@@ -3141,7 +3144,8 @@ export class World {
     ].map(([x, y]) => [x!, y!, "#b478ff", "rgba(150,90,255,0.5)"]);
     // (A teleporter that lands you on the lighthouse island, among the nightshades, is marked for danger: red, on a stone of its own. Ladi, 22 Dec.)
     for (const [x, y, tx, ty] of shrine.gimmicks.portals ?? []) {
-      const toLight = !!plan.isles && Math.hypot(tx! - c.x, ty! - c.y) <= plan.isles.light;
+      // (Held back until its stone is approved: DANGER_STONE turns the red marking and the model on together.)
+      const toLight = DANGER_STONE && !!plan.isles && Math.hypot(tx! - c.x, ty! - c.y) <= plan.isles.light;
       pads.push(toLight ? [x!, y!, "#ff4a3a", "rgba(255,70,50,0.5)"] : [x!, y!, "#b478ff", "rgba(150,90,255,0.5)"]);
     }
     for (const [x, y] of shrine.gimmicks.escapes ?? []) pads.push([x!, y!, "#ffcf6a", "rgba(255,190,90,0.5)"]);
