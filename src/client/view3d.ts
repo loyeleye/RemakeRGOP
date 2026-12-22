@@ -19,7 +19,7 @@ import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.j
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, ferryRound, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
@@ -4212,7 +4212,7 @@ export class World {
       put(tower, cx, g0, cz);
       // A jetty at each island's dock, out over the water toward the lighthouse.
       const wood = mat("#6d5238", "#1a120a", 0.5);
-      const calls = ferryRound(c, isles.dark.map((_, i) => roadEnd(st.shrine, ISLE0 + i, PLAZA)));
+      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)));
       for (const k of calls) {
         const dx = c.x - k.dock.x, dy = c.y - k.dock.y, d = Math.hypot(dx, dy) || 1, jetty = new THREE.Group();
         put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.1), wood), 1.1, 0.32, 0, jetty);

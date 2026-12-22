@@ -2,7 +2,7 @@ import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass,
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
@@ -6372,6 +6372,16 @@ describe("Lighthouse Point", () => {
     expect(dives).toBeGreaterThan(4);
     expect(swept).toBeLessThan(stints / 3);
   }, 60000);
+
+  it("keeps each island's dock and its drowned road well apart, on every island set", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = shrineFor("lighthouse-point", 4, seed);
+      s.gimmicks.harvest!.isles!.dark.forEach((_, i) => {
+        const dock = dockOf(s, i)!, road = roadEnd(s, ISLE0 + i, PLAZA)!;
+        expect(Math.hypot(dock.x - road.x, dock.y - road.y)).toBeGreaterThanOrEqual(20);
+      });
+    }
+  });
 
   it("sends the Ferry round with the beam, calling once a lap at every dark island's dock", () => {
     const s = shrineFor("lighthouse-point", 4, 5), c = s.board.center;

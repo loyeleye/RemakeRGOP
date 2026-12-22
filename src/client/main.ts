@@ -1,7 +1,7 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, dockOf, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
@@ -1017,7 +1017,7 @@ function ferryCalls(): ReturnType<typeof ferryRound> {
   if (key !== hvCallsKey) {
     const shrine = shrineFor(room.shrine, room.teams, room.seed), isles = shrine.gimmicks.harvest?.isles;
     hvCallsKey = key;
-    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => roadEnd(shrine, ISLE0 + i, PLAZA))) : [];
+    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => dockOf(shrine, i))) : [];
   }
   return hvCalls;
 }

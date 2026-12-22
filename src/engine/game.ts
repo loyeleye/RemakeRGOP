@@ -416,7 +416,8 @@ export function roadGoes(shrine: Shrine, quarter: number, from: number, to: numb
 const ROAD_ENDS = new WeakMap<Board, Map<string, Pt | null>>();
 /**
  * Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. On a dark island it's
- * the one end, on the shore nearest the lighthouse; on the lighthouse island, the end on its shore facing that island.
+ * the one end, on the shore farthest from the lighthouse (the Ferry's dock is on the near shore: see dockOf, and the
+ * two are kept well apart); on the lighthouse island, the end on its shore facing that island.
  */
 export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
   const plan = shrine.gimmicks.harvest, isles = plan?.isles, b = shrine.board;
@@ -426,23 +427,40 @@ export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
   const key = on === PLAZA ? `${on}>${toward}` : `${on}`;
   if (ends.has(key)) return ends.get(key)!;
   const c = b.center;
-  let aim: Pt;
+  let best: Pt | null;
   if (on === PLAZA) {
     const isle = isles.dark[toward - ISLE0];
     if (!isle) return null;
     const r = Math.hypot(isle[0], isle[1]);
-    aim = pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2)));
-  } else aim = c;
+    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false);
+  } else best = shoreSpot(shrine, on, c, true);
+  ends.set(key, best);
+  return best;
+}
+
+/** Lighthouse Point: the Ferry's dock on dark island `isle` (counted from 0), on its shore nearest the lighthouse. */
+export function dockOf(shrine: Shrine, isle: number): Pt | null {
+  const b = shrine.board;
+  if (!shrine.gimmicks.harvest?.isles) return null;
+  let ends = ROAD_ENDS.get(b);
+  if (!ends) ROAD_ENDS.set(b, (ends = new Map()));
+  const key = `dock${isle}`;
+  if (!ends.has(key)) ends.set(key, shoreSpot(shrine, ISLE0 + isle, b.center, false));
+  return ends.get(key)!;
+}
+
+/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. */
+function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean): Pt | null {
+  const plan = shrine.gimmicks.harvest!, b = shrine.board, c = b.center;
   let best: Pt | null = null, bestD = Infinity;
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
       const q = pt(x, y);
       if (!b.passable(q, Mover.Walker) || b.level(q) > 0 || b.tile(q) === Tile.Stair) continue;
       if (harvestQuarter(plan, x - c.x, y - c.y) !== on) continue;
-      const d = Math.hypot(x - aim.x, y - aim.y);
+      const d = Math.hypot(x - aim.x, y - aim.y) * (far ? -1 : 1);
       if (d < bestD) (bestD = d), (best = q);
     }
-  ends.set(key, best);
   return best;
 }
 
@@ -3611,7 +3629,7 @@ export class Game {
       else if (q >= ISLE0) (z.isle = q - ISLE0), (z.worth = 1);
       else z.worth = cheb(z.pos, c) <= 1 ? FERRY.top : FERRY.tier;
     }
-    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => this.roadEnd(ISLE0 + i, PLAZA)));
+    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)));
     this.isleTally = isles.dark.map((_, i) => ({ holder: -1, tally: 0, value: this.isleValue(i) }));
     // Nightshades: so many to a tier, spread round it, each on open ground of its own tier.
     const b = this.board, rings = [[isles.tiers[0] + 2, isles.light - 2], [isles.tiers[1] + 2, isles.tiers[0] - 2], [3, isles.tiers[1] - 2]] as const;

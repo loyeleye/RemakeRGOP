@@ -932,7 +932,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     const dock = game.ferryDock(), from = ferryFrom.get(game)?.get(me.id);
     if (!dock || dock.isle === from) return null;
     const here = ISLE0 + dock.isle;
-    if (game.wisps.some((w) => w.guild === me.guild && quarter(w.pos) === here) || game.tick - h.since >= SWEEP.lap * 0.6) {
+    // (Not at an island a rival holds firmly, unless it has been aboard a good while: that hold costs too much to wear down.)
+    const t = game.isleTally[dock.isle], firm = !!t && t.holder >= 0 && t.holder !== me.guild && t.tally >= FERRY.claim * 3 && game.tick - h.since < SWEEP.lap * 0.3;
+    if ((!firm && game.wisps.some((w) => w.guild === me.guild && quarter(w.pos) === here)) || game.tick - h.since >= SWEEP.lap * 0.6) {
       note(game, me.id, { intent: `harvest: stepping off the Ferry at island ${dock.isle}` });
       return { hv: { k: "alight" } };
     }
@@ -1267,6 +1269,23 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       my.beat = next === undefined ? null : { i: next, since: game.tick };
       my.still = 0;
     }
+    if (plan.isles && q >= ISLE0 && quarter(me.pos) === q) {
+      // Lighthouse Point: with the Ferry due at its island, it waits a little inland of the dock, out of the lamp's reach,
+      // for whoever steps off.
+      const call = game.ferryCalls.find((k) => ISLE0 + k.isle === q);
+      const due = call ? (((call.at - game.tick) % SWEEP.lap) + SWEEP.lap) % SWEEP.lap : Infinity;
+      if (call && (due <= 25 || due >= SWEEP.lap - call.wait)) {
+        const dx = call.dock.x - c.x, dy = call.dock.y - c.y, d = Math.hypot(dx, dy) || 1, back = FERRY.lamp + 3;
+        const wait = nearestWalkable(game, pt(Math.round(call.dock.x + (dx / d) * back), Math.round(call.dock.y + (dy / d) * back)), me.pos);
+        if (wait && inQ(wait) && Math.hypot(wait.x - call.dock.x, wait.y - call.dock.y) > FERRY.lamp + 1) {
+          if (far(wait) <= 1) {
+            note(game, me.id, { intent: "harvest mask: waiting by the dock for the Ferry" });
+            return null;
+          }
+          return walk(wait, "harvest mask: to the dock, ahead of the Ferry");
+        }
+      }
+    }
     if (!my.beat) return null;
     return walk(nearestWalkable(game, site(my.beat.i), me.pos) ?? site(my.beat.i), `harvest mask: on its beat, to the brazier at ${off(game, site(my.beat.i))}`);
   }
@@ -1551,6 +1570,14 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
         cost -= (t.value / FERRY.value[1]) * 8;
         if (t.holder >= 0 && t.holder !== me.guild) cost += t.tally * 1.5;
         else if (t.holder === me.guild && t.tally >= FERRY.claim * 3) cost += 6;
+        // The Ferry is due there soon, and this wisp can be in before it: the payout is there for the taking
+        // (or, of a rival's thin hold, for the spoiling), and no one has long to answer it.
+        const call = game.ferryCalls.find((k) => k.isle === z.isle);
+        if (call) {
+          const due = (((call.at - game.tick) % SWEEP.lap) + SWEEP.lap) % SWEEP.lap, need = reach / 2 + Math.hypot(w.pos.x - z.pos.x, w.pos.y - z.pos.y) + 2;
+          const thin = t.holder !== me.guild ? t.tally <= FERRY.claim * 2 : t.tally < FERRY.claim * 3;
+          if (thin && due <= 45 && need < due) cost -= 7;
+        }
       } else if (plan.isles) cost += 3;
       if (!trip || cost < trip.cost) trip = { w, z: z.pos, cost, j: -1 };
     }

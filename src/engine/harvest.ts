@@ -333,7 +333,7 @@ export const ROAD = { reach: 2, dive: 8 } as const;
  * the `big` biggest draw twice and keep the higher, the `big` smallest keep the lower, the rest draw once.
  * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
  */
-export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [2, 10], big: 4, tier: 1, top: 3 } as const;
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3 } as const;
 
 /**
  * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.
