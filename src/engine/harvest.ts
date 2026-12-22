@@ -27,6 +27,8 @@ export interface Isles {
   tiers: readonly [number, number];
   dark: readonly (readonly [number, number, number])[];
   homes: readonly (readonly [number, number, number])[];
+  /** Each dark island's shape, as the round lobes it's made of (the first is its main one, at `dark`'s spot). */
+  lobes?: readonly (readonly (readonly [number, number, number])[])[];
 }
 
 /** The first dark island's number as a hunting ground: the islands are ISLE0, ISLE0 + 1 and on round the ring. */
@@ -359,10 +361,15 @@ export function regionLanding(plan: HarvestPlan, quarter: number, half: number):
   return [dx! * half, dy! * half];
 }
 
-/** The dark island straight across the ring from this one. */
+/** The dark island most nearly across the lighthouse from this one. */
 export function oppositeIsle(isles: Isles, quarter: number): number {
-  const n = isles.dark.length;
-  return ISLE0 + ((quarter - ISLE0 + n / 2) % n);
+  const [x, y] = isles.dark[quarter - ISLE0]!, away = Math.atan2(-y, -x);
+  let best = -1;
+  isles.dark.forEach(([ix, iy], i) => {
+    if (ISLE0 + i === quarter) return;
+    if (best < 0 || Math.abs(turnTo(away, Math.atan2(iy, ix))) < Math.abs(turnTo(away, Math.atan2(isles.dark[best]![1], isles.dark[best]![0])))) best = i;
+  });
+  return ISLE0 + best;
 }
 
 const isleGrids = new WeakMap<Isles, { half: number; grid: Int8Array }>();
@@ -379,9 +386,11 @@ function isleOf(isles: Isles, dx: number, dy: number): number {
       for (let x = -half; x <= half; x++) {
         // Nearest island by its shore: the lighthouse island, a dark island, or a home.
         let best = Math.hypot(x, y) - isles.light, id = PLAZA;
-        isles.dark.forEach(([ix, iy, r], i) => {
-          const d = Math.hypot(x - ix, y - iy) - r;
-          if (d < best) (best = d), (id = ISLE0 + i);
+        isles.dark.forEach((main, i) => {
+          for (const [ix, iy, r] of isles.lobes?.[i] ?? [main]) {
+            const d = Math.hypot(x - ix, y - iy) - r;
+            if (d < best) (best = d), (id = ISLE0 + i);
+          }
         });
         for (const [ix, iy, r] of isles.homes) {
           const d = Math.hypot(x - ix, y - iy) - r - 1;

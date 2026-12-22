@@ -22,7 +22,7 @@ import { CART_CLEAR, HARVEST, inBand, quarterOf, railLine, railLoop, type Harves
 /** The Dark Harvest plan counts from the centre of its square. */
 const HV_C = (DARK_HARVEST.size - 1) / 2;
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
-import { LIGHTHOUSE, LIGHTHOUSE_ISLES, lighthouseLayout, type LighthouseLayout } from "./lighthousePlan.js";
+import { LIGHTHOUSE, LIGHTHOUSE_ISLES, LIGHTHOUSE_SETS, lighthouseLayout, lighthouseSet, type LighthouseLayout } from "./lighthousePlan.js";
 
 /** A set piece from a shrine's model kit. */
 export interface Dress {
@@ -1673,8 +1673,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "lighthouse-point",
     name: "Lighthouse Point",
-    blurb: "Built for Dark Harvest. Dark islands in a black sea round a lighthouse. Teleporters link the islands, and where each one leads changes every round.",
-    // Drawn in code (lighthousePlan.ts): the lighthouse island in the middle, eight dark islands round it, a home in each corner.
+    blurb: "Built for Dark Harvest. Twelve dark islands, big and small, in a black sea round a lighthouse, in one of four layouts each round. Teleporters link the islands, and where each one leads changes every round.",
+    // Drawn in code (lighthousePlan.ts): the lighthouse island in the middle, twelve dark islands scattered round it (one of
+    // four sets each round), a home in each corner.
     scale: 1,
     rings: [],
     gimmicks: { harvest: { home: LIGHTHOUSE.corner, rail: 0, band: [0, 0], lines: [], isles: LIGHTHOUSE_ISLES }, portals: LIGHTHOUSE_BASE.portals, escapes: LIGHTHOUSE_BASE.escapes },
@@ -2682,11 +2683,13 @@ function lighthouseShrine(id: string, teams: number, seed: number): Shrine {
   let s = MAZES.get(key);
   if (!s) {
     const def = SHRINE_DEFS.find((d) => d.id === id)!;
-    for (let attempt = 0; attempt < 12 && !s; attempt++) {
-      const lay = lighthouseLayout(seed, attempt);
+    // The round's island set, and its teleporters and staircases.
+    const isles = LIGHTHOUSE_SETS[lighthouseSet(seed)]!;
+    for (let attempt = 0; attempt < 24 && !s; attempt++) {
+      const lay = lighthouseLayout(seed, attempt, isles);
       if (!lay) continue;
       try {
-        const gimmicks = { ...def.gimmicks, portals: lay.portals, escapes: lay.escapes };
+        const gimmicks = { ...def.gimmicks, harvest: { ...def.gimmicks!.harvest!, isles }, portals: lay.portals, escapes: lay.escapes };
         const made = kind === 4 ? fourWayFrom({ ...def, fourRows: lay.four, gimmicks }, 0) : buildShrine({ ...def, fullRows: lay.two, gimmicks });
         if (reachesAll(made)) s = { ...made, seed };
       } catch {

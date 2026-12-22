@@ -5,6 +5,7 @@ import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from ".
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
+import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
 function openShrine(dawnSpawns = [pt(13, 3)], duskSpawns = [pt(13, 23)]): Shrine {
@@ -6148,10 +6149,40 @@ describe("Lighthouse Point", () => {
     expect(seen.size).toBeGreaterThan(3);
   });
 
+  it("plays one of four island sets each round: twelve islands of mixed sizes, scattered, not turned copies of each other", () => {
+    // Every set turns up, about as often as the others.
+    const count = [0, 0, 0, 0];
+    for (let seed = 0; seed < 400; seed++) count[lighthouseSet(seed)]!++;
+    for (const n of count) expect(n).toBeGreaterThan(70);
+    // And the map a round plays is that round's set.
+    const sets = new Set<string>();
+    for (let seed = 1; seed <= 4; seed++) {
+      const dark = shrineFor("lighthouse-point", 4, seed).gimmicks.harvest!.isles!.dark;
+      expect(dark).toEqual(LIGHTHOUSE_SETS[lighthouseSet(seed)]!.dark);
+      sets.add(JSON.stringify(dark));
+    }
+    expect(sets.size).toBe(4);
+    for (const json of sets) {
+      const dark = JSON.parse(json) as [number, number, number][];
+      expect(dark.length).toBe(12);
+      const sizes = dark.map(([, , r]) => r);
+      expect(Math.max(...sizes)).toBeGreaterThanOrEqual(2 * Math.min(...sizes));
+      // Not the same turned a quarter: few islands have a twin where a quarter-turn would put them.
+      const twins = dark.filter(([x, y, r]) => dark.some(([u, v, q]) => Math.hypot(u + y, v - x) < 8 && Math.abs(q - r) <= 2));
+      expect(twins.length, json).toBeLessThan(4);
+    }
+  }, 20000);
+
   it("has three teleporters on each dark island and home, four of them to the lighthouse island, and escapes home from its tiers", () => {
     for (const seed of [0, 4, 12]) {
       const s = shrineFor("lighthouse-point", 4, seed), plan = s.gimmicks.harvest!, isles = plan.isles!, c = s.board.center;
-      const portals = s.gimmicks.portals!, near = (x: number, y: number, [ix, iy, r]: readonly number[]) => Math.hypot(x - c.x - ix!, y - c.y - iy!) <= r! + 3;
+      // Which island a tile is on: a dark island by its number, a home by its corner.
+      const portals = s.gimmicks.portals!, near = (x: number, y: number, isle: readonly number[]) => {
+        const k = isles.dark.indexOf(isle as never);
+        if (k >= 0) return quarterOf(plan, x - c.x, y - c.y) === ISLE0 + k;
+        return Math.hypot(x - c.x - isle[0]!, y - c.y - isle[1]!) <= isle[2]! + 3;
+      };
+      expect(isles.dark.length).toBe(12);
       for (const isle of [...isles.dark, ...isles.homes]) expect(portals.filter(([x, y]) => near(x!, y!, isle)).length).toBe(3);
       const toLight = portals.filter(([, , tx, ty]) => Math.hypot(tx! - c.x, ty! - c.y) <= isles.light);
       expect(toLight.length).toBe(4);
@@ -6225,8 +6256,11 @@ describe("Lighthouse Point", () => {
 
   it("lets a mask hunt its own island, the one across the ring and the lighthouse island, and no other", () => {
     const s = shrineFor("lighthouse-point", 4, 0), plan = s.gimmicks.harvest!, isles = plan.isles!;
-    const [ox, oy] = isles.dark[0]!, [ax, ay] = isles.dark[4]!, [nx, ny] = isles.dark[1]!, [hx, hy] = isles.homes[0]!;
-    expect(oppositeIsle(isles, ISLE0)).toBe(ISLE0 + 4);
+    const across = oppositeIsle(isles, ISLE0), other = [1, 2, 3].map((k) => ISLE0 + k).find((k) => k !== across)!;
+    const [ox, oy] = isles.dark[0]!, [ax, ay] = isles.dark[across - ISLE0]!, [nx, ny] = isles.dark[other - ISLE0]!, [hx, hy] = isles.homes[0]!;
+    // Across: the island most nearly on the far side of the lighthouse.
+    const turn = (u: number, v: number) => Math.abs(Math.atan2(Math.sin(u - v), Math.cos(u - v)));
+    expect(turn(Math.atan2(ay!, ax!), Math.atan2(-oy!, -ox!))).toBeLessThan(1.2);
     expect(quarterOf(plan, ox!, oy!)).toBe(ISLE0);
     expect([maskMay(plan, ox!, oy!, ISLE0), maskMay(plan, ax!, ay!, ISLE0), maskMay(plan, 3, 3, ISLE0)]).toEqual([true, true, true]);
     expect([maskMay(plan, nx!, ny!, ISLE0), maskMay(plan, hx!, hy!, ISLE0)]).toEqual([false, false]);

@@ -946,7 +946,7 @@ let hvScale = 0;
 let hvZoomed = false;
 /** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), PLAZA round the bonfire, or -1 on a light band. */
 function hvQuarterAt(x: number, y: number): number {
-  const plan = room ? shrineById(room.shrine).gimmicks.harvest : undefined;
+  const plan = room ? shrineFor(room.shrine, room.teams, room.seed).gimmicks.harvest : undefined;
   return plan && cam.board ? quarterOf(plan, x - Math.floor(cam.board.width / 2), y - Math.floor(cam.board.height / 2)) : -1;
 }
 let hvKey = "";
@@ -1001,7 +1001,7 @@ function harvestTap(sx: number, sy: number): boolean {
     // First the quarter, which is final. Nothing new is shown until it is chosen.
     if (h.quarter === undefined) {
       // A tap in the plaza picks the quarter on that side of it.
-      if (q >= 0) act({ hv: { k: "quarter", q: q === PLAZA ? quarterFacing(at.x - Math.floor(cam.board!.width / 2), at.y - Math.floor(cam.board!.height / 2), room ? shrineById(room.shrine).gimmicks.harvest : undefined) : q } });
+      if (q >= 0) act({ hv: { k: "quarter", q: q === PLAZA ? quarterFacing(at.x - Math.floor(cam.board!.width / 2), at.y - Math.floor(cam.board!.height / 2), room ? shrineFor(room.shrine, room.teams, room.seed).gimmicks.harvest : undefined) : q } });
       else toast("Pick one of the four dark quarters");
       return true;
     }

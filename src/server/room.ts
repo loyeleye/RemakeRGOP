@@ -556,7 +556,7 @@ function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): Harves
       return order(MASK_KINDS.includes(r.kind as MaskKind) ? { kind: r.kind } : {});
     case "quarter":
       // (A quarter of Harvest Cross, 0 to 3, or one of Lighthouse Point's dark islands, from 8.)
-      return int(r.q, 16) ? order({ q: r.q }) : undefined;
+      return int(r.q, 32) ? order({ q: r.q }) : undefined;
     case "spot":
       return int(r.x, w) && int(r.y, h) ? order({ x: r.x, y: r.y }) : undefined;
     case "wisp":
