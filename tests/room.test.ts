@@ -628,7 +628,7 @@ describe("room", () => {
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
-    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true, readyCheck: false });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true });
     a.send({ t: "match", seconds: 301 }); // off the steps: ignored
     a.send({ t: "match", seconds: 60 });
     expect(a.last("room")!.room.match.seconds).toBe(60);
