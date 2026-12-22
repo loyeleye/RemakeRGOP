@@ -322,7 +322,6 @@ function renderLobby() {
   const check = $<HTMLInputElement>("ready-check");
   check.disabled = !host;
   check.checked = !!m.readyCheck;
-  $("ready-hint").textContent = m.readyCheck ? "The round starts once every player presses Ready." : "";
   $("opt-target").hidden = m.mode !== "score";
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
   const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
