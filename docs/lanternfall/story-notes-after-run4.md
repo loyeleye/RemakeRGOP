@@ -3863,3 +3863,5 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 **20 Dec, 2:25 PM: the Standard offspring mask is "Leaper" [L].** Ladi: "I think we can call it Leaper". Dark Harvest masks: Leaper, Fist, Needle eye, Cage. My pick was Knock; not taken.
 
 **21 Dec, 8:20 PM: Dark Harvest, an Offspring-only crossing [D, ideas only, sent to the map design thread].** (1) the drowned road, a sunken causeway walked on the seabed on long arms, eye above water, seen in the mask's grey sight [my pick]; (2) the weeping trail of eaten light [costs a new rule]; (3) sea-stacks for the Leaper's leap. Avoid: the beam, portals or shadow-doors, tide or time imagery, anything that turns people into anything.
+
+**21 Dec, 8:17 PM: offspring do not need air [L].** Ladi, map design thread: "We've never specified whether they need air or not in the story. I think it's fair to say that they don't". In the bible. Dark Harvest's drowned road: every offspring walks the seabed fully under water. Told the map thread the eye gives off no light; the glow seen through the water should be the lit back.
