@@ -3393,9 +3393,12 @@ export class World {
     lay("fire-basket", baskets);
     lay("lighthouse-point/lantern-tower", towers);
     // The heart of the cross: the festival bonfire, a great stack of timber, where the stone brazier stands on other maps.
-    lay("bonfire", [{ x: this.worldX(b, c.x), z: this.worldZ(b, c.y), sx: 2.2, sy: 2.2, sz: 2.2 }]);
+    // (Lighthouse Point's middle is the lighthouse island's top tier, raised ground: the fire stands on it, not at sea level
+    // inside the hill, where all but a few sparks of it was buried (Ladi, 22 Dec). Smaller there, to sit between the tower's legs.)
+    const fireSize = plan.isles ? 1.25 : 2.2;
+    lay("bonfire", [{ x: this.worldX(b, c.x), y: this.groundY(b, c.x, c.y), z: this.worldZ(b, c.y), sx: fireSize, sy: fireSize, sz: fireSize }]);
     // Its firelight reaches only a few tiles: the plaza round it is dark, and no safer for the fire (Ladi, 21 Dec).
-    pools.push([c.x, c.y, 5, "rgba(255,150,70,0.35)"]);
+    pools.push(plan.isles ? [c.x, c.y, 8, "rgba(255,160,70,0.95)"] : [c.x, c.y, 5, "rgba(255,150,70,0.35)"]);
 
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
     // It is a disc with the field cut out of it, so that none of it lies under the field: seen from far off (the
@@ -6840,6 +6843,8 @@ export class World {
     const c = b.center;
     const cx = this.worldX(b, c.x);
     const cz = this.worldZ(b, c.y);
+    // The height of the ground at the middle: 0 on a level map, the top tier on Lighthouse Point. The fire and its light stand on it.
+    const lift = this.groundY(b, c.x, c.y);
     const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
     // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
     for (const [r, h] of shrine.gimmicks.harvest ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
@@ -6854,17 +6859,18 @@ export class World {
     this.brazierSlot.visible = !shrine.gimmicks.harvest;
     this.refreshBrazier();
     const fire = particles(this.low ? 140 : 260, "#ffb347", "#ff3a10", 0.8, 2.4, 0.4, 0.75);
-    fire.position.set(cx, 2.3, cz);
+    fire.position.set(cx, lift + (lift ? 0.5 : 2.3), cz);
     this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     g.add(fire);
     const embers = particles(this.low ? 60 : 140, "#ffb060", "#ff5020", 0.35, 14, 2.2, 1.2);
-    embers.position.set(cx, 2.3, cz);
+    embers.position.set(cx, lift + (lift ? 0.7 : 2.3), cz);
     const eu = (embers.material as THREE.ShaderMaterial).uniforms.uTime as { value: number };
     const slow = { get value() { return eu.value; }, set value(v: number) { eu.value = v * 0.35; } };
     this.timeUniforms.push(slow);
     g.add(embers);
-    const fireGlow = glowSprite("#ff7a20", 2.6, 0.3);
-    fireGlow.position.set(cx, 3.0, cz);
+    // (Under the lighthouse the fire is low between the legs, seen through them: a broad bright glow marks it from across the tier.)
+    const fireGlow = lift ? glowSprite("#ff8a30", 5.2, 0.55) : glowSprite("#ff7a20", 2.6, 0.3);
+    fireGlow.position.set(cx, lift + (lift ? 1.3 : 3.0), cz);
     g.add(fireGlow);
     this.brazierFlames = [fire, embers, fireGlow];
     const pillarU = { value: 0 };
@@ -6882,15 +6888,15 @@ export class World {
         fog: false,
       }),
     );
-    pillar.position.set(cx, 14.5, cz);
+    pillar.position.set(cx, lift + 14.5, cz);
     g.add(pillar);
-    this.brazierLight.position.set(cx, 4.2, cz);
+    this.brazierLight.position.set(cx, lift + (lift ? 1.8 : 4.2), cz);
 
     // The banking rim: a glowing square of runes 5x5 around the centre.
     const s = 2.5;
     const pts = [
       [-s, -s], [s, -s], [s, -s], [s, s], [s, s], [-s, s], [-s, s], [-s, -s],
-    ].map(([px, pz]) => new THREE.Vector3(cx + px!, 0.03, cz + pz!));
+    ].map(([px, pz]) => new THREE.Vector3(cx + px!, lift + 0.03, cz + pz!));
     this.rim = new THREE.LineSegments(
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({ color: "#ffcf8a", transparent: true, opacity: 0.8 }),
@@ -6901,7 +6907,7 @@ export class World {
       new THREE.MeshBasicMaterial({ color: "#ff9a3a", transparent: true, opacity: 0.08, depthWrite: false }),
     );
     rimFill.rotation.x = -Math.PI / 2;
-    rimFill.position.set(cx, 0.025, cz);
+    rimFill.position.set(cx, lift + 0.025, cz);
     g.add(rimFill);
   }
 
