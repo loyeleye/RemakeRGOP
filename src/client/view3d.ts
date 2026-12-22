@@ -43,6 +43,8 @@ THREE.ShaderChunk.normal_fragment_begin = THREE.ShaderChunk.normal_fragment_begi
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
 export const GUILD_NAMES: readonly string[] = ["Dawn", "Dusk", "Tide", "Grove"];
+/** A golden wisp is pure white (Ladi's pick of four looks, 22 Dec): no guild's colour, and not the Dawn guild's yellow. */
+const WISP_GOLD = "#ffffff";
 
 const PITCH = THREE.MathUtils.degToRad(56);
 const FOV = 38;
@@ -1863,6 +1865,8 @@ interface WispRig {
   lastY: number;
   /** How it is drawn now: 0 as itself, 1 a dim hollow ring, 2 bright white. The last two are what a mask sees. */
   look: 0 | 1 | 2;
+  /** A golden wisp: drawn pure white, whichever guild it came from (Ladi, 22 Dec). */
+  gold?: boolean;
   ring: THREE.Mesh | null;
 }
 
@@ -8319,13 +8323,23 @@ export class World {
   }
 
   /** Changes how a wisp is drawn: as itself in its guild's colour, or as a mask sees it (see WispRig.look). */
-  private wispLook(rig: WispRig, look: 0 | 1 | 2) {
+  private wispLook(rig: WispRig, look: 0 | 1 | 2, gold = false) {
     rig.look = look;
+    rig.gold = gold;
     const col = look === 2 ? "#ffffff" : GUILD_COLORS[rig.guild]!;
     (rig.core.material as THREE.MeshBasicMaterial).color.set(col).multiplyScalar(3);
     // (White lights all three channels at once, so its halo is turned down to glow about as wide as a guild's does.)
     rig.halo.material.color.set(col).multiplyScalar(look === 2 ? 1.3 : 2);
-    rig.core.visible = rig.halo.visible = rig.trail.visible = look !== 1;
+    // Golden: pure white, so it is told from the Dawn guild's yellow and never shows another guild's colour.
+    // (White lights all three channels at once, so the glow is turned down as it is for a mask's white.)
+    if (gold && look === 0) {
+      (rig.core.material as THREE.MeshBasicMaterial).color.set(WISP_GOLD).multiplyScalar(3);
+      rig.halo.material.color.set(WISP_GOLD).multiplyScalar(1.25);
+    }
+    rig.halo.scale.setScalar(gold && look === 0 ? 1.9 : 1.5);
+    rig.core.visible = rig.halo.visible = look !== 1;
+    // (Its trail is its guild's colour, so a golden one goes without.)
+    rig.trail.visible = look !== 1 && !(gold && look === 0);
     if (look === 1 && !rig.ring) {
       rig.ring = new THREE.Mesh(WISP_RING_GEO, WISP_RING_MAT);
       rig.root.add(rig.ring);
@@ -8580,9 +8594,11 @@ export class World {
       rig.core.scale.setScalar(s * (st.hoverWisp === w.id ? 1.3 : 1));
       rig.halo.material.opacity = 0.85 * s;
       rig.glow = 6 * s;
+      const guildWas = rig.guild;
       rig.guild = w.guild;
       const look = maskEyes < 0 || w.gold ? 0 : w.guild === maskEyes ? 1 : 2;
-      if (look !== rig.look) this.wispLook(rig, look);
+      // (A golden wisp changes hands, so its guild is checked too.)
+      if (look !== rig.look || !!w.gold !== !!rig.gold || (w.gold && guildWas !== w.guild)) this.wispLook(rig, look, !!w.gold);
       if (look === 1) {
         rig.glow = 0;
         rig.ring!.quaternion.copy(this.cam.three.quaternion);
@@ -8611,7 +8627,7 @@ export class World {
       // Too far to matter: past the edge of any play view.
       if (!rig || rig.root.position.distanceToSquared(mid) > 40 * 40) return void (l.intensity = 0);
       l.position.copy(rig.root.position);
-      l.color.set(GUILD_COLORS[rig.guild]!);
+      l.color.set(rig.gold ? WISP_GOLD : GUILD_COLORS[rig.guild]!);
       // Fade toward the cut-off, so a light never pops as wisps trade places in the queue.
       const d = rig.root.position.distanceTo(mid), edge = Math.min(40, next ? next.root.position.distanceTo(mid) : 40);
       l.intensity = rig.glow * Math.min(1, Math.max(0, (edge - d) / (edge * 0.25 + 0.01)));
