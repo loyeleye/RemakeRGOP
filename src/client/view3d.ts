@@ -21,7 +21,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, ferryRound, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1985,6 +1985,8 @@ export class World {
   private glare: THREE.Mesh | null = null;
   /** Lighthouse Point's beam: the light on the ground everyone sees, and the wall of glare a mask sees. */
   private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
+  /** Lighthouse Point: the lighthouse, the Ferry and its docks, each island's value over its brazier, and the nightshades. */
+  private point: { all: THREE.Group; boat: THREE.Group; lamp: THREE.Mesh; labels: { sp: THREE.Sprite; cv: HTMLCanvasElement; tex: THREE.CanvasTexture; key: string }[]; shades: Map<number, THREE.Sprite>; was: { x: number; y: number; tick: number } | null; at: { x: number; y: number } | null } | null = null;
   /** The glare is drawn by itself, over the finished frame: in the main scene its white would bloom across the whole screen. */
   private glareScene = new THREE.Scene();
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
@@ -3943,6 +3945,7 @@ export class World {
     }
     this.drawGlare(st, time, me);
     this.drawSweep(st, time, me);
+    this.drawPoint(st, time);
     const seen = (x: number, y: number) => sh!.now[Math.round(y) * W + Math.round(x)] === 1;
     const hide = (o: THREE.Object3D | undefined) => {
       if (o && o.visible) (o.visible = false, sh!.hid.push(o));
@@ -4178,6 +4181,135 @@ export class World {
     }
     bub.count = n;
     bub.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
+   * Lighthouse Point's own things: the lighthouse on its four legs over the top brazier, the Ferry and a jetty at
+   * every dark island's dock, each island's value on a sign over its brazier (ringed in its holder's colour, with the
+   * tally under it), and the nightshades of the lighthouse island.
+   */
+  private drawPoint(st: DrawState, time: number) {
+    const isles = st.shrine.gimmicks.harvest?.isles, b = st.shrine.board, hv = st.snap.harvest;
+    if (!hv?.ferry || !isles) {
+      if (this.point) this.point.all.visible = false;
+      return;
+    }
+    const c = b.center;
+    if (!this.point) {
+      const all = new THREE.Group();
+      const mat = (color: string, glow = "#000000", k = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, emissive: glow, emissiveIntensity: k });
+      const put = (m: THREE.Object3D, x: number, y: number, z: number, into: THREE.Object3D = all) => (m.position.set(x, y, z), into.add(m), m);
+      // The lighthouse: four stone legs round the brazier, a banded tower on them, a gallery, the lamp room and its cap.
+      const cx = this.worldX(b, c.x), cz = this.worldZ(b, c.y), g0 = this.groundY(b, c.x, c.y);
+      const tower = new THREE.Group();
+      const stone = mat("#b9b3a6", "#2a2620", 0.4), band = mat("#8c2f2a", "#2a0d0b", 0.4), dark = mat("#2b2f3a", "#0a0c12", 0.5);
+      for (const [dx, dz] of [[-1.7, -1.7], [1.7, -1.7], [1.7, 1.7], [-1.7, 1.7]] as const) put(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 3, 8), stone), dx, 1.5, dz, tower);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.9, 0.5, 16), stone), 0, 3.25, 0, tower);
+      [stone, band, stone, band].forEach((m, i) => put(new THREE.Mesh(new THREE.CylinderGeometry(2.3 - (i + 1) * 0.22, 2.3 - i * 0.22, 2, 16), m), 0, 4.5 + i * 2, 0, tower));
+      put(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.25, 16), dark), 0, 11.6, 0, tower);
+      const lamp = put(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.5, 12), new THREE.MeshBasicMaterial({ color: "#fff3c4" })), 0, 12.5, 0, tower) as THREE.Mesh;
+      put(new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.2, 12), dark), 0, 13.85, 0, tower);
+      put(tower, cx, g0, cz);
+      // A jetty at each island's dock, out over the water toward the lighthouse.
+      const wood = mat("#6d5238", "#1a120a", 0.5);
+      const calls = ferryRound(c, isles.dark.map((_, i) => roadEnd(st.shrine, ISLE0 + i, PLAZA)));
+      for (const k of calls) {
+        const dx = c.x - k.dock.x, dy = c.y - k.dock.y, d = Math.hypot(dx, dy) || 1, jetty = new THREE.Group();
+        put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.1), wood), 1.1, 0.32, 0, jetty);
+        for (const [px, pz] of [[0, 0.5], [0, -0.5], [2.3, 0.5], [2.3, -0.5]] as const) put(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 6), wood), px, 0.25, pz, jetty);
+        put(new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffd98a" })), 2.3, 0.85, 0.5, jetty);
+        jetty.rotation.y = -Math.atan2(dy / d, dx / d);
+        put(jetty, this.worldX(b, k.dock.x), Math.max(0, this.groundY(b, k.dock.x, k.dock.y)), this.worldZ(b, k.dock.y));
+      }
+      // The Ferry: a broad low boat with a lantern on a post, always lit.
+      const boat = new THREE.Group();
+      put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.45, 1.5), wood), 0, 0.2, 0, boat);
+      put(new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.16, 1.1), mat("#4d3a28", "#120c06", 0.5)), 0, 0.02, 0, boat);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.9, 6), dark), -1.05, 1.3, 0, boat);
+      put(new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffe9a8" })), -1.05, 2.3, 0, boat);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: "#ffdf9a", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+      glow.scale.set(5, 5, 1);
+      put(glow, -1.05, 2.3, 0, boat);
+      all.add(boat);
+      // A sign over each dark island's brazier.
+      const labels = isles.dark.map(([x, y]) => {
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 128;
+        const tex = new THREE.CanvasTexture(cv);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+        sp.scale.set(2.6, 2.6, 1);
+        put(sp, this.worldX(b, c.x + x), this.groundY(b, c.x + x, c.y + y) + 3.4, this.worldZ(b, c.y + y));
+        return { sp, cv, tex, key: "" };
+      });
+      this.point = { all, boat, lamp, labels, shades: new Map(), was: null, at: null };
+      this.scene.add(all);
+    }
+    const pt = this.point, f = hv.ferry;
+    pt.all.visible = true;
+    // The Ferry, between where it was last tick and where it is now; it faces the way it goes, and rocks a little.
+    if (!pt.was || pt.was.tick !== st.snap.tick) {
+      const from = pt.was && pt.was.tick === st.snap.tick - 1 && pt.at ? pt.at : { x: f.x, y: f.y };
+      pt.was = { x: from.x, y: from.y, tick: st.snap.tick };
+      pt.at = { x: f.x, y: f.y };
+    }
+    const k = Math.min(1, st.t), fx = pt.was.x + (f.x - pt.was.x) * k, fy = pt.was.y + (f.y - pt.was.y) * k;
+    pt.boat.position.set(this.worldX(b, fx), 0.12 + 0.05 * Math.sin(time * 2.1), this.worldZ(b, fy));
+    if (Math.hypot(f.x - pt.was.x, f.y - pt.was.y) > 0.05) pt.boat.rotation.y = -Math.atan2(f.y - pt.was.y, f.x - pt.was.x);
+    pt.boat.rotation.z = 0.03 * Math.sin(time * 1.6);
+    (pt.lamp.material as THREE.MeshBasicMaterial).color.setScalar(0.9 + 0.1 * Math.sin(time * 5));
+    // The signs: the island's value, ringed in its holder's colour, with the tally under it. Redrawn only on a change.
+    (hv.isles ?? []).forEach(([holder, tally, value], i) => {
+      const l = pt.labels[i];
+      if (!l) return;
+      const due = f.at === i ? "in" : f.next === i && f.left <= 12 ? "due" : "";
+      const key = `${holder}:${tally}:${value}:${due}`;
+      if (key === l.key) return;
+      l.key = key;
+      const g = l.cv.getContext("2d")!, tint = holder >= 0 ? GUILD_COLORS[holder]! : "#cfd6e4";
+      g.clearRect(0, 0, 128, 128);
+      g.beginPath();
+      g.arc(64, 56, 44, 0, Math.PI * 2);
+      g.fillStyle = "rgba(12,14,24,0.82)";
+      g.fill();
+      g.lineWidth = due ? 9 : 6;
+      g.strokeStyle = tint;
+      if (!due && holder < 0) g.setLineDash([9, 7]);
+      g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = "#ffffff";
+      g.font = "bold 54px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(String(value), 64, 58);
+      if (holder >= 0) {
+        g.fillStyle = tint;
+        g.font = "bold 22px system-ui, sans-serif";
+        g.fillText(`+${tally}`, 64, 114);
+      }
+      l.tex.needsUpdate = true;
+    });
+    // The nightshades: a blur that never quite holds still, where each is this tick.
+    const seen = new Set<number>();
+    for (const sh of st.snap.standers ?? []) {
+      seen.add(sh.id);
+      let sp = pt.shades.get(sh.id);
+      if (!sp) {
+        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: standerTexture(), transparent: true, opacity: 0, depthWrite: false }));
+        sp.scale.set(1.5, 2.6, 1);
+        pt.all.add(sp);
+        pt.shades.set(sh.id, sp);
+      }
+      const x = sh.px + (sh.x - sh.px) * k, y = sh.py + (sh.y - sh.py) * k;
+      sp.position.set(this.worldX(b, x), 1.3 + this.groundY(b, sh.x, sh.y), this.worldZ(b, y));
+      sp.material.opacity = Math.min(0.92, sp.material.opacity + 0.06);
+      sp.scale.x = 1.5 + 0.12 * Math.sin(time * 7 + sh.id);
+    }
+    for (const [id, sp] of pt.shades)
+      if (!seen.has(id)) {
+        pt.all.remove(sp);
+        sp.material.dispose();
+        pt.shades.delete(id);
+      }
   }
 
   /**
@@ -5418,6 +5550,16 @@ export class World {
       this.sweep.roads.traverse((o) => { if (o instanceof THREE.Mesh) (o.geometry.dispose(), (o.material as THREE.Material).dispose()); });
     }
     this.sweep = null;
+    if (this.point) {
+      this.scene.remove(this.point.all);
+      this.point.all.traverse((o) => {
+        // (A sprite's geometry is shared by every sprite: only a mesh's is its own.)
+        if (o instanceof THREE.Mesh) o.geometry.dispose();
+        if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) (o.material as THREE.Material).dispose();
+      });
+      for (const l of this.point.labels) l.tex.dispose();
+    }
+    this.point = null;
     this.slideY.clear();
     this.nightK = 0;
     this.glowSpans = [];

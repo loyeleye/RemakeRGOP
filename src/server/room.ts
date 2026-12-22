@@ -268,7 +268,7 @@ export class Room {
         if (!this.game || this.phase !== "playing") return;
         const action = cleanAction(msg.action, this.game.wisps.length, this.game.board.width, this.game.board.height);
         const use = cleanUse(msg.use, this.game.board.width, this.game.board.height);
-        const hv = this.game.cart ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
+        const hv = this.game.braziers.length ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
         this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use, hv });
         return;
       }

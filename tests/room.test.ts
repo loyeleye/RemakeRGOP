@@ -423,6 +423,38 @@ describe("room", () => {
     expect(a.last("tick")!.snap.players.some((p) => p.name === "Ada")).toBe(true);
   });
 
+  it("Lighthouse Point: the room passes Dark Harvest orders on though the map has no cart (the arch, and the Ferry)", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "vote", shrine: "lighthouse-point" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    expect(game.shrine.id).toBe("lighthouse-point");
+    expect(game.cart).toBeFalsy();
+    const ada = game.players.find((p) => p.name === "Ada")!;
+    // Inside the arch, and back out.
+    ada.pos = ada.prev = game.arches[ada.guild]!;
+    a.send({ t: "act", hv: { k: "tent" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("picking");
+    a.send({ t: "act", hv: { k: "leave" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("gatherer");
+    // Onto the Ferry from the dock it waits at, and off again.
+    while (!game.ferryDock() || game.ferryNow()!.left < 4) clock.fire();
+    ada.pos = ada.prev = game.ferryDock()!.dock;
+    a.send({ t: "act", hv: { k: "board" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("aboard");
+    a.send({ t: "act", hv: { k: "alight" } });
+    clock.fire();
+    expect(ada.hv!.role).toBe("gatherer");
+  });
+
   it("Dark Harvest: every order a role can give goes through the room to the game, the mask's jump among them", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
