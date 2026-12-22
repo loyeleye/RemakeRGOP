@@ -345,7 +345,7 @@ export const POINT_WISPS = { isle: 3, tier: 3, home: 2 } as const;
  * (within a tile) it takes `take` point from their guild, never below 0. It keeps `shy` tiles clear of a defender,
  * who puts it out by coming within a tile; it is back `back` ticks later where it started. Masks it ignores.
  */
-export const SHADES = { tiers: [6, 4, 2], see: 9, take: 1, shy: 4, back: 4 } as const;
+export const SHADES = { tiers: [4, 3, 1], see: 9, take: 1, shy: 4, back: 4 } as const;
 
 /** One of the Ferry's calls: at which island (its number among the dark ones), its dock, the tick of each lap it arrives and how long it waits. */
 export interface FerryCall { isle: number; dock: Pt; at: number; wait: number }
