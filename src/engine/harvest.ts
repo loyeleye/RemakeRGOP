@@ -334,7 +334,7 @@ export const ROAD = { reach: 2, dive: 8 } as const;
  * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
  */
 /** (`size`: the boat, long by wide, in tiles. `off`: how far off the dock, toward the lighthouse, its middle waits: half its width and the jetty.) */
-export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 6.2, pier: 3.4, clear: 5, hull: 3 } as const;
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [5, 30], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 6.2, pier: 3.4, clear: 5, hull: 3 } as const;
 
 /**
  * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island and `home` at home (to kindle).
