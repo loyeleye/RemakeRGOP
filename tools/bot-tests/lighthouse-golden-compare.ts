@@ -5,6 +5,7 @@ import { SHADES } from "../../src/engine/harvest.js";
 // argv: seed, lhGuilds (e.g. "01"), shades ("on"|"off")
 const seed = +process.argv[2]!, lh = new Set((process.argv[3] ?? "01").split("").map(Number));
 if ((process.argv[4] ?? "on") === "off") (SHADES as any).tiers = [0, 0, 0];
+if (process.env.HIT) (SHADES as any).hit = +process.env.HIT;
 const TICKS = 900;
 const shrine = shrineFor("lighthouse-point", 4, seed);
 const ps: any[] = [];
