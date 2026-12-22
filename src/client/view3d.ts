@@ -19,9 +19,9 @@ import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.j
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, grassAt, inBand, lightInto, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1984,7 +1984,7 @@ export class World {
   /** Dark Harvest, as a mask sees it: the cross as a wall of blinding light, with nothing to be seen past it. */
   private glare: THREE.Mesh | null = null;
   /** Lighthouse Point's beam: the light on the ground everyone sees, and the wall of glare a mask sees. */
-  private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; tex: THREE.DataTexture } | null = null;
+  private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
   /** The glare is drawn by itself, over the finished frame: in the main scene its white would bloom across the whole screen. */
   private glareScene = new THREE.Scene();
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
@@ -3683,6 +3683,8 @@ export class World {
       const newTick = st.snap.tick !== rig.lastTick;
       rig.lastTick = st.snap.tick;
       rig.root.position.set(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y));
+      // Under the sea on the drowned road: nothing of it shows but its trail of bubbles (drawSweep).
+      rig.root.visible = !h.dive;
       // It turns smoothly to the way the game has it facing (the game's angle is on the grid, y down = world +Z).
       rig.face = lerpAngle(rig.face, Math.atan2(Math.cos(h.face), Math.sin(h.face)), Math.min(1, dt * 10));
       rig.root.rotation.y = rig.face;
@@ -4040,32 +4042,20 @@ export class World {
 
   /**
    * Lighthouse Point's beam (Ladi, Dec 2026). It turns from the lighthouse out to the map's edge, widening as it
-   * goes; thickets cast shadows it can't reach. A pale wedge on the ground shows where it will sweep in the next
-   * few seconds. Everyone sees it as warm light on the ground. To a mask it is a blinding wall, like Harvest
+   * goes. A pale wedge on the ground shows where it will sweep in the next few seconds. Everyone sees it as warm light on the ground. To a mask it is a blinding wall, like Harvest
    * Cross's bands, drawn over the finished frame; the wedge shows to a mask too, as its warning.
    */
   private drawSweep(st: DrawState, time: number, me: DrawState["snap"]["players"][number]) {
     const isles = st.shrine.gimmicks.harvest?.isles, b = st.shrine.board;
-    if (!st.snap.harvest || !isles?.shade || !isles.size) {
+    if (!st.snap.harvest || !isles) {
       if (this.sweep) this.sweep.ground.visible = this.sweep.glare.visible = false;
       return;
     }
     if (!this.sweep) {
-      // The shadows, softened a little at their edges.
-      const N = isles.size, data = new Uint8Array(N * N * 4), sh = isles.shade;
-      for (let y = 0; y < N; y++)
-        for (let x = 0; x < N; x++) {
-          let sum = 0;
-          for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) sum += sh[Math.min(N - 1, Math.max(0, y + v)) * N + Math.min(N - 1, Math.max(0, x + u))]! * (u || v ? 1 : 4);
-          data[(y * N + x) * 4] = Math.min(255, Math.round((sum / 12) * 255 * 1.4));
-        }
-      const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
-      tex.magFilter = tex.minFilter = THREE.LinearFilter;
-      tex.needsUpdate = true;
       const make = (mask: boolean) => {
         const mat = new THREE.ShaderMaterial({
           uniforms: {
-            uAngle: { value: 0 }, uTime: { value: 0 }, uShade: { value: tex }, uN: { value: N },
+            uAngle: { value: 0 }, uTime: { value: 0 },
             uSize: { value: new THREE.Vector2(b.width, b.height) }, uCentre: { value: new THREE.Vector2(b.center.x, b.center.y) },
             uSweep: { value: new THREE.Vector4(isles.light, SWEEP.near, SWEEP.far, SWEEP.edge) },
             uWarn: { value: (2 * Math.PI * SWEEP.warn) / SWEEP.lap },
@@ -4079,8 +4069,8 @@ export class World {
             : `attribute vec2 aTile; varying vec2 vT;
               void main() { vT = aTile; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
           fragmentShader: `
-            uniform float uAngle, uTime, uN, uWarn; uniform vec2 uSize, uCentre; uniform vec4 uSweep; uniform vec3 uLook;
-            uniform sampler2D uShade; varying vec2 vT;
+            uniform float uAngle, uTime, uWarn; uniform vec2 uSize, uCentre; uniform vec4 uSweep; uniform vec3 uLook;
+            varying vec2 vT;
             void main() {
               vec2 t = vT;
               float r = length(t);
@@ -4088,17 +4078,14 @@ export class World {
               // How far round from the beam's middle this pixel lies, in tiles along its circle: over 0 is ahead of it.
               float d = mod(atan(t.y, t.x) - uAngle + 3.14159265, 6.28318531) - 3.14159265, off = d * r;
               float h = uSweep.y + (uSweep.z - uSweep.y) * clamp((r - uSweep.x) / (uSweep.w - uSweep.x), 0.0, 1.0);
-              float lit = 1.0 - texture2D(uShade, (t + floor(uN * 0.5) + 0.5) / uN).r;
-              float beam = (1.0 - smoothstep(h - 1.2, h + 0.6, abs(off))) * lit;
+              float beam = 1.0 - smoothstep(h - 1.2, h + 0.6, abs(off));
               float span = uWarn * r;
-              float wedge = off > h - 0.5 ? (1.0 - smoothstep(span * 0.5, span + h, off)) * lit : 0.0;
+              float wedge = off > h - 0.5 ? 1.0 - smoothstep(span * 0.5, span + h, off) : 0.0;
               float live = 0.965 + 0.025 * sin(uTime * 1.7 - r * 0.2) + 0.01 * sin(uTime * 7.3);
               ${mask
                 ? `// A mask: the beam is a white wall, its glare spilling a few tiles out; the wedge a pale warning.
-              float spill = pow(max(0.0, 1.0 - (abs(off) - h) / uLook.x), 2.4) * uLook.z * lit;
-              // (A thicket's shadow is a grey pocket in the wall: somewhere to hide.)
-              float all = 1.0 - smoothstep(h - 1.2, h + 0.6, abs(off));
-              float a = max(max(max(beam * 0.97, all * 0.3), spill), wedge * 0.3);
+              float spill = pow(max(0.0, 1.0 - (abs(off) - h) / uLook.x), 2.4) * uLook.z;
+              float a = max(max(beam * 0.97, spill), wedge * 0.3);
               if (a < 0.01) discard;
               gl_FragColor = vec4(vec3(1.0, 0.985, 0.95) * live, a);`
                 : `// Everyone else: warm light on the ground, brightest along its middle, and a faint wedge ahead.
@@ -4134,8 +4121,32 @@ export class World {
         mesh.frustumCulled = false;
         return mesh;
       };
-      this.sweep = { ground: make(false), glare: make(true), tex };
-      this.scene.add(this.sweep.ground);
+      // The drowned road's ends: a ring of pale stones on the shore, half sunk, where a mask goes under. Everyone sees them.
+      const roads = new THREE.Group(), stone = new THREE.MeshStandardMaterial({ color: "#c9cdd6", roughness: 0.9, emissive: "#3a4660", emissiveIntensity: 0.5 });
+      const ends: { x: number; y: number }[] = [];
+      isles.dark.forEach((_, k) => {
+        const own = roadEnd(st.shrine, ISLE0 + k, PLAZA);
+        if (own) ends.push(own);
+        const light = roadEnd(st.shrine, PLAZA, ISLE0 + k);
+        if (light) ends.push(light);
+      });
+      for (const e of ends) {
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2, m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17 + (i % 3) * 0.04), stone);
+          m.position.set(this.worldX(b, e.x) + Math.cos(a) * 0.95, this.groundY(b, e.x, e.y) + 0.05, this.worldZ(b, e.y) + Math.sin(a) * 0.95);
+          m.rotation.set(i, i * 2, 0);
+          roads.add(m);
+        }
+      }
+      const bubbles = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(0.16, 8, 6),
+        new THREE.MeshBasicMaterial({ color: "#dff2ff", transparent: true, opacity: 0.75, depthWrite: false }),
+        96,
+      );
+      bubbles.count = 0;
+      bubbles.frustumCulled = false;
+      this.sweep = { ground: make(false), glare: make(true), roads, bubbles };
+      this.scene.add(this.sweep.ground, roads, bubbles);
       this.glareScene.add(this.sweep.glare);
     }
     // Where the beam points now, between the last tick and this one.
@@ -4148,6 +4159,25 @@ export class World {
     }
     this.sweep.ground.visible = !mask;
     this.sweep.glare.visible = mask;
+    // A diving mask's trail: bubbles welling up along the road behind where it has got to, the newest the most.
+    const bub = this.sweep.bubbles, m4 = new THREE.Matrix4();
+    let n = 0;
+    for (const p of st.snap.players) {
+      const d = p.hv?.dive;
+      if (!d) continue;
+      const done = Math.min(1, Math.max(0, 1 - (d[4] - Math.min(1, st.t)) / ROAD.dive));
+      for (let i = 0; i < 12 && n < 96; i++) {
+        const f = done - i * 0.012;
+        if (f < 0) break;
+        const x = d[0] + (d[2] - d[0]) * f, y = d[1] + (d[3] - d[1]) * f, bob = (time * 1.7 + i * 0.37) % 1;
+        const w = 0.5 + 0.5 * Math.sin(i * 12.9 + p.id);
+        m4.makeScale(1 - bob * 0.6, 1 - bob * 0.6, 1 - bob * 0.6).setPosition(this.worldX(b, x) + (w - 0.5) * 0.8, 0.05 + bob * 0.35, this.worldZ(b, y) + Math.cos(i * 7.1) * 0.4);
+        bub.setMatrixAt(n++, m4);
+        if (n >= 96) break;
+      }
+    }
+    bub.count = n;
+    bub.instanceMatrix.needsUpdate = true;
   }
 
   /**
@@ -5383,8 +5413,9 @@ export class World {
     if (this.sweep) {
       this.scene.remove(this.sweep.ground);
       this.glareScene.remove(this.sweep.glare);
-      for (const m of [this.sweep.ground, this.sweep.glare]) (m.geometry.dispose(), (m.material as THREE.Material).dispose());
-      this.sweep.tex.dispose();
+      for (const m of [this.sweep.ground, this.sweep.glare, this.sweep.bubbles]) (m.geometry.dispose(), (m.material as THREE.Material).dispose());
+      this.scene.remove(this.sweep.roads, this.sweep.bubbles);
+      this.sweep.roads.traverse((o) => { if (o instanceof THREE.Mesh) (o.geometry.dispose(), (o.material as THREE.Material).dispose()); });
     }
     this.sweep = null;
     this.slideY.clear();

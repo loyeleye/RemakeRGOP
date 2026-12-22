@@ -7,8 +7,8 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Wisp } from "./game.js";
-import { HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, maskMay, PLAZA, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type MaskKind } from "./harvest.js";
+import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
+import { HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -552,29 +552,50 @@ type CageReact = "light" | "grass" | "stayed" | "other";
  * The nearest cover from `at` of one kind, within 14 tiles: a tile of light band, or of long grass far enough off
  * that a mask where they stood couldn't see in. (Where someone who hears a cage and can't see it would run.)
  */
+/** Lighthouse Point: when each mask bot came onto the lighthouse island. */
+const onLight = new WeakMap<Game, Map<number, number>>();
+
 /**
- * Lighthouse Point: the nearest spot a mask of this region can reach before the beam does, where it won't be
- * swept (a thicket's shadow, or the lighthouse island). Null if there's none within reach.
+ * Lighthouse Point: a mask bot takes the drowned road ahead of the beam, to the island across or the lighthouse
+ * island, whichever the beam reaches last; and off the lighthouse island again once there's nobody to hunt there.
  */
-function hideFromSweep(game: Game, from: Pt, region: number): Pt | null {
-  const plan = game.shrine.gimmicks.harvest!, b = game.board, c = b.center, W = b.width, t = game.tick;
-  const seen = new Set([from.y * W + from.x]);
-  let ring = [from];
-  for (let d = 0; d <= SWEEP.warn + 4 && ring.length; d++) {
-    const next: Pt[] = [];
-    for (const p of ring) {
-      // Safe for the whole pass: not in the beam now, nor in the next while (plus the steps it takes to get here).
-      if (!inSweep(plan, p.x - c.x, p.y - c.y, t, SWEEP.warn + 6) && maskMay(plan, p.x - c.x, p.y - c.y, region)) return p;
-      for (const s of DIRS) {
-        const q = pt(p.x + s.x, p.y + s.y);
-        if (seen.has(q.y * W + q.x) || !b.inside(q) || !b.passable(q, Mover.Walker) || !maskMay(plan, q.x - c.x, q.y - c.y, region, t + d + 1)) continue;
-        seen.add(q.y * W + q.x);
-        next.push(q);
-      }
+function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly Lamplighter[], walk: (to: Pt, why: string) => Command | null): Command | null | undefined {
+  const plan = game.shrine.gimmicks.harvest!, isles = plan.isles!, c = game.board.center;
+  const here = quarterOf(plan, me.pos.x - c.x, me.pos.y - c.y);
+  const ends = [h.quarter, oppositeIsle(isles, h.quarter), PLAZA].filter((e) => game.roadGoes(h.quarter, here, e) && game.roadEnd(here, e) && game.roadEnd(e, here));
+  if (!ends.length) return undefined;
+  // Ticks until the beam reaches a spot (a lap, if it never does: the lighthouse island).
+  const until = (p: Pt) => {
+    for (let k = 0; k < SWEEP.lap; k += 2) if (inSweep(plan, p.x - c.x, p.y - c.y, game.tick + k)) return k;
+    return SWEEP.lap;
+  };
+  const best = () => [...ends].sort((a, b) => until(game.roadEnd(b, here)!) - until(game.roadEnd(a, here)!))[0]!;
+  const go = (to: number, why: string): Command | null => {
+    const end = game.roadEnd(here, to)!;
+    if (cheb(me.pos, end) <= ROAD.reach) {
+      note(game, me.id, { intent: `harvest mask: diving, ${why}` });
+      return { hv: { k: "dive", q: to } };
     }
-    ring = next;
+    return walk(end, `harvest mask: to the drowned road, ${why}`);
+  };
+  let seen = onLight.get(game);
+  if (!seen) onLight.set(game, (seen = new Map()));
+  if (here !== PLAZA) seen.delete(me.id);
+  if (here >= ISLE0) {
+    const end = game.roadEnd(here, ends[0]!)!, walkFor = cheb(me.pos, end) + 4;
+    // The beam is coming: to the road while there's time, and under.
+    if (until(me.pos) <= walkFor + 8 || until(end) <= walkFor + 4) return go(best(), "ahead of the beam");
+    return undefined;
   }
-  return null;
+  if (here === PLAZA) {
+    if (!seen.has(me.id)) seen.set(me.id, game.tick);
+    const quiet = !prey.some((p) => cheb(p.pos, me.pos) <= 14);
+    if (quiet && game.tick - seen.get(me.id)! > 25) {
+      const to = best();
+      if (until(game.roadEnd(to, here)!) > 45) return go(to, "back out to the islands");
+    }
+  }
+  return undefined;
 }
 
 function coverFrom(game: Game, at: Pt, kind: "light" | "grass"): Pt | null {
@@ -953,10 +974,10 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     // A fist that missed its dash lies where it stopped: nothing it asks for is heard.
     if (game.tick < h.stuck) return null;
     const q = h.quarter, inQ = (p: Pt) => maskMay(plan, p.x - c.x, p.y - c.y, q, game.tick);
-    // Lighthouse Point: with the beam coming, into the nearest thicket's shadow (or the lighthouse island).
-    if (plan.isles && inSweep(plan, me.pos.x - c.x, me.pos.y - c.y, game.tick, SWEEP.warn + 2)) {
-      const safe = hideFromSweep(game, me.pos, q);
-      if (safe && !samePt(safe, me.pos)) return walk(safe, `harvest mask: hiding from the beam at ${off(game, safe)}`);
+    // Lighthouse Point: the drowned road, ahead of the beam.
+    if (plan.isles && h.charge === null && h.eat === null) {
+      const road = roadMove(game, me, h, gatherers, walk);
+      if (road !== undefined) return road;
     }
     const nearest = (x: { pos: Pt }, y: { pos: Pt }) => near(x.pos) - near(y.pos);
     const far = (p: Pt) => Math.hypot(p.x - me.pos.x, p.y - me.pos.y);

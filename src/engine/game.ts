@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, quarterOf as harvestQuarter, maskMay, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -400,6 +400,50 @@ export function nightSightOf(shrine: Shrine, snap: GameSnapshot, id: number): Ui
   }
   for (const c of snap.caravans ?? []) also.push({ x: c.x, y: c.y, r: gm.caravan?.light ?? 3 });
   return mazeSight(b, new Set(), pt(Math.round(me.x), Math.round(me.y)), also, { low: NIGHT.see, high: NIGHT.seeHigh });
+}
+
+/**
+ * Lighthouse Point: may a mask of this island go by the drowned road between these two hunting grounds? Between
+ * its own island, the one across, and the lighthouse island (PLAZA), any way round.
+ */
+export function roadGoes(shrine: Shrine, quarter: number, from: number, to: number): boolean {
+  const isles = shrine.gimmicks.harvest?.isles;
+  if (!isles || quarter < ISLE0 || from === to) return false;
+  const ends = [quarter, oppositeIsle(isles, quarter), PLAZA];
+  return ends.includes(from) && ends.includes(to);
+}
+
+const ROAD_ENDS = new WeakMap<Board, Map<string, Pt | null>>();
+/**
+ * Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. On a dark island it's
+ * the one end, on the shore nearest the lighthouse; on the lighthouse island, the end on its shore facing that island.
+ */
+export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
+  const plan = shrine.gimmicks.harvest, isles = plan?.isles, b = shrine.board;
+  if (!plan || !isles) return null;
+  let ends = ROAD_ENDS.get(b);
+  if (!ends) ROAD_ENDS.set(b, (ends = new Map()));
+  const key = on === PLAZA ? `${on}>${toward}` : `${on}`;
+  if (ends.has(key)) return ends.get(key)!;
+  const c = b.center;
+  let aim: Pt;
+  if (on === PLAZA) {
+    const isle = isles.dark[toward - ISLE0];
+    if (!isle) return null;
+    const r = Math.hypot(isle[0], isle[1]);
+    aim = pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2)));
+  } else aim = c;
+  let best: Pt | null = null, bestD = Infinity;
+  for (let y = 0; y < b.height; y++)
+    for (let x = 0; x < b.width; x++) {
+      const q = pt(x, y);
+      if (!b.passable(q, Mover.Walker) || b.level(q) > 0 || b.tile(q) === Tile.Stair) continue;
+      if (harvestQuarter(plan, x - c.x, y - c.y) !== on) continue;
+      const d = Math.hypot(x - aim.x, y - aim.y);
+      if (d < bestD) (bestD = d), (best = q);
+    }
+  ends.set(key, best);
+  return best;
 }
 
 /**
@@ -915,7 +959,7 @@ export interface GameSnapshot {
      * `by` is the defender who put a mask out, while it is down.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; by?: number; swept?: boolean; face: number; hum?: boolean; post?: boolean; charge?: number; held?: number; reach?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; by?: number; swept?: boolean; dive?: [number, number, number, number, number]; face: number; hum?: boolean; post?: boolean; charge?: number; held?: number; reach?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -2866,8 +2910,19 @@ export class Game {
     g.at = this.tick + MASK.cage.charge;
   }
 
-  /** Do rivals see this mask? All but the cage, always. A cage only once its held catch is let go, until a moment after it comes down. */
+  /** Lighthouse Point: may a mask of this island go by the drowned road between these two hunting grounds? */
+  roadGoes(quarter: number, from: number, to: number): boolean {
+    return roadGoes(this.shrine, quarter, from, to);
+  }
+
+  /** Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. */
+  roadEnd(on: number, toward: number): Pt | null {
+    return roadEnd(this.shrine, on, toward);
+  }
+
+  /** Do rivals see this mask? All but the cage, always. A cage only once its held catch is let go, until a moment after it comes down. Never one under the sea. */
   maskShows(h: HarvestRole): boolean {
+    if (h.dive) return false;
     if (h.role !== "mask" || h.kind !== "cage") return true;
     return this.tick < h.shown || (h.charge !== null && h.charge.at !== null);
   }
@@ -2961,6 +3016,7 @@ export class Game {
       kind: h.role === "gatherer" ? undefined : h.kind,
       by: h.role === "down" ? h.by : undefined,
       swept: h.role === "down" && h.swept ? true : undefined,
+      dive: h.dive ? ([h.dive.from.x, h.dive.from.y, h.dive.to.x, h.dive.to.y, h.dive.at - this.tick] as [number, number, number, number, number]) : undefined,
       ride: h.ride ? true : undefined,
       post: (h.role === "gatherer" && !h.ride && this.linePosts.size > 0 && this.linePostNear(p.pos) !== null) || undefined,
       face: h.face,
@@ -3075,6 +3131,24 @@ export class Game {
         }
         return true;
       case "mask":
+        // Lighthouse Point: under the sea on the drowned road, until it surfaces at the far end.
+        if (h.dive) {
+          still();
+          if (this.tick >= h.dive.at) {
+            p.pos = p.prev = h.dive.to;
+            p.moved = true;
+            h.dive = null;
+          }
+          return true;
+        }
+        if (plan.isles && o?.k === "dive" && h.back < 0 && !h.jump && !h.dash && h.charge === null && h.eat === null) {
+          const here = harvestQuarter(plan, p.pos.x - c.x, p.pos.y - c.y), from = this.roadEnd(here, o.q), to = this.roadEnd(o.q, here);
+          if (from && to && this.roadGoes(h.quarter, here, o.q) && cheb(p.pos, from) <= ROAD.reach) {
+            still();
+            h.dive = { from: p.pos, to, at: this.tick + ROAD.dive, q: o.q };
+            return true;
+          }
+        }
         // Lighthouse Point: the beam puts out any mask it reaches.
         if (plan.isles && inSweep(plan, p.pos.x - c.x, p.pos.y - c.y, this.tick)) {
           h.role = "down";

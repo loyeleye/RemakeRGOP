@@ -29,12 +29,6 @@ export interface Isles {
   homes: readonly (readonly [number, number, number])[];
   /** Each dark island's shape, as the round lobes it's made of (the first is its main one, at `dark`'s spot). */
   lobes?: readonly (readonly (readonly [number, number, number])[])[];
-  /**
-   * The beam's shadows: 1 where a thicket stands between a tile and the lighthouse, close enough that the beam
-   * can't reach it. Indexed from the map's top left corner, `size` tiles a side (centre at size >> 1).
-   */
-  readonly shade?: Uint8Array;
-  readonly size?: number;
 }
 
 /** The first dark island's number as a hunting ground: the islands are ISLE0, ISLE0 + 1 and on round the ring. */
@@ -134,6 +128,8 @@ export type HarvestOrder =
   | { k: "dash"; x: number; y: number }
   | { k: "eat"; wisp: number }
   | { k: "unmask" }
+  /** Lighthouse Point: a mask by the drowned road dives, to surface on that hunting ground (a dark island, or PLAZA for the lighthouse island). */
+  | { k: "dive"; q: number }
   /** Kindle a wisp of your own: the one named, or with none named, the closest one within reach. */
   | { k: "burn"; wisp?: number }
   | { k: "ride" }
@@ -149,6 +145,8 @@ export interface HarvestRole {
   by?: number;
   /** Down: the lighthouse beam put it out (Lighthouse Point). */
   swept?: boolean;
+  /** Lighthouse Point: under the sea on the drowned road, from one end to the other, surfacing on the tick `at`. */
+  dive?: { from: Pt; to: Pt; at: number; q: number } | null;
   hover: Pt | null;
   land: Pt | null;
   quarter: number;
@@ -309,6 +307,14 @@ export function lightInto(plan: HarvestPlan, dx: number, dy: number): number {
  */
 export const SWEEP = { lap: 150, near: 2, far: 8, edge: 140, warn: 8 } as const;
 
+/**
+ * Lighthouse Point's drowned road (Ladi, 22 Dec): an old causeway under the sea that only masks can take. Each
+ * dark island has one end of it, on its shore nearest the lighthouse; the lighthouse island has an end facing each
+ * island. A mask within `reach` tiles of an end dives, and surfaces at the far end `dive` ticks later, out of the
+ * beam's reach while it's under. It goes from its own island to the one across, or to the lighthouse island, and back.
+ */
+export const ROAD = { reach: 2, dive: 8 } as const;
+
 /** Where the beam points on this tick, as an angle (screen axes: 0 is right, growing clockwise). */
 export function sweepAngle(tick: number): number {
   return -Math.PI / 2 + (2 * Math.PI * tick) / SWEEP.lap;
@@ -325,11 +331,6 @@ export function inSweep(plan: HarvestPlan, dx: number, dy: number, tick: number,
   if (!isles) return false;
   const r = Math.hypot(dx, dy);
   if (r <= isles.light + 1) return false;
-  // In a thicket's shadow: the beam can't reach here.
-  if (isles.shade && isles.size) {
-    const C = isles.size >> 1, x = Math.round(dx) + C, y = Math.round(dy) + C;
-    if (x >= 0 && y >= 0 && x < isles.size && y < isles.size && isles.shade[y * isles.size + x]) return false;
-  }
   const a = Math.asin(Math.min(1, sweepHalf(isles, r) / r)), turn = 2 * Math.PI;
   const d = ((((Math.atan2(dy, dx) - sweepAngle(tick)) % turn) + turn + Math.PI) % turn) - Math.PI;
   return d >= -a && d <= (turn * ahead) / SWEEP.lap + a;

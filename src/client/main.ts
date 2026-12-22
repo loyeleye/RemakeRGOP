@@ -1,7 +1,7 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, PLAZA, quarterFacing, quarterOf, type MaskKind } from "../engine/harvest.js";
+import { HARVEST, inSweep, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -629,7 +629,7 @@ const MODE_HINTS: Record<MatchMode, string> = {
 /** The hint for a match type on a given map: Lighthouse Point plays Dark Harvest without a centre or a cart. */
 function modeHint(mode: MatchMode, shrine?: string): string {
   if (mode === "harvest" && shrine && shrineById(shrine).gimmicks.harvest?.isles)
-    return "Bank wisps at any brazier out on the dark islands. Teleporters link the islands, and where each one leads changes every round. The lighthouse beam is safe ground, and it puts out any mask it reaches: masks hide in thicket shadows. Most points when time runs out wins.";
+    return "Bank wisps at any brazier out on the dark islands. Teleporters link the islands, and where each one leads changes every round. The lighthouse beam is safe ground, and it puts out any mask it reaches: masks dive along the drowned road to get ahead of it. Most points when time runs out wins.";
   return MODE_HINTS[mode];
 }
 
@@ -944,6 +944,32 @@ let hvStolenTick = -1;
 let hvScale = 0;
 let hvZoomed = false;
 /** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), PLAZA round the bonfire, or -1 on a light band. */
+/**
+ * Lighthouse Point, for a mask: the drowned road from where it stands. The ways it can dive from here (when it is by
+ * an end), whether the beam is close, and whether it is at an end now.
+ */
+function hvRoad(quarter: number | undefined): { ways: { to: number; label: string; key: string; where: string }[]; coming: boolean; here: boolean } | null {
+  const shrine = room ? shrineFor(room.shrine, room.teams, room.seed) : undefined, plan = shrine?.gimmicks.harvest, me = hvMine();
+  if (!shrine || !plan?.isles || quarter === undefined || !me || !snap) return null;
+  const c = shrine.board.center, at = { x: Math.round(me.x), y: Math.round(me.y) };
+  const here = quarterOf(plan, at.x - c.x, at.y - c.y);
+  const ways: { to: number; label: string; key: string; where: string }[] = [];
+  const options: [number, string, string, string][] = [
+    [oppositeIsle(plan.isles, quarter), "Across", "X", "on the island across"],
+    [PLAZA, "Lighthouse", "L", "on the lighthouse island"],
+    [quarter, "Back", "B", "on your own island"],
+  ];
+  for (const [to, label, key, where] of options) {
+    if (!roadGoes(shrine, quarter, here, to)) continue;
+    const end = roadEnd(shrine, here, to);
+    if (end && Math.max(Math.abs(end.x - at.x), Math.abs(end.y - at.y)) <= ROAD.reach) ways.push({ to, label, key, where });
+  }
+  // The beam within about 12 seconds of here.
+  let coming = false;
+  for (let t = 0; t <= 20 && !coming; t += 2) coming = inSweep(plan, at.x - c.x, at.y - c.y, snap.tick + t);
+  return { ways, coming, here: ways.length > 0 };
+}
+
 function hvQuarterAt(x: number, y: number): number {
   const plan = room ? shrineFor(room.shrine, room.teams, room.seed).gimmicks.harvest : undefined;
   return plan && cam.board ? quarterOf(plan, x - Math.floor(cam.board.width / 2), y - Math.floor(cam.board.height / 2)) : -1;
@@ -1154,6 +1180,7 @@ function renderHarvest() {
   else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
+    const road = !h.dive ? hvRoad(h.quarter) : null;
     // (Said plainly, the way a game says it. G, shown on the button, cancels too: the button shows that.)
     const cancel = touch ? "Tap Stop to cancel" : "Press S to cancel";
     const lockedWhy = `Not while your ${kind === "cage" ? "catch" : "gaze"} is under way. ${cancel}`;
@@ -1182,11 +1209,16 @@ function renderHarvest() {
     else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${cancel}`;
     else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Tap to turn it" : "It follows your mouse"}. ${cancel}`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
+    else if (h.dive) need = "Under the sea on the drowned road…";
+    else if (road?.coming) need = road.here ? "The beam is coming! Dive now" : "The beam is coming! Get to the drowned road, the ring of pale stones on your shore, and dive";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
     else if (kind === "cage") idle = h.unseen ? `Hold ${touch ? "Catch" : "G"} to open a catch unseen: the longer, the wider. Rivals within ${HARVEST.cageHear} tiles hear it` : "They can still see you, for a moment";
     else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
     // Left to right, the one used most last: it lies in the corner, under the thumb.
     btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck || gazing, why: off ? "The mask is already coming off" : gazing ? lockedWhy : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
+    // Lighthouse Point: by an end of the drowned road, a button for each place it goes from here.
+    for (const r of road?.ways ?? [])
+      btns.push({ k: `dive${r.to}`, label: r.label, ico: "jump", key: r.key, tip: `Dive along the drowned road: you surface ${r.where} about ${Math.round((ROAD.dive * TICK_MS) / 1000)} seconds later, out of the beam's reach while you're under`, off: gazing || stuck, why: gazing ? lockedWhy : "Stuck for a moment" });
     if (k.jumps) {
       const wait = h.jumpIn !== undefined;
       btns.push({ k: "jump", label: "Jump", ico: "jump", key: "J", tip: `Leap up to ${HARVEST.jump} tiles`, on: hvAim === "jump", off: wait || gazing, why: gazing && !wait ? lockedWhy : `Jump is ready again in ${hvSecs(h.jumpIn)}s`, badge: wait ? `${hvSecs(h.jumpIn)}` : undefined, left: wait ? 1 - part(h.jumpIn, HARVEST.jumpEvery) : h.jump !== undefined ? 1 - part(h.jump, HARVEST.jumpCharge) : undefined });
@@ -1355,6 +1387,7 @@ $("hv-bar").addEventListener("click", (e) => {
   // One press, and the closest wisp of yours within reach goes: no second click when a mask is on you.
   else if (k === "burn") act({ hv: { k: "burn" } });
   else if (k === "ride") act({ hv: { k: "ride" } });
+  else if (k.startsWith("dive")) act({ hv: { k: "dive", q: Number(k.slice(4)) } });
   else if (k === "gaze" || k === "jump" || k === "dash") hvAim = hvAim === k ? null : k;
   hvKey = "";
   renderHarvest();

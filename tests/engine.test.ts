@@ -1,4 +1,4 @@
-import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, SWEEP, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, ROAD, SWEEP, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -6288,7 +6288,7 @@ describe("Lighthouse Point", () => {
     expect(p.hv!.quarter).toBe(ISLE0 + 2);
   });
 
-  it("sweeps a beam round once every 90 seconds that never lights the lighthouse island and stops at thicket shadows", () => {
+  it("sweeps a beam round once every 90 seconds that never lights the lighthouse island", () => {
     const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, isles = plan.isles!;
     // Straight up at the start, then round clockwise: a quarter lap later it points east.
     expect([inSweep(plan, 0, -60, 0), inSweep(plan, 60, 0, 0), inSweep(plan, -60, 0, 0)]).toEqual([true, false, false]);
@@ -6300,37 +6300,78 @@ describe("Lighthouse Point", () => {
     for (let t = 0; t < SWEEP.lap; t += 5) expect(inSweep(plan, 0, -(isles.light - 1), t)).toBe(false);
     // The warning: what it will sweep in the next few seconds, not yet in it.
     expect([inSweep(plan, 20, -60, 0), inSweep(plan, 20, -60, 0, SWEEP.warn), inSweep(plan, 40, -60, 0, SWEEP.warn)]).toEqual([false, true, false]);
-    // Out on the islands, a thicket's shadow: never swept, all lap.
-    const N = isles.size!, C = N >> 1;
-    const shaded = [...isles.shade!.keys()].filter((i) => isles.shade![i]).map((i) => [(i % N) - C, Math.floor(i / N) - C] as const);
-    expect(shaded.length).toBeGreaterThan(200);
-    for (const [x, y] of shaded.slice(0, 50)) for (let t = 0; t < SWEEP.lap; t++) expect(inSweep(plan, x, y, t)).toBe(false);
     // And the beam counts as light: not a mask's ground while it's there.
     expect([quarterOf(plan, 0, -60, 0), maskMay(plan, 0, -60, quarterOf(plan, 0, -60), 0)]).toEqual([-1, false]);
   });
 
-  it("puts out a mask the beam reaches, as the beam and not a defender, unless it hides in a shadow", () => {
-    const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, c = s.board.center, isles = plan.isles!;
-    const N = isles.size!, C = N >> 1;
-    // Open ground on a dark island, and a shadow on one.
-    const open = find2(s, (x, y) => !isles.shade![(y + C) * N + x + C] && quarterOf(plan, x, y) >= ISLE0);
-    const hid = find2(s, (x, y) => !!isles.shade![(y + C) * N + x + C] && quarterOf(plan, x, y) >= ISLE0);
-    for (const [spot, swept] of [[open, true], [hid, false]] as const) {
-      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
-      const p = g.players[0]!;
-      p.pos = p.prev = pt(c.x + spot[0], c.y + spot[1]);
-      p.hv = { ...p.hv!, role: "mask", kind: "needle", quarter: quarterOf(plan, spot[0], spot[1]), since: 0, face: 0, charge: null, eat: null, back: -1 };
-      // Wait for the beam, standing still.
-      let down = false;
-      for (let t = 0; t < SWEEP.lap + 2 && !down; t++) {
-        p.hv.since = g.tick;
-        g.step();
-        down = p.hv.role === "down";
-      }
-      expect(down, `${spot}`).toBe(swept);
-      if (swept) expect([p.hv.swept, p.hv.by]).toEqual([true, undefined]);
+  it("puts out a mask the beam reaches, as the beam and not a defender, unless it is under the sea on the drowned road", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), plan = s.gimmicks.harvest!, c = s.board.center;
+    // A mask on the first dark island, standing still where it is, and another at that island's road end.
+    const open = find2(s, (x, y) => quarterOf(plan, x, y) === ISLE0);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const p = g.players[0]!;
+    p.pos = p.prev = pt(c.x + open[0], c.y + open[1]);
+    p.hv = { ...p.hv!, role: "mask", kind: "needle", quarter: ISLE0, since: 0, face: 0, charge: null, eat: null, back: -1 };
+    for (let t = 0; t < SWEEP.lap + 2 && p.hv.role === "mask"; t++) {
+      p.hv.since = g.tick;
+      g.step();
     }
+    expect([p.hv.role, p.hv.swept, p.hv.by]).toEqual(["down", true, undefined]);
+    // At the road end, just before the beam comes, it dives: under for ROAD.dive ticks, unseen, and it surfaces on the
+    // island across, where the beam is a long way off. The beam passes over the road end while it's under.
+    const end = g.roadEnd(ISLE0, PLAZA)!, across = oppositeIsle(plan.isles!, ISLE0);
+    const g2 = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
+    const m = g2.players[0]!;
+    m.pos = m.prev = end;
+    m.hv = { ...m.hv!, role: "mask", kind: "needle", quarter: ISLE0, since: 0, face: 0, charge: null, eat: null, back: -1 };
+    while (!inSweep(plan, end.x - c.x, end.y - c.y, g2.tick + 3)) (m.hv.since = g2.tick), g2.step();
+    g2.command(1, { hv: { k: "dive", q: across } });
+    g2.step();
+    expect(m.hv.dive).toBeTruthy();
+    // A rival sees nothing of it while it's under.
+    expect(g2.snapshotFor(2).players.some((q) => q.id === 1)).toBe(false);
+    for (let t = 0; t < ROAD.dive; t++) (m.hv.since = g2.tick), g2.step();
+    expect(m.hv.role).toBe("mask");
+    expect(m.hv.dive).toBeNull();
+    expect(quarterOf(plan, m.pos.x - c.x, m.pos.y - c.y)).toBe(across);
+    // It can't dive from away from the road, or to an island that isn't one of its three.
+    const g3 = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const f = g3.players[0]!;
+    f.pos = f.prev = pt(c.x + open[0], c.y + open[1]);
+    f.hv = { ...f.hv!, role: "mask", kind: "needle", quarter: ISLE0, since: 0, face: 0, charge: null, eat: null, back: -1 };
+    g3.command(1, { hv: { k: "dive", q: across } });
+    g3.step();
+    expect(cheb(f.pos, end) > ROAD.reach ? f.hv.dive ?? null : null).toBeNull();
+    f.pos = f.prev = end;
+    const other = [...Array(12).keys()].map((k) => ISLE0 + k).find((q) => q !== ISLE0 && q !== across)!;
+    g3.command(1, { hv: { k: "dive", q: other } });
+    g3.step();
+    expect(f.hv.dive ?? null).toBeNull();
   });
+
+  it("has mask bots take the drowned road ahead of the beam, so few are caught", () => {
+    const s = shrineFor("lighthouse-point", 4, 2), ps = ([0, 1, 2, 3] as const).flatMap((gd) => [1, 2].map((k) => ({ id: gd * 10 + k, guild: gd, name: `B${gd}${k}` })));
+    const g = new Game(s, ps, 4, undefined, harvest);
+    let dives = 0, swept = 0, stints = 0;
+    const was = new Map<number, string>(), under = new Map<number, boolean>();
+    for (let t = 0; t < 900; t++) {
+      for (const p of ps) {
+        const cmd = botCommand(g, p.id, BOT_HARD);
+        if (cmd) g.command(p.id, cmd);
+      }
+      g.step();
+      for (const p of g.players) {
+        const r = p.hv?.role ?? "";
+        if (r === "mask" && was.get(p.id) !== "mask") stints++;
+        if (r === "down" && was.get(p.id) === "mask" && p.hv!.swept) swept++;
+        if (p.hv?.dive && !under.get(p.id)) dives++;
+        was.set(p.id, r);
+        under.set(p.id, !!p.hv?.dive);
+      }
+    }
+    expect(dives).toBeGreaterThan(4);
+    expect(swept).toBeLessThan(stints / 3);
+  }, 60000);
 
   it("gives a bot a way from home to the lighthouse by a chain of teleporters, and back by an escape", () => {
     for (const seed of [0, 6]) {
