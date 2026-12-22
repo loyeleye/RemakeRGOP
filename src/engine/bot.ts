@@ -1615,7 +1615,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     let pulls = pullsFor.get(game);
     if (!pulls) pullsFor.set(game, (pulls = new Map()));
     const pull = pulls.get(me.id), tag = `${w.id}>${z.x},${z.y}`;
-    if (!pull || pull.tag !== tag || d < pull.best - 0.5) pulls.set(me.id, { tag, best: d, tick: game.tick });
+    // (Lighthouse Point only: on Harvest Cross nothing lies between a wisp and the brazier it is drawn to.)
+    if (!plan.isles) pulls.delete(me.id);
+    else if (!pull || pull.tag !== tag || d < pull.best - 0.5) pulls.set(me.id, { tag, best: d, tick: game.tick });
     else if (!forCart && game.tick - pull.tick > 25 && pull.close === undefined && d <= 4 && b.passable(z, Mover.Walker)) {
       // It lies just short of the brazier: stood on the brazier itself, the staff draws it the last step in.
       pull.close = game.tick;
