@@ -3806,7 +3806,7 @@ export class Game {
 
   /**
    * The nightshades of the lighthouse island. Each keeps to its own tier: it comes a tile a tick for the nearest
-   * gatherer it sees there, keeps clear of defenders (who put it out from a tile off), and wanders when it sees nobody.
+   * gatherer it sees there, keeps clear of defenders (who put it out from a tile off) and of every offspring, and wanders when it sees nobody.
    * One that reaches a gatherer strikes once (SHADES.hit points from their guild) and is gone, back a few ticks later
    * somewhere else on its tier. One a defender puts out is back a few ticks later at its post.
    */
@@ -3815,6 +3815,8 @@ export class Game {
     const onIsle = (q: Pt) => harvestQuarter(plan, q.x - c.x, q.y - c.y) === PLAZA;
     const prey = this.players.filter((p) => p.hv?.role === "gatherer" && !p.hv.ride && onIsle(p.pos));
     const defenders = prey.filter((p) => p.hv!.defUntil > this.tick), gatherers = prey.filter((p) => p.hv!.defUntil <= this.tick);
+    // Every offspring on the island, a guild's masks and an Evil Eye's alike: a nightshade keeps away from them all (Ladi, 22 Dec).
+    const brood: { pos: Pt }[] = [...this.players.filter((p) => p.hv?.role === "mask" && onIsle(p.pos)), ...this.eyes.filter((e) => onIsle(e.pos))];
     const taken = new Set(this.standers.filter((s) => !s.out).map((s) => key(s.pos)));
     for (const s of this.standers) {
       if (s.out) {
@@ -3824,8 +3826,9 @@ export class Game {
           const tier = b.level(s.home), W = b.width, n = plan.isles!.dark.length;
           const open = (this.pointFields?.[n + tier] ?? []).filter((q) => !taken.has(key(q)) && b.tile(q) !== Tile.Stair && !this.stones.has(q.y * W + q.x) && !this.escapes.has(q.y * W + q.x));
           const clear = (q: Pt) => Math.min(Infinity, ...prey.map((p) => Math.hypot(p.pos.x - q.x, p.pos.y - q.y)));
-          const far = open.filter((q) => clear(q) >= SHADES.far);
-          const spot = far.length ? far[this.rng.int(far.length)]! : open.sort((x, y) => clear(y) - clear(x))[0];
+          const calm = (q: Pt) => brood.every((o) => Math.hypot(o.pos.x - q.x, o.pos.y - q.y) > SHADES.shy + 1);
+          const far = open.filter((q) => clear(q) >= SHADES.far && calm(q));
+          const spot = far.length ? far[this.rng.int(far.length)]! : open.filter(calm).sort((x, y) => clear(y) - clear(x))[0] ?? open[0];
           if (spot) s.home = spot;
         }
         if (!taken.has(key(s.home))) (s.out = false), (s.pos = s.prev = s.home), taken.add(key(s.home));
@@ -3840,7 +3843,7 @@ export class Game {
         continue;
       }
       const tier = b.level(s.home), dist = (q: Pt, p: Pt) => Math.hypot(q.x - p.x, q.y - p.y);
-      const fear = defenders.filter((d) => dist(d.pos, s.pos) <= SHADES.shy + 1);
+      const fear = [...defenders, ...brood].filter((d) => dist(d.pos, s.pos) <= SHADES.shy + 1);
       const target = gatherers.filter((g) => dist(g.pos, s.pos) <= SHADES.see).sort((x, y) => dist(x.pos, s.pos) - dist(y.pos, s.pos) || x.id - y.id)[0];
       const steps: Pt[] = [];
       for (let dy = -1; dy <= 1; dy++)

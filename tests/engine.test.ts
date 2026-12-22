@@ -6539,11 +6539,32 @@ describe("Lighthouse Point", () => {
     expect(cheb(w.pos, to.dock)).toBeLessThanOrEqual(3);
   });
 
+  it("has nightshades keep away from every offspring on the lighthouse island, a guild's mask and an Evil Eye's alike", () => {
+    for (const evil of [false, true]) {
+      const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
+      const shade = g.standers[0]!, tier = b.level(shade.pos), gap = (q: Pt) => Math.hypot(q.x - shade.pos.x, q.y - shade.pos.y);
+      const open = (d: number, q: Pt) => b.inside(q) && b.passable(q, Mover.Walker) && b.level(q) === tier && Math.round(gap(q)) === d;
+      const ring = (d: number) => { const out: Pt[] = []; for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const q = pt(shade.pos.x + dx, shade.pos.y + dy); if (open(d, q)) out.push(q); } return out; };
+      // A gatherer it would come for, and an offspring nearer still on the same side.
+      const prey = g.players[0]!, at = ring(5)[0]!, by = ring(3).sort((x, y) => Math.hypot(x.x - at.x, x.y - at.y) - Math.hypot(y.x - at.x, y.y - at.y))[0]!;
+      prey.pos = prey.prev = at;
+      if (evil) g.eyes.push({ ...({} as (typeof g.eyes)[number]), id: 99, guild: 1, pos: by, prev: by, wakeAt: g.tick + 999, until: g.tick + 999, warn: null, warnUntil: 0, nextJump: g.tick + 999, face: 0 });
+      else { const m = g.players[1]!; m.hv = { ...m.hv!, role: "mask" }; m.pos = m.prev = by; }
+      const start = shade.pos;
+      g.step();
+      // It backs off from the offspring; it does not close on the gatherer behind it.
+      expect(shade.out).toBe(false);
+      expect(Math.hypot(by.x - shade.pos.x, by.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(by.x - start.x, by.y - start.y));
+      expect(Math.hypot(at.x - shade.pos.x, at.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(at.x - start.x, at.y - start.y) - 0.5);
+    }
+  });
+
   it("keeps nightshades on each tier of the lighthouse island: one that reaches a gatherer strikes once and comes back elsewhere, and none strikes a defender", () => {
     const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
     const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
     expect([0, 1, 2].map((tier) => g.standers.filter((k) => b.level(k.home) === tier).length)).toEqual([...SHADES.tiers]);
-    expect(g.standers.length).toBe(6);
+    expect(g.standers.length).toBe(4);
     const p = g.players[0]!, struck = g.standers[1]!, post = struck.home, tier = b.level(post);
     const beside = DIRS.map((d) => pt(struck.pos.x + d.x, struck.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === tier)!;
     g.scores[0] = SHADES.hit + 2;

@@ -355,9 +355,10 @@ export const POINT_GOLD = { count: 8, top: 1, first: 10, gap: 50 } as const;
  * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile a tick. One that reaches a gatherer
  * (within a tile) strikes once: it takes `hit` points from their guild, never below 0, and is gone, to appear `back`
  * ticks later somewhere else on its tier, at least `far` tiles from any gatherer. It keeps `shy` tiles clear of a
- * defender, who puts it out by coming within a tile; that one is back `back` ticks later where it started. Masks it ignores.
+ * defender, who puts it out by coming within a tile; that one is back `back` ticks later where it started. It keeps the
+ * same `shy` tiles clear of every offspring, a guild's masks and an Evil Eye's alike, and never comes back beside one.
  */
-export const SHADES = { tiers: [3, 2, 1], see: 9, hit: 5, shy: 4, back: 4, far: 12 } as const;
+export const SHADES = { tiers: [2, 1, 1], see: 9, hit: 5, shy: 4, back: 4, far: 12 } as const;
 
 /**
  * The way the Ferry lies while it waits at a call: broadside to the pier, so its side is against the pier's head and
