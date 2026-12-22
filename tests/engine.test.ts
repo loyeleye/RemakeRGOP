@@ -6539,19 +6539,78 @@ describe("Lighthouse Point", () => {
     expect(cheb(w.pos, to.dock)).toBeLessThanOrEqual(3);
   });
 
-  it("keeps nightshades on each tier of the lighthouse island, taking a point a tick from a gatherer they reach but never from a defender", () => {
+  it("calls up one more nightshade for every ten points banked on the lighthouse island in the last 30 seconds, and lets them go as the tab falls", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), b = s.board, c = b.center;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const base = g.standers.length, extras = () => g.standers.filter((k) => k.extra).length;
+    // A golden wisp banked at the centre brazier: 15 points, so one more.
+    for (let t = 0; t < 12; t++) g.step();
+    const top = g.braziers.find((z) => cheb(z.pos, c) <= 1)!, gold = g.wisps.find((w) => w.golden)!;
+    const p = g.players[0]!;
+    gold.guild = 0;
+    gold.pos = gold.prev = pt(top.pos.x + 1, top.pos.y);
+    p.pos = p.prev = s.starts[0]![0]!;
+    const before = g.scores[0]!;
+    g.step();
+    expect(g.scores[0]! - before).toBe(GOLDEN.value * FERRY.top);
+    g.step();
+    expect([g.standers.length, extras()]).toEqual([base + 1, 1]);
+    // It follows the same rules, on a tier of its own, and is gone once the 30 seconds are up.
+    const extra = g.standers.find((k) => k.extra)!;
+    expect(b.passable(extra.home, Mover.Walker)).toBe(true);
+    for (let t = 0; t < SHADES.tab + 2; t++) g.step();
+    expect([g.standers.length, extras()]).toEqual([base, 0]);
+  });
+
+  it("has nightshades keep away from every offspring on the lighthouse island, a guild's mask and an Evil Eye's alike", () => {
+    for (const evil of [false, true]) {
+      const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 4, undefined, harvest);
+      const shade = g.standers[0]!, tier = b.level(shade.pos), gap = (q: Pt) => Math.hypot(q.x - shade.pos.x, q.y - shade.pos.y);
+      const open = (d: number, q: Pt) => b.inside(q) && b.passable(q, Mover.Walker) && b.level(q) === tier && Math.round(gap(q)) === d;
+      const ring = (d: number) => { const out: Pt[] = []; for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const q = pt(shade.pos.x + dx, shade.pos.y + dy); if (open(d, q)) out.push(q); } return out; };
+      // A gatherer it would come for, and an offspring nearer still on the same side.
+      const prey = g.players[0]!, at = ring(5)[0]!, by = ring(3).sort((x, y) => Math.hypot(x.x - at.x, x.y - at.y) - Math.hypot(y.x - at.x, y.y - at.y))[0]!;
+      prey.pos = prey.prev = at;
+      if (evil) g.eyes.push({ ...({} as (typeof g.eyes)[number]), id: 99, guild: 1, pos: by, prev: by, wakeAt: g.tick + 999, until: g.tick + 999, warn: null, warnUntil: 0, nextJump: g.tick + 999, face: 0 });
+      else { const m = g.players[1]!; m.hv = { ...m.hv!, role: "mask" }; m.pos = m.prev = by; }
+      const start = shade.pos;
+      g.step();
+      // It backs off from the offspring; it does not close on the gatherer behind it.
+      expect(shade.out).toBe(false);
+      expect(Math.hypot(by.x - shade.pos.x, by.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(by.x - start.x, by.y - start.y));
+      expect(Math.hypot(at.x - shade.pos.x, at.y - shade.pos.y)).toBeGreaterThanOrEqual(Math.hypot(at.x - start.x, at.y - start.y) - 0.5);
+    }
+  });
+
+  it("keeps nightshades on each tier of the lighthouse island: one that reaches a gatherer strikes once and comes back elsewhere, and none strikes a defender", () => {
     const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
     const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
     expect([0, 1, 2].map((tier) => g.standers.filter((k) => b.level(k.home) === tier).length)).toEqual([...SHADES.tiers]);
-    const p = g.players[0]!, shade = g.standers[0]!;
-    const beside = DIRS.map((d) => pt(shade.pos.x + d.x, shade.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === b.level(shade.pos))!;
-    g.scores[0] = 2;
+    expect(g.standers.length).toBe(4);
+    const p = g.players[0]!, struck = g.standers[1]!, post = struck.home, tier = b.level(post);
+    const beside = DIRS.map((d) => pt(struck.pos.x + d.x, struck.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === tier)!;
+    g.scores[0] = SHADES.hit + 2;
     p.pos = p.prev = beside;
     g.step();
-    expect(g.scores[0]).toBe(2 - SHADES.take);
-    for (let t = 0; t < 4; t++) (p.pos = p.prev = pt(shade.pos.x + (beside.x - shade.prev.x), shade.pos.y + (beside.y - shade.prev.y))), g.step();
+    // One strike, and it is gone.
+    expect(g.scores[0]).toBe(2);
+    expect(struck.out).toBe(true);
+    g.step();
+    expect(g.scores[0]).toBe(2);
+    for (let t = 0; t <= SHADES.back; t++) g.step();
+    // Back on its own tier, somewhere else, far from the gatherer it struck.
+    expect(struck.out).toBe(false);
+    expect(b.level(struck.home)).toBe(tier);
+    expect(Math.hypot(struck.home.x - post.x, struck.home.y - post.y)).toBeGreaterThan(3);
+    expect(Math.hypot(struck.home.x - p.pos.x, struck.home.y - p.pos.y)).toBeGreaterThanOrEqual(SHADES.far);
     // (Never below nothing.)
+    const shade = g.standers[0]!;
+    g.scores[0] = 2;
+    p.pos = p.prev = DIRS.map((d) => pt(shade.pos.x + d.x, shade.pos.y + d.y)).find((q) => b.passable(q, Mover.Walker) && b.level(q) === b.level(shade.pos))!;
+    g.step();
     expect(g.scores[0]).toBe(0);
+    for (let t = 0; t <= SHADES.back + 1; t++) (p.pos = p.prev = s.starts[0]![0]!), g.step();
     // A defender puts out the one it comes up to, and it is back at its post a few ticks later.
     g.scores[0] = 5;
     p.hv = { ...p.hv!, defUntil: g.tick + 50, flames: 3 };
