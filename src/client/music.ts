@@ -36,22 +36,18 @@ let intense = false;
 const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
-const STAND_IN: Record<string, string> = {
-  // Lighthouse Point plays Harvest Cross's music until it has its own.
-  "lighthouse-point": "dark-harvest",
-  "lighthouse-point-chase": "dark-harvest-chase",
-};
+const STAND_IN: Record<string, string> = {};
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {
   // Harvest Cross: Midnight Lantern Chase (Noiz), its first 66 s, then a 69 s loop.
   "dark-harvest": 66.27,
-  "lighthouse-point": 66.27,
+  // Lighthouse Point: a Mureka placeholder (Ladi, 22 Dec), its first 35 s, then a 104.5 s loop.
+  "lighthouse-point": 35.08,
 };
 /** Shrines with a faster track for action, and where in it the loop starts (s). */
 const CHASE: Record<string, number> = {
   // Harvest Cross: the first battle take (Noiz), its loudest 2 minutes as one loop.
   "dark-harvest": 0,
-  "lighthouse-point": 0,
 };
 
 function buffer(id: string) {

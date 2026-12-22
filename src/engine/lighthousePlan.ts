@@ -9,7 +9,7 @@ import type { Isles } from "./harvest.js";
  * its middle tier starts `tiers[0]` in and its top `tiers[1]` in. `isles` dark islands of mixed sizes lie scattered
  * at random in the sea, and a home of `home` radius sits in each corner, `corner` out along both axes.
  */
-export const LIGHTHOUSE = { size: 281, light: 28, tiers: [19, 10] as const, isles: 12, corner: 112, home: 13, teleporters: 3, toLight: 4, escapes: 3, gap: 7 } as const;
+export const LIGHTHOUSE = { size: 281, light: 28, tiers: [19, 10] as const, isles: 12, corner: 115, home: 16, teleporters: 3, toLight: 4, escapes: 3, gap: 7 } as const;
 
 const C = (LIGHTHOUSE.size - 1) / 2;
 
@@ -24,8 +24,13 @@ function stream(seed: number) {
   };
 }
 
-/** The main radii of the dark islands: a few big ones, more middling ones, and some small. */
-const SIZES = [26, 23, 20, 18, 16, 15, 14, 13, 11, 10, 9, 8];
+/**
+ * The main radii of the dark islands: two very big ones, two big, and the rest middling. None is small: even the
+ * least is over half the size of Fairy Ring (Ladi, 22 Dec).
+ */
+const SIZES = [31, 27, 20, 18, 17, 16, 15, 15, 14, 14, 13, 13];
+/** How many of them, from the top, are drawn first; the rest are redrawn round those until they all fit. */
+const BIG = 4;
 
 /**
  * The islands, drawn from `seed`: twelve dark islands of mixed sizes, each a cluster of round lobes (a main one and up
@@ -33,20 +38,16 @@ const SIZES = [26, 23, 20, 18, 16, 15, 14, 13, 11, 10, 9, 8];
  * pair. Null when they won't all fit.
  */
 export function drawIsles(seed: number): Isles | null {
-  const rnd = stream(seed * 7919 + 13);
   const homes: Isles["homes"] = [
     [-LIGHTHOUSE.corner, -LIGHTHOUSE.corner, LIGHTHOUSE.home],
     [LIGHTHOUSE.corner, -LIGHTHOUSE.corner, LIGHTHOUSE.home],
     [LIGHTHOUSE.corner, LIGHTHOUSE.corner, LIGHTHOUSE.home],
     [-LIGHTHOUSE.corner, LIGHTHOUSE.corner, LIGHTHOUSE.home],
   ];
-  const dark: (readonly [number, number, number])[] = [], lobes: (readonly [number, number, number])[][] = [];
-  // Every lobe placed so far, and the homes and lighthouse island, as circles to keep clear of.
-  const taken: [number, number, number][] = [[0, 0, LIGHTHOUSE.light], ...homes.map(([x, y, r]) => [x, y, r + 1] as [number, number, number])];
   const edge = C - 4;
-  for (const r of SIZES) {
-    let placed = false;
-    for (let tries = 0; tries < 400 && !placed; tries++) {
+  // Places one island of main radius r clear of every circle in `taken`, or null when 400 tries find no room.
+  const place = (r: number, rnd: () => number, taken: (readonly [number, number, number])[]): [number, number, number][] | null => {
+    for (let tries = 0; tries < 400; tries++) {
       // The island's own shape, about its main lobe at (0, 0).
       const shape: [number, number, number][] = [[0, 0, r]];
       const extra = r >= 12 ? 1 + Math.floor(rnd() * 3) : Math.floor(rnd() * 2);
@@ -59,18 +60,31 @@ export function drawIsles(seed: number): Isles | null {
         shape.push([Math.round(px + Math.cos(heading) * d), Math.round(py + Math.sin(heading) * d), lr]);
       }
       const x = Math.round((rnd() * 2 - 1) * (edge - r)), y = Math.round((rnd() * 2 - 1) * (edge - r));
-      const placedLobes = shape.map(([lx, ly, lr]) => [x + lx, y + ly, lr] as [number, number, number]);
+      const placed = shape.map(([lx, ly, lr]) => [x + lx, y + ly, lr] as [number, number, number]);
       // Inside the map, and clear of everything else by a strip of sea (the shore wanders by up to a sixth of a lobe).
-      const fits = placedLobes.every(([lx, ly, lr]) => Math.abs(lx) + lr * 1.17 < edge && Math.abs(ly) + lr * 1.17 < edge && taken.every(([tx, ty, tr]) => Math.hypot(lx - tx, ly - ty) > (lr + tr) * 1.17 + LIGHTHOUSE.gap));
-      if (!fits) continue;
-      taken.push(...placedLobes);
-      dark.push([x, y, r]);
-      lobes.push(placedLobes);
-      placed = true;
+      if (placed.every(([lx, ly, lr]) => Math.abs(lx) + lr * 1.17 < edge && Math.abs(ly) + lr * 1.17 < edge && taken.every(([tx, ty, tr]) => Math.hypot(lx - tx, ly - ty) > (lr + tr) * 1.17 + LIGHTHOUSE.gap))) return placed;
     }
-    if (!placed) return null;
+    return null;
+  };
+  // The big islands come first, while there is the most room for them.
+  const rnd = stream(seed * 7919 + 13), around: [number, number, number][] = [[0, 0, LIGHTHOUSE.light], ...homes.map(([x, y, r]) => [x, y, r + 1] as [number, number, number])];
+  const big: [number, number, number][][] = [];
+  for (const r of SIZES.slice(0, BIG)) {
+    const lobes = place(r, rnd, [...around, ...big.flat()]);
+    if (!lobes) return null;
+    big.push(lobes);
   }
-  return { light: LIGHTHOUSE.light, tiers: LIGHTHOUSE.tiers, dark, homes, lobes };
+  // Then the rest round them, from a fresh draw each time they won't all fit.
+  for (let again = 0; again < 40; again++) {
+    const more = stream(seed * 7919 + 13 + (again + 1) * 104729), lobes = [...big];
+    for (const r of SIZES.slice(BIG)) {
+      const placed = place(r, more, [...around, ...lobes.flat()]);
+      if (!placed) break;
+      lobes.push(placed);
+    }
+    if (lobes.length === SIZES.length) return { light: LIGHTHOUSE.light, tiers: LIGHTHOUSE.tiers, dark: lobes.map((l, i) => [l[0]![0], l[0]![1], SIZES[i]!] as const), homes, lobes };
+  }
+  return null;
 }
 
 /**
@@ -85,6 +99,7 @@ export const LIGHTHOUSE_SETS: Isles[] = (() => {
   }
   return sets;
 })();
+
 
 /** Which island set a round's seed plays: spread so that one round's set says nothing of the next's. */
 export function lighthouseSet(seed: number): number {

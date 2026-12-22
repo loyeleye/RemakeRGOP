@@ -268,7 +268,7 @@ export class Room {
         if (!this.game || this.phase !== "playing") return;
         const action = cleanAction(msg.action, this.game.wisps.length, this.game.board.width, this.game.board.height);
         const use = cleanUse(msg.use, this.game.board.width, this.game.board.height);
-        const hv = this.game.cart ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
+        const hv = this.game.braziers.length ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
         this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use, hv });
         return;
       }
@@ -537,7 +537,7 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
  * (the type sees to that), or the room would drop it and the button for it would do nothing.
  */
 const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "mask" | "quarter" | "spot" | "wisp" | "wisp or none" | "player"> = {
-  tent: "nothing", leave: "nothing", arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", ride: "nothing", strike: "player", release: "nothing",
+  tent: "nothing", leave: "nothing", arch: "mask", unmask: "nothing", dive: "quarter", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", ride: "nothing", board: "nothing", alight: "nothing", strike: "player", release: "nothing",
 };
 
 /** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */

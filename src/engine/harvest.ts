@@ -128,19 +128,29 @@ export type HarvestOrder =
   | { k: "dash"; x: number; y: number }
   | { k: "eat"; wisp: number }
   | { k: "unmask" }
+  /** Lighthouse Point: a mask by the drowned road dives, to surface on that hunting ground (a dark island, or PLAZA for the lighthouse island). */
+  | { k: "dive"; q: number }
   /** Kindle a wisp of your own: the one named, or with none named, the closest one within reach. */
   | { k: "burn"; wisp?: number }
   | { k: "ride" }
+  /** Lighthouse Point: step onto the Ferry from its dock while it waits there, and off it at a dock it has called at. */
+  | { k: "board" }
+  | { k: "alight" }
   | { k: "strike"; id: number };
 
 export interface HarvestRole {
-  role: "gatherer" | "picking" | "choosing" | "landing" | "mask" | "down";
+  /** ("aboard": riding the Ferry on Lighthouse Point, where nothing reaches them.) */
+  role: "gatherer" | "picking" | "choosing" | "landing" | "mask" | "down" | "aboard";
   /** The mask they wear, or last wore. */
   kind: MaskKind;
   /** The tick this role's clock started (picking, choosing, landing, down). */
   since: number;
   /** Down: the defender who put the mask out. */
   by?: number;
+  /** Down: the lighthouse beam put it out (Lighthouse Point). */
+  swept?: boolean;
+  /** Lighthouse Point: under the sea on the drowned road, from one end to the other, surfacing on the tick `at`. */
+  dive?: { from: Pt; to: Pt; at: number; q: number } | null;
   hover: Pt | null;
   land: Pt | null;
   quarter: number;
@@ -294,16 +304,132 @@ export function lightInto(plan: HarvestPlan, dx: number, dy: number): number {
   return bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
 }
 
-/** Is this spot (from the centre) on a light band? */
-export function inBand(plan: HarvestPlan, dx: number, dy: number): boolean {
-  // On the isles the homes are the lit ground.
-  if (plan.isles) return plan.isles.homes.some(([x, y, r]) => Math.hypot(dx - x, dy - y) <= r + 1);
+/**
+ * Lighthouse Point's beam. It turns clockwise once every `lap` ticks (90 seconds), pointing straight up at tick 0.
+ * Its half-width grows from `near` tiles at the lighthouse island's shore to `far` at the map's edge, `edge` tiles
+ * out. It never lights the lighthouse island itself. `warn` ticks ahead, the ground it is about to sweep shows.
+ */
+export const SWEEP = { lap: 150, near: 2, far: 8, edge: 140, warn: 8 } as const;
+
+/**
+ * Lighthouse Point's drowned road (Ladi, 22 Dec): an old causeway under the sea that only masks can take. Each
+ * dark island has one end of it, on its shore nearest the lighthouse; the lighthouse island has an end facing each
+ * island. A mask within `reach` tiles of an end dives, and surfaces at the far end `dive` ticks later, out of the
+ * beam's reach while it's under. It goes from its own island to the one across, or to the lighthouse island, and back.
+ */
+export const ROAD = { reach: 2, dive: 8 } as const;
+
+/**
+ * Lighthouse Point's Ferry (Ladi, 21 Dec). It goes round with the beam and calls at every dark island's dock once a
+ * lap, in the order the beam reaches them: it waits `wait` ticks at a dock (less where the next island is close
+ * behind, but never under 2), with calls at least `gap` ticks apart. A gatherer within `reach` tiles of the dock
+ * steps aboard while it waits, and off again at any dock it calls at. Its lamp keeps masks `lamp` tiles off the
+ * dock while it is in.
+ *
+ * Each dark island keeps a tally. A wisp banked at its brazier scores nothing on the spot: it adds `claim` to the
+ * tally for the guild that holds the island (a neutral island is claimed by it), and takes `claim` off for a rival;
+ * at 0 the island is neutral again. When the Ferry calls, the holder is paid the island's value, the island goes
+ * neutral and draws a new value from `value`[0] to `value`[1]. Bigger islands tend to draw more (Ladi, 22 Dec):
+ * the `big` biggest draw twice and keep the higher, the `big` smallest keep the lower, the rest draw once.
+ * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
+ */
+/** (`size`: the boat, long by wide, in tiles. `off`: how far off the dock, toward the lighthouse, its middle waits: half its width and the jetty.) */
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 4.75 } as const;
+
+/**
+ * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island, `home` at home (to kindle) and
+ * `light` on the lighthouse island, eight there between four guilds (Ladi, 22 Dec). Each of those lies on whichever
+ * of the island's three tiers the dice give it, one chance in three each, and again each time it comes back.
+ */
+export const POINT_WISPS = { isle: 3, light: 2, home: 2 } as const;
+
+/**
+ * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.
+ * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile a tick; every tick it is on one
+ * (within a tile) it takes `take` point from their guild, never below 0. It keeps `shy` tiles clear of a defender,
+ * who puts it out by coming within a tile; it is back `back` ticks later where it started. Masks it ignores.
+ */
+export const SHADES = { tiers: [4, 3, 1], see: 9, take: 1, shy: 4, back: 4 } as const;
+
+/** One of the Ferry's calls: at which island (its number among the dark ones), its dock, the tick of each lap it arrives and how long it waits. */
+export interface FerryCall { isle: number; dock: Pt; at: number; wait: number }
+
+/** The Ferry's round, from each island's dock: in the order the beam reaches them, spaced so that it can wait at each. */
+export function ferryRound(center: Pt, docks: readonly (Pt | null)[]): FerryCall[] {
+  const calls: FerryCall[] = [];
+  docks.forEach((dock, isle) => {
+    if (!dock) return;
+    const turn = (((Math.atan2(dock.y - center.y, dock.x - center.x) + Math.PI / 2) / (Math.PI * 2)) % 1 + 1) % 1;
+    calls.push({ isle, dock, at: Math.round(turn * SWEEP.lap) % SWEEP.lap, wait: FERRY.wait });
+  });
+  calls.sort((a, b) => a.at - b.at || a.isle - b.isle);
+  for (let i = 1; i < calls.length; i++) calls[i]!.at = Math.max(calls[i]!.at, calls[i - 1]!.at + FERRY.gap);
+  calls.forEach((c, i) => {
+    const next = i + 1 < calls.length ? calls[i + 1]!.at : calls[0]!.at + SWEEP.lap;
+    c.wait = Math.max(2, Math.min(FERRY.wait, next - c.at - 2));
+  });
+  return calls;
+}
+
+/**
+ * Where the Ferry is on a tick: at a dock (`docked`, the call's number, with `left` ticks until it goes), or on its way
+ * from call `from` to call `to`, a fraction `t` of the way there (`left` ticks until it arrives). `x`, `y` are in board tiles:
+ * FERRY.off tiles off the dock toward the lighthouse while it waits, and round with the beam between.
+ */
+export function ferryAt(center: Pt, calls: readonly FerryCall[], tick: number): { docked: number; from: number; to: number; t: number; left: number; x: number; y: number } | null {
+  const n = calls.length;
+  if (!n) return null;
+  const k = ((tick % SWEEP.lap) + SWEEP.lap) % SWEEP.lap;
+  // The last call it has reached, perhaps on the lap before.
+  let from = n - 1, since = k - (calls[n - 1]!.at - SWEEP.lap);
+  for (let i = 0; i < n; i++) if (calls[i]!.at <= k) (from = i), (since = k - calls[i]!.at);
+  const to = (from + 1) % n, a = calls[from]!, b = calls[to]!;
+  const off = (c: FerryCall) => {
+    const dx = center.x - c.dock.x, dy = center.y - c.dock.y, d = Math.hypot(dx, dy) || 1;
+    return { x: c.dock.x + (dx / d) * FERRY.off, y: c.dock.y + (dy / d) * FERRY.off };
+  };
+  const A = off(a);
+  if (since < a.wait) return { docked: from, from, to, t: 0, left: a.wait - since, x: A.x, y: A.y };
+  const gap = ((b.at - a.at + SWEEP.lap - 1) % SWEEP.lap) + 1 - a.wait, t = Math.min(1, (since - a.wait) / Math.max(1, gap)), B = off(b);
+  // Round the lighthouse, not straight across: the angle and the distance out each go evenly from one dock to the next.
+  const a0 = Math.atan2(A.y - center.y, A.x - center.x), r0 = Math.hypot(A.x - center.x, A.y - center.y), r1 = Math.hypot(B.x - center.x, B.y - center.y);
+  let turn = Math.atan2(B.y - center.y, B.x - center.x) - a0;
+  while (turn < -0.2) turn += Math.PI * 2;
+  const ang = a0 + turn * t, r = r0 + (r1 - r0) * t;
+  return { docked: -1, from, to, t, left: Math.max(1, Math.round(gap * (1 - t))), x: center.x + Math.cos(ang) * r, y: center.y + Math.sin(ang) * r };
+}
+
+/** Where the beam points on this tick, as an angle (screen axes: 0 is right, growing clockwise). */
+export function sweepAngle(tick: number): number {
+  return -Math.PI / 2 + (2 * Math.PI * tick) / SWEEP.lap;
+}
+
+/** The beam's half-width this far out from the centre. */
+export function sweepHalf(isles: Isles, r: number): number {
+  return SWEEP.near + (SWEEP.far - SWEEP.near) * Math.min(1, Math.max(0, (r - isles.light) / (SWEEP.edge - isles.light)));
+}
+
+/** Is this spot (from the centre) in the beam on this tick, or, with `ahead`, at any time in the next `ahead` ticks? */
+export function inSweep(plan: HarvestPlan, dx: number, dy: number, tick: number, ahead = 0): boolean {
+  const isles = plan.isles;
+  if (!isles) return false;
+  const r = Math.hypot(dx, dy);
+  if (r <= isles.light + 1) return false;
+  const a = Math.asin(Math.min(1, sweepHalf(isles, r) / r)), turn = 2 * Math.PI;
+  const d = ((((Math.atan2(dy, dx) - sweepAngle(tick)) % turn) + turn + Math.PI) % turn) - Math.PI;
+  return d >= -a && d <= (turn * ahead) / SWEEP.lap + a;
+}
+
+/** Is this spot (from the centre) on a light band? With a tick, Lighthouse Point's beam counts too. */
+export function inBand(plan: HarvestPlan, dx: number, dy: number, tick?: number): boolean {
+  // On the isles the homes are the lit ground, and the beam wherever it is.
+  if (plan.isles) return plan.isles.homes.some(([x, y, r]) => Math.hypot(dx - x, dy - y) <= r + 1) || (tick !== undefined && inSweep(plan, dx, dy, tick));
   return Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2 <= bandHalf(plan, dx, dy);
 }
 
 /** The quarter a spot (from the centre) is in: 0 top, 1 right, 2 bottom, 3 left, PLAZA (4) round the bonfire, or -1 on a band. */
-export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
-  if (plan.isles) return isleOf(plan.isles, dx, dy);
+export function quarterOf(plan: HarvestPlan, dx: number, dy: number, tick?: number): number {
+  if (plan.isles) return tick !== undefined && inSweep(plan, dx, dy, tick) ? -1 : isleOf(plan.isles, dx, dy);
   if (inBand(plan, dx, dy)) return -1;
   if (Math.hypot(dx, dy) < HARVEST.plaza) return PLAZA;
   return -dy > Math.abs(dx) ? 0 : dx > Math.abs(dy) ? 1 : dy > Math.abs(dx) ? 2 : 3;
@@ -313,8 +439,8 @@ export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
  * May a mask of this quarter be here? Anywhere in its own quarter, and in the plaza, which every quarter
  * opens onto; but a mask that went into the plaza from one quarter can only come back out into that one.
  */
-export function maskMay(plan: HarvestPlan, dx: number, dy: number, quarter: number): boolean {
-  const q = quarterOf(plan, dx, dy);
+export function maskMay(plan: HarvestPlan, dx: number, dy: number, quarter: number, tick?: number): boolean {
+  const q = quarterOf(plan, dx, dy, tick);
   if (quarter < 0) return false;
   // On the isles a mask may also go to the island straight across the ring (by the drowned road, when it is built).
   if (plan.isles && q >= ISLE0 && quarter >= ISLE0) return q === quarter || q === oppositeIsle(plan.isles, quarter) || q === PLAZA;

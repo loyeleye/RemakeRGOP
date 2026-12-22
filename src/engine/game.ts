@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, maskMay, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -403,6 +403,68 @@ export function nightSightOf(shrine: Shrine, snap: GameSnapshot, id: number): Ui
 }
 
 /**
+ * Lighthouse Point: may a mask of this island go by the drowned road between these two hunting grounds? Between
+ * its own island, the one across, and the lighthouse island (PLAZA), any way round.
+ */
+export function roadGoes(shrine: Shrine, quarter: number, from: number, to: number): boolean {
+  const isles = shrine.gimmicks.harvest?.isles;
+  if (!isles || quarter < ISLE0 || from === to) return false;
+  const ends = [quarter, oppositeIsle(isles, quarter), PLAZA];
+  return ends.includes(from) && ends.includes(to);
+}
+
+const ROAD_ENDS = new WeakMap<Board, Map<string, Pt | null>>();
+/**
+ * Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. On a dark island it's
+ * the one end, on the shore farthest from the lighthouse (the Ferry's dock is on the near shore: see dockOf, and the
+ * two are kept well apart); on the lighthouse island, the end on its shore facing that island.
+ */
+export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
+  const plan = shrine.gimmicks.harvest, isles = plan?.isles, b = shrine.board;
+  if (!plan || !isles) return null;
+  let ends = ROAD_ENDS.get(b);
+  if (!ends) ROAD_ENDS.set(b, (ends = new Map()));
+  const key = on === PLAZA ? `${on}>${toward}` : `${on}`;
+  if (ends.has(key)) return ends.get(key)!;
+  const c = b.center;
+  let best: Pt | null;
+  if (on === PLAZA) {
+    const isle = isles.dark[toward - ISLE0];
+    if (!isle) return null;
+    const r = Math.hypot(isle[0], isle[1]);
+    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false);
+  } else best = shoreSpot(shrine, on, c, true);
+  ends.set(key, best);
+  return best;
+}
+
+/** Lighthouse Point: the Ferry's dock on dark island `isle` (counted from 0), on its shore nearest the lighthouse. */
+export function dockOf(shrine: Shrine, isle: number): Pt | null {
+  const b = shrine.board;
+  if (!shrine.gimmicks.harvest?.isles) return null;
+  let ends = ROAD_ENDS.get(b);
+  if (!ends) ROAD_ENDS.set(b, (ends = new Map()));
+  const key = `dock${isle}`;
+  if (!ends.has(key)) ends.set(key, shoreSpot(shrine, ISLE0 + isle, b.center, false));
+  return ends.get(key)!;
+}
+
+/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. */
+function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean): Pt | null {
+  const plan = shrine.gimmicks.harvest!, b = shrine.board, c = b.center;
+  let best: Pt | null = null, bestD = Infinity;
+  for (let y = 0; y < b.height; y++)
+    for (let x = 0; x < b.width; x++) {
+      const q = pt(x, y);
+      if (!b.passable(q, Mover.Walker) || b.level(q) > 0 || b.tile(q) === Tile.Stair) continue;
+      if (harvestQuarter(plan, x - c.x, y - c.y) !== on) continue;
+      const d = Math.hypot(x - aim.x, y - aim.y) * (far ? -1 : 1);
+      if (d < bestD) (bestD = d), (best = q);
+    }
+  return best;
+}
+
+/**
  * Dark Harvest: what one lamplighter sees. The light bands are always in view, whole. Out in the dark
  * a lamplighter sees HARVEST.see tiles round themselves (thickets block it), a short way round their
  * guild-mates, and HARVEST.seeWisp round their guild's wisps. Null when the round isn't a harvest.
@@ -416,7 +478,7 @@ export function harvestSightOf(shrine: Shrine, snap: GameSnapshot, id: number): 
   if (me.hv?.role === "mask") {
     // A mask sees farther in the dark, but the light is a blinding wall: nothing on a band or past it.
     const seen = mazeSight(b, new Set(), at, [], { low: HARVEST.maskSee, high: HARVEST.maskSee });
-    for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (!maskMay(plan, x - c.x, y - c.y, me.hv.quarter ?? -1)) seen[y * W + x] = 0;
+    for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (!maskMay(plan, x - c.x, y - c.y, me.hv.quarter ?? -1, snap.tick)) seen[y * W + x] = 0;
     return seen;
   }
   const also: { x: number; y: number; r: number }[] = [];
@@ -425,7 +487,7 @@ export function harvestSightOf(shrine: Shrine, snap: GameSnapshot, id: number): 
   // Choosing where to land: a look at the ground round where they point.
   if (me.hv?.role === "choosing" && me.hv.hover) also.push({ x: me.hv.hover[0], y: me.hv.hover[1], r: HARVEST.hoverSee });
   const seen = mazeSight(b, new Set(), at, also, { low: HARVEST.see, high: HARVEST.see });
-  for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (inBand(plan, x - c.x, y - c.y)) seen[y * W + x] = 1;
+  for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (inBand(plan, x - c.x, y - c.y, snap.tick)) seen[y * W + x] = 1;
   return seen;
 }
 
@@ -894,7 +956,11 @@ export interface GameSnapshot {
    */
   harvest?: {
     cart: { x: number; y: number; px: number; py: number; i: number; pi: number; speed: number; shut: boolean } | null;
-    banked: { x: number; y: number; guild: Guild; points: number }[];
+    /** (`tally`: Lighthouse Point, a wisp put on a dark island's tally: how much it added for its guild, or took off a rival's.) */
+    banked: { x: number; y: number; guild: Guild; points: number; tally?: number }[];
+    /** Lighthouse Point: the Ferry (where it is, in tiles; the island it waits at or -1; the island it calls at next; ticks until it goes or arrives) and each dark island's [holder or -1, tally, value]. */
+    ferry?: { x: number; y: number; at: number; next: number; left: number; paid: { isle: number; guild: number; points: number }[]; /** The wisps aboard, by id: they are drawn on it. */ cargo: number[] } | null;
+    isles?: [number, number, number][];
     /** Points a mask's gaze stole this tick (sent to the two guilds it moved between). */
     stolen?: { x: number; y: number; from: Guild; to: Guild; who: number; by: number; points: number }[];
     /**
@@ -915,7 +981,7 @@ export interface GameSnapshot {
      * `by` is the defender who put a mask out, while it is down.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; by?: number; face: number; hum?: boolean; post?: boolean; charge?: number; held?: number; reach?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; by?: number; swept?: boolean; dive?: [number, number, number, number, number]; face: number; hum?: boolean; post?: boolean; charge?: number; held?: number; reach?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -1346,9 +1412,12 @@ export class Game {
     this.tick++;
     this.banks = [];
     this.harvestBanked = [];
+    this.ferryPaid = [];
     this.harvestStolen = [];
     this.harvestGazes = [];
     if (this.cart) this.cartTick();
+    if (this.ferryCalls.length) this.ferryTick();
+    if (this.harvesting && this.shrine.gimmicks.harvest?.isles) this.shadeTick();
     for (const w of this.wisps) w.pullers = [];
     if (this.opts.powerups) this.powerTick();
     if (this.opts.golden) (this.opts.harvest ? this.harvestGold() : this.goldTick());
@@ -1759,6 +1828,8 @@ export class Game {
 
   /** An offspring eats an orb: it is gone from where it was and appears somewhere new. True if it was solar charged. */
   private eatWisp(w: Wisp) {
+    // (A wisp aboard the Ferry is out of everything's reach.)
+    if (this.stowed.has(w.id)) return false;
     const full = w.solar > this.tick;
     // In Dark Harvest an eaten golden wisp is spent, as a banked one is: its quarter waits for the next.
     if (this.opts.harvest) w.golden = false;
@@ -1802,7 +1873,7 @@ export class Game {
   /** Is this tile on one of Dark Harvest's light bands? */
   onBand(q: Pt) {
     const plan = this.shrine.gimmicks.harvest, c = this.board.center;
-    return !!plan && inBand(plan, q.x - c.x, q.y - c.y);
+    return !!plan && inBand(plan, q.x - c.x, q.y - c.y, this.tick);
   }
 
   /** Dark Harvest: a gatherer who walks onto a lantern line's post takes the line, and slides to the far post. */
@@ -2165,7 +2236,71 @@ export class Game {
     }));
   }
 
+  private pointFields: Pt[][] | null = null;
+  /**
+   * Lighthouse Point: a wisp goes where its guild is shortest of them. Each guild keeps POINT_WISPS.isle on every dark
+   * island, .light on the lighthouse island (on any tier) and .home at home, so one banked comes back on the same ground.
+   */
+  private placePointWisp(w: Wisp, taken: Set<string>): boolean {
+    const plan = this.shrine.gimmicks.harvest, isles = plan?.isles;
+    if (!plan || !isles) return false;
+    const b = this.board, c = b.center, n = isles.dark.length, tiers = SHADES.tiers.length;
+    // Grounds: the dark islands, then the lighthouse island's tiers, then (last) home.
+    const ground = (q: Pt) => {
+      const r = harvestQuarter(plan, q.x - c.x, q.y - c.y);
+      return r >= ISLE0 ? r - ISLE0 : r === PLAZA ? n + Math.min(tiers - 1, b.level(q)) : n + tiers;
+    };
+    // (For the count, the lighthouse island is one ground: a guild's wisps there lie on any of its tiers.)
+    const one = (k: number) => (k < n ? k : k < n + tiers ? n : n + 1);
+    if (!this.pointFields) {
+      const fields: Pt[][] = Array.from({ length: n + tiers }, () => []);
+      for (const q of this.shrine.spawnField) {
+        const k = ground(q);
+        if (k < n || (k < n + tiers && b.level(q) === 0)) fields[k]!.push(q);
+      }
+      // The upper tiers are not in the shrine's field: any open floor there, off the stairs and the teleporters, a step clear of the braziers.
+      const W = b.width, gm = this.shrine.gimmicks;
+      const stones = new Set([...(gm.portals ?? []).flatMap(([ax, ay, bx, by]) => [ay! * W + ax!, by! * W + bx!]), ...(gm.escapes ?? []).map(([x, y]) => y! * W + x!)]);
+      const byBrazier = (q: Pt) => {
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (b.inside(pt(q.x + dx, q.y + dy)) && b.tile(pt(q.x + dx, q.y + dy)) === Tile.Brazier) return true;
+        return false;
+      };
+      for (let y = c.y - isles.light; y <= c.y + isles.light; y++)
+        for (let x = c.x - isles.light; x <= c.x + isles.light; x++) {
+          const q = pt(x, y);
+          if (!b.inside(q) || b.level(q) < 1 || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Stair || stones.has(y * W + x) || byBrazier(q)) continue;
+          if (harvestQuarter(plan, x - c.x, y - c.y) === PLAZA) fields[n + Math.min(tiers - 1, b.level(q))]!.push(q);
+        }
+      this.pointFields = fields;
+    }
+    const have = new Array<number>(n + 2).fill(0);
+    for (const o of this.wisps) if (o !== w && o.guild === w.guild) have[one(ground(o.pos))]!++;
+    const want = (k: number) => (k < n ? POINT_WISPS.isle : k === n ? POINT_WISPS.light : POINT_WISPS.home);
+    let short: number[] = [], most = 0;
+    for (let k = 0; k <= n + 1; k++) {
+      const d = want(k) - have[k]!;
+      if (d > most) (most = d), (short = [k]);
+      else if (d === most && d > 0) short.push(k);
+    }
+    if (!short.length) return false;
+    const k = short[this.rng.int(short.length)]!;
+    // On the lighthouse island the tier is drawn afresh, each as likely as the next.
+    const spots = k < n ? this.pointFields[k]! : k === n ? this.pointFields[n + this.rng.int(tiers)]! : this.shrine.wispSpawns[w.guild] ?? [];
+    const free = spots.filter((s) => !taken.has(key(s)));
+    const from = free.length ? free : spots;
+    if (!from.length) return false;
+    w.pos = from[this.rng.int(from.length)]!;
+    w.prev = w.pos;
+    w.target = null;
+    w.rimTicks = 0;
+    w.holder = null;
+    w.grip = Grip.Free;
+    taken.add(key(w.pos));
+    return true;
+  }
+
   private placeWisp(w: Wisp, taken: Set<string>) {
+    if (this.shrine.gimmicks.harvest?.isles && this.placePointWisp(w, taken)) return;
     // A big shrine keeps a couple of each guild's wisps by its own gate: a sure place to go when you're behind.
     const need = this.shrine.gateWisps;
     const gate = need ? this.gateSpots()[w.guild] : undefined;
@@ -2691,11 +2826,19 @@ export class Game {
   // ---------------------------------------------------------------- dark harvest
 
   /** Dark Harvest: every brazier, what a wisp banked there is worth, and whose home it is (-1 for anyone's). */
-  braziers: { pos: Pt; worth: number; home: number }[] = [];
+  braziers: { pos: Pt; worth: number; home: number; /** Lighthouse Point: the dark island (its number) whose tally a wisp banked here goes to. */ isle?: number }[] = [];
+  /** Lighthouse Point: the Ferry's calls, and each dark island's tally: who holds it (-1 for nobody), by how much, and what the Ferry pays for it. */
+  ferryCalls: FerryCall[] = [];
+  isleTally: { holder: number; tally: number; value: number }[] = [];
+  /** Lighthouse Point: the wisps riding the Ferry with a gatherer, by wisp, and the island payouts of this tick. */
+  private stowed = new Map<number, number>();
+  private ferryPaid: { isle: number; guild: number; points: number }[] = [];
+  /** Lighthouse Point: the nightshades put out, and the tick each comes back. */
+  private shadeBack = new Map<number, number>();
   /** The Harvest Cart: where on its rails it is and was, and the ticks of the wisps lately banked in it. */
   cart: { i: number; pi: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
   private rails: Pt[] = [];
-  private harvestBanked: { x: number; y: number; guild: Guild; points: number }[] = [];
+  private harvestBanked: { x: number; y: number; guild: Guild; points: number; tally?: number }[] = [];
   /** Points a mask's gaze stole this tick: where, from which guild to which, from whom and by whom. */
   private harvestStolen: { x: number; y: number; from: Guild; to: Guild; who: number; by: number; points: number }[] = [];
   private harvestGazes: { x: number; y: number; face: number; kind: MaskKind; len: number }[] = [];
@@ -2731,8 +2874,8 @@ export class Game {
       }
       return true;
     };
-    if (h.role === "mask") return maskMay(plan, at.x - c.x, at.y - c.y, h.quarter) && disc(p.pos, HARVEST.maskSee) && clear();
-    if (inBand(plan, at.x - c.x, at.y - c.y)) return true;
+    if (h.role === "mask") return maskMay(plan, at.x - c.x, at.y - c.y, h.quarter, this.tick) && disc(p.pos, HARVEST.maskSee) && clear();
+    if (inBand(plan, at.x - c.x, at.y - c.y, this.tick)) return true;
     if (disc(p.pos, HARVEST.see) && clear()) return true;
     if (h.role === "choosing" && h.hover && disc(h.hover, HARVEST.hoverSee)) return true;
     if (this.wisps.some((w) => w.guild === p.guild && disc(w.pos, HARVEST.seeWisp))) return true;
@@ -2758,7 +2901,7 @@ export class Game {
     if (!plan || p.id === q.id) return true;
     // (A mask just put out is seen where it fell for its first two ticks down, as in the snapshot.)
     if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask" && !(q.hv.role === "down" && this.tick - q.hv.since <= 1)) return false;
-    if (q.guild === p.guild && (p.hv?.role !== "mask" || maskMay(plan, q.pos.x - c.x, q.pos.y - c.y, p.hv.quarter))) return true;
+    if (q.guild === p.guild && (p.hv?.role !== "mask" || maskMay(plan, q.pos.x - c.x, q.pos.y - c.y, p.hv.quarter, this.tick))) return true;
     if (q.hv && q.guild !== p.guild && !this.maskShows(q.hv)) return false;
     if (!this.harvestSees(p, q.pos)) return false;
     return !(inGrass(plan, q.pos.x - c.x, q.pos.y - c.y) && cheb(p.pos, q.pos) > (p.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee));
@@ -2797,7 +2940,7 @@ export class Game {
   /** A mask's way to `to` without leaving its quarter: as near as its quarter lets it get. */
   private maskPath(from: Pt, to: Pt, quarter: number): Pt[] {
     const b = this.board, W = b.width, plan = this.shrine.gimmicks.harvest!, c = b.center;
-    const ok = (q: Pt) => b.inside(q) && b.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter);
+    const ok = (q: Pt) => b.inside(q) && b.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter, this.tick);
     const came = new Map<number, number>([[from.y * W + from.x, -1]]);
     const q = [from];
     let best = from, bestD = Math.hypot(from.x - to.x, from.y - to.y);
@@ -2866,8 +3009,19 @@ export class Game {
     g.at = this.tick + MASK.cage.charge;
   }
 
-  /** Do rivals see this mask? All but the cage, always. A cage only once its held catch is let go, until a moment after it comes down. */
+  /** Lighthouse Point: may a mask of this island go by the drowned road between these two hunting grounds? */
+  roadGoes(quarter: number, from: number, to: number): boolean {
+    return roadGoes(this.shrine, quarter, from, to);
+  }
+
+  /** Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. */
+  roadEnd(on: number, toward: number): Pt | null {
+    return roadEnd(this.shrine, on, toward);
+  }
+
+  /** Do rivals see this mask? All but the cage, always. A cage only once its held catch is let go, until a moment after it comes down. Never one under the sea. */
   maskShows(h: HarvestRole): boolean {
+    if (h.dive) return false;
     if (h.role !== "mask" || h.kind !== "cage") return true;
     return this.tick < h.shown || (h.charge !== null && h.charge.at !== null);
   }
@@ -2875,7 +3029,7 @@ export class Game {
   /** Ground a mask of this quarter can stand on. */
   private maskGround(q: Pt, quarter: number): boolean {
     const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
-    return this.board.inside(q) && this.board.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter);
+    return this.board.inside(q) && this.board.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter, this.tick) && !this.ferryLit(q);
   }
 
   /**
@@ -2933,7 +3087,7 @@ export class Game {
     const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy);
     if (!plan || !len) return null;
     const ok = (q: Pt) =>
-      !samePt(q, from) && Math.hypot(q.x - from.x, q.y - from.y) <= HARVEST.jump + 0.5 && b.inside(q) && b.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter);
+      !samePt(q, from) && Math.hypot(q.x - from.x, q.y - from.y) <= HARVEST.jump + 0.5 && b.inside(q) && b.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter, this.tick);
     for (let d = Math.min(HARVEST.jump, len); d > 0; d--) {
       const aim = pt(Math.round(from.x + (dx / len) * d), Math.round(from.y + (dy / len) * d));
       let best: Pt | null = null, bestD = Infinity;
@@ -2949,7 +3103,7 @@ export class Game {
 
   /** How many of a guild are behind a mask or on their way to one, inside the arch included: the ones `maskCap` counts. */
   private masksOf(guild: number): number {
-    return this.players.filter((q) => q.guild === guild && q.hv && q.hv.role !== "gatherer" && q.hv.role !== "down").length;
+    return this.players.filter((q) => q.guild === guild && q.hv && q.hv.role !== "gatherer" && q.hv.role !== "down" && q.hv.role !== "aboard").length;
   }
 
   private roleView(p: Lamplighter, h: HarvestRole): NonNullable<GameSnapshot["players"][number]["hv"]> {
@@ -2960,6 +3114,8 @@ export class Game {
       role: h.role,
       kind: h.role === "gatherer" ? undefined : h.kind,
       by: h.role === "down" ? h.by : undefined,
+      swept: h.role === "down" && h.swept ? true : undefined,
+      dive: h.dive ? ([h.dive.from.x, h.dive.from.y, h.dive.to.x, h.dive.to.y, h.dive.at - this.tick] as [number, number, number, number, number]) : undefined,
       ride: h.ride ? true : undefined,
       post: (h.role === "gatherer" && !h.ride && this.linePosts.size > 0 && this.linePostNear(p.pos) !== null) || undefined,
       face: h.face,
@@ -3020,6 +3176,23 @@ export class Game {
           h.lock = this.tick + HARVEST.lock;
         }
         return true;
+      case "aboard": {
+        // Lighthouse Point, on the Ferry: nothing reaches them. They step off at a dock it waits at.
+        still();
+        const dock = this.ferryDock();
+        if (o?.k === "alight" && dock) {
+          p.pos = p.prev = this.nearestFree(dock.dock, 0);
+          h.role = "gatherer";
+          h.since = this.tick;
+          for (const [w, rider] of this.stowed) {
+            if (rider !== p.id) continue;
+            this.stowed.delete(w);
+            const wisp = this.wisps[w];
+            if (wisp) (wisp.frozen = 0), (wisp.pos = wisp.prev = p.pos);
+          }
+        }
+        return true;
+      }
       case "picking":
         // Inside the arch, off the field: the masks are laid out, and nothing out there reaches them.
         still();
@@ -3033,7 +3206,8 @@ export class Game {
         still();
         // Two steps. First a quarter, seeing nothing new; it is final, and the clock starts again.
         // Then a spot in it, with a look round wherever they point, in that quarter only.
-        const inQ = (x: number, y: number) => maskMay(plan, x - c.x, y - c.y, h.quarter);
+        // (Not where the beam is, or is about to be.)
+        const inQ = (x: number, y: number) => maskMay(plan, x - c.x, y - c.y, h.quarter, this.tick) && !inSweep(plan, x - c.x, y - c.y, this.tick, SWEEP.warn);
         if (h.quarter < 0) {
           if (o?.k === "quarter" && regionsOf(plan).includes(o.q)) (h.quarter = o.q), (h.since = this.tick);
         } else if (o?.k === "hover" && this.board.inside(pt(o.x, o.y)) && inQ(o.x, o.y)) h.hover = pt(o.x, o.y);
@@ -3073,6 +3247,38 @@ export class Game {
         }
         return true;
       case "mask":
+        // Lighthouse Point: under the sea on the drowned road, until it surfaces at the far end.
+        if (h.dive) {
+          still();
+          if (this.tick >= h.dive.at) {
+            p.pos = p.prev = h.dive.to;
+            p.moved = true;
+            h.dive = null;
+          }
+          return true;
+        }
+        if (plan.isles && o?.k === "dive" && h.back < 0 && !h.jump && !h.dash && h.charge === null && h.eat === null) {
+          const here = harvestQuarter(plan, p.pos.x - c.x, p.pos.y - c.y), from = this.roadEnd(here, o.q), to = this.roadEnd(o.q, here);
+          if (from && to && this.roadGoes(h.quarter, here, o.q) && cheb(p.pos, from) <= ROAD.reach) {
+            still();
+            h.dive = { from: p.pos, to, at: this.tick + ROAD.dive, q: o.q };
+            return true;
+          }
+        }
+        // Lighthouse Point: the beam puts out any mask it reaches.
+        if (plan.isles && (inSweep(plan, p.pos.x - c.x, p.pos.y - c.y, this.tick) || this.ferryLit(p.pos))) {
+          h.role = "down";
+          h.since = this.tick;
+          h.by = undefined;
+          h.swept = true;
+          h.charge = null;
+          h.jump = null;
+          h.dash = null;
+          h.stuck = 0;
+          h.eat = null;
+          h.back = -1;
+          return false;
+        }
         return this.maskTick(p, h, cmd);
       case "gatherer": {
         if (h.ride) {
@@ -3095,6 +3301,26 @@ export class Game {
           if (o.k === "tent") (h.role = "picking"), (h.since = this.tick);
           else this.throughArch(h, o.kind);
           return true;
+        }
+        if (o?.k === "board") {
+          // Lighthouse Point: onto the Ferry from its dock, with the wisps their staff holds.
+          const dock = this.ferryDock();
+          if (dock && cheb(p.pos, dock.dock) <= FERRY.reach) {
+            for (const w of this.wisps) {
+              if (w.holder !== p.id || this.stowed.has(w.id)) continue;
+              this.letGo(w);
+              w.target = null;
+              w.frozen = this.tick + 2;
+              w.pos = w.prev = dock.dock;
+              this.stowed.set(w.id, p.id);
+            }
+            still();
+            p.pos = p.prev = dock.dock;
+            h.role = "aboard";
+            h.since = this.tick;
+            h.strike = null;
+            return true;
+          }
         }
         if (o?.k === "ride" && h.rode !== this.tick) {
           // Ride, from beside a post: a step onto it and off along the line, no aiming at the post tile needed.
@@ -3140,6 +3366,7 @@ export class Game {
             t.hv.role = "down";
             t.hv.since = this.tick;
             t.hv.by = p.id;
+            t.hv.swept = false;
             t.hv.charge = null;
             t.hv.jump = null;
             t.hv.dash = null;
@@ -3434,6 +3661,7 @@ export class Game {
       const corner = Math.abs(Math.abs(h.x - c.x) - plan.home) <= 1 && Math.abs(Math.abs(h.y - c.y) - plan.home) <= 1;
       return { pos: h, worth: corner ? HARVEST.home : HARVEST.quarter, home: corner ? (home >= 0 ? home : -2) : -1 };
     });
+    if (plan.isles) this.lighthouseSetup();
     this.rails = railLoop(this.board, plan);
     // The cart sets off from somewhere new each game: anywhere on its rails out in the dark. (Lighthouse Point has no cart.)
     const outs = this.rails.map((q, i) => i).filter((i) => !this.onBand(this.rails[i]!) && cheb(this.rails[i]!, c) > 12);
@@ -3451,6 +3679,168 @@ export class Game {
       this.linePosts.set(B.y * this.board.width + B.x, A);
     }
     for (const p of this.players) p.hv = this.freshRole();
+  }
+
+  /**
+   * Lighthouse Point: what each brazier is, the Ferry's round, every island's first value and the nightshades.
+   * Homes score nothing; a dark island's braziers feed its tally; the lighthouse island's pay at once.
+   */
+  private lighthouseSetup() {
+    const plan = this.shrine.gimmicks.harvest!, isles = plan.isles!, c = this.board.center;
+    for (const z of this.braziers) {
+      const q = harvestQuarter(plan, z.pos.x - c.x, z.pos.y - c.y);
+      if (z.home !== -1) z.worth = 0;
+      else if (q >= ISLE0) (z.isle = q - ISLE0), (z.worth = 1);
+      else z.worth = cheb(z.pos, c) <= 1 ? FERRY.top : FERRY.tier;
+    }
+    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)));
+    this.isleTally = isles.dark.map((_, i) => ({ holder: -1, tally: 0, value: this.isleValue(i) }));
+    // Nightshades: so many to a tier, spread round it, each on open ground of its own tier.
+    const b = this.board, rings = [[isles.tiers[0] + 2, isles.light - 2], [isles.tiers[1] + 2, isles.tiers[0] - 2], [3, isles.tiers[1] - 2]] as const;
+    this.standers = [];
+    SHADES.tiers.forEach((n, tier) => {
+      const [from, to] = rings[tier]!, start = this.rng.next() * Math.PI * 2;
+      for (let k = 0; k < n; k++) {
+        const a = start + (k / n) * Math.PI * 2, r = (from + to) / 2;
+        const want = pt(Math.round(c.x + Math.cos(a) * r), Math.round(c.y + Math.sin(a) * r));
+        let home: Pt | null = null, best = Infinity;
+        for (let dy = -3; dy <= 3; dy++)
+          for (let dx = -3; dx <= 3; dx++) {
+            const q = pt(want.x + dx, want.y + dy), d = Math.hypot(dx, dy);
+            if (d < best && b.inside(q) && b.passable(q, Mover.Walker) && b.level(q) === tier && b.tile(q) !== Tile.Stair && !this.stones.has(q.y * b.width + q.x) && !this.escapes.has(q.y * b.width + q.x)) (home = q), (best = d);
+          }
+        if (home) this.standers.push({ id: this.standerIds++, home, pos: home, prev: home, out: false });
+      }
+    });
+  }
+
+  /** A dark island's next value. The bigger islands (the first of them) tend to draw more, the smallest less; none is sure of it. */
+  private isleValue(i: number): number {
+    const [lo, hi] = FERRY.value, draw = () => lo + this.rng.int(hi - lo + 1), n = this.shrine.gimmicks.harvest!.isles!.dark.length;
+    return i < FERRY.big ? Math.max(draw(), draw()) : i >= n - FERRY.big ? Math.min(draw(), draw()) : draw();
+  }
+
+  /** The Ferry and the island tallies, for the snapshot. */
+  private ferryView(): { ferry?: NonNullable<GameSnapshot["harvest"]>["ferry"]; isles?: [number, number, number][] } {
+    const f = this.ferryNow();
+    if (!f) return {};
+    return {
+      ferry: { x: f.x, y: f.y, at: f.docked >= 0 ? this.ferryCalls[f.docked]!.isle : -1, next: this.ferryCalls[f.docked >= 0 ? f.docked : f.to]!.isle, left: f.left, paid: this.ferryPaid, cargo: [...this.stowed.keys()] },
+      isles: this.isleTally.map((t) => [t.holder, t.tally, t.value] as [number, number, number]),
+    };
+  }
+
+  /** Where the Ferry is this tick (see ferryAt), or null where there is none. */
+  ferryNow() {
+    return this.ferryCalls.length ? ferryAt(this.board.center, this.ferryCalls, this.tick) : null;
+  }
+
+  /** The dock the Ferry is waiting at, or null while it is under way. */
+  ferryDock(): FerryCall | null {
+    const f = this.ferryNow();
+    return f && f.docked >= 0 ? this.ferryCalls[f.docked]! : null;
+  }
+
+  /** Is this tile in the light of the Ferry's lamp: by the dock it waits at? No mask may stand there. */
+  ferryLit(q: Pt): boolean {
+    const d = this.ferryDock();
+    return !!d && Math.hypot(q.x - d.dock.x, q.y - d.dock.y) <= FERRY.lamp;
+  }
+
+  /**
+   * The Ferry's tick. On the tick it reaches a dock it collects the island: the guild holding it is paid its value,
+   * the island goes neutral and draws a new one. Its riders come ashore onto the dock with it (still aboard, until
+   * they step off), and the wisps they brought stay with them.
+   */
+  private ferryTick() {
+    const f = this.ferryNow();
+    if (!f) return;
+    if (f.docked >= 0 && f.left === this.ferryCalls[f.docked]!.wait) {
+      const call = this.ferryCalls[f.docked]!, isle = this.isleTally[call.isle]!;
+      if (isle.holder >= 0 && isle.tally > 0) {
+        this.scores[isle.holder] = (this.scores[isle.holder] ?? 0) + isle.value;
+        this.ferryPaid.push({ isle: call.isle, guild: isle.holder, points: isle.value });
+        const z = this.braziers.find((k) => k.isle === call.isle);
+        if (z) this.harvestBanked.push({ x: z.pos.x, y: z.pos.y, guild: isle.holder as Guild, points: isle.value });
+      }
+      isle.holder = -1;
+      isle.tally = 0;
+      isle.value = this.isleValue(call.isle);
+      for (const p of this.players) if (p.hv?.role === "aboard") p.pos = p.prev = call.dock;
+    }
+    for (const [w, rider] of this.stowed) {
+      const wisp = this.wisps[w], p = this.players.find((q) => q.id === rider);
+      if (!wisp || !p || p.hv?.role !== "aboard") {
+        this.stowed.delete(w);
+        if (wisp) wisp.frozen = 0;
+        continue;
+      }
+      wisp.pos = wisp.prev = p.pos;
+      wisp.target = null;
+      wisp.frozen = this.tick + 2;
+    }
+  }
+
+  /**
+   * The nightshades of the lighthouse island. Each keeps to its own tier: it comes a tile a tick for the nearest
+   * gatherer it sees there, keeps clear of defenders (who put it out from a tile off), and wanders when it sees nobody.
+   * Each one on a gatherer takes a point from their guild that tick. One put out is back a few ticks later at its post.
+   */
+  private shadeTick() {
+    const b = this.board, plan = this.shrine.gimmicks.harvest!, c = b.center;
+    const onIsle = (q: Pt) => harvestQuarter(plan, q.x - c.x, q.y - c.y) === PLAZA;
+    const prey = this.players.filter((p) => p.hv?.role === "gatherer" && !p.hv.ride && onIsle(p.pos));
+    const defenders = prey.filter((p) => p.hv!.defUntil > this.tick), gatherers = prey.filter((p) => p.hv!.defUntil <= this.tick);
+    const taken = new Set(this.standers.filter((s) => !s.out).map((s) => key(s.pos)));
+    for (const s of this.standers) {
+      if (s.out) {
+        if ((this.shadeBack.get(s.id) ?? 0) <= this.tick && !taken.has(key(s.home))) (s.out = false), (s.pos = s.prev = s.home), taken.add(key(s.home));
+        continue;
+      }
+      s.prev = s.pos;
+      // A defender within a tile puts it out.
+      if (defenders.some((d) => cheb(d.pos, s.pos) <= 1)) {
+        s.out = true;
+        taken.delete(key(s.pos));
+        this.shadeBack.set(s.id, this.tick + SHADES.back);
+        continue;
+      }
+      const tier = b.level(s.home), dist = (q: Pt, p: Pt) => Math.hypot(q.x - p.x, q.y - p.y);
+      const fear = defenders.filter((d) => dist(d.pos, s.pos) <= SHADES.shy + 1);
+      const target = gatherers.filter((g) => dist(g.pos, s.pos) <= SHADES.see).sort((x, y) => dist(x.pos, s.pos) - dist(y.pos, s.pos) || x.id - y.id)[0];
+      const steps: Pt[] = [];
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const q = pt(s.pos.x + dx, s.pos.y + dy);
+          if (b.inside(q) && b.canStep(s.pos, dx, dy, Mover.Walker) && b.level(q) === tier && b.tile(q) !== Tile.Stair && onIsle(q) && !taken.has(key(q))) steps.push(q);
+        }
+      let next: Pt | null = null;
+      const nearestFear = (q: Pt) => Math.min(...fear.map((d) => dist(d.pos, q)));
+      if (fear.length) {
+        // Away from the light.
+        const best = steps.sort((x, y) => nearestFear(y) - nearestFear(x))[0];
+        if (best && nearestFear(best) > nearestFear(s.pos)) next = best;
+      } else if (target) {
+        if (cheb(target.pos, s.pos) > 1) {
+          const best = steps.sort((x, y) => dist(x, target.pos) - dist(y, target.pos))[0];
+          if (best && dist(best, target.pos) < dist(s.pos, target.pos)) next = best;
+        }
+      } else if (steps.length && this.rng.int(3) === 0) {
+        // Nobody in sight: it drifts about, never far from its post.
+        const near = steps.filter((q) => dist(q, s.home) <= 7);
+        if (near.length) next = near[this.rng.int(near.length)]!;
+      }
+      if (next) (taken.delete(key(s.pos)), (s.pos = next), taken.add(key(next)));
+      for (const g of gatherers) {
+        if (cheb(g.pos, s.pos) > 1 || b.level(g.pos) !== tier) continue;
+        const had = this.scores[g.guild] ?? 0, loss = Math.min(had, SHADES.take);
+        this.scores[g.guild] = had - loss;
+        g.hurtAt = this.tick;
+        g.hurtBy = "shade";
+        if (loss > 0) this.harvestBanked.push({ x: g.pos.x, y: g.pos.y, guild: g.guild, points: -loss });
+      }
+    }
   }
 
   /** The cart's speed now, in tiles a tick: faster for every wisp banked in it lately, so it can't be camped. */
@@ -3493,13 +3883,13 @@ export class Game {
   private harvestBank(w: Wisp): boolean {
     if (w.frozen > this.tick) return false;
     const near = (q: Pt) => Math.hypot(q.x - w.pos.x, q.y - w.pos.y) <= HARVEST.bank + (this.board.tile(q) === Tile.Brazier ? 1 : 0);
-    let worth = 0, at: Pt | null = null;
+    let worth = 0, at: Pt | null = null, isle: number | undefined;
     const cartAt = this.cart && this.rails[this.cart.i];
     // The cart takes any wisp by the rails as it rolls past, pushed there or held (none appears there by itself).
     if (cartAt && !this.cartShut() && this.cart!.swept.some(near)) (worth = HARVEST.cartWorth), (at = cartAt);
     else {
-      const b = this.braziers.find((z) => (z.home === -1 || z.home === w.guild) && near(z.pos));
-      if (b) (worth = b.worth), (at = b.pos);
+      const b = this.braziers.find((z) => z.worth > 0 && (z.home === -1 || z.home === w.guild) && near(z.pos));
+      if (b) (worth = b.worth), (at = b.pos), (isle = b.isle);
     }
     if (!at) return false;
     const g = w.guild, before = this.scores[g]!;
@@ -3510,6 +3900,15 @@ export class Game {
     const base = this.scores[g]! - before, points = base * worth;
     if (at === cartAt) this.cart!.banks.push({ tick: this.tick, points: base });
     this.scores[g] = before + points;
+    if (isle !== undefined && this.isleTally[isle]) {
+      // Lighthouse Point: a dark island's brazier scores nothing now. The wisp goes on the island's tally: for its
+      // holder (or to claim it), or against a rival's hold. The Ferry pays the holder when it calls.
+      const t = this.isleTally[isle]!, by = base * FERRY.claim;
+      this.scores[g] = before;
+      if (t.holder === g || t.holder < 0 || t.tally <= 0) (t.holder = g), (t.tally = Math.max(0, t.tally) + by);
+      else if ((t.tally -= by) <= 0) (t.tally = 0), (t.holder = -1);
+      this.harvestBanked.push({ x: at.x, y: at.y, guild: g, points: 0, tally: t.holder === g ? by : -by });
+    } else
     this.harvestBanked.push({ x: at.x, y: at.y, guild: g, points });
     this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
     w.prev = w.pos;
@@ -4460,7 +4859,7 @@ export class Game {
       // Dark Harvest: like a mask, it keeps to the dark quarter it stands in. It never steps or leaps onto the cross,
       // and it doesn't set off after anything it would have to cross the light to reach.
       const home = plan ? harvestQuarter(plan, e.pos.x - mid.x, e.pos.y - mid.y) : -1;
-      const may = (q: Pt) => !plan || maskMay(plan, q.x - mid.x, q.y - mid.y, home);
+      const may = (q: Pt) => !plan || maskMay(plan, q.x - mid.x, q.y - mid.y, home, this.tick);
       const leapTo = (aim: Pt) => (plan ? this.maskLanding(e.pos, aim, home) : this.landing(aim));
       // Staring, as run 4's eye: it stands and turns after its target while the eye charges,
       // then its gaze holds a few ticks, sweeping after them, and catches everyone in its cone.
@@ -4738,11 +5137,11 @@ export class Game {
       // out is seen where it fell for its first two ticks down, for whoever can see the spot, so it can be seen to go.
       // So is a rival's cage, until it shows itself.
       const fell = (h: NonNullable<GameSnapshot["players"][number]["hv"]>) => h.role === "down" && (h.left ?? 0) >= HARVEST.down - 1;
-      const out = (p: GameSnapshot["players"][number]) => !!p.hv && ((p.hv.role !== "gatherer" && p.hv.role !== "mask" && !fell(p.hv)) || (!!p.hv.unseen && p.guild !== guild));
+      const out = (p: GameSnapshot["players"][number]) => !!p.hv && ((p.hv.role !== "gatherer" && p.hv.role !== "mask" && p.hv.role !== "aboard" && !fell(p.hv)) || (!!p.hv.unseen && p.guild !== guild));
       // To a mask the cross is a blinding light: it sees nothing on a band or past one, its own guild's
       // lamplighters, masks and wisps included. Everyone else always knows where their own guild is.
       const blind = self.hv?.role === "mask" ? self.hv.quarter : undefined;
-      const ours = (x: number, y: number) => blind === undefined || maskMay(plan, Math.round(x) - c.x, Math.round(y) - c.y, blind);
+      const ours = (x: number, y: number) => blind === undefined || maskMay(plan, Math.round(x) - c.x, Math.round(y) - c.y, blind, this.tick);
       // A rival cage charging nearby is heard before it is seen: a lamplighter within `cageHear` tiles is told
       // something is charging close by, but not where.
       const hum =
@@ -4751,10 +5150,13 @@ export class Game {
       return {
         ...whole,
         players: whole.players
-          .filter((p) => p.id === id || (!out(p) && ((p.guild === guild && ours(p.x, p.y)) || (at(p.x, p.y) && !hidden(p)))))
+          .filter((p) => p.id === id || (!out(p) && (p.hv?.role === "aboard" || (p.guild === guild && ours(p.x, p.y)) || (at(p.x, p.y) && !hidden(p)))))
           .map((p) => (!p.hv ? p : p.id === id ? (hum ? { ...p, hv: { ...p.hv, hum: true } } : p) : { ...p, hv: { ...p.hv, lock: undefined, full: undefined, hover: undefined, jumpIn: undefined } })),
-        wisps: whole.wisps.filter((w) => (w.guild === guild && ours(w.x, w.y)) || at(w.x, w.y)),
+        wisps: whole.wisps.filter((w) => (w.guild === guild && ours(w.x, w.y)) || at(w.x, w.y) || !!hv.ferry?.cargo.includes(w.id)),
+        // A nightshade shows from a little farther off than the ground does, so it is seen coming.
+        standers: whole.standers?.filter((s) => at(s.x, s.y) || Math.hypot(s.x - self.x, s.y - self.y) <= SHADES.see),
         harvest: {
+          ...hv,
           cart: cart && at(cart.x, cart.y) ? cart : null,
           banked: hv.banked.filter((k) => (k.guild === guild && ours(k.x, k.y)) || at(k.x, k.y)),
           stolen: hv.stolen?.filter((k) => k.from === guild || k.to === guild),
@@ -4876,7 +5278,7 @@ export class Game {
             },
           }
         : {}),
-      ...(this.shrine.gimmicks.harvest && this.opts.harvest ? { harvest: { cart: this.cart ? { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() } : null, banked: this.harvestBanked, stolen: this.harvestStolen,
+      ...(this.shrine.gimmicks.harvest && this.opts.harvest ? { harvest: { cart: this.cart ? { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() } : null, banked: this.harvestBanked, stolen: this.harvestStolen, ...this.ferryView(),
         marks: [
           ...this.players.filter((p) => p.hv?.role === "landing").map((p) => ({ x: p.hv!.land!.x, y: p.hv!.land!.y, left: Math.max(0, HARVEST.warn - (this.tick - p.hv!.since)), by: p.id })),
           ...this.jumpMarks(),
@@ -4900,7 +5302,7 @@ export class Game {
         ? {
             tokens: this.tokens.map((t) => ({ ...t })),
             walls: this.walls.map((w) => ({ x: w.x, y: w.y, left: w.until - this.tick })),
-            frozen: this.wisps.filter((w) => w.frozen > this.tick).map((w) => [w.id, w.frozen - this.tick] as [number, number]),
+            frozen: this.wisps.filter((w) => w.frozen > this.tick && !this.stowed.has(w.id)).map((w) => [w.id, w.frozen - this.tick] as [number, number]),
             pulses: this.pulses,
             solar: this.wisps.filter((w) => w.solar > this.tick).map((w) => [w.id, w.solar - this.tick] as [number, number]),
             chain: this.wisps.filter((w) => w.lead !== null).map((w) => [w.id, w.lead!] as [number, number]),
