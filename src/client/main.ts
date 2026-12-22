@@ -1,7 +1,7 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, dockOf, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, dockOf, dockWay, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, beamSound, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { FERRY, ferryRound, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
+import { FERRY, ferryBerth, ferryRound, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -1017,7 +1017,7 @@ function ferryCalls(): ReturnType<typeof ferryRound> {
   if (key !== hvCallsKey) {
     const shrine = shrineFor(room.shrine, room.teams, room.seed), isles = shrine.gimmicks.harvest?.isles;
     hvCallsKey = key;
-    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => dockOf(shrine, i))) : [];
+    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => dockOf(shrine, i)), isles.dark.map((_, i) => dockWay(shrine, i))) : [];
   }
   return hvCalls;
 }
@@ -1034,6 +1034,9 @@ function ferryRiders(now: GameSnapshot) {
   const from = ferryWas && ferryWas.tick === now.tick - 1 ? ferryWas : f;
   // Each rider has a place on the deck (four across, in rows along it), turned with the boat; cargo lies down its middle.
   if (Math.hypot(f.x - from.x, f.y - from.y) > 0.05) ferryHead = Math.atan2(f.y - from.y, f.x - from.x);
+  // (At a dock it lies broadside to the pier, as it is drawn.)
+  const berth = f.at >= 0 ? ferryCalls().find((k) => k.isle === f.at) : undefined;
+  if (berth) ferryHead = ferryBerth(berth, ferryHead);
   const ux = Math.cos(ferryHead), uy = Math.sin(ferryHead), rows = Math.max(1, Math.floor((FERRY.size[0] - 2.5) / 1.2) + 1);
   const place = (i: number, across: number) => {
     const along = ((i % rows) - (rows - 1) / 2) * 1.2;
@@ -1194,6 +1197,8 @@ function renderHarvest() {
       if (h.role !== "landing" && hvScale) (cam.scale = hvScale), (hvScale = 0);
     }
     if (h.role === "landing") cam.follow = false;
+    // Sent home: the view goes with you at once, wherever you had moved it to.
+    if (h.role === "down") cam.follow = true;
     // Put out by a defender: the screen goes white for a moment as the mask goes into the light, and you are told who.
     if (h.role === "down" && hvRole === "mask") {
       putOutFlash();
@@ -2039,6 +2044,8 @@ const stickEnd = () => {
 stick.addEventListener("pointerup", stickEnd);
 stick.addEventListener("pointercancel", stickEnd);
 /** The tick of the last teleport the camera answered, and whether the viewer was on a caravan last frame. */
+/** Where you stood at the last tick seen, to notice being moved a long way at once. */
+let jumpAt: { x: number; y: number; tick: number } | null = null;
 let portSeen = -1;
 let wasRiding = false;
 $("ride-cam").onclick = () => {
@@ -2691,6 +2698,9 @@ function frame(now: number) {
   const ride = snap.caravans?.find((c) => c.riders.includes(me));
   if (mine?.port && portSeen !== snap.tick) cam.follow = true;
   if (mine?.port) portSeen = snap.tick;
+  // Moved a long way in one step (sent home by a hit, surfaced from a dive): the view finds you again.
+  if (mine && jumpAt && jumpAt.tick !== snap.tick && Math.max(Math.abs(mine.x - jumpAt.x), Math.abs(mine.y - jumpAt.y)) > 8) cam.follow = true;
+  if (mine && jumpAt?.tick !== snap.tick) jumpAt = { x: mine.x, y: mine.y, tick: snap.tick };
   if (ride && !wasRiding) cam.follow = true;
   if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
   wasRiding = !!ride;

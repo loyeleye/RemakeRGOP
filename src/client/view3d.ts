@@ -19,9 +19,9 @@ import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.j
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, FERRY, ferryRound, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1595,6 +1595,9 @@ function glowSprite(color: string, size: number, opacity = 1) {
   return s;
 }
 
+/** Lighthouse Point: whether teleporters that lead to the lighthouse island get their own red stone (models/lighthouse-point/danger-stone.glb). On since Ladi okayed the Sogni take (22 Dec). */
+const DANGER_STONE = true;
+
 /** Dark Harvest: a defender's light. How far it reaches over the ground (tiles), and how finely its sheet is cut. */
 const WARD = { color: "#ffb45a", reach: 2.6, rings: 6, seg: 28, halo: 3.1 };
 /** How strongly each part shows at full strength: the halo, the pool on the ground, and the pool over what stands in it. */
@@ -1994,7 +1997,7 @@ export class World {
   /** Lighthouse Point: the lighthouse, the Ferry and its docks, each island's value over its brazier, and the nightshades. */
   /** Lighthouse Point: how high the Ferry's deck is over the water, for whoever rides it (it goes by which boat is drawn). */
   private ferryDeck = 0.85;
-  private point: { all: THREE.Group; boat: THREE.Group; lamp: THREE.Mesh; labels: { sp: THREE.Sprite; cv: HTMLCanvasElement; tex: THREE.CanvasTexture; key: string }[]; shades: Map<number, THREE.Sprite>; was: { x: number; y: number; tick: number } | null; at: { x: number; y: number } | null } | null = null;
+  private point: { all: THREE.Group; boat: THREE.Group; calls: FerryCall[]; lamp: THREE.Mesh; labels: { sp: THREE.Sprite; cv: HTMLCanvasElement; tex: THREE.CanvasTexture; key: string }[]; shades: Map<number, THREE.Sprite>; was: { x: number; y: number; tick: number } | null; at: { x: number; y: number } | null } | null = null;
   /** The glare is drawn by itself, over the finished frame: in the main scene its white would bloom across the whole screen. */
   private glareScene = new THREE.Scene();
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
@@ -2523,6 +2526,14 @@ export class World {
             mat.userData.toned = true;
             mat.color.multiplyScalar(0.5);
             if (mat.emissiveIntensity) mat.emissiveIntensity *= 0.45;
+          }
+          // (Lighthouse Point's teleporter stones stand in the dark under their own coloured glow: the stone is lifted
+          // well clear of black and its carved rune burns bright, or neither reads from above.)
+          if (mat && name.endsWith("-stone") && name.includes("/") && !mat.userData.lifted && (!mat.map || mat.name === "stone_rune")) {
+            mat.userData.lifted = true;
+            if (mat.name === "stone_rune") mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 3);
+            else (mat.color.multiplyScalar(2.6), mat.emissive.set("#6a6458"), (mat.emissiveIntensity = 1));
+            return;
           }
           // (A piece coloured by its vertices has no picture to glow with: it is brightened, and given a faint even glow.)
           if (mat && !mat.userData.lifted && !mat.map && mat.vertexColors) {
@@ -3126,13 +3137,17 @@ export class World {
     lay("flower-clump", flowers, false);
 
     // Teleport stones: an old carved standing stone in a violet pool of light.
-    // (Lighthouse Point's teleporters, one way only, are the same stones, standing only where they're stepped on;
-    // its escape teleporters home have a gold pool instead.)
-    const stones: Spot[] = [];
+    // (Lighthouse Point's teleporters, one way only, stand only where they're stepped on; its escapes home have a gold pool.)
+    const stones: Spot[] = [], homeStones: Spot[] = [], dangerStones: Spot[] = [];
     const pads: [number, number, string, string][] = [
       ...(shrine.gimmicks.stones ?? []).flatMap(([ax, ay, bx, by]) => [[ax!, ay!], [bx!, by!]]),
-      ...(shrine.gimmicks.portals ?? []).map(([x, y]) => [x!, y!]),
     ].map(([x, y]) => [x!, y!, "#b478ff", "rgba(150,90,255,0.5)"]);
+    // (A teleporter that lands you on the lighthouse island, among the nightshades, is marked for danger: red, on a stone of its own. Ladi, 22 Dec.)
+    for (const [x, y, tx, ty] of shrine.gimmicks.portals ?? []) {
+      // (Held back until its stone is approved: DANGER_STONE turns the red marking and the model on together.)
+      const toLight = DANGER_STONE && !!plan.isles && Math.hypot(tx! - c.x, ty! - c.y) <= plan.isles.light;
+      pads.push(toLight ? [x!, y!, "#ff4a3a", "rgba(255,70,50,0.5)"] : [x!, y!, "#b478ff", "rgba(150,90,255,0.5)"]);
+    }
     for (const [x, y] of shrine.gimmicks.escapes ?? []) pads.push([x!, y!, "#ffcf6a", "rgba(255,190,90,0.5)"]);
     for (const [sx, sy, hue, pool] of pads) {
       const x = this.worldX(b, sx), z = this.worldZ(b, sy), y0 = plan.isles ? this.groundY(b, sx, sy) : 0;
@@ -3143,10 +3158,14 @@ export class World {
       const glow = glowSprite(hue, 2.6, 0.6);
       glow.position.set(x, y0 + 1.0, z);
       g.add(glow);
-      stones.push({ x, y: y0, z: z - 0.15 });
+      (hue === "#ffcf6a" ? homeStones : hue === "#ff4a3a" ? dangerStones : stones).push({ x, y: y0, z: z - 0.15 });
       pools.push([sx, sy, 3, pool]);
     }
-    lay("boundary-stone", stones);
+    // (Lighthouse Point's stones are its own: a mossy stone with a violet spiral for the teleporters, and a sandstone
+    // one with a gold house carved on it for the escapes home. Both runes face the view.)
+    lay(plan.isles ? "lighthouse-point/portal-stone" : "boundary-stone", stones);
+    lay(plan.isles ? "lighthouse-point/escape-stone" : "boundary-stone", homeStones);
+    lay("lighthouse-point/danger-stone", dangerStones, true, 0.85);
     // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
     // each post to ride it in.
     const posts: Spot[] = [], ropes: THREE.BufferGeometry[] = [], parked: ParkedSeat[] = [];
@@ -3304,10 +3323,20 @@ export class World {
     lay("lantern-pole", poles);
 
     // An iron fire basket in every brazier but the centre's, which has the shrine's own.
-    const baskets: Spot[] = [];
+    const baskets: Spot[] = [], towers: Spot[] = [];
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
       const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = this.groundY(b, h.x, h.y);
+      // Lighthouse Point's homes take no wisps, so no fire burns there to be mistaken for a brazier (Ladi, 22 Dec):
+      // a tall timber lantern tower stands at each (modelled, 6.5 tall, its glass lamp at 5.7), with a steady pale lamp and no flame.
+      if (plan.isles && Math.abs(Math.abs(h.x - c.x) - plan.home) <= 1 && Math.abs(Math.abs(h.y - c.y) - plan.home) <= 1) {
+        towers.push({ x, y: up, z });
+        const halo = glowSprite("#fff0c0", 4.2, 0.5);
+        halo.position.set(x, up + 5.7, z);
+        g.add(halo);
+        pools.push([h.x, h.y, 8, "rgba(255,236,190,0.8)"]);
+        continue;
+      }
       baskets.push({ x, y: up, z, sx: 1.25, sy: 1.25, sz: 1.25 });
       pools.push([h.x, h.y, 8, "rgba(255,160,70,0.95)"]);
       const fire = particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
@@ -3319,6 +3348,7 @@ export class World {
       g.add(glow);
     }
     lay("fire-basket", baskets);
+    lay("lighthouse-point/lantern-tower", towers);
     // The heart of the cross: the festival bonfire, a great stack of timber, where the stone brazier stands on other maps.
     lay("bonfire", [{ x: this.worldX(b, c.x), z: this.worldZ(b, c.y), sx: 2.2, sy: 2.2, sz: 2.2 }]);
     // Its firelight reaches only a few tiles: the plaza round it is dark, and no safer for the fire (Ladi, 21 Dec).
@@ -4474,18 +4504,30 @@ export class World {
         tower.add(o);
       });
       put(tower, cx, g0, cz);
-      // A jetty at each island's dock, out over the water toward the lighthouse.
-      const wood = mat("#6d5238", "#1a120a", 0.5);
-      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)));
+      // A pier at each island's dock, straight out from its shore (dockWay).
+      const wood = mat("#6d5238", "#1a120a", 0.5), plank = mat("#c9a878", "#3a2a16", 0.7), plank2 = mat("#b8935f", "#33230f", 0.7);
+      const lampGlass = new THREE.MeshBasicMaterial({ color: "#ffe2a0" });
+      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)), isles.dark.map((_, i) => dockWay(st.shrine, i)));
       for (const k of calls) {
-        const dx = c.x - k.dock.x, dy = c.y - k.dock.y, d = Math.hypot(dx, dy) || 1, jetty = new THREE.Group();
-        put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.1), wood), 1.1, 0.32, 0, jetty);
-        for (const [px, pz] of [[0, 0.5], [0, -0.5], [2.3, 0.5], [2.3, -0.5]] as const) put(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 6), wood), px, 0.25, pz, jetty);
-        put(new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffd98a" })), 2.3, 0.85, 0.5, jetty);
-        withModel("lighthouse-point/jetty", (o) => {
-          for (const ch of [...jetty.children]) ch.visible = false;
-          jetty.add(o);
-        });
+        const dx = k.out.x, dy = k.out.y, d = 1, jetty = new THREE.Group();
+        // (A broad pier of pale planks on dark piles, with a lit lantern post at each seaward corner and a tall
+        // signal lamp at its head: it has to read as a dock from the far side of an island. Ladi, 22 Dec.)
+        const LEN = FERRY.pier, WIDE = 2.4, HEAD = LEN - 0.6 - 0.25;
+        for (let i = 0; i < 8; i++) put(new THREE.Mesh(new THREE.BoxGeometry(LEN / 8 - 0.06, 0.12, WIDE), i % 2 ? plank : plank2), -0.6 + (i + 0.5) * (LEN / 8), 0.42, 0, jetty);
+        for (const side of [1, -1]) {
+          put(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.16, 0.14), wood), -0.6 + LEN / 2, 0.36, side * (WIDE / 2 - 0.05), jetty);
+          for (const px of [-0.4, 0.75, 1.9, HEAD]) put(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), wood), px, 0.1, side * (WIDE / 2), jetty);
+          const post = put(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.7, 6), wood), HEAD, 1.3, side * (WIDE / 2), jetty);
+          void post;
+          put(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.3), lampGlass), HEAD, 2.25, side * (WIDE / 2), jetty);
+          const halo = glowSprite("#ffd98a", 1.9, 0.6);
+          put(halo, HEAD, 2.25, side * (WIDE / 2), jetty);
+        }
+        // The pier's own pool of lamplight on the planks.
+        // (Laid flat just over the deck: a sprite standing in it was cut off by the planks along a hard line.)
+        const lightPool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({ map: GLOW, color: "#ffc870", transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
+        lightPool.rotation.x = -Math.PI / 2;
+        put(lightPool, HEAD - 0.6, 0.5, 0, jetty);
         jetty.rotation.y = -Math.atan2(dy / d, dx / d);
         put(jetty, this.worldX(b, k.dock.x), Math.max(0, this.groundY(b, k.dock.x, k.dock.y)), this.worldZ(b, k.dock.y));
       }
@@ -4538,7 +4580,7 @@ export class World {
         put(sp, this.worldX(b, c.x + x), this.groundY(b, c.x + x, c.y + y) + 4.2, this.worldZ(b, c.y + y));
         return { sp, cv, tex, key: "" };
       });
-      this.point = { all, boat, lamp, labels, shades: new Map(), was: null, at: null };
+      this.point = { all, boat, lamp, labels, calls, shades: new Map(), was: null, at: null };
       this.scene.add(all);
     }
     const pt = this.point, f = hv.ferry;
@@ -4552,6 +4594,9 @@ export class World {
     const k = Math.min(1, st.t), fx = pt.was.x + (f.x - pt.was.x) * k, fy = pt.was.y + (f.y - pt.was.y) * k;
     pt.boat.position.set(this.worldX(b, fx), 0.12 + 0.05 * Math.sin(time * 2.1), this.worldZ(b, fy));
     if (Math.hypot(f.x - pt.was.x, f.y - pt.was.y) > 0.05) pt.boat.rotation.y = -Math.atan2(f.y - pt.was.y, f.x - pt.was.x);
+    // At a dock it lies broadside to the pier, its side against the pier's head.
+    const berth = f.at >= 0 ? pt.calls.find((q) => q.isle === f.at) : undefined;
+    if (berth) pt.boat.rotation.y = -ferryBerth(berth, -pt.boat.rotation.y);
     pt.boat.rotation.z = 0.03 * Math.sin(time * 1.6);
     (pt.lamp.material as THREE.MeshBasicMaterial).color.setScalar(0.9 + 0.1 * Math.sin(time * 5));
     // The signs: the island's value, ringed in its holder's colour, with the tally under it. Redrawn only on a change.
