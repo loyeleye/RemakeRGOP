@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, maskMay, PLAZA, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, maskMay, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -1117,8 +1117,10 @@ export class Game {
   hedges: { tiles: number[]; under: Tile; cut: number; downUntil: number; kind: MazeHedge["kind"]; hearth?: number; group?: number; solid?: boolean }[] = [];
   /** Thornwood Maze: how many old hedges the growing season has thinned. */
   hedgesThin = 0;
-  /** Teleport stones: tile index to its partner's. */
+  /** Teleport stones: tile index to its partner's (one way only, for a one-way teleporter). */
   private stones = new Map<number, number>();
+  /** Escape teleporters: tile indices. A gatherer who steps onto one is back at their own home. */
+  private escapes = new Set<number>();
   /** Dark Harvest's lantern lines: a post's tile index to the far post. */
   private linePosts = new Map<number, Pt>();
   /** Dark Harvest's golden wisps: the one each dark quarter has out (a wisp's id), and when the next may come. */
@@ -1386,7 +1388,7 @@ export class Game {
     for (const cv of this.caravans) this.caravanTick(cv);
     if (g?.nightfall) this.nightTick();
     if (g?.thinIce) this.iceTick();
-    if (this.stones.size) this.stoneTick();
+    if (this.stones.size || this.escapes.size) this.stoneTick();
     if (this.linePosts.size) this.lineTick();
     if (this.hedges.length) this.hedgeTick();
     if (this.fists.length) this.fistTick();
@@ -1733,6 +1735,8 @@ export class Game {
       this.stones.set(ay! * W + ax!, by! * W + bx!);
       this.stones.set(by! * W + bx!, ay! * W + ax!);
     }
+    for (const [ax, ay, bx, by] of this.shrine.gimmicks.portals ?? []) this.stones.set(ay! * W + ax!, by! * W + bx!);
+    for (const [x, y] of this.shrine.gimmicks.escapes ?? []) this.escapes.add(y! * W + x!);
   }
 
   /** Thornwood Maze: find the thin hedges, pair the stones, and set out the fists and roamers. */
@@ -1839,7 +1843,10 @@ export class Game {
     const W = this.board.width;
     for (const p of this.players) {
       if (!p.moved || samePt(p.pos, p.prev) || (p.hv && p.hv.role !== "gatherer")) continue;
-      const to = this.stones.get(p.pos.y * W + p.pos.x);
+      const k = p.pos.y * W + p.pos.x;
+      // An escape teleporter: straight back to your own home.
+      const home = this.escapes.has(k) ? this.nearestFree(this.shrine.starts[p.guild]?.[0] ?? this.board.center, 0) : null;
+      const to = home ? home.y * W + home.x : this.stones.get(k);
       if (to === undefined) continue;
       p.portFrom = p.pos;
       p.pos = pt(to % W, Math.floor(to / W));
@@ -2253,7 +2260,7 @@ export class Game {
       return;
     }
     // Dark Harvest: a mask, or someone choosing, landing, down or on a defender's strike, takes their tick here.
-    if (this.cart && this.harvestPlayer(p, cmd)) return;
+    if (this.harvesting && this.harvestPlayer(p, cmd)) return;
     // Nightfall: a stander has hold of them. They stand where they are and the staff does nothing.
     if (p.heldUntil > this.tick) {
       p.prev = p.pos;
@@ -2397,7 +2404,7 @@ export class Game {
    */
   private walk(p: Lamplighter, pace?: number) {
     // Dark Harvest: the light bands are the highway, a run on one is a tile a tick quicker.
-    const hw = this.cart && this.onBand(p.pos) ? HARVEST.bandRun : 2;
+    const hw = this.harvesting && this.onBand(p.pos) ? HARVEST.bandRun : 2;
     const at = pace === undefined ? undefined : Math.floor((this.tick + 1) * pace) - Math.floor(this.tick * pace);
     const quick = at ?? (p.speedUntil > this.tick ? Math.max(POWER.speedSteps, hw) : hw);
     const steps = p.run && p.mudUntil <= this.tick ? quick : 1;
@@ -2716,7 +2723,7 @@ export class Game {
     const disc = (o: Pt, r: number) => (at.x - o.x) ** 2 + (at.y - o.y) ** 2 <= r * r + r;
     // A clear line from where they stand: a thicket stops it, unless they look down from a hilltop.
     const clear = () => {
-      if (b.tile(p.pos) === Tile.High) return true;
+      if (b.level(p.pos) > 0) return true;
       const dx = at.x - p.pos.x, dy = at.y - p.pos.y, n = Math.max(Math.abs(dx), Math.abs(dy));
       for (let k = 1; k < n; k++) {
         const t = b.tile(pt(Math.round(p.pos.x + (dx * k) / n), Math.round(p.pos.y + (dy * k) / n)));
@@ -2757,12 +2764,14 @@ export class Game {
     return !(inGrass(plan, q.pos.x - c.x, q.pos.y - c.y) && cheb(p.pos, q.pos) > (p.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee));
   }
 
-  /** Where a quarter's masks land when they don't choose: the middle of its outer edge. */
+  /** Where a region's masks land when they don't choose: the middle of a quarter's outer edge, or of a dark island. */
   private edgeLanding(quarter: number): Pt {
-    const c = this.board.center, r = Math.floor(this.board.width / 2) - 3;
-    const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][quarter]!;
-    for (let k = 0; k < r; k++) {
-      const q = pt(c.x + dx! * (r - k), c.y + dy! * (r - k));
+    const c = this.board.center, r = Math.floor(this.board.width / 2) - 3, plan = this.shrine.gimmicks.harvest!;
+    const [ex, ey] = regionLanding(plan, quarter, r), far = Math.max(Math.abs(ex), Math.abs(ey));
+    // (In from the edge until there's ground to stand on; on an island, out from its middle.)
+    if (plan.isles) return this.nearestFree(pt(c.x + ex, c.y + ey), 0);
+    for (let k = 0; k < far; k++) {
+      const q = pt(c.x + Math.round((ex * (far - k)) / far), c.y + Math.round((ey * (far - k)) / far));
       if (this.canLand(q)) return q;
     }
     return c;
@@ -3026,12 +3035,12 @@ export class Game {
         // Then a spot in it, with a look round wherever they point, in that quarter only.
         const inQ = (x: number, y: number) => maskMay(plan, x - c.x, y - c.y, h.quarter);
         if (h.quarter < 0) {
-          if (o?.k === "quarter") (h.quarter = o.q), (h.since = this.tick);
+          if (o?.k === "quarter" && regionsOf(plan).includes(o.q)) (h.quarter = o.q), (h.since = this.tick);
         } else if (o?.k === "hover" && this.board.inside(pt(o.x, o.y)) && inQ(o.x, o.y)) h.hover = pt(o.x, o.y);
         let land = h.quarter >= 0 && o?.k === "land" && inQ(o.x, o.y) && this.canLand(pt(o.x, o.y)) ? pt(o.x, o.y) : null;
         if (!land && this.tick - h.since >= HARVEST.choose) {
           // Out of time: the edge of the quarter they chose, or else of the nearer one beside their home.
-          const q = h.quarter >= 0 ? h.quarter : [0, 1, 2, 3].reduce((a, k) => (cheb(this.edgeLanding(k), p.pos) < cheb(this.edgeLanding(a), p.pos) ? k : a), 0);
+          const q = h.quarter >= 0 ? h.quarter : regionsOf(plan).reduce((a, k) => (cheb(this.edgeLanding(k), p.pos) < cheb(this.edgeLanding(a), p.pos) ? k : a), 0);
           land = this.edgeLanding(q);
         }
         if (land) {
@@ -3412,7 +3421,11 @@ export class Game {
     return true;
   }
 
+  /** Dark Harvest is being played (on a map built for it). */
+  private harvesting = false;
+
   private harvestSetup() {
+    this.harvesting = true;
     const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
     this.braziers = this.shrine.hearths.map((h) => {
       if (cheb(h, c) <= 1) return { pos: h, worth: HARVEST.centre, home: -1 };
@@ -3422,10 +3435,12 @@ export class Game {
       return { pos: h, worth: corner ? HARVEST.home : HARVEST.quarter, home: corner ? (home >= 0 ? home : -2) : -1 };
     });
     this.rails = railLoop(this.board, plan);
-    // The cart sets off from somewhere new each game: anywhere on its rails out in the dark.
+    // The cart sets off from somewhere new each game: anywhere on its rails out in the dark. (Lighthouse Point has no cart.)
     const outs = this.rails.map((q, i) => i).filter((i) => !this.onBand(this.rails[i]!) && cheb(this.rails[i]!, c) > 12);
-    const top = outs[this.rng.int(outs.length)]!;
-    this.cart = { i: top, pi: top, prev: this.rails[top]!, banks: [], swept: this.cartTouches(top, top) };
+    if (outs.length) {
+      const top = outs[this.rng.int(outs.length)]!;
+      this.cart = { i: top, pi: top, prev: this.rails[top]!, banks: [], swept: this.cartTouches(top, top) };
+    }
     this.arches = this.shrine.starts.map((_, g) => {
       const home = this.braziers.find((z) => z.home === g);
       return home ? this.nearestFree(archOf(this.board, home.pos), 0) : null;
@@ -4861,7 +4876,7 @@ export class Game {
             },
           }
         : {}),
-      ...(this.cart ? { harvest: { cart: { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() }, banked: this.harvestBanked, stolen: this.harvestStolen,
+      ...(this.shrine.gimmicks.harvest && this.opts.harvest ? { harvest: { cart: this.cart ? { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() } : null, banked: this.harvestBanked, stolen: this.harvestStolen,
         marks: [
           ...this.players.filter((p) => p.hv?.role === "landing").map((p) => ({ x: p.hv!.land!.x, y: p.hv!.land!.y, left: Math.max(0, HARVEST.warn - (this.tick - p.hv!.since)), by: p.id })),
           ...this.jumpMarks(),

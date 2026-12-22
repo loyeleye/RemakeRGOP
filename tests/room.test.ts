@@ -5,7 +5,7 @@ import { HARVEST } from "../src/engine/harvest.js";
 import { Mover } from "../src/engine/board.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
-import type { ServerMsg } from "../src/engine/protocol.js";
+import { HARVEST_SECONDS, type ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
 
 const manualClock = (): Clock & { fire(): void } => {
@@ -712,8 +712,10 @@ describe("the bot banks wisps on every shrine", () => {
     // A big Bonfire shrine is played as Bonfire, at its own length: it's only offered that way, and
     // its brazier is too far from the gates for a two-minute timed round.
     const bonfire = shrine.bonfireHold > 0;
-    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : ROUND_TICKS;
-    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : {};
+    // A map of islands can only be played as Dark Harvest (there's no walking between them), at its usual length.
+    const isles = !!shrine.gimmicks.harvest?.isles;
+    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : isles ? Math.round((HARVEST_SECONDS.start * 1000) / TICK_MS) : ROUND_TICKS;
+    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : isles ? { harvest: true, roundTicks: ticks } : {};
     it(`${shrine.name}: ${bonfire ? "holds the bonfire alone" : "banks alone round the archways, but not too fast"}`, () => {
       const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3, undefined, opts);
       for (let t = 0; t < ticks; t++) {
@@ -723,7 +725,8 @@ describe("the bot banks wisps on every shrine", () => {
       }
       expect(g.scores[0]).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 3);
       // The big islands are the low-scoring ones. (Bonfire has no banking to pace.)
-      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : 30);
+      // (Nine minutes of Dark Harvest, against the two of a timed round.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 60 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.
     it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {

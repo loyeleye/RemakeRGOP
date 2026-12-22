@@ -21,7 +21,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, grassAt, inBand, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, grassAt, inBand, lightInto, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -694,6 +694,17 @@ void main() {
   float body = smoothstep(0.46, 0.52, m);
   if (shore < 0.01) discard;
   vec3 col;
+  if (uIce > 4.5) {
+    // A sea at night (Lighthouse Point): near black, long slow swells catching a little starlight, pale foam on the shore.
+    vec2 q = t * 0.35;
+    float sw = noise(q + vec2(uTime * 0.05, uTime * 0.03)) * 0.6 + noise(q * 2.3 - vec2(uTime * 0.04, 0.0)) * 0.4;
+    float glint = smoothstep(0.72, 0.95, noise(t * 1.4 + vec2(uTime * 0.2, -uTime * 0.15))) * 0.35;
+    col = mix(vec3(0.010, 0.020, 0.040), vec3(0.035, 0.075, 0.120), sw) + vec3(0.10, 0.14, 0.20) * glint;
+    float surf = body * (1.0 - smoothstep(0.52, 0.60, m)) * (0.55 + 0.45 * sin(uTime * 1.3 + t.x * 0.4 + t.y * 0.3));
+    col = mix(col, vec3(0.55, 0.62, 0.70), surf * 0.45);
+    gl_FragColor = vec4(mix(vec3(0.05, 0.05, 0.06), col, body), mix(0.35, 0.98, body) * shore);
+    return;
+  }
   if (uIce > 3.5) {
     // A quay is shallow next to a lava channel, and however low the camera looks the far wall never
     // takes more than about a tile of the canal, so the water always shows.
@@ -2413,7 +2424,7 @@ export class World {
         for (let ty = iy - 1; ty <= iy + 1 && shade < 1; ty++)
           for (let tx = ix - 1; tx <= ix + 1; tx++)
             if (cornAt(tx, ty)) shade = Math.max(shade, 1 - Math.hypot(Math.max(tx - fx, 0, fx - tx - 1), Math.max(ty - fy, 0, fy - ty - 1)) / 0.7);
-        const into = bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
+        const into = lightInto(plan, dx, dy);
         const lit = Math.min(1, Math.max(0, into * 1.5 + 0.5 + (hash(x * 7 + 3, y * 13 + 1) - 0.5) * 0.5));
         mask[o] = lit * 255;
         // The grass stands on its own ground, never ploughed, which runs a little way past the last blades and breaks up at its edge.
@@ -2492,11 +2503,21 @@ export class World {
       const t = tl(x, y);
       return t === Tile.High || (t === Tile.Brazier && (tl(x + 1, y) === Tile.High || tl(x - 1, y) === Tile.High));
     };
+    // Two levels up (the lighthouse island's top tier), and the sea bed under the water.
+    const peak = (x: number, y: number) => tl(x, y) === Tile.Peak || (tl(x, y) === Tile.Brazier && tl(x + 2, y) === Tile.Peak);
     // The land is one piece that rolls: hills a level up, hollows sunk below the field, and every slope between
     // them eased over a couple of tiles. Each tile has a height, as a share of the full rise. Everything that stands
     // on the ground (groundY) and the ground's own mesh read the same table, so nothing floats or sinks.
     let rise = new Float32Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rise[y * W + x] = high(x, y) ? 1.12 : tl(x, y) === Tile.Low ? -0.7 : 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rise[y * W + x] = peak(x, y) ? 2.24 : high(x, y) ? 1.12 : tl(x, y) === Tile.Low ? -0.7 : tl(x, y) === Tile.Water ? -0.6 : 0;
+    // A staircase climbs between the tiers it joins: halfway between the lowest and highest ground round it.
+    for (let y = 2; y < H - 2; y++)
+      for (let x = 2; x < W - 2; x++) {
+        if (tl(x, y) !== Tile.Stair) continue;
+        let lo = Infinity, hi = -Infinity;
+        for (let ey = -2; ey <= 2; ey++) for (let ex = -2; ex <= 2; ex++) if (tl(x + ex, y + ey) !== Tile.Stair) (lo = Math.min(lo, rise[(y + ey) * W + x + ex]!)), (hi = Math.max(hi, rise[(y + ey) * W + x + ex]!));
+        if (hi > lo) rise[y * W + x] = (lo + hi) / 2;
+      }
     for (let pass = 0; pass < 2; pass++) {
       const next = new Float32Array(W * H);
       for (let y = 1; y < H - 1; y++)
@@ -2508,7 +2529,7 @@ export class World {
       rise = next;
     }
     // And a slow swell under everything, so even the flat field is never quite level.
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!inBand(plan, x - c.x, y - c.y) && tl(x, y) !== Tile.Edge) rise[y * W + x]! += Math.max(0, grassAt(x * 1.7 + 40, y * 1.7 - 25) + 0.62) * 0.28 * Math.min(1, Math.max(0, (Math.min(Math.abs(x - c.x - (y - c.y)), Math.abs(x - c.x + y - c.y)) / Math.SQRT2 - bandHalf(plan, x - c.x, y - c.y)) / 4));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!inBand(plan, x - c.x, y - c.y) && tl(x, y) !== Tile.Edge && tl(x, y) !== Tile.Water) rise[y * W + x]! += Math.max(0, grassAt(x * 1.7 + 40, y * 1.7 - 25) + 0.62) * 0.28 * Math.min(1, Math.max(0, (Math.min(Math.abs(x - c.x - (y - c.y)), Math.abs(x - c.x + y - c.y)) / Math.SQRT2 - bandHalf(plan, x - c.x, y - c.y)) / 4));
     rise.forEach((v, i) => { if (Math.abs(v) > 0.004) this.slideY.set(i, v * HIGH_Y); });
     const riseAt = (fx: number, fy: number) => {
       const x0 = Math.min(W - 2, Math.max(0, Math.floor(fx))), y0 = Math.min(H - 2, Math.max(0, Math.floor(fy))), u = Math.min(1, Math.max(0, fx - x0)), v = Math.min(1, Math.max(0, fy - y0));
@@ -2658,7 +2679,7 @@ export class World {
             const ox = j - 0.5, oy = (n + j2) / (this.low ? 2 : 4) - 0.5, d = drift(dx + ox, dy + oy);
             // How far it stands from the nearest avenue's edge, in tiles. Toward the trodden earth the grass grows low,
             // narrow and thin, as it does at the field's own edge, so no row ends square against the road.
-            const off = Math.min(Math.abs(dx + ox - dy - oy), Math.abs(dx + ox + dy + oy)) / Math.SQRT2 - bandHalf(plan, dx + ox, dy + oy);
+            const off = -lightInto(plan, dx + ox, dy + oy);
             const full = Math.min(1, Math.max(0, d / 0.07), Math.max(0, (off - 0.4) / 2.4));
             if (d <= 0 || off < 0.4 || j3 > 0.35 + full) continue;
             tufts.push({ y: riseAt(x + ox, y + oy) * HIGH_Y, x: wx + ox, z: wz + oy, rot: j, sx: (1.5 + j2 * 0.6) * (0.6 + 0.4 * full), sy: (1.1 + j * 0.6) * (0.5 + 0.5 * full) });
@@ -2887,20 +2908,26 @@ export class World {
     lay("flower-clump", flowers, false);
 
     // Teleport stones: an old carved standing stone in a violet pool of light.
+    // (Lighthouse Point's teleporters, one way only, are the same stones, standing only where they're stepped on;
+    // its escape teleporters home have a gold pool instead.)
     const stones: Spot[] = [];
-    for (const [ax, ay, bx, by] of shrine.gimmicks.stones ?? [])
-      for (const [sx, sy] of [[ax!, ay!], [bx!, by!]]) {
-        const x = this.worldX(b, sx!), z = this.worldZ(b, sy!);
-        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), new THREE.MeshBasicMaterial({ color: "#b478ff", transparent: true, opacity: 0.55 }));
-        disc.rotation.x = -Math.PI / 2;
-        disc.position.set(x, 0.05, z);
-        g.add(disc);
-        const glow = glowSprite("#b478ff", 2.6, 0.6);
-        glow.position.set(x, 1.0, z);
-        g.add(glow);
-        stones.push({ x, z: z - 0.15 });
-        pools.push([sx!, sy!, 3, "rgba(150,90,255,0.5)"]);
-      }
+    const pads: [number, number, string, string][] = [
+      ...(shrine.gimmicks.stones ?? []).flatMap(([ax, ay, bx, by]) => [[ax!, ay!], [bx!, by!]]),
+      ...(shrine.gimmicks.portals ?? []).map(([x, y]) => [x!, y!]),
+    ].map(([x, y]) => [x!, y!, "#b478ff", "rgba(150,90,255,0.5)"]);
+    for (const [x, y] of shrine.gimmicks.escapes ?? []) pads.push([x!, y!, "#ffcf6a", "rgba(255,190,90,0.5)"]);
+    for (const [sx, sy, hue, pool] of pads) {
+      const x = this.worldX(b, sx), z = this.worldZ(b, sy), y0 = plan.isles ? this.groundY(b, sx, sy) : 0;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), new THREE.MeshBasicMaterial({ color: hue, transparent: true, opacity: 0.55 }));
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.set(x, y0 + 0.05, z);
+      g.add(disc);
+      const glow = glowSprite(hue, 2.6, 0.6);
+      glow.position.set(x, y0 + 1.0, z);
+      g.add(glow);
+      stones.push({ x, y: y0, z: z - 0.15 });
+      pools.push([sx, sy, 3, pool]);
+    }
     lay("boundary-stone", stones);
     // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
     // each post to ride it in.
@@ -2986,11 +3013,54 @@ export class World {
       this.ropeSeats.value.forEach((v, i) => (i < parked.length && i < ROPE_SEATS - 8 ? v.set(this.worldX(b, parked[i]!.x), this.worldZ(b, parked[i]!.y), 1) : v.set(0, 0, 0)));
     }
     lay("zip-post", posts);
+    // Lighthouse Point's tiers: a low dry-stone wall round the edge of each one, broken only where its staircase
+    // climbs, so the one way up reads from anywhere. The steps themselves are pale stone slabs across the slope.
+    if (plan.isles) {
+      const wallMat = new THREE.MeshStandardMaterial({ color: "#6a6470", roughness: 0.95 });
+      const stepMat = new THREE.MeshStandardMaterial({ color: "#a49c94", roughness: 0.9 });
+      const walls: THREE.Matrix4[] = [], steps: THREE.Matrix4[] = [];
+      const lv = (x: number, y: number) => b.level(pt(x, y));
+      // (A brazier up on a tier stands on its own patch of the ground below: no wall round that.)
+      const nearBrazier = (x: number, y: number) => {
+        for (let ey = -2; ey <= 2; ey++) for (let ex = -2; ex <= 2; ex++) if (tl(x + ex, y + ey) === Tile.Brazier) return true;
+        return false;
+      };
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x < W - 1; x++) {
+          const t = tl(x, y);
+          if (t === Tile.Stair) {
+            const top = this.groundY(b, x, y);
+            m.compose(new THREE.Vector3(this.worldX(b, x), top + 0.04, this.worldZ(b, y)), q.identity(), new THREE.Vector3(0.96, 0.08, 0.96));
+            steps.push(m.clone());
+            continue;
+          }
+          const here = lv(x, y);
+          if (here < 1) continue;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+            const n = tl(x + dx, y + dy);
+            if (n === Tile.Stair || n === Tile.Water || lv(x + dx, y + dy) >= here || nearBrazier(x + dx, y + dy)) continue;
+            const h = HIGH_Y * 1.25, base = this.groundY(b, x + dx, y + dy);
+            q.setFromAxisAngle(up, dx ? Math.PI / 2 : 0);
+            m.compose(new THREE.Vector3(this.worldX(b, x) + dx * 0.5, base + h / 2, this.worldZ(b, y) + dy * 0.5), q, new THREE.Vector3(1.04, h, 0.3));
+            walls.push(m.clone());
+          }
+        }
+      for (const [list, mat] of [[walls, wallMat], [steps, stepMat]] as const) {
+        if (!list.length) continue;
+        const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, list.length);
+        list.forEach((mm, i) => im.setMatrixAt(i, mm));
+        im.castShadow = im.receiveShadow = true;
+        im.frustumCulled = false;
+        g.add(im);
+      }
+    }
     // Lantern poles down both sides of every avenue, each lantern hung out over the way. Where the cart's track runs
     // by (it comes down every avenue to the fire, and leaves it for a leaf some way out), a pole stands back from it:
     // a little further out or in, whichever is nearest, so the cart and its bed pass clear.
     const poles: Spot[] = [];
-    for (const [ux, uy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const)
+    // (Lighthouse Point has no avenues.)
+    for (const [ux, uy] of plan.isles ? [] : ([[1, 1], [1, -1], [-1, 1], [-1, -1]] as const))
       // (From where the avenue begins: none stand in the dark plaza round the fire.)
       for (let d = Math.ceil((HARVEST.plaza + HARVEST.plazaFade) / Math.SQRT2) + 1; d < plan.home - 3; d += 6)
         for (const side of [1, -1]) {
@@ -3890,7 +3960,8 @@ export class World {
   private drawGlare(st: DrawState, time: number, me: DrawState["snap"]["players"][number]) {
     const plan = st.shrine.gimmicks.harvest, b = st.shrine.board;
     const quarter = st.snap.harvest && plan && me.hv?.role === "mask" ? me.hv.quarter : undefined;
-    if (quarter === undefined || !plan) {
+    // (Lighthouse Point's glare comes with its beam.)
+    if (quarter === undefined || !plan || plan.isles) {
       if (this.glare) this.glare.visible = false;
       return;
     }
@@ -6008,7 +6079,7 @@ export class World {
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
       if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
-      const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : ice0;
+      const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : kind === Tile.Water && shrine.gimmicks.harvest?.isles ? 5 : ice0;
       const mask = poolMask(b, kind, true);
       if (!mask) continue;
       // Where a town's water comes in: the northernmost water, at the water gate.

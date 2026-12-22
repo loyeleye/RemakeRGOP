@@ -70,6 +70,8 @@ export enum Tile {
   Stone = 28,
   /** A hollow: open floor one level down. You walk in and out of it freely; a wisp crosses its rim slower coming up and quicker going down. */
   Low = 29,
+  /** The top of a hill: open floor two levels up, reached only by stairs from high ground (Lighthouse Point's top tier). */
+  Peak = 30,
 }
 
 /** The way a slide tile runs downhill, or null for any other tile. */
@@ -77,7 +79,7 @@ export const slideDir = (t: Tile): [number, number] | null =>
   t === Tile.SlideE ? [1, 0] : t === Tile.SlideW ? [-1, 0] : t === Tile.SlideS ? [0, 1] : t === Tile.SlideN ? [0, -1] : null;
 
 /** A tile's height: 1 on high ground, -1 in a hollow, 0 everywhere else (stairs count as low for a wisp). */
-export const levelOf = (t: Tile) => (t === Tile.High ? 1 : t === Tile.Low ? -1 : 0);
+export const levelOf = (t: Tile) => (t === Tile.Peak ? 2 : t === Tile.High ? 1 : t === Tile.Low ? -1 : 0);
 
 /** In mist you can still make out anything this close (Chebyshev tiles). */
 export const MIST_CLEAR = 2;
@@ -124,6 +126,7 @@ export class Board {
    */
   level(p: Pt): number {
     const t = this.tile(p);
+    if (t === Tile.Peak) return 2;
     if (t === Tile.High) return 1;
     if (t === Tile.Low) return -1;
     if (t !== Tile.Glow) return 0;

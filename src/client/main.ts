@@ -300,7 +300,7 @@ function renderLobby() {
   if (host && m.modeSetBy) modeBox.dataset.why = `${shrineById(m.modeSetBy).name} is a ${mode.selectedOptions[0]?.text ?? "Bonfire"}-only map. Type unlocks when another map leads.`;
   else delete modeBox.dataset.why;
   $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire" && m.mode !== "harvest";
-  $("mode-hint").textContent = MODE_HINTS[m.mode];
+  $("mode-hint").textContent = modeHint(m.mode, room?.shrine);
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
   gold.checked = !!m.golden;
@@ -383,6 +383,7 @@ const FEATURED_LINES: Record<string, string> = {
   "six-hearths": "A desert town with day and night",
   "aqueduct-courts": "A canal town on cracking ice",
   "dark-harvest": "A ploughed plain crossed by lantern light",
+  "lighthouse-point": "Dark islands round a lighthouse",
 };
 const MODE_NAMES: Record<MatchMode, string> = { timed: "Timed", score: "Score", bonfire: "Bonfire", lastlight: "Last light", harvest: "Dark Harvest" };
 /** The one match type a map is made for (the big Bonfire maps, Harvest Cross), or null for a map that plays every type. */
@@ -590,7 +591,7 @@ function renderMatchNote(mode: MatchMode | undefined, s: GameSnapshot | null) {
   el.classList.remove("moving");
   if (early) {
     el.hidden = false;
-    el.innerHTML = `<b>${matchCall(room.match)}</b><br>${MODE_HINTS[mode]}`;
+    el.innerHTML = `<b>${matchCall(room.match)}</b><br>${modeHint(mode, room.shrine)}`;
     return;
   }
   const fire = s?.bonfire;
@@ -624,6 +625,13 @@ const MODE_HINTS: Record<MatchMode, string> = {
   lastlight: "Your guild's flame burns down. Bank wisps to feed it. Go dark and you're out.",
   harvest: "Bank wisps at any brazier out in the dark. The centre pays double and the moving Harvest Cart triple. Most points when time runs out wins.",
 };
+
+/** The hint for a match type on a given map: Lighthouse Point plays Dark Harvest without a centre or a cart. */
+function modeHint(mode: MatchMode, shrine?: string): string {
+  if (mode === "harvest" && shrine && shrineById(shrine).gimmicks.harvest?.isles)
+    return "Bank wisps at any brazier out on the dark islands. Teleporters link the islands, and where each one leads changes every round. Most points when time runs out wins.";
+  return MODE_HINTS[mode];
+}
 
 /** The summary above the start button: just the match type and its length or target, said as a challenge. */
 function matchCall(m: { mode: MatchMode; seconds: number; target: number }) {
@@ -937,7 +945,7 @@ let hvScale = 0;
 let hvZoomed = false;
 /** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), PLAZA round the bonfire, or -1 on a light band. */
 function hvQuarterAt(x: number, y: number): number {
-  const plan = room ? shrineById(room.shrine).gimmicks.harvest : undefined;
+  const plan = room ? shrineFor(room.shrine, room.teams, room.seed).gimmicks.harvest : undefined;
   return plan && cam.board ? quarterOf(plan, x - Math.floor(cam.board.width / 2), y - Math.floor(cam.board.height / 2)) : -1;
 }
 let hvKey = "";
@@ -992,7 +1000,7 @@ function harvestTap(sx: number, sy: number): boolean {
     // First the quarter, which is final. Nothing new is shown until it is chosen.
     if (h.quarter === undefined) {
       // A tap in the plaza picks the quarter on that side of it.
-      if (q >= 0) act({ hv: { k: "quarter", q: q === PLAZA ? quarterFacing(at.x - Math.floor(cam.board!.width / 2), at.y - Math.floor(cam.board!.height / 2)) : q } });
+      if (q >= 0) act({ hv: { k: "quarter", q: q === PLAZA ? quarterFacing(at.x - Math.floor(cam.board!.width / 2), at.y - Math.floor(cam.board!.height / 2), room ? shrineFor(room.shrine, room.teams, room.seed).gimmicks.harvest : undefined) : q } });
       else toast("Pick one of the four dark quarters");
       return true;
     }

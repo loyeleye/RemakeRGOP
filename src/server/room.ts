@@ -555,7 +555,8 @@ function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): Harves
       // Which mask is taken at the arch: one of the four, or the standard when it doesn't say.
       return order(MASK_KINDS.includes(r.kind as MaskKind) ? { kind: r.kind } : {});
     case "quarter":
-      return int(r.q, 4) ? order({ q: r.q }) : undefined;
+      // (A quarter of Harvest Cross, 0 to 3, or one of Lighthouse Point's dark islands, from 8.)
+      return int(r.q, 32) ? order({ q: r.q }) : undefined;
     case "spot":
       return int(r.x, w) && int(r.y, h) ? order({ x: r.x, y: r.y }) : undefined;
     case "wisp":

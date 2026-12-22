@@ -677,6 +677,27 @@ export const THEMES: Record<string, Theme> = {
     scatter: () => new THREE.Group(),
     decorate() {},
   },
+  // Lighthouse Point: dark islands in a black sea on the same autumn night. (Its lighthouse and beam come later.)
+  "lighthouse-point": {
+    name: "Lighthouse Point",
+    floor: "night-glade",
+    grass: "#2c3228",
+    soil: "#2a2622",
+    rock: "#34363e",
+    sky: { zenith: "#03050f", sky: "#0a1228", haze: "#18223a", below: "#05080f", stars: 1, disc: 0, aurora: 0.5 },
+    grounded: true,
+    fog: "#0c1016",
+    clouds: "#262c48",
+    hemi: ["#9aa6c8", "#2a2a24", 0.7],
+    sun: ["#d8dcf0", 1.0],
+    exposure: 1.4,
+    wall: "corn",
+    boulder: "boulder",
+    tint: "#5e6470",
+    particles: "fireflies",
+    scatter: () => new THREE.Group(),
+    decorate() {},
+  },
 };
 
 export function themeFor(id: string): Theme {
