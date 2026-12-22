@@ -7,7 +7,7 @@ import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } fr
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { MASK_KINDS, type HarvestOrder, type MaskKind } from "../engine/harvest.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
-import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, SEATS_PER_GUILD, seatsPerGuild, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, SEATS_PER_GUILD, START_ANYWAY, seatsPerGuild, secondsRange, type WaitState, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 /** A guild's seats in an ordinary round. Dark Harvest takes more: see seatsPerGuild. */
 export const MAX_PER_GUILD = SEATS_PER_GUILD;
@@ -28,6 +28,11 @@ interface Seat extends Omit<LobbyPlayer, "bot"> {
   token: string;
   send: ((m: ServerMsg) => void) | null;
   bot: BotStyle | null;
+  /** Its client says when the map is loaded (hello.loads). One that doesn't, such as a tab left open on an older build, never holds up a round. */
+  loads: boolean;
+  /** This round's map is loaded, and Ready is pressed. Both are cleared as a round is set up. */
+  loaded: boolean;
+  ready: boolean;
 }
 
 /** A bot's play style from its level and co-op setting. */
@@ -46,6 +51,8 @@ export class Room {
   private host: number | null = null;
   private shrine = SHRINE_DEFS[0]!.id;
   private countdown = 0;
+  /** Ticks spent waiting for players to load, this round. */
+  private waited = 0;
   private game: Game | null = null;
   private stop: (() => void) | null = null;
   private teams = 2;
@@ -55,7 +62,7 @@ export class Room {
   /** The item screen: how often each power-up turns up, the multicast odds and the slots. */
   private items: ItemSettings = defaultItems();
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
-  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true };
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true, readyCheck: false };
   /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
   private lengthSet = false;
 
@@ -115,7 +122,8 @@ export class Room {
         seat.send = null;
         if (this.phase === "lobby") this.seats = this.seats.filter((s) => s !== seat);
         this.fixHost();
-        this.broadcastRoom();
+        // Whoever drops out no longer holds up the start.
+        if (!this.startIfReady()) this.broadcastRoom();
         if (this.empty) this.endClock();
       },
     };
@@ -129,6 +137,11 @@ export class Room {
       seat.send = send;
       seat.connected = true;
       if (name) seat.name = name;
+      // It may be a fresh page, with the map to load again. A Ready already pressed still stands.
+      seat.loads = !!msg.loads;
+      seat.loaded = false;
+      // The clock stops when the last person drops out: a round waiting to start picks up again with them.
+      if (this.phase === "loading" && !this.stop) this.runClock();
     } else {
       if (this.phase !== "lobby") {
         send({ t: "error", message: "A round is in progress. Try again when it ends." });
@@ -149,6 +162,9 @@ export class Room {
         token: this.makeToken(),
         send,
         bot: null,
+        loads: !!msg.loads,
+        loaded: false,
+        ready: false,
       };
       this.seats.push(seat);
     }
@@ -211,6 +227,7 @@ export class Room {
         if (msg.mode && msg.mode !== "harvest" && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
         if (typeof msg.maskTimer === "boolean") this.match.maskTimer = msg.maskTimer;
+        if (typeof msg.readyCheck === "boolean") this.match.readyCheck = msg.readyCheck;
         if (steps(msg.seconds, this.range())) {
           this.match.seconds = msg.seconds!;
           this.lengthSet = true;
@@ -257,7 +274,23 @@ export class Room {
       }
       case "start":
         if (seat.id !== this.host || this.phase !== "lobby") return;
+        return this.setUpRound();
+      case "loaded":
+        if (this.phase !== "loading" || seat.loaded) return;
+        seat.loaded = true;
+        if (!this.startIfReady()) this.broadcastRoom();
+        return;
+      case "ready":
+        if (this.phase !== "loading" || !this.match.readyCheck || !seat.loaded) return;
+        seat.ready = !!msg.on;
+        if (!this.startIfReady()) this.broadcastRoom();
+        return;
+      case "startAnyway": {
+        if (this.phase !== "loading") return;
+        const who = this.startAnyway();
+        if (seat.id === this.host ? !who : who !== "anyone" || this.waitState(seat) !== "ready") return;
         return this.startCountdown();
+      }
       case "lobby":
         if (seat.id !== this.host || this.phase !== "results") return;
         this.phase = "lobby";
@@ -298,6 +331,9 @@ export class Room {
       bot: style,
       botLevel: named,
       coop: style.coop ?? co,
+      loads: false,
+      loaded: false,
+      ready: false,
     });
   }
 
@@ -360,7 +396,8 @@ export class Room {
     }
   }
 
-  private startCountdown() {
+  /** The host starts the round: the game is made and shown to everyone, and then waits for them to load it. */
+  private setUpRound() {
     // Nothing is trimmed while the lobby is still choosing (a vote can swing back). It is settled here, at the start.
     this.settleBots();
     const cap = this.cap(), most = Math.max(...this.guildCounts());
@@ -393,16 +430,54 @@ export class Room {
         maskTimer: this.match.maskTimer !== false,
       },
     );
+    for (const s of this.seats) s.loaded = s.ready = false;
+    this.waited = 0;
+    this.countdown = COUNTDOWN_TICKS;
+    this.phase = "loading";
+    if (!this.startIfReady()) this.broadcastRoom();
+    this.broadcastTick();
+    this.runClock();
+  }
+
+  /** What a player is still doing while the round waits. */
+  private waitState(s: Seat): WaitState {
+    if (!s.loads) return "ready";
+    return !s.loaded ? "loading" : this.match.readyCheck && !s.ready ? "pending" : "ready";
+  }
+
+  /** Starts the countdown once nobody who's here is still loading or pending. True if it did. */
+  private startIfReady(): boolean {
+    if (this.phase !== "loading" || this.empty) return false;
+    if (this.seats.some((s) => !s.bot && s.connected && this.waitState(s) !== "ready")) return false;
+    this.startCountdown();
+    return true;
+  }
+
+  /** Who may start without the missing players by now: nobody at first, then the host, then anyone who's ready. */
+  private startAnyway(): RoomView["startAnyway"] {
+    if (this.phase !== "loading") return undefined;
+    return this.waited >= START_ANYWAY.anyone ? "anyone" : this.waited >= START_ANYWAY.host ? "host" : undefined;
+  }
+
+  private startCountdown() {
     this.phase = "countdown";
     this.countdown = COUNTDOWN_TICKS;
     this.broadcastRoom();
-    this.broadcastTick();
+  }
+
+  private runClock() {
     this.endClock();
     this.stop = this.clock.every(TICK_MS, () => this.onTick());
   }
 
   /** One clock tick. Public so tests can drive it. */
   onTick() {
+    if (this.phase === "loading") {
+      const was = this.startAnyway();
+      this.waited++;
+      if (this.startAnyway() !== was) this.broadcastRoom();
+      return;
+    }
     if (this.phase === "countdown") {
       this.countdown--;
       if (this.countdown <= 0) this.phase = "playing";
@@ -464,8 +539,12 @@ export class Room {
       tokenRate: this.tokenRate,
       items: this.items,
       match: { ...this.match, mode: this.mode(), seconds: this.seconds(), ...(this.mode() !== this.match.mode ? { modeSetBy: this.leading() } : {}) },
-      players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
+      players: this.seats.map((s) => {
+        const { id, name, guild, flame, connected, bot, botLevel, coop, vote } = s;
+        return { id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}), ...(this.phase === "loading" && !bot ? { wait: this.waitState(s) } : {}) };
+      }),
       countdown: this.countdown,
+      ...(this.startAnyway() ? { startAnyway: this.startAnyway() } : {}),
       lastScores: this.lastScores,
       lastWinner: this.lastWinner,
     };

@@ -14,6 +14,7 @@ import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
+import { othersWaited, startLabel, waitingLine } from "./muster.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -51,6 +52,8 @@ function onServer(m: ServerMsg) {
       const was = room?.phase;
       room = m.room;
       if (room.phase === "lobby" && was !== "lobby") {
+        // The lobby may put another map in the 3D view, so the next round loads its own again (at once, if it's still there).
+        loadedMap = loadKey = "";
         snap = prevSnap = null;
       }
       if (room.phase === "countdown" && was !== "countdown") cam.follow = true;
@@ -104,7 +107,7 @@ function connectOnline(code: string, name: string) {
     } catch {
       /* storage blocked */
     }
-    ws.send(JSON.stringify({ t: "hello", name, token } satisfies ClientMsg));
+    ws.send(JSON.stringify({ t: "hello", name, token, loads: true } satisfies ClientMsg));
   };
   ws.onmessage = (e) => onServer(JSON.parse(String(e.data)) as ServerMsg);
   ws.onclose = () => {
@@ -125,7 +128,7 @@ function connectPractice(name: string) {
   practiceRoom = r;
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
-  link.send({ t: "hello", name });
+  link.send({ t: "hello", name, loads: true });
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
@@ -164,11 +167,12 @@ function render() {
   document.body.classList.toggle("backdrop", !room || phase === "lobby");
   $("results").hidden = phase !== "results";
   // Music: the home theme on the splash, the lobby's between rounds, the shrine's own in a round.
-  setMusic(!room ? "home" : phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
+  setMusic(!room ? "home" : phase === "loading" || phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
   if (phase !== "playing") (setMuffle(false), setIntense(false), (intenseUntil = -1));
-  if (!room) return;
+  if (!room) return renderMuster();
   if (phase === "lobby") renderLobby();
   if (phase === "results") renderResults();
+  renderMuster();
   renderHud();
 }
 
@@ -315,6 +319,10 @@ function renderLobby() {
   const timer = $<HTMLInputElement>("mask-timer");
   timer.disabled = !host;
   timer.checked = m.maskTimer !== false;
+  const check = $<HTMLInputElement>("ready-check");
+  check.disabled = !host;
+  check.checked = !!m.readyCheck;
+  $("ready-hint").textContent = m.readyCheck ? "The round starts once every player presses Ready." : "";
   $("opt-target").hidden = m.mode !== "score";
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
   const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
@@ -590,9 +598,9 @@ document.querySelectorAll<HTMLButtonElement>(".maps-filter button").forEach((b) 
  */
 function renderMatchNote(mode: MatchMode | undefined, s: GameSnapshot | null) {
   const el = $("match-note");
-  if (!room || !mode || (room.phase !== "countdown" && room.phase !== "playing")) return void (el.hidden = true);
+  if (!room || !mode || (room.phase !== "loading" && room.phase !== "countdown" && room.phase !== "playing")) return void (el.hidden = true);
   const secs = (ticks: number) => Math.max(0, Math.ceil((ticks * tickMs) / 1000));
-  const early = room.phase === "countdown" || (s?.tick ?? 0) < 7;
+  const early = room.phase !== "playing" || (s?.tick ?? 0) < 7;
   el.classList.toggle("rules", early);
   el.classList.remove("moving");
   if (early) {
@@ -676,6 +684,83 @@ function renderResults() {
   $("again").hidden = room.host !== me;
 }
 
+const myWait = () => room?.players.find((p) => p.id === me)?.wait;
+
+/** The map this page has finished loading for a round: its shrine, guild count and maze seed. */
+let loadedMap = "";
+const mapKey = (r: RoomView) => `${r.shrine}~${r.teams}~${r.seed ?? 0}`;
+
+/**
+ * The loading screen: the map's picture, the rules, and every player with what they're still doing. The round
+ * starts by itself when nobody is loading or pending.
+ */
+let musterFor = "";
+let musterOut: ReturnType<typeof setTimeout> | undefined;
+function renderMuster() {
+  const box = $("muster");
+  if (room?.phase !== "loading") {
+    if (!musterFor) return;
+    musterFor = "";
+    // Into the round it fades; back out of the room it just goes.
+    box.classList.add("out");
+    musterOut = setTimeout(() => (box.hidden = true), room?.phase === "countdown" ? 500 : 0);
+    return;
+  }
+  const r = room;
+  const wait = myWait();
+  // The room thinks this page is still loading, after a dropped connection: it isn't.
+  if (wait === "loading" && loadedMap === mapKey(r)) link?.send({ t: "loaded" });
+  if (!musterFor) {
+    musterFor = mapKey(r);
+    clearTimeout(musterOut);
+    box.classList.remove("out");
+    box.hidden = false;
+    $("ms-bg").style.backgroundImage = `url("previews/${r.shrine}.webp")`;
+    $("ms-title").textContent = shrineById(r.shrine).name;
+    $("ms-call").textContent = matchCall(r.match);
+    $("ms-hint").textContent = modeHint(r.match.mode, r.shrine);
+    musterBar(0, "");
+  }
+  $("ms-guilds").replaceChildren(
+    ...Array.from({ length: r.teams }, (_, g) => {
+      const col = el("section", "ms-guild");
+      col.style.setProperty("--g", GUILD_COLORS[g]!);
+      const list = el("ul", "");
+      const ps = r.players.filter((p) => p.guild === g);
+      for (const p of ps) {
+        if (p.bot) continue;
+        const state = p.connected ? (p.wait ?? "ready") : "away";
+        const li = el("li", state);
+        li.style.setProperty("--fc", FLAME_COLORS[p.flame]);
+        li.append(el("i", "dot"), el("span", "who", p.name + (p.id === me ? " (you)" : "")), el("span", "state", WAIT_WORDS[state]));
+        list.append(li);
+      }
+      const bots = ps.filter((p) => p.bot).length;
+      if (bots) list.append(el("li", "bots", `${bots} bot${bots > 1 ? "s" : ""}`));
+      col.append(el("h3", "", GUILD_NAMES[g]), list);
+      return col;
+    }),
+  );
+  $("ms-load").hidden = wait !== "loading";
+  const btn = $<HTMLButtonElement>("ms-ready");
+  const was = btn.hidden;
+  btn.hidden = !r.match.readyCheck || wait === "loading";
+  btn.textContent = wait === "ready" ? "Cancel ready" : "Ready";
+  btn.classList.toggle("on", wait === "ready");
+  if (was && !btn.hidden && !document.body.classList.contains("touch")) btn.focus({ preventScroll: true });
+  const others = othersWaited(r.players, me);
+  $("ms-status").textContent = waitingLine(wait, others);
+  const force = $("ms-force");
+  force.hidden = !others.length || !(r.host === me ? r.startAnyway : r.startAnyway === "anyone" && wait === "ready");
+  force.textContent = startLabel(others);
+}
+const WAIT_WORDS = { loading: "Loading", pending: "Pending", ready: "Ready", away: "Disconnected" } as const;
+
+function musterBar(frac: number, text: string) {
+  $("ms-fill").style.width = `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`;
+  $("ms-count").textContent = text;
+}
+
 function renderHud() {
   if (!room) return;
   const s = snap;
@@ -701,9 +786,11 @@ function renderHud() {
   renderMatchNote(m?.mode, s);
   const left = s ? total - s.tick : total;
   const tide = shrineFor(room.shrine, room.teams, room.seed).gimmicks.tide;
-  const tideNote = tide && s && room.phase !== "countdown" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
+  const tideNote = tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
   $("ticks").textContent =
-    room.phase === "countdown"
+    room.phase === "loading"
+      ? ""
+      : room.phase === "countdown"
       ? `Starts in ${room.countdown}`
       : m?.mode === "score"
         ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
@@ -2090,7 +2177,7 @@ async function connectShared(code: string, name: string, host: boolean) {
     return;
   }
   link = l;
-  link.send({ t: "hello", name });
+  link.send({ t: "hello", name, loads: true });
   try {
     history.replaceState(null, "", `#room-${code.toLowerCase()}`);
   } catch {
@@ -2430,6 +2517,7 @@ $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seco
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
 $<HTMLInputElement>("mask-timer").onchange = (e) => link?.send({ t: "match", maskTimer: (e.target as HTMLInputElement).checked });
+$<HTMLInputElement>("ready-check").onchange = (e) => link?.send({ t: "match", readyCheck: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);
@@ -2446,6 +2534,9 @@ $("again").onclick = () => link?.send({ t: "lobby" });
 $("leave").onclick = leave;
 $("leave2").onclick = leave;
 $("leave3").onclick = leave;
+$("ms-leave").onclick = leave;
+$("ms-ready").onclick = () => link?.send({ t: "ready", on: myWait() !== "ready" });
+$("ms-force").onclick = () => link?.send({ t: "startAnyway" });
 $("share").onclick = async () => {
   if (onSharedPage()) {
     // Others open this same page and join with the code.
@@ -2642,6 +2733,12 @@ setTimeout(askModels, 8000);
 
 function frame(now: number) {
   requestAnimationFrame(frame);
+  draw(now);
+}
+// A hidden tab gets no animation frames. Loading carries on there, so that a player who looks away doesn't hold up the round.
+setInterval(() => document.hidden && room?.phase === "loading" && draw(performance.now()), 500);
+
+function draw(now: number) {
   if (reelCapture) return;
   if (!room) {
     showPreview(null);
@@ -2660,7 +2757,9 @@ function frame(now: number) {
   // Into a round whose shrine isn't built yet: put its picture and a note up for a frame first,
   // because the build itself holds the page still.
   const roundShrine = shrineFor(room.shrine, room.teams, room.seed);
-  if (snap && !(world?.built(roundShrine) ?? false)) {
+  const loading = room.phase === "loading";
+  if (loading && !loadStep(now, world?.built(roundShrine) ?? false)) return;
+  if (!loading && snap && !(world?.built(roundShrine) ?? false)) {
     if (!roundHold) {
       roundHold = now;
       askModels();
@@ -2671,8 +2770,10 @@ function frame(now: number) {
     if (now - roundHold < 120) return;
   }
   roundHold = 0;
-  showPreview(null);
-  roundLoad(roundShrine.name);
+  if (!loading) {
+    showPreview(null);
+    roundLoad(roundShrine.name);
+  }
   if (backdropShrine) {
     // Into the round: back to the fixed play camera.
     backdropShrine = "";
@@ -2732,6 +2833,7 @@ function frame(now: number) {
   }
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now, hvAim };
   world.render(st);
+  if (loading) return loadDrawn();
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now);
@@ -2863,6 +2965,49 @@ function drawLobby(now: number) {
   if (!p.liveLobby) return;
   showPreview(null);
   drawBackdrop(now);
+}
+
+/**
+ * Loading a round's map behind the loading screen. `loadStep` says whether to draw this frame: the first one builds the
+ * map and holds the page still, so the screen gets a moment to show first, and after that a frame now and then is enough
+ * for each model to be compiled and sent to the GPU as it lands. `loadDrawn` follows a drawn frame. The map is
+ * loaded after two in a row with no file on its way (a model that arrives can ask for more).
+ */
+let loadKey = "";
+let loadSince = 0;
+let loadLast = 0;
+let loadBase = 0;
+let loadQuiet = 0;
+function loadStep(now: number, built: boolean): boolean {
+  if (!room || !snap || loadedMap === mapKey(room)) return false;
+  if (loadKey !== mapKey(room)) {
+    loadKey = mapKey(room);
+    loadSince = now;
+    loadQuiet = 0;
+    loadBase = loadState().done;
+    showLoad(null);
+    askModels();
+    musterBar(0, "Building the map");
+    return false;
+  }
+  if (now - loadSince < 120) return false;
+  if (built && loadState().busy) {
+    const [, frac] = loadProgress("", loadBase);
+    musterBar(frac, `${Math.floor(frac * 100)}%`);
+    if (now - loadLast < 500) return false;
+  }
+  loadLast = now;
+  return true;
+}
+function loadDrawn() {
+  if (!room) return;
+  loadQuiet = loadState().busy ? 0 : loadQuiet + 1;
+  if (loadQuiet < 2) return;
+  loadedMap = mapKey(room);
+  loadKey = "";
+  musterBar(1, "100%");
+  link?.send({ t: "loaded" });
+  reportLoadFailures();
 }
 
 /** In a round: a slim note while the last of the shrine's models arrive, and word of any that failed. */
