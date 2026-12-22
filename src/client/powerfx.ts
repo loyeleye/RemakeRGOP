@@ -201,7 +201,7 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
   const mine = snap.players.find((p) => p.id === me);
   if (aim && mine) {
     const col = POWER_COLORS[aim.kind];
-    if (aim.kind === "wall" || aim.kind === "freeze" || aim.kind === "flare" || aim.kind === "inertia") {
+    if (aim.kind === "wall" || aim.kind === "freeze" || aim.kind === "flare" || aim.kind === "inertia" || aim.kind === "tide") {
       const R = aim.kind === "inertia" ? POWER.inertiaReach : POWER.placeReach;
       square(g, cam, mine.x - R, mine.y - R, mine.x + R + 1, mine.y + R + 1, col);
     }
@@ -209,6 +209,16 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
       const h = aim.hover;
       const col = aim.ok === false ? "#ff6a6a" : POWER_COLORS[aim.kind];
       if (aim.kind === "freeze") ground(g, cam, h.x + 0.5, h.y + 0.5, POWER.freezeRadius, col, 2, "rgba(214,241,255,0.12)");
+      if (aim.kind === "tide" && aim.ok !== false) {
+        // The band it will sweep: its 3-wide front at each tile it rolls, away from you.
+        const dx = Math.sign(h.x - mine.x), dy = Math.sign(h.y - mine.y);
+        for (let s = 0; s <= POWER.wave; s++)
+          for (let k = -POWER.waveHalf; k <= POWER.waveHalf; k++) {
+            const x = h.x + dx * s - dy * k, y = h.y + dy * s + dx * k;
+            if (x < 0 || y < 0 || x >= board.width || y >= board.height) continue;
+            square(g, cam, x, y, x + 1, y + 1, "rgba(46,196,199,0.35)", `rgba(46,196,199,${0.08 + 0.14 * (s / POWER.wave)})`);
+          }
+      }
       if (aim.kind === "flare") ground(g, cam, h.x + 0.5, h.y + 0.5, POWER.flareRadius + 0.5, col, 2, "rgba(255,90,46,0.15)");
       square(g, cam, h.x, h.y, h.x + 1, h.y + 1, col, "rgba(255,255,255,0.25)");
     }

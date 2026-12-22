@@ -132,4 +132,27 @@ describe("bots and power-ups", () => {
     give(g, 1, "reach");
     expect(powerCommand(g, me, BOT_HARD, () => 0.5)).toBeUndefined();
   });
+  it("send a Wave that sweeps its own orb toward the brazier", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    const me = g.players[0]!;
+    me.pos = me.prev = pt(4, 13);
+    const w = g.wisps.find((q) => q.guild === me.guild)!;
+    w.pos = w.prev = pt(7, 13);
+    for (const o of g.wisps) if (o !== w) o.pos = o.prev = pt(13, 24);
+    give(g, 1, "tide");
+    const use = powerCommand(g, me, BOT_HARD, always)?.use;
+    expect(use?.at).toBeDefined();
+    // It rolls east, toward the brazier, from in front of the orb.
+    expect(use!.at!.y).toBe(13);
+    expect(use!.at!.x).toBeGreaterThan(4);
+    expect(use!.at!.x).toBeLessThanOrEqual(7);
+  });
+
+  it("hold a Wave when it would help nobody", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    const me = g.players[0]!;
+    for (const o of g.wisps) o.pos = o.prev = pt(22, 24);
+    give(g, 1, "tide");
+    expect(powerCommand(g, me, BOT_HARD, () => 0.5)).toBeUndefined();
+  });
 });

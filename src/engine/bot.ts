@@ -2193,6 +2193,40 @@ function longReachTarget(game: Game, me: Me): { w: Wisp; mode: "pull" | "push" }
   return threat ? { w: threat, mode: "push" } : null;
 }
 
+/**
+ * Wave: try each way and starting spot it could send a wave from, and score where the orbs it
+ * would sweep end up: closer to the brazier for its own, further for rivals'. Walls and the like
+ * are left out, so it's a guess.
+ */
+function bestWave(game: Game, me: Me, dist: ArrayLike<number>): { at: { x: number; y: number }; gain: number } | null {
+  const b = game.board;
+  const toBank = (p: Pt) => (b.inside(p) ? (dist[p.y * b.width + p.x] ?? UNREACHABLE) : UNREACHABLE);
+  let best: { at: { x: number; y: number }; gain: number } | null = null;
+  for (const d of [pt(1, 0), pt(-1, 0), pt(0, 1), pt(0, -1), pt(1, 1), pt(1, -1), pt(-1, 1), pt(-1, -1)]) {
+    const side = pt(-d.y, d.x);
+    for (let k = 1; k <= POWER.placeReach; k++) {
+      const at = pt(me.pos.x + d.x * k, me.pos.y + d.y * k);
+      if (!spotOk("tide", b, me.pos, at)) break;
+      let gain = 0;
+      for (const w of game.wisps) {
+        if (b.inBankZone(w.pos) || w.frozen > game.tick) continue;
+        // How far along the wave's way it sits from the start, and how far off to the side.
+        const rx = w.pos.x - at.x, ry = w.pos.y - at.y;
+        const along = d.x && d.y ? Math.min(rx * d.x, ry * d.y) : rx * d.x + ry * d.y;
+        const off = Math.abs(rx * side.x + ry * side.y) / (d.x && d.y ? 2 : 1);
+        if (along < 0 || along > POWER.wave || off > POWER.waveHalf + 0.5) continue;
+        const moved = POWER.wave - along;
+        const end = pt(w.pos.x + d.x * moved, w.pos.y + d.y * moved);
+        const before = toBank(w.pos), after = toBank(end);
+        if (before >= UNREACHABLE || after >= UNREACHABLE) continue;
+        gain += w.guild === me.guild ? before - after : Math.min(after - before, before <= 8 ? 8 : 0);
+      }
+      if (!best || gain > best.gain) best = { at: { x: at.x, y: at.y }, gain };
+    }
+  }
+  return best;
+}
+
 /** The rules for each item: when it's worth using, and where. Null means hold on to it for now. */
 function itemUse(game: Game, me: Me, item: HeldItem, it: BotItems, rand: () => number): UseItem | null {
   const b = game.board;
@@ -2234,8 +2268,9 @@ function itemUse(game: Game, me: Me, item: HeldItem, it: BotItems, rand: () => n
       return longReachTarget(game, pretend) || expiring || fumble ? {} : null;
     }
     case "tide": {
-      const wet = rivals.some((w) => b.tile(w.pos) === Tile.Water);
-      return wet || expiring || fumble ? {} : null;
+      // A wave: the spot and way that most helps, its own orbs swept toward the brazier and rivals' away.
+      const best = bestWave(game, me, dist);
+      return best && (best.gain >= 4 || ((expiring || fumble) && best.gain > 0)) ? { at: best.at } : null;
     }
     case "dark": {
       // Everyone suffers in the dark: only worth it when ahead.

@@ -674,6 +674,16 @@ export enum Grip {
 }
 
 /** A Fetcher lantern bug: it flies at walk speed to its orb, then carries it straight to the brazier. */
+/** A wave from the Tide token: its front's middle tile, the way it rolls, and the orbs it carries. */
+export interface Wave {
+  id: number;
+  guild: Guild;
+  at: Pt;
+  dir: Pt;
+  left: number;
+  carry: number[];
+}
+
 export interface Bug {
   id: number;
   guild: Guild;
@@ -1088,8 +1098,9 @@ export class Game {
   /** Harvest Cross: the quarter the last item came down in, so the next goes elsewhere. */
   private lastQuarter = -1;
   private pulses: PowerSnapshot["pulses"] = [];
-  /** Each guild's Tide runs until this tick (rival orbs on water go at half speed). */
-  tideUntil = [0, 0, 0, 0];
+  /** Waves (the Tide token) rolling across the field. */
+  waves: Wave[] = [];
+  private waveIds = 0;
   flares: { x: number; y: number; guild: Guild; lit: number; until: number }[] = [];
   /** The way to the brazier from every tile, for chain-mates drifting in (rebuilt when walls change). */
   private drain: { version: number; d: Int32Array } | null = null;
@@ -1390,6 +1401,7 @@ export class Game {
     if (this.opts.powerups) {
       this.pickUpTokens();
       this.stepBugs();
+      if (this.waves.length) this.stepWaves();
       this.stepEyes();
       // An offspring that moved next to a lantern bug breaks it too.
       const awake = this.eyes.filter((e) => this.tick >= e.wakeAt);
@@ -1474,8 +1486,8 @@ export class Game {
         } else w.drift = false;
         return;
       }
-      // A rival's Tide: on water it only moves every other tick.
-      if (this.tideSlows(w) && this.tick % 2 === 1) return;
+      // Carried by a wave: it goes where the wave goes (see stepWaves).
+      if (!held && this.waves.some((v) => v.carry.includes(w.id))) return;
       if (w.solar > this.tick) this.shatterAhead(w);
     }
     this.moveWisp(w, held);
@@ -3756,10 +3768,15 @@ export class Game {
         p.chainUntil = this.tick + POWER.chain;
         used = true;
         break;
-      case "tide":
-        this.tideUntil[p.guild] = this.tick + POWER.tide;
+      case "tide": {
+        // A wave: from the clicked spot, rolling away from you.
+        if (!at || !spotOk("tide", this.board, p.pos, at)) break;
+        const wave: Wave = { id: this.waveIds++, guild: p.guild, at, dir: pt(sign(at.x - p.pos.x), sign(at.y - p.pos.y)), left: POWER.wave, carry: [] };
+        this.waveGather(wave);
+        this.waves.push(wave);
         used = true;
         break;
+      }
       case "fetch": {
         // In Bonfire you choose where they bring your orbs: a tile within your pull's reach.
         if (this.opts.bonfire && (!at || !spotOk("fetch", this.board, p.pos, at))) break;
@@ -3933,10 +3950,65 @@ export class Game {
     }
   }
 
-  /** Is a rival's Tide slowing this wisp (on water, not solar charged)? */
-  private tideSlows(w: Wisp) {
-    if (this.board.tile(w.pos) !== Tile.Water || w.solar > this.tick) return false;
-    return this.tideUntil.some((u, g) => g !== w.guild && u > this.tick);
+  /** The tiles of a wave's front: its middle and one either side, across the way it rolls. */
+  private waveFront(v: Wave): Pt[] {
+    const side = pt(-v.dir.y, v.dir.x), out: Pt[] = [];
+    for (let k = -POWER.waveHalf; k <= POWER.waveHalf; k++) {
+      const q = pt(v.at.x + side.x * k, v.at.y + side.y * k);
+      if (this.board.inside(q)) out.push(q);
+    }
+    // A diagonal front leaves gaps between its tiles: fill them, so no orb slips through.
+    if (v.dir.x && v.dir.y) for (const q of [...out]) {
+      const f = pt(q.x + v.dir.x, q.y);
+      if (this.board.inside(f) && !out.some((o) => samePt(o, f))) out.push(f);
+    }
+    return out;
+  }
+
+  /** Orbs on a wave's front join it: out of any staff, chain or flight. */
+  private waveGather(v: Wave) {
+    const front = this.waveFront(v);
+    const busy = new Set(this.waves.flatMap((o) => o.carry));
+    for (const w of this.wisps) {
+      if (busy.has(w.id) || !front.some((q) => samePt(q, w.pos))) continue;
+      if (w.frozen > this.tick || this.board.inBankZone(w.pos)) continue;
+      if (this.bugs.some((b) => b.carrying && b.wisp === w.id)) continue;
+      this.unlink(w);
+      this.letGo(w);
+      w.target = null;
+      w.drift = false;
+      w.coastBy = null;
+      w.skate = null;
+      w.glide = 0;
+      w.relay = 0;
+      v.carry.push(w.id);
+    }
+  }
+
+  /** Each wave rolls a tile, taking its orbs with it until something stops them, and picks up what it meets. */
+  private stepWaves() {
+    const keep: Wave[] = [];
+    for (const v of this.waves) {
+      if (v.left <= 0) continue;
+      v.carry = v.carry.filter((id) => {
+        const w = this.wisps[id];
+        if (!w || w.frozen > this.tick || this.board.inBankZone(w.pos)) return false;
+        const mv = wispMove(this.board, w.pos, v.dir.x, v.dir.y, 1, 1);
+        if (!mv || mv.bounce) return false;
+        const from = w.pos;
+        w.pos = pt(w.pos.x + mv.step[0], w.pos.y + mv.step[1]);
+        this.afterStep(w, from);
+        if (this.opts.bonfire) (w.stirred = true), (w.idle = 0);
+        // Turned off its way (a teleport stone, a moon pond): the wave has lost it.
+        return samePt(w.pos, pt(from.x + v.dir.x, from.y + v.dir.y)) && !w.skate;
+      });
+      v.at = pt(v.at.x + v.dir.x, v.at.y + v.dir.y);
+      v.left--;
+      if (!this.board.inside(v.at)) continue;
+      this.waveGather(v);
+      if (v.left > 0) keep.push(v);
+    }
+    this.waves = keep;
   }
 
   private chainOn(g: Guild) {
@@ -4819,7 +4891,7 @@ export class Game {
             chain: this.wisps.filter((w) => w.lead !== null).map((w) => [w.id, w.lead!] as [number, number]),
             drift: this.wisps.filter((w) => w.drift).map((w) => w.id),
             flares: this.flares.map((f) => ({ x: f.x, y: f.y, r: POWER.flareRadius, guild: f.guild, lit: Math.max(0, f.lit - this.tick), left: f.until - this.tick })),
-            tide: this.tideUntil.slice(0, this.teams).map((u) => Math.max(0, u - this.tick)),
+            waves: this.waves.map((v) => ({ id: v.id, guild: v.guild, x: v.at.x, y: v.at.y, dx: v.dir.x, dy: v.dir.y, left: v.left, carry: v.carry })),
             coast: this.wisps.filter((w) => w.coastBy !== null).map((w) => w.id),
             eyes: this.eyes.map((e) => ({
               id: e.id,

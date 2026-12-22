@@ -8044,11 +8044,8 @@ export class World {
     {
       const pw = st.snap.power;
       this.mapFx ??= new MapFx(this.scene, GUILD_COLORS);
-      const slowed = pw
-        ? st.snap.wisps
-            .filter((w) => pw.tide.some((v, gd) => v > 0 && gd !== w.guild) && b.tile({ x: w.x, y: w.y }) === Tile.Water && !pw.solar.some(([id]) => id === w.id))
-            .map((w) => w.id)
-        : [];
+      // Orbs a wave carries get the ripples Tide used to put round slowed ones.
+      const slowed = pw ? pw.waves.flatMap((v) => v.carry) : [];
       this.mapFx.update(
         time,
         tokenDt,

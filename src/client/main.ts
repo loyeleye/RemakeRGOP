@@ -788,8 +788,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
     if (e.wake > 0) fx.push(`${GUILD_NAMES[e.guild]}'s offspring wakes in ${secs(e.wake)}`);
     else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
   }
-  const tide = snap?.power?.tide.findIndex((v, g) => v > 0 && g !== p?.guild) ?? -1;
-  if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your wisps are slow on water ${secs(snap!.power!.tide[tide]!)}`);
+  for (const v of snap?.power?.waves ?? []) if (v.carry.length) fx.push(`${GUILD_NAMES[v.guild]}'s Wave is carrying ${v.carry.length} orb${v.carry.length > 1 ? "s" : ""}`);
   if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
   $("effects").textContent = fx.join(" · ");
 }

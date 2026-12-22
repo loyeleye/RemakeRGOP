@@ -3893,9 +3893,9 @@ describe("Dark Harvest roles", () => {
     mask(g, 1, spot.x, spot.y);
     expect(m.hv!.role).toBe("mask");
     // Using what it carries does nothing, and it is still in hand.
-    g.command(1, { use: {} });
+    g.command(1, { use: { at: pt(m.pos.x + 2, m.pos.y) } });
     g.step();
-    expect(g.tideUntil[m.guild]).toBeLessThanOrEqual(g.tick);
+    expect(g.waves).toHaveLength(0);
     expect(m.items[0]?.kind).toBe("tide");
     // It walks over one and leaves it lying, though it has a hand free.
     m.items = [null];
@@ -3917,9 +3917,9 @@ describe("Dark Harvest roles", () => {
     g.command(1, { hv: { k: "unmask" } });
     steps(g, HARVEST.back + 2);
     expect(m.hv!.role).toBe("gatherer");
-    g.command(1, { use: {} });
+    g.command(1, { use: { at: pt(m.pos.x + 1, m.pos.y) } });
     g.step();
-    expect(g.tideUntil[m.guild]).toBeGreaterThan(g.tick);
+    expect(g.waves).toHaveLength(1);
     expect(m.items[0] ?? null).toBeNull();
   });
 
