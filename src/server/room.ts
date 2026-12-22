@@ -117,7 +117,8 @@ export class Room {
         if (seat) this.handle(seat, msg);
       },
       close: () => {
-        if (!seat) return;
+        // A player who has already come back on a new connection keeps their seat when the old one closes late.
+        if (!seat || seat.send !== send) return;
         seat.connected = false;
         seat.send = null;
         if (this.phase === "lobby") this.seats = this.seats.filter((s) => s !== seat);
@@ -140,8 +141,8 @@ export class Room {
       // It may be a fresh page, with the map to load again. A Ready already pressed still stands.
       seat.loads = !!msg.loads;
       seat.loaded = false;
-      // The clock stops when the last person drops out: a round waiting to start picks up again with them.
-      if (this.phase === "loading" && !this.stop) this.runClock();
+      // The clock stops when the last person drops out: the round picks up again where it stopped, with them.
+      if (!this.stop && this.game && this.phase !== "lobby" && this.phase !== "results") this.runClock();
     } else {
       if (this.phase !== "lobby") {
         send({ t: "error", message: "A round is in progress. Try again when it ends." });

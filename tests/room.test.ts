@@ -680,6 +680,50 @@ describe("room", () => {
     expect(back.last("tick")).toBeDefined();
   });
 
+  it.each(["countdown", "playing"] as const)("the only player closes the game and comes back during %s: the round carries on and they can move", (phase) => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "bot", guild: 1 });
+    a.send({ t: "start" });
+    for (let i = 0; i < (phase === "playing" ? COUNTDOWN_TICKS + 3 : 1); i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe(phase);
+    a.conn.close();
+    const back = client(room);
+    back.send({ t: "hello", name: "Ada", token: a.last("welcome")!.token });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const me = back.last("welcome")!.you;
+    const at = () => back.last("tick")!.snap.players.find((p) => p.id === me)!;
+    const was = at(), tick = back.last("tick")!.snap.tick;
+    const { center } = shrineFor(back.last("room")!.room.shrine, 2).board;
+    back.send({ t: "act", action: { kind: "walk", to: { x: center.x, y: center.y + 6 } } });
+    for (let i = 0; i < 4; i++) clock.fire();
+    expect(back.last("tick")!.snap.tick).toBe(tick + 4);
+    expect([at().x, at().y]).not.toEqual([was.x, was.y]);
+  });
+
+  it("the old connection closing late doesn't cut off the player who has already come back", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    const token = a.last("welcome")!.token;
+    const back = client(room);
+    back.send({ t: "hello", name: "Ada", token });
+    a.conn.close(); // in the lobby this used to take the seat away
+    expect(back.last("room")!.room.players).toHaveLength(1);
+    back.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const again = client(room);
+    again.send({ t: "hello", name: "Ada", token });
+    const tick = again.last("tick")!.snap.tick;
+    back.conn.close();
+    for (let i = 0; i < 3; i++) clock.fire();
+    expect(again.last("tick")!.snap.tick).toBe(tick + 3);
+    expect(again.last("room")!.room.players[0]!.connected).toBe(true);
+  });
+
   it("caps guilds at 4", () => {
     const room = new Room("ABCD", manualClock());
     const cs = Array.from({ length: 9 }, () => client(room));
