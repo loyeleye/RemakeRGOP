@@ -2524,6 +2524,14 @@ export class World {
             mat.color.multiplyScalar(0.5);
             if (mat.emissiveIntensity) mat.emissiveIntensity *= 0.45;
           }
+          // (A piece coloured by its vertices has no picture to glow with: it is brightened, and given a faint even glow.)
+          if (mat && !mat.userData.lifted && !mat.map && mat.vertexColors) {
+            mat.userData.lifted = true;
+            mat.color.multiplyScalar(1.7);
+            mat.emissive.set("#2c3428");
+            mat.emissiveIntensity = 1;
+            return;
+          }
           if (!mat || mat.userData.lifted || !mat.map || mat.emissiveMap) return;
           mat.userData.lifted = true;
           mat.emissiveMap = mat.map;
@@ -2917,6 +2925,42 @@ export class World {
     }
     lay("stook", stooks);
     lay("hay-bale", bales);
+    if (plan.isles && shore) {
+      // Island scenery, none of it in anyone's way: palms standing in the thickets and a few on the sand, and along
+      // the water's edge sea rocks, driftwood, shells and the odd wrecked boat. Nothing near a dock or a drowned road.
+      const keep: { x: number; y: number }[] = [];
+      plan.isles.dark.forEach((_, i) => [dockOf(shrine, i), roadEnd(shrine, ISLE0 + i, PLAZA), roadEnd(shrine, PLAZA, ISLE0 + i)].forEach((k) => k && keep.push(k)));
+      const clear = (x: number, y: number) => keep.every((k) => Math.abs(k.x - x) > 5 || Math.abs(k.y - y) > 5);
+      const scene: Record<string, Spot[]> = {};
+      const set = (name: string, x: number, y: number, r: number, k = 1) => {
+        const j = hash(x * 13 + 5, y * 17 + 3), fx = x + (j - 0.5) * 0.5, fy = y + (r * 37 % 1 - 0.5) * 0.5;
+        (scene[name] ??= []).push({ x: this.worldX(b, fx), y: this.groundY(b, fx, fy) - 0.04, z: this.worldZ(b, fy), rot: j * Math.PI * 2, sx: k, sy: k, sz: k });
+      };
+      for (let y = 2; y < H - 2; y++)
+        for (let x = 2; x < W - 2; x++) {
+          const t = tl(x, y), d = shore[y * W + x]!, r = hash(x * 19 + 2, y * 23 + 9), k = 0.85 + hash(x * 5 + 9, y * 3 + 4) * 0.35;
+          if (t === Tile.Wall) {
+            // (Their crowns stand over ground nobody walks, so they hide little of the play.)
+            if (r < 0.07) set(r < 0.03 ? "palm-b" : "palm-a", x, y, r, k);
+            else if (r < 0.12) set("palm-young", x, y, r, k);
+            continue;
+          }
+          if (t !== Tile.Floor || !clear(x, y)) continue;
+          let open = true;
+          for (let ey = -1; ey <= 1 && open; ey++) for (let ex = -1; ex <= 1; ex++) { const n = tl(x + ex, y + ey); if (n !== Tile.Floor && n !== Tile.Water && n !== Tile.Wall) open = false; }
+          if (!open) continue;
+          if (d <= 1.6) {
+            if (r < 0.03) set(r < 0.018 ? "shore-rock-a" : "shore-rock-b", x, y, r, k);
+            else if (r < 0.05) set(r < 0.04 ? "driftwood-a" : "driftwood-b", x, y, r, k);
+            else if (r < 0.085) set("shells", x, y, r, k * 1.3);
+            else if (r < 0.089) set("wreck", x, y, r, 1);
+          } else if (d <= 3.6) {
+            if (r < 0.01) set(r < 0.004 ? "palm-b" : "palm-a", x, y, r, k);
+            else if (r < 0.03) set("palm-young", x, y, r, k);
+          }
+        }
+      for (const name in scene) lay(`lighthouse-point/island/${name}`, scene[name]!);
+    }
     lay("nature/bush-a", bushes[0]!);
     lay("nature/bush-b", bushes[1]!);
     if (tufts.length) {
