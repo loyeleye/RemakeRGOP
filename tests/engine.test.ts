@@ -6539,6 +6539,29 @@ describe("Lighthouse Point", () => {
     expect(cheb(w.pos, to.dock)).toBeLessThanOrEqual(3);
   });
 
+  it("calls up one more nightshade for every ten points banked on the lighthouse island in the last 30 seconds, and lets them go as the tab falls", () => {
+    const s = shrineFor("lighthouse-point", 4, 5), b = s.board, c = b.center;
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 4, undefined, harvest);
+    const base = g.standers.length, extras = () => g.standers.filter((k) => k.extra).length;
+    // A golden wisp banked at the centre brazier: 15 points, so one more.
+    for (let t = 0; t < 12; t++) g.step();
+    const top = g.braziers.find((z) => cheb(z.pos, c) <= 1)!, gold = g.wisps.find((w) => w.golden)!;
+    const p = g.players[0]!;
+    gold.guild = 0;
+    gold.pos = gold.prev = pt(top.pos.x + 1, top.pos.y);
+    p.pos = p.prev = s.starts[0]![0]!;
+    const before = g.scores[0]!;
+    g.step();
+    expect(g.scores[0]! - before).toBe(GOLDEN.value * FERRY.top);
+    g.step();
+    expect([g.standers.length, extras()]).toEqual([base + 1, 1]);
+    // It follows the same rules, on a tier of its own, and is gone once the 30 seconds are up.
+    const extra = g.standers.find((k) => k.extra)!;
+    expect(b.passable(extra.home, Mover.Walker)).toBe(true);
+    for (let t = 0; t < SHADES.tab + 2; t++) g.step();
+    expect([g.standers.length, extras()]).toEqual([base, 0]);
+  });
+
   it("has nightshades keep away from every offspring on the lighthouse island, a guild's mask and an Evil Eye's alike", () => {
     for (const evil of [false, true]) {
       const s = shrineFor("lighthouse-point", 4, 5), b = s.board;
