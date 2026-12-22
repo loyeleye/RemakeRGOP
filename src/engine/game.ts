@@ -737,8 +737,9 @@ export const LAST_LIGHT = { full: 100, bank: 25 } as const;
  * 10 ticks to fill again. Below `cost` you can't touch a rival orb. Claiming a rival's golden
  * wisp costs `claim` (5 ticks' worth) at once, and you need that much to try. After a tick that
  * cost energy, nothing refills for `rest` ticks, so it never refills while you're draining it.
+ * A rival who gets a staff on a wisp its guild isn't holding keeps it for `first` ticks before that guild can take it back (Ladi, 22 Dec).
  */
-export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50, rest: 2 } as const;
+export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50, rest: 2, first: 2 } as const;
 
 /**
  * Golden wisp. The first guild to touch a fresh one has it. From then on rivals can't pull it or bank
@@ -794,6 +795,9 @@ export interface Wisp {
   /** Ticks spent on the brazier rim. */
   rimTicks: number;
   holder: number | null;
+  /** A rival who took hold of it while its guild had no staff on it, and the tick they did: they keep it for FOE_ENERGY.first ticks. */
+  foeBy?: number;
+  foeAt?: number;
   grip: Grip;
   touched: boolean;
   /** Bonfire: someone has moved it since it last spawned, and the ticks since a staff was last on it. */
@@ -2662,6 +2666,11 @@ export class Game {
       w.target = off.x === 0 && off.y === 0 ? null : pt(base.x + off.x, base.y + off.y);
       return;
     }
+    // A rival got to it first while this guild had no staff on it: theirs for now. The staff stays on it and takes it back when that runs out.
+    if (!p.slipped && this.yields(p, w)) {
+      p.beam = w.id;
+      return;
+    }
     if (!p.slipped && this.loses(p, w)) p.slipped = true;
     p.beam = w.id;
     if (p.slipped) return;
@@ -2670,10 +2679,24 @@ export class Game {
     // Already right in front of the puller: the touch holds it but it doesn't move.
     w.target = off.x === 0 && off.y === 0 ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
     if (this.opts.powerups) this.powerTouch(p, w, off);
+    // A rival taking hold of a wisp afresh: the tick is noted, for the head start it earns them.
+    if (p.guild === w.guild) w.foeBy = w.foeAt = undefined;
+    else if (w.foeBy !== p.id || w.holder !== p.id || w.grip !== Grip.Held) (w.foeBy = p.id), (w.foeAt = this.tick);
     w.holder = p.id;
     w.grip = Grip.Held;
     w.touched = true;
     w.pullers = p.mode === "pull" ? [p.id] : [];
+  }
+
+  /**
+   * First click wins for a moment (Ladi, 22 Dec): a rival who put a staff on this wisp before its guild did, while
+   * that guild had no hold of it, keeps it for FOE_ENERGY.first ticks, as long as their staff stays on it (out of
+   * energy, it lets go). Then its guild takes it back as ever. Two staffs landing on the same tick: its guild's wins.
+   */
+  private yields(p: Lamplighter, w: Wisp) {
+    if (p.guild !== w.guild || w.holder === null || w.holder !== w.foeBy || w.grip !== Grip.Held || w.foeAt === undefined) return false;
+    const holder = this.players.find((q) => q.id === w.holder);
+    return !!holder && holder.guild !== w.guild && this.tick > w.foeAt && this.tick < w.foeAt + FOE_ENERGY.first;
   }
 
   /**
@@ -2775,7 +2798,8 @@ export class Game {
     let roll = this.rng.next() * kinds.reduce((a, k) => a + weight(k), 0);
     const kind = kinds.find((k) => (roll -= weight(k)) < 0) ?? kinds[kinds.length - 1]!;
     const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
-    const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
+    const W = this.board.width;
+    const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker) && !this.stones.has(q.y * W + q.x) && !this.escapes.has(q.y * W + q.x));
     if (spots.length === 0) return null;
     let at = spots[this.rng.int(spots.length)]!;
     const plan = this.shrine.gimmicks.harvest;
@@ -2783,7 +2807,8 @@ export class Game {
       // Spread out: a random spot in a different quarter from the last item's (the cross between them counts as none).
       const c = this.board.center;
       const quarter = (q: Pt) => harvestQuarter(plan, q.x - c.x, q.y - c.y);
-      const elsewhere = spots.filter((q) => quarter(q) >= 0 && quarter(q) !== this.lastQuarter);
+      // (On a map of islands a home is no quarter at all, and it takes its turn with the rest.)
+      const elsewhere = spots.filter((q) => (quarter(q) >= 0 || !!plan.isles) && quarter(q) !== this.lastQuarter);
       if (elsewhere.length) at = elsewhere[this.rng.int(elsewhere.length)]!;
       this.lastQuarter = quarter(at);
     }
@@ -4238,15 +4263,20 @@ export class Game {
     return field.filter((_, i) => spread[i]! <= best + 2);
   }
 
-  /** Every tile a lamplighter can walk to from the first start, outside the brazier's ring. */
+  /**
+   * Every tile a lamplighter can walk to from the first start, outside the brazier's ring. On a map of islands nobody
+   * walks from one to the next, so there it is every island's open ground (it was the first guild's home alone, and
+   * power-ups never left the homes: Ladi, 22 Dec).
+   */
   private openSpots(): Pt[] {
     const start = this.shrine.starts[0]?.[0];
     if (!start) return this.fairSpots();
+    const isles = !!this.shrine.gimmicks.harvest?.isles;
     const d = this.walkDistances(start), W = this.board.width, out: Pt[] = [];
     for (let y = 0; y < this.board.height; y++)
       for (let x = 0; x < W; x++) {
         const q = pt(x, y);
-        if (d[y * W + x]! > 0 && !this.board.inBankZone(q) && this.board.passable(q, Mover.Walker)) out.push(q);
+        if ((isles ? this.board.tile(q) !== Tile.Stair : d[y * W + x]! > 0) && !this.board.inBankZone(q) && this.board.passable(q, Mover.Walker)) out.push(q);
       }
     return out.length ? out : this.fairSpots();
   }
