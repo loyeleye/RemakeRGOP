@@ -8,7 +8,7 @@ import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlaye
 import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
-import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
+import { armOffspringSfx, beamSound, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { FERRY, ferryRound, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
@@ -66,6 +66,11 @@ function onServer(m: ServerMsg) {
       {
         const mine = m.snap.players.find((p) => p.id === me);
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
+        // Lighthouse Point: the beam passing over me is heard.
+        if (mine && prevSnap && m.snap.harvest?.ferry && room) {
+          const sh = shrineFor(room.shrine, room.teams, room.seed), plan = sh.gimmicks.harvest, c = sh.board.center;
+          if (plan?.isles && inSweep(plan, Math.round(mine.x) - c.x, Math.round(mine.y) - c.y, m.snap.tick) && !inSweep(plan, Math.round(mine.x) - c.x, Math.round(mine.y) - c.y, m.snap.tick - 1)) beamSound();
+        }
         // Behind a mask, from the moment it is worn until it comes off, the music is heard through it.
         const role = mine?.hv?.role;
         setMuffle(role === "choosing" || role === "landing" || role === "mask");

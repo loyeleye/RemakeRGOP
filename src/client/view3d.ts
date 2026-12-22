@@ -4237,8 +4237,8 @@ export class World {
         cv.width = cv.height = 128;
         const tex = new THREE.CanvasTexture(cv);
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-        sp.scale.set(2.6, 2.6, 1);
-        put(sp, this.worldX(b, c.x + x), this.groundY(b, c.x + x, c.y + y) + 3.4, this.worldZ(b, c.y + y));
+        sp.scale.set(4, 4, 1);
+        put(sp, this.worldX(b, c.x + x), this.groundY(b, c.x + x, c.y + y) + 4.2, this.worldZ(b, c.y + y));
         return { sp, cv, tex, key: "" };
       });
       this.point = { all, boat, lamp, labels, shades: new Map(), was: null, at: null };
