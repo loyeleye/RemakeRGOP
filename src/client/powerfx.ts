@@ -435,10 +435,15 @@ export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSn
       const d = r + 3 + 3 * Math.sin(now / 200 + i);
       g.fillRect(s.x + Math.cos(a) * d - 1.5, s.y + Math.sin(a) * d - 1.5, 3, 3);
     }
-    g.font = "bold 12px system-ui, sans-serif";
+    // (Dark-edged and clear of the wisp's own glow, which washed a bare pale label out.)
+    g.font = "bold 14px system-ui, sans-serif";
     g.textAlign = "center";
-    g.fillStyle = "#ffe48a";
-    g.fillText("×5", s.x, s.y - r - 6);
+    g.lineJoin = "round";
+    g.lineWidth = 3.5;
+    g.strokeStyle = "rgba(40, 22, 0, 0.9)";
+    g.strokeText("×5", s.x, s.y - r - 9);
+    g.fillStyle = "#fff1b0";
+    g.fillText("×5", s.x, s.y - r - 9);
     // Claimed: a ring in its guild's colour. It drains while that guild stays off it, and at empty the wisp is anyone's.
     if (w.kept !== undefined) {
       const k = Math.max(0, Math.min(1, (w.kept - (w.kept < GOLDEN.loose ? Math.min(1, t) : 0)) / GOLDEN.loose));
