@@ -319,9 +319,6 @@ function renderLobby() {
   const timer = $<HTMLInputElement>("mask-timer");
   timer.disabled = !host;
   timer.checked = m.maskTimer !== false;
-  const check = $<HTMLInputElement>("ready-check");
-  check.disabled = !host;
-  check.checked = !!m.readyCheck;
   $("opt-target").hidden = m.mode !== "score";
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
   const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
@@ -743,7 +740,7 @@ function renderMuster() {
   $("ms-load").hidden = wait !== "loading";
   const btn = $<HTMLButtonElement>("ms-ready");
   const was = btn.hidden;
-  btn.hidden = !r.match.readyCheck || wait === "loading";
+  btn.hidden = !r.readyCheck || wait === "loading";
   btn.textContent = wait === "ready" ? "Cancel ready" : "Ready";
   btn.classList.toggle("on", wait === "ready");
   if (was && !btn.hidden && !document.body.classList.contains("touch")) btn.focus({ preventScroll: true });
@@ -2516,7 +2513,6 @@ $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seco
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
 $<HTMLInputElement>("mask-timer").onchange = (e) => link?.send({ t: "match", maskTimer: (e.target as HTMLInputElement).checked });
-$<HTMLInputElement>("ready-check").onchange = (e) => link?.send({ t: "match", readyCheck: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);

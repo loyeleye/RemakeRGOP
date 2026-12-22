@@ -53,6 +53,8 @@ export class Room {
   private countdown = 0;
   /** Ticks spent waiting for players to load, this round. */
   private waited = 0;
+  /** This round waits for every Ready. Settled as it is set up: whoever plays alone, with bots or without, isn't asked. */
+  private readyCheck = false;
   private game: Game | null = null;
   private stop: (() => void) | null = null;
   private teams = 2;
@@ -62,7 +64,7 @@ export class Room {
   /** The item screen: how often each power-up turns up, the multicast odds and the slots. */
   private items: ItemSettings = defaultItems();
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
-  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true, readyCheck: false };
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true };
   /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
   private lengthSet = false;
 
@@ -227,7 +229,6 @@ export class Room {
         if (msg.mode && msg.mode !== "harvest" && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
         if (typeof msg.maskTimer === "boolean") this.match.maskTimer = msg.maskTimer;
-        if (typeof msg.readyCheck === "boolean") this.match.readyCheck = msg.readyCheck;
         if (steps(msg.seconds, this.range())) {
           this.match.seconds = msg.seconds!;
           this.lengthSet = true;
@@ -281,7 +282,7 @@ export class Room {
         if (!this.startIfReady()) this.broadcastRoom();
         return;
       case "ready":
-        if (this.phase !== "loading" || !this.match.readyCheck || !seat.loaded) return;
+        if (this.phase !== "loading" || !this.readyCheck || !seat.loaded) return;
         seat.ready = !!msg.on;
         if (!this.startIfReady()) this.broadcastRoom();
         return;
@@ -432,6 +433,7 @@ export class Room {
     );
     for (const s of this.seats) s.loaded = s.ready = false;
     this.waited = 0;
+    this.readyCheck = connected.filter((s) => !s.bot).length > 1;
     this.countdown = COUNTDOWN_TICKS;
     this.phase = "loading";
     if (!this.startIfReady()) this.broadcastRoom();
@@ -442,7 +444,7 @@ export class Room {
   /** What a player is still doing while the round waits. */
   private waitState(s: Seat): WaitState {
     if (!s.loads) return "ready";
-    return !s.loaded ? "loading" : this.match.readyCheck && !s.ready ? "pending" : "ready";
+    return !s.loaded ? "loading" : this.readyCheck && !s.ready ? "pending" : "ready";
   }
 
   /** Starts the countdown once nobody who's here is still loading or pending. True if it did. */
@@ -544,6 +546,7 @@ export class Room {
         return { id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}), ...(this.phase === "loading" && !bot ? { wait: this.waitState(s) } : {}) };
       }),
       countdown: this.countdown,
+      ...(this.phase === "loading" && this.readyCheck ? { readyCheck: true } : {}),
       ...(this.startAnyway() ? { startAnyway: this.startAnyway() } : {}),
       lastScores: this.lastScores,
       lastWinner: this.lastWinner,

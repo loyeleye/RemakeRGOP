@@ -42,7 +42,7 @@ export const START_ANYWAY = { host: 25, anyone: 100 } as const;
 
 export type BotLevelName = "easy" | "medium" | "hard";
 
-/** loading: the round is set up, and waits for every player to load the map (and press Ready, with the ready check on). */
+/** loading: the round is set up, and waits for every player to load the map and, when more than one person plays, to press Ready. */
 export type Phase = "lobby" | "loading" | "countdown" | "playing" | "results";
 
 /** A guild's seats in an ordinary round. */
@@ -76,6 +76,8 @@ export interface RoomView {
   match: MatchSettings;
   players: LobbyPlayer[];
   countdown: number;
+  /** While loading: this round waits for every player to press Ready too. Only a round with one person in it doesn't. */
+  readyCheck?: boolean;
   /** While loading: who may start the round without the players it's waiting for, once it has waited a while. */
   startAnyway?: "host" | "anyone";
   lastScores: number[] | null;
@@ -96,8 +98,6 @@ export interface MatchSettings {
   golden: boolean;
   /** Dark Harvest: each mask comes off by itself after its own time. On by default. */
   maskTimer?: boolean;
-  /** Ready check: the round also waits for every player to press Ready. Off by default. */
-  readyCheck?: boolean;
   /** Set when the leading shrine is built for one match type and has overridden the host's pick: that shrine's id. */
   modeSetBy?: string;
 }
@@ -116,7 +116,7 @@ export type ClientMsg =
   | { t: "hello"; name: string; token?: string; loads?: boolean }
   /** The map is built and its models are in: this player no longer holds up the round. */
   | { t: "loaded" }
-  /** The ready check: ready, or not after all. */
+  /** Ready to play, or not after all. */
   | { t: "ready"; on: boolean }
   /** Start without the players still missing (see START_ANYWAY). */
   | { t: "startAnyway" }
@@ -130,7 +130,7 @@ export type ClientMsg =
   | { t: "tokenRate"; rate: number }
   /** The item screen: the random power-ups that can turn up. */
   | { t: "items"; items: Partial<ItemSettings> }
-  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean; maskTimer?: boolean; readyCheck?: boolean }
+  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean; maskTimer?: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }
