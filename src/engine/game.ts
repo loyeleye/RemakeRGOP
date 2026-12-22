@@ -2241,7 +2241,7 @@ export class Game {
   private pointFields: Pt[][] | null = null;
   /**
    * Lighthouse Point: a wisp goes where its guild is shortest of them. Each guild keeps POINT_WISPS.isle on every dark
-   * island, .light on the lighthouse island (kindling, beside its golden wisps: see pointGold) and .home at home, so one banked comes back on the same ground.
+   * island and .home at home, so one banked comes back on the same ground. None lie on the lighthouse island (see pointGold).
    */
   private placePointWisp(w: Wisp, taken: Set<string>): boolean {
     const plan = this.shrine.gimmicks.harvest, isles = plan?.isles;
@@ -2277,7 +2277,7 @@ export class Game {
     }
     const have = new Array<number>(n + 2).fill(0);
     for (const o of this.wisps) if (o !== w && o.guild === w.guild) have[one(ground(o.pos))]!++;
-    const want = (k: number) => (k < n ? POINT_WISPS.isle : k === n ? POINT_WISPS.light : POINT_WISPS.home);
+    const want = (k: number) => (k < n ? POINT_WISPS.isle : k === n ? 0 : POINT_WISPS.home);
     let short: number[] = [], most = 0;
     for (let k = 0; k <= n + 1; k++) {
       const d = want(k) - have[k]!;
@@ -2286,7 +2286,7 @@ export class Game {
     }
     if (!short.length) return false;
     const k = short[this.rng.int(short.length)]!;
-    const spots = k < n ? this.pointFields[k]! : k === n ? this.pointFields[n + this.pointTier()]! : this.shrine.wispSpawns[w.guild] ?? [];
+    const spots = k < n ? this.pointFields[k]! : this.shrine.wispSpawns[w.guild] ?? [];
     const free = spots.filter((s) => !taken.has(key(s)));
     const from = free.length ? free : spots;
     if (!from.length) return false;
@@ -4112,14 +4112,14 @@ export class Game {
   private pointGoldNext: number[] = [];
   /**
    * Lighthouse Point: the lighthouse island keeps POINT_GOLD.count golden wisps, each set down on a tier drawn at
-   * random. Each is one of a guild's own loose wisps turned golden (the guild with the fewest of its own out as gold
+   * random, and POINT_GOLD.top more that are always on its top tier. Each is one of a guild's own loose wisps turned golden (the guild with the fewest of its own out as gold
    * gives the next), and goes back to its guild's islands once it is banked.
    */
   private pointGold() {
     const isles = this.shrine.gimmicks.harvest?.isles, fields = this.pointFields;
     if (!isles || !fields) return;
     const n = isles.dark.length;
-    for (let k = 0; k < POINT_GOLD.count; k++) {
+    for (let k = 0; k < POINT_GOLD.count + POINT_GOLD.top; k++) {
       this.pointGoldNext[k] ??= POINT_GOLD.first;
       const id = this.pointGoldOf[k];
       if (id !== null && id !== undefined) {
@@ -4129,7 +4129,7 @@ export class Game {
       }
       if (this.tick < this.pointGoldNext[k]!) continue;
       const taken = new Set(this.wisps.map((w) => key(w.pos)));
-      const spots = fields[n + this.pointTier()]!.filter((s) => !taken.has(key(s)));
+      const spots = fields[n + (k < POINT_GOLD.count ? this.pointTier() : SHADES.tiers.length - 1)]!.filter((s) => !taken.has(key(s)));
       const out = new Array<number>(this.teams).fill(0);
       for (const w of this.wisps) if (w.golden) out[w.home ?? w.guild]!++;
       const least = Math.min(...out);

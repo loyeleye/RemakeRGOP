@@ -6373,7 +6373,7 @@ describe("Lighthouse Point", () => {
     expect(swept).toBeLessThan(stints / 3);
   }, 60000);
 
-  it("gives each guild three wisps on every dark island and one to kindle on the lighthouse island, and brings a banked one back on the same island", () => {
+  it("gives each guild three wisps on every dark island and none on the lighthouse island, and brings a banked one back on the same island", () => {
     for (const seed of [1, 2, 3, 4]) {
       const s = shrineFor("lighthouse-point", 4, seed), b = s.board, c = b.center, plan = s.gimmicks.harvest!;
       const g = new Game(s, ([0, 1, 2, 3] as const).map((gd) => ({ id: gd + 1, guild: gd, name: `G${gd}` })), 4, undefined, harvest);
@@ -6387,10 +6387,10 @@ describe("Lighthouse Point", () => {
         return n;
       };
       const n = count();
-      expect(g.wisps.length).toBe(4 * (12 * POINT_WISPS.isle + POINT_WISPS.light + POINT_WISPS.home));
+      expect(g.wisps.length).toBe(4 * (12 * POINT_WISPS.isle + POINT_WISPS.home));
       for (let gd = 0; gd < 4; gd++) {
         for (let i = 0; i < 12; i++) expect(n.get(`isle${i}/${gd}`)).toBe(POINT_WISPS.isle);
-        expect([0, 1, 2].reduce((a, t) => a + (n.get(`tier${t}/${gd}`) ?? 0), 0)).toBe(POINT_WISPS.light);
+        for (let t = 0; t < 3; t++) expect(n.get(`tier${t}/${gd}`)).toBeUndefined();
         expect(n.get(`home/${gd}`)).toBe(POINT_WISPS.home);
       }
       // Bank one of guild 0's on island 0: it lies on that island's brazier, and the next tick takes it in.
@@ -6402,7 +6402,7 @@ describe("Lighthouse Point", () => {
     }
   });
 
-  it("keeps golden wisps on the lighthouse island, on any tier, one from each guild, and fills a banked one's place 30 seconds on", () => {
+  it("keeps golden wisps on the lighthouse island, eight on any tier and one always on top, and fills a banked one's place 30 seconds on", () => {
     const tierSeen = [0, 0, 0];
     for (const seed of [1, 2, 3, 4]) {
       const s = shrineFor("lighthouse-point", 4, seed), b = s.board, c = b.center, plan = s.gimmicks.harvest!;
@@ -6410,12 +6410,15 @@ describe("Lighthouse Point", () => {
       const g = new Game(s, ([0, 1, 2, 3] as const).map((gd) => ({ id: gd + 1, guild: gd, name: `G${gd}` })), 4, undefined, { ...harvest, golden: false });
       const gold = () => g.wisps.filter((w) => w.golden);
       for (let t = 0; t <= POINT_GOLD.first + 1; t++) g.step();
-      expect(gold().length).toBe(POINT_GOLD.count);
+      const ALL = POINT_GOLD.count + POINT_GOLD.top;
+      expect(gold().length).toBe(ALL);
+      expect(gold().some((w) => b.level(w.pos) === 2)).toBe(true);
       for (const w of gold()) {
         expect(quarterOf(plan, w.pos.x - c.x, w.pos.y - c.y)).toBe(PLAZA);
         tierSeen[b.level(w.pos)]!++;
       }
-      expect(gold().map((w) => w.guild).sort()).toEqual([0, 1, 2, 3]);
+      // (They are borrowed evenly: every guild gives one before any gives a second.)
+      expect([0, 1, 2, 3].map((gd) => gold().filter((w) => w.guild === gd).length).sort()).toEqual([2, 2, 2, 3]);
       // Guild 1 banks one in the centre brazier: five points, three times over at the top.
       const top = g.braziers.find((z) => z.worth === FERRY.top)!, w = gold().find((q) => q.guild === 1)!, before = g.scores[1]!;
       w.pos = w.prev = top.pos;
@@ -6423,9 +6426,10 @@ describe("Lighthouse Point", () => {
       expect(g.scores[1]! - before).toBe(GOLDEN.value * FERRY.top);
       expect(w.golden).toBeFalsy();
       expect(quarterOf(plan, w.pos.x - c.x, w.pos.y - c.y)).toBeGreaterThanOrEqual(ISLE0);
-      expect(gold().length).toBe(POINT_GOLD.count - 1);
+      expect(gold().length).toBe(ALL - 1);
       for (let t = 0; t <= POINT_GOLD.gap + 1; t++) g.step();
-      expect(gold().length).toBe(POINT_GOLD.count);
+      expect(gold().length).toBe(ALL);
+      expect(gold().some((w) => b.level(w.pos) === 2)).toBe(true);
     }
     expect(Math.min(...tierSeen)).toBeGreaterThan(0);
   });
