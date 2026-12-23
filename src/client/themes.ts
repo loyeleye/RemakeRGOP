@@ -29,6 +29,8 @@ export interface Theme {
   wall: PropKind;
   boulder: PropKind;
   particles: Particles;
+  /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
+  quarry?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
   lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
@@ -143,7 +145,8 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
-  "ember-quarry": {
+  // The older island, which three and four guilds still play.
+  "ember-quarry-wide": {
     name: "Volcano",
     floor: "volcano",
     grass: "#5b4e48",
@@ -163,6 +166,27 @@ export const THEMES: Record<string, Theme> = {
     decorate(d) {
       d.tiers.forEach((t, i) => lavaPool(t.group, t.r * 0.45, d.time, i));
     },
+  },
+  // The playable test of the redesigned Ember Quarry: rust-red stone in warm daylight. The only glow is in the vents.
+  "ember-quarry": {
+    name: "Quarry",
+    floor: "ember-quarry-pit",
+    grass: "#a8794e",
+    soil: "#a0552f",
+    rock: "#7d4630",
+    sky: { zenith: "#2e5aa8", sky: "#7d9ed6", haze: "#e0b8a0", below: "#5a78b8", stars: 0 },
+    fog: "#c8b0a8",
+    clouds: "#f2e4dc",
+    hemi: ["#ffe2cc", "#5a3a2c", 1.1],
+    sun: ["#ffd8b0", 2.9],
+    exposure: 1,
+    wall: "monolith",
+    boulder: "boulder",
+    tint: "#b5805e",
+    quarry: true,
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate() {},
   },
   "crystal-spire": {
     name: "Crystal",

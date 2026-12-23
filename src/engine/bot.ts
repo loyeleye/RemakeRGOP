@@ -8,7 +8,7 @@
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import { linePlace, trackTile } from "./stagPlan.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
+import { BLOW_FLIGHT, BONFIRE, FOE_ENERGY, blowIn, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
 import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
@@ -136,6 +136,79 @@ function off(game: Game, p: Pt): string {
 }
 
 export function botCommand(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
+  const cmd = decide(game, id, style, rand);
+  return game.blowholes.length ? dodgeBlowhole(game, id, rideBlowhole(game, id, cmd), style, rand) : cmd;
+}
+
+/** How many ticks sooner a blowhole has to get a bot there before it takes one instead of walking. */
+const RIDE_WORTH = 2;
+/** The tick each bot last chose to ride, so that it isn't sent off the vent it is waiting on. */
+const riding = new WeakMap<Game, Map<number, number>>();
+
+/**
+ * On a long walk, take a blowhole when that gets there sooner: walk to the nearest corner of its mouth, wait for it to
+ * blow, and go on from the landing. It is worked out afresh each tick, so a bot whose plans change just walks off again.
+ */
+function rideBlowhole(game: Game, id: number, cmd: Command | null): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me || game.aloft(me)) return cmd;
+  const act = cmd?.action ?? me.action;
+  if (act.kind !== "walk") return cmd;
+  const b = game.board, { every } = game.shrine.gimmicks.blowholes!;
+  const ticks = (from: Pt, to: Pt) => (samePt(from, to) ? 0 : Math.ceil(b.walkPath(from, to).length / 2));
+  const onFoot = ticks(me.pos, act.to);
+  if (onFoot < BLOW_FLIGHT + RIDE_WORTH + 2) return cmd;
+  let best: { to: Pt; cost: number } | null = null;
+  for (const h of game.blowholes) {
+    const step = pt(Math.max(-1, Math.min(1, me.pos.x - h.pos.x)), Math.max(-1, Math.min(1, me.pos.y - h.pos.y)));
+    const stand = pt(h.pos.x + step.x, h.pos.y + step.y), land = pt(h.to.x + step.x, h.to.y + step.y);
+    const there = ticks(me.pos, stand);
+    if (there + BLOW_FLIGHT + RIDE_WORTH > onFoot) continue;
+    // It has to be on the vent by the end of a tick, for the blow on the next one or a later one.
+    const blows = there + 1 + blowIn(game.tick + there + 1, every, h.phase);
+    const cost = blows + BLOW_FLIGHT + ticks(land, act.to);
+    if (cost + RIDE_WORTH <= onFoot && (!best || cost < best.cost)) best = { to: stand, cost };
+  }
+  if (!best) return cmd;
+  if (!riding.has(game)) riding.set(game, new Map());
+  riding.get(game)!.set(id, game.tick);
+  note(game, id, { intent: `ride the blowhole at ${off(game, best.to)}` });
+  if (samePt(me.pos, best.to)) return { ...cmd, action: { kind: "idle" } };
+  return { ...cmd, action: { kind: "walk", to: best.to } };
+}
+
+/**
+ * A vent about to blow under a bot that isn't there for the ride: step off it, or stop short of it. It has the next
+ * step to do it in, because the vent blows before anyone moves on the tick after. Bots miss some, the easy ones more.
+ */
+function dodgeBlowhole(game: Game, id: number, cmd: Command | null, style: BotStyle, rand: () => number): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me || game.aloft(me) || riding.get(game)?.get(id) === game.tick) return cmd;
+  const { every } = game.shrine.gimmicks.blowholes!, b = game.board;
+  const h = game.blowholes.find((o) => blowIn(game.tick + 1, every, o.phase) === 1 && cheb(o.pos, me.pos) <= 3);
+  if (!h) return cmd;
+  const act = cmd?.action ?? me.action, on = (p: Pt) => cheb(p, h.pos) <= 1;
+  const path = act.kind === "walk" ? b.walkPath(me.pos, act.to).slice(0, 2) : [];
+  if (!on(path.at(-1) ?? me.pos)) return cmd;
+  if (rand() < style.sloppiness * (style.wait ? 2 : 1)) return cmd;
+  note(game, id, { intent: "keep off the blowhole" });
+  if (!on(me.pos)) return { ...cmd, action: { kind: "idle" } };
+  // The nearest way off, towards where it was going, or where it can still reach the wisp it was working.
+  const to = act.kind === "walk" ? act.to : null, wisp = act.kind === "staff" ? game.wisps[act.wisp]?.pos : null;
+  let best: { to: Pt; cost: number } | null = null;
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      const p = pt(h.pos.x + dx, h.pos.y + dy);
+      if (on(p) || !b.passable(p, Mover.Walker) || cheb(p, me.pos) > 2) continue;
+      const steps = b.walkPath(me.pos, p);
+      if (steps.length > 2 || !steps.length || !samePt(steps.at(-1)!, p)) continue;
+      const cost = steps.length + (to ? cheb(p, to) : wisp && !b.canSee(p, wisp) ? 5 : 0);
+      if (!best || cost < best.cost) best = { to: p, cost };
+    }
+  return best ? { ...cmd, action: { kind: "walk", to: best.to } } : cmd;
+}
+
+function decide(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
   const me = game.players.find((p) => p.id === id);
   if (!me) return null;
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
@@ -163,7 +236,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (!team) note(game, id, { role: "solo", half: undefined, home: undefined, team: undefined });
   if (style.lapse && rand() < style.lapse) {
     if (!team) note(game, id, { intent: "lapse: a Medium move" });
-    return botCommand(game, id, BOT_MEDIUM, rand);
+    return decide(game, id, BOT_MEDIUM, rand);
   }
   const c = game.board.center;
   const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !ridingOff(game, me, w);

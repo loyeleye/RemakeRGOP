@@ -9,7 +9,8 @@
 // under a hum that swells into the blast, the blast, its catch, the drop to sleep when a wisp is in
 // the blast, the wake, and the lunge at a runner passing close (that one is the view's, not the engine's).
 
-import { inBlast, type GameSnapshot } from "../engine/game.js";
+import { BLOW_FLIGHT, TICK_MS, blowIn, inBlast, type Blowhole, type GameSnapshot } from "../engine/game.js";
+import { blowSamples, type BlowSound } from "./blowholeSfx.js";
 import { pt } from "../engine/board.js";
 
 const NAMES = ["step", "wake", "alert", "eye-turn", "gaze", "catch", "hop", "land"] as const;
@@ -294,6 +295,32 @@ function fistSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
     if (p.state !== "asleep" && f.state === "asleep") playFist("sleep", dx, dy, f.fired ? FIST_SFX.sleepAfter : 0);
   }
   return caught;
+}
+
+const blowBuffers: Partial<Record<BlowSound, AudioBuffer>> = {};
+const BLOW_GAINS: Record<BlowSound, number> = { rumble: 0.5, blast: 0.8, land: 0.6 };
+
+function playBlow(n: BlowSound, warn: number, dx: number, dy: number, delay = 0) {
+  if (!ctx) return;
+  if (!blowBuffers[n]) {
+    const samples = blowSamples(n, ctx.sampleRate, (warn * TICK_MS) / 1000);
+    (blowBuffers[n] = ctx.createBuffer(1, samples.length, ctx.sampleRate)).copyToChannel(samples, 0);
+  }
+  playAt(blowBuffers[n], BLOW_GAINS[n], dx, dy, delay);
+}
+
+/** Each blowhole's rumble as it starts, its blast, and a landing where it set someone down, heard from (mx, my). */
+export function blowholeSounds(prev: GameSnapshot | null, snap: GameSnapshot, mx: number, my: number, holes: readonly Blowhole[], every: number, warn: number) {
+  if (!ctx || !prev || prev.tick === snap.tick) return;
+  for (const h of holes) {
+    const left = blowIn(snap.tick, every, h.phase), dx = h.pos.x - mx, dy = h.pos.y - my;
+    if (left === warn) playBlow("rumble", warn, dx, dy);
+    if (left !== 0) continue;
+    playBlow("blast", warn, dx, dy);
+    // Anyone who has just left the ground from this mouth comes down at the end of the flight.
+    const thrown = snap.players.some((p) => p.fly?.[0] === 0 && Math.max(Math.abs(p.px - h.pos.x), Math.abs(p.py - h.pos.y)) <= 1);
+    if (thrown) playBlow("land", warn, h.to.x - mx, h.to.y - my, (BLOW_FLIGHT * TICK_MS) / 1000);
+  }
 }
 
 /** Play what the offspring did between two ticks, heard from (mx, my), the player's tile. */
