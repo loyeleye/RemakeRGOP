@@ -17,17 +17,25 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-const FS = `
-varying vec2 vUv;
-varying vec2 vAt;
-uniform sampler2D uMap; // r: how much of a channel is here, g: steps from the gate / 32
-uniform float uTime, uFront, uOpen;
+/** The water's colours, shared by the channels and the pool they run into so that they read as one. */
+const SEA = `
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+vec3 sea(float run, float fine) {
+  vec3 col = mix(vec3(0.10, 0.44, 0.66), vec3(0.30, 0.70, 0.86), run);
+  return mix(col, vec3(0.93, 0.98, 1.0), smoothstep(0.66, 0.9, run * 0.6 + fine * 0.45) * 0.75);
+}`;
+
+const FS = `
+varying vec2 vUv;
+varying vec2 vAt;
+uniform sampler2D uMap; // r: how much of a channel is here, g: steps from the gate / 32, b: how much of the pool
+uniform float uTime, uFront, uOpen;
+${SEA}
 void main() {
   vec4 m = texture2D(uMap, vUv);
   float ragged = (noise(vAt * 2.3) - 0.5) * 0.16;
@@ -44,11 +52,35 @@ void main() {
   float wet = uOpen > 0.5 ? smoothstep(-0.2, 0.2, d) : 1.0 - smoothstep(-0.2, 0.2, d);
   float run = noise(vec2(along * 1.1 - uTime * 3.6, (vAt.x + vAt.y) * 2.4));
   float fine = noise(vec2(along * 2.6 - uTime * 6.0, (vAt.x - vAt.y) * 4.0));
-  vec3 sea = mix(vec3(0.10, 0.44, 0.66), vec3(0.30, 0.70, 0.86), run);
-  sea = mix(sea, vec3(0.93, 0.98, 1.0), smoothstep(0.66, 0.9, run * 0.6 + fine * 0.45) * 0.75);
-  sea = mix(sea, vec3(0.93, 0.98, 1.0), (1.0 - smoothstep(0.5, 0.66, m.r + ragged)) * 0.6);
-  if (uOpen > 0.5) sea = mix(sea, vec3(1.0), (1.0 - smoothstep(0.2, 2.2, d)) * 0.9);
-  gl_FragColor = vec4(mix(col, sea, wet), cover);
+  vec3 water = sea(run, fine);
+  float into = smoothstep(0.2, 0.5, m.b);
+  water = mix(water, vec3(0.93, 0.98, 1.0), (1.0 - smoothstep(0.5, 0.66, m.r + ragged)) * 0.6 * (1.0 - into));
+  if (uOpen > 0.5) water = mix(water, vec3(1.0), (1.0 - smoothstep(0.2, 2.2, d)) * 0.9);
+  // Running water pours on over the pool's edge and melts into it; a dry bed stops at the edge.
+  cover *= mix(1.0, wet * (1.0 - smoothstep(0.6, 1.0, m.b + (run - 0.5) * 0.3)), into);
+  gl_FragColor = vec4(mix(col, water, wet), cover);
+  #include <colorspace_fragment>
+}`;
+
+/** The pool round the brazier: the channels' water, turning slowly round the fire, with foam along its shore. */
+const POOL = `
+varying vec2 vUv;
+varying vec2 vAt;
+uniform sampler2D uMap;
+uniform float uTime;
+${SEA}
+void main() {
+  float in_ = texture2D(uMap, vUv).b + (noise(vAt * 2.3) - 0.5) * 0.16;
+  float cover = smoothstep(0.3, 0.44, in_);
+  if (cover < 0.02) discard;
+  // Carried round the fire: two copies of the streaks, each drifting along and fading out before it has gone far.
+  vec2 way = normalize(vec2(-vAt.y, vAt.x) - vAt * 0.35);
+  float t = uTime * 0.6, a = fract(t), b = fract(t + 0.5), k = abs(a * 2.0 - 1.0);
+  vec2 p = vAt - way * a * 1.6, q = vAt - way * b * 1.6 + 17.0;
+  float run = mix(noise(p * 1.7), noise(q * 1.7), k), fine = mix(noise(p * 3.6 + 5.0), noise(q * 3.6 + 5.0), k);
+  vec3 col = sea(run, fine);
+  col = mix(col, vec3(0.93, 0.98, 1.0), (1.0 - smoothstep(0.42, 0.6, in_)) * 0.6);
+  gl_FragColor = vec4(col, cover);
   #include <colorspace_fragment>
 }`;
 
@@ -94,6 +126,9 @@ export function meadow(dark: string, light: string, repeat: number): THREE.Textu
 /** A boulder that stands on high ground, or in the open. */
 const onHigh = (b: Board, i: number) => [1, -1, b.width, -b.width].some((d) => b.tiles[i + d] === Tile.High);
 
+/** The pool's tiles, round the brazier. */
+const pool = (b: Board) => b.tiles.flatMap((t, i) => (t === Tile.Water && Math.max(Math.abs((i % b.width) - b.center.x), Math.abs(Math.floor(i / b.width) - b.center.y)) <= 2 ? [i] : []));
+
 /** The footbridges' tiles: each wheel's, and the one to either side of it across its river. */
 const decks = (b: Board, plan: SluicePlan, lay: SluiceLayout) =>
   lay.wheels.flatMap((p, end) => [-1, 0, 1].map((k) => {
@@ -108,6 +143,8 @@ const decks = (b: Board, plan: SluicePlan, lay: SluiceLayout) =>
 export function sluiceDrawBoard(b: Board, plan: SluicePlan): Board {
   const tiles = b.tiles.slice(), W = b.width, lay = sluiceLayout(b, plan);
   for (const i of lay.tiles.keys()) tiles[i] = Tile.Floor;
+  // The pool is drawn with the channels, so that their water runs into it.
+  for (const i of pool(b)) tiles[i] = Tile.Floor;
   for (const i of decks(b, plan, lay)) tiles[i] = Tile.Water;
   b.tiles.forEach((t, i) => {
     if ((t === Tile.Wall || t === Tile.Rock) && onHigh(b, i)) tiles[i] = Tile.High;
@@ -154,6 +191,7 @@ export class SluiceView {
   /** How many quarters clockwise each end is turned from the north one. */
   private turns: number[];
   private ends: End[] = [];
+  private poolMat!: THREE.ShaderMaterial;
   /** The mills' water wheels: each turns while the channel on its side runs. */
   private mills: { wheel: THREE.Object3D; end: number; side: number }[] = [];
 
@@ -180,6 +218,7 @@ export class SluiceView {
     this.turns = sluiceTurns(plan);
     for (const i of decks(b, plan, this.lay)) this.heights.set(i, high + 0.1);
     this.lay.wheels.forEach((p, end) => this.ends.push(this.makeEnd(p, end)));
+    this.addPool();
     this.addMills();
     this.addFolds();
     this.addBanks();
@@ -309,6 +348,20 @@ export class SluiceView {
   private channelMap(end: number, side: number) {
     const { width: W, height: H } = this.b, data = new Uint8Array(W * H * 4), from = new Float32Array(W * H).fill(-1);
     for (const t of this.lay.tiles.values()) if (t.end === end && t.side === side) (data[(H - 1 - Math.floor(t.i / W)) * W * 4 + (t.i % W) * 4] = 255), (from[t.i] = t.from);
+    // The channel runs on two tiles into the pool, where its water fades into the pool's.
+    const c = this.b.center, put = (x: number, y: number, k: number, v: number) => (data[((H - 1 - y) * W + x) * 4 + k] = v);
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) put(c.x + x, c.y + y, 2, 255);
+    for (const t of this.lay.tiles.values()) {
+      if (t.end !== end || t.side !== side || t.left !== 0) continue;
+      const x = t.i % W, y = Math.floor(t.i / W);
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          const px = x + dx, py = y + dy, n = Math.max(Math.abs(dx), Math.abs(dy));
+          if (Math.max(Math.abs(px - c.x), Math.abs(py - c.y)) > 2 || Math.min(Math.abs(dx), Math.abs(dy)) > 1) continue;
+          put(px, py, 0, 255);
+          from[py * W + px] = Math.max(from[py * W + px]!, t.from + n);
+        }
+    }
     // Carry each step count out past the banks, so the blend at the edges doesn't pull it down to 0.
     for (let k = 0; k < 2; k++) {
       const was = from.slice();
@@ -325,6 +378,16 @@ export class SluiceView {
     tex.magFilter = tex.minFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
     return tex;
+  }
+
+  private addPool() {
+    const { width: W, height: H } = this.b;
+    this.poolMat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: POOL, uniforms: { uMap: this.ends[0]!.mats[0]!.uniforms.uMap!, uTime: { value: 0 } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H, Math.ceil(W / 8), Math.ceil(H / 8)).rotateX(-Math.PI / 2), this.poolMat);
+    m.position.y = 0.035;
+    // Under the channels, which run out over it.
+    m.renderOrder = -1;
+    this.group.add(m);
   }
 
   private makeEnd(at: Pt, end: number): End {
@@ -488,6 +551,7 @@ export class SluiceView {
     this.puffs.count = this.dust.length;
     this.puffs.instanceMatrix.needsUpdate = true;
     o.scale.setScalar(1);
+    this.poolMat.uniforms.uTime!.value = time;
     this.ends.forEach((e, end) => {
       const [open, turned, wait] = sluice?.[end] ?? [0, -999, 0];
       const front = Math.min(99, Math.max(0, (tick - turned) * this.plan.wave));

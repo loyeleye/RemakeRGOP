@@ -1789,7 +1789,6 @@ export class Game {
     if (!w.target || samePt(w.target, w.pos)) {
       w.target = null;
       // Loose on a pool when the tide runs: it drifts a tile in or out.
-      if (this.sluice && !held) this.floatDown(w);
       const { tide } = this.shrine.gimmicks;
       if (tide && !held && this.board.tile(w.pos) === Tile.Water) {
         const c = this.board.center;
@@ -1890,20 +1889,6 @@ export class Game {
       if (s < score) [score, best] = [s, n];
     }
     return best;
-  }
-
-  /** Is this wisp loose in running water, on its way to the fire by itself? */
-  afloat(w: Wisp): boolean {
-    return !!this.sluice && !w.target && !w.touched && this.sluice.tiles.has(w.pos.y * this.board.width + w.pos.x) && this.board.tile(w.pos) === Tile.Water;
-  }
-
-  /** A loose wisp in a wet channel floats down it and over the pool's edge. */
-  private floatDown(w: Wisp) {
-    for (let k = this.shrine.gimmicks.sluice!.flow; k > 0 && this.board.tile(w.pos) === Tile.Water; k--) {
-      const n = this.downstream(w.pos);
-      if (!n) return;
-      w.pos = n;
-    }
   }
 
   /**
@@ -2606,9 +2591,9 @@ export class Game {
     // A few of those lie in the alcoves, if the shrine has any with room.
     const nooks = far && this.shrine.alcoveShare ? this.shrine.alcoves.filter((s) => !taken.has(key(s))) : [];
     if (nooks.length && this.rng.next() < this.shrine.alcoveShare) farField = nooks;
-    // And some on pools, where the tide or the stream will take them.
+    // And some on pools, where the tide will take them, or over a river's channels, where they stay put.
     const pool = !far && this.shrine.poolField?.length > 0 && this.rng.next() < this.shrine.poolShare;
-    const spawns = rush ? this.rushField : far ? farField : pool ? (this.sluice ? this.shrine.poolField.filter((s) => this.board.tile(s) === Tile.Water) : this.shrine.poolField) : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
+    const spawns = rush ? this.rushField : far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
     // A capped court takes wisps only as its own share, never from the wider field.
     const outside = !far && this.shrine.farCap > 0 ? this.courts() : null;
     const free = spawns.filter((s) => !taken.has(key(s)) && !outside?.has(key(s)));

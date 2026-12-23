@@ -243,8 +243,7 @@ function decide(game: Game, id: number, style: BotStyle, rand: () => number = Ma
     return decide(game, id, BOT_MEDIUM, rand);
   }
   const c = game.board.center;
-  // (A wisp of ours already afloat on its way to the fire needs nobody.)
-  const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !ridingOff(game, me, w) && !(w.guild === me.guild && game.afloat(w));
+  const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !ridingOff(game, me, w);
 
   // Shove a rival wisp that's about to be banked. In Last light every bank refuels a rival's
   // flame, and a golden wisp is worth 5, so those get shoved from further out.
@@ -2153,7 +2152,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
   if (mates.length === 1 && !bigShrine(game)) return halfCommand(game, me, mates[0]!, rand, style, team.people > 0);
   const board = game.board, W = board.width;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w) && !game.afloat(w);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
   const slot = team.bots.indexOf(me.id);
   const home = team.homes[slot];
   const bank = bankDistances(board);
@@ -2322,7 +2321,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const board = game.board, c = board.center, W = board.width;
   const g = game.shrine.gimmicks;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w) && !game.afloat(w);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
   // My half: opposite my partner, along whichever axis they're furthest out on.
   let all = halves.get(game);
   if (!all) halves.set(game, (all = new Map()));
@@ -2476,32 +2475,20 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   return fixMode ? { toggleMode: true } : me.action.kind === "idle" ? null : { action: { kind: "idle" } };
 }
 
-/**
- * Sluice gates: run over a wheel when turning it pays. Water sent down a dry channel floats in the wisps lying there,
- * and leaves the ones in the wet channel behind; both only count if they'll still be there when the bot arrives.
- */
+/** Sluice gates: with a wheel close by, turn it when the wave would sweep rivals out of the dry channel, and none of its own guild. */
 function sluiceCommand(game: Game, me: Game["players"][number]): Command | null {
   const lay = game.sluice!, W = game.board.width;
   // Mid-pull on a wisp of its own, a bot sees it home first.
   if (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild) return null;
   for (const [end, at] of lay.wheels.entries()) {
     const e = game.sluiceEnds[end]!;
-    if (samePt(me.pos, at) || cheb(me.pos, at) > 16) continue;
-    if (!game.wisps.some((w) => { const t = lay.tiles.get(w.pos.y * W + w.pos.x); return w.guild === me.guild && t?.end === end && t.side !== e.open; })) continue;
+    if (samePt(me.pos, at) || cheb(me.pos, at) > 6 || e.free > game.tick + 3) continue;
+    const dry = game.players.filter((p) => { const t = lay.tiles.get(p.pos.y * W + p.pos.x); return t?.end === end && t.side !== e.open; });
+    if (!dry.length || dry.some((p) => p.guild === me.guild)) continue;
     // By the steps, not as the crow flies: from the grass or a dry channel the ledge is a walk round.
-    const way = game.board.walkPath(me.pos, at), away = way.length, ticks = Math.ceil(away / 2);
-    if (!away || away > 16 || !samePt(way.at(-1)!, at) || e.free > game.tick + ticks) continue;
-    if (game.players.some((p) => p.id < me.id && p.guild === me.guild && p.action.kind === "walk" && samePt(p.action.to, at))) continue;
-    let gain = 0;
-    for (const w of game.wisps) {
-      const t = lay.tiles.get(w.pos.y * W + w.pos.x);
-      if (!t || t.end !== end) continue;
-      const ours = w.guild === me.guild ? 1 : -1;
-      if (t.side !== e.open) gain += ours;
-      else if (t.left > ticks * game.shrine.gimmicks.sluice!.flow) gain -= ours;
-    }
-    if (gain < (away <= 4 ? 1 : 2)) continue;
-    note(game, me.id, { intent: `turn the ${end ? "south" : "north"} wheel` });
+    const way = game.board.walkPath(me.pos, at);
+    if (!way.length || way.length > 6 || !samePt(way.at(-1)!, at)) continue;
+    note(game, me.id, { intent: `turn a wheel on ${dry.length} in the dry channel` });
     return me.action.kind === "walk" && samePt(me.action.to, at) ? {} : { action: { kind: "walk", to: at }, ...(me.run ? {} : { toggleRun: true }) };
   }
   return null;
