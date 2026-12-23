@@ -1,4 +1,4 @@
-// The new Crystal Spire: the inside of a split-open geode. Its banded agate floor, the raised ledges and their steps,
+// The new Crystal Spire: the inside of a split-open geode. Its banded agate floor, the raised ledges and the slopes up to them,
 // the broken shell with crystals growing from it, the tall crystals that hide a wisp, the eight mirrors round the fire,
 // and the great spire on a rock of its own to the north. The people here cut crystal for lantern glass. Models come from
 // models/crystal-spire; until one is in (or if it can't be had) a plain shape stands there. Nothing here changes play.
@@ -27,6 +27,8 @@ type Ring = (a: number, out: number) => { x: number; z: number };
 type LoadTexture = (path: string, repeat: number) => THREE.Texture;
 const HUES = ["#c85ae0", "#ff7ad0", "#9a62ee", "#f3a6ec", "#7f6af0"];
 const NORTH = -Math.PI / 2;
+/** The tint of the ledges and of the slopes up to them: one rock. */
+const ROCK = "#f0d2f4";
 const plain = (color: string, more: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...more });
 const tinted = (g: THREE.BufferGeometry, color: THREE.Color) => {
   const n = g.attributes.position!.count, c = new Float32Array(n * 3);
@@ -74,29 +76,35 @@ const cube = (color: string) => () => new THREE.Mesh(new THREE.BoxGeometry(1, 1,
 /** Which way each raised ledge lies from the fire. */
 const ledges = (teams: number) => (teams === 2 ? [60, 240] : [45, 135, 225, 315]).map((d) => (d * Math.PI) / 180);
 
-type Step = { x: number; y: number; dx: number; dy: number; /** Its place in the flight: 0 is the foot. */ step: number; of: number };
-/** Every stair tile: which way it climbs, and its place in its flight. */
-function stairTiles(shrine: Shrine): Step[] {
-  const b = shrine.board, out: Step[] = [];
-  b.tiles.forEach((t, i) => {
-    if (t !== Tile.Stair) return;
-    const x = i % b.width, y = Math.floor(i / b.width);
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const run = (s: number) => {
-        let n = 1;
-        while (b.tile({ x: x + dx * s * n, y: y + dy * s * n }) === Tile.Stair) n++;
-        return n;
-      };
-      const up = run(1), down = run(-1);
-      if (b.tile({ x: x + dx * up, y: y + dy * up }) === Tile.High && b.tile({ x: x - dx * down, y: y - dy * down }) === Tile.Floor) return void out.push({ x, y, dx, dy, step: down - 1, of: up + down - 1 });
-    }
-  });
-  return out;
+/** How far out from the fire a ledge begins, along the way it lies. */
+const ledgeEdge = (teams: number) => (teams === 2 ? 14.6 : 16.6);
+const ease = (t: number) => {
+  const u = Math.min(1, Math.max(0, t));
+  return u * u * (3 - 2 * u);
+};
+/**
+ * How high the slope up to a ledge stands at a place counted from the fire, 0 to 1: a tongue of rock that faces the
+ * way the ledge does and fades into the floor at its foot and sides. (tools/crystal-spire-plan.py does the same sum.)
+ */
+export function slopeAt(teams: number, x: number, y: number): number {
+  let top = 0;
+  for (const a of ledges(teams)) {
+    const out = x * Math.cos(a) + y * Math.sin(a), side = y * Math.cos(a) - x * Math.sin(a);
+    const rise = Math.min(1, Math.max(0, (out - ledgeEdge(teams) + 3.5) / 3));
+    top = Math.max(top, ((rise + ease(rise)) / 2) * (1 - ease((Math.abs(side) - 1.5) / 1.4)));
+  }
+  return top;
 }
 
-/** The height of the middle of every stair tile, by tile index: what someone climbing it stands at. */
-export function geodeStairs(shrine: Shrine, high: number): Map<number, number> {
-  return new Map(stairTiles(shrine).map((s) => [s.y * shrine.board.width + s.x, ((s.step + 0.5) / s.of) * high]));
+/** The height of the ground on and round the slopes, by tile index: what someone there stands at. */
+export function geodeSlopes(shrine: Shrine, high: number): Map<number, number> {
+  const b = shrine.board, out = new Map<number, number>();
+  b.tiles.forEach((t, i) => {
+    if (t !== Tile.Stair && t !== Tile.Floor) return;
+    const h = slopeAt(shrine.teams, (i % b.width) - b.center.x, Math.floor(i / b.width) - b.center.y);
+    if (h > 0.02) out.set(i, h * high);
+  });
+  return out;
 }
 
 export class GeodeView {
@@ -126,7 +134,7 @@ export class GeodeView {
     const footing = (x: number, y: number) => (raised(x, y) ? H : 0);
 
     this.buildLedges(raised, at, tex);
-    this.buildSteps(at);
+    this.buildSlopes(dirs, tex);
     this.buildShell(ring, raised, dirs, load);
 
     // Tall crystals on the wall tiles; on the boulder tiles, low ones and crates of cut crystal.
@@ -185,11 +193,21 @@ export class GeodeView {
     const n = this.shrine.board.center.x + 3;
     // Tiles blended into their neighbours, so a ledge has a smooth lip. Inside is below 0.
     const on = (x: number, y: number) => (raised(x, y) ? 1 : 0);
-    const field = (x: number, y: number) => {
+    const blend = (x: number, y: number) => {
       const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
       return 0.5 - ((on(i, j) * (1 - u) + on(i + 1, j) * u) * (1 - v) + (on(i, j + 1) * (1 - u) + on(i + 1, j + 1) * u) * v);
     };
-    const top = plain("#f0d2f4", { map: tex("textures/crystal-spire-shelf.webp", 0.13) });
+    // Where a slope comes up, the lip runs dead straight across the head of it, so the two meet along one line,
+    // and eases back into its own shape on either side.
+    const teams = this.shrine.teams, heads = ledges(teams).map((a) => [Math.cos(a), Math.sin(a)] as const);
+    const field = (x: number, y: number) =>
+      heads.reduce((f, [cos, sin]) => {
+        const past = x * cos + y * sin - ledgeEdge(teams), side = Math.abs(y * cos - x * sin);
+        if (past < -4 || past > 2) return f;
+        const w = 1 - ease((side - 2.7) / 2);
+        return f * (1 - w) + Math.min(0.5, Math.max(-0.5, -0.45 - past)) * w;
+      }, blend(x, y));
+    const top = plain(ROCK, { map: tex("textures/crystal-spire-shelf.webp", 0.13) });
     const face = plain("#ffffff", { map: tex("textures/crystal-spire-ledge.webp", 0.3) });
     const studs: THREE.BufferGeometry[] = [];
     for (const loop of contourLoops(field, -n, -n, n, n, 0.25)) {
@@ -211,7 +229,7 @@ export class GeodeView {
         if (run < 0.8) return;
         run = 0;
         const [x, z] = this.outward(field, q);
-        if (at(Math.round(q.x + x * 0.6), Math.round(q.y + z * 0.6)) !== Tile.Floor) return;
+        if (at(Math.round(q.x + x * 0.6), Math.round(q.y + z * 0.6)) !== Tile.Floor || slopeAt(this.shrine.teams, q.x + x * 0.4, q.y + z * 0.4) > 0.05) return;
         const h = 0.35 + hash(i, 2) * 0.5;
         studs.push(shard(q.x - x * 0.08, 0.25 + hash(i, 3) * (this.high - 0.55), q.y - z * 0.08, h, h * 0.22, z * 0.8, -x * 0.8, i));
       });
@@ -231,34 +249,32 @@ export class GeodeView {
     this.root.add(m);
   }
 
-  /** The steps: straight flights cut into the ledges, with a stone cheek down each side. */
-  private buildSteps(at: (x: number, y: number) => Tile) {
-    const parts: THREE.BufferGeometry[] = [], K = 3, H = this.high, c = this.shrine.board.center;
-    // Laid with the way up along +x, then turned to its own.
-    const lay = (s: Step, x0: number, x1: number, z0: number, z1: number, h: number, color: string) => {
-      const g = new THREE.BoxGeometry(x1 - x0, h + 0.1, z1 - z0);
-      g.translate((x0 + x1) / 2, (h - 0.1) / 2, (z0 + z1) / 2);
-      g.rotateY(-Math.atan2(s.dy, s.dx));
-      g.translate(s.x - c.x, 0, s.y - c.y);
-      parts.push(tinted(g, new THREE.Color(color)));
-    };
-    for (const s of stairTiles(this.shrine)) {
-      for (let i = 0; i < K; i++) {
-        const n = s.step * K + i + 1, a = i / K - 0.5;
-        // Each tread has a paler nosing, so the steps can be counted from above.
-        lay(s, a, a + 1 / K, -0.5, 0.5, (n / (s.of * K)) * H - 0.005, "#c9a9c4");
-        lay(s, a, a + 0.09, -0.5, 0.5, (n / (s.of * K)) * H, "#fbeef4");
-      }
-      const x = s.x - c.x, y = s.y - c.y;
-      for (const side of [-1, 1]) {
-        if (at(x - s.dy * side, y + s.dx * side) === Tile.Stair) continue;
-        // The cheek runs on a little over the ledge at the top.
-        for (let i = 0; i < K; i++) lay(s, i / K - 0.5, (i + 1) / K - 0.5 + (s.step === s.of - 1 && i === K - 1 ? 0.25 : 0), side * 0.5 - 0.2, side * 0.5 + 0.2, ((s.step * K + i + 1) / (s.of * K)) * H + 0.2, "#e9d2df");
-        if (!s.step) lay(s, -0.72, -0.3, side * 0.5 - 0.27, side * 0.5 + 0.27, 0.62, "#f6e6ee");
-      }
+  /** The slopes up to the ledges: the same rock as the ledge, level with it before they meet. */
+  private buildSlopes(dirs: number[], tex: LoadTexture) {
+    const teams = this.shrine.teams, edge = ledgeEdge(teams), N = 40;
+    const pos: number[] = [], uv: number[] = [], ix: number[] = [];
+    for (const a of dirs) {
+      const first = pos.length / 3;
+      for (let j = 0; j <= N; j++)
+        for (let i = 0; i <= N; i++) {
+          const out = edge - 3.8 + (i / N) * 4.3, side = (j / N - 0.5) * 6.4;
+          const x = out * Math.cos(a) - side * Math.sin(a), z = out * Math.sin(a) + side * Math.cos(a), h = slopeAt(teams, x, z);
+          // Rough rock at the sides, smooth underfoot. It starts just under the floor, and laps a hair over the ledge so no seam shows.
+          const rough = (cloudy(x * 1.7, z * 1.7) - 0.5) * 0.22 * ease((Math.abs(side) - 1) / 1) * Math.min(1, h * 4) * (out > edge - 0.8 ? 0 : 1);
+          pos.push(x, h * this.high + rough - (h < 0.03 ? 0.03 : h > 0.98 ? -0.012 : 0.004), z);
+          uv.push(x, z);
+          if (i < N && j < N) {
+            const k = first + j * (N + 1) + i;
+            ix.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2);
+          }
+        }
     }
-    if (!parts.length) return;
-    const m = new THREE.Mesh(mergeGeometries(parts)!, plain("#ffffff", { vertexColors: true }));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, plain(ROCK, { map: tex("textures/crystal-spire-shelf.webp", 0.13) }));
     m.castShadow = m.receiveShadow = true;
     this.root.add(m);
   }
