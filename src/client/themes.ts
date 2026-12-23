@@ -29,8 +29,8 @@ export interface Theme {
   wall: PropKind;
   boulder: PropKind;
   particles: Particles;
-  /** False when no water pours off the island's rims. */
-  rimFalls?: boolean;
+  /** The board lies at the foot of mountains, on a bigger island: no tiers or cliffs of its own (see valley.ts). */
+  valley?: boolean;
   /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
   quarry?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
@@ -194,7 +194,6 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
     },
   },
-  // Its shore isn't round, so rocks set out past the shore, or water off a rim, would hang in the air.
   "cascade-falls": {
     name: "Cascade",
     floor: "cascade-falls",
@@ -210,14 +209,9 @@ export const THEMES: Record<string, Theme> = {
     wall: "monolith",
     boulder: "boulder",
     particles: "mist",
-    rimFalls: false,
+    valley: true,
     scatter: (size, seed) => makeTree(size, seed),
-    decorate(d) {
-      d.tiers.forEach((t, i) => {
-        pond(t.group, t.r * 0.4, "#46a8d8");
-        add(t.group, makeTree(1.6, i * 5), t.r * 0.4, 0, -t.r * 0.3);
-      });
-    },
+    decorate() {},
   },
   "misty-stones": {
     name: "Misty Stones",

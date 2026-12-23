@@ -17,17 +17,25 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-const FS = `
-varying vec2 vUv;
-varying vec2 vAt;
-uniform sampler2D uMap; // r: how much of a channel is here, g: steps from the gate / 32
-uniform float uTime, uFront, uOpen;
+/** The water's colours, shared by the channels and the pool they run into so that they read as one. */
+const SEA = `
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+vec3 sea(float run, float fine) {
+  vec3 col = mix(vec3(0.10, 0.44, 0.66), vec3(0.30, 0.70, 0.86), run);
+  return mix(col, vec3(0.93, 0.98, 1.0), smoothstep(0.66, 0.9, run * 0.6 + fine * 0.45) * 0.75);
+}`;
+
+const FS = `
+varying vec2 vUv;
+varying vec2 vAt;
+uniform sampler2D uMap; // r: how much of a channel is here, g: steps from the gate / 32, b: how much of the pool
+uniform float uTime, uFront, uOpen;
+${SEA}
 void main() {
   vec4 m = texture2D(uMap, vUv);
   float ragged = (noise(vAt * 2.3) - 0.5) * 0.16;
@@ -44,11 +52,35 @@ void main() {
   float wet = uOpen > 0.5 ? smoothstep(-0.2, 0.2, d) : 1.0 - smoothstep(-0.2, 0.2, d);
   float run = noise(vec2(along * 1.1 - uTime * 3.6, (vAt.x + vAt.y) * 2.4));
   float fine = noise(vec2(along * 2.6 - uTime * 6.0, (vAt.x - vAt.y) * 4.0));
-  vec3 sea = mix(vec3(0.10, 0.44, 0.66), vec3(0.30, 0.70, 0.86), run);
-  sea = mix(sea, vec3(0.93, 0.98, 1.0), smoothstep(0.66, 0.9, run * 0.6 + fine * 0.45) * 0.75);
-  sea = mix(sea, vec3(0.93, 0.98, 1.0), (1.0 - smoothstep(0.5, 0.66, m.r + ragged)) * 0.6);
-  if (uOpen > 0.5) sea = mix(sea, vec3(1.0), (1.0 - smoothstep(0.2, 2.2, d)) * 0.9);
-  gl_FragColor = vec4(mix(col, sea, wet), cover);
+  vec3 water = sea(run, fine);
+  float into = smoothstep(0.2, 0.5, m.b);
+  water = mix(water, vec3(0.93, 0.98, 1.0), (1.0 - smoothstep(0.5, 0.66, m.r + ragged)) * 0.6 * (1.0 - into));
+  if (uOpen > 0.5) water = mix(water, vec3(1.0), (1.0 - smoothstep(0.2, 2.2, d)) * 0.9);
+  // Running water pours on over the pool's edge and melts into it; a dry bed stops at the edge.
+  cover *= mix(1.0, wet * (1.0 - smoothstep(0.6, 1.0, m.b + (run - 0.5) * 0.3)), into);
+  gl_FragColor = vec4(mix(col, water, wet), cover);
+  #include <colorspace_fragment>
+}`;
+
+/** The pool round the brazier: the channels' water, turning slowly round the fire, with foam along its shore. */
+const POOL = `
+varying vec2 vUv;
+varying vec2 vAt;
+uniform sampler2D uMap;
+uniform float uTime;
+${SEA}
+void main() {
+  float in_ = texture2D(uMap, vUv).b + (noise(vAt * 2.3) - 0.5) * 0.16;
+  float cover = smoothstep(0.3, 0.44, in_);
+  if (cover < 0.02) discard;
+  // Carried round the fire: two copies of the streaks, each drifting along and fading out before it has gone far.
+  vec2 way = normalize(vec2(-vAt.y, vAt.x) - vAt * 0.35);
+  float t = uTime * 0.6, a = fract(t), b = fract(t + 0.5), k = abs(a * 2.0 - 1.0);
+  vec2 p = vAt - way * a * 1.6, q = vAt - way * b * 1.6 + 17.0;
+  float run = mix(noise(p * 1.7), noise(q * 1.7), k), fine = mix(noise(p * 3.6 + 5.0), noise(q * 3.6 + 5.0), k);
+  vec3 col = sea(run, fine);
+  col = mix(col, vec3(0.93, 0.98, 1.0), (1.0 - smoothstep(0.42, 0.6, in_)) * 0.6);
+  gl_FragColor = vec4(col, cover);
   #include <colorspace_fragment>
 }`;
 
@@ -94,6 +126,9 @@ export function meadow(dark: string, light: string, repeat: number): THREE.Textu
 /** A boulder that stands on high ground, or in the open. */
 const onHigh = (b: Board, i: number) => [1, -1, b.width, -b.width].some((d) => b.tiles[i + d] === Tile.High);
 
+/** The pool's tiles, round the brazier. */
+const pool = (b: Board) => b.tiles.flatMap((t, i) => (t === Tile.Water && Math.max(Math.abs((i % b.width) - b.center.x), Math.abs(Math.floor(i / b.width) - b.center.y)) <= 2 ? [i] : []));
+
 /** The footbridges' tiles: each wheel's, and the one to either side of it across its river. */
 const decks = (b: Board, plan: SluicePlan, lay: SluiceLayout) =>
   lay.wheels.flatMap((p, end) => [-1, 0, 1].map((k) => {
@@ -108,6 +143,8 @@ const decks = (b: Board, plan: SluicePlan, lay: SluiceLayout) =>
 export function sluiceDrawBoard(b: Board, plan: SluicePlan): Board {
   const tiles = b.tiles.slice(), W = b.width, lay = sluiceLayout(b, plan);
   for (const i of lay.tiles.keys()) tiles[i] = Tile.Floor;
+  // The pool is drawn with the channels, so that their water runs into it.
+  for (const i of pool(b)) tiles[i] = Tile.Floor;
   for (const i of decks(b, plan, lay)) tiles[i] = Tile.Water;
   b.tiles.forEach((t, i) => {
     if ((t === Tile.Wall || t === Tile.Rock) && onHigh(b, i)) tiles[i] = Tile.High;
@@ -145,6 +182,33 @@ const LIFT: Record<string, number> = { bankstones: 1.2, mill: 1.45 };
 /** The gold wheel's tint, and its tint while it is locked. */
 const GOLD = new THREE.Color(2.3, 2, 1.1), DULL = new THREE.Color(0.8, 0.76, 0.66);
 
+/** How many samples to a tile the water's maps are drawn at. */
+const FINE = 4;
+/** How far inside the pool's shore a spot is, in tiles from the fire: a rough circle. */
+const shore = (x: number, y: number) => {
+  const a = Math.atan2(y, x);
+  return 2.72 + 0.1 * Math.sin(3 * a + 1) + 0.08 * Math.sin(5 * a + 4) - Math.hypot(x, y);
+};
+
+/** A soft copy of a grid: each spot takes in its neighbours, `sigma` samples round. */
+function blur(src: Float32Array, W: number, H: number, sigma: number): Float32Array {
+  const R = Math.ceil(sigma * 2.5), w = Array.from({ length: 2 * R + 1 }, (_, k) => Math.exp(-((k - R) ** 2) / (2 * sigma * sigma))), all = w.reduce((a, b) => a + b);
+  const pass = (from: Float32Array, dx: number, dy: number) => {
+    const to = new Float32Array(from.length);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        let sum = 0;
+        for (let k = -R; k <= R; k++) {
+          const u = x + dx * k, v = y + dy * k;
+          if (u >= 0 && v >= 0 && u < W && v < H) sum += from[v * W + u]! * w[k + R]!;
+        }
+        to[y * W + x] = sum / all;
+      }
+    return to;
+  };
+  return pass(pass(src, 1, 0), 0, 1);
+}
+
 export class SluiceView {
   readonly group = new THREE.Group();
   /** Ground heights that differ from the rules' tiles, by tile index: the beds, and the footbridges' decks. */
@@ -154,6 +218,8 @@ export class SluiceView {
   /** How many quarters clockwise each end is turned from the north one. */
   private turns: number[];
   private ends: End[] = [];
+  private poolMat!: THREE.ShaderMaterial;
+  private spreads: Float32Array[] = [];
   /** The mills' water wheels: each turns while the channel on its side runs. */
   private mills: { wheel: THREE.Object3D; end: number; side: number }[] = [];
 
@@ -180,6 +246,7 @@ export class SluiceView {
     this.turns = sluiceTurns(plan);
     for (const i of decks(b, plan, this.lay)) this.heights.set(i, high + 0.1);
     this.lay.wheels.forEach((p, end) => this.ends.push(this.makeEnd(p, end)));
+    this.addPool();
     this.addMills();
     this.addFolds();
     this.addBanks();
@@ -258,15 +325,15 @@ export class SluiceView {
 
   /**
    * Spots `step` apart along the edge of the tiles that pass `inside`, facing out of them and `out` past the edge.
-   * `keep` gets the tile just outside.
+   * `keep` gets the tile just outside. `field` draws the edge itself: below 0 inside, above 0 outside.
    */
-  private along(inside: (i: number) => boolean, step: number, out: number, y: number, size: THREE.Vector3, keep: (x: number, y: number) => boolean): THREE.Matrix4[] {
+  private along(inside: (i: number) => boolean, step: number, out: number, y: number, size: THREE.Vector3, keep: (x: number, y: number) => boolean, field?: (x: number, y: number) => number): THREE.Matrix4[] {
     const { width: W, height: H } = this.b, spots: THREE.Matrix4[] = [], up = new THREE.Vector3(0, 1, 0);
     const on = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && inside(y * W + x) ? 1 : 0);
-    const f = (x: number, y: number) => {
+    const f = field ?? ((x: number, y: number) => {
       const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
       return 0.5 - ((on(x0, y0) * (1 - fx) + on(x0 + 1, y0) * fx) * (1 - fy) + (on(x0, y0 + 1) * (1 - fx) + on(x0 + 1, y0 + 1) * fx) * fy);
-    };
+    });
     for (const loop of contourLoops(f, -1, -1, W, H, 0.25)) {
       let gone = step / 2;
       loop.forEach((p, k) => {
@@ -285,7 +352,7 @@ export class SluiceView {
     return spots;
   }
 
-  /** Rock faces round the high ground, and river stones along the channels where they cross the low. */
+  /** Rock faces round the high ground and along the edge of the low, and river stones along the channels where they cross the low. */
   private addBanks() {
     const { b, high } = this, W = b.width;
     const tile = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= b.height ? Tile.Edge : b.tiles[y * W + x]!);
@@ -297,32 +364,101 @@ export class SluiceView {
     });
     const raised = (i: number) => b.tiles[i] === Tile.High || ((b.tiles[i] === Tile.Wall || b.tiles[i] === Tile.Rock) && onHigh(b, i));
     this.many("cascade-falls/cliff", this.along(raised, 1.35, -0.16, 0, new THREE.Vector3(1, (high - 0.05) / 0.78, 1), (x, y) => tile(x, y) !== Tile.Edge && ![x - 1, x, x + 1].some((n) => steps(n, y)) && !steps(x, y - 1) && !steps(x, y + 1) && !bridge(x, y)));
+    // Where low ground runs out at the foot of the mountains, a line of rock marks the limit of play.
+    this.many("cascade-falls/cliff", this.along((i) => b.tiles[i] === Tile.Edge, 1.3, -0.1, -0.05, new THREE.Vector3(1, 1.15, 1.1), (x, y) => tile(x, y) === Tile.Floor || (tile(x, y) === Tile.Rock && !onHigh(b, y * W + x))));
     const c = b.center;
+    // The stones keep to the banks as the water is drawn, smoothed toward the fire.
+    const NX = W * FINE, grids = this.turns.flatMap((_, end) => [this.spread(end, 0), this.spread(end, 1)]);
+    const bank = (x: number, y: number) => {
+      const i = Math.round((x + 0.5) * FINE - 0.5), j = Math.round((y + 0.5) * FINE - 0.5);
+      return 0.45 - (i < 0 || j < 0 || i >= NX || j >= b.height * FINE ? 0 : Math.max(...grids.map((g) => g[j * NX + i]!)));
+    };
     this.many("cascade-falls/bankstones", this.along((i) => this.lay.tiles.has(i), 1.5, 0.1, -0.03, new THREE.Vector3(1, 0.8, 0.8), (x, y) => {
       const t = tile(x, y);
-      return (t === Tile.Floor || t === Tile.Rock) && !raised(y * W + x) && Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) > 3;
-    }));
+      return (t === Tile.Floor || t === Tile.Rock) && !raised(y * W + x) && Math.hypot(x - c.x, y - c.y) > 4;
+    }, bank));
+  }
+
+  /**
+   * How much of a channel is at each spot of a grid FINE to a tile, from 0 to 1 (its bank runs at a half). By the tiles
+   * its banks would go in steps, so toward the fire they are smoothed, and they open out into the pool's round shore.
+   */
+  private spread(end: number, side: number): Float32Array {
+    const key = end * 2 + side, had = this.spreads[key];
+    if (had) return had;
+    const { width: W, height: H, center: c } = this.b, NX = W * FINE, NY = H * FINE;
+    const mine = new Uint8Array(W * H), mouths: [number, number][] = [];
+    for (const t of this.lay.tiles.values()) {
+      if (t.end !== end || t.side !== side) continue;
+      mine[t.i] = 1;
+      if (t.left === 0) mouths.push([(t.i % W) - c.x, Math.floor(t.i / W) - c.y]);
+    }
+    const on = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? mine[y * W + x]! : 0);
+    const plain = new Float32Array(NX * NY), joined = new Float32Array(NX * NY), out = new Float32Array(NX * NY);
+    const at = (i: number) => (i + 0.5) / FINE - 0.5;
+    for (let j = 0; j < NY; j++)
+      for (let i = 0; i < NX; i++) {
+        const x = at(i), y = at(j), k = j * NX + i, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+        plain[k] = (on(x0, y0) * (1 - fx) + on(x0 + 1, y0) * fx) * (1 - fy) + (on(x0, y0 + 1) * (1 - fx) + on(x0 + 1, y0 + 1) * fx) * fy;
+        joined[k] = on(Math.round(x), Math.round(y)) || shore(x - c.x, y - c.y) > 0 ? 1 : 0;
+      }
+    const soft = blur(joined, NX, NY, 0.75 * FINE), step = THREE.MathUtils.smoothstep;
+    for (let j = 0; j < NY; j++)
+      for (let i = 0; i < NX; i++) {
+        const x = at(i) - c.x, y = at(j) - c.y, k = j * NX + i, r = Math.hypot(x, y);
+        // Round the pool, only the stretch by this channel's own mouth is its business.
+        const near = Math.min(...mouths.map(([u, v]) => Math.hypot(x - u, y - v)));
+        const by = r > 3.6 ? 1 : 1 - step(near, 1.6, 2.6);
+        out[k] = THREE.MathUtils.lerp(soft[k]! * by, plain[k]!, step(r, 6, 8.5));
+      }
+    return (this.spreads[key] = out);
   }
 
   private channelMap(end: number, side: number) {
-    const { width: W, height: H } = this.b, data = new Uint8Array(W * H * 4), from = new Float32Array(W * H).fill(-1);
-    for (const t of this.lay.tiles.values()) if (t.end === end && t.side === side) (data[(H - 1 - Math.floor(t.i / W)) * W * 4 + (t.i % W) * 4] = 255), (from[t.i] = t.from);
-    // Carry each step count out past the banks, so the blend at the edges doesn't pull it down to 0.
-    for (let k = 0; k < 2; k++) {
+    const { width: W, height: H, center: c } = this.b, NX = W * FINE, NY = H * FINE, data = new Uint8Array(NX * NY * 4);
+    let from = new Float32Array(W * H).fill(-1);
+    for (const t of this.lay.tiles.values()) if (t.end === end && t.side === side) from[t.i] = t.from;
+    // Carry the step count out past the banks and on into the pool, a step for each tile nearer the fire.
+    for (let k = 0; k < 4; k++) {
       const was = from.slice();
       for (let y = 1; y < H - 1; y++)
         for (let x = 1; x < W - 1; x++) {
           if (was[y * W + x]! >= 0) continue;
           let sum = 0, n = 0;
-          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (was[(y + dy) * W + x + dx]! >= 0) (sum += was[(y + dy) * W + x + dx]!), n++;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const v = was[(y + dy) * W + x + dx]!;
+              if (v < 0) continue;
+              const far = Math.hypot(x - c.x, y - c.y), other = Math.hypot(x + dx - c.x, y + dy - c.y);
+              (sum += v + (far < 4 ? other - far : 0)), n++;
+            }
           if (n) from[y * W + x] = sum / n;
         }
     }
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) (data[((H - 1 - y) * W + x) * 4 + 1] = Math.max(0, from[y * W + x]!) * (255 / 32)), (data[((H - 1 - y) * W + x) * 4 + 3] = 255);
-    const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+    const step = (x: number, y: number) => Math.max(0, from[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))]!);
+    const much = this.spread(end, side);
+    for (let j = 0; j < NY; j++)
+      for (let i = 0; i < NX; i++) {
+        const x = (i + 0.5) / FINE - 0.5, y = (j + 0.5) / FINE - 0.5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, o = ((NY - 1 - j) * NX + i) * 4;
+        data[o] = much[j * NX + i]! * 255;
+        data[o + 1] = ((step(x0, y0) * (1 - fx) + step(x0 + 1, y0) * fx) * (1 - fy) + (step(x0, y0 + 1) * (1 - fx) + step(x0 + 1, y0 + 1) * fx) * fy) * (255 / 32);
+        data[o + 2] = Math.min(1, Math.max(0, 0.5 + shore(x - c.x, y - c.y) * 0.7)) * 255;
+        data[o + 3] = 255;
+      }
+    const tex = new THREE.DataTexture(data, NX, NY, THREE.RGBAFormat);
     tex.magFilter = tex.minFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
     return tex;
+  }
+
+  private addPool() {
+    const { width: W, height: H } = this.b;
+    this.poolMat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: POOL, uniforms: { uMap: this.ends[0]!.mats[0]!.uniforms.uMap!, uTime: { value: 0 } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H, Math.ceil(W / 8), Math.ceil(H / 8)).rotateX(-Math.PI / 2), this.poolMat);
+    m.position.y = 0.035;
+    // Under the channels, which run out over it.
+    m.renderOrder = -1;
+    this.group.add(m);
   }
 
   private makeEnd(at: Pt, end: number): End {
@@ -486,6 +622,7 @@ export class SluiceView {
     this.puffs.count = this.dust.length;
     this.puffs.instanceMatrix.needsUpdate = true;
     o.scale.setScalar(1);
+    this.poolMat.uniforms.uTime!.value = time;
     this.ends.forEach((e, end) => {
       const [open, turned, wait] = sluice?.[end] ?? [0, -999, 0];
       const front = Math.min(99, Math.max(0, (tick - turned) * this.plan.wave));

@@ -4,11 +4,10 @@
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 
-/** `lock`: ticks before a wheel turns again. `wave`: tiles a tick the water's front runs. `flow`: tiles a tick a loose wisp floats. */
+/** `lock`: ticks before a wheel turns again. `wave`: tiles a tick the water's front runs. */
 export interface SluicePlan {
   lock: number;
   wave: number;
-  flow: number;
   /** How many gates there are: 2 (north and south, the default) or 4 (north, east, south, west). */
   ends?: 2 | 4;
   /** The wheel at the north end, in tiles from the centre; the others are this turned round it. */

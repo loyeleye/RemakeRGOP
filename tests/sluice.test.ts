@@ -47,22 +47,22 @@ describe("sluice gates", () => {
     for (const p of lay.banks.flat()) expect(shrine.board.passable(p, Mover.Walker) && !lay.tiles.has(p.y * shrine.board.width + p.x)).toBe(true);
   });
 
-  it("floats a loose wisp down to the fire, and it scores", () => {
-    const g = round(1);
-    g.wisps[1]!.pos = pt(c.x - 9, c.y);
-    const w = g.wisps[0]!;
-    w.pos = w.prev = at(channel(g, 0, 0)[0]!.i);
-    for (let k = 0; k < 12 && !g.scores[0]; k++) g.step();
-    expect(g.scores[0]).toBe(1);
+  it("never moves a loose wisp, in a wet channel, a dry one, or when the wave comes through", () => {
+    const g = round(2);
+    const spots = [at(channel(g, 0, 0)[3]!.i), at(channel(g, 0, 1)[3]!.i)];
+    g.wisps.forEach((w, k) => (w.pos = w.prev = spots[k] ?? pt(c.x - 9, c.y + k)));
+    for (let k = 0; k < 3; k++) g.step();
+    turnNorth(g);
+    for (let k = 0; k < 8; k++) g.step();
+    expect(g.wisps.slice(0, 2).map((w) => w.pos)).toEqual(spots);
   });
 
-  it("leaves a wisp in a dry channel where it is", () => {
-    const g = round(1);
-    const w = g.wisps[0]!;
-    w.pos = w.prev = at(channel(g, 0, 1)[3]!.i);
-    const was = w.pos;
-    for (let k = 0; k < 5; k++) g.step();
-    expect(w.pos).toEqual(was);
+  it("lets a staff pull a wisp in over the water", () => {
+    const g = round(2), p = put(g, 1, 4, 0), mine = g.wisps.find((q) => q.guild === 0)!;
+    mine.pos = mine.prev = at(channel(g, 0, 0).at(-3)!.i);
+    g.command(1, { action: { kind: "staff", wisp: mine.id } });
+    for (let k = 0; k < 20 && !g.scores[0]; k++) g.step();
+    expect([g.scores[0], g.board.tile(p.pos)]).toEqual([1, Tile.Floor]);
   });
 
   it("swaps the water when someone runs over the wheel, as a wave, and then locks", () => {
