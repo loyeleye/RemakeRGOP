@@ -313,7 +313,7 @@ export const SWEEP = { lap: 300, near: 2, far: 8, edge: 140, warn: 8 } as const;
 
 /**
  * Lighthouse Point's drowned road (Ladi, 22 Dec): an old causeway under the sea that only masks can take. Each
- * dark island has one end of it, on its shore nearest the lighthouse; the lighthouse island has an end facing each
+ * dark island has one end of it, on its shore farthest from the lighthouse; the lighthouse island has an end facing each
  * island. A mask within `reach` tiles of an end dives, and surfaces at the far end `dive` ticks later, out of the
  * beam's reach while it's under. It goes from its own island to the one across, or to the lighthouse island, and back.
  */

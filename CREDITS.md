@@ -59,6 +59,7 @@ subscription-only billing so no Spark was spent. Sources are in the project file
 | sprites/wall.png | krea2_turbo_fp8_scaled (seamless stone) |
 | sprites/lamplighter-dawn.webp, lamplighter-dusk.webp (lobby figures) | z_image_turbo_bf16, background cut out (the 2026-11-19 dawn/dusk-lamplighter-cut.png), resized to 360 px |
 | ui/*.webp (phone stick and buttons) | z_image_turbo_bf16, cropped to a circle with an alpha mask |
+| ui/offspring/*.webp (an offspring's buttons in Dark Harvest) | Composed in code on 2026-12-23 (0 Spark). The stone is cut from the stick's (z_image_turbo_bf16), the offspring from the masks' concept renders, the lighthouse from its concept art (z_image_turbo_bf16); all are credited above. The rims, cracks, sea and road stones are drawn in code. Script in the project files under `build/drowned-road/skins-src/` |
 | sprites/brazier.png, sprites/wisp-dawn.png (logo and favicon) | z_image_turbo_bf16, background removed with birefnet_image_background_removal_fp16 |
 
 The sky, cloud sea, fire, embers, light pillar, water and wisps are drawn in code with shaders.

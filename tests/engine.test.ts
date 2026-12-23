@@ -7004,6 +7004,16 @@ describe("Lighthouse Point", () => {
     }
   });
 
+  it("sets every end of the drowned road on dry ground, so its whole ring of stones shows, on every island set", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = shrineFor("lighthouse-point", 4, seed), b = s.board;
+      s.gimmicks.harvest!.isles!.dark.forEach((_, i) => {
+        for (const e of [roadEnd(s, ISLE0 + i, PLAZA)!, roadEnd(s, PLAZA, ISLE0 + i)!])
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(b.passable(pt(e.x + dx, e.y + dy), Mover.Walker)).toBe(true);
+      });
+    }
+  });
+
   it("keeps the Ferry on the water all the way round, its hull clear of every shore but at a berth, on all four island sets", () => {
     const seen = new Set<string>();
     for (let seed = 1; seed < 40 && seen.size < 4; seed++) {

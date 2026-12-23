@@ -445,7 +445,8 @@ const ROAD_ENDS = new WeakMap<Board, Map<string, Pt | null>>();
 /**
  * Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. On a dark island it's
  * the one end, on the shore farthest from the lighthouse (the Ferry's dock is on the near shore: see dockOf, and the
- * two are kept well apart); on the lighthouse island, the end on its shore facing that island.
+ * two are kept well apart); on the lighthouse island, the end on its shore facing that island. Every end has dry ground
+ * all round it, so its whole ring of stones shows (Ladi, 23 Dec: at the very tip of a shore most of it lay in the sea).
  */
 export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
   const plan = shrine.gimmicks.harvest, isles = plan?.isles, b = shrine.board;
@@ -460,8 +461,8 @@ export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
     const isle = isles.dark[toward - ISLE0];
     if (!isle) return null;
     const r = Math.hypot(isle[0], isle[1]);
-    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false);
-  } else best = shoreSpot(shrine, on, c, true);
+    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false, true);
+  } else best = shoreSpot(shrine, on, c, true, true);
   ends.set(key, best);
   return best;
 }
@@ -497,17 +498,20 @@ export function dockWay(shrine: Shrine, isle: number): Pt | null {
   return { x: lx / l, y: ly / l };
 }
 
-/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. */
-function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean): Pt | null {
+/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. `dry`: only one with open ground all round it. */
+function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean, dry = false): Pt | null {
   const plan = shrine.gimmicks.harvest!, b = shrine.board, c = b.center;
+  const open = (q: Pt) => b.passable(q, Mover.Walker) && b.level(q) === 0 && b.tile(q) !== Tile.Stair;
   let best: Pt | null = null, bestD = Infinity;
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
       const q = pt(x, y);
-      if (!b.passable(q, Mover.Walker) || b.level(q) > 0 || b.tile(q) === Tile.Stair) continue;
+      if (!open(q)) continue;
       if (harvestQuarter(plan, x - c.x, y - c.y) !== on) continue;
       const d = Math.hypot(x - aim.x, y - aim.y) * (far ? -1 : 1);
-      if (d < bestD) (bestD = d), (best = q);
+      if (d >= bestD) continue;
+      if (dry && ![-1, 0, 1].every((ey) => [-1, 0, 1].every((ex) => open(pt(x + ex, y + ey))))) continue;
+      (bestD = d), (best = q);
     }
   return best;
 }
