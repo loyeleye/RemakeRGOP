@@ -123,6 +123,13 @@ export class Board {
   /** Dry channel beds (Cascade Falls): you can drop into one off a ledge, but not climb back up out of it. Set before the board is walked. */
   beds: ReadonlySet<number> | null = null;
 
+  /**
+   * One-tile torches: the hearths of the Bonfire maps and the fire baskets of the Dark Harvest maps. Nobody can walk
+   * onto one, but wisps, reach and sight cross it as they do open floor. (From on top of one, a pull from any side
+   * scored.) Set before the board is walked.
+   */
+  torches: ReadonlySet<number> | null = null;
+
   private deckHigh: Set<number> | null = null;
   /**
    * How high the ground stands at p: 1 on high ground, -1 in a hollow, 0 elsewhere. A lantern-lit bridge that lands on
@@ -203,6 +210,7 @@ export class Board {
     const t = this.tile(p);
     if (who === Mover.Sight && this.fog && this.inside(p) && this.fog[p.y * this.width + p.x]) return false;
     if (who === Mover.Wisp && this.shade && this.inside(p) && this.shade[p.y * this.width + p.x]) return false;
+    if (who === Mover.Walker && this.torches && this.inside(p) && this.torches.has(p.y * this.width + p.x)) return false;
     switch (t) {
       case Tile.Wall:
       case Tile.Hedge:
