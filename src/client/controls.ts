@@ -1,7 +1,7 @@
 // Focus mode and the control hints: every number in one place, and what this save has been told.
 //
-// Focus mode gives every wisp a finger-sized target with a ring round it. On a phone a long press
-// on Next turns Next into the Focus button (a tap on it then switches focus mode off and on, and a
+// Focus mode gives every wisp in view a finger-sized target with a ring round it (focus.ts says
+// which). On a phone a long press on Next turns Next into the Focus button (a tap on it then switches focus mode off and on, and a
 // long press gives Next back); on a keyboard it is the O key. One state for both.
 
 export const CONTROLS = {

@@ -3129,6 +3129,8 @@ export class World {
     const w = this.wispDrawn.get(id);
     return w ? this.cam.toScreen(w.x + 0.5, w.y + 0.5, w.h) : null;
   }
+  /** Whether a wisp is in the picture at all: false while the maze's or the night's dark, or a run, has it hidden. */
+  wispShown = (id: number) => this.wisps.get(id)?.root.visible ?? true;
 
   constructor(readonly canvas: HTMLCanvasElement, readonly cam: Camera) {
     this.baseLow = cam.compact || (navigator.hardwareConcurrency ?? 8) <= 4;
