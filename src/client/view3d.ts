@@ -22,7 +22,7 @@ import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
-import { makeLagoon, type Lagoon } from "./lagoon.js";
+import { duneWidth, makeLagoon, tidalCoast, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
@@ -6005,7 +6005,7 @@ export class World {
     const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
     this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : 0);
-    this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : 0;
+    this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 36 : 0;
     this.applyTheme(th);
     // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
     // further back, where the same haze would white them out, so it thins as the map grows.
@@ -6014,7 +6014,10 @@ export class World {
     // The coastline the rules use: tiles past it are open sky. Shrines without one are the
     // old walled rectangle, drawn as a rounded square.
     const hw = W / 2 - 0.5, hh = H / 2 - 0.5;
+    // An island whose sandbars flood is all one sculpted ground, dunes to lagoon bed (see lagoon.ts).
+    const bars = shrine.gimmicks.sandbars;
     const coast =
+      (bars ? tidalCoast(b) : null) ??
       shrine.outline ??
       ((a: number) => {
         const c = Math.cos(a), sn = Math.sin(a);
@@ -6028,7 +6031,7 @@ export class World {
     const floorShape = new THREE.Shape();
     // Tentacle islands: trace the edge from the rules' own coast field instead of a radius.
     // Roads over open sky (Ember Road): the board draws its own sky, so the edge is traced from the tiles.
-    const drawnSky = !shrine.outline && b.tiles.includes(Tile.Edge);
+    const drawnSky = !shrine.outline && !bars && b.tiles.includes(Tile.Edge);
     const forge = drawnSky && !!th.lava;
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
@@ -6060,27 +6063,20 @@ export class World {
         if (i === 0) floorShape.moveTo(p.x, -p.z);
         else floorShape.lineTo(p.x, -p.z);
       }
-    // Where sandbars flood, the island is sand and the lagoon is cut out of its floor (see lagoon.ts).
-    const bars = shrine.gimmicks.sandbars;
     if (bars) {
-      const lagoon = (this.lagoon = makeLagoon(b, bars, tex("textures/six-hearths-sand.webp", 1 / 7), floorTex));
-      for (const shore of lagoon.shores) {
-        const path = new THREE.Path();
-        shore.forEach((p, i) => (i === 0 ? path.moveTo(p.x, -p.y) : path.lineTo(p.x, -p.y)));
-        floorShape.holes.push(path);
-      }
-      lagoon.sink.forEach((y, i) => this.slideY.set(i, y));
-      g.add(lagoon.group);
+      this.lagoon = makeLagoon(b, bars, tex("textures/six-hearths-sand.webp", 1 / 7), coast);
+      this.lagoon.lie.forEach((y, i) => this.slideY.set(i, y));
+      g.add(this.lagoon.group);
     }
     const floor = new THREE.Mesh(
       new THREE.ShapeGeometry(floorShape, 1),
-      new THREE.MeshStandardMaterial({ map: bars ? tex("textures/six-hearths-sand.webp", 1 / 7) : floorTex, roughness: 0.9, color: bars ? "#fff3d6" : "#ffffff" }),
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9, color: "#ffffff" }),
     );
     floor.rotation.x = -Math.PI / 2;
     // Harvest Cross draws its own rolling ground (addHarvest); the flat floor lies under its deepest hollow.
     floor.position.y = shrine.gimmicks.harvest ? -1.5 : 0.01;
     floor.receiveShadow = true;
-    g.add(floor);
+    if (!bars) g.add(floor);
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
     // the cliff, a grassy terrace and hanging spires.
@@ -6102,9 +6098,9 @@ export class World {
       return wobble / Math.pow(Math.pow(Math.abs(c) / (hw + SHOULDER), n) + Math.pow(Math.abs(sn) / (hh + SHOULDER), n), 1 / n);
     };
     const island = makeIsland({
-      rx: 1, rz: 1, depth: wide ? 34 : 24, squareness: 2, seed: W + H,
-      radius: (a) => (wide ? shoulder(a) : coast(a) + 2.1) / 0.95,
-      ledge: 2.4, spires: this.low ? 3 : 6, grass: th.grass, soil: th.soil, rock: th.rock,
+      rx: 1, rz: 1, depth: wide ? 34 : bars ? 28 : 24, squareness: 2, seed: W + H,
+      radius: (a) => (wide ? shoulder(a) : coast(a) + (bars ? duneWidth(a) : 2.1)) / 0.95, noTop: !!bars,
+      ledge: bars ? undefined : 2.4, crag: !!bars, spires: this.low ? 3 : 6, grass: th.grass, soil: th.soil, rock: th.rock,
       segments: this.low ? 128 : 220,
     });
     island.position.y = -0.03;
@@ -6260,8 +6256,7 @@ export class World {
       if (!wide) g.add(cliff);
       // A dark kerb of basalt along every edge, so a road reads as built and its drop is clear.
       const kerbMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(th.rock).multiplyScalar(0.6), roughness: 0.8 });
-      // (A beach has no kerb: the sand runs to the lip.)
-      for (const loop of wide || bars ? [] : traced(0.4)) {
+      for (const loop of wide ? [] : traced(0.4)) {
         const pts = loop.filter((_, i) => i % 2 === 0).map((p) => new THREE.Vector3(p.x, 0.06, p.y));
         if (pts.length < 4) continue;
         const kerb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), pts.length * 2, 0.16, 6, true), kerbMat);
@@ -6334,7 +6329,7 @@ export class World {
     // A low rounded parapet runs round the edge of the flagstones: the limit of play.
     const curbPts: THREE.Vector3[] = [];
     const curbMat = new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 });
-    if (drawnSky) {
+    if (drawnSky || bars) {
       // The lava's own lip is the edge here: no parapet.
     } else if (coastField) {
       // One parapet per loop: round the outside and round each gap.
@@ -6352,7 +6347,7 @@ export class World {
         const p = ring((i / 240) * Math.PI * 2, 0.45);
         curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
       }
-    if (!drawnSky) {
+    if (!drawnSky && !bars) {
       const curb = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
         new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
@@ -6361,7 +6356,7 @@ export class World {
       g.add(curb);
     }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky ? 0 : 4); k++) {
+    for (let k = 0; k < (drawnSky || bars ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6797,7 +6792,7 @@ export class World {
         });
       }
     }
-    if (bars) this.addBeach(b, g);
+    if (this.lagoon) this.addBeach(b, g, this.lagoon, coast);
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
       if (bars) continue;
       if (kind === Tile.Rift && drawnSky) continue;
@@ -6951,43 +6946,79 @@ export class World {
    */
   /**
    * What stands on a tidal island's beach: a wrecked boat on each patch of wall, sea rocks where the rules have
-   * boulders, and palms, driftwood and shells along the outer lip, where nobody has to walk round them.
+   * boulders, and palms, bushes, dune grass and driftwood on the dunes past the last tile, where nobody walks.
    */
-  private addBeach(b: Board, g: THREE.Group) {
-    const W = b.width, H = b.height, c = b.center;
-    const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x]! : Tile.Edge);
+  private addBeach(b: Board, g: THREE.Group, lagoon: Lagoon, coast: (a: number) => number) {
+    const W = b.width, c = b.center;
     const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
-    const put = (name: string, x: number, y: number, yaw: number, size: number, up = 0) =>
+    const put = (name: string, x: number, z: number, yaw: number, size: number, lean = 0) =>
       withModel(`lighthouse-point/island/${name}`, (o) => {
-        o.position.set(this.worldX(b, x), up, this.worldZ(b, y));
-        o.rotation.y = yaw;
+        o.position.set(x, lagoon.height(x, z) - 0.06, z);
+        o.rotation.set(0, yaw, lean);
+        // The rocks and palms were made for a night map: dry stone and sunlit leaves here.
+        const stone = name.startsWith("shore-rock");
+        if (stone || name.startsWith("palm"))
+          o.traverse((n) => {
+            const mesh = n as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            const pale = (mesh.material as THREE.MeshStandardMaterial).clone();
+            if (stone) {
+              pale.map = pale.normalMap = pale.aoMap = pale.metalnessMap = pale.roughnessMap = null;
+              pale.color.set("#a59d8f");
+              pale.vertexColors = false;
+              pale.flatShading = true;
+            } else {
+              pale.color.setRGB(2, 2.5, 1.6);
+              pale.emissive.set("#1c3a10");
+            }
+            pale.metalness = 0;
+            pale.roughness = 1;
+            mesh.material = pale;
+          });
         o.scale.setScalar(size);
         g.add(o);
       });
     const seen = new Set<number>();
     b.tiles.forEach((t, i) => {
       const x = i % W, y = Math.floor(i / W);
-      if (t === Tile.Rock) put(x < c.x ? "shore-rock-b" : "shore-rock-a", x, y, hash(x, y) * 6.28, x < c.x ? 0.75 : 1.1);
+      if (t === Tile.Rock) put(x < c.x ? "shore-rock-b" : "shore-rock-a", this.worldX(b, x), this.worldZ(b, y), hash(x, y) * 6.28, x < c.x ? 0.75 : 1.1);
       if (t !== Tile.Wall || seen.has(i)) return;
       const patch = [i];
       seen.add(i);
       for (const k of patch) for (const n of [k + 1, k - 1, k + W, k - W]) if (b.tiles[n] === Tile.Wall && !seen.has(n)) (seen.add(n), patch.push(n));
       const mx = patch.reduce((s, k) => s + (k % W), 0) / patch.length, my = patch.reduce((s, k) => s + Math.floor(k / W), 0) / patch.length;
-      put("wreck", mx, my, my < c.y ? 0.12 : Math.PI + 0.12, 1.7);
+      put("wreck", this.worldX(b, mx), this.worldZ(b, my), my < c.y ? 0.12 : Math.PI + 0.12, 1.75, 0.07);
     });
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++) {
-        const r = hash(x + 3, y + 8);
-        if (at(x, y) !== Tile.Floor || Math.abs(y - c.y) < 4) continue;
-        const lip = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => at(x + dx!, y + dy!) === Tile.Edge);
-        if (!lip) continue;
-        const ex = x + lip[0]! * 0.45, ey = y + lip[1]! * 0.45;
-        // (Tall palms only on the far side, so none stands between the camera and the play.)
-        if (y < c.y - 3 && r < 0.3) put(r < 0.12 ? "palm-b" : "palm-a", ex, ey, r * 20, 0.8 + r);
-        else if (r < 0.38) put("palm-young", ex, ey, r * 40, 0.7);
-        else if (r < 0.46) put(r < 0.42 ? "driftwood-a" : "driftwood-b", ex, ey, r * 30, 0.8);
-        else if (r < 0.56) put("shells", ex, ey, r * 50, 1.2);
-      }
+    // Palms in loose groves, tall behind the play and only young ones and low plants on the camera's side of it.
+    const N = 46;
+    for (let k = 0; k < N; k++) {
+      const a = ((k + hash(k, 1) * 0.8) / N) * Math.PI * 2, r = hash(k, 2), out = coast(a) + 0.7 + hash(k, 3) * 1.2;
+      const x = Math.cos(a) * out, z = Math.sin(a) * out, near = Math.sin(a) > 0.35, turn = hash(k, 4) * 6.28;
+      if (r < 0.4) put(near ? "palm-young" : r < 0.2 ? "palm-b" : "palm-a", x, z, turn, near ? 0.9 : 0.85 + hash(k, 5) * 0.4);
+      else if (r < 0.62) put(["jungle-bush-a", "jungle-bush-b", "jungle-bush-c"][k % 3]!, x, z, turn, 0.55 + hash(k, 5) * 0.3);
+      else if (r < 0.8) put(k % 2 ? "shore-rock-a" : "shore-rock-b", x, z, turn, 0.8 + hash(k, 5) * 0.8);
+      else if (r < 0.9) put(k % 2 ? "driftwood-a" : "driftwood-b", x, z, turn, 0.9);
+      else put("shells", x, z, turn, 1.4);
+    }
+    // Dune grass: tufts of a few bent blades, thick along the crest of the dunes.
+    const blade: number[] = [], want = this.low ? 260 : 620;
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * 6.28 + hash(k, 9), r = 0.05 + hash(k, 8) * 0.05, h = 0.3 + hash(k, 7) * 0.25, cx = Math.cos(a), cz = Math.sin(a), w = 0.028;
+      const base = [cx * r, 0, cz * r], tip = [cx * (r + 0.16), h, cz * (r + 0.16)];
+      blade.push(base[0]! - cz * w, 0, base[2]! + cx * w, base[0]! + cz * w, 0, base[2]! - cx * w, tip[0]!, tip[1]!, tip[2]!);
+    }
+    const tuft = new THREE.BufferGeometry();
+    tuft.setAttribute("position", new THREE.Float32BufferAttribute(blade, 3));
+    const grass = new THREE.InstancedMesh(tuft, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), want);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), tint = new THREE.Color();
+    for (let k = 0; k < want; k++) {
+      // In drifts: a clump's place first, then the tuft's own near it.
+      const clump = Math.floor(k / 9), a = hash(clump, 11) * 6.28 + (hash(k, 12) - 0.5) * 0.16, out = coast(a) + 0.35 + hash(clump, 13) * 1.3 + (hash(k, 14) - 0.5) * 0.9;
+      const x = Math.cos(a) * out, z = Math.sin(a) * out, size = 0.8 + hash(k, 15) * 0.8;
+      grass.setMatrixAt(k, m.compose(new THREE.Vector3(x, lagoon.height(x, z) - 0.03, z), q.setFromAxisAngle(up, hash(k, 16) * 6.28), new THREE.Vector3(size, size, size)));
+      grass.setColorAt(k, tint.set("#7f9150").lerp(new THREE.Color("#c2b06a"), hash(k, 17)));
+    }
+    g.add(grass);
   }
 
   /** Scraps of moss flung up off a tuft that's being torn at. */

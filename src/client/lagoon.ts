@@ -1,13 +1,12 @@
-// The lagoon of a shrine whose sandbars flood (Gimmicks.sandbars): the ground under the water, the water that
-// rises and falls over it, and the causeways that always stand clear. The rules only know dry and flooded; the
+// The island of a shrine whose sandbars flood (Gimmicks.sandbars): its sand, dunes and lagoon bed, the water that
+// rises and falls over it, and the stepping stones that always stand clear of it. The rules only know dry and flooded; the
 // slow rise in the last few ticks before a flood is drawn here, and it is a player's warning to get off.
 
 import * as THREE from "three";
 import { Tile, type Board } from "../engine/board.js";
-import { contourLoops } from "./contour.js";
 
 /** Heights, in tiles, of the water at low tide and at high tide, and of the sandbars between them. */
-const LOW = -0.42, HIGH = -0.05, BAR_MIDDLE = -0.33, BAR_EDGE = -0.24;
+const LOW = -0.46, HIGH = -0.05, BAR_MIDDLE = -0.33, BAR_EDGE = -0.24;
 /** The water comes up over this many ticks before the flood, and goes down over this many before the bars dry. */
 const RISE = 3, FALL = 2;
 
@@ -64,19 +63,88 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/** One stepping stone, its flat top at 0 and its foot on the lagoon's bed: pale on top, dark and weedy where the tide wets it. */
+function steppingStone(rnd: (n: number) => number): THREE.BufferGeometry {
+  const SIDES = 11, pos: number[] = [], col: number[] = [], face: number[] = [];
+  const rows: [number, number, string][] = [[0.36, 0, "#c4bfb4"], [0.45, -0.06, "#aaa498"], [0.5, -0.2, "#7f7a6c"], [0.53, -0.42, "#56604a"], [0.6, -1.3, "#38443c"]];
+  const shape = Array.from({ length: SIDES }, (_, k) => 0.88 + rnd(k) * 0.16);
+  pos.push(0, 0.015, 0);
+  col.push(...new THREE.Color("#cbc6bb").toArray());
+  for (const [r, y, tone] of rows)
+    for (let k = 0; k < SIDES; k++) {
+      const a = (k / SIDES) * Math.PI * 2, d = r * shape[k]!, x = Math.cos(a) * d, z = Math.sin(a) * d;
+      pos.push(x, y, z);
+      col.push(...new THREE.Color(tone).toArray());
+    }
+  for (let k = 0; k < SIDES; k++) {
+    const next = (k + 1) % SIDES;
+    face.push(0, 1 + next, 1 + k);
+    for (let j = 0; j + 1 < rows.length; j++) {
+      const a = 1 + j * SIDES + k, b = 1 + j * SIDES + next, c = a + SIDES, d = b + SIDES;
+      face.push(a, b, c, b, d, c);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(face);
+  g.computeVertexNormals();
+  return g;
+}
+
 export interface Lagoon {
   group: THREE.Group;
-  /** The lagoon's outline in world space: holes to cut in the floor that covers the rest of the island. */
-  shores: { x: number; y: number }[][];
-  /** How far below the floor each sandbar tile lies, by tile index. */
-  sink: Map<number, number>;
+  /** How high the sand stands on each walked tile, by tile index. */
+  lie: Map<number, number>;
+  /** The height of the ground at a spot in the world. */
+  height(x: number, z: number): number;
   update(tick: number, time: number): void;
 }
 
-export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: THREE.Texture, stone: THREE.Texture): Lagoon {
+/**
+ * How far past the last walked tile the island's dunes run in direction `a`, in tiles, before the ground rolls over
+ * its edge: broad headlands and narrow coves, so the island is a broken-off piece of coast and not a dish.
+ */
+export function duneWidth(a: number) {
+  const w = 3.5 + 1.1 * Math.sin(a * 3 + 0.6) + 0.8 * Math.sin(a * 5 + 2.4) + 0.45 * Math.sin(a * 11 + 1.1) + 0.25 * Math.sin(a * 19);
+  return Math.max(2, w);
+}
+
+/** How far the walked tiles reach from the middle in each direction, rounded off so the edge is a coast and not steps. */
+export function tidalCoast(b: Board): (a: number) => number {
+  const N = 180, raw: number[] = [];
+  for (let k = 0; k < N; k++) {
+    const a = (k / N) * Math.PI * 2;
+    let r = 1;
+    for (let d = 1; d < b.width; d += 0.2) {
+      const x = Math.round(b.center.x + Math.cos(a) * d), y = Math.round(b.center.y + Math.sin(a) * d);
+      if (x < 0 || y < 0 || x >= b.width || y >= b.height) break;
+      if (b.tiles[y * b.width + x] !== Tile.Edge) r = d;
+    }
+    raw.push(r);
+  }
+  const at = (list: number[], k: number) => list[((k % N) + N) % N]!;
+  const wide = raw.map((_, k) => Math.max(...Array.from({ length: 9 }, (_, j) => at(raw, k + j - 4))));
+  const soft = raw.map((_, k) => Array.from({ length: 11 }, (_, j) => at(wide, k + j - 5)).reduce((p, q) => p + q, 0) / 11);
+  return (a) => { const f = (a / (Math.PI * 2)) * N, k = Math.floor(f); return at(soft, k) * (1 - f + k) + at(soft, k + 1) * (f - k); };
+}
+
+const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+const noise = (x: number, y: number) => {
+  const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j);
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+};
+
+export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: THREE.Texture, coast: (a: number) => number): Lagoon {
   const W = b.width, H = b.height, group = new THREE.Group();
   const tile = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x]! : Tile.Edge);
-  const wet = (x: number, y: number) => { const t = tile(x, y); return t === Tile.Water || t === Tile.Sandbar; };
+  const flooded = (x: number, y: number) => { const t = tile(x, y); return t === Tile.Water || t === Tile.Sandbar; };
+  // The stepping stones: dry ground in the rules with lagoon close on both sides of it. The lagoon runs on
+  // between and under them, so they are drawn as stones standing in water and not as paving on a bank.
+  const stones = new Set<number>();
+  const beside = (x: number, y: number, s: number) => [1, 2, 3].some((k) => flooded(x, y + s * k));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tile(x, y) === Tile.Floor && Math.abs(x - b.center.x) > 4 && beside(x, y, 1) && beside(x, y, -1)) stones.add(y * W + x);
+  const wet = (x: number, y: number) => flooded(x, y) || (tile(x, y) === Tile.Floor && stones.has(y * W + x));
   const wx = (x: number) => x - W / 2 + 0.5, wz = (y: number) => y - H / 2 + 0.5;
   // How much of the ground round a spot (in tiles) is of a kind, 0 to 1, blurred so that every shore is a curve.
   const share = (x: number, y: number, is: (x: number, y: number) => boolean) => {
@@ -89,8 +157,7 @@ export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: 
       }
     return sum / all;
   };
-  const shores = contourLoops((x, z) => 0.5 - share(x + W / 2 - 0.5, z + H / 2 - 0.5, wet), -W / 2, -H / 2, W / 2, H / 2, 0.5).filter((l) => l.length > 6);
-  const pool = (x: number, y: number) => tile(x, y) === Tile.Water;
+  const pool = (x: number, y: number) => wet(x, y) && tile(x, y) !== Tile.Sandbar;
   const bed = (x: number, y: number) => {
     const water = share(x, y, wet), solid = 1 - share(x, y, pool);
     const ripple = Math.sin(x * 2.1 + Math.sin(y * 1.3) * 1.4) * 0.015;
@@ -99,71 +166,102 @@ export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: 
     const ridge = BAR_EDGE + (BAR_MIDDLE - BAR_EDGE) * smooth((water - 0.5) * 2) - Math.max(0, 0.8 - solid) * 0.3 - Math.max(0, 0.5 - solid) * 1.8;
     return Math.min(0, Math.max(shore, ridge, -1.15) + ripple * smooth((water - 0.5) * 3));
   };
-  const sink = new Map<number, number>();
-  b.tiles.forEach((t, i) => t === Tile.Sandbar && sink.set(i, bed(i % W, Math.floor(i / W))));
-
-  // One mesh for the bottom and one for the water, on the same quarter-tile grid.
-  const N = 4, id = new Map<number, number>(), pos: number[] = [], uv: number[] = [], col: number[] = [], beds: number[] = [], face: number[] = [];
-  const pale = new THREE.Color("#fff3d6"), damp = new THREE.Color("#c39a62"), deep = new THREE.Color("#6d8f86"), c = new THREE.Color();
-  const point = (i: number, j: number) => {
-    const k = j * (W * N + 1) + i, have = id.get(k);
-    if (have !== undefined) return have;
-    const x = i / N - 0.5, y = j / N - 0.5, h = bed(x, y);
-    id.set(k, beds.length);
-    pos.push(wx(x), h, wz(y));
-    uv.push(wx(x), -wz(y));
-    beds.push(h);
-    // Damp sand below the beach, so a sandbar shows for what it is even when it is dry.
-    c.copy(pale).lerp(damp, smooth((-h - 0.04) / 0.16)).lerp(deep, smooth((-h - 0.45) / 0.5));
-    col.push(c.r, c.g, c.b);
-    return beds.length - 1;
+  // The lagoon's far shore in each direction: the beach climbs away from it into dunes.
+  const RAYS = 120, far = Array.from({ length: RAYS }, (_, k) => {
+    const a = (k / RAYS) * Math.PI * 2;
+    let r = 0;
+    for (let d = 3; d < coast(a); d += 0.25) if (wet(Math.round(b.center.x + Math.cos(a) * d), Math.round(b.center.y + Math.sin(a) * d))) r = d;
+    return r;
+  });
+  const height = (x: number, z: number) => {
+    const tx = x + W / 2 - 0.5, ty = z + H / 2 - 0.5, rad = Math.hypot(x, z), a = (Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2);
+    const water = share(tx, ty, wet);
+    if (water > 0.5) return bed(tx, ty);
+    // The islet is a low swell with the fire on its flat top.
+    const f = (a / (Math.PI * 2)) * RAYS, k = Math.floor(f) % RAYS, shore = far[k]! * (1 - f + Math.floor(f)) + far[(k + 1) % RAYS]! * (f - Math.floor(f));
+    if (rad < shore) return 0.05 * smooth((0.5 - water) * 2) * smooth((rad - 3) / 0.6);
+    const edge = coast(a), rim = duneWidth(a), swell = noise(x * 0.33 + 5, z * 0.33 + 2) * 0.7 + noise(x * 0.8, z * 0.8) * 0.3;
+    const beach = smooth((rad - shore - 0.4) / 3) * (0.06 + swell * 0.34);
+    // Past the last tile the dunes stand up, then the ground rolls over the island's edge.
+    const dune = smooth((rad - edge + 0.1) / 1.5) * (0.25 + noise(x * 0.42 + 20, z * 0.42) * 1.1);
+    return (beach + dune) * (1 - smooth((rad - edge - rim + 1.3) / 1.1)) - 0.12 * smooth((rad - edge - rim + 0.7) / 0.6);
   };
-  for (let j = 0; j < H * N; j++)
-    for (let i = 0; i < W * N; i++) {
-      if (share((i + 0.5) / N - 0.5, (j + 0.5) / N - 0.5, wet) < 0.3) continue;
-      const p = point(i, j), q = point(i + 1, j), r = point(i, j + 1), s = point(i + 1, j + 1);
-      face.push(p, r, q, q, r, s);
+  const lie = new Map<number, number>();
+  b.tiles.forEach((t, i) => {
+    if (t === Tile.Edge || t === Tile.Water || t === Tile.Brazier) return;
+    lie.set(i, stones.has(i) ? 0.05 : height(wx(i % W), wz(Math.floor(i / W))));
+  });
+
+  // One mesh for the ground and one for the water, on the same rings about the fire, so the coast is a clean curve.
+  const SEG = 288, RINGS = 84, pos: number[] = [], uv: number[] = [], col: number[] = [], beds: number[] = [], face: number[] = [], wetFace: number[] = [], soaked: number[] = [], ripple: number[] = [];
+  const pale = new THREE.Color("#f6dda6"), crest = new THREE.Color("#fff0c6"), damp = new THREE.Color("#c39a62"), deep = new THREE.Color("#5f8a84"), c = new THREE.Color();
+  for (let j = 0; j <= RINGS; j++)
+    for (let i = 0; i < SEG; i++) {
+      const a = (i / SEG) * Math.PI * 2, d = (j / RINGS) * (coast(a) + duneWidth(a)), x = Math.cos(a) * d, z = Math.sin(a) * d, h = height(x, z);
+      const water = share(x + W / 2 - 0.5, z + H / 2 - 0.5, wet);
+      pos.push(x, h, z);
+      uv.push(x, -z);
+      beds.push(h);
+      soaked.push(water);
+      // The wind smooths the beach; only the sandbars keep the ripples the tide leaves.
+      ripple.push(0.1 + 0.9 * smooth((water - 0.35) / 0.3));
+      // Damp sand below the beach, so a sandbar shows for what it is even when it is dry.
+      c.copy(pale).lerp(crest, smooth(h / 0.9)).multiplyScalar(0.88 + noise(x * 0.7, z * 0.7 + 40) * 0.16);
+      c.lerp(damp, Math.max(smooth((-h - 0.04) / 0.16), 0.55 * smooth((water - 0.12) / 0.38))).lerp(deep, smooth((-h - 0.45) / 0.5));
+      col.push(c.r, c.g, c.b);
+    }
+  for (let j = 0; j < RINGS; j++)
+    for (let i = 0; i < SEG; i++) {
+      const p = j * SEG + i, q = j * SEG + ((i + 1) % SEG), r = p + SEG, s = q + SEG;
+      face.push(p, q, r, q, s, r);
+      if (Math.max(soaked[p]!, soaked[q]!, soaked[r]!, soaked[s]!) > 0.3) wetFace.push(p, q, r, q, s, r);
     }
   const ground = new THREE.BufferGeometry();
   ground.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   ground.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   ground.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  ground.setAttribute("aRipple", new THREE.Float32BufferAttribute(ripple, 1));
   ground.setIndex(face);
   ground.computeVertexNormals();
-  const bottom = new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ map: sand, vertexColors: true, roughness: 1 }));
+  const sandMat = new THREE.MeshStandardMaterial({ map: sand, vertexColors: true, roughness: 1 });
+  sandMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aRipple;\nvarying float vRipple;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvRipple = aRipple;");
+    // Where there are few ripples the texture gives way to its own average colour (its smallest mip).
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vRipple;").replace("#include <map_fragment>", "diffuseColor *= mix(texture2D(map, vMapUv, 12.0), texture2D(map, vMapUv), vRipple);");
+  };
+  const bottom = new THREE.Mesh(ground, sandMat);
   bottom.receiveShadow = true;
   group.add(bottom);
   const surface = new THREE.BufferGeometry();
   surface.setAttribute("position", new THREE.Float32BufferAttribute(pos.map((v, k) => (k % 3 === 1 ? 0 : v)), 3));
   surface.setAttribute("aBed", new THREE.Float32BufferAttribute(beds, 1));
-  surface.setIndex(face);
+  surface.setIndex(wetFace);
   const uniforms = { uTime: { value: 0 }, uLevel: { value: LOW }, uLight: { value: new THREE.Color(1, 1, 1) } };
   const water = new THREE.Mesh(surface, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms, transparent: true, depthWrite: false }));
   water.frustumCulled = false;
   group.add(water);
 
-  // The causeways: dry ground with lagoon close on both sides of it, laid with big worn steps.
-  const slabs: [number, number][] = [];
-  const near = (x: number, y: number, s: number) => [1, 2, 3].some((k) => wet(x, y + s * k));
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tile(x, y) === Tile.Floor && Math.abs(x - b.center.x) > 4 && near(x, y, 1) && near(x, y, -1)) slabs.push([x, y]);
-  if (slabs.length) {
-    const block = new THREE.BoxGeometry(0.94, 1.3, 0.94), at = block.getAttribute("uv") as THREE.BufferAttribute;
-    // One flagstone on each face: the texture is four across, laid six tiles wide.
-    for (let k = 0; k < at.count; k++) at.setXY(k, at.getX(k) * 1.5, at.getY(k) * 1.5);
-    const steps = new THREE.InstancedMesh(block, new THREE.MeshStandardMaterial({ map: stone, roughness: 0.9 }), slabs.length);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), tint = new THREE.Color();
-    slabs.forEach(([x, y], n) => {
-      const r = Math.sin(x * 12.9 + y * 78.2) * 43758.5, j = r - Math.floor(r);
-      m.compose(new THREE.Vector3(wx(x), -0.6 + j * 0.03, wz(y)), q.setFromAxisAngle(up, (j - 0.5) * 0.09), one);
-      steps.setMatrixAt(n, m);
-      steps.setColorAt(n, tint.setScalar(0.82 + j * 0.2));
+  // Each stone is its own worn, rounded lump, one to a tile, in a few shapes and never quite square to its neighbours.
+  const KINDS = 4, rnd = (n: number) => { const r = Math.sin(n * 91.7 + 3.1) * 43758.5453; return r - Math.floor(r); };
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
+  const at = [...stones];
+  for (let kind = 0; kind < KINDS; kind++) {
+    const mine = at.filter((i) => Math.floor(rnd(i) * KINDS) === kind);
+    if (!mine.length) continue;
+    const mesh = new THREE.InstancedMesh(steppingStone((n) => rnd(kind * 40 + n + 7)), mat, mine.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), tint = new THREE.Color();
+    mine.forEach((i, n) => {
+      const a = rnd(i + 0.3), c2 = rnd(i + 0.6), size = 0.93 + rnd(i + 0.9) * 0.12;
+      m.compose(new THREE.Vector3(wx(i % W) + (a - 0.5) * 0.14, 0.02 + c2 * 0.05, wz(Math.floor(i / W)) + (c2 - 0.5) * 0.14), q.setFromAxisAngle(up, a * Math.PI * 2), new THREE.Vector3(size, 1, size));
+      mesh.setMatrixAt(n, m);
+      mesh.setColorAt(n, tint.setScalar(0.85 + a * 0.2));
     });
-    steps.castShadow = steps.receiveShadow = true;
-    group.add(steps);
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
   }
 
   return {
-    group, shores, sink,
+    group, lie, height,
     update(tick, time) {
       uniforms.uTime.value = time;
       uniforms.uLevel.value = water.position.y = waterLevel(tick, tide);
