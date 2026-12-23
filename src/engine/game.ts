@@ -1323,6 +1323,7 @@ export class Game {
     // Earth walls do too.
     this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || gm.sluice || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
+    this.board.glide = shrine.board.glide;
     this.board.beds = shrine.board.beds;
     this.board.torches = shrine.board.torches;
     if (gm.glyphs) this.flow = this.board.bankFlow();
@@ -2792,12 +2793,13 @@ export class Game {
     if (slide) {
       p.facing = pt(slide[0], slide[1]);
       p.pos = pt(p.pos.x + slide[0], p.pos.y + slide[1]);
-      // Thin ice is fast: a glide covers THIN_ICE.glide tiles a tick while there is ice under you, and
-      // every tile you cross takes the wear of a step.
-      for (let k = 1; this.shrine.gimmicks.thinIce && k < THIN_ICE.glide && this.board.tile(p.pos) === Tile.Ice; k++) {
+      // Fast ice (thin ice, and the ice cutters' floe): a glide covers more tiles a tick while there is ice under you.
+      // On thin ice every tile you cross takes the wear of a step.
+      const far = this.shrine.gimmicks.thinIce ? THIN_ICE.glide : this.board.glide;
+      for (let k = 1; k < far && this.board.tile(p.pos) === Tile.Ice; k++) {
         const on = slideStep(this.board, p.pos, p.facing.x, p.facing.y, 1, 1, Mover.Walker);
         if (!on) break;
-        this.glided.push(p.pos.y * this.board.width + p.pos.x);
+        if (this.shrine.gimmicks.thinIce) this.glided.push(p.pos.y * this.board.width + p.pos.x);
         p.facing = pt(on[0], on[1]);
         p.pos = pt(p.pos.x + on[0], p.pos.y + on[1]);
       }

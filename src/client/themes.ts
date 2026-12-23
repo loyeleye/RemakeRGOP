@@ -468,6 +468,25 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3));
     },
   },
+  // The new Glacier. Its ground, cliffs, cut ice and the glacier behind it are drawn by floeView.ts.
+  "glacier-floe": {
+    name: "Glacier",
+    floor: "glacier",
+    grass: "#eef5fa",
+    soil: "#b9d6ea",
+    rock: "#8cb2cc",
+    sky: { zenith: "#2a6ad0", sky: "#86baf0", haze: "#d4e6f8", below: "#6a9ee0", stars: 0 },
+    fog: "#a9c8ea",
+    clouds: "#ffffff",
+    hemi: ["#d8ecff", "#7890a8", 0.95],
+    sun: ["#fff0da", 2.6],
+    exposure: 0.8,
+    wall: "icespire",
+    boulder: "icerock",
+    particles: "snow",
+    scatter: (size, seed) => makeCrystals(size, "#d4f4ff", seed, true),
+    decorate() {},
+  },
   glacier: {
     name: "Glacier",
     floor: "glacier",
