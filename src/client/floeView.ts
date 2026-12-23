@@ -392,16 +392,6 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.44,.68),rim*.55);}`)
         if (i % 2 === 0 && hash(i, 3) > 0.5) icicles.push([p[0] + out2[i]![0] * 0.12, top[i]! - 0.3, p[1] + out2[i]![1] * 0.12, 0.35 + hash(i, 7) * 1.3]);
       });
     }
-    // And under the ledges of the shelves.
-    const b = this.shrine.board, R = b.center.x;
-    for (let y = -R; y <= R; y++)
-      for (let x = -R; x <= R; x++) {
-        if (!this.ground.isHigh(x, y)) continue;
-        for (const [dx, dy] of SIDES) {
-          if (this.ground.at(x + dx, y + dy) !== Tile.Floor) continue;
-          for (let k = 0; k < 3; k++) if (hash(x * 3 + k, y * 5 + dx) > 0.35) icicles.push([x + dx * 0.6 + (dy ? k * 0.4 - 0.4 : 0), this.ground.high - 0.3, y + dy * 0.6 + (dx ? k * 0.4 - 0.4 : 0), 0.25 + hash(x + k, y) * 0.5]);
-        }
-      }
     const im = new THREE.InstancedMesh(new THREE.ConeGeometry(0.08, 1, 5), plain("#d2eefb", { roughness: 0.2 }), icicles.length), m4 = new THREE.Matrix4(), down = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
     icicles.forEach(([x, y, z, h], i) => im.setMatrixAt(i, m4.compose(new THREE.Vector3(this.X(x), y - h / 2, this.Z(z)), down, new THREE.Vector3(1, h, 1))));
     im.computeBoundingSphere();
@@ -421,11 +411,11 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.44,.68),rim*.55);}`)
       done.add(`${x},${y}`);
       for (const s of [-0.45, 0.45]) {
         const pts: THREE.Vector3[] = [];
-        for (let k = 0; k <= 30; k++) {
-          const f = -1.4 + (k / 30) * 5.4, px = x + d[0] * f + Math.abs(d[1]) * s, py = y + d[1] * f + Math.abs(d[0]) * s;
-          pts.push(new THREE.Vector3(this.X(px), this.ground.height(px, py) + 0.015, this.Z(py)));
+        for (let k = 0; k <= 60; k++) {
+          const f = -1.4 + (k / 60) * 5.4, px = x + d[0] * f + Math.abs(d[1]) * s, py = y + d[1] * f + Math.abs(d[0]) * s;
+          pts.push(new THREE.Vector3(this.X(px), this.ground.height(px, py) + 0.03, this.Z(py)));
         }
-        this.root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, 0.035, 5), m));
+        this.root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, 0.04, 5), m));
       }
     });
   }
