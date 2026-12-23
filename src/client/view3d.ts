@@ -7043,12 +7043,16 @@ export class World {
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({ color: "#ffcf8a", transparent: true, opacity: 0.8 }),
     );
+    // (Where rivers run into a round pool, the pool marks it, and a square would show through its shore.)
+    const pooled = !!this.sluice;
+    this.rim.visible = !pooled;
     g.add(this.rim);
     const rimFill = new THREE.Mesh(
       new THREE.PlaneGeometry(5, 5),
       new THREE.MeshBasicMaterial({ color: "#ff9a3a", transparent: true, opacity: 0.08, depthWrite: false }),
     );
     rimFill.rotation.x = -Math.PI / 2;
+    rimFill.visible = !pooled;
     rimFill.position.set(cx, lift + 0.025, cz);
     g.add(rimFill);
   }
