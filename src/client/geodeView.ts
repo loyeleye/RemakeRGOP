@@ -52,12 +52,13 @@ function clusterStandIn(): THREE.Object3D {
 }
 
 /** A polished slab in a brass frame. It stands across x and faces z. */
-function mirrorStandIn(): THREE.Object3D {
+function makeMirror(): THREE.Object3D {
   const g = new THREE.Group();
   const slab = (w: number, foot: number, shoulder: number, tip: number, deep: number, m: THREE.Material) => {
     const s = new THREE.Shape(([[-w, foot], [w, foot], [w, shoulder], [0, tip], [-w, shoulder]] as const).map(([x, y]) => new THREE.Vector2(x, y)));
     const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: deep, bevelEnabled: false }), m);
     o.position.set(0, 0.2, -deep / 2);
+    o.castShadow = true;
     g.add(o);
   };
   slab(0.62, 0, 1.6, 2.2, 0.2, plain("#e0b050", { metalness: 0.65, roughness: 0.3 }));
@@ -104,7 +105,7 @@ export class GeodeView {
     this.buildShell(ring, raised, dirs, load);
 
     // Tall crystals on the wall tiles; on the boulder tiles, low ones and crates of cut crystal.
-    const tall: Spot[][] = [[], [], []], lumps: Spot[] = [], crates: Spot[] = [], mirrors: Spot[] = [];
+    const tall: Spot[][] = [[], [], []], lumps: Spot[] = [], crates: Spot[] = [], mirrors: { x: number; z: number; yaw: number }[] = [];
     each((x, y, t) => {
       const n = hash(x, y, 1);
       if (t === Tile.Wall) {
@@ -113,12 +114,12 @@ export class GeodeView {
       } else if (t === Tile.Rock) {
         if ((Math.abs(x) + Math.abs(y)) % 2) lumps.push({ x, z: y, y: footing(x, y) - 0.05, yaw: n * 6.28, sx: 1.15, sy: 0.95, sz: 1.1 });
         else crates.push({ x, z: y, y: footing(x, y), yaw: n * 0.8 - 0.4, sx: 1.05, sy: 0.72, sz: 0.85 });
-      } else if (t === Tile.CrystalA || t === Tile.CrystalB) mirrors.push({ x, z: y, yaw: t === Tile.CrystalA ? Math.PI / 4 : -Math.PI / 4, sx: 1.3, sy: 2.25, sz: 0.62 });
+      } else if (t === Tile.CrystalA || t === Tile.CrystalB) mirrors.push({ x, z: y, yaw: t === Tile.CrystalA ? Math.PI / 4 : -Math.PI / 4 });
     });
     ["a", "b", "c"].forEach((k, i) => plantMany(this.root, tall[i]!, `crystal-spire/cluster-${k}`, clusterStandIn, load, { shadow: true }));
     plantMany(this.root, lumps, "crystal-spire/cluster-c", clusterStandIn, load, { shadow: true });
     plantMany(this.root, crates, "crystal-spire/crate", cube("#8a5a36"), load, { shadow: true });
-    plantMany(this.root, mirrors, "crystal-spire/mirror", mirrorStandIn, load, { shadow: true });
+    this.setMirrors(mirrors);
     plantMany(this.root, [{ x: 0, z: 0, yaw: 0, sx: 4.7, sy: 0.38, sz: 4.7 }], "crystal-spire/firebase", () => new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 1, 48), plain("#eed3df")), load, { shadow: false });
 
     // The lens workshops at the back of the ledges, a grinding wheel by each, and lanterns beside every home.
@@ -142,6 +143,16 @@ export class GeodeView {
     plantMany(this.root, lamps, "crystal-spire/lantern", () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), plain("#5a3a28")), load, { shadow: true });
 
     this.raiseSpire(ring, load);
+  }
+
+  /** The mirrors, built here and not modelled: they have to be bright, and to show plainly which way they lean. */
+  private setMirrors(spots: { x: number; z: number; yaw: number }[]) {
+    for (const s of spots) {
+      const m = makeMirror();
+      m.position.set(s.x, 0, s.z);
+      m.rotation.y = s.yaw;
+      this.root.add(m);
+    }
   }
 
   /** The raised ledges: rock on top, and a cut face with small crystals in it. */
