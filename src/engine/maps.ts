@@ -68,6 +68,12 @@ export interface ShrineDef {
   gimmicks?: Gimmicks;
   /** A share of wisps (0..1) that appear in a second, farther band instead. */
   farSpawns?: { band: [number, number]; share: number };
+  /**
+   * Hard-to-reach places behind walls, as offsets from the centre, that a wisp can be pulled out of from a few tiles
+   * near the fire if you know them. `share` of all wisps (0..1) appear there, out of the `farSpawns` share.
+   * `four` are the ones on the island for three or four guilds.
+   */
+  alcoves?: { spots: [number, number][]; four: [number, number][]; share: number };
   /** A share of wisps (0..1) appear on the market tiles (`z`) instead: the bazaars of a town. */
   marketShare?: number;
   /** The most wisps one walk-in court (a joined patch of market tiles) holds at once. */
@@ -525,6 +531,9 @@ export interface Shrine {
   /** A farther-out field that a share of wisps appear in instead (empty for none). */
   farField: Pt[];
   farShare: number;
+  /** Alcoves in the far field, and how much of the far share goes to them (0..1). */
+  alcoves: Pt[];
+  alcoveShare: number;
   /** If set, the far field is split into courts (joined patches) and none holds more wisps than this. */
   farCap: number;
   /** Pool tiles that a share of wisps appear on instead (empty for none). */
@@ -639,9 +648,9 @@ const MOOR_ROWS = [
   "       ........................###..         ",
   "     ....................o...........        ",
   "    ...........o.....................        ",
-  "    ...............................o..       ",
+  "    .......#.......................o..       ",
   "   .................o...o...........2.       ",
-  "   ......#o...o........................      ",
+  "   ......#o#..o........................      ",
   "   ......##...................o......o.      ",
   "    .............o.........o............     ",
   "    ........~~~................~~~......     ",
@@ -649,9 +658,9 @@ const MOOR_ROWS = [
   "     ......~~~................~~~........    ",
   "     ............o.........o.............    ",
   "      .o......o...................##......   ",
-  "      ........................o...o#......   ",
+  "      ........................o..#o#......   ",
   "       .1...........o...o.................   ",
-  "       ..o...............................    ",
+  "       ..o.......................#.......    ",
   "        .....................o...........    ",
   "        ...........o....................     ",
   "         ..###........................       ",
@@ -664,6 +673,10 @@ const MOOR_ROWS = [
   "                                             ",
   "                                             ",
 ];
+
+const MOOR_ALCOVES: [number, number][] = [[12, 6], [13, 6], [14, 6], [-12, -6], [-13, -6], [-14, -6]];
+/** On the four-guild island the corner stacks make them: behind one, a pull works from 4 or 5 tiles only. */
+const MOOR_ALCOVES_FOUR = ([[-11, -11], [-12, -12], [-10, -12], [-11, -13]] as const).flatMap(([x, y]): [number, number][] => [[x, y], [-y, x], [-x, -y], [y, -x]]);
 
 export const SHRINE_DEFS: ShrineDef[] = [
   {
@@ -899,6 +912,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     gimmicks: { circle: { rush: 17, band: [4, 10], call: true } },
     spawnBand: [6, 10],
     farSpawns: { band: [11, 99], share: 0.3 },
+    // Behind the stacks in the east and west: from round (3, 1) and (4, 2) a pull goes through the gap between them;
+    // from anywhere else you run 5 or 6 tiles farther. One wisp in ten lies there (Ladi, 22 Dec).
+    alcoves: { spots: MOOR_ALCOVES, four: MOOR_ALCOVES_FOUR, share: 0.1 },
     wisps: 3,
     rows: [],
     fullRows: MOOR_ROWS,
@@ -2248,7 +2264,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */

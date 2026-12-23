@@ -2432,6 +2432,9 @@ export class Game {
       farField = farField.filter((s) => (held.get(court.get(key(s))!) ?? 0) < this.shrine.farCap);
     }
     const far = farField.length > 0 && this.rng.next() < this.shrine.farShare;
+    // A few of those lie in the alcoves, if the shrine has any with room.
+    const nooks = far && this.shrine.alcoveShare ? this.shrine.alcoves.filter((s) => !taken.has(key(s))) : [];
+    if (nooks.length && this.rng.next() < this.shrine.alcoveShare) farField = nooks;
     // And some on pools, where the tide or the stream will take them.
     const pool = !far && this.shrine.poolField?.length > 0 && this.rng.next() < this.shrine.poolShare;
     const spawns = rush ? this.rushField : far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
