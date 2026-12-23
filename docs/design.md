@@ -180,6 +180,30 @@ was about 1 in 4 to 1 in 3. Three shrines try a different fix each:
 
 Glacier also sends 1 wisp in 5 to a farther band (10 to 14 tiles out).
 
+## Angle spots on the Bonfire and Dark Harvest maps
+
+About 1 wisp in 10 in Bonfire and Dark Harvest lies behind a few stones 6 to 11 tiles from a torch.
+From one to four tiles by the torch (up to nine for a fold) a single pull brings it all the way in;
+from anywhere else there it catches, and the walk out to it is at least 6 steps. The Bonfire spots
+that fill are by the hearth that burns, or the next one when the fire is about to leave.
+
+| Shape | Known from | How it's pulled |
+|---|---|---|
+| fold | Cascade Falls | straight down a funnel of two pairs of stones |
+| alcove | Tidepool Steps, Ember Quarry | out of a pocket on the slant |
+| gap | Misty Stones | behind a row and out by its one-tile gap |
+| hedge | Blossom Garden | down the end of one row and along the back of the next |
+| posts | new | round three posts set wide apart, a turn at each |
+| dogleg | new | down the back of a crooked row right beside the wisp |
+| shoal | new | past three stones in the open that stop almost every other pull |
+
+Ground that makes a spot by itself is used too ("lie"), and the maze also has bays cut in its hedges
+("notch"). Six Hearths, Ember Road and Aqueduct Courts have fixed lists, found by
+`tools/angle-spots.ts` and kept in `src/engine/angleMarks.ts`: run it again if their ground changes.
+Thornwood Maze, Harvest Cross and Lighthouse Point draw theirs from the round's seed. In Bonfire
+every guild has the same spots, turned or mirrored. The rules are in `src/engine/angles.ts`. Hard
+bots know the angles; the others walk round.
+
 ## Islands
 
 Thirteen shrines, each with its own arena shape (round glade, wide atoll, hourglass, six-point star,

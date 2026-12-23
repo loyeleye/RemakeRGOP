@@ -10,6 +10,7 @@
 // into reach on one tick only touches the wisp on the tick after.
 
 import { type SluiceEnd, type SluiceLayout, newSluice, sluiceLayout, sluiceTile, sluiceWet } from "./sluice.js";
+import { ANGLE, pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import { linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
 import { LIT_STONES, spawnField, type Shrine } from "./maps.js";
@@ -2542,6 +2543,11 @@ export class Game {
     }
     if (!short.length) return false;
     const k = short[this.rng.int(short.length)]!;
+    const angle = k < n ? this.angleSpot(taken, (at) => ground(at) === k) : null;
+    if (angle) {
+      this.setWisp(w, angle, taken);
+      return true;
+    }
     const spots = k < n ? this.pointFields[k]! : this.shrine.wispSpawns[w.guild] ?? [];
     const free = spots.filter((s) => !taken.has(key(s)));
     const from = free.length ? free : spots;
@@ -2554,6 +2560,38 @@ export class Game {
     w.grip = Grip.Free;
     taken.add(key(w.pos));
     return true;
+  }
+
+  /** Puts a wisp down, at rest and in nobody's hands. */
+  private setWisp(w: Wisp, at: Pt, taken: Set<string>) {
+    w.pos = at;
+    w.prev = at;
+    w.target = null;
+    w.rimTicks = 0;
+    w.holder = null;
+    w.grip = Grip.Free;
+    taken.add(key(at));
+  }
+
+  /**
+   * A free angle spot for a wisp now and then (ANGLE.share), or null for none this time. In Bonfire it is one by the
+   * hearth where the fire burns, or by the next one when it is about to leave or the first are full, so the spots are
+   * worth something when they fill. `among`: only these.
+   */
+  private angleSpot(taken: Set<string>, among?: (at: Pt) => boolean): Pt | null {
+    const all = this.shrine.angles;
+    // The spots lead to hearths and braziers, which only these two modes light.
+    if (!all?.length || !(this.opts.bonfire || this.opts.harvest) || this.rng.next() >= ANGLE.share) return null;
+    const reach = this.opts.harvest ? HARVEST.bank : BONFIRE.radius;
+    // (A gate, a hedge or a drawbridge may stand differently now: one stand at least has to work as things are.)
+    const free = all.filter((a) => !taken.has(key(a.at)) && (!among || among(a.at)) && a.stands.some((p) => pullsIn(this.board, p, a.at, a.fire, reach)));
+    let from = free;
+    if (this.opts.bonfire && this.bonfireNext) {
+      const by = (h: Pt | null) => (h ? free.filter((a) => samePt(a.fire, h)) : []);
+      const here = this.bonfireMoveIn() > ANGLE.late ? by(this.bonfireAt) : [];
+      from = here.length ? here : by(this.bonfireNext);
+    }
+    return from.length ? from[this.rng.int(from.length)]!.at : null;
   }
 
   private placeWisp(w: Wisp, taken: Set<string>) {
@@ -2577,6 +2615,9 @@ export class Game {
         return;
       }
     }
+    // One in ten comes up in an angle spot, on the maps that have them.
+    const angle = this.angleSpot(taken);
+    if (angle) return this.setWisp(w, angle, taken);
     const rush = this.rushUntil > this.tick;
     // Some shrines send a share of wisps farther out.
     let farField = rush ? [] : this.shrine.farField ?? [];
