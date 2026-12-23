@@ -175,7 +175,7 @@ describe("room", () => {
 
   it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
     // Every new version seats four guilds, so each old map is off the list everywhere.
-    for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade", "castle-rise", "glacier"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
+    for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade", "castle-rise", "glacier", "sundial-court", "crystal-spire"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
     for (const [old, next] of Object.entries(REPLACED_BY)) {
       expect(allShrines().some((s) => s.id === old)).toBe(true);
       // The new map has the old one's title, so the old one must be off the list wherever the new one is on it.
