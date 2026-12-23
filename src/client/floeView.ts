@@ -4,6 +4,7 @@
 // changes play.
 
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Tile, slideDir } from "../engine/board.js";
 import type { Shrine } from "../engine/maps.js";
 import { plantMany, type Spot } from "./garden.js";
@@ -209,14 +210,33 @@ const steps = () => {
   }
   return g;
 };
-const cabin = () => {
-  const g = new THREE.Group(), walls = new THREE.Mesh(new THREE.BoxGeometry(1, 0.55, 0.9), plain("#7a4e30")), roof = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.45, 4), plain(SNOW));
-  walls.position.y = 0.275;
-  roof.position.y = 0.77;
-  roof.rotation.y = Math.PI / 4;
-  g.add(walls, roof);
+/** The cutters' lodge: a log cabin with deep snow on its roof, a stone chimney and warm windows. Its door faces +Z. */
+function lodge(): THREE.Group {
+  const parts: Record<"log" | "dark" | "snow" | "stone" | "glow", THREE.BufferGeometry[]> = { log: [], dark: [], snow: [], stone: [], glow: [] };
+  const box = (kind: keyof typeof parts, w: number, h: number, d: number, x: number, y: number, z: number, lean = 0) => parts[kind].push(new THREE.BoxGeometry(w, h, d).rotateX(lean).translate(x, y, z).toNonIndexed());
+  for (let i = 0; i < 7; i++)
+    for (const s of [-1, 1]) {
+      parts.log.push(new THREE.CylinderGeometry(0.16, 0.16, 3.4, 7).rotateZ(Math.PI / 2).translate(0, 0.15 + i * 0.28, s * 1.2).toNonIndexed());
+      parts.log.push(new THREE.CylinderGeometry(0.16, 0.16, 2.8, 7).rotateX(Math.PI / 2).translate(s * 1.5, 0.15 + i * 0.28, 0).toNonIndexed());
+    }
+  const gable = new THREE.Shape([new THREE.Vector2(-1.7, 0), new THREE.Vector2(1.7, 0), new THREE.Vector2(0, 1.42)]);
+  parts.dark.push(new THREE.ExtrudeGeometry(gable, { depth: 3.2, bevelEnabled: false }).translate(0, 0, -1.6).rotateY(Math.PI / 2).translate(0, 2, 0));
+  for (const s of [-1, 1]) box("snow", 3.9, 0.36, 2.35, 0, 2.88, s * 0.92, s * 0.69);
+  box("stone", 0.55, 1.6, 0.55, 0.9, 3.5, -0.5);
+  box("snow", 0.66, 0.18, 0.66, 0.9, 4.36, -0.5);
+  box("dark", 0.8, 1.45, 0.1, -0.55, 0.75, 1.36);
+  box("dark", 0.86, 0.8, 0.08, 0.75, 1.15, 1.34);
+  box("glow", 0.62, 0.56, 0.08, 0.75, 1.15, 1.38);
+  box("glow", 0.08, 0.56, 0.62, 1.68, 1.15, 0);
+  const g = new THREE.Group();
+  const paint = { log: plain("#8a5a38"), dark: plain("#4a3224"), snow: plain(SNOW), stone: plain("#8b95a3"), glow: new THREE.MeshBasicMaterial({ color: "#ffc766" }) };
+  for (const kind of Object.keys(parts) as (keyof typeof parts)[]) {
+    const m = new THREE.Mesh(mergeGeometries(parts[kind])!, paint[kind]);
+    m.castShadow = m.receiveShadow = kind !== "glow";
+    g.add(m);
+  }
   return g;
-};
+}
 const fir = () => new THREE.Mesh(new THREE.ConeGeometry(0.5, 1, 8), plain("#3d6b55"));
 
 /** Voronoi cracks, for the ice. */
@@ -517,7 +537,11 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.44,.68),rim*.55);}`)
       const u = x / wide + 0.5, v = (near - z) / deep;
       return rise(u, Math.max(0, v - front(u)), v);
     };
-    plantMany(this.root, [{ x: lx - 0.6, z: lz - 0.8, y: bank - 0.05, yaw: -0.35, sx: 5, sy: 4.9, sz: 4.6 }], "glacier/lodge", cabin, this.load, { shadow: true });
+    const cabin = lodge();
+    cabin.position.set(lx - 0.6, bank - 0.05, lz - 0.8);
+    cabin.rotation.y = -0.35;
+    cabin.scale.setScalar(1.35);
+    this.root.add(cabin);
     plantMany(this.root, [[3.3, 0.6], [3.4, 1.8], [2.2, 2.6]].map(([x, z], i) => ({ x: lx + x!, z: lz + z!, y: bank - 0.05, yaw: i * 0.3, sx: 1.1, sy: 1.5 + (i % 2) * 0.3, sz: 1.1 })), "glacier/stack", blocks(3), this.load, { shadow: true });
     plantMany(this.root, [{ x: lx - 3.6, z: lz + 1.9, y: bank - 0.03, yaw: 1.1, sx: 1.2, sy: 0.95, sz: 1.7 }], "glacier/sledge", blocks(1), this.load, { shadow: true });
     const woods: Spot[] = [];
