@@ -40,6 +40,7 @@ const STAND_IN: Record<string, string> = {
   // The redesign keeps the old map's track, which was written for a moonlit forest.
   "night-wood": "night-glade",
   // The new small maps keep the old ones' tracks.
+  "blossom-lawn": "blossom-garden",
   "misty-moor": "misty-stones",
   "tidepool-tide": "tidepool-steps",
 };

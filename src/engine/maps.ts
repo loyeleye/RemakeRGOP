@@ -11,6 +11,7 @@
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
+import { GARDEN_ROWS } from "./gardenPlan.js";
 import { GLADE_ROWS, type Stags } from "./stagPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
@@ -149,6 +150,8 @@ export interface Gimmicks {
    * fall in behind them, and some banked wisps come back at the end of a line.
    */
   stags?: Stags;
+  /** The walled garden (gardenPlan.ts). For show only: how it is drawn, and a burst of petals from the fire now and then as a wisp is banked. */
+  garden?: boolean;
   /**
    * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
    * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
@@ -932,6 +935,19 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "          ................           ",
       "           ........",
     ],
+  },
+  {
+    // The redesign of Blossom Garden, beside the old one until it has been played.
+    id: "blossom-lawn",
+    name: "Blossom Garden (new)",
+    blurb: "An open walled lawn with two orchards and two lily ponds. Reach over the clipped hedges and flower beds: from the right spot you can pull out a wisp that others have to run round for.",
+    tracedCoast: true,
+    rings: [],
+    gimmicks: { garden: true },
+    spawnBand: [6, 10],
+    wisps: 3,
+    rows: [],
+    fullRows: GARDEN_ROWS,
   },
   {
     id: "fairy-ring",

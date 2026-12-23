@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand, bankDistances, simulatePull } from "../src/engine/bot.js";
+import { GARDEN_PLAN, PETAL_BURST_EVERY } from "../src/engine/gardenPlan.js";
 import { allShrines, LIT_STONES, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 import { ALCOVES, STAG_TRACK, linePlace, trackTile } from "../src/engine/stagPlan.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
@@ -122,8 +123,8 @@ describe("shrines", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may an islet in a lagoon,
-      // and the lantern stags' wood: the great tree's roots stand round its fire.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // and the lantern stags' wood: the great tree's roots stand round its fire. The walled garden is an open lawn.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -781,6 +782,36 @@ describe("game", () => {
     // It drifts on: an eighth of a lap later the east lies between two banks, clear.
     for (let i = 0; i < 19; i++) g.step();
     expect(fogged(c.x + 9, c.y)).toBe(false);
+  });
+
+  describe("the walled garden (the new Blossom Garden)", () => {
+    const lawn = () => shrineFor("blossom-lawn", 2);
+
+    it("is the same garden turned half round, for two guilds, with every tile of ground joined up", () => {
+      const s = lawn(), b = s.board, n = b.width * b.height;
+      for (let i = 0; i < n; i++) expect(b.tiles[n - 1 - i]).toBe(b.tiles[i]);
+      expect(s.maxGuilds).toBe(2);
+      expect(s.starts.map((t) => t.length)).toEqual([2, 2]);
+      expect(walksBothWays(s)).toBe(true);
+      expect(s.gimmicks).toEqual({ garden: true });
+    });
+
+    it("stands a boulder to the rules under each hedge, bed and tree of its plan", () => {
+      const b = lawn().board;
+      GARDEN_PLAN.forEach((row, y) => [...row].forEach((ch, x) => expect(b.tile(pt(x, y)) === Tile.Rock, `${x},${y}`).toBe("hft".includes(ch))));
+    });
+
+    it("lets a wisp in the gap of a pond hedge be pulled right up to the fire from the far corner of it, while from the near side it sticks fast", () => {
+      const b = lawn().board, c = b.center;
+      for (const k of [1, -1]) {
+        const wisp = pt(c.x + 6 * k, c.y - 8 * k);
+        expect(b.tile(wisp)).toBe(Tile.Floor);
+        expect(cheb(simulatePull(b, pt(c.x - 2 * k, c.y - 2 * k), wisp).end, c)).toBe(3);
+        expect(simulatePull(b, pt(c.x + 3 * k, c.y - 1 * k), wisp).end).toEqual(wisp);
+      }
+    });
+
+    it("keeps petal bursts a minute apart", () => expect(PETAL_BURST_EVERY * 0.6).toBe(60));
   });
 
   describe("the lit circle (the new Misty Stones)", () => {
