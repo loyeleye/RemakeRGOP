@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { HARVEST } from "../src/engine/harvest.js";
 import { Mover } from "../src/engine/board.js";
-import { allShrines, shrineFor } from "../src/engine/maps.js";
+import { REPLACED_BY, allShrines, inLobby, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import { HARVEST_SECONDS, type ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
@@ -171,6 +171,36 @@ describe("room", () => {
     a.send({ t: "vote", shrine: "aqueduct-courts" });
     b.send({ t: "vote", shrine: "aqueduct-courts" });
     expect(view().shrine).toBe("aqueduct-courts");
+  });
+
+  it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
+    // Misty Stones' new version seats four guilds, so the old one is off the list everywhere. The other three new
+    // versions are drawn for two guilds: their old maps go for two and stay for three and four.
+    expect(inLobby("misty-stones", 2)).toBe(false);
+    expect(inLobby("misty-stones", 4)).toBe(false);
+    for (const old of ["tidepool-steps", "blossom-garden", "night-glade"]) {
+      expect(inLobby(old, 2)).toBe(false);
+      expect(inLobby(old, 3)).toBe(true);
+      expect(inLobby(old, 4)).toBe(true);
+    }
+    for (const [old, next] of Object.entries(REPLACED_BY)) {
+      expect(allShrines().some((s) => s.id === old)).toBe(true);
+      expect(inLobby(next, 2)).toBe(true);
+    }
+    expect(inLobby("cascade-falls", 2)).toBe(true);
+    // A vote for an old map doesn't count where it is off the list, and counts again where it is back on.
+    const room = new Room("ABCD", manualClock(), () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    const view = () => a.last("room")!.room;
+    a.send({ t: "vote", shrine: "glacier" });
+    b.send({ t: "vote", shrine: "night-glade" });
+    a.send({ t: "vote", shrine: "night-glade" });
+    expect(view().shrine).not.toBe("night-glade");
+    a.send({ t: "teams", teams: 4 });
+    expect(view().shrine).toBe("night-glade");
   });
 
   it("a round keeps its map, type and length when the players whose votes picked them drop out", () => {
@@ -805,7 +835,8 @@ describe("the bot banks wisps on every shrine", () => {
       // (On the islands a lone guild holds every island it banks on, so the Ferry pays it each time: 89 to 205 over 36 rounds,
       // measured 22 Dec with island values of 4 to 20 and three wisps a guild on every island.)
       // (Later on 22 Dec: island values of 5 to 30 with the Ferry calling half as often, a 180 second lap. Six rounds then scored 119 to 151; the ceiling stays.)
-      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : 30);
+      // (Cascade Falls' rivers float loose wisps into the fire by themselves, on purpose: a lone bot scored 22 to 46 over 20 rounds on 23 Dec, 31 on average.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : shrine.gimmicks.sluice ? 50 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.
     it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {

@@ -120,6 +120,8 @@ export class Board {
   version = 0;
   /** Rolling land: every slope is walked up and down anywhere, and height only changes how fast a wisp travels. */
   gentle = false;
+  /** Dry channel beds (Cascade Falls): you can drop into one off a ledge, but not climb back up out of it. Set before the board is walked. */
+  beds: ReadonlySet<number> | null = null;
 
   private deckHigh: Set<number> | null = null;
   /**
@@ -238,6 +240,7 @@ export class Board {
       const joins = (t: Tile) => t === Tile.Stair || t === Tile.Stone;
       // (A hollow's sides are gentle: you walk down into one and up out of it anywhere.)
       if (!this.gentle && this.level(p) !== this.level(to) && Math.max(this.level(p), this.level(to)) > 0 && !joins(a) && !joins(z) && !sa && !sz) return false;
+      if (this.beds?.has(p.y * this.width + p.x) && this.level(to) > 0) return false;
       // A slide only goes down: you step onto it and along it the way it runs, never against it or across it.
       if (sz && dx * sz[0] + dy * sz[1] <= 0) return false;
       if (sa && dx * sa[0] + dy * sa[1] <= 0) return false;
