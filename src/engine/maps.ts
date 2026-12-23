@@ -2808,7 +2808,7 @@ export function allShrines(): Shrine[] {
 
 /**
  * Maps that have been redrawn, and the map that replaces each. The old one stays in the game (story mode plays on
- * the old Tidepool Steps, and three of the new maps are drawn for two guilds only), but it is off the lobby's list
+ * the old Tidepool Steps, and some of the new maps are drawn for two guilds only), but it is off the lobby's list
  * wherever its replacement can be played (Ladi, 23 Dec).
  */
 export const REPLACED_BY: Record<string, string> = {
