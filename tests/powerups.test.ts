@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, type JoinSpec } from "../src/engine/game.js";
+import { Game, PULL_REACH, type JoinSpec } from "../src/engine/game.js";
 import { allShrines, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 import { ITEM_PRESETS, cleanItems, defaultItems, matchPreset, MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
 
@@ -544,16 +544,82 @@ describe("power-ups", () => {
     }
   });
 
-  it("Fetcher: an orb lost over a wall lands on open ground beside it", () => {
-    const g = game(), w = g.wisps[0]!, at = pt(8, 8);
-    for (const [x, y] of [[8, 8], [7, 8], [8, 7]] as const) g.board.tiles[y * g.board.width + x] = Tile.Wall;
-    w.pos = w.prev = at;
-    const bug = { id: 9, guild: w.guild, pos: at, prev: at, wisp: w.id, carrying: true, seen: at, until: g.tick };
-    g.bugs.push(bug);
-    g.step();
-    expect(g.bugs).toEqual([]);
-    expect(g.board.passable(w.pos, Mover.Wisp)).toBe(true);
-    expect(Math.max(Math.abs(w.pos.x - 8), Math.abs(w.pos.y - 8))).toBe(1);
+  describe("Fetcher: an orb a bug loses", () => {
+    /** Two lamplighters, and a bug carrying a wisp of the first one's guild over a tile of this kind at (8, 8). */
+    const over = (tile: Tile, until = 1e9) => {
+      const g = game(2), w = g.wisps.find((o) => o.guild === 0)!, at = pt(8, 8);
+      g.board.tiles[at.y * g.board.width + at.x] = tile;
+      w.pos = w.prev = at;
+      const bug = { id: 9, guild: 0 as const, pos: at, prev: at, wisp: w.id, carrying: true, seen: at, until };
+      g.bugs.push(bug);
+      return { g, w, at, bug };
+    };
+    const back = (g: Game, w: Game["wisps"][number], at: ReturnType<typeof pt>) => {
+      expect(g.bugs).toEqual([]);
+      expect(g.shrine.spawnField.length ? g.shrine.spawnField : g.shrine.wispSpawns[0]).toContainEqual(w.pos);
+      expect(w.pos).not.toEqual(at);
+      // It vanishes and turns up, rather than flying there, and nobody has hold of it.
+      expect(w.prev).toEqual(w.pos);
+      expect([w.holder, w.target, w.touched]).toEqual([null, null, false]);
+    };
+
+    /** Walls a tile in, so nobody can see it to pull it. */
+    const wallIn = (g: Game, at: ReturnType<typeof pt>) => {
+      for (let y = at.y - 1; y <= at.y + 1; y++) for (let x = at.x - 1; x <= at.x + 1; x++) if (x !== at.x || y !== at.y) g.board.tiles[y * g.board.width + x] = Tile.Wall;
+    };
+
+    it.each([Tile.Water, Tile.Rift])("over tile %i, it stays if someone could pull it from where they can stand, and comes back somewhere new if not", (tile) => {
+      const near = over(tile, 0);
+      near.g.step();
+      expect(near.g.bugs).toEqual([]);
+      expect(near.w.pos).toEqual(near.at);
+      const shut = over(tile, 0);
+      wallIn(shut.g, shut.at);
+      shut.g.step();
+      back(shut.g, shut.w, shut.at);
+      // Open water all round, one tile farther out than a pull reaches.
+      const far = over(tile, 0), W = far.g.board.width;
+      for (let y = 0; y < far.g.board.height; y++) for (let x = 0; x < W; x++) if (Math.max(Math.abs(x - 8), Math.abs(y - 8)) <= PULL_REACH) far.g.board.tiles[y * W + x] = tile;
+      far.g.step();
+      expect(far.w.pos).not.toEqual(far.at);
+    });
+
+    it.each([Tile.Wall, Tile.Rock, Tile.Edge])("on tile %i, where a wisp can't lie, it comes back somewhere new", (tile) => {
+      const { g, w, at } = over(tile, 0);
+      g.step();
+      back(g, w, at);
+      expect(g.scores[0]).toBe(0);
+    });
+
+    it("on open ground, it stays where it dropped", () => {
+      const { g, w, at } = over(Tile.Floor, 0);
+      g.step();
+      expect(g.bugs).toEqual([]);
+      expect(w.pos).toEqual(at);
+    });
+
+    it.each([["pull", 1], ["push", 2]] as const)("a %s that knocks it off over a wall sends it back too, and the staff lets go", (mode, id) => {
+      const { g, w, bug } = over(Tile.Wall), p = player(g, id);
+      // The bug moves on after the staffs, so it is over the wall when the staff lands.
+      p.pos = p.prev = pt(4, 8);
+      p.mode = mode;
+      g.command(id, { action: { kind: "staff", wisp: w.id } });
+      g.step();
+      back(g, w, bug.pos);
+      expect(p.action.kind).toBe("idle");
+      expect(p.beam).toBeNull();
+    });
+
+    it("banked by its bug, it isn't sent back a second time from a pool it came back on", () => {
+      const { g, w } = over(Tile.Floor), c = g.board.center, pool = pt(3, 3);
+      g.board.tiles[pool.y * g.board.width + pool.x] = Tile.Water;
+      wallIn(g, pool);
+      g.bugs[0]!.pos = w.pos = w.prev = pt(c.x - 3, c.y);
+      (g as unknown as { comeBack(o: typeof w): void }).comeBack = (o) => void (o.pos = pool);
+      g.step();
+      expect(g.scores[0]).toBe(1);
+      expect(w.pos).toEqual(pool);
+    });
   });
 
   it("Fetcher in Bonfire: you pick a tile within your pull's reach, and the bugs set your orbs down there; nothing is banked", () => {
