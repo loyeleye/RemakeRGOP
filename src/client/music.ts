@@ -39,6 +39,7 @@ const cache = new Map<string, Promise<AudioBuffer>>();
 const STAND_IN: Record<string, string> = {
   // The redesign keeps the old map's track, which was written for a moonlit forest.
   "night-wood": "night-glade",
+  "tidepool-tide": "tidepool-steps",
 };
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {

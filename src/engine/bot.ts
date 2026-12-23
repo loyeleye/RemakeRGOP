@@ -2286,7 +2286,8 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const theirs = (p: Pt) => along(p) * half!.side <= -1;
 
   // The court tiles on my half, inside the archways and off the rim.
-  const inner = game.shrine.rings.length ? Math.min(...game.shrine.rings.map((r) => r.radius)) : 4;
+  // (With no archways, the ground round the fire is the court: inside the great tree's roots, where there are stags.)
+  const inner = game.shrine.rings.length ? Math.min(...game.shrine.rings.map((r) => r.radius)) : g.stags ? 4 : 5;
   const court: Pt[] = [];
   // Inside the archways; if that's all ice (or too cramped), just outside them too.
   for (const reach of [inner - 1, inner + 2]) {

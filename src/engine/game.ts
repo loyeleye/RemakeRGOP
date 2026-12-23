@@ -613,6 +613,28 @@ export function bridgeLayout(board: Board): BridgeLayout {
   return { spans, spokes };
 }
 
+/**
+ * For every sandbar tile, the nearest ground that stays dry. Ties go to the one nearer the brazier, then to
+ * the one further clockwise, so the answer is the same for both guilds on a board turned half round.
+ */
+export function floatSpots(board: Board): Map<number, Pt> {
+  const W = board.width, c = board.center, out = new Map<number, Pt>();
+  const dry: Pt[] = [];
+  board.tiles.forEach((t, i) => t === Tile.Floor && dry.push(pt(i % W, Math.floor(i / W))));
+  board.tiles.forEach((t, i) => {
+    if (t !== Tile.Sandbar) return;
+    const x = i % W, y = Math.floor(i / W);
+    const rank = (p: Pt) => [Math.hypot(p.x - x, p.y - y), Math.hypot(p.x - c.x, p.y - c.y), -((x - c.x) * (p.y - c.y) - (y - c.y) * (p.x - c.x))];
+    let best: Pt | null = null, bestRank: number[] = [];
+    for (const p of dry) {
+      const r = rank(p), k = r.findIndex((v, n) => Math.abs(v - (bestRank[n] ?? Infinity)) > 1e-9);
+      if (!best || (k >= 0 && r[k]! < bestRank[k]!)) (best = p), (bestRank = r);
+    }
+    if (best) out.set(i, best);
+  });
+  return out;
+}
+
 /** How many eighths of a turn the Great Wheel has made by this tick. Its four spokes lie on the even points, then the odd. */
 export function turntableStep(tick: number, period: number) {
   return Math.floor(tick / period) % 8;
@@ -653,6 +675,15 @@ export function bridgesDown(layout: BridgeLayout, width: number, tick: number, p
 /** Is the tide coming in on this tick (it turns every `period` ticks, starting in)? */
 export function tideIn(tick: number, period: number) {
   return Math.floor(tick / period) % 2 === 0;
+}
+/** Are the sandbars under water after this tick? They start dry. */
+export function sandbarsFlooded(tick: number, s: { low: number; high: number }) {
+  return tick % (s.low + s.high) >= s.low;
+}
+/** How many ticks from now the sandbars next flood or dry out. */
+export function tideTurnsIn(tick: number, s: { low: number; high: number }) {
+  const at = tick % (s.low + s.high);
+  return (at < s.low ? s.low : s.low + s.high) - at;
 }
 /** Mist banks: how far out they drift, how big they are, and how many ticks a lap takes. */
 export const MIST_ORBIT = 9;
@@ -1247,7 +1278,7 @@ export class Game {
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
@@ -1282,6 +1313,7 @@ export class Game {
       this.setBridges();
     }
     if (gm.stags) this.stags = [0, STAG_TRACK.length / 2].map((k) => ({ i: STAG_START + k, line: [] }));
+    if (gm.sandbars) this.floats = floatSpots(shrine.board);
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gm.steam) {
@@ -1486,6 +1518,7 @@ export class Game {
     this.goldRace();
     for (const p of this.players) this.stepPlayer(p);
     for (const w of this.wisps) w.goldFirst = undefined;
+    if (g?.sandbars) this.tideTick(g.sandbars);
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
     for (const cv of this.caravans) this.caravanTick(cv);
@@ -1831,6 +1864,33 @@ export class Game {
       changed = true;
     }
     if (changed) b.version++;
+  }
+
+  /** Each sandbar tile, and the dry tile the water floats you to from it. */
+  private floats = new Map<number, Pt>();
+
+  /** The sandbars flood or dry out. It comes after everyone has moved, so whoever is still on one is caught and floats off. */
+  private tideTick(s: { low: number; high: number }) {
+    const high = sandbarsFlooded(this.tick, s);
+    if (high === sandbarsFlooded(this.tick - 1, s)) return;
+    const b = this.board, W = b.width, now = high ? Tile.Water : Tile.Sandbar;
+    for (const i of this.floats.keys()) {
+      // Under an Earth Wall the ground changes all the same.
+      const wall = this.walls.find((w) => w.y * W + w.x === i);
+      if (wall) wall.under = now;
+      else b.tiles[i] = now;
+    }
+    b.version++;
+    if (!high) return;
+    for (const p of this.players) {
+      const to = this.floats.get(p.pos.y * W + p.pos.x);
+      if (!to) continue;
+      p.pos = to;
+      // Its way on no longer starts under its feet: find it again from here.
+      p.path = [];
+      p.pathGoal = null;
+    }
+    for (const e of this.eyes) e.pos = this.floats.get(e.pos.y * W + e.pos.x) ?? e.pos;
   }
 
   private pairStones() {
