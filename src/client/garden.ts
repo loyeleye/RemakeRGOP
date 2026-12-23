@@ -4,7 +4,7 @@
 
 import * as THREE from "three";
 import type { GameSnapshot } from "../engine/game.js";
-import { GARDEN_PLAN, PETAL_BURST_EVERY } from "../engine/gardenPlan.js";
+import { gardenPlan, PETAL_BURST_EVERY } from "../engine/gardenPlan.js";
 import type { Shrine } from "../engine/maps.js";
 import { Tile } from "../engine/board.js";
 import type { LoadModel } from "./litCircle.js";
@@ -111,7 +111,7 @@ export class GardenView {
   constructor(shrine: Shrine, private low: boolean, toX: (x: number) => number, toZ: (y: number) => number, ring: (a: number, out: number) => { x: number; z: number }, load: LoadModel) {
     const b = shrine.board, W = b.width, c = b.center, shadow = true;
     const hedges: Spot[] = [], flowering: Spot[] = [], pink: Spot[] = [], gold: Spot[] = [], trees: Spot[] = [];
-    GARDEN_PLAN.forEach((row, y) => [...row].forEach((ch, x) => {
+    gardenPlan(shrine.teams).forEach((row, y) => [...row].forEach((ch, x) => {
       const at = { x: toX(x), z: toZ(y) }, turn = Math.floor(hash(x, y, 1) * 4) * (Math.PI / 2);
       // Blocks side by side overlap a touch, so a row of them reads as one hedge.
       if (ch === "h") (hash(x, y, 2) < 0.4 ? flowering : hedges).push({ ...at, yaw: turn, sx: 1.24, sy: 0.92 + hash(x, y, 3) * 0.05, sz: 1.24 });

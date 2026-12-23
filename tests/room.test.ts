@@ -174,11 +174,10 @@ describe("room", () => {
   });
 
   it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
-    // Misty Stones' new version seats four guilds, so the old one is off the list everywhere. The other three new
-    // versions are drawn for two guilds: their old maps go for two and stay for three and four.
-    expect(inLobby("misty-stones", 2)).toBe(false);
-    expect(inLobby("misty-stones", 4)).toBe(false);
-    for (const old of ["tidepool-steps", "blossom-garden", "night-glade"]) {
+    // Misty Stones' and Blossom Garden's new versions seat four guilds, so the old ones are off the list everywhere. The
+    // other two new versions are drawn for two guilds: their old maps go for two and stay for three and four.
+    for (const old of ["misty-stones", "blossom-garden"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
+    for (const old of ["tidepool-steps", "night-glade"]) {
       expect(inLobby(old, 2)).toBe(false);
       expect(inLobby(old, 3)).toBe(true);
       expect(inLobby(old, 4)).toBe(true);
