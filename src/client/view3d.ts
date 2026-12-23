@@ -6039,7 +6039,7 @@ export class World {
     const W = b.width;
     const H = b.height;
     const g = this.shrineGroup;
-    const th = themeFor(shrine.look);
+    const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
     this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : shrine.gimmicks.sandbars ? 18 : 0);
     this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 50 : 0;
@@ -6425,7 +6425,7 @@ export class World {
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
     if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
-    let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null;
+    let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null, quarryLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
     const built = new Set<number>();
     // Gatehouses round the Great Wheel: their tower tiles are drawn as one building each, not as wall props.
@@ -6735,12 +6735,19 @@ export class World {
           if (shrine.gimmicks.maze || th.quarry) {
             // In the maze (and the quarry) the way up is a flight of four stone steps over the two tiles between the lanes.
             let dx = 0, dy = 0, far = 0;
+            // A quarry's stairs are cut into its ledge, with high ground at their sides too: the way up has the pit at its other end.
+            if (th.quarry)
+              for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+                const run = (s: number) => { let n = 1; while (n < 3 && b.tiles[(y + s * ey * n) * W + x + s * ex * n] === Tile.Stair) n++; return n; };
+                const up = run(1), down = run(-1), end = (n: number) => b.tiles[(y + ey * n) * W + x + ex * n];
+                if (!far && up + down === 3 && end(up) === Tile.High && end(-down) === Tile.Floor) (dx = ex), (dy = ey), (far = up);
+              }
             for (const n of [1, 2])
               for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
                 if (!far && b.tiles[(y + ey * n) * W + x + ex * n] === Tile.High && (n === 1 || b.tiles[(y + ey) * W + x + ex] === Tile.Stair)) (dx = ex), (dy = ey), (far = n);
             if (far) {
               mazeStone ??= { top: new THREE.MeshStandardMaterial({ map: tex("textures/floor-moss-hollow.webp", 1), color: "#d8d4c4", roughness: 0.85 }), side: new THREE.MeshStandardMaterial({ map: tex("textures/floor-moss-hollow.webp", 1), color: "#6f6a5c", roughness: 0.95 }) };
-              if (th.quarry) quarryStone ??= { top: new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-ledge.webp", 0.5), color: "#fff0dc", roughness: 0.9 }), side: new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-cut.webp", 0.5), color: "#ffe6d0", roughness: 0.95 }) };
+              if (th.quarry) quarryStone ??= { top: new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-ledge.webp", 0.5), color: "#c99f78", roughness: 0.9 }), side: new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-cut.webp", 0.5), color: "#ffe6d0", roughness: 0.95 }) };
               const stone = th.quarry ? quarryStone! : mazeStone;
               const mats = [stone.side, stone.side, stone.top, stone.side, stone.side, stone.side];
               const first = far === 2 ? 0 : 2;
@@ -6749,7 +6756,7 @@ export class World {
                 const step = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.5 : 1, h, dy ? 0.5 : 1), mats);
                 step.position.set(wx + dx * along, h / 2, wz + dy * along);
                 // A worn lip of paler stone along the front of each tread.
-                const lip = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.1 : 1.02, 0.05, dy ? 0.1 : 1.02), th.quarry ? stone.top : (mazeLip ??= new THREE.MeshStandardMaterial({ color: "#e4dfcc", roughness: 0.8 })));
+                const lip = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.1 : 1.02, 0.05, dy ? 0.1 : 1.02), th.quarry ? (quarryLip ??= new THREE.MeshStandardMaterial({ color: "#ffe9c4", roughness: 0.8 })) : (mazeLip ??= new THREE.MeshStandardMaterial({ color: "#e4dfcc", roughness: 0.8 })));
                 lip.position.set(wx + dx * (along - 0.22), h + 0.012, wz + dy * (along - 0.22));
                 step.castShadow = step.receiveShadow = lip.receiveShadow = true;
                 this.shrineGroup.add(step, lip);
@@ -8286,14 +8293,16 @@ export class World {
   }
 
   /**
-   * A quarry's obstacles. Two walls side by side are the foot of an old crane; any other wall is a tall uncut block.
+   * A quarry's obstacles. Two walls side by side, on their own, are the foot of an old crane; any other wall is a tall uncut block.
    * Boulders are stacks of sawn blocks, and the ones furthest out half-carved lamp posts. Until a model is in, plain
    * blocks stand for it.
    */
   private addQuarryPiece(b: Board, x: number, y: number) {
     const at = (dx: number, dy: number) => b.tile({ x: x + dx, y: y + dy }), wall = at(0, 0) === Tile.Wall;
-    if (wall && at(-1, 0) === Tile.Wall) return;
-    const crane = wall && at(1, 0) === Tile.Wall, far = Math.hypot(x - b.center.x, y - b.center.y) > 13;
+    // The pair's left tile, with nothing else walled round the two: in an alcove's wall, a crane would look like a gap.
+    const pair = (l: number) => at(l, 0) === Tile.Wall && at(l + 1, 0) === Tile.Wall && ![-1, 0, 1].some((dy) => [-1, 0, 1, 2].some((dx) => (dy !== 0 || dx < 0 || dx > 1) && at(l + dx, dy) === Tile.Wall));
+    if (wall && pair(-1)) return;
+    const crane = wall && pair(0), far = Math.hypot(x - b.center.x, y - b.center.y) > 13;
     const name = crane ? "crane" : wall ? "cliff" : far ? "post" : "blocks";
     const group = new THREE.Group();
     group.position.set(this.worldX(b, x) + (crane ? 0.5 : 0), this.ledged?.has(y * b.width + x) ? HIGH_Y : 0, this.worldZ(b, y));

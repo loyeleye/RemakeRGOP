@@ -145,29 +145,7 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
-  // The older island, which three and four guilds still play.
-  "ember-quarry-wide": {
-    name: "Volcano",
-    floor: "volcano",
-    grass: "#5b4e48",
-    soil: "#8f4f2c",
-    rock: "#6e3b28",
-    sky: { zenith: "#2e5aa8", sky: "#7d9ed6", haze: "#e0b8a0", below: "#5a78b8", stars: 0 },
-    fog: "#c8b0a8",
-    clouds: "#f2e4dc",
-    hemi: ["#ffe2cc", "#4a3028", 1.0],
-    sun: ["#ffd8b0", 2.8],
-    exposure: 1,
-    wall: "monolith",
-    boulder: "boulder",
-    tint: "#6a5a5a",
-    particles: "embers",
-    scatter: (size, seed) => makeCrystals(size * 0.6, "#5a4a48", seed),
-    decorate(d) {
-      d.tiers.forEach((t, i) => lavaPool(t.group, t.r * 0.45, d.time, i));
-    },
-  },
-  // The playable test of the redesigned Ember Quarry: rust-red stone in warm daylight. The only glow is in the vents.
+  // Rust-red stone in warm daylight. The only glow is in the vents.
   "ember-quarry": {
     name: "Quarry",
     floor: "ember-quarry-pit",
@@ -1653,18 +1631,6 @@ export function makeVolcano(r: number, h: number, time: (u: { value: number }) =
   const u = { value: 0 };
   time(u);
   return shadows(g);
-}
-
-/** A pool of glowing lava, a little sunken, for the volcano's tiers. */
-function lavaPool(g: THREE.Object3D, r: number, _time: (u: { value: number }) => void, seed: number) {
-  const shape = blob(r, seed);
-  const m = new THREE.Mesh(
-    new THREE.ShapeGeometry(shape, 1),
-    new THREE.MeshStandardMaterial({ color: "#ff7a2a", emissive: "#ff4a10", emissiveIntensity: 1.3, roughness: 0.5 }),
-  );
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = 0.03;
-  g.add(m);
 }
 
 /** A soft irregular blob outline, for ponds and pools. */
