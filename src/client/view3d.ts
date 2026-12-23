@@ -20,7 +20,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
-import { GATEHOUSE_HALF, LIT_STONES, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
+import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
@@ -6348,7 +6348,7 @@ export class World {
       g.add(curb);
     }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky ? 0 : 4); k++) {
+    for (let k = 0; k < (drawnSky || shrine.gimmicks.circle ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6607,8 +6607,8 @@ export class World {
         const wz = this.worldZ(b, y);
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
-        // The lit circle's stones are drawn by its own view.
-        if (t === Tile.Rock && shrine.gimmicks.circle && LIT_STONES.some(([dx, dy]) => x - b.center.x === dx && y - b.center.y === dy)) continue;
+        // The lit circle's stones, tors and boulders are drawn by its own view.
+        if ((t === Tile.Rock || t === Tile.Wall) && shrine.gimmicks.circle) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
         if (t === Tile.Wall && fieldSet.size) continue;
@@ -6824,7 +6824,7 @@ export class World {
 
     for (const r of shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
     if (shrine.gimmicks.circle) {
-      this.circle = new LitCircleView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
+      this.circle = new LitCircleView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), withModel);
       g.add(this.circle.root);
     }
     if (shrine.hearths.length && !shrine.gimmicks.harvest) {

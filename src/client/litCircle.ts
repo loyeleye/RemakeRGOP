@@ -1,6 +1,6 @@
 // The lit circle (the new Misty Stones): the eight standing stones that light as wisps are banked, the
-// golden ground of the rush, and the moor they stand on. The stones, tors and heather are stand-ins,
-// drawn in code, until their models are made.
+// golden ground of the rush, and the moor they stand on: its tors, boulders, heather and gorse, from the kit in
+// models/misty-stones. Until a model is in (or if it can't be had), a plain shape drawn in code stands there.
 
 import * as THREE from "three";
 import type { GameSnapshot } from "../engine/game.js";
@@ -31,7 +31,7 @@ function roughBlock(w: number, h: number, d: number, taper: number, seed: number
   return geo;
 }
 
-/** A tor on one wall tile: three weathered slabs, one on another. */
+/** A stand-in tor (or, low, a boulder) on one tile: weathered slabs, one on another. */
 export function makeTor(height: number, seed: number): THREE.Object3D {
   const g = new THREE.Group();
   let y = 0;
@@ -46,6 +46,81 @@ export function makeTor(height: number, seed: number): THREE.Object3D {
     g.add(m);
     y += h * 0.93;
   }
+  return g;
+}
+
+/** Loads a kit model and hands over a copy (view3d's withModel). */
+export type LoadModel = (path: string, use: (o: THREE.Object3D) => void) => void;
+
+/** Fits a model to a width across the ground or to a height, stands it on the floor over its own middle, and turns it. */
+function fit(o: THREE.Object3D, by: { width?: [number, number]; height?: number }, yaw: number): THREE.Group {
+  const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+  const inner = new THREE.Group(), g = new THREE.Group();
+  const s = by.height ? by.height / size.y : Math.min(by.width![0], by.width![1]) / Math.min(size.x, size.z);
+  o.position.sub(new THREE.Vector3(mid.x, box.min.y, mid.z));
+  o.traverse((n) => {
+    // The models' own paint is dark for a grey day: lift it to pale granite.
+    const mat = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (mat && !mat.userData.lifted) (mat.color.multiplyScalar(1.7), (mat.userData.lifted = true));
+  });
+  inner.add(o);
+  // A patch of tiles longer one way than the other stretches the model a little to match.
+  if (by.width) inner.scale.set(by.width[0] / size.x, Math.min(2.5 / size.y, (s + Math.max(by.width[0] / size.x, by.width[1] / size.z)) / 2), by.width[1] / size.z);
+  else inner.scale.setScalar(s);
+  g.add(inner);
+  g.rotation.y = yaw;
+  return g;
+}
+
+/** Every patch of touching wall tiles: its tiles, as [x, y]. */
+function patches(shrine: Shrine): [number, number][][] {
+  const b = shrine.board, W = b.width, seen = new Set<number>(), out: [number, number][][] = [];
+  b.tiles.forEach((t, i) => {
+    if (t !== Tile.Wall || seen.has(i)) return;
+    const q = [i];
+    seen.add(i);
+    for (let k = 0; k < q.length; k++)
+      for (const n of [q[k]! - 1, q[k]! + 1, q[k]! - W, q[k]! + W])
+        if (b.tiles[n] === Tile.Wall && !seen.has(n)) (seen.add(n), q.push(n));
+    out.push(q.map((n) => [n % W, Math.floor(n / W)]));
+  });
+  return out;
+}
+
+/** The tors and boulders. */
+function makeRocks(shrine: Shrine, toX: (x: number) => number, toZ: (y: number) => number, load: LoadModel): THREE.Group {
+  const g = new THREE.Group(), b = shrine.board, c = b.center;
+  const stand = (x: number, y: number, standIn: THREE.Object3D, path: string, use: (o: THREE.Object3D) => THREE.Object3D) => {
+    const slot = new THREE.Group();
+    slot.position.set(toX(x), 0, toZ(y));
+    slot.add(standIn);
+    g.add(slot);
+    load(path, (o) => (slot.clear(), slot.add(use(o))));
+  };
+  for (const p of patches(shrine)) {
+    const xs = p.map((t) => t[0]), ys = p.map((t) => t[1]);
+    const w = Math.max(...xs) - Math.min(...xs) + 1, d = Math.max(...ys) - Math.min(...ys) + 1, full = p.length === w * d;
+    // A patch with a corner missing draws in toward its tiles, so no rock lies where you can walk.
+    const pull = full ? 0 : 0.6, tight = full ? 1.06 : 0.94;
+    const mean = (v: number[]) => v.reduce((s, n) => s + n, 0) / v.length;
+    const x = (Math.max(...xs) + Math.min(...xs)) / 2, y = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const slabs = new THREE.Group();
+    const px = x + (mean(xs) - x) * pull, py = y + (mean(ys) - y) * pull;
+    p.forEach(([tx, ty]) => {
+      const t = makeTor(1.96, tx * 31 + ty);
+      t.position.set(tx - px, 0, ty - py);
+      slabs.add(t);
+    });
+    // The far one of a pair is the near one turned half round, as the board is.
+    const half = x > c.x ? Math.PI : 0, long = Math.max(w, d) > Math.min(w, d);
+    stand(px, py, slabs, `misty-stones/${long ? "tor-a" : "tor-b"}`, (o) => (d > w ? fit(o, { width: [d * tight, w * tight] }, half + Math.PI / 2) : fit(o, { width: [w * tight, d * tight] }, half)));
+  }
+  b.tiles.forEach((t, i) => {
+    const x = i % b.width, y = Math.floor(i / b.width);
+    if (t !== Tile.Rock || LIT_STONES.some(([dx, dy]) => x - c.x === dx && y - c.y === dy)) return;
+    const s = 1.02 + hash(x, y, 5) * 0.12;
+    stand(x, y, makeTor(0.63, i), "misty-stones/rock", (o) => fit(o, { width: [s, s] }, hash(x, y, 6) * 6.28));
+  });
   return g;
 }
 
@@ -86,11 +161,44 @@ function makeHeather(shrine: Shrine, low: boolean, toX: (x: number) => number, t
   });
   im.receiveShadow = true;
   g.add(im);
+  // Bushes stand among the sprigs: painted cards, shorter than a wisp floats. Each card
+  // turns to face the view (the lobby's goes round the island) and leans back to meet it from above.
+  const map = new THREE.TextureLoader().load("textures/misty-stones-plants.webp");
+  map.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 1 });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+      vec3 right = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
+      transformed = right * position.x + vec3(0.0, position.y, 0.0) + cross(right, vec3(0.0, 1.0, 0.0)) * position.z;`);
+  };
+  const bushes = spots.filter(([x, y], i) => i % (low ? 7 : 3) === 0 && [-1, 0, 1].every((dx) => [-1, 0, 1].every((dy) => b.tiles[(Math.round(y) + dy) * W + Math.round(x) + dx] === Tile.Floor)));
+  // The picture's left half is heather, its right half gorse.
+  for (const [half, list] of [[0, bushes.filter((p) => p[2] <= 0.92)], [0.5, bushes.filter((p) => p[2] > 0.92)]] as const) {
+    if (!list.length) continue;
+    const verts: number[] = [], uv: number[] = [];
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const) {
+      verts.push(u - 0.5, v * 0.8, v * -0.6);
+      uv.push(half + u * 0.5, v);
+    }
+    const card = new THREE.BufferGeometry();
+    card.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    card.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    // Lit as the ground is, though the card leans.
+    card.setAttribute("normal", new THREE.Float32BufferAttribute(verts.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3));
+    const many = new THREE.InstancedMesh(card, mat, list.length);
+    list.forEach(([x, y, r], k) => {
+      const size = 0.6 + ((r * 37) % 1) * 0.3;
+      m.compose(new THREE.Vector3(toX(x), -0.03, toZ(y)), q.setFromEuler(new THREE.Euler(0, ((r * 53) % 1) * 0.5 - 0.25, 0)), new THREE.Vector3(size, size, size));
+      many.setMatrixAt(k, m);
+    });
+    many.receiveShadow = true;
+    g.add(many);
+  }
   return g;
 }
 
 interface Stone {
-  mat: THREE.MeshStandardMaterial;
+  mats: THREE.MeshStandardMaterial[];
   pool: THREE.Mesh;
   /** 0 dark to 1 lit, as drawn. */
   k: number;
@@ -107,7 +215,7 @@ export class LitCircleView {
   private glow = 0;
   private seen = 0;
 
-  constructor(shrine: Shrine, low: boolean, toX: (x: number) => number, toZ: (y: number) => number) {
+  constructor(shrine: Shrine, low: boolean, toX: (x: number) => number, toZ: (y: number) => number, load: LoadModel) {
     const c = shrine.board.center;
     LIT_STONES.forEach(([dx, dy], i) => {
       const h = 2.35 + hash(i, 3, 1) * 0.5;
@@ -130,7 +238,26 @@ export class LitCircleView {
       pool.position.set(m.position.x, 0.06, m.position.z);
       pool.renderOrder = 5;
       this.root.add(m, pool);
-      this.stones.push({ mat, pool, k: 0, flash: 0 });
+      const stone: Stone = { mats: [mat], pool, k: 0, flash: 0 };
+      this.stones.push(stone);
+      load(`misty-stones/stone-${"abc"[i % 3]}`, (o) => {
+        stone.mats = [];
+        o.traverse((n) => {
+          const part = n as THREE.Mesh;
+          if (!part.isMesh) return;
+          // Its own copy, so that each lights by itself; the light comes through the stone's own markings.
+          const own = (part.material as THREE.MeshStandardMaterial).clone();
+          own.emissive = new THREE.Color(GOLD);
+          own.emissiveMap = own.map;
+          own.emissiveIntensity = 0;
+          part.material = own;
+          stone.mats.push(own);
+        });
+        const s = fit(o, { height: h * 1.05 }, Math.atan2(dx, dy));
+        s.position.set(m.position.x, -0.04, m.position.z);
+        this.root.remove(m);
+        this.root.add(s);
+      });
     });
     // The rush: the ground the wisps come in on glows gold as far out as they appear, and fades over its last ticks.
     const R = shrine.gimmicks.circle!.band[1] + 0.5;
@@ -154,7 +281,7 @@ export class LitCircleView {
     this.ground.position.set(toX(c.x), 0.05, toZ(c.y));
     this.ground.renderOrder = 4;
     this.ground.visible = false;
-    this.root.add(this.ground, makeHeather(shrine, low, toX, toZ));
+    this.root.add(this.ground, makeHeather(shrine, low, toX, toZ), makeRocks(shrine, toX, toZ, load));
   }
 
   update(circle: NonNullable<GameSnapshot["circle"]>, rushOf: number, t: number, time: number, dt: number) {
@@ -166,7 +293,7 @@ export class LitCircleView {
       s.flash = Math.max(0, s.flash - dt * 1.4);
       s.k += ((on ? 1 : 0) - s.k) * ease;
       const beat = circle.rush ? 0.25 * Math.sin(time * 7 + i * 0.8) : 0;
-      s.mat.emissiveIntensity = s.k * (0.55 + beat) + s.flash * 1.5;
+      for (const mat of s.mats) mat.emissiveIntensity = (s.k * (0.55 + beat) + s.flash * 1.5) * (mat.map ? 1.7 : 1);
       (s.pool.material as THREE.ShaderMaterial).uniforms.uK!.value = s.k * (0.8 + beat) + s.flash;
     });
     this.seen = circle.lit;
