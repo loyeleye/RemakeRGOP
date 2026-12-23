@@ -774,6 +774,23 @@ body.hv-nostaff .hv-bar { right: 16px; bottom: 14px; }
 body.hv-nostaff.touch .hv-bar { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); }
 body.hv-nostaff .pad { margin-bottom: 90px; }
 body.hv-nostaff.touch .pad { margin-bottom: 98px; }
+/* An upright phone fits three of a mask's buttons beside the stick, set a little closer (smaller, on the narrowest). By an
+   end of the drowned road there are two more, one for each way it goes: those stand over the stick, clear of a kept item. */
+@media (max-width: 639px) and (orientation: portrait) {
+  body.hv-nostaff.touch .hv-bar { gap: 8px; }
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] { position: fixed; left: 14px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 146px); }
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] + .hv-btn[data-k^="dive"] { left: 86px; }
+}
+@media (max-width: 385px) and (orientation: portrait) {
+  body.hv-nostaff.touch .hv-bar { gap: 6px; }
+  body.hv-nostaff.touch .hv-btn:not([data-k^="dive"]) { width: 54px; height: 54px; }
+  body.hv-nostaff.touch .hv-btn.big { width: 76px; height: 76px; }
+}
+/* Sideways, the line of help lies beside the three, so the two stand over them, to the left of Run and any kept item. */
+@media (max-height: 480px) and (orientation: landscape) {
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] { position: fixed; right: 248px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 96px); }
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] + .hv-btn[data-k^="dive"] { right: 172px; }
+}
 .hv-btn { position: relative; width: 64px; height: 64px; padding: 0; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 2px; color: #e9e0ff; background: radial-gradient(circle at 50% 32%, rgba(64, 44, 96, 0.96), rgba(22, 14, 34, 0.95) 72%); border: 2px solid rgba(201, 182, 255, 0.62); box-shadow: 0 4px 14px #0008; font: 700 11px/1 var(--f-ui, system-ui), system-ui, sans-serif; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; --tone: #c9b6ff; }
 .hv-btn .ico { width: 26px; height: 26px; display: block; }
 .hv-btn .ico svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
