@@ -167,6 +167,7 @@ get it back as usual, and drops out of the average until they touch it again.
 | Misty Stones | Four mist banks drift round the brazier (a lap every 150 ticks). You can't see a wisp through or inside one from more than 2 tiles off, so you can't reach it. Walkers and wisps pass through. |
 | Moss Hollow | Moss (`&`) holds wisps back like a boulder, but you walk through it. Each fresh tap on a wisp it's holding back tears at the tuft in the way; the second tap clears it. Every 6 ticks moss spreads or takes root somewhere out in the field (the same on every side), up to 64 tufts. |
 | Old Bastion | Each closed corner of the gatehouse has a shortcut gate (`=`) that opens while someone stands on that quarter's pressure plate (`_`). The middle arches are always open, so you never need a plate to score. |
+| Old Bastion (new) | A broken star fort (`bastion-star`, drawn by `tools/old-bastion-plan.py`), with boards of its own for three and four guilds. Running over a slab (`_`) sinks its corner of the ring for 10 ticks after the last foot leaves, and stone rises in the two arches beside it (Ladi, 23 Dec), so one way in opens and two shut. For anyone, and never under a person or a wisp. About 1 wisp in 10 lies in an angle spot. |
 | Sunwell Terrace | Bands of sun glyphs cross the arms every 10 wisp moves from 20 out. A wisp left resting on one is relayed 8 tiles in, two a tick, the short way toward the brazier. |
 
 ## Glancing angles (experimental)
@@ -234,6 +235,7 @@ drifting particles.
 | Glacier (`glacier-floe`) | Glacier | stacks of cut ice, tall ice | ice blocks, lumps, sledges | all drawn by `floeView.ts`: the floe, its slides and cliffs, and the glacier with the cutters' lodge | snow |
 | Fairy Ring | Fairy (moonlit) | pink columns with star lanterns | glowing hydrangeas | glittering blossom trees, mushroom lamps, hyacinths, the moon, shooting stars; star lanterns crown the archways | sparkles |
 | Old Bastion | Bastion (big) | ramparts | boulders | towers and broken ramparts, sunset | pollen |
+| Old Bastion (new) | Bastion | broken brick walls | fallen brickwork | all drawn by `bastion.ts`: paved yard, dry ditch, pointed bastions with turrets, arches, sinking corners | pollen |
 | Sunwell Terrace | Sunwell (big) | monoliths | boulders | palms, stone blocks, golden sky | sparkles |
 
 Shrines are drawn as the northern half in ASCII (`src/engine/maps.ts`). The southern half is
