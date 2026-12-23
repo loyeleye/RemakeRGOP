@@ -773,9 +773,10 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The rebuilt Tidepool Steps. The one above stays as it is: story mode plays on it.
+    // The rebuilt Tidepool Steps. The one above stays as it is: story mode plays on it, by its id. Both carry the
+    // title; only this one is on the lobby's list (see REPLACED_BY).
     id: "tidepool-tide",
-    name: "Tidepool Steps: New Tide",
+    name: "Tidepool Steps",
     blurb: "A lagoon open to the sea, with the fire on an islet in the middle. Two paths of stepping stones are always dry, and you can always wade the two shallow creeks. At low tide four sandbars are too, so run straight in. At high tide they flood, and the water floats you to dry sand. Wisps cross the water either way: pull them in from wherever you stand.",
     rings: [],
     gimmicks: { sandbars: { low: 15, high: 15 } },
@@ -1019,9 +1020,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The redesign of Misty Stones, beside the old one until it has been played (Ladi, 22 Dec).
+    // The redesign of Misty Stones. It has the old map's title and its place on the lobby's list (Ladi, 23 Dec).
     id: "misty-moor",
-    name: "Misty Stones (new)",
+    name: "Misty Stones",
     blurb: "An open moor round eight standing stones. Every wisp banked lights one; light all eight and wisps rush in close for 10 seconds.",
     // The four-guild island only: the two-guild moor is drawn whole.
     isle: { radius: 11.7, squareness: 2.1, coves: 0.05, heads: 0.05, seed: 5 },
@@ -1068,9 +1069,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The redesign of Blossom Garden, beside the old one until it has been played.
+    // The redesign of Blossom Garden. It has the old map's title and its place on the lobby's list (Ladi, 23 Dec).
     id: "blossom-lawn",
-    name: "Blossom Garden (new)",
+    name: "Blossom Garden",
     blurb: "An open walled lawn with two orchards and two lily ponds. Reach over the clipped hedges and flower beds: from the right spot you can pull out a wisp that others have to run round for.",
     tracedCoast: true,
     rings: [],
@@ -1170,9 +1171,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The redesign of Night Glade, beside the old one until it has been played.
+    // The redesign of Night Glade. It has the old map's title and its place on the lobby's list (Ladi, 23 Dec).
     id: "night-wood",
-    name: "Night Glade (new)",
+    name: "Night Glade",
     blurb: "Lantern stags on wheels race round a dark wood. Loose wisps trail behind them, and some you bank come back on a stag's tail: pull yours off as it passes the fire.",
     tracedCoast: true,
     rings: [],
