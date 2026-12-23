@@ -131,6 +131,17 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
   return out;
 }
 
+/** The ways into the ring that slabs shut (Gimmicks.plateShuts): each tile, from the centre, and the two quarters beside it. */
+export function plateArches({ ring, half }: { ring: number; half: number }): { dx: number; dy: number; beside: [string, string] }[] {
+  return [[0, -1], [1, 0], [0, 1], [-1, 0]].flatMap(([x, y]) =>
+    Array.from({ length: 2 * half + 1 }, (_, k) => ({
+      dx: x! * ring + y! * (k - half),
+      dy: y! * ring + x! * (k - half),
+      beside: (x ? [quarterOf(x, -1), quarterOf(x, 1)] : [quarterOf(-1, y!), quarterOf(1, y!)]) as [string, string],
+    })),
+  );
+}
+
 /** Thin ice: steps an ice tile takes before it breaks, and how many ticks broken ice stays water. */
 export const THIN_ICE = { steps: 3, refreeze: 20, glide: 3 };
 /** Lanterns: how long one burns after a wisp passes beside it. */
@@ -445,7 +456,8 @@ const ROAD_ENDS = new WeakMap<Board, Map<string, Pt | null>>();
 /**
  * Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. On a dark island it's
  * the one end, on the shore farthest from the lighthouse (the Ferry's dock is on the near shore: see dockOf, and the
- * two are kept well apart); on the lighthouse island, the end on its shore facing that island.
+ * two are kept well apart); on the lighthouse island, the end on its shore facing that island. Every end has dry ground
+ * all round it, so its whole ring of stones shows (Ladi, 23 Dec: at the very tip of a shore most of it lay in the sea).
  */
 export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
   const plan = shrine.gimmicks.harvest, isles = plan?.isles, b = shrine.board;
@@ -460,8 +472,8 @@ export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
     const isle = isles.dark[toward - ISLE0];
     if (!isle) return null;
     const r = Math.hypot(isle[0], isle[1]);
-    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false);
-  } else best = shoreSpot(shrine, on, c, true);
+    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false, true);
+  } else best = shoreSpot(shrine, on, c, true, true);
   ends.set(key, best);
   return best;
 }
@@ -497,17 +509,20 @@ export function dockWay(shrine: Shrine, isle: number): Pt | null {
   return { x: lx / l, y: ly / l };
 }
 
-/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. */
-function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean): Pt | null {
+/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. `dry`: only one with open ground all round it. */
+function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean, dry = false): Pt | null {
   const plan = shrine.gimmicks.harvest!, b = shrine.board, c = b.center;
+  const open = (q: Pt) => b.passable(q, Mover.Walker) && b.level(q) === 0 && b.tile(q) !== Tile.Stair;
   let best: Pt | null = null, bestD = Infinity;
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
       const q = pt(x, y);
-      if (!b.passable(q, Mover.Walker) || b.level(q) > 0 || b.tile(q) === Tile.Stair) continue;
+      if (!open(q)) continue;
       if (harvestQuarter(plan, x - c.x, y - c.y) !== on) continue;
       const d = Math.hypot(x - aim.x, y - aim.y) * (far ? -1 : 1);
-      if (d < bestD) (bestD = d), (best = q);
+      if (d >= bestD) continue;
+      if (dry && ![-1, 0, 1].every((ey) => [-1, 0, 1].every((ex) => open(pt(x + ex, y + ey))))) continue;
+      (bestD = d), (best = q);
     }
   return best;
 }
@@ -1216,6 +1231,8 @@ export class Game {
   readonly board: Board;
   /** The portcullis tiles, if any, as offsets from the centre too. */
   readonly gates: { p: Pt; dx: number; dy: number }[] = [];
+  /** Slabs that shut the arches beside their corner: every arch tile, and whether stone stands on it now. */
+  readonly waysIn: { p: Pt; beside: [string, string]; shut: boolean }[] = [];
   private bridges: BridgeLayout | null = null;
   /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
   private iceSteps = new Map<number, number>();
@@ -1323,6 +1340,7 @@ export class Game {
     // Earth walls do too.
     this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || gm.sluice || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
+    this.board.glide = shrine.board.glide;
     this.board.beds = shrine.board.beds;
     this.board.torches = shrine.board.torches;
     if (gm.glyphs) this.flow = this.board.bankFlow();
@@ -1376,6 +1394,7 @@ export class Game {
         const p = pt(i % this.board.width, Math.floor(i / this.board.width));
         this.gates.push({ p, dx: p.x - c.x, dy: p.y - c.y });
       });
+      if (gm.plateShuts) for (const a of plateArches(gm.plateShuts)) this.waysIn.push({ p: pt(c.x + a.dx, c.y + a.dy), beside: a.beside, shut: false });
       this.setGates();
     }
     this.blowholes = blowholesOf(shrine);
@@ -1585,7 +1604,8 @@ export class Game {
     else if (this.opts.golden) (this.opts.harvest ? this.harvestGold() : this.goldTick());
     this.goldLoose();
     const g = this.shrine.gimmicks;
-    if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
+    // (The castle looks every tick, so a gate held up by someone standing in it drops as soon as they step out.)
+    if ((g?.portcullis && (g.castle || this.tick % g.portcullis === 0)) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
     if (g?.mist) this.setMist();
     if (this.bridges && g?.turntable && this.tick % g.turntable === 0) this.turnWheel();
     if (this.bridges) this.setBridges();
@@ -1860,6 +1880,14 @@ export class Game {
         this.board.tiles[i] = t;
         changed = true;
       }
+    }
+    for (const a of this.waysIn) {
+      const i = a.p.y * this.board.width + a.p.x, shut = a.beside.some((q) => held!.has(q));
+      if (shut === a.shut) continue;
+      if (shut && (this.board.tiles[i] !== Tile.Floor || this.wisps.some((w) => samePt(w.pos, a.p)) || this.players.some((p) => samePt(p.pos, a.p)))) continue;
+      a.shut = shut;
+      this.board.tiles[i] = shut ? Tile.Wall : Tile.Floor;
+      changed = true;
     }
     if (changed) this.board.version++;
   }
@@ -2798,12 +2826,13 @@ export class Game {
     if (slide) {
       p.facing = pt(slide[0], slide[1]);
       p.pos = pt(p.pos.x + slide[0], p.pos.y + slide[1]);
-      // Thin ice is fast: a glide covers THIN_ICE.glide tiles a tick while there is ice under you, and
-      // every tile you cross takes the wear of a step.
-      for (let k = 1; this.shrine.gimmicks.thinIce && k < THIN_ICE.glide && this.board.tile(p.pos) === Tile.Ice; k++) {
+      // Fast ice (thin ice, and the ice cutters' floe): a glide covers more tiles a tick while there is ice under you.
+      // On thin ice every tile you cross takes the wear of a step.
+      const far = this.shrine.gimmicks.thinIce ? THIN_ICE.glide : this.board.glide;
+      for (let k = 1; k < far && this.board.tile(p.pos) === Tile.Ice; k++) {
         const on = slideStep(this.board, p.pos, p.facing.x, p.facing.y, 1, 1, Mover.Walker);
         if (!on) break;
-        this.glided.push(p.pos.y * this.board.width + p.pos.x);
+        if (this.shrine.gimmicks.thinIce) this.glided.push(p.pos.y * this.board.width + p.pos.x);
         p.facing = pt(on[0], on[1]);
         p.pos = pt(p.pos.x + on[0], p.pos.y + on[1]);
       }

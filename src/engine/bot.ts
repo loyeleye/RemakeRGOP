@@ -146,7 +146,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
 const SLAB_WORTH = 3, SLAB_NEAR = 7;
 const sunkBoards = new WeakMap<Game, Map<string, { version: number; board: Board }>>();
 
-/** The board as it would be with this quarter's gates open as well. */
+/** The board as it would be with somebody on this quarter's slab: its gates open, and the arches beside it shut. */
 function sunkBoard(game: Game, q: string): Board {
   let all = sunkBoards.get(game);
   if (!all) sunkBoards.set(game, (all = new Map()));
@@ -154,6 +154,7 @@ function sunkBoard(game: Game, q: string): Board {
   if (had?.version === b.version) return had.board;
   const board = new Board(b.width, b.height, [...b.tiles]);
   for (const g of game.gates) if (plateQuarter(g.dx, g.dy) === q) board.tiles[g.p.y * b.width + g.p.x] = Tile.Gate;
+  for (const a of game.waysIn) if (a.beside.includes(q)) board.tiles[a.p.y * b.width + a.p.x] = Tile.Wall;
   all.set(q, { version: b.version, board });
   return board;
 }

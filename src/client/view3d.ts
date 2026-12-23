@@ -28,12 +28,14 @@ import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, gr
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
-import { clipToScreen } from "./project.js";
+import { clipToScreen, frameBox } from "./project.js";
 import { StagWoodView } from "./stagWood.js";
 import { BASTION_Y, BastionView } from "./bastion.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
+import { FloeView } from "./floeView.js";
+import { CastleView, castleStairs } from "./castleView.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -128,6 +130,11 @@ export class Camera {
 
   private minScale(board: Board) {
     return Math.min(this.w / (board.width + 44), this.h / (board.height + 44));
+  }
+
+  /** Where the camera would look, and how close, to have this box of tiles whole on the screen inside a margin (in pixels). */
+  viewOf(box: { x0: number; y0: number; x1: number; y1: number }, margin: { top: number; bottom: number; side: number }) {
+    return frameBox(box, { w: this.w, h: this.h, fov: THREE.MathUtils.degToRad(FOV), pitch: PITCH }, margin);
   }
 
   phoneZoom() {
@@ -2077,6 +2084,7 @@ export class World {
   /** The lit circle: its stones and the ground of its rush. */
   private circle: LitCircleView | null = null;
   private garden: GardenView | null = null;
+  private castle: CastleView | null = null;
   private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
   /** Lighthouse Point: the lighthouse, the Ferry and its docks, each island's value over its brazier, and the nightshades. */
   /** Lighthouse Point: how high the Ferry's deck is over the water, for whoever rides it (it goes by which boat is drawn). */
@@ -4511,6 +4519,7 @@ export class World {
         return mesh;
       };
       // The drowned road's ends: a ring of pale stones on the shore, half sunk, where a mask goes under. Everyone sees them.
+      // To a mask they are lit, and main.ts's drawRoadMark lays a glow on them.
       const roads = new THREE.Group(), stone = new THREE.MeshStandardMaterial({ color: "#c9cdd6", roughness: 0.9, emissive: "#3a4660", emissiveIntensity: 0.5 });
       const ends: { x: number; y: number }[] = [];
       isles.dark.forEach((_, k) => {
@@ -4548,6 +4557,7 @@ export class World {
     }
     this.sweep.ground.visible = !mask;
     this.sweep.glare.visible = mask;
+    ((this.sweep.roads.children[0] as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined)?.emissive.set(mask ? "#c9d6f2" : "#3a4660");
     // A diving mask's trail: bubbles welling up along the road behind where it has got to, the newest the most.
     const bub = this.sweep.bubbles, m4 = new THREE.Matrix4();
     let n = 0;
@@ -6052,6 +6062,7 @@ export class World {
     this.stagWood = null;
     this.fort = null;
     this.fortOpen.clear();
+    this.castle = null;
     this.garden = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
@@ -6110,7 +6121,7 @@ export class World {
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
-    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : th.quarry ? 1.2 : th.fort ? BASTION_Y : 0.7;
+    HIGH_Y = forge || shrine.gimmicks.harvest || shrine.gimmicks.floe || shrine.gimmicks.castle ? 1.5 : th.quarry ? 1.2 : th.fort ? BASTION_Y : 0.7;
     this.ledged = th.quarry ? ledgeTiles(b) : null;
     this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y, withModel) : null;
     if (this.sluice) {
@@ -6163,11 +6174,24 @@ export class World {
       this.fort = new BastionView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), withModel, (path) => tex(path, 1));
       this.fort.heights.forEach((y, i) => this.slideY.set(i, y));
       g.add(this.fort.root);
-    } else if (!bars) g.add(floor);
+    }
+    // The ice cutters' floe is one sculpted piece of its own: ground, cliffs and all it carries (floeView.ts).
+    const floe = shrine.gimmicks.floe ? new FloeView(shrine, this.low, HIGH_Y, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), withModel, tex) : null;
+    if (floe) {
+      g.add(floe.root);
+      for (const [i, y] of floe.ground.stand) this.slideY.set(i, y);
+    }
+    if (!bars && !floe && !th.fort) g.add(floor);
     if (shrine.gimmicks.stags) {
       this.stagWood = new StagWoodView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
       g.add(this.stagWood.root);
       floor.material.map = this.stagWood.ground;
+    }
+    if (shrine.gimmicks.castle) {
+      this.castle = new CastleView(shrine, this.low, HIGH_Y, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), ring, withModel, tex);
+      g.add(this.castle.root);
+      floor.material.map = this.castle.ground;
+      for (const [i, y] of castleStairs(shrine, HIGH_Y)) this.slideY.set(i, y);
     }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
@@ -6196,7 +6220,7 @@ export class World {
       segments: this.low ? 128 : 220,
     });
     island.position.y = -0.03;
-    if ((!drawnSky || wide) && !th.fort) g.add(island);
+    if ((!drawnSky || wide) && !floe && !th.fort) g.add(island);
     if (wide) {
       // The shoulder is planted: snowy shrubs and firs round a town, the theme's own trees round a maze.
       // Nothing stands on the board itself or within a few tiles of it.
@@ -6381,12 +6405,12 @@ export class World {
     const tiers: [number, number, number][] = [[0.9, 0.24, -4.5], [2.6, 0.2, -6.5], [4.3, 0.17, -3.6]];
     const fallU = { value: 0 };
     this.timeUniforms.push(fallU);
-    const falls = th.particles !== "embers" && !th.fort;
+    const falls = th.particles !== "embers" && !floe && !th.fort;
     const tierList: { x: number; y: number; z: number; r: number; group: THREE.Group }[] = [];
     // Each island turns its tiers a different way so no two look alike.
     const spin = [...shrine.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) * 0.37;
     // (The fort stands alone, so that its star shape shows against the clouds.)
-    if (!th.valley && !th.fort) tiers.forEach(([a0, size, ty], i) => {
+    if (!th.valley && !floe && !th.fort) tiers.forEach(([a0, size, ty], i) => {
       const a = a0 + spin;
       const e = edge(a);
       // Sized by the core, not the board: a tentacle island's board is mostly sky.
@@ -6453,16 +6477,17 @@ export class World {
         curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
       }
     // (The stags' wood grows right out to the cliff, with no kerb; the garden has its own brick wall.)
-    if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden && !this.fort) {
+    if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden && !floe && !this.fort) {
       const curb = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
-        new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
+        // (The castle's is pale, like its walls.)
+        shrine.gimmicks.castle ? new THREE.MeshStandardMaterial({ color: "#d9c69c", roughness: 0.9 }) : curbMat,
       );
       curb.castShadow = curb.receiveShadow = true;
       g.add(curb);
     }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky || bars || this.stagWood || this.fort || shrine.gimmicks.circle || shrine.gimmicks.garden ? 0 : 4); k++) {
+    for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden || shrine.gimmicks.castle || floe || this.fort ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6477,7 +6502,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !this.fort) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !floe && !this.fort && !shrine.gimmicks.castle) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null, quarryLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -6729,6 +6754,10 @@ export class World {
         if (this.stagWood && (t === Tile.Wall || isBush(b, y * W + x))) continue;
         // The lit circle's stones, tors and boulders are drawn by its own view.
         if ((t === Tile.Rock || t === Tile.Wall) && shrine.gimmicks.circle) continue;
+        // The floe stands its own cut ice and steps (floeView.ts).
+        if (floe && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair)) continue;
+        // The castle builds its own walls, stairs, gates and yard (castleView.ts).
+        if (shrine.gimmicks.castle && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.Gate)) continue;
         // The garden plants its own hedges, beds and trees (garden.ts).
         if (t === Tile.Rock && shrine.gimmicks.garden) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
@@ -6921,7 +6950,7 @@ export class World {
     }
     if (this.lagoon) this.addBeach(b, g, this.lagoon, coast);
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
-      if (bars) continue;
+      if (bars || floe) continue;
       if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
       const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : kind === Tile.Water && shrine.gimmicks.harvest?.isles ? 5 : ice0;
@@ -7019,7 +7048,7 @@ export class World {
     const cz = this.worldZ(b, c.y);
     // The height of the ground at the middle: 0 on a level map, the top tier on Lighthouse Point. The fire and its light stand on it.
     const lift = this.groundY(b, c.x, c.y);
-    const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
+    const daisMat = new THREE.MeshStandardMaterial(shrine.gimmicks.castle ? { map: tex("textures/castle-walk.webp", 1), color: "#cdb68c", roughness: 0.9 } : { map: floorTex, color: "#9a8f9c", roughness: 0.85 });
     // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
     for (const [r, h] of shrine.gimmicks.harvest ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.1, h, 72), daisMat);
@@ -7397,8 +7426,9 @@ export class World {
     // (A new round starts the count again.)
     for (const [q, until] of this.fortOpen) if (until < snap.tick || until > snap.tick + hold) this.fortOpen.delete(q);
     for (const q of trod) this.fortOpen.set(q, snap.tick + hold);
-    const open = new Set(this.fortOpen.keys());
+    const held = new Set(this.fortOpen.keys()), open = new Set(held);
     for (const o of [...snap.players, ...snap.wisps]) if (b.tile({ x: o.x, y: o.y }) === Tile.Gate) open.add(quarterOf(o.x - c.x, o.y - c.y));
+    this.fort!.arches(held, (x, y) => [...snap.players, ...snap.wisps].some((o) => o.x === c.x + x && o.y === c.y + y), time, dt);
     this.fort!.update(open, trod, time, dt);
   }
 
@@ -8479,6 +8509,18 @@ export class World {
 
   private refreshBrazier() {
     this.brazierSlot.clear();
+    if (this.castle) {
+      // The castle's beacon: an iron bowl on a round of its own stone.
+      const slot = this.brazierSlot;
+      withModel("castle-rise/beacon", (o) => {
+        slot.clear();
+        // Its bed of coals.
+        const coals = new THREE.Mesh(new THREE.CircleGeometry(1.12, 32), new THREE.MeshBasicMaterial({ color: "#ff8a2a" }));
+        coals.rotation.x = -Math.PI / 2;
+        coals.position.y = 1.72;
+        slot.add(o, coals);
+      });
+    }
     const model = models.brazier;
     if (model) {
       const m = model.clone();
@@ -8925,6 +8967,7 @@ export class World {
         this.mists[i]!.rotation.y = time * 0.05 * (i % 2 ? 1 : -1);
       });
     }
+    if (portcullis) this.castle?.update(st.snap, st.t, time, portcullis);
     this.stagWood?.update(st.prev, st.snap, st.t, time, st.me < 0);
     if (st.snap.moss) {
       const seen = new Set<number>();
@@ -9471,9 +9514,12 @@ export class World {
       // Cascade Falls: they slide down the ledge's face into a dry channel, and are on their feet again on its bed.
       const dropping = moving && !!this.sluice?.drops(p.px, p.py, p.x, p.y), slope = dropping ? this.groundY(b, x, y) : 0;
       const sliding = dropping && slope < HIGH_Y * 0.92 && slope > HIGH_Y * 0.12;
-      rig.slide = approach(rig.slide, sliding ? 1 : 0, sliding ? 18 : 11, dt);
+      // The ice cutters' floe: they sit back down an ice slide, and glide in a crouch over the ice.
+      const chute = moving && !!this.gimmicks.floe && !!(slideDir(b.tile({ x: p.px, y: p.py })) || slideDir(b.tile({ x: p.x, y: p.y }))), glide = moving && !!this.gimmicks.floe && p.slid;
+      const sit = sliding || chute ? 1 : glide ? 0.4 : 0;
+      rig.slide = approach(rig.slide, sit, sit ? 18 : 11, dt);
       if (rig.slide < 0.01) rig.slide = 0;
-      if (sliding) moving = false;
+      if (sit) moving = false;
       rig.facing = lerpAngle(rig.facing, face, aloft ? 0.5 : time < rig.anim.strikeUntil ? 0.4 : 0.18);
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;

@@ -5,7 +5,7 @@
 
 import * as THREE from "three";
 import { Tile, type Board } from "../engine/board.js";
-import { quarterOf } from "../engine/game.js";
+import { plateArches, quarterOf } from "../engine/game.js";
 import type { Shrine } from "../engine/maps.js";
 import type { LoadModel } from "./litCircle.js";
 import { asPlant } from "./seeThrough.js";
@@ -15,7 +15,7 @@ export const BASTION_Y = 1.5;
 const DITCH = 0.75;
 /** The ring round the fire, from the centre, and the first tile of it that sinks (tools/old-bastion-plan.py). */
 const RING = 7, SINKS = 5;
-const SUNK = 2.6;
+const SUNK = 2.6, RISEN = 1.6;
 
 const hash = (x: number, y: number, k = 0) => {
   const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453;
@@ -42,6 +42,8 @@ const CUT: P[] = [[-13.5, -11.5], [-13.5, -14.5], [-11.5, -14.5], [-11.5, -19.5]
 const TURNS: ((p: P) => P)[] = [(p) => p, ([x, y]) => [-y, x], ([x, y]) => [-x, -y], ([x, y]) => [y, -x]];
 
 interface Section { q: string; body: THREE.Group; down: number }
+/** One tile of a way in: the stone that rises there, whether it is shut, and how far up it is. */
+interface Stone { x: number; y: number; beside: [string, string]; body: THREE.Group; shut: boolean; up: number }
 interface Slab { q: string; body: THREE.Group; glow: THREE.MeshBasicMaterial }
 
 export class BastionView {
@@ -50,6 +52,7 @@ export class BastionView {
   readonly heights = new Map<number, number>();
   private sections: Section[] = [];
   private slabs: Slab[] = [];
+  private stones: Stone[] = [];
   private dust: THREE.InstancedMesh;
   private puffs: { x: number; z: number; from: number }[] = [];
   private b: Board;
@@ -91,10 +94,11 @@ export class BastionView {
     this.stairs(tile);
     this.walls(tile);
     this.ring(tile);
+    if (shrine.gimmicks.plateShuts) this.rising(shrine.gimmicks.plateShuts);
     this.plates(tile);
     this.dressing(tile, standing);
 
-    this.dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 1), new THREE.MeshBasicMaterial({ color: "#e8d3b4", transparent: true, opacity: 0.4, depthWrite: false }), low ? 24 : 60);
+    this.dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 1), new THREE.MeshBasicMaterial({ color: "#e8d3b4", transparent: true, opacity: 0.4, depthWrite: false }), low ? 48 : 90);
     this.dust.frustumCulled = false;
     this.dust.visible = false;
     this.root.add(this.dust);
@@ -342,6 +346,29 @@ export class BastionView {
         this.root.add(body);
         this.sections.push({ q: quarterOf(sx, sy), body, down: 0 });
       }
+  }
+
+  /** The stones that rise in the ways in: one to a tile, so that a gap is left only where somebody stands. */
+  private rising(shuts: { ring: number; half: number }) {
+    for (const a of plateArches(shuts)) {
+      const body = new THREE.Group(), side = Math.abs(a.dx) === shuts.ring;
+      this.stand("sinking-wall", [at(a.dx, 0, a.dy, side ? (a.dx < 0 ? -Math.PI / 2 : Math.PI / 2) : a.dy < 0 ? Math.PI : 0, 1.02, RISEN + hash(a.dx, a.dy, 18) * 0.12, 0.8)], "#e0cfa6", undefined, body);
+      body.visible = false;
+      this.root.add(body);
+      this.stones.push({ x: a.dx, y: a.dy, beside: a.beside, body, shut: false, up: 0 });
+    }
+  }
+
+  /** Raise and sink the stones in the ways in. `held` holds the quarters whose slab is working, and `taken` says whether anyone, or a wisp, is on a tile. */
+  arches(held: ReadonlySet<string>, taken: (x: number, y: number) => boolean, time: number, dt: number) {
+    for (const s of this.stones) {
+      const want = s.beside.some((q) => held.has(q)), was = s.up;
+      if (want !== s.shut && (!want || !taken(s.x, s.y))) s.shut = want;
+      s.up = clamp(s.up + (s.shut ? 1 : -1) * dt * 2.6);
+      if ((was === 0 && s.up > 0) || (was === 1 && s.up < 1)) this.puffs.push({ x: s.x, z: s.y, from: time });
+      s.body.position.y = -(RISEN + 0.2) * (1 - smooth(s.up));
+      s.body.visible = s.up > 0;
+    }
   }
 
   /** The four slabs, each with a line of light round it that shows while its corner is down. */

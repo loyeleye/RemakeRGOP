@@ -774,11 +774,29 @@ body.hv-nostaff .hv-bar { right: 16px; bottom: 14px; }
 body.hv-nostaff.touch .hv-bar { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); }
 body.hv-nostaff .pad { margin-bottom: 90px; }
 body.hv-nostaff.touch .pad { margin-bottom: 98px; }
+/* An upright phone fits three of a mask's buttons beside the stick, set a little closer (smaller, on the narrowest). By an
+   end of the drowned road there are two more, one for each way it goes: those stand over the stick, clear of a kept item. */
+@media (max-width: 639px) and (orientation: portrait) {
+  body.hv-nostaff.touch .hv-bar { gap: 8px; }
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] { position: fixed; left: 14px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 146px); }
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] + .hv-btn[data-k^="dive"] { left: 86px; }
+}
+@media (max-width: 385px) and (orientation: portrait) {
+  body.hv-nostaff.touch .hv-bar { gap: 6px; }
+  body.hv-nostaff.touch .hv-btn:not([data-k^="dive"]) { width: 54px; height: 54px; }
+  body.hv-nostaff.touch .hv-btn.big { width: 76px; height: 76px; }
+}
+/* Sideways, the line of help lies beside the three, so the two stand over them, to the left of Run and any kept item. */
+@media (max-height: 480px) and (orientation: landscape) {
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] { position: fixed; right: 248px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 96px); }
+  body.hv-nostaff.touch .hv-btn[data-k^="dive"] + .hv-btn[data-k^="dive"] { right: 172px; }
+}
 .hv-btn { position: relative; width: 64px; height: 64px; padding: 0; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 2px; color: #e9e0ff; background: radial-gradient(circle at 50% 32%, rgba(64, 44, 96, 0.96), rgba(22, 14, 34, 0.95) 72%); border: 2px solid rgba(201, 182, 255, 0.62); box-shadow: 0 4px 14px #0008; font: 700 11px/1 var(--f-ui, system-ui), system-ui, sans-serif; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; --tone: #c9b6ff; }
 .hv-btn .ico { width: 26px; height: 26px; display: block; }
 .hv-btn .ico svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .hv-btn .ico svg .fill { fill: currentColor; stroke: none; }
-.hv-btn .lab { letter-spacing: 0.02em; text-shadow: 0 1px 2px #000; }
+/* The word hangs on a small plate over the foot of the rim, so it can run wider than the circle is there. */
+.hv-btn .lab { position: absolute; z-index: 2; left: 50%; bottom: -5px; transform: translateX(-50%); padding: 2px 6px 3px; border-radius: 7px; background: rgba(12, 8, 20, 0.92); border: 1px solid rgba(201, 182, 255, 0.45); letter-spacing: 0.01em; white-space: nowrap; }
 .hv-btn.big { width: 76px; height: 76px; font-size: 13px; }
 .hv-btn.big .ico { width: 32px; height: 32px; }
 .touch .hv-btn.big { width: 84px; height: 84px; }
@@ -787,18 +805,25 @@ body.hv-nostaff.touch .pad { margin-bottom: 98px; }
 .hv-btn:active:not(.off) { transform: scale(0.94); }
 /* Armed, waiting for the tap that aims it. */
 .hv-btn.on { background: #c9b6ff; color: #1a1024; border-color: #fff; box-shadow: 0 0 0 3px rgba(201, 182, 255, 0.45), 0 4px 14px #0008; }
-.hv-btn.on .lab { text-shadow: none; }
+.hv-btn.on .lab { color: #fff; border-color: #fff; }
 /* Kindle is the defender's, and takes the colour of a defender's light. */
 .hv-btn.amber { color: #ffe0b0; border-color: rgba(255, 180, 90, 0.8); background: radial-gradient(circle at 50% 32%, rgba(104, 58, 16, 0.96), rgba(36, 19, 8, 0.95) 72%); --tone: #ffb45a; }
-/* A mask's face fills the button, with the word across its foot. Struck through, it is the mask coming off. */
+/* A mask's face fills the button. Struck through, it is the mask coming off. */
 .hv-btn.face .ico { position: absolute; inset: 2px; width: auto; height: auto; border-radius: 50%; overflow: hidden; }
 .hv-btn.face .ico img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hv-btn.face .ico::after { content: ""; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, rgba(12, 8, 20, 0.9) 70%); }
-.hv-btn.face .lab { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .hv-btn.strike .ico::before { content: ""; position: absolute; z-index: 1; left: 8%; right: 8%; top: 40%; height: 3px; border-radius: 2px; background: #ffb3a0; box-shadow: 0 0 0 1.5px rgba(12, 8, 20, 0.75); transform: rotate(-36deg); }
+/* A mask's own buttons are painted (ui/offspring/): black stone cracked with the light they have eaten (Ladi, 23 Dec), with the picture on it. */
+.hv-btn.skin { border: none; background: none; }
+.hv-btn.skin .ico, .touch .hv-btn.skin.big .ico { position: absolute; inset: 0; width: auto; height: auto; }
+.hv-btn.skin .ico img { display: block; width: 100%; height: 100%; }
+.hv-btn.skin .ico::after { content: none; }
+.hv-btn.skin.on { background: none; color: #e9e0ff; box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(201, 182, 255, 0.8); }
+.hv-btn.skin:hover:not(.off) .ico { filter: brightness(1.15); }
 /* Greyed, it can still be pressed: it says why. Its ring and its seconds stay bright. */
 .hv-btn.off { cursor: default; border-color: rgba(201, 182, 255, 0.28); box-shadow: none; }
-.hv-btn.off .ico, .hv-btn.off .lab { opacity: 0.42; }
+.hv-btn.off .ico { opacity: 0.42; }
+.hv-btn.off .lab { color: rgba(233, 224, 255, 0.55); }
 .hv-btn .ring { position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; background: conic-gradient(var(--tone) calc(var(--left, 0) * 360deg), rgba(255, 255, 255, 0.12) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
 .hv-btn .ring[hidden], .hv-btn .key[hidden] { display: none; }
 .hv-btn .key { position: absolute; top: -6px; left: -6px; min-width: 20px; padding: 1px 5px; border-radius: 5px; font: 700 11px/16px var(--f-ui, system-ui), system-ui; color: var(--ink); background: rgba(10, 8, 16, 0.9); border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset; }
@@ -902,6 +927,7 @@ body.mp-open #toast { visibility: hidden; }
   body.hv-hint #toast { bottom: calc(104px + var(--hv-note-h, 26px)); }
 }
 canvas#board.masked { filter: grayscale(1) contrast(1.08); }
+canvas#board.picking { cursor: pointer; }
 
 /* Dark Harvest: your mask put out by a defender. A white flash from the middle of the screen, fading out. */
 .put-out-flash {

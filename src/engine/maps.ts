@@ -18,7 +18,9 @@ import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPla
 import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
 import { BASTION_FOUR, BASTION_THREE, BASTION_TWO } from "./oldBastionPlan.js";
+import { CASTLE_FOUR, CASTLE_THREE, CASTLE_TWO } from "./castleRisePlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
+import { GLACIER_FOUR, GLACIER_THREE, GLACIER_TWO } from "./glacierPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
@@ -175,6 +177,8 @@ export interface Gimmicks {
    * from the centre: a vent blows on the ticks where tick % every === phase.
    */
   blowholes?: { every: number; warn: number; at: [number, number, number, number, number][] };
+  /** A whole castle, drawn by castleView.ts: the high ground is a wall you can walk along. A portcullis someone held up drops once they step out. */
+  castle?: boolean;
   /** Portcullises change every this many ticks: east and west gates open while north and south are shut, then the other way. */
   portcullis?: number;
   /** Side doors (`=`) in a town wall: the north one stands open for this many ticks, then the south one, never both. */
@@ -204,6 +208,11 @@ export interface Gimmicks {
   plates?: boolean;
   /** With `plates`: a slab need only be stepped on, and its gates then stay open this many ticks after the last foot leaves it. */
   plateHold?: number;
+  /**
+   * With `plateHold`: the four ways into the ring round the fire, `ring` tiles out and `half` tiles to each side of the
+   * middle. While a corner is open, stone stands in the two ways in beside it (never on anyone, or on a wisp).
+   */
+  plateShuts?: { ring: number; half: number };
   /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
   drawbridges?: boolean;
   /** Thin ice: every ice tile cracks a little each time someone steps onto it, breaks to water once they step off the last time, and freezes back later. */
@@ -212,6 +221,11 @@ export interface Gimmicks {
   harvest?: HarvestPlan;
   /** A town wall round the board: its corners, in tiles from the centre. */
   townWall?: [number, number][];
+  /**
+   * The ice cutters' floe, drawn whole by floeView.ts: high ice shelves with ice slides down to a frozen pool. Its ice is
+   * fast: anyone on it slides `glide` tiles a tick (a run is two).
+   */
+  floe?: { glide: number };
   /** Lanterns (`L`) light when a wisp passes beside them; each lantern-lit bridge (`G`) is only there while its nearest lantern burns. */
   lanterns?: boolean;
   /**
@@ -1149,6 +1163,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
+    // The redesign of Castle Rise (Ladi, 23 Dec).
+    id: "castle-keep",
+    name: "Castle Rise",
+    blurb: "A castle in the sky, with the fire in its inner yard. The gold gates, east and west, open for 6 seconds, then the blue ones, north and south. The stairs over the wall are always open, and you can pull a wisp over the wall anywhere.",
+    tracedCoast: true,
+    rings: [],
+    many: { three: CASTLE_THREE, four: CASTLE_FOUR },
+    gimmicks: { castle: true, portcullis: 10 },
+    highSpawns: true,
+    farSpawns: { band: [11, 14], share: 0.15 },
+    // Outside a corner wall, where only a few places see it through the gap.
+    alcoves: { spots: CASTLE_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    rows: [],
+    fullRows: CASTLE_TWO.rows,
+  },
+  {
     id: "night-glade",
     name: "Night Glade",
     blurb: "A long moonlit ridge lying across the sky. Old trees and two linked moon ponds: a wisp that flies into one comes out of the other, still going the same way.",
@@ -1228,18 +1259,35 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // The redesign of Old Bastion, beside the old map until Ladi has played it (then it goes in REPLACED_BY).
     id: "bastion-star",
     name: "Old Bastion (new)",
-    blurb: "A broken star fort over the clouds. Run over a stone slab and a corner of the ring round the fire sinks into the ground for a few seconds: a short way in, for anyone.",
+    blurb: "A broken star fort over the clouds. Run over a stone slab and a corner of the ring round the fire sinks for a few seconds, while stone rises in the two arches beside it: one way in opens, two shut.",
     tracedCoast: true,
     rings: [],
     highSpawns: true,
     spawnBand: [6, 12],
     farSpawns: { band: [13, 99], share: 0.3 },
     alcoves: { spots: BASTION_TWO.alcoves!, share: 0.1 },
-    gimmicks: { plates: true, plateHold: 10 },
+    gimmicks: { plates: true, plateHold: 10, plateShuts: { ring: 7, half: 2 } },
     wisps: 3,
     rows: [],
     fullRows: BASTION_TWO.rows,
     many: { three: BASTION_THREE, four: BASTION_FOUR },
+  },
+  {
+    // The redesign of Glacier, beside the old one while Ladi tries it.
+    id: "glacier-floe",
+    name: "Glacier (new)",
+    blurb: "An ice floe where cutters saw blocks from the glacier. Take the ice slide from your shelf and you skate all the way to the fire, faster than you can run; let go of a wisp on ice and it skates on too. Two sets of steps lead back up.",
+    tracedCoast: true,
+    rings: [],
+    many: { three: GLACIER_THREE, four: GLACIER_FOUR },
+    gimmicks: { floe: { glide: 3 } },
+    highSpawns: true,
+    farSpawns: { band: [11, 15], share: 0.2 },
+    // Behind a stack of cut ice, where only a few places near the fire see it.
+    alcoves: { spots: GLACIER_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    rows: [],
+    fullRows: GLACIER_TWO.rows,
   },
   {
     id: "old-bastion",
@@ -2403,6 +2451,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);
   // Harvest Cross's hills roll; Lighthouse Point's tiers are climbed by their stairs.
+  board.glide = def.gimmicks?.floe?.glide ?? 1;
   board.gentle = !!def.gimmicks?.harvest && !def.gimmicks.harvest.isles;
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) tiles[(board.center.y + dy) * width + board.center.x + dx] = Tile.Brazier;
@@ -2830,6 +2879,7 @@ export const REPLACED_BY: Record<string, string> = {
   "misty-stones": "misty-moor",
   "blossom-garden": "blossom-lawn",
   "night-glade": "night-wood",
+  "castle-rise": "castle-keep",
 };
 
 /** Is this map on the lobby's list for a room of this many guilds? An old map is not, where its new version seats them. */

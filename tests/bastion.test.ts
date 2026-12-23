@@ -62,6 +62,39 @@ describe("the broken star fort", () => {
     expect(isOpen(-1, -1)).toBe(false);
   });
 
+  it("while a corner is down the two arches beside it are shut, and the far two stay open", () => {
+    const g = new Game(fort(2), crew(2), 1), b = g.board, c = b.center;
+    const shut = () => [[0, -7], [-7, 0], [7, 0], [0, 7]].map(([x, y]) => [-2, -1, 0, 1, 2].every((k) => b.tile(pt(c.x + x! + (x ? 0 : k), c.y + y! + (x ? k : 0))) === Tile.Wall));
+    for (const w of g.wisps) (w.pos = pt(c.x + 12, c.y)), (w.target = null);
+    g.players[1]!.pos = pt(c.x + 13, c.y);
+    g.players[0]!.pos = slab(b, -1, -1);
+    g.step();
+    expect(shut()).toEqual([true, true, false, false]);
+    g.players[0]!.pos = pt(c.x - 13, c.y);
+    for (let k = 0; k < 11; k++) g.step();
+    expect(shut()).toEqual([false, false, false, false]);
+  });
+
+  it("stone never rises under anyone, but shuts behind them; and the fire can be reached whichever slabs are down", () => {
+    const g = new Game(fort(4), crew(4), 1), b = g.board, c = b.center, arch = pt(c.x, c.y - 7);
+    for (const w of g.wisps) (w.pos = pt(c.x + 12, c.y)), (w.target = null);
+    const away = [pt(c.x + 13, c.y), pt(c.x - 13, c.y), pt(c.x, c.y + 13)];
+    g.players.forEach((p, i) => (p.pos = i === 0 ? slab(b, -1, -1) : i === 1 ? arch : away[i - 2]!));
+    g.step();
+    expect([b.tile(arch), b.tile(pt(arch.x + 1, arch.y))]).toEqual([Tile.Floor, Tile.Wall]);
+    g.players[1]!.pos = pt(c.x, c.y - 5);
+    g.step();
+    expect(b.tile(arch)).toBe(Tile.Wall);
+    const quarters: [number, number][] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (let mask = 1; mask < 16; mask++) {
+      const h = new Game(fort(4), crew(4), 1);
+      h.players.forEach((p, i) => (p.pos = mask & (1 << i) ? slab(h.board, ...quarters[i]!) : pt(c.x + 14, c.y)));
+      h.step();
+      const d = walk(h.board, h.shrine.starts[0]![0]!);
+      expect(d.has(`${c.x + 4},${c.y}`)).toBe(true);
+    }
+  });
+
   it("a corner never rises under anyone, or under a wisp", () => {
     const g = new Game(fort(2), crew(2), 1), b = g.board, gap = corner(b, 1, 1), out = pt(b.center.x - 13, b.center.y);
     g.players[1]!.pos = pt(b.center.x + 13, b.center.y);
