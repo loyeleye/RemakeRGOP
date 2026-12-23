@@ -1,5 +1,5 @@
 /**
- * The new Night Glade, drawn whole and the same turned half round: the trees round the rim and the great tree's roots
+ * The new Night Glade for two guilds (three and four have their own boards, in stagBoards.ts), drawn whole and the same turned half round: the trees round the rim and the great tree's roots
  * (`#`), low bushes and boulders (`o`), and the track the two lantern stags run on. The bushes hold wisps back but a
  * staff reaches over them, and they are shaped into alcoves: from most places a wisp in one catches on the bushes, but
  * from a few spots a pull slides it out, which saves the run round to it.
@@ -57,7 +57,7 @@ export const GLADE_ROWS = [
 ];
 
 /** The stags' track, tile by tile and clockwise, as offsets from the brazier. The second half is the first turned half round. */
-export const STAG_TRACK: readonly (readonly [number, number])[] = [
+const STAG_TRACK: readonly (readonly [number, number])[] = [
   [0, -6], [1, -6], [2, -7], [3, -7], [4, -7], [5, -7], [6, -8], [7, -8], [8, -8], [9, -8],
   [10, -9], [11, -9], [12, -9], [13, -9], [14, -9], [15, -8], [16, -8], [17, -7], [18, -6], [19, -5],
   [19, -4], [18, -3], [18, -2], [17, -1], [17, 0], [16, 1], [15, 2], [14, 2], [13, 2], [12, 3],
@@ -83,15 +83,27 @@ const ALCOVES_NORTH: readonly (readonly [number, number])[] = [
   [-20, -4], [28, -4], [26, -3], [27, -3], [28, -3], [25, -2], [26, -2], [27, -2], [28, -2], [-12, -1], [-11, -1], [24, -1],
   [25, -1], [26, -1], [27, -1], [28, -1],
 ];
-export const ALCOVES = [...ALCOVES_NORTH, ...ALCOVES_NORTH.map(([x, y]) => [-x, -y] as const)];
+const ALCOVES = [...ALCOVES_NORTH, ...ALCOVES_NORTH.map(([x, y]) => [-x, -y] as const)];
 
-/** Where on the track the first stag stands as a round starts. The other is half a lap on. */
-export const STAG_START = 6;
+/** Where the stags run on one board, and the alcoves round about. */
+export interface StagCourse {
+  /** The track, tile by tile and clockwise, as offsets from the brazier. */
+  track: readonly (readonly [number, number])[];
+  /** Where on the track each stag stands as a round starts. */
+  starts: readonly number[];
+  /** The alcoves' ground, as offsets from the brazier. */
+  alcoves: readonly (readonly [number, number])[];
+}
+
+/** The two-guild board's course: two stags, half a lap apart. */
+export const GLADE_COURSE: StagCourse = { track: STAG_TRACK, starts: [6, 47], alcoves: ALCOVES };
+
 /** How many places behind its stag the first wisp of a line rides. */
 export const STAG_GAP = 2;
 
 /** The rules of the lantern stags. */
 export interface Stags {
+  course: StagCourse;
   /** Tiles a tick. */
   speed: number;
   /** A loose wisp this near a passing stag (Chebyshev) joins its line. */
@@ -104,19 +116,19 @@ export interface Stags {
   alcove: number;
 }
 
-const wrap = (i: number) => ((i % STAG_TRACK.length) + STAG_TRACK.length) % STAG_TRACK.length;
+const wrap = (c: StagCourse, i: number) => ((i % c.track.length) + c.track.length) % c.track.length;
 
 /** The tile at a place on the track, on a board with this centre. */
-export function trackTile(center: Pt, i: number): Pt {
-  const [x, y] = STAG_TRACK[wrap(i)]!;
+export function trackTile(course: StagCourse, center: Pt, i: number): Pt {
+  const [x, y] = course.track[wrap(course, i)]!;
   return { x: center.x + x, y: center.y + y };
 }
 
 /** The place on the track of the `k`th wisp (from 0) behind a stag at place `i`. */
-export const linePlace = (i: number, k: number) => wrap(i - STAG_GAP - k);
+export const linePlace = (course: StagCourse, i: number, k: number) => wrap(course, i - STAG_GAP - k);
 
 /** A stag's place on the track after moving on `by` tiles. */
-export const stagOn = (i: number, by: number) => wrap(i + by);
+export const stagOn = (course: StagCourse, i: number, by: number) => wrap(course, i + by);
 
 /** Is this tile a low bush, not a lone boulder? Bushes grow in clumps. */
 export function isBush(b: Board, i: number) {

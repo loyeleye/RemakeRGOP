@@ -1817,7 +1817,7 @@ const STAG_NEAR = 9;
  * where that banks it soonest. Undefined to play on as usual, when a loose wisp is the better bet.
  */
 function stagCommand(game: Game, me: Me, style: BotStyle, rand: () => number): Command | null | undefined {
-  const b = game.board, W = b.width, bank = bankDistances(b), speed = game.shrine.gimmicks.stags!.speed;
+  const b = game.board, W = b.width, bank = bankDistances(b), { speed, course } = game.shrine.gimmicks.stags!;
   const steps = (p: Pt) => bank[p.y * W + p.x]!;
   // Busy with a pull already.
   if (me.action.kind === "staff" && me.mode === "pull" && game.wisps[me.action.wisp]?.target && !game.onStag(me.action.wisp)) return undefined;
@@ -1828,7 +1828,7 @@ function stagCommand(game: Game, me: Me, style: BotStyle, rand: () => number): C
       const w = game.wisps[id]!;
       if (w.guild !== me.guild || mates.some((m) => m.action.kind === "staff" && m.action.wisp === id)) return;
       for (let t = 0; t <= STAG_AHEAD; t++) {
-        const at = trackTile(b.center, linePlace(s.i + speed * t, k)), d = steps(at);
+        const at = trackTile(course, b.center, linePlace(course, s.i + speed * t, k)), d = steps(at);
         if (d > STAG_NEAR) continue;
         // Whoever is nearer to where it passes has it.
         if (mates.some((m) => cheb(m.pos, at) < cheb(me.pos, at))) continue;

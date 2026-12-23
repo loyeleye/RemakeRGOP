@@ -11,7 +11,7 @@
 
 import { type SluiceEnd, type SluiceLayout, newSluice, sluiceLayout, sluiceTile, sluiceWet } from "./sluice.js";
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
-import { ALCOVES, STAG_START, STAG_TRACK, linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
+import { linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
 import { LIT_STONES, spawnField, type Shrine } from "./maps.js";
 import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, POINT_GOLD, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
@@ -997,7 +997,7 @@ export interface GameSnapshot {
   circle?: { lit: number; rush: number };
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
-  /** Sluice gates, north then south: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
+  /** Sluice gates, clockwise from the north: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
   sluice?: [number, number, number][];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
   lamps?: number[];
@@ -1327,7 +1327,7 @@ export class Game {
     if (gm.sundial) this.setShade();
     if (gm.sluice) {
       this.sluice = sluiceLayout(shrine.board, gm.sluice);
-      this.sluiceEnds = newSluice();
+      this.sluiceEnds = newSluice(gm.sluice);
     }
     if (gm.lanterns) {
       // Every lantern starts lit, so the first crossing is there to be seen.
@@ -1359,7 +1359,7 @@ export class Game {
       this.bridges = bridgeLayout(shrine.board);
       this.setBridges();
     }
-    if (gm.stags) this.stags = [0, STAG_TRACK.length / 2].map((k) => ({ i: STAG_START + k, line: [] }));
+    if (gm.stags) this.stags = gm.stags.course.starts.map((i) => ({ i, line: [] }));
     if (gm.sandbars) this.floats = floatSpots(shrine.board);
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
@@ -1790,16 +1790,11 @@ export class Game {
       w.target = null;
       // Loose on a pool when the tide runs: it drifts a tile in or out.
       if (this.sluice && !held) this.floatDown(w);
-      const { tide, current } = this.shrine.gimmicks;
-      if ((tide || current) && !held && this.board.tile(w.pos) === Tile.Water) {
+      const { tide } = this.shrine.gimmicks;
+      if (tide && !held && this.board.tile(w.pos) === Tile.Water) {
         const c = this.board.center;
-        const dir = tide && tideIn(this.tick, tide) ? 1 : -1;
-        // The tide runs in or out; a stream runs clockwise round the brazier (y grows south).
-        // The stream steps along one axis, the tangent of whichever side of the brazier it is on.
-        const ox = w.pos.x - c.x, oy = w.pos.y - c.y;
-        const northSouth = Math.abs(oy) >= Math.abs(ox);
-        const tx = tide ? dir * sign(c.x - w.pos.x) : northSouth ? -sign(oy) : 0;
-        const ty = tide ? dir * sign(c.y - w.pos.y) : northSouth ? 0 : sign(ox);
+        const dir = tideIn(this.tick, tide) ? 1 : -1;
+        const tx = dir * sign(c.x - w.pos.x), ty = dir * sign(c.y - w.pos.y);
         const mv = (tx || ty) && wispMove(this.board, w.pos, tx, ty, Math.abs(c.x - w.pos.x), Math.abs(c.y - w.pos.y));
         if (mv && !mv.bounce) w.pos = pt(w.pos.x + mv.step[0], w.pos.y + mv.step[1]);
       }
@@ -3202,9 +3197,9 @@ export class Game {
     if (roll < stags.tail) {
       const s = this.stags[this.rng.int(this.stags.length)]!;
       s.line.push(w.id);
-      w.pos = w.prev = trackTile(this.board.center, linePlace(s.i, s.line.length - 1));
+      w.pos = w.prev = trackTile(stags.course, this.board.center, linePlace(stags.course, s.i, s.line.length - 1));
     } else {
-      const c = this.board.center, free = ALCOVES.map(([x, y]) => pt(c.x + x, c.y + y)).filter((p) => !taken.has(key(p)));
+      const c = this.board.center, free = stags.course.alcoves.map(([x, y]) => pt(c.x + x, c.y + y)).filter((p) => !taken.has(key(p)));
       w.pos = w.prev = free[this.rng.int(free.length)]!;
     }
     w.target = w.skate = null;
@@ -3233,8 +3228,8 @@ export class Game {
     for (const s of this.stags) s.line = s.line.filter((id) => this.stagMay(this.wisps[id]!));
     for (const s of this.stags) {
       for (let k = 0; k < cfg.speed; k++) {
-        s.i = stagOn(s.i, 1);
-        const at = trackTile(c, s.i);
+        s.i = stagOn(cfg.course, s.i, 1);
+        const at = trackTile(cfg.course, c, s.i);
         for (const w of this.wisps) {
           if (cheb(w.pos, at) > cfg.reach || this.onStag(w.id) || !this.stagMay(w)) continue;
           if (w.staffAt !== undefined && this.tick - w.staffAt < cfg.again) continue;
@@ -3245,14 +3240,15 @@ export class Game {
           w.grip = Grip.Free;
         }
       }
-      s.line.forEach((id, k) => (this.wisps[id]!.pos = trackTile(c, linePlace(s.i, k))));
+      s.line.forEach((id, k) => (this.wisps[id]!.pos = trackTile(cfg.course, c, linePlace(cfg.course, s.i, k))));
     }
     for (const p of this.players) if (this.underStag(p.pos)) this.stepAside(p);
   }
 
   /** Is this tile under a stag? Each covers 3x3. */
   underStag(p: Pt) {
-    return this.stags.some((s) => cheb(p, trackTile(this.board.center, s.i)) <= 1);
+    const course = this.shrine.gimmicks.stags?.course;
+    return !!course && this.stags.some((s) => cheb(p, trackTile(course, this.board.center, s.i)) <= 1);
   }
 
   /** Slides someone in a stag's way to the nearest open ground, the side they were heading for if there's a choice. They keep hold of their wisp. */

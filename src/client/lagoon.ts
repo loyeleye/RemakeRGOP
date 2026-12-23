@@ -1,10 +1,10 @@
 // The island of a shrine whose sandbars flood (Gimmicks.sandbars): its sand, dunes and lagoon bed, the sea all round it
-// that the tide comes from, the two creeks that let the sea into the lagoon, the water that
+// that the tide comes from, the creeks that let the sea into the lagoon, the water that
 // rises and falls over it, and the stepping stones that always stand clear of it. The rules only know dry and flooded; the
 // slow rise in the last few ticks before a flood is drawn here, and it is a player's warning to get off.
 
 import * as THREE from "three";
-import { Tile, type Board } from "../engine/board.js";
+import { Mover, Tile, type Board } from "../engine/board.js";
 
 /** Heights, in tiles, of the water at low tide and at high tide, and of the sandbars between them. */
 const LOW = -0.46, HIGH = -0.05, BAR_MIDDLE = -0.33, BAR_EDGE = -0.24;
@@ -177,6 +177,36 @@ export function tidalCoast(b: Board): (a: number) => number {
   return (a) => { const f = (a / (Math.PI * 2)) * N, k = Math.floor(f); return at(soft, k) * (1 - f + k) + at(soft, k + 1) * (f - k); };
 }
 
+/** How far the sea's shelf reaches from the middle in direction `a`: the island's edge. A side with no beach keeps the round of the others. */
+export function tidalShelf(b: Board, coast: (a: number) => number): (a: number) => number {
+  const open = opensToSea(b);
+  let most = 0, any = false;
+  for (let k = 0; k < 90; k++) {
+    const a = (k / 90) * Math.PI * 2, d = b.width / 2;
+    most = Math.max(most, coast(a));
+    any ||= open(Math.round(b.center.x + Math.cos(a) * d), Math.round(b.center.y + Math.sin(a) * d));
+  }
+  return (a) => Math.max(coast(a), any ? most * 0.95 : 0) + duneWidth(a) + seaWidth(a);
+}
+
+/** Whether a spot off the board is open sea that the lagoon runs straight out into: going in to the middle from it, the first tile is water. */
+function opensToSea(b: Board): (x: number, y: number) => boolean {
+  const known = new Map<number, boolean>();
+  const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < b.width && y < b.height ? b.tiles[y * b.width + x]! : Tile.Edge);
+  return (x, y) => {
+    if (at(x, y) !== Tile.Edge) return false;
+    const key = (y + 200) * 1000 + x + 200;
+    let open = known.get(key);
+    if (open === undefined) {
+      const dx = x - b.center.x, dy = y - b.center.y, far = Math.hypot(dx, dy);
+      let t: Tile = Tile.Edge;
+      for (let d = Math.min(far, b.width); d > 0 && t === Tile.Edge; d -= 0.5) t = at(Math.round(b.center.x + (dx / far) * d), Math.round(b.center.y + (dy / far) * d));
+      known.set(key, (open = t === Tile.Water));
+    }
+    return open;
+  };
+}
+
 const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 const noise = (x: number, y: number) => {
   const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j);
@@ -184,15 +214,27 @@ const noise = (x: number, y: number) => {
 };
 
 export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: THREE.Texture, coast: (a: number) => number): Lagoon {
-  const W = b.width, H = b.height, group = new THREE.Group();
+  const W = b.width, H = b.height, group = new THREE.Group(), shelf = tidalShelf(b, coast);
   const tile = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x]! : Tile.Edge);
   const flooded = (x: number, y: number) => { const t = tile(x, y); return t === Tile.Water || t === Tile.Sandbar; };
   // The stepping stones: dry ground in the rules with lagoon close on both sides of it. The lagoon runs on
   // between and under them, so they are drawn as stones standing in water and not as paving on a bank.
-  const stones = new Set<number>();
-  const beside = (x: number, y: number, s: number) => [1, 2, 3].some((k) => flooded(x, y + s * k));
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tile(x, y) === Tile.Floor && Math.abs(x - b.center.x) > 4 && beside(x, y, 1) && beside(x, y, -1)) stones.add(y * W + x);
-  const wet = (x: number, y: number) => flooded(x, y) || (tile(x, y) === Tile.Floor && stones.has(y * W + x));
+  // They run out from the islet north, east, south and west, to each side that has a way across.
+  const stones = new Set<number>(), { x: cx, y: cy } = b.center;
+  const crossed = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([i, j]) => {
+    const mine: number[] = [];
+    if (!b.passable({ x: cx + i! * 7, y: cy + j! * 7 }, Mover.Walker) || flooded(cx + i! * 7, cy + j! * 7)) return false;
+    for (let out = 5; out < W / 2; out++)
+      for (let q = -2; q <= 2; q++) {
+        const x = cx + i! * out + j! * q, y = cy + j! * out + i! * q;
+        const beside = (s: number) => [1, 2, 3].some((k) => flooded(x + j! * s * k, y + i! * s * k));
+        if (tile(x, y) === Tile.Floor && beside(1) && beside(-1)) mine.push(y * W + x);
+      }
+    mine.forEach((k) => stones.add(k));
+    return mine.length > 0;
+  });
+  const sea = opensToSea(b);
+  const wet = (x: number, y: number) => flooded(x, y) || (tile(x, y) === Tile.Floor && stones.has(y * W + x)) || sea(x, y);
   const wx = (x: number) => x - W / 2 + 0.5, wz = (y: number) => y - H / 2 + 0.5;
   // How much of the ground round a spot (in tiles) is of a kind, 0 to 1, blurred so that every shore is a curve.
   const share = (x: number, y: number, is: (x: number, y: number) => boolean) => {
@@ -218,22 +260,30 @@ export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: 
   const RAYS = 120, far = Array.from({ length: RAYS }, (_, k) => {
     const a = (k / RAYS) * Math.PI * 2;
     let r = 0;
-    for (let d = 3; d < coast(a); d += 0.25) if (wet(Math.round(b.center.x + Math.cos(a) * d), Math.round(b.center.y + Math.sin(a) * d))) r = d;
+    // A pool further up the beach isn't the lagoon.
+    for (let d = 3; d < coast(a) && (!r || d < r + 3); d += 0.25) if (wet(Math.round(b.center.x + Math.cos(a) * d), Math.round(b.center.y + Math.sin(a) * d))) r = d;
     return r;
   });
   // The sea's floor, `out` tiles past the dunes: a flat the tide uncovers, a drop, a shelf, and a ragged reef at the edge.
-  const seabed = (out: number, x: number, z: number, wide: number) => {
+  const seabed = (out: number, x: number, z: number, left: number) => {
     const n = noise(x * 0.45 + 60, z * 0.45);
     const floor = -0.5 * smooth(out / 3.6) + (n - 0.5) * 0.14 * smooth(out) - 1.5 * smooth((out - 3) / 5);
     const reef = -0.85 + noise(x * 0.8, z * 0.8 + 90) * 0.75;
-    return floor + (reef - floor) * smooth((out - wide + 2.6) / 1.8);
+    return floor + (reef - floor) * smooth((2.6 - left) / 1.8);
   };
-  // How much a spot lies in one of the two creeks between lagoon and sea. They are ankle deep at high tide and damp at low
+  // How much a spot lies in one of the creeks between lagoon and sea. They are ankle deep at high tide and damp at low
   // tide, and cross the beach clear of the wrecks; the rules know nothing of them, because anyone can walk through.
+  // With two homes they run between them, and with more there is one beside each.
+  const two = crossed.filter(Boolean).length === 2;
   const creek = (x: number, z: number) => {
-    const s = z < 0 ? 1 : -1, up = Math.abs(z);
-    if (up < 5.5) return 0;
-    return smooth((1.7 - Math.abs(x * s - 4 - 0.5 * Math.sin((up - 7) * 0.7))) / 1.1);
+    let most = 0;
+    for (let k = 0; k < 4; k++) {
+      // Turned so that this creek runs up the board.
+      const up = [-z, x, z, -x][k]!, off = [x, z, -x, -z][k]!;
+      if (up < 5.5 || crossed[k] === two) continue;
+      most = Math.max(most, smooth((1.7 - Math.abs(off - 4 - 0.5 * Math.sin((up - 7) * 0.7))) / 1.1));
+    }
+    return most;
   };
   const height = (x: number, z: number) => {
     const h = land(x, z), k = h > CREEK ? creek(x, z) : 0;
@@ -241,17 +291,21 @@ export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: 
   };
   const land = (x: number, z: number) => {
     const tx = x + W / 2 - 0.5, ty = z + H / 2 - 0.5, rad = Math.hypot(x, z), a = (Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2);
-    const water = share(tx, ty, wet);
-    if (water > 0.5) return bed(tx, ty);
+    const water = share(tx, ty, wet), edge = coast(a), rim = duneWidth(a), out = rad - edge - rim;
+    const floor = out > 0 ? seabed(out, x, z, shelf(a) - rad) : 0;
+    if (water > 0.5) {
+      const deep = bed(tx, ty);
+      // Out where the lagoon has become the sea, the sea's own floor takes over.
+      return out > 0 ? Math.min(deep + (floor - deep) * smooth((rad - shelf(a) + 4) / 2), floor) : deep;
+    }
     // The islet is a low swell with the fire on its flat top.
     const f = (a / (Math.PI * 2)) * RAYS, k = Math.floor(f) % RAYS, shore = far[k]! * (1 - f + Math.floor(f)) + far[(k + 1) % RAYS]! * (f - Math.floor(f));
     if (rad < shore) return 0.05 * smooth((0.5 - water) * 2) * smooth((rad - 3) / 0.6);
-    const edge = coast(a), rim = duneWidth(a), swell = noise(x * 0.33 + 5, z * 0.33 + 2) * 0.7 + noise(x * 0.8, z * 0.8) * 0.3;
-    const beach = smooth((rad - shore - 0.4) / 3) * (0.06 + swell * 0.34);
+    const swell = noise(x * 0.33 + 5, z * 0.33 + 2) * 0.7 + noise(x * 0.8, z * 0.8) * 0.3;
+    const beach = smooth((rad - shore - 0.4) / 3) * smooth((0.5 - water) * 3) * (0.06 + swell * 0.34);
     // Past the last tile the dunes stand up, then the ground rolls over the island's edge.
     const dune = smooth((rad - edge + 0.1) / 1.5) * (0.25 + noise(x * 0.42 + 20, z * 0.42) * 1.1);
-    const out = rad - edge - rim;
-    return (beach + dune) * (1 - smooth((out + 1.8) / 1.8)) + (out > 0 ? seabed(out, x, z, seaWidth(a)) : 0);
+    return (beach + dune) * (1 - smooth((out + 1.8) / 1.8)) + floor;
   };
   const lie = new Map<number, number>();
   b.tiles.forEach((t, i) => {
@@ -260,16 +314,16 @@ export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: 
   });
 
   // One mesh for the ground and one for the water, on the same rings about the fire, so the coast is a clean curve.
-  const SEG = 288, RINGS = 132, pos: number[] = [], uv: number[] = [], col: number[] = [], beds: number[] = [], open: number[] = [], face: number[] = [], wetFace: number[] = [], ripple: number[] = [];
+  const SEG = W > 45 ? 360 : 288, RINGS = W > 45 ? 160 : 132, pos: number[] = [], uv: number[] = [], col: number[] = [], beds: number[] = [], open: number[] = [], face: number[] = [], wetFace: number[] = [], ripple: number[] = [];
   const pale = new THREE.Color("#f6dda6"), crest = new THREE.Color("#fff0c6"), damp = new THREE.Color("#c39a62"), deep = new THREE.Color("#5f8a84"), c = new THREE.Color();
   for (let j = 0; j <= RINGS; j++)
     for (let i = 0; i < SEG; i++) {
-      const a = (i / SEG) * Math.PI * 2, d = (j / RINGS) * (coast(a) + duneWidth(a) + seaWidth(a)), x = Math.cos(a) * d, z = Math.sin(a) * d, h = height(x, z);
+      const a = (i / SEG) * Math.PI * 2, d = (j / RINGS) * shelf(a), x = Math.cos(a) * d, z = Math.sin(a) * d, h = height(x, z);
       const water = share(x + W / 2 - 0.5, z + H / 2 - 0.5, wet);
       pos.push(x, h, z);
       uv.push(x, -z);
       beds.push(h);
-      open.push(smooth((d - coast(a) - duneWidth(a) + 1) / 2));
+      open.push(Math.max(smooth((d - coast(a) - duneWidth(a) + 1) / 2), share(x + W / 2 - 0.5, z + H / 2 - 0.5, sea)));
       // The wind smooths the beach; only the sandbars keep the ripples the tide leaves.
       ripple.push(0.1 + 0.9 * smooth((water - 0.35) / 0.3));
       // Damp sand below the beach, so a sandbar shows for what it is even when it is dry.
