@@ -25,6 +25,7 @@ import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, gr
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
+import { PuffballView } from "./puffballs.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -147,6 +148,9 @@ export class Camera {
     cam.updateMatrixWorld();
   }
 
+  /** How high the ground stands at a tile, on a map whose ground rises and falls as one (the puffball bowl); else null. */
+  relief: ((x: number, y: number) => number) | null = null;
+
   /** Screen pixel to (fractional) tile coordinates on the ground. */
   toTile(sx: number, sy: number) {
     const ndc = new THREE.Vector2((sx / this.w) * 2 - 1, -(sy / this.h) * 2 + 1);
@@ -154,7 +158,17 @@ export class Camera {
     const hit = new THREE.Vector3();
     const b = this.board;
     if (!this.ray.ray.intersectPlane(this.ground, hit)) return { x: -99, y: -99 };
-    return { x: hit.x + (b ? b.width / 2 : 13), y: hit.z + (b ? b.height / 2 : 13) };
+    const ox = b ? b.width / 2 : 13, oy = b ? b.height / 2 : 13;
+    if (this.relief) {
+      // Rolling ground: go back up the line of sight to the height the land has where it lands, a few times over.
+      const plane = this.ground.clone(), at = new THREE.Vector3();
+      for (let i = 0; i < 6; i++) {
+        plane.constant = -this.relief(hit.x + ox - 0.5, hit.z + oy - 0.5);
+        if (!this.ray.ray.intersectPlane(plane, at)) break;
+        hit.lerp(at, 0.8);
+      }
+    }
+    return { x: hit.x + ox, y: hit.z + oy };
   }
 
   private clip = new THREE.Vector4();
@@ -368,8 +382,10 @@ export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, core: "#ffffff" };
 const SPENT = new THREE.Color("#5a5d63");
 const WISP_GEO = new THREE.SphereGeometry(0.24, 24, 16);
+/** Points along each side of the square that shows your reach, so it can follow rolling ground. */
+const REACH_STEPS = 24;
 /** The walls and boulders of a shrine that are plants, so wisps show faintly through them (seeThrough.ts). */
-const PLANT_PROPS = new Set<PropKind>(["glowtree", "flowerbed", "hydrangea", "hedge", "corn"]);
+const PLANT_PROPS = new Set<PropKind>(["glowtree", "flowerbed", "hydrangea", "hedge", "corn", "tree"]);
 /** Dark Harvest: a mask sees its own guild's wisps as dim hollow rings, turned to face the view. */
 const WISP_RING_GEO = new THREE.RingGeometry(0.24, 0.33, 28);
 const WISP_RING_MAT = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
@@ -1922,6 +1938,8 @@ export class World {
     ang: number;
     len: number[];
   } | null = null;
+  /** The puffball bowl: its ground, its puffballs and their dust. */
+  private puffs: PuffballView | null = null;
   private mossRigs = new Map<number, THREE.Group>();
   private mossHp = new Map<number, { hp: number; hit: number }>();
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
@@ -2166,7 +2184,7 @@ export class World {
     this.scene.add(this.shrineGroup);
 
     this.reach = new THREE.LineLoop(
-      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]),
+      new THREE.BufferGeometry().setFromPoints(Array.from({ length: REACH_STEPS * 4 }, () => new THREE.Vector3())),
       new THREE.LineDashedMaterial({ color: "#fff3c4", dashSize: 0.4, gapSize: 0.3, transparent: true, opacity: 0.35 }),
     );
     this.scene.add(this.reach);
@@ -5824,6 +5842,16 @@ export class World {
     life.update(time);
   }
 
+  /** The puffball drawn under a point on the screen, as its tile, or null. */
+  puffballAt(sx: number, sy: number): { x: number; y: number; d: number } | null {
+    let best: { x: number; y: number; d: number } | null = null;
+    for (const p of this.puffs?.spots() ?? []) {
+      const c = this.cam.toScreen(p.x + 0.5, p.y + 0.5, p.h), d = Math.hypot(c.x - sx, c.y - sy) / this.cam.scale;
+      if (d <= (this.cam.compact ? 1.2 : 0.95) && (!best || d < best.d)) best = { x: p.x, y: p.y, d };
+    }
+    return best;
+  }
+
   private worldX(b: Board, x: number) {
     return x - b.width / 2 + 0.5;
   }
@@ -5978,6 +6006,8 @@ export class World {
     this.mossRigs.clear();
     this.mossHp.clear();
     this.mossBits = [];
+    this.puffs = null;
+    this.cam.relief = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
     for (const r of this.players.values()) (this.scene.remove(r.root), this.scene.remove(r.beam));
@@ -6065,6 +6095,13 @@ export class World {
     floor.position.y = shrine.gimmicks.harvest ? -1.5 : 0.01;
     floor.receiveShadow = true;
     g.add(floor);
+    if (shrine.gimmicks.puffs) {
+      const puffs = (this.puffs = new PuffballView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y)));
+      g.add(puffs.root);
+      floor.visible = false;
+      this.cam.relief = puffs.height;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) this.slideY.set(y * W + x, puffs.height(x, y));
+    }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
     // the cliff, a grassy terrace and hanging spires.
@@ -6335,7 +6372,8 @@ export class World {
         const p = ring((i / 240) * Math.PI * 2, 0.45);
         curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
       }
-    if (!drawnSky) {
+    // (The puffball bowl's moss runs out to the cliff with no kerb.)
+    if (!drawnSky && !this.puffs) {
       const curb = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
         new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
@@ -6343,8 +6381,8 @@ export class World {
       curb.castShadow = curb.receiveShadow = true;
       g.add(curb);
     }
-    // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky ? 0 : 4); k++) {
+    // Four tall monoliths stand on the verge for scale. (Not round the puffball bowl: as trees they hide its near rim.)
+    for (let k = 0; k < (drawnSky || this.puffs ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6613,7 +6651,8 @@ export class World {
         // Harvest Cross lays its own corn, plateaus and ramps from its kit (addHarvest).
         if (shrine.gimmicks.harvest && (t === Tile.Wall || t === Tile.Stair)) continue;
         if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x) || fieldSet.has(y * W + x))) continue;
-        if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
+        // (The puffball bowl's near trees are saplings, so they don't hide the rim behind them.)
+        if (t === Tile.Wall) this.addProp(th.wall, wx, wz, this.puffs && wz > 0 ? 1.6 : 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
           const court = Math.max(Math.abs(x - b.center.x), Math.abs(y - b.center.y)) <= 4;
@@ -8071,7 +8110,7 @@ export class World {
 
   private addProp(kind: PropKind, x: number, z: number, height: number, footprint: number, seed: number) {
     const group = new THREE.Group();
-    group.position.set(x, 0, z);
+    group.position.set(x, this.puffs ? this.puffs.heightAt(x, z) : 0, z);
     group.userData = { height, footprint };
     this.shrineGroup.add(group);
     this.propSlots.push({ kind, group, seed });
@@ -8569,6 +8608,7 @@ export class World {
         this.mists[i]!.rotation.y = time * 0.05 * (i % 2 ? 1 : -1);
       });
     }
+    if (this.puffs) this.puffs.update(st.snap.puffs, Math.min(1, st.t), time, dt, st.snap.players.find((p) => p.id === st.me));
     if (st.snap.moss) {
       const seen = new Set<number>();
       for (let k = 0; k < st.snap.moss.length; k += 2) {
@@ -9319,17 +9359,21 @@ export class World {
       const ox = b.width / 2;
       const oy = b.height / 2;
       const pos = this.reach.geometry.getAttribute("position") as THREE.BufferAttribute;
-      pos.setXYZ(0, x0 - ox, 0.05, y0 - oy);
-      pos.setXYZ(1, x1 - ox, 0.05, y0 - oy);
-      pos.setXYZ(2, x1 - ox, 0.05, y1 - oy);
-      pos.setXYZ(3, x0 - ox, 0.05, y1 - oy);
+      const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as const;
+      for (let i = 0; i < pos.count; i++) {
+        const side = Math.floor(i / REACH_STEPS), k = (i % REACH_STEPS) / REACH_STEPS;
+        const [ax, ay] = corners[side]!, [bx, by] = corners[(side + 1) % 4]!;
+        const wx = ax + (bx - ax) * k - ox, wz = ay + (by - ay) * k - oy;
+        // (On the puffball bowl's rolling ground it lies over the slopes.)
+        pos.setXYZ(i, wx, 0.05 + (this.puffs?.heightAt(wx, wz) ?? 0), wz);
+      }
       pos.needsUpdate = true;
       this.reach.computeLineDistances();
       (this.reach.material as THREE.LineDashedMaterial).color.set(me.mode === "pull" ? "#fff3c4" : "#ff9a9a");
       this.reach.visible = true;
       this.walkMark.visible = !!me.walkTo;
       if (me.walkTo) {
-        this.walkMark.position.set(this.worldX(b, me.walkTo.x), 0.05, this.worldZ(b, me.walkTo.y));
+        this.walkMark.position.set(this.worldX(b, me.walkTo.x), 0.05 + (this.puffs?.height(me.walkTo.x, me.walkTo.y) ?? 0), this.worldZ(b, me.walkTo.y));
         this.walkMark.scale.setScalar(1 + Math.sin(time * 6) * 0.1);
       }
     } else {

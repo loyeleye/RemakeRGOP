@@ -7,7 +7,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
+import { BONFIRE, GOLDEN, puffPath, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
 import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
@@ -146,6 +146,10 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   }
   if (game.opts.harvest) return harvestCommand(game, me, style, rand);
   if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
+  if (game.shrine.gimmicks.puffs) {
+    const pc = puffCommand(game, me, style, rand);
+    if (pc !== undefined) return pc;
+  }
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
   // solo ones. With a person on the team it always plays along, so they can count on it.
   const team = style.coop ? coopTeam(game, me) : null;
@@ -1723,6 +1727,42 @@ const UNREACHABLE = 0x7fff;
 const bankCache = new WeakMap<Board, { version: number; d: Int16Array }>();
 
 /** For each tile, how many wisp steps it is from the brazier rim (going round the archways). */
+/** How many ticks' walk a bot will go for a puffball. */
+const PUFF_WALK = 5;
+
+/**
+ * Puffballs: go and pop the one that would do its guild the most good, or undefined to play on as usual. Each wisp of
+ * its own the puff would send into the fire counts 1 and each rival's counts against it; one blown out over the rim is
+ * worth a little the other way. It only goes for a gain of a whole wisp or more.
+ */
+function puffCommand(game: Game, me: Me, style: BotStyle, rand: () => number): Command | null | undefined {
+  const b = game.board, W = b.width, { reach } = game.shrine.gimmicks.puffs!;
+  const going = me.action.kind === "walk" ? me.action.to : null;
+  let best: { at: Pt; gain: number; value: number } | null = null;
+  for (const at of game.puffballs) {
+    if (!game.puffIsRipe(at.y * W + at.x)) continue;
+    const ticks = Math.ceil(Math.max(0, cheb(me.pos, at) - 1) / (me.run ? 2 : 1));
+    if (ticks > PUFF_WALK) continue;
+    // A teammate is on the way to it already.
+    if (game.players.some((p) => p.id !== me.id && p.guild === me.guild && p.action.kind === "walk" && samePt(p.action.to, at))) continue;
+    let gain = 0;
+    for (const w of game.wisps) {
+      if (b.inBankZone(w.pos) || w.blown || w.frozen > game.tick || Math.hypot(w.pos.x - at.x, w.pos.y - at.y) > reach) continue;
+      const worth = w.golden ? GOLDEN.value : 1, mine = w.guild === me.guild ? 1 : -1;
+      gain += mine * (puffPath(b, w.pos, at).banks ? worth : -0.25);
+    }
+    // Once it has set off it keeps to that one unless another is clearly better.
+    const value = gain - ticks * 0.15 + (going && samePt(going, at) ? 0.4 : 0);
+    if (gain >= 1 && (!best || value > best.value)) best = { at, gain, value };
+  }
+  if (!best) return undefined;
+  if (going && samePt(going, best.at)) return null;
+  // Easy and Medium bots often don't think of it.
+  if (rand() < style.sloppiness * (style.straightOnly ? 2 : 1)) return undefined;
+  note(game, me.id, { intent: `pop the puffball at ${off(game, best.at)}` });
+  return { action: { kind: "walk", to: best.at } };
+}
+
 export function bankDistances(board: Board): Int16Array {
   const cached = bankCache.get(board);
   if (cached && cached.version === board.version) return cached.d;
@@ -2224,7 +2264,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const theirs = (p: Pt) => along(p) * half!.side <= -1;
 
   // The court tiles on my half, inside the archways and off the rim.
-  const inner = Math.min(...game.shrine.rings.map((r) => r.radius));
+  const inner = game.shrine.rings.length ? Math.min(...game.shrine.rings.map((r) => r.radius)) : 4;
   const court: Pt[] = [];
   // Inside the archways; if that's all ice (or too cramped), just outside them too.
   for (const reach of [inner - 1, inner + 2]) {

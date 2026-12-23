@@ -4,11 +4,11 @@
 
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
+import { makeCloud, makeGreenTree, makeTree, makeWaterfall, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn" | "tree";
 
 export interface Theme {
   name: string;
@@ -86,6 +86,31 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => {
         if (i === 0) pond(t.group, t.r * 0.35, "#3d8fb0");
         for (let k = 0; k < 3; k++) add(t.group, makeTree(1.5 + k * 0.4, i * 9 + k), Math.cos(k * 2.1 + i) * t.r * 0.5, 0, Math.sin(k * 2.1 + i) * t.r * 0.4);
+      });
+    },
+  },
+  // The new Moss Hollow. Its ground, moss and puffballs are drawn by puffballs.ts.
+  "moss-bowl": {
+    name: "Grove",
+    floor: "moss-hollow",
+    grass: "#5f9446",
+    soil: "#7a5a40",
+    rock: "#8a7a6a",
+    sky: DAY_SKY,
+    fog: "#9dbde8",
+    clouds: "#ffffff",
+    hemi: ["#d8ecdc", "#4c6238", 1.15],
+    sun: ["#ffeecb", 2.9],
+    exposure: 1,
+    wall: "tree",
+    boulder: "boulder",
+    tint: "#b9c79a",
+    particles: "pollen",
+    // Small, so none of them hides the rim from the camera.
+    scatter: (size, seed) => makeGreenTree(size * 0.6, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 3; k++) add(t.group, makeGreenTree(0.7 + k * 0.15, i * 9 + k), Math.cos(k * 2.1 + i) * t.r * 0.5, 0, Math.sin(k * 2.1 + i) * t.r * 0.4);
       });
     },
   },
@@ -737,6 +762,8 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeHedge(seed);
     case "corn":
       return makeCorn(seed);
+    case "tree":
+      return makeGreenTree(height * 0.85, seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {

@@ -72,6 +72,8 @@ export enum Tile {
   Low = 29,
   /** The top of a hill: open floor two levels up, reached only by stairs from high ground (Lighthouse Point's top tier). */
   Peak = 30,
+  /** A puffball's spot, grown or not: nobody can stand on it, wisps float over it and a staff reaches past it. */
+  Puff = 31,
 }
 
 /** The way a slide tile runs downhill, or null for any other tile. */
@@ -210,6 +212,7 @@ export class Board {
         return who === Mover.Sight;
       case Tile.Water:
       case Tile.Rift:
+      case Tile.Puff:
       case Tile.Brazier:
         return who !== Mover.Walker;
       case Tile.Moss:

@@ -302,7 +302,7 @@ const leafMats = ["#7fb35a", "#9cc46a", "#d8a0c8", "#f2c46a"].map(
 const trunkMat = new THREE.MeshStandardMaterial({ color: "#6a4a3a", roughness: 1 });
 
 /** A soft, rounded storybook tree: a curved trunk and a cluster of smooth canopy balls. */
-export function makeTree(size: number, seed: number) {
+export function makeTree(size: number, seed: number, leaves = leafMats) {
   const g = new THREE.Group();
   const rnd = (k: number) => hash3(seed, k, 3, 11);
   const lean = (rnd(1) - 0.5) * 0.5;
@@ -314,7 +314,7 @@ export function makeTree(size: number, seed: number) {
   const trunk = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, size * 0.07, 10), trunkMat);
   trunk.castShadow = true;
   g.add(trunk);
-  const mat = leafMats[Math.floor(rnd(2) * leafMats.length)]!;
+  const mat = leaves[Math.floor(rnd(2) * leaves.length)]!;
   const balls = 3 + Math.floor(rnd(3) * 3);
   for (let i = 0; i < balls; i++) {
     const r = size * (0.32 + rnd(10 + i) * 0.18);
@@ -326,6 +326,10 @@ export function makeTree(size: number, seed: number) {
   }
   return g;
 }
+
+const greenMats = ["#5f9440", "#4f8439", "#73a24a"].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.9 }));
+/** A tree in summer leaf, for a damp green grove with no blossom or autumn colour. */
+export const makeGreenTree = (size: number, seed: number) => makeTree(size, seed, greenMats);
 
 // ------------------------------------------------------------------ waterfalls
 

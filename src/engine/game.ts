@@ -77,6 +77,47 @@ export function sundialTiles(board: Board, k: number): Pt[] {
   return out;
 }
 
+/** A puffball blows a wisp this many tiles over open ground, and one already in the bowl this many before it rolls. */
+export const PUFF_THROW = 7;
+export const PUFF_HOP = 3;
+/** How many tiles a tick a blown wisp travels. */
+export const PUFF_SPEED = 2;
+
+/**
+ * The way a wisp at `from` goes when the puffball at `ball` bursts, tile by tile: straight away from it, and once it is
+ * in a hollow, down to the brazier. It stops at whatever blocks a wisp. `banks`: it ends on the brazier's rim.
+ */
+export function puffPath(board: Board, from: Pt, ball: Pt): { path: Pt[]; banks: boolean } {
+  const c = board.center, path: Pt[] = [];
+  const n = Math.hypot(from.x - ball.x, from.y - ball.y);
+  if (!n) return { path, banks: false };
+  const dx = (from.x - ball.x) / n, dy = (from.y - ball.y) / n;
+  const low = (p: Pt) => board.level(p) < 0;
+  const inBowl = low(from);
+  let at = from;
+  for (let i = 1; i <= (inBowl ? PUFF_HOP : PUFF_THROW); i++) {
+    if (!inBowl && low(at)) break;
+    const to = pt(Math.round(from.x + dx * i), Math.round(from.y + dy * i));
+    if (samePt(to, at)) continue;
+    // Up over the bowl's side is too much for a wisp blown from inside it: it rolls back down.
+    if ((inBowl && !low(to)) || !board.canStep(at, to.x - at.x, to.y - at.y, Mover.Wisp)) break;
+    path.push((at = to));
+    if (board.inBankZone(at)) return { path, banks: true };
+  }
+  // Down the bowl: each step to whichever tile beside it is nearest the brazier.
+  while (low(at) && !board.inBankZone(at)) {
+    let next: Pt | null = null, best = Math.hypot(at.x - c.x, at.y - c.y);
+    for (const d of DIRS) {
+      if (!board.canStep(at, d.x, d.y, Mover.Wisp)) continue;
+      const r = Math.hypot(at.x + d.x - c.x, at.y + d.y - c.y);
+      if (r < best - 1e-9) (best = r), (next = pt(at.x + d.x, at.y + d.y));
+    }
+    if (!next) break;
+    path.push((at = next));
+  }
+  return { path, banks: board.inBankZone(at) };
+}
+
 /** Does a vent erupt on this tick? */
 export function ventErupts(tick: number, period: number) {
   return tick % period === 0;
@@ -809,6 +850,8 @@ export interface Wisp {
   glide: number;
   /** Teammates pulling it together this tick (the midpoint of all of them is what it heads for). */
   pullers: number[];
+  /** Blown by a puffball: the tiles it still has to cross. A staff put on it on the way catches it. */
+  blown?: Pt[];
   /** Tiles left of a sun glyph's relay toward the brazier (0 when it isn't being relayed). */
   relay: number;
   /** Power-ups: frozen until this tick (0 when not frozen). */
@@ -927,6 +970,8 @@ export interface GameSnapshot {
   tick: number;
   /** Moss tufts as flat [tile index, taps left] pairs, on shrines that have moss. */
   moss?: number[];
+  /** Puffballs as flat [tile index, ticks until ripe] pairs: 0 is ripe, and -1 bursts on the next tick. */
+  puffs?: number[];
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
@@ -1169,6 +1214,9 @@ export class Game {
   private gusted = -1;
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
+  /** Puffballs: the tick each is ripe from, by tile index, and the ones touched this tick, which burst on the next. */
+  private puffRipe = new Map<number, number>();
+  private puffLit = new Set<number>();
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
   private flow: Int32Array | null = null;
   tick = 0;
@@ -1275,6 +1323,7 @@ export class Game {
       this.setBridges();
     }
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
+    if (gm.puffs) this.board.tiles.forEach((t, i) => t === Tile.Puff && this.puffRipe.set(i, 0));
     if (gm.mist) this.setMist();
     if (gm.steam) {
       this.steamAt = steamVents(this.board.center, gm.steam, shrine.teams);
@@ -1456,6 +1505,7 @@ export class Game {
     if (g?.steam) this.setSteam();
     if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
+    if (this.puffLit.size) this.burstPuffs();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
       const c = this.board.center;
       for (const w of this.wisps) {
@@ -1550,6 +1600,12 @@ export class Game {
     if (held) {
       w.glide = 0;
       w.relay = 0;
+      w.blown = undefined;
+    }
+    if (w.blown) {
+      for (let k = 0; k < PUFF_SPEED && w.blown.length; k++) w.pos = w.blown.shift()!;
+      if (!w.blown.length) w.blown = undefined;
+      return;
     }
     // Left resting on a sun glyph: it's relayed in, two tiles a tick, the short way round.
     if (this.flow && !held && !w.relay && !w.target && !w.skate && this.board.tile(w.pos) === Tile.Glyph) w.relay = this.shrine.gimmicks.glyphs! - 2;
@@ -2325,6 +2381,7 @@ export class Game {
   }
 
   private placeWisp(w: Wisp, taken: Set<string>) {
+    w.blown = undefined;
     if (this.shrine.gimmicks.harvest?.isles && this.placePointWisp(w, taken)) return;
     // A big shrine keeps a couple of each guild's wisps by its own gate: a sure place to go when you're behind.
     const need = this.shrine.gateWisps;
@@ -2508,10 +2565,12 @@ export class Game {
       case "walk": {
         const to = p.action.to;
         if (!p.pathGoal || !samePt(p.pathGoal, to)) {
-          p.path = this.board.walkPath(p.pos, to);
+          // A puffball is walked up to, not onto.
+          p.path = this.board.walkPath(p.pos, to, this.puffRipe.has(to.y * this.board.width + to.x));
           p.pathGoal = to;
         }
         this.walk(p);
+        this.touchPuff(p, to);
         if (p.path.length === 0) {
           p.action = { kind: "idle" };
           p.pathGoal = null;
@@ -2867,6 +2926,48 @@ export class Game {
     }
     this.scores[g]! += value;
     this.banks.push({ tick: this.tick, wisp: w.id, guild: g });
+  }
+
+  // ---------------------------------------------------------------- puffballs
+
+  /** Is the puffball on this tile ripe, and not about to burst? */
+  puffIsRipe(i: number): boolean {
+    return (this.puffRipe.get(i) ?? Infinity) <= this.tick && !this.puffLit.has(i);
+  }
+
+  /** Every puffball's tile. */
+  get puffballs(): Pt[] {
+    return [...this.puffRipe.keys()].map((i) => pt(i % this.board.width, Math.floor(i / this.board.width)));
+  }
+
+  /** Someone sent to a puffball has come up to it: if it is ripe, it bursts on the next tick. */
+  private touchPuff(p: Lamplighter, at: Pt) {
+    const i = at.y * this.board.width + at.x;
+    if (this.puffRipe.has(i) && cheb(p.pos, at) <= 1 && this.puffIsRipe(i)) this.puffLit.add(i);
+  }
+
+  /** The puffballs touched last tick burst: every wisp in reach is blown away, out of every staff's grip. People aren't moved. */
+  private burstPuffs() {
+    const { reach, regrow } = this.shrine.gimmicks.puffs!, W = this.board.width;
+    for (const i of this.puffLit) {
+      const ball = pt(i % W, Math.floor(i / W));
+      this.puffRipe.set(i, this.tick + regrow);
+      for (const w of this.wisps) {
+        if (Math.hypot(w.pos.x - ball.x, w.pos.y - ball.y) > reach || w.frozen > this.tick || (this.board.inBankZone(w.pos) && !this.opts.bonfire)) continue;
+        if (this.bugs.some((b) => b.carrying && b.wisp === w.id) || this.waves.some((v) => v.carry.includes(w.id))) continue;
+        const { path } = puffPath(this.board, w.pos, ball);
+        this.unlink(w);
+        this.letGo(w);
+        w.touched = false;
+        w.target = null;
+        w.skate = null;
+        w.glide = 0;
+        w.drift = false;
+        w.coastBy = null;
+        w.blown = path.length ? path : undefined;
+      }
+    }
+    this.puffLit.clear();
   }
 
   // ---------------------------------------------------------------- dark harvest
@@ -5440,6 +5541,7 @@ export class Game {
       } } : {}),
       ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
+      puffs: this.puffRipe.size ? [...this.puffRipe].flatMap(([i, at]) => [i, this.puffLit.has(i) ? -1 : Math.max(0, at - this.tick)]) : undefined,
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
       night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,

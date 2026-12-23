@@ -61,6 +61,8 @@ export interface ShrineDef {
    * tiles), shared by all guilds and picked at random. Default SPAWN_BAND.
    */
   spawnBand?: [number, number];
+  /** The ground those tiles are on (default: floor). */
+  spawnOn?: Tile;
   /** The shrine's own trick, if any. */
   gimmicks?: Gimmicks;
   /** A share of wisps (0..1) that appear in a second, farther band instead. */
@@ -97,6 +99,11 @@ export interface ShrineDef {
    * the routes match in length, but the land about them need not. `rows` is then unused.
    */
   fullRows?: string[];
+  /**
+   * `fullRows` draws the coast of a two-guild island that stands alone in the sky: its outline is traced from
+   * the land in the drawing. `isle` is then only the shape of the four-guild island.
+   */
+  tracedCoast?: boolean;
   /** A shrine with its own Bonfire lengths: the shortest and longest round, in seconds (default 3 to 10 minutes). */
   bonfireRange?: [number, number];
   /** A big Bonfire shrine: how long the fire burns in one place, in ticks (default BONFIRE.hold), since the walk between hearths is long. */
@@ -131,6 +138,11 @@ export interface Gimmicks {
   gateTurns?: number;
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
+  /**
+   * Puffballs (`P`): walk up to a ripe one and it bursts on the next tick, blowing every wisp within `reach` tiles
+   * away from it. A blown wisp in a hollow, or landing in one, rolls down to the brazier. It grows back in `regrow` ticks.
+   */
+  puffs?: { reach: number; regrow: number };
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
   /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
@@ -591,6 +603,43 @@ const LIGHTHOUSE_BASE: LighthouseLayout = (() => {
   throw new Error("lighthouse-point: no layout");
 })();
 
+/** The new Moss Hollow, the same turned half round: a mossy bowl (`V`), eight puffballs (`P`) on its rim, trees (`#`) and boulders. */
+const BOWL_ROWS = [
+  "                                         ",
+  "                                         ",
+  "                                         ",
+  "                                         ",
+  "                 ......                  ",
+  "              .......#....               ",
+  "           ...............#.             ",
+  "         ..#.................            ",
+  "        ......VVVV..P......P..           ",
+  "      .....PVVVVVVVVVV.........          ",
+  "     ...#..VVVVVVVVVVVVVo.......         ",
+  "     ......VVVVVVVVVVVVVVV.......        ",
+  "    .......VVVoVVVVVVVVVVVV.......       ",
+  "    ..#....VVVVVVVVVVVVVVVVV.......      ",
+  "    .......VVVVVVVVVVVVVVVVVV...2...     ",
+  "    .......VVVVVVVVVVVVVVVVVV........    ",
+  "    .......PVVVVVVVVVVVVVVVVVP.......    ",
+  "    ........VVVVVVVVVVVVVVVVVV.......    ",
+  "     ...1...VVVVVVVVVVVVVVVVVV.......    ",
+  "      .......VVVVVVVVVVVVVVVVV....#..    ",
+  "       .......VVVVVVVVVVVVoVVV.......    ",
+  "        .......VVVVVVVVVVVVVVV......     ",
+  "         .......oVVVVVVVVVVVVV..#...     ",
+  "          .........VVVVVVVVVVP.....      ",
+  "           ..P......P..VVVV......        ",
+  "            .................#..         ",
+  "             .#...............           ",
+  "               ....#.......              ",
+  "                  ......                 ",
+  "                                         ",
+  "                                         ",
+  "                                         ",
+  "                                         ",
+];
+
 export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "moss-hollow",
@@ -619,6 +668,22 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "      ..1...................2..      ",
       "      .............",
     ],
+  },
+  {
+    // The redesign of Moss Hollow for multiplayer. The old one stays as it is: story runs are built on its tiles.
+    id: "moss-bowl",
+    name: "Moss Hollow (new)",
+    blurb: "A mossy bowl with the brazier at the bottom and puffballs round the rim. Pop one, and it blows the wisps in front of it down into the fire: yours and your rivals'.",
+    tracedCoast: true,
+    rings: [],
+    gimmicks: { puffs: { reach: 5, regrow: 12 } },
+    // Three in four appear in the bowl, the rest just outside it.
+    spawnBand: [4.5, 10.5],
+    spawnOn: Tile.Low,
+    farSpawns: { band: [4.5, 10.5], share: 0.25 },
+    wisps: 3,
+    rows: [],
+    fullRows: BOWL_ROWS,
   },
   {
     id: "tidepool-steps",
@@ -1953,6 +2018,8 @@ const TILE_OF: Record<string, Tile> = {
   K: Tile.Peak,
   // A hollow (low ground).
   V: Tile.Low,
+  // A puffball.
+  P: Tile.Puff,
   S: Tile.Stair,
   G: Tile.Glow,
   // Snowed-in garden: a wall in the rules, drawn as deep snow.
@@ -1992,10 +2059,31 @@ export function mirrorRows(half: string[]): string[] {
 
 export function buildShrine(def: ShrineDef): Shrine {
   let rows = def.fullRows ?? scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
-  const isle = scaledIsle(def);
+  const isle = def.tracedCoast ? undefined : scaledIsle(def);
   if (isle) rows = carveIsle(rows, isle);
   rows = addRings(rows, ringsOf(def));
-  return finish(def, rows, 2, isle ? (a) => isleRadius(isle, a) : null, isle);
+  return finish(def, rows, 2, isle ? (a) => isleRadius(isle, a) : def.tracedCoast ? traceCoast(rows) : null, isle);
+}
+
+/** The coastline of a drawn island as a radius per angle: where its land ends along each ray, smoothed. */
+function traceCoast(rows: string[]): (a: number) => number {
+  const H = rows.length, W = rows[0]!.length, cx = (W - 1) / 2, cy = (H - 1) / 2, N = 256;
+  const at = (x: number, y: number) => ((rows[y]?.[x] ?? " ") === " " ? 0 : 1);
+  const land = (x: number, y: number) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+  };
+  const raw = Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * Math.PI * 2;
+    let r = Math.hypot(W, H) / 2;
+    while (r > 2 && land(cx + Math.cos(a) * r, cy + Math.sin(a) * r) < 0.5) r -= 0.1;
+    return r;
+  });
+  const soft = raw.map((_, i) => [-3, -2, -1, 0, 1, 2, 3].reduce((s, k) => s + raw[(i + k + N) % N]! * (4 - Math.abs(k)), 0) / 16);
+  return (a) => {
+    const t = ((((a / (Math.PI * 2)) % 1) + 1) % 1) * N, i = Math.floor(t);
+    return soft[i % N]! * (1 - (t - i)) + soft[(i + 1) % N]! * (t - i);
+  };
 }
 
 const SPAWN_TEAM: Record<string, number> = { a: 0, b: 1, c: 2, d: 3 };
@@ -2073,7 +2161,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND, def.spawnOn).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */

@@ -340,3 +340,40 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
     if (pl.hurt?.by === "eye" && pl.hurt.at === snap.tick && !byFist.has(pl.id)) play("catch", pl.x - mx, pl.y - my);
   }
 }
+
+/**
+ * A puffball bursting, between two ticks: a low thump and a long soft breath. Made in code: a stand-in until its own
+ * sound is.
+ */
+export function puffSounds(prev: GameSnapshot | null, snap: GameSnapshot, me: number | null, W: number) {
+  if (!ctx || !bus || !snap.puffs || !prev?.puffs) return;
+  const mine = snap.players.find((p) => p.id === me);
+  for (let k = 0; k < snap.puffs.length; k += 2) {
+    // It was about to burst, and now it is growing again.
+    if (prev.puffs[k + 1] !== -1 || snap.puffs[k + 1]! <= 0) continue;
+    const x = snap.puffs[k]! % W, y = Math.floor(snap.puffs[k]! / W), d = mine ? Math.hypot(x - mine.x, y - mine.y) : 8;
+    const vol = Math.max(0, 1 - Math.max(0, d - OFFSPRING_SFX.near) / OFFSPRING_SFX.far) * 0.8;
+    const t = ctx.currentTime, len = 0.7, n = Math.floor(ctx.sampleRate * len);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), pan = ctx.createStereoPanner();
+    src.buffer = buf;
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(2200, t);
+    lp.frequency.exponentialRampToValueAtTime(260, t + len);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol * 0.55, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    pan.pan.value = mine ? Math.max(-1, Math.min(1, (x - mine.x) / OFFSPRING_SFX.pan)) * 0.7 : 0;
+    src.connect(lp).connect(g).connect(pan).connect(bus);
+    src.start(t);
+    const o = ctx.createOscillator(), og = ctx.createGain();
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+    og.gain.setValueAtTime(vol * 0.7, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(og).connect(pan);
+    o.start(t);
+    o.stop(t + 0.25);
+  }
+}

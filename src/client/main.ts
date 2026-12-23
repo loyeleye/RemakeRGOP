@@ -1,6 +1,6 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
-import type { Pt } from "../engine/board.js";
+import { Tile, type Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, dockOf, dockWay, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
@@ -8,7 +8,7 @@ import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlaye
 import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
-import { armOffspringSfx, beamSound, offspringSounds } from "./offspringSfx.js";
+import { armOffspringSfx, beamSound, offspringSounds, puffSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
@@ -82,6 +82,7 @@ function onServer(m: ServerMsg) {
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
+      if (m.snap.puffs && room) puffSounds(prevSnap, m.snap, me, shrineFor(room.shrine, room.teams, room.seed).board.width);
       for (const b of m.snap.banks) bankFlash(b.guild);
       renderHud();
       break;
@@ -1787,6 +1788,9 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
     const score = d - (usable ? 0.4 : 0);
     if (d <= radius && (!best || score < best.d)) best = { id: w.id, d: score };
   }
+  // A puffball stands taller than its tile: a tap anywhere on it is a tap on it, unless a wisp is nearer.
+  const ball = world?.puffballAt(sx, sy);
+  if (ball && (!best || ball.d < best.d)) return { action: { kind: "walk", to: { x: ball.x, y: ball.y } }, wisp: null };
   if (best) return { action: { kind: "staff", wisp: best.id }, wisp: best.id };
   const tile: Pt = { x: Math.floor(t.x), y: Math.floor(t.y) };
   const board = shrineFor(room.shrine, room.teams, room.seed).board;
@@ -2127,6 +2131,8 @@ const stickWalk = () => {
   if (!p || !stickDir || !room || hvGazing()) return;
   const b = shrineFor(room.shrine, room.teams, room.seed).board;
   const to = { x: Math.max(0, Math.min(b.width - 1, p.x + stickDir[0] * 3)), y: Math.max(0, Math.min(b.height - 1, p.y + stickDir[1] * 3)) };
+  // An order to walk to a puffball's tile pops it. The stick only steers, so it asks for the tile short of it.
+  if (b.tile(to) === Tile.Puff) (to.x -= stickDir[0]), (to.y -= stickDir[1]);
   act({ action: { kind: "walk", to } });
 };
 const stickMove = (e: PointerEvent) => {

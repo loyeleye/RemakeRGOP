@@ -39,6 +39,7 @@ style is drawn along one side and turned 90° for the others, so it is fair to 2
 | gates | pillars all round, a 3-wide gate mid-side | tight | Old Bastion (radius 6) |
 | open | gates plus open corners | loose | Crystal Spire, Blossom Garden, Fairy Ring |
 | diagonals | mid-sides walled, corners open | medium | Tidepool Steps, Cascade Falls |
+| bowl | no archways: open slopes down to the brazier, a few boulders | easy | Moss Hollow (new) |
 | pillared | open, with a lone pillar on each corner | medium | Misty Stones, Castle Rise |
 | pinwheel | gates pushed off centre, the same way round | medium, no straight shot across | Ember Quarry, Night Glade |
 | colonnade | a pillar on every other tile | loose, many narrow ways in | Moss Hollow, Glacier |
@@ -155,6 +156,7 @@ get it back as usual, and drops out of the average until they touch it again.
 | Ember Quarry | Vents (`^`) in a pinwheel on each arm erupt every 5 ticks: a wisp sitting on one is thrown 6 tiles toward the brazier, out of every staff's grip. |
 | Castle Rise | Portcullises (`=`) in the east and west archways open for 10 ticks, then those shut and the north and south ones open. A shut portcullis is a wall. |
 | Misty Stones | Four mist banks drift round the brazier (a lap every 150 ticks). You can't see a wisp through or inside one from more than 2 tiles off, so you can't reach it. Walkers and wisps pass through. |
+| Moss Hollow (new) | Eight giant puffballs (`P`) round the bowl's rim, all ripe at the start. Tap one to walk up and pop it: a tick later it bursts and blows every wisp within 5 tiles, anyone's, straight away from it, out of every staff's grip, up to 7 tiles. A wisp blown into the bowl (`V`), or up to 3 tiles across it if it was there already, rolls down into the brazier at 2 tiles a tick and scores for its own guild. A fresh staff on a rolling wisp catches it. People aren't moved, and nobody can stand where one grows. It grows back in 12 ticks. |
 | Moss Hollow | Moss (`&`) holds wisps back like a boulder, but you walk through it. Each fresh tap on a wisp it's holding back tears at the tuft in the way; the second tap clears it. Every 6 ticks moss spreads or takes root somewhere out in the field (the same on every side), up to 64 tufts. |
 | Old Bastion | Each closed corner of the gatehouse has a shortcut gate (`=`) that opens while someone stands on that quarter's pressure plate (`_`). The middle arches are always open, so you never need a plate to score. |
 | Sunwell Terrace | Bands of sun glyphs cross the arms every 10 wisp moves from 20 out. A wisp left resting on one is relayed 8 tiles in, two a tick, the short way toward the brazier. |
@@ -184,6 +186,7 @@ drifting particles.
 
 | Shrine | Island | Walls `#` | Boulders `o` | Set pieces | Particles |
 |---|---|---|---|---|---|
+| Moss Hollow (new) | Grove | trees | boulders | one mossy slope from the rim to the brazier, puffballs | pollen |
 | Moss Hollow | Grove | monoliths | boulders | trees, a pond tier | pollen |
 | Tidepool Steps | Lagoon | monoliths | boulders | palms, streams | |
 | Ember Quarry | Volcano | basalt monoliths | boulders | a volcano with lava runs, lava pools | embers |

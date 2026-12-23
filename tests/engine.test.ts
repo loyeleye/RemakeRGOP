@@ -2,7 +2,7 @@ import { CART_HALF, POINT_WISPS, POINT_GOLD, cageReach, cartOnLine, cartTiles, g
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
+import { BONFIRE, puffPath, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
@@ -121,7 +121,8 @@ describe("shrines", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways.
-      if (!s.hearthRoute && !s.gimmicks.harvest) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // Nor has the puffball bowl any: its brazier stands in the open.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.puffs) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -623,6 +624,114 @@ describe("game", () => {
     expect(count()).toBeGreaterThan(before);
     const b = g.board, W = b.width, H = b.height;
     for (let i = 0; i < W * H; i++) if (b.tiles[i] === Tile.Moss) expect(b.tiles[W * H - 1 - i]).toBe(Tile.Moss);
+  });
+
+  describe("puffballs (the new Moss Hollow)", () => {
+    const bowl = () => shrineFor("moss-bowl", 2);
+    const at = (g: Game, x: number, y: number) => pt(g.board.center.x + x, g.board.center.y + y);
+    const puff = (g: Game, x: number, y: number) => {
+      const p = at(g, x, y), i = p.y * g.board.width + p.x, s = g.snapshot().puffs!;
+      for (let k = 0; k < s.length; k += 2) if (s[k] === i) return s[k + 1];
+      return undefined;
+    };
+    /** A round with every wisp out of the way on the far rim, and lamplighter 1 beside the west puffball. */
+    const round = () => {
+      const g = new Game(bowl(), duo, 4);
+      for (const w of g.wisps) (w.pos = at(g, 13, 0)), (w.prev = w.pos);
+      g.players[0]!.pos = at(g, -10, 1);
+      g.players[1]!.pos = at(g, 12, -2);
+      return g;
+    };
+    const pop = (g: Game) => {
+      g.command(1, { action: { kind: "walk", to: at(g, -9, 0) } });
+      g.step();
+    };
+
+    it("is the same bowl turned half round, with eight puffballs and everywhere in reach", () => {
+      const s = bowl(), b = s.board, n = b.tiles.length;
+      for (let i = 0; i < n; i++) expect(b.tiles[n - 1 - i]).toBe(b.tiles[i]);
+      expect(b.tiles.filter((t) => t === Tile.Puff)).toHaveLength(8);
+      expect(walksBothWays(s)).toBe(true);
+      expect(s.maxGuilds).toBe(2);
+      expect(s.spawnField.length).toBeGreaterThan(50);
+      expect(s.farField.length).toBeGreaterThan(20);
+    });
+
+    it("bursts the tick after someone comes up to a ripe one, and grows back in 12", () => {
+      const g = round();
+      expect(puff(g, -9, 0)).toBe(0);
+      pop(g);
+      expect(puff(g, -9, 0)).toBe(-1);
+      g.step();
+      expect(puff(g, -9, 0)).toBe(12);
+      // Popping it again before it is ripe does nothing.
+      pop(g);
+      expect(puff(g, -9, 0)).toBe(11);
+      for (let i = 0; i < 11; i++) g.step();
+      expect(puff(g, -9, 0)).toBe(0);
+      expect(g.players[0]!.pos).toEqual(at(g, -10, 1));
+    });
+
+    it("sends the wisps in front of it down into the fire, each for its own guild", () => {
+      const g = round(), mine = g.wisps.find((w) => w.guild === 0)!, theirs = g.wisps.find((w) => w.guild === 1)!;
+      mine.pos = at(g, -6, 0);
+      theirs.pos = at(g, -6, 1);
+      pop(g);
+      for (let i = 0; i < 6; i++) g.step();
+      expect(g.snapshot().scores.slice(0, 2)).toEqual([1, 1]);
+    });
+
+    it("throws a wisp behind it outward, never into the sky, and leaves one out of reach alone", () => {
+      const g = round(), w = g.wisps[0]!, far = g.wisps[1]!;
+      w.pos = at(g, -11, 0);
+      far.pos = at(g, 0, 4);
+      pop(g);
+      for (let i = 0; i < 6; i++) g.step();
+      expect(w.pos.x).toBeLessThan(at(g, -11, 0).x);
+      expect(g.board.passable(w.pos, Mover.Wisp)).toBe(true);
+      expect(far.pos).toEqual(at(g, 0, 4));
+    });
+
+    it("breaks every staff's grip and moves nobody, and a fresh pull catches a wisp on its way", () => {
+      const g = round(), w = g.wisps.find((q) => q.guild === 1)!;
+      w.pos = at(g, -6, 3);
+      g.players[1]!.pos = at(g, -1, 8);
+      g.command(2, { action: { kind: "staff", wisp: w.id } });
+      pop(g);
+      expect(g.players[1]!.action.kind).toBe("staff");
+      const stood = g.players[1]!.pos;
+      g.step();
+      expect(g.players[1]!.action.kind).toBe("idle");
+      expect(g.players[1]!.pos).toEqual(stood);
+      expect(w.blown).toBeDefined();
+      g.command(2, { action: { kind: "staff", wisp: w.id } });
+      g.step();
+      g.step();
+      expect(w.blown).toBeUndefined();
+    });
+
+    it("sends most of the wisps it can hit into the fire", () => {
+      const s = bowl(), b = s.board, balls = b.tiles.flatMap((t, i) => (t === Tile.Puff ? [pt(i % b.width, Math.floor(i / b.width))] : []));
+      let hit = 0, banked = 0;
+      for (const p of s.spawnField) for (const q of balls) if (Math.hypot(p.x - q.x, p.y - q.y) <= 5) (hit++, (banked += +puffPath(b, p, q).banks));
+      expect(banked / hit).toBeGreaterThan(0.8);
+    });
+
+    it("bots pop them, and the old Moss Hollow has none", () => {
+      const g = new Game(bowl(), duo, 9);
+      let popped = 0;
+      for (let i = 0; i < 200; i++) {
+        for (const p of duo) {
+          const c = botCommand(g, p.id, BOT_HARD, () => 0.5);
+          if (c) g.command(p.id, c);
+        }
+        g.step();
+        const s = g.snapshot().puffs!;
+        for (let k = 1; k < s.length; k += 2) if (s[k] === -1) popped++;
+      }
+      expect(popped).toBeGreaterThan(3);
+      expect(new Game(shrineFor("moss-hollow", 2), duo, 1).snapshot().puffs).toBeUndefined();
+    });
   });
 
   it("mist hides a wisp inside it from the staff", () => {
