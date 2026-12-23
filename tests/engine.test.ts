@@ -87,7 +87,8 @@ describe("shrines", () => {
 
   it("have four-way versions that are the same from all four sides", () => {
     // (Lighthouse Point's teleporters and staircases are drawn afresh each round, so its quarters can't match.)
-    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4 && !x.gimmicks.harvest?.isles)) {
+    // (The new Glacier's sides are mirrored, not turned: tests/glacierFloe.test.ts checks them.)
+    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4 && !x.gimmicks.harvest?.isles && !x.gimmicks.floe)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -125,7 +126,10 @@ describe("shrines", () => {
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may an islet in a lagoon,
       // and the lantern stags' wood: the great tree's roots stand round its fire. The walled garden is an open lawn, and a map with
       // blowholes has its fire on a pillar over a chasm. Sluice gate maps have open grass round a pool.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // The ice cutters' floe leaves its fire open from every side.
+      // The geode has its mirrors round the fire instead.
+      // The castle's own wall and gatehouses stand round its fire.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle && !s.gimmicks.geode) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -134,11 +138,14 @@ describe("shrines", () => {
             // A gate can stand in a gap or in the wall line: it's either.
             if (b.tile(pt(c.x + dx, c.y + dy)) === Tile.Gate) continue;
             // The lit circle's stones stand on the ring itself.
-            if (r.style === "circle" && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
+            if (s.gimmicks.circle && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
               expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
               continue;
             }
-            expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
+            const t = b.tile(pt(c.x + dx, c.y + dy)), at = `${s.id} ${s.teams} (${dx},${dy})`;
+            // The observatory's round dial is sunk a step: open ground, but low.
+            if (s.id === "sundial-observatory") expect([Tile.Floor, Tile.Low], at).toContain(t);
+            else expect(t, at).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
           }
     }
   });
@@ -6997,6 +7004,16 @@ describe("Lighthouse Point", () => {
       s.gimmicks.harvest!.isles!.dark.forEach((_, i) => {
         const dock = dockOf(s, i)!, road = roadEnd(s, ISLE0 + i, PLAZA)!;
         expect(Math.hypot(dock.x - road.x, dock.y - road.y)).toBeGreaterThanOrEqual(20);
+      });
+    }
+  });
+
+  it("sets every end of the drowned road on dry ground, so its whole ring of stones shows, on every island set", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = shrineFor("lighthouse-point", 4, seed), b = s.board;
+      s.gimmicks.harvest!.isles!.dark.forEach((_, i) => {
+        for (const e of [roadEnd(s, ISLE0 + i, PLAZA)!, roadEnd(s, PLAZA, ISLE0 + i)!])
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(b.passable(pt(e.x + dx, e.y + dy), Mover.Walker)).toBe(true);
       });
     }
   });

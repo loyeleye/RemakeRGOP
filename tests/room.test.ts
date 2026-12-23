@@ -162,8 +162,8 @@ describe("room", () => {
     expect(view().match.mode).toBe("bonfire");
     expect(view().match.modeSetBy).toBe("ember-road");
     // The host's vote wins the tie, the lead moves to a general shrine, and Score is back.
-    a.send({ t: "vote", shrine: "glacier" });
-    expect(view().shrine).toBe("glacier");
+    a.send({ t: "vote", shrine: "glacier-floe" });
+    expect(view().shrine).toBe("glacier-floe");
     expect(view().match.mode).toBe("score");
     expect(view().match.modeSetBy).toBeUndefined();
     // Every shrine now seats three and four guilds, so a three-guild room can vote for any of them.
@@ -175,7 +175,7 @@ describe("room", () => {
 
   it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
     // Every new version seats four guilds, so each old map is off the list everywhere.
-    for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
+    for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade", "castle-rise", "glacier", "sundial-court", "crystal-spire"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
     for (const [old, next] of Object.entries(REPLACED_BY)) {
       expect(allShrines().some((s) => s.id === old)).toBe(true);
       // The new map has the old one's title, so the old one must be off the list wherever the new one is on it.
@@ -191,7 +191,7 @@ describe("room", () => {
     a.send({ t: "hello", name: "Ada" });
     b.send({ t: "hello", name: "Bo" });
     const view = () => a.last("room")!.room;
-    a.send({ t: "vote", shrine: "glacier" });
+    a.send({ t: "vote", shrine: "glacier-floe" });
     b.send({ t: "vote", shrine: "tidepool-steps" });
     a.send({ t: "vote", shrine: "tidepool-steps" });
     expect(view().shrine).not.toBe("tidepool-steps");
@@ -240,21 +240,21 @@ describe("room", () => {
     b.send({ t: "hello", name: "Bo" });
     c.send({ t: "hello", name: "Cy" });
     const view = () => a.last("room")!.room;
-    b.send({ t: "vote", shrine: "glacier" });
+    b.send({ t: "vote", shrine: "glacier-floe" });
     c.send({ t: "vote", shrine: "old-bastion" });
-    expect(view().shrine).toBe("glacier");
+    expect(view().shrine).toBe("glacier-floe");
     a.send({ t: "start" });
     for (let i = 0; i < COUNTDOWN_TICKS + 3; i++) clock.fire();
     b.conn.close();
-    expect([view().phase, view().shrine]).toEqual(["playing", "glacier"]);
+    expect([view().phase, view().shrine]).toEqual(["playing", "glacier-floe"]);
     // The host goes too, and the room passes to Cy, whose vote was for the other map.
     a.conn.close();
     const cv = () => c.last("room")!.room;
     expect(cv().host).toBe(c.last("welcome")!.you);
-    expect(cv().shrine).toBe("glacier");
+    expect(cv().shrine).toBe("glacier-floe");
     // To the end of the round, and on the results screen, it is still the map that was played.
     for (let i = 0; i < ROUND_TICKS; i++) clock.fire();
-    expect([cv().phase, cv().shrine, cv().match.seconds]).toEqual(["results", "glacier", 120]);
+    expect([cv().phase, cv().shrine, cv().match.seconds]).toEqual(["results", "glacier-floe", 120]);
     // Back in the lobby the votes of those still here count again.
     c.send({ t: "lobby" });
     expect([cv().phase, cv().shrine]).toEqual(["lobby", "old-bastion"]);
