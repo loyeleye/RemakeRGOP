@@ -1646,7 +1646,7 @@ export class Game {
       const awake = this.eyes.filter((e) => this.tick >= e.wakeAt);
       const caught = this.bugs.filter((b) => awake.some((e) => cheb(e.pos, b.pos) <= 1));
       if (caught.length) this.bugs = this.bugs.filter((b) => !caught.includes(b));
-      for (const b of caught) if (b.carrying) this.setDown(this.wisps[b.wisp]!);
+      for (const b of caught) if (b.carrying) this.dropped(b);
       this.warmUp();
     }
   }
@@ -2848,7 +2848,7 @@ export class Game {
             // A fresh golden wisp's cost is paid when it's claimed (claimGold); a claimed one is pushed like any rival wisp.
             if (!w.golden || w.goldHeld) p.foeTouch = true;
           }
-          this.touch(p, w, fresh);
+          if (!this.touch(p, w, fresh)) break;
           if (w.golden && w.guild === p.guild) {
             w.goldHeld = true;
             w.goldTouch = this.tick;
@@ -2961,7 +2961,8 @@ export class Game {
     return this.board.canSee(p.pos, w.pos);
   }
 
-  private touch(p: Lamplighter, w: Wisp, fresh: boolean) {
+  /** A staff on a wisp for this tick. False if the wisp is gone from there (see powerTouch). */
+  private touch(p: Lamplighter, w: Wisp, fresh: boolean): boolean {
     if (fresh) p.slipped = false;
     if (fresh && this.mossHp.size) this.chipMoss(p, w);
     // Pulling together: a teammate already pulled this wisp this tick, so it heads for the
@@ -2978,21 +2979,24 @@ export class Game {
       const mid = pt(base.x + Math.trunc(mx - base.x), base.y + Math.trunc(my - base.y));
       const off = samePt(mid, base) ? pt(0, 0) : flingOffset(mid, base, "pull");
       w.target = off.x === 0 && off.y === 0 ? null : pt(base.x + off.x, base.y + off.y);
-      return;
+      return true;
     }
     // A rival got to it first while this guild had no staff on it: theirs for now. The staff stays on it and takes it back when that runs out.
     if (!p.slipped && this.yields(p, w)) {
       p.beam = w.id;
-      return;
+      return true;
     }
     if (!p.slipped && this.loses(p, w)) p.slipped = true;
     p.beam = w.id;
-    if (p.slipped) return;
+    if (p.slipped) return true;
     this.claimGold(p, w);
     const off = flingOffset(p.pos, w.pos, p.mode);
     // Already right in front of the puller: the touch holds it but it doesn't move.
     w.target = off.x === 0 && off.y === 0 ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
-    if (this.opts.powerups) this.powerTouch(p, w, off);
+    if (this.opts.powerups && !this.powerTouch(p, w, off)) {
+      p.beam = null;
+      return false;
+    }
     // A rival taking hold of a wisp afresh: the tick is noted, for the head start it earns them.
     if (p.guild === w.guild) w.foeBy = w.foeAt = undefined;
     else if (w.foeBy !== p.id || w.holder !== p.id || w.grip !== Grip.Held) (w.foeBy = p.id), (w.foeAt = this.tick);
@@ -3000,6 +3004,7 @@ export class Game {
     w.grip = Grip.Held;
     w.touched = true;
     w.pullers = p.mode === "pull" ? [p.id] : [];
+    return true;
   }
 
   /**
@@ -4889,18 +4894,21 @@ export class Game {
     if (p.items[slot] === item) p.items[slot] = null;
   }
 
-  /** A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way. */
-  private powerTouch(p: Lamplighter, w: Wisp, off: Pt) {
+  /**
+   * A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way.
+   * False if the touch cost the orb: knocked off its lantern bug out of reach, it has come back somewhere else.
+   */
+  private powerTouch(p: Lamplighter, w: Wisp, off: Pt): boolean {
     // Any staff on the orb a lantern bug carries breaks the bug (it drops the orb).
-    if (this.borne(w)) {
+    const bug = this.bugs.find((b) => b.carrying && b.wisp === w.id);
+    if (bug) {
       this.bugs = this.bugs.filter((b) => b.wisp !== w.id);
-      this.setDown(w);
-      if (w.target) w.target = pt(w.pos.x + off.x, w.pos.y + off.y);
+      if (this.dropped(bug)) return false;
     }
     this.unlink(w);
     w.drift = false;
     w.coastBy = null;
-    if (p.inertiaUntil <= this.tick || w.solar > this.tick || (off.x === 0 && off.y === 0)) return;
+    if (p.inertiaUntil <= this.tick || w.solar > this.tick || (off.x === 0 && off.y === 0)) return true;
     const sx = sign(off.x), sy = sign(off.y);
     if (p.mode === "pull") {
       // All the way in: to the tile in front of the puller on the wisp's side.
@@ -4913,6 +4921,7 @@ export class Game {
       if (!sx && !sy) w.target = null;
     }
     if (w.target) w.coastBy = p.id;
+    return true;
   }
 
   private endInertia(q: Lamplighter) {
@@ -5636,7 +5645,7 @@ export class Game {
     }
     const lost = this.bugs.filter((b) => b.carrying && !keep.includes(b));
     this.bugs = keep;
-    for (const b of lost) this.setDown(this.wisps[b.wisp]!);
+    for (const b of lost) this.dropped(b);
   }
 
   /** Is a lantern bug carrying this orb? */
@@ -5644,18 +5653,18 @@ export class Game {
     return this.bugs.some((b) => b.carrying && b.wisp === w.id);
   }
 
-  /** A lantern bug has lost its orb: if that was over a wall or anything else an orb can't lie on, it lands on the nearest open tile. */
-  private setDown(w: Wisp) {
-    const b = this.board;
-    if (b.passable(w.pos, Mover.Wisp)) return;
-    let best: Pt | null = null, far = Infinity;
-    for (let r = 1; r < Math.max(b.width, b.height) && far > r; r++)
-      for (let dy = -r; dy <= r; dy++)
-        for (let dx = -r; dx <= r; dx++) {
-          const q = pt(w.pos.x + dx, w.pos.y + dy), d = Math.hypot(dx, dy);
-          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && d < far && b.inside(q) && b.passable(q, Mover.Wisp) && b.passable(q, Mover.Sight) && (this.opts.bonfire || this.opts.harvest || !b.inBankZone(q))) [far, best] = [d, q];
-        }
-    if (best) w.pos = best;
+  /**
+   * A lantern bug has lost its orb, which stays where it dropped. Out of reach (over water, a rift, a wall or a boulder,
+   * or past the island's edge) it's gone, and comes back somewhere new as an eaten one does (Ladi, 23 Dec). True if so.
+   */
+  private dropped(bug: Bug): boolean {
+    const w = this.wisps[bug.wisp]!, b = this.board;
+    // Banked, eaten or burnt, it has already come back elsewhere (perhaps over a pool); in a static chain, it goes where the chain does.
+    if (!samePt(w.pos, bug.pos) || w.lead !== null) return false;
+    // (Nobody can stand on a brazier or a torch, but an orb is set down on one.)
+    if (b.passable(w.pos, Mover.Walker) || b.tile(w.pos) === Tile.Brazier || b.torches?.has(w.pos.y * b.width + w.pos.x)) return false;
+    this.eatWisp(w);
+    return true;
   }
 
   /**
@@ -5723,8 +5732,9 @@ export class Game {
     if (!w || w === first || !this.canAffect(p, w) || !this.inReach(p, w)) return;
     const beam = p.beam, slipped = p.slipped;
     p.slipped = false;
-    this.touch(p, w, false);
-    p.beam2 = p.slipped ? null : w.id;
+    const kept = this.touch(p, w, false);
+    if (!kept) p.second = null;
+    p.beam2 = p.slipped || !kept ? null : w.id;
     p.beam = beam;
     p.slipped = slipped;
   }
