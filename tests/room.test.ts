@@ -178,6 +178,9 @@ describe("room", () => {
     for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
     for (const [old, next] of Object.entries(REPLACED_BY)) {
       expect(allShrines().some((s) => s.id === old)).toBe(true);
+      // The new map has the old one's title, so the old one must be off the list wherever the new one is on it.
+      expect(shrineFor(next, 2).name).toBe(shrineFor(old, 2).name);
+      for (const teams of [2, 3, 4]) expect(inLobby(old, teams) && inLobby(next, teams)).toBe(false);
       expect(inLobby(next, 2)).toBe(true);
     }
     expect(inLobby("cascade-falls", 2)).toBe(true);
