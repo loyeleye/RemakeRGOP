@@ -2412,9 +2412,14 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   // The angle spots of a Bonfire map that is drawn whole: their stones go down before the field of wisps is worked out.
   const marks = ANGLE_MARKS[`${def.id}~${teams > 2 ? 4 : 2}`];
   const angles = marks ? layMarks(board, clusterCentres(hearthTiles), marks, Tile.Rock, BONFIRE.radius) : undefined;
+  // Ground the harvest cart passes over or close by: no wisp comes up there.
+  const byRails = new Set<number>();
+  for (const r of def.gimmicks?.harvest ? railLoop(board, def.gimmicks.harvest) : [])
+    for (let y = Math.floor(r.y - CART_CLEAR); y <= r.y + CART_CLEAR; y++)
+      for (let x = Math.floor(r.x - CART_CLEAR); x <= r.x + CART_CLEAR; x++) if (Math.hypot(r.x - x, r.y - y) <= CART_CLEAR) byRails.add(y * width + x);
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, ...(angles && { angles }), wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, ...(angles && { angles }), wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !byRails.has(p.y * width + p.x))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
 }
 
 /** Every channel tile in the band, wet or dry: a wisp over one stays put, whichever way the water runs. */
@@ -2875,14 +2880,15 @@ export function walksBothWays(s: Shrine): boolean {
       (back[k] ??= []).push(i);
     }
   }
-  for (const st of s.starts)
-    for (const g of [out, back]) {
-      const from = st[0]!.y * W + st[0]!.x;
-      const seen = new Set([from]);
-      const open = [from];
-      while (open.length) for (const n of g[open.pop()!] ?? []) if (!seen.has(n)) (seen.add(n), open.push(n));
-      if (seen.size !== all) return false;
-    }
+  // From one gate is enough: if it reaches everywhere and everywhere reaches it, so it is for the others.
+  const from = s.starts[0]![0]!.y * W + s.starts[0]![0]!.x;
+  for (const g of [out, back]) {
+    const seen = new Uint8Array(b.tiles.length), open = [from];
+    let n = 1;
+    seen[from] = 1;
+    while (open.length) for (const k of g[open.pop()!] ?? []) if (!seen[k]) (seen[k] = 1, n++, open.push(k));
+    if (n !== all) return false;
+  }
   return true;
 }
 
@@ -3068,7 +3074,7 @@ function withAngles(s: Shrine, seed: number, whole: (s: Shrine) => boolean, braz
     angles.push(spot);
     if (q >= 0) per[q]!++;
   }
-  if (whole(s)) return settled(s, angles, was, whole);
+  if (whole(s)) return withSpots(s, angles, was);
   // Some stones cut a corner off: set the spots down again one by one, and leave out those that do.
   was.forEach((t, i) => (b.tiles[i] = t));
   const kept = angles.filter((a) => {
@@ -3077,7 +3083,7 @@ function withAngles(s: Shrine, seed: number, whole: (s: Shrine) => boolean, braz
     for (const p of a.blocks) b.tiles[p.y * W + p.x] = was[p.y * W + p.x]!;
     return false;
   });
-  return settled(s, kept, was, whole);
+  return withSpots(s, kept, was);
 }
 
 /** Thornwood Maze with its angle spots. The hedges by a hearth stand open while the fire is there, so each has to work that way too. */
@@ -3098,14 +3104,17 @@ function withMazeAngles(s: Shrine, teams: 2 | 4, seed: number): Shrine {
   }) };
 }
 
-/** The map with these spots, whose stones already stand on its board; or without them, if some ground is now cut off. */
+/** The map with these spots, whose stones already stand on its board: no wisp comes up where one is. */
+const withSpots = (s: Shrine, angles: AngleSpot[], was: Tile[]): Shrine => ({ ...s, angles, spawnField: s.spawnField.filter((p) => s.board.tile(p) === was[p.y * s.board.width + p.x]) });
+
+/** The same, or the map without them if some ground is now cut off. */
 function settled(s: Shrine, angles: AngleSpot[], was: Tile[], whole: (s: Shrine) => boolean): Shrine {
   const b = s.board;
   if (!whole(s)) {
     was.forEach((t, i) => (b.tiles[i] = t));
     return { ...s, angles: [] };
   }
-  return { ...s, angles, spawnField: s.spawnField.filter((p) => b.tile(p) === was[p.y * b.width + p.x]) };
+  return withSpots(s, angles, was);
 }
 
 function harvestShrine(id: string, teams: number, seed: number): Shrine {
@@ -3174,18 +3183,18 @@ export function reachesAll(s: Shrine): boolean {
   const escapes = new Set((s.gimmicks.escapes ?? []).map(([x, y]) => y! * W + x!));
   let all = 0;
   for (let i = 0; i < b.tiles.length; i++) if (b.passable(pt(i % W, Math.floor(i / W)), Mover.Walker)) all++;
+  // The steps from each tile, worked out once for all the gates.
+  const steps: number[][] = [];
   for (const st of s.starts) {
-    const home = st[0]!.y * W + st[0]!.x, seen = new Set([home]), open = [home];
+    const home = st[0]!.y * W + st[0]!.x, seen = new Uint8Array(b.tiles.length), open = [home];
+    let count = 1;
+    seen[home] = 1;
     while (open.length) {
-      const i = open.pop()!, p = pt(i % W, Math.floor(i / W));
-      const next: number[] = [];
-      const hop = hops.get(i);
-      if (hop !== undefined) next.push(hop);
-      else if (escapes.has(i)) next.push(home);
-      else for (const d of DIRS) if (b.canStep(p, d.x, d.y, Mover.Walker)) next.push(i + d.y * W + d.x);
-      for (const n of next) if (!seen.has(n)) (seen.add(n), open.push(n));
+      const i = open.pop()!, hop = hops.get(i);
+      const next = hop !== undefined ? [hop] : escapes.has(i) ? [home] : (steps[i] ??= DIRS.filter((d) => b.canStep(pt(i % W, Math.floor(i / W)), d.x, d.y, Mover.Walker)).map((d) => i + d.y * W + d.x));
+      for (const n of next) if (!seen[n]) (seen[n] = 1, count++, open.push(n));
     }
-    if (seen.size !== all) return false;
+    if (count !== all) return false;
   }
   return true;
 }
