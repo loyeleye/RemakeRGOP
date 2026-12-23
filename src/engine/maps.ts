@@ -662,7 +662,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // The rebuilt Tidepool Steps. The one above stays as it is: story mode plays on it.
     id: "tidepool-tide",
     name: "Tidepool Steps: New Tide",
-    blurb: "A lagoon with the fire on an islet in the middle. Two stone causeways are always dry. At low tide four sandbars are too, so run straight in. At high tide they flood, and the water floats you to dry sand. Wisps cross the water either way: pull them in from wherever you stand.",
+    blurb: "A lagoon open to the sea, with the fire on an islet in the middle. Two paths of stepping stones are always dry, and you can always wade the two shallow creeks. At low tide four sandbars are too, so run straight in. At high tide they flood, and the water floats you to dry sand. Wisps cross the water either way: pull them in from wherever you stand.",
     rings: [],
     gimmicks: { sandbars: { low: 15, high: 15 } },
     spawnBand: [6, 10],

@@ -22,7 +22,7 @@ import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
-import { duneWidth, makeLagoon, tidalCoast, type Lagoon } from "./lagoon.js";
+import { duneWidth, makeLagoon, seaWidth, tidalCoast, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
@@ -6004,8 +6004,8 @@ export class World {
     const g = this.shrineGroup;
     const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
-    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : 0);
-    this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 36 : 0;
+    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : shrine.gimmicks.sandbars ? 18 : 0);
+    this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 50 : 0;
     this.applyTheme(th);
     // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
     // further back, where the same haze would white them out, so it thins as the map grows.
@@ -6098,8 +6098,8 @@ export class World {
       return wobble / Math.pow(Math.pow(Math.abs(c) / (hw + SHOULDER), n) + Math.pow(Math.abs(sn) / (hh + SHOULDER), n), 1 / n);
     };
     const island = makeIsland({
-      rx: 1, rz: 1, depth: wide ? 34 : bars ? 28 : 24, squareness: 2, seed: W + H,
-      radius: (a) => (wide ? shoulder(a) : coast(a) + (bars ? duneWidth(a) : 2.1)) / 0.95, noTop: !!bars,
+      rx: 1, rz: 1, depth: wide ? 34 : bars ? 36 : 24, squareness: 2, seed: W + H,
+      radius: (a) => (wide ? shoulder(a) : coast(a) + (bars ? duneWidth(a) + seaWidth(a) - 0.3 : 2.1)) / 0.95, noTop: !!bars,
       ledge: bars ? undefined : 2.4, crag: !!bars, spires: this.low ? 3 : 6, grass: th.grass, soil: th.soil, rock: th.rock,
       segments: this.low ? 128 : 220,
     });
@@ -6994,6 +6994,8 @@ export class World {
     for (let k = 0; k < N; k++) {
       const a = ((k + hash(k, 1) * 0.8) / N) * Math.PI * 2, r = hash(k, 2), out = coast(a) + 0.7 + hash(k, 3) * 1.2;
       const x = Math.cos(a) * out, z = Math.sin(a) * out, near = Math.sin(a) > 0.35, turn = hash(k, 4) * 6.28;
+      // Nothing grows in the creeks.
+      if (lagoon.height(x, z) < 0) continue;
       if (r < 0.4) put(near ? "palm-young" : r < 0.2 ? "palm-b" : "palm-a", x, z, turn, near ? 0.9 : 0.85 + hash(k, 5) * 0.4);
       else if (r < 0.62) put(["jungle-bush-a", "jungle-bush-b", "jungle-bush-c"][k % 3]!, x, z, turn, 0.55 + hash(k, 5) * 0.3);
       else if (r < 0.8) put(k % 2 ? "shore-rock-a" : "shore-rock-b", x, z, turn, 0.8 + hash(k, 5) * 0.8);
@@ -7014,7 +7016,7 @@ export class World {
     for (let k = 0; k < want; k++) {
       // In drifts: a clump's place first, then the tuft's own near it.
       const clump = Math.floor(k / 9), a = hash(clump, 11) * 6.28 + (hash(k, 12) - 0.5) * 0.16, out = coast(a) + 0.35 + hash(clump, 13) * 1.3 + (hash(k, 14) - 0.5) * 0.9;
-      const x = Math.cos(a) * out, z = Math.sin(a) * out, size = 0.8 + hash(k, 15) * 0.8;
+      const x = Math.cos(a) * out, z = Math.sin(a) * out, size = lagoon.height(x, z) < 0 ? 0 : 0.8 + hash(k, 15) * 0.8;
       grass.setMatrixAt(k, m.compose(new THREE.Vector3(x, lagoon.height(x, z) - 0.03, z), q.setFromAxisAngle(up, hash(k, 16) * 6.28), new THREE.Vector3(size, size, size)));
       grass.setColorAt(k, tint.set("#7f9150").lerp(new THREE.Color("#c2b06a"), hash(k, 17)));
     }
