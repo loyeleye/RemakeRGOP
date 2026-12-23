@@ -20,6 +20,7 @@ import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
 import { SUNDIAL_COURT_FOUR, SUNDIAL_COURT_THREE, SUNDIAL_COURT_TWO } from "./sundialCourtPlan.js";
 import { CASTLE_FOUR, CASTLE_THREE, CASTLE_TWO } from "./castleRisePlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
+import { GLACIER_FOUR, GLACIER_THREE, GLACIER_TWO } from "./glacierPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
@@ -213,6 +214,11 @@ export interface Gimmicks {
   harvest?: HarvestPlan;
   /** A town wall round the board: its corners, in tiles from the centre. */
   townWall?: [number, number][];
+  /**
+   * The ice cutters' floe, drawn whole by floeView.ts: high ice shelves with ice slides down to a frozen pool. Its ice is
+   * fast: anyone on it slides `glide` tiles a tick (a run is two).
+   */
+  floe?: { glide: number };
   /** Lanterns (`L`) light when a wisp passes beside them; each lantern-lit bridge (`G`) is only there while its nearest lantern burns. */
   lanterns?: boolean;
   /**
@@ -1241,6 +1247,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "      .......#............***.2..    ",
       "    ..1............",
     ],
+  },
+  {
+    // The redesign of Glacier, beside the old one while Ladi tries it.
+    id: "glacier-floe",
+    name: "Glacier (new)",
+    blurb: "An ice floe where cutters saw blocks from the glacier. Take the ice slide from your shelf and you skate all the way to the fire, faster than you can run; let go of a wisp on ice and it skates on too. Two sets of steps lead back up.",
+    tracedCoast: true,
+    rings: [],
+    many: { three: GLACIER_THREE, four: GLACIER_FOUR },
+    gimmicks: { floe: { glide: 3 } },
+    highSpawns: true,
+    farSpawns: { band: [11, 15], share: 0.2 },
+    // Behind a stack of cut ice, where only a few places near the fire see it.
+    alcoves: { spots: GLACIER_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    rows: [],
+    fullRows: GLACIER_TWO.rows,
   },
   {
     id: "old-bastion",
@@ -2420,6 +2443,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);
   // Harvest Cross's hills roll; Lighthouse Point's tiers are climbed by their stairs.
+  board.glide = def.gimmicks?.floe?.glide ?? 1;
   board.gentle = !!def.gimmicks?.harvest && !def.gimmicks.harvest.isles;
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) tiles[(board.center.y + dy) * width + board.center.x + dx] = Tile.Brazier;
