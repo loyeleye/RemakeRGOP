@@ -1,14 +1,14 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, dockOf, dockWay, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
-import { armOffspringSfx, beamSound, offspringSounds } from "./offspringSfx.js";
+import { armOffspringSfx, beamSound, blowholeSounds, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
@@ -69,6 +69,10 @@ function onServer(m: ServerMsg) {
       {
         const mine = m.snap.players.find((p) => p.id === me);
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
+        if (mine && room) {
+          const sh = shrineFor(room.shrine, room.teams, room.seed), blow = sh.gimmicks.blowholes;
+          if (blow) blowholeSounds(prevSnap, m.snap, mine.x, mine.y, blowholesOf(sh), blow.every, blow.warn);
+        }
         // Lighthouse Point: the beam passing over me is heard.
         if (mine && prevSnap && m.snap.harvest?.ferry && room) {
           const sh = shrineFor(room.shrine, room.teams, room.seed), plan = sh.gimmicks.harvest, c = sh.board.center;

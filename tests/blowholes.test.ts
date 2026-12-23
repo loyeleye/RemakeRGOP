@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Mover, Tile, cheb, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
 import { BLOW_FLIGHT, Game, blowIn, blowholesOf } from "../src/engine/game.js";
+import { blowSamples } from "../src/client/blowholeSfx.js";
 import { shrineFor } from "../src/engine/maps.js";
 
 const shrine = shrineFor("ember-quarry-test", 2);
@@ -141,5 +142,37 @@ describe("the Ember Quarry test map", () => {
     }
     expect(flew).toBe(true);
     expect(cheb(me.pos, h.to)).toBeLessThanOrEqual(1);
+  });
+
+  it("a bot that isn't there for the ride steps off a vent before it blows, or stops short of it", () => {
+    const careful = { ...BOT_HARD, sloppiness: 0, lapse: 0, coop: false };
+    // Beside the mouth or on it, with wisps this side of the fire: left to itself it would be on the vent as it blows.
+    for (const [from, wisp] of [[pt(0, -2), pt(9, -6)], [pt(-1, -1), pt(6, -6)], [pt(1, -3), pt(-3, 9)]] as const) {
+      const g = round(), h = holes[0]!, me = g.players[0]!;
+      while (blowIn(g.tick + 1, every, h.phase) !== 1) g.step();
+      me.pos = pt(h.pos.x + from.x, h.pos.y + from.y);
+      g.wisps.filter((w) => w.guild === 0).forEach((w) => ((w.pos = pt(h.pos.x + wisp.x, h.pos.y + wisp.y)), (w.target = null)));
+      for (let i = 0; i < 2; i++) {
+        const cmd = botCommand(g, 1, careful, () => 0.5);
+        if (cmd) g.command(1, cmd);
+        g.step();
+      }
+      expect(blowIn(g.tick, every, h.phase)).toBe(0);
+      expect(g.aloft(me), `${from.x},${from.y}`).toBe(false);
+    }
+  });
+});
+
+describe("the blowholes' sounds", () => {
+  it("are clean: no clipping, no bad samples, and they start and end quietly", () => {
+    for (const name of ["rumble", "blast", "land"] as const) {
+      const s = blowSamples(name, 24000, 1.8);
+      expect(s.every((v) => Number.isFinite(v) && Math.abs(v) <= 0.91)).toBe(true);
+      expect(Math.abs(s[0]!)).toBeLessThan(0.1);
+      expect(Math.abs(s.at(-1)!)).toBeLessThan(0.02);
+    }
+    // The rumble builds.
+    const r = blowSamples("rumble", 24000, 1.8), loud = (a: number, b: number) => Math.sqrt(r.slice(a, b).reduce((t, v) => t + v * v, 0) / (b - a));
+    expect(loud(36000, 42000)).toBeGreaterThan(2 * loud(0, 6000));
   });
 });
