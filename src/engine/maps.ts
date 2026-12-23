@@ -17,6 +17,7 @@ import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
 import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
 import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
+import { SUNDIAL_COURT_FOUR, SUNDIAL_COURT_THREE, SUNDIAL_COURT_TWO } from "./sundialCourtPlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
@@ -1402,6 +1403,22 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
+    // The redrawn Sundial Court. It stands beside the old one until Ladi says it takes over (then: REPLACED_BY).
+    id: "sundial-observatory",
+    name: "Sundial Court (new)",
+    blurb: "A hillside observatory, its fire at the heart of a sunken marble dial. A great bronze ring turns over it and swings two long shadows down the garden terraces, an eighth of a turn every 15 ticks. No wisp can be pulled across a shadow.",
+    rows: [],
+    fullRows: SUNDIAL_COURT_TWO.rows,
+    many: { three: SUNDIAL_COURT_THREE, four: SUNDIAL_COURT_FOUR },
+    // A plain ring with no arches: bots need one to find their way round the fire.
+    rings: [{ radius: 5, style: "circle" }],
+    highSpawns: true,
+    farSpawns: SUNDIAL_COURT_TWO.farSpawns,
+    alcoves: { spots: SUNDIAL_COURT_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    gimmicks: { sundial: 15 },
+  },
+  {
     id: "six-hearths",
     name: "Six Hearths",
     blurb: "Built for Bonfire. A walled oasis town of six great hearths where the lit country ends. By day you take the lamp posts along the streets; at night each one lights a pool of ground for the guild that holds it, and the dark has something in it. Wisps gather in the two bazaars, a side door in the wall stands open in turn, and each hearth blows embers down its street on a steady beat.",
@@ -2567,7 +2584,7 @@ export function addRings(rows: string[], rings: Ring[]): string[] {
         }
       }
       // A gate mark can stand in the ring's own wall line (it's a wall whenever it's shut).
-      g[y]![x] = court.get(`${dx},${dy}`) === "=" ? "=" : walls.has(`${dx},${dy}`) ? "#" : d > 2 && court.has(`${dx},${dy}`) ? court.get(`${dx},${dy}`)! : d <= 1 ? "B" : ".";
+      g[y]![x] = court.get(`${dx},${dy}`) === "=" ? "=" : walls.has(`${dx},${dy}`) ? "#" : d > 2 && court.has(`${dx},${dy}`) ? court.get(`${dx},${dy}`)! : d <= 1 ? "B" : ch === "V" ? "V" : "."; // (a sunken court stays sunk)
     }
   return g.map((r) => r.join(""));
 }
