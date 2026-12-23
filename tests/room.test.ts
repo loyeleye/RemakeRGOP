@@ -174,20 +174,14 @@ describe("room", () => {
   });
 
   it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
-    // Three of the new versions seat four guilds, so the old maps are off the list everywhere. The new Tidepool Steps
-    // is drawn for two guilds: its old map goes for two and stays for three and four.
-    for (const old of ["misty-stones", "blossom-garden", "night-glade"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
-    for (const old of ["tidepool-steps"]) {
-      expect(inLobby(old, 2)).toBe(false);
-      expect(inLobby(old, 3)).toBe(true);
-      expect(inLobby(old, 4)).toBe(true);
-    }
+    // Every new version seats four guilds, so each old map is off the list everywhere.
+    for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
     for (const [old, next] of Object.entries(REPLACED_BY)) {
       expect(allShrines().some((s) => s.id === old)).toBe(true);
       expect(inLobby(next, 2)).toBe(true);
     }
     expect(inLobby("cascade-falls", 2)).toBe(true);
-    // A vote for an old map doesn't count where it is off the list, and counts again where it is back on.
+    // A vote for an old map doesn't count, however many guilds play.
     const room = new Room("ABCD", manualClock(), () => 5);
     const a = client(room);
     const b = client(room);
@@ -199,7 +193,7 @@ describe("room", () => {
     a.send({ t: "vote", shrine: "tidepool-steps" });
     expect(view().shrine).not.toBe("tidepool-steps");
     a.send({ t: "teams", teams: 4 });
-    expect(view().shrine).toBe("tidepool-steps");
+    expect(view().shrine).not.toBe("tidepool-steps");
   });
 
   it("a round keeps its map, type and length when the players whose votes picked them drop out", () => {

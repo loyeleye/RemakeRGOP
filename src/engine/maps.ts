@@ -15,6 +15,7 @@ import { GARDEN_PLAN, GARDEN_PLAN_FOUR, GARDEN_PLAN_THREE, gardenRows } from "./
 import { type SluicePlan, sluiceLayout, sluiceTile } from "./sluice.js";
 import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
 import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
+import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
@@ -54,6 +55,8 @@ export interface BoardPlan {
   nooks?: [number, number][];
   /** Sluice gates that stand differently from the two-guild board's. */
   sluice?: Pick<SluicePlan, "ends" | "wheel" | "top" | "channels">;
+  /** Its own far-out wisps, if they differ from the two-guild board's. */
+  farSpawns?: { band: [number, number]; share: number };
 }
 
 export interface ShrineDef {
@@ -778,10 +781,14 @@ export const SHRINE_DEFS: ShrineDef[] = [
     gimmicks: { sandbars: { low: 15, high: 15 } },
     spawnBand: [6, 10],
     spawnWet: true,
+    // One wisp in ten lies in a nook.
+    farSpawns: { band: [6, 10], share: 0.1 },
+    alcoves: { spots: [[-2, -9], [2, 9]], share: 0.1 },
+    many: { three: TIDEPOOL_THREE, four: TIDEPOOL_FOUR },
     rows: [],
     // Drawn whole at play size, and the same turned half round. The three rocks by each wreck make a nook: a wisp in it is
     // ten steps from the islet, but at low tide the end of a sandbar, three steps off, has a clear line in.
-    // Two guilds only until the four-guild board is drawn.
+    // The boards for three guilds and four are drawn by tools/tidepool-plan.py.
     fullRows: [
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
@@ -2778,8 +2785,7 @@ export function allShrines(): Shrine[] {
 
 /**
  * Maps that have been redrawn, and the map that replaces each. The old one stays in the game (story mode plays on
- * the old Tidepool Steps, and some of the new maps are drawn for two guilds only), but it is off the lobby's list
- * wherever its replacement can be played (Ladi, 23 Dec).
+ * the old Tidepool Steps), but it is off the lobby's list wherever its replacement can be played (Ladi, 23 Dec).
  */
 export const REPLACED_BY: Record<string, string> = {
   "tidepool-steps": "tidepool-tide",
@@ -2815,7 +2821,7 @@ function drawnFor(def: ShrineDef, teams: 3 | 4): Shrine {
   const gimmicks = { ...(plan.blowholes && { blowholes: { ...blowholes!, at: plan.blowholes } }), ...(plan.sluice && { sluice: { ...sluice!, ...plan.sluice } }), ...(plan.stags && { stags: { ...stags!, course: plan.stags } }) };
   const alcoves = plan.alcoves && { spots: [], four: plan.alcoves, share: def.alcoves!.share };
   const nookSpawns = plan.nooks && { at: plan.nooks, share: def.nookSpawns!.share };
-  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, four: { whole: true, gimmicks }, alcoves, nookSpawns, wisps: 3 }, 0, teams);
+  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, farSpawns: plan.farSpawns ?? def.farSpawns, four: { whole: true, gimmicks }, alcoves, nookSpawns, wisps: 3 }, 0, teams);
 }
 
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {
