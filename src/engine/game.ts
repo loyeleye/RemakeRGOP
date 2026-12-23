@@ -1585,7 +1585,8 @@ export class Game {
     else if (this.opts.golden) (this.opts.harvest ? this.harvestGold() : this.goldTick());
     this.goldLoose();
     const g = this.shrine.gimmicks;
-    if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
+    // (The castle looks every tick, so a gate held up by someone standing in it drops as soon as they step out.)
+    if ((g?.portcullis && (g.castle || this.tick % g.portcullis === 0)) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
     if (g?.mist) this.setMist();
     if (this.bridges && g?.turntable && this.tick % g.turntable === 0) this.turnWheel();
     if (this.bridges) this.setBridges();

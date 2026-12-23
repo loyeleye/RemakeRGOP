@@ -34,6 +34,7 @@ import { StagWoodView } from "./stagWood.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
+import { CastleView, castleStairs } from "./castleView.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -2081,6 +2082,7 @@ export class World {
   /** The lit circle: its stones and the ground of its rush. */
   private circle: LitCircleView | null = null;
   private garden: GardenView | null = null;
+  private castle: CastleView | null = null;
   private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
   /** Lighthouse Point: the lighthouse, the Ferry and its docks, each island's value over its brazier, and the nightshades. */
   /** Lighthouse Point: how high the Ferry's deck is over the water, for whoever rides it (it goes by which boat is drawn). */
@@ -6055,6 +6057,7 @@ export class World {
     this.mossHp.clear();
     this.mossBits = [];
     this.stagWood = null;
+    this.castle = null;
     this.garden = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
@@ -6113,7 +6116,7 @@ export class World {
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
-    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : th.observatory ? TERRACE_Y : th.quarry ? 1.2 : 0.7;
+    HIGH_Y = forge || shrine.gimmicks.harvest || shrine.gimmicks.castle ? 1.5 : th.observatory ? TERRACE_Y : th.quarry ? 1.2 : 0.7;
     this.ledged = th.quarry || th.observatory ? ledgeTiles(b) : null;
     this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y, withModel) : null;
     if (this.sluice) {
@@ -6166,6 +6169,12 @@ export class World {
       this.stagWood = new StagWoodView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
       g.add(this.stagWood.root);
       floor.material.map = this.stagWood.ground;
+    }
+    if (shrine.gimmicks.castle) {
+      this.castle = new CastleView(shrine, this.low, HIGH_Y, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), ring, withModel, tex);
+      g.add(this.castle.root);
+      floor.material.map = this.castle.ground;
+      for (const [i, y] of castleStairs(shrine, HIGH_Y)) this.slideY.set(i, y);
     }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
@@ -6453,13 +6462,14 @@ export class World {
     if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden) {
       const curb = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
-        new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
+        // (The castle's is pale, like its walls.)
+        shrine.gimmicks.castle ? new THREE.MeshStandardMaterial({ color: "#d9c69c", roughness: 0.9 }) : curbMat,
       );
       curb.castShadow = curb.receiveShadow = true;
       g.add(curb);
     }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden ? 0 : 4); k++) {
+    for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden || shrine.gimmicks.castle ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6474,7 +6484,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !th.observatory) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !shrine.gimmicks.castle && !th.observatory) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null, quarryLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -6724,6 +6734,8 @@ export class World {
         if (this.stagWood && (t === Tile.Wall || isBush(b, y * W + x))) continue;
         // The lit circle's stones, tors and boulders are drawn by its own view.
         if ((t === Tile.Rock || t === Tile.Wall) && shrine.gimmicks.circle) continue;
+        // The castle builds its own walls, stairs, gates and yard (castleView.ts).
+        if (shrine.gimmicks.castle && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.Gate)) continue;
         // The garden plants its own hedges, beds and trees (garden.ts).
         if (t === Tile.Rock && shrine.gimmicks.garden) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
@@ -7025,7 +7037,7 @@ export class World {
     const cz = this.worldZ(b, c.y);
     // The height of the ground at the middle: 0 on a level map, the top tier on Lighthouse Point. The fire and its light stand on it.
     const lift = th.observatory ? 0 : this.groundY(b, c.x, c.y);
-    const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
+    const daisMat = new THREE.MeshStandardMaterial(shrine.gimmicks.castle ? { map: tex("textures/castle-walk.webp", 1), color: "#cdb68c", roughness: 0.9 } : { map: floorTex, color: "#9a8f9c", roughness: 0.85 });
     // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
     for (const [r, h] of shrine.gimmicks.harvest || th.observatory ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.1, h, 72), daisMat);
@@ -8473,6 +8485,18 @@ export class World {
 
   private refreshBrazier() {
     this.brazierSlot.clear();
+    if (this.castle) {
+      // The castle's beacon: an iron bowl on a round of its own stone.
+      const slot = this.brazierSlot;
+      withModel("castle-rise/beacon", (o) => {
+        slot.clear();
+        // Its bed of coals.
+        const coals = new THREE.Mesh(new THREE.CircleGeometry(1.12, 32), new THREE.MeshBasicMaterial({ color: "#ff8a2a" }));
+        coals.rotation.x = -Math.PI / 2;
+        coals.position.y = 1.72;
+        slot.add(o, coals);
+      });
+    }
     const model = models.brazier;
     if (model) {
       const m = model.clone();
@@ -8919,6 +8943,7 @@ export class World {
         this.mists[i]!.rotation.y = time * 0.05 * (i % 2 ? 1 : -1);
       });
     }
+    if (portcullis) this.castle?.update(st.snap, st.t, time, portcullis);
     this.stagWood?.update(st.prev, st.snap, st.t, time, st.me < 0);
     if (st.snap.moss) {
       const seen = new Set<number>();
