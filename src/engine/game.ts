@@ -1324,6 +1324,7 @@ export class Game {
     this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || gm.sluice || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
     this.board.beds = shrine.board.beds;
+    this.board.torches = shrine.board.torches;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
     if (gm.sluice) {
@@ -1905,6 +1906,7 @@ export class Game {
     for (const t of this.sluice!.tiles.values()) tiles[t.i] = sluiceTile(this.sluiceEnds[t.end]!.open === t.side);
     const settled = new Board(b.width, b.height, tiles);
     settled.beds = b.beds;
+    settled.torches = b.torches;
     const way = settled.walkPath(from, to), end = way.at(-1);
     return end && samePt(end, to) ? way : b.walkPath(from, to);
   }

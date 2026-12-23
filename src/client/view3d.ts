@@ -4679,8 +4679,11 @@ export class World {
         const cv = document.createElement("canvas");
         cv.width = cv.height = 128;
         const tex = new THREE.CanvasTexture(cv);
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
         sp.scale.set(4, 4, 1);
+        // Drawn after every plant, and under the dark (the shroud is 60). The cattails are one see-through mesh for the
+        // whole map, so on the northern islands they were sorted in front of the sign and painted over it.
+        sp.renderOrder = 59;
         put(sp, this.worldX(b, c.x + x), this.groundY(b, c.x + x, c.y + y) + 4.2, this.worldZ(b, c.y + y));
         return { sp, cv, tex, key: "" };
       });

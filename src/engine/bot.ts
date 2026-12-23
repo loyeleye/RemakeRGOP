@@ -1741,9 +1741,12 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   {
     const pull = pullsFor.get(game)?.get(me.id);
     if (pull?.close !== undefined && pull.tag === `${w.id}>${z.x},${z.y}` && game.tick - pull.close <= 20) {
-      if (!samePt(me.pos, z)) return { ...(go(z, `harvest: onto the brazier at ${off(game, z)}, to draw wisp ${w.id} in`) ?? {}), toggleMode: fixMode };
-      note(game, me.id, { intent: `harvest: drawing wisp ${w.id} in from on the brazier at ${off(game, z)}` });
-      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+      const by = besideFire(game, z, w.pos);
+      if (by && !samePt(me.pos, by)) return { ...(go(by, `harvest: beside the brazier at ${off(game, z)}, to draw wisp ${w.id} in`) ?? {}), toggleMode: fixMode };
+      if (by) {
+        note(game, me.id, { intent: `harvest: drawing wisp ${w.id} in from beside the brazier at ${off(game, z)}` });
+        return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+      }
     }
   }
   if (!spot) {
@@ -1764,8 +1767,8 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     // (Lighthouse Point only: on Harvest Cross nothing lies between a wisp and the brazier it is drawn to.)
     if (!plan.isles) pulls.delete(me.id);
     else if (!pull || pull.tag !== tag || d < pull.best - 0.5) pulls.set(me.id, { tag, best: d, tick: game.tick });
-    else if (!forCart && game.tick - pull.tick > 25 && pull.close === undefined && d <= 4 && b.passable(z, Mover.Walker)) {
-      // It lies just short of the brazier: stood on the brazier itself, the staff draws it the last step in.
+    else if (!forCart && game.tick - pull.tick > 25 && pull.close === undefined && d <= 4 && besideFire(game, z, w.pos)) {
+      // It lies just short of the brazier: stood right behind the brazier, the staff draws it the last step in.
       pull.close = game.tick;
     } else if (!forCart && game.tick - pull.tick > 25 && (pull.close === undefined || game.tick - pull.close > 20)) {
       pulls.delete(me.id);
@@ -1778,6 +1781,14 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
   }
   return { ...(go(spot, `harvest: fetching wisp ${w.id} from ${off(game, spot)}, for ${where}`) ?? {}), toggleMode: fixMode };
+}
+
+/** The tile beside a brazier, on the far side of it from a wisp, to draw the wisp in from. (Nobody can stand on the brazier.) */
+function besideFire(game: Game, fire: Pt, wisp: Pt): Pt | null {
+  const far = (p: Pt) => Math.hypot(p.x - wisp.x, p.y - wisp.y);
+  return DIRS.map((d) => pt(fire.x + d.x, fire.y + d.y))
+    .filter((p) => game.board.inside(p) && game.board.passable(p, Mover.Walker) && clearPull(game, wisp, p))
+    .sort((p, q) => far(q) - far(p))[0] ?? null;
 }
 
 /** Per game: steps on foot to the bonfire ring from every tile (-1 where you can't walk there), kept until the ring or the board changes. */

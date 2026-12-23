@@ -2305,7 +2305,7 @@ describe("Dark Harvest: what the bots go by", () => {
     const grass: Pt[] = [];
     for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (inGrass(plan, x - c.x, y - c.y) && b.passable(pt(x, y), Mover.Walker)) grass.push(pt(x, y));
     let shown = 0, hidden = 0, inGrassHidden = 0, masks = 0, looks = 0, carts = 0, cagesUnseen = 0, cagesSeen = 0, leaps = 0, leapsSeen = 0, leapsUnseen = 0;
-    for (let trial = 0; trial < 160; trial++) {
+    for (let trial = 0; trial < 200; trial++) {
       // Everyone within a few tiles of one spot, so that sight, grass and the thickets all get their say. A third of the spots are in long grass.
       const hub = trial % 3 === 0 ? grass[int(grass.length)]! : pt(10 + int(b.width - 20), 10 + int(b.height - 20));
       const spot = (reach: number) => {
@@ -7250,6 +7250,57 @@ describe("Lighthouse Point", () => {
       expect(there.hop, `seed ${seed}`).not.toBeNull();
       expect(there.ticks).toBeLessThan(200);
       expect(Number.isFinite(harvestWay(g, top, home, 0).ticks)).toBe(true);
+    }
+  });
+});
+
+describe("one-tile torches", () => {
+  const maps = allShrines().filter((d) => shrineFor(d.id, 2, 1).hearths.length > 0);
+  const flood = (s: Shrine) => {
+    const W = s.board.width, from = s.starts.map((q) => q[0]!), seen = new Set(from.map((p) => p.y * W + p.x));
+    for (const p of from)
+      for (const d of DIRS) {
+        const q = pt(p.x + d.x, p.y + d.y), k = q.y * W + q.x;
+        if (!seen.has(k) && s.board.canStep(p, d.x, d.y, Mover.Walker)) (seen.add(k), from.push(q));
+      }
+    return seen;
+  };
+
+  it.each([2, 3, 4])("can't be walked onto on any Bonfire or Dark Harvest map, and shut nothing else off, with %i guilds", (teams) => {
+    expect(maps.length).toBeGreaterThanOrEqual(6);
+    for (const d of maps.filter((m) => m.maxGuilds >= teams)) {
+      const s = shrineFor(d.id, teams, 1), b = s.board, W = b.width;
+      const single = s.hearths.filter((h) => b.tile(h) !== Tile.Brazier);
+      expect(single.length, d.id).toBeGreaterThanOrEqual(4);
+      for (const h of single) {
+        expect(b.passable(h, Mover.Walker), `${d.id} ${h.x},${h.y}`).toBe(false);
+        // Wisps and sight cross it as before.
+        expect(b.passable(h, Mover.Wisp) && b.passable(h, Mover.Sight), `${d.id} ${h.x},${h.y}`).toBe(true);
+      }
+      const shut = flood(s), torches = b.torches;
+      b.torches = null;
+      const open = flood(s);
+      b.torches = torches;
+      expect([...open].filter((k) => !shut.has(k) && !torches!.has(k)).map((k) => [k % W, Math.floor(k / W)]), d.id).toEqual([]);
+    }
+  });
+
+  it("stop someone told to walk onto one beside it, items on or off, and take a wisp pulled across them", () => {
+    for (const powerups of [false, true]) {
+      const g = new Game(shrineFor("dark-harvest", 2, 5), duo, 3, undefined, { harvest: true, roundTicks: 5000, powerups });
+      const p = g.players[0]!, z = g.braziers.find((q) => q.home === -1 && q.worth > 0 && g.board.tile(q.pos) !== Tile.Brazier && [-3, -2, -1, 1, 2, 3, 4].every((dx) => g.board.passable(pt(q.pos.x + dx, q.pos.y), Mover.Walker)))!.pos;
+      p.pos = p.prev = pt(z.x + 3, z.y);
+      g.command(p.id, { action: { kind: "walk", to: z } });
+      for (let i = 0; i < 6; i++) (g.step(), expect(samePt(p.pos, z)).toBe(false));
+      expect(cheb(p.pos, z)).toBe(1);
+      // From across the torch, a pull still brings a wisp in.
+      p.pos = p.prev = pt(z.x + 2, z.y);
+      const w = g.wisps.find((q) => q.guild === 0)!, was = g.scores[0]!;
+      w.pos = w.prev = pt(z.x - 3, z.y);
+      p.mode = "pull";
+      g.command(p.id, { action: { kind: "staff", wisp: w.id } });
+      for (let i = 0; i < 6; i++) g.step();
+      expect(g.scores[0]!).toBeGreaterThan(was);
     }
   });
 });
