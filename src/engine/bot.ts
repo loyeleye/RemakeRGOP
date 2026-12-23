@@ -641,6 +641,10 @@ const onLight = new WeakMap<Game, Map<number, number>>();
 /**
  * Lighthouse Point: a mask bot takes the drowned road ahead of the beam, to the island across or the lighthouse
  * island, whichever the beam reaches last; and off the lighthouse island again once there's nobody to hunt there.
+ *
+ * TODO (Ladi, 23 Dec): refine bot behaviour on Lighthouse Point. Mask bots use the drowned road unevenly: seeded bot
+ * rounds of 9 minutes had 2, 3, 7, 7 and 8 dives between eight bots, and unseeded ones 2 to 13. Bots also never plan
+ * round the Ferry's timetable or leave the lighthouse island as its nightshades build up.
  */
 function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly Lamplighter[], walk: (to: Pt, why: string) => Command | null): Command | null | undefined {
   const plan = game.shrine.gimmicks.harvest!, isles = plan.isles!, c = game.board.center;
