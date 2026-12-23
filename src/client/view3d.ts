@@ -34,7 +34,7 @@ import { StagWoodView } from "./stagWood.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
-import { GeodeView } from "./geodeView.js";
+import { GeodeView, geodeStairs } from "./geodeView.js";
 import { FloeView } from "./floeView.js";
 import { CastleView, castleStairs } from "./castleView.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -6191,6 +6191,7 @@ export class World {
       g.add(geode.root);
       floor.material.map = geode.ground;
       floor.material.roughness = 0.45;
+      for (const [i, y] of geodeStairs(shrine, HIGH_Y)) this.slideY.set(i, y);
     }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
