@@ -18,6 +18,7 @@ import { LO_FRAME, LO_OVAL, LO_POOLS, RESCUE, loLand, loPlanks, loPool, loStrip,
 import { STILL, stillMs, type StillCue } from "../engine/stills.js";
 import { lineTicks } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, KES_ID = 2;
 const ROOK = "Rook", KES = "Kes", GRAN = "Sefa's grandmother";
@@ -262,7 +263,7 @@ export class RescueRoom {
       ],
       this.seed(),
       [R.his, R.hers + (this.netOn() ? R.patch.bait.kept : 0) + (this.spareOn0() ? R.patch.bait.spare : 0)],
-      100000,
+      { roundTicks: 100000 },
     ));
     g.waterLawHere = true;
     g.noShove = true;
@@ -1674,6 +1675,7 @@ export class RescueRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: RESCUE.shrine,

@@ -34,6 +34,7 @@ import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskH
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1;
 const SOLENNE_ID = 2;
@@ -556,7 +557,7 @@ export class WaysideRoom {
       ],
       this.drawSeed() + this.tries,
       [R.wisps + (this.run === 6 ? RUN6.cluster.tiles.length : 0), 0],
-      1e9,
+      { roundTicks: 1e9 },
     );
     const g = this.game;
     g.respawnPause = R.respawnPause;
@@ -1886,6 +1887,7 @@ export class WaysideRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: this.R.shrine,

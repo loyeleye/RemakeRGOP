@@ -16,6 +16,7 @@ import { RUN1, run1Lit } from "../engine/run1.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { Walker } from "./run2-scene.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1;
 
@@ -124,7 +125,7 @@ export class Run1Room {
     this.allField = shrine.spawnField.slice();
     this.field = this.allField.slice();
     const sh = { ...shrine, spawnField: this.field, farField: [], farShare: 0 };
-    this.game = new Game(sh, [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }], this.seed() + this.tries, [RUN1.wisps, 0], 1e9);
+    this.game = new Game(sh, [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }], this.seed() + this.tries, [RUN1.wisps, 0], { roundTicks: 1e9 });
     this.game.respawnPause = RUN1.respawnPause;
     this.game.pullReach = RUN1.pullReach;
     this.game.pushHome = RUN1.pushHome;
@@ -444,6 +445,7 @@ export class Run1Room {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: RUN1.shrine,

@@ -2,7 +2,8 @@
 // by playing (see the build brief, gameplay/run3-prototype-brief.md).
 // The player is Rook, on a team with Lumi and two children; Hesta plays alone against all four.
 
-import { BOT_CHILD, type BotStyle } from "./bot.js";
+import { BOT_CHILD } from "./bot-child.js";
+import type { BotStyle } from "./bot.js";
 
 export const GRANNY = {
   run: "Granny's game",

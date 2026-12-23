@@ -16,6 +16,7 @@ import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from
 import { TIDEPOOL, TP, TP_SIDES, tidepoolLevel, tidepoolTicks, tidepoolTide, tpCell, tpSide, tpStepDry, tpTiles, type TpSide } from "../engine/tidepool.js";
 import { cleanAction, lineTicks, moveWisp } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, LUMI_ID = 2, MARIT_ID = 3;
 const ROOK = "Rook", LUMI = "Lumi", MARIT = "Marit", HESTA = "Hesta";
@@ -144,7 +145,7 @@ export class TidepoolRoom {
     ];
     // Enough wisps for every lot that comes up.
     const all = TIDEPOOL.seed.reduce((a, b) => a + b, 0) + Math.max(...TIDEPOOL.rise) * TIDEPOOL.tides + 2;
-    const g = (this.game = new Game(shrine, roster, this.seed(), [all, 0], tidepoolTicks()));
+    const g = (this.game = new Game(shrine, roster, this.seed(), [all, 0], { roundTicks: tidepoolTicks() }));
     const b = g.board, c = b.center;
     g.waterLawHere = true;
     g.tideStaysWet = true;
@@ -703,6 +704,7 @@ export class TidepoolRoom {
     const one = (id: number, name: string) => ({ id, name, guild: 0 as Guild, flame: id === LUMI_ID ? ("frost" as const) : ("amber" as const), connected: true, bot: id !== YOU });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: TIDEPOOL.shrine,

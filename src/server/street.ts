@@ -11,6 +11,7 @@ import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { voiced } from "../engine/voiced.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1, FIRST_ID = 2;
 const cheb = (a: Pt, b: Pt) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -74,7 +75,7 @@ export class StreetRoom {
   begin() {
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...this.people.map((p, i) => ({ id: FIRST_ID + i, guild: 0 as Guild, name: p.name }))];
     // No wisps and a clock that never runs out.
-    this.game = new Game(shrineById(CITY.shrine), roster, this.seed(), [0, 0], 1e9);
+    this.game = new Game(shrineById(CITY.shrine), roster, this.seed(), [0, 0], { roundTicks: 1e9 });
     this.people.forEach((p, i) => this.put(FIRST_ID + i, p.at));
     this.put(ROOK_ID, CITY_PLACE.doors.fixer.stand);
     this.goingIn = this.done = false;
@@ -241,7 +242,7 @@ export class StreetRoom {
 
   view(): RoomView {
     return {
-      code: "STORY", phase: "playing", host: ROOK_ID, shrine: CITY.shrine, teams: 2,
+      code: "STORY", ...storyRoomBase(), phase: "playing", host: ROOK_ID, shrine: CITY.shrine, teams: 2,
       players: this.game.players.map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
       countdown: 0, lastScores: null, roundTicks: this.game.roundTicks, story: this.storyView(),
     };

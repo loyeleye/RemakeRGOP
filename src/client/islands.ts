@@ -67,6 +67,8 @@ export interface IslandOptions {
   rock?: string;
   /** Holes cut through the grassy top, as loops of (x, z) points (the Sieve's wells). */
   holes?: { x: number; z: number }[][];
+  /** Broken rock from just under the lip, in hard facets, instead of a smooth band of soil. */
+  crag?: boolean;
   /** Skip the grassy top (the main plaza draws its own floor). */
   noTop?: boolean;
 }
@@ -171,7 +173,10 @@ export function makeIsland(o: IslandOptions): THREE.Group {
   const col: number[] = [];
   const idx: number[] = [];
   for (let r = 0; r <= RINGS; r++) {
-    const { y, s: scale, kind, wear } = prof[r]!;
+    const p0 = prof[r]!, { y, s: scale } = p0;
+    // Crags start right below the lip.
+    const under = o.crag ? smooth(Math.min(1, Math.max(0, (-y - 0.35) / 1.2))) : 0;
+    const kind = Math.max(p0.kind, under * 2), wear = Math.max(p0.wear, under * 0.4);
     const depthT = Math.min(1, -y / o.depth);
     for (let s = 0; s <= SEG; s++) {
       const a = (s / SEG) * Math.PI * 2;
@@ -179,7 +184,7 @@ export function makeIsland(o: IslandOptions): THREE.Group {
       // Wind-worn bumps, stronger lower down; vertical streaks for crags.
       const n = fbm(Math.cos(a) * 2.2, y * 0.18, Math.sin(a) * 2.2, o.seed);
       const streak = noise3(Math.cos(a) * 11, y * 0.05, Math.sin(a) * 11, o.seed + 3);
-      const k = scale * (1 + (n - 0.5) * 0.5 * wear + (streak - 0.5) * 0.12 * wear);
+      const k = scale * (1 + (n - 0.5) * 0.5 * wear + (streak - 0.5) * 0.12 * wear + (o.crag ? (noise3(Math.cos(a) * 17, y * 0.55, Math.sin(a) * 17, o.seed + 9) - 0.6) * 0.1 * under : 0));
       pos.push(p.x * k, y + (n - 0.5) * 0.9 * wear * depthT, p.z * k);
       // Colour: grass, soil, rock in horizontal strata, darkening toward the tip.
       const c = new THREE.Color();
@@ -204,7 +209,7 @@ export function makeIsland(o: IslandOptions): THREE.Group {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   stitchSeam(geo, RINGS, SEG);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: !!o.crag });
   const under = new THREE.Mesh(geo, mat);
   under.castShadow = true;
   under.receiveShadow = true;
@@ -230,6 +235,7 @@ export function makeIsland(o: IslandOptions): THREE.Group {
       grass: o.rock ?? "#8a7a6a",
       soil: o.rock ?? "#8a7a6a",
       rock: o.rock,
+      crag: o.crag,
       noTop: true,
     });
     const top = -(0.2 + d * 0.5) * o.depth * 0.45;

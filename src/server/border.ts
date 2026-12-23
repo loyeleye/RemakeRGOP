@@ -28,6 +28,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1, FEN_ID = 2, OUTRIDER_ID = 3, PACK_ID = 4, TEND_ID = 5, LANTERN_ID = 6, COOK_ID = 7;
 /** The walk's file behind him, in order. The boy is not in it: he walks at Rook's side. */
@@ -229,7 +230,7 @@ export class BorderRoom {
     ];
     this.s = this.drawSeed() || 1;
     // As many lights as the stretch with the most has; the rest wait out of play until a stretch wants them.
-    this.game = new Game(sh, roster, this.drawSeed() + this.tries, [this.walk ? 0 : Math.max(1, BORDER.wisps), 0], 1e9);
+    this.game = new Game(sh, roster, this.drawSeed() + this.tries, [this.walk ? 0 : Math.max(1, BORDER.wisps), 0], { roundTicks: 1e9 });
     const g = this.game;
     g.respawnPause = BORDER.respawnPause;
     g.pullReach = BORDER.pullReach;
@@ -1100,6 +1101,7 @@ export class BorderRoom {
     const g = this.game;
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: BORDER.shrine,

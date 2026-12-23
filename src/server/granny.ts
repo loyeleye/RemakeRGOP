@@ -13,6 +13,7 @@ import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 // The player is always id 1: Rook or Lumi, as GRANNY.player says.
 const PLAYER_IS_ROOK = GRANNY.player === "rook";
@@ -134,7 +135,7 @@ export class GrannyRoom {
       { id: KID_IDS[1], guild: 0 as Guild, name: SEFA },
       { id: HESTA_ID, guild: 1 as Guild, name: HESTA },
     ].sort((a, b) => a.id - b.id);
-    this.game = new Game(shrine, roster, this.seed(), GRANNY.wisps, GRANNY.ticks);
+    this.game = new Game(shrine, roster, this.seed(), GRANNY.wisps, { roundTicks: GRANNY.ticks });
     // The laws of water hold in every story run.
     this.game.waterLawHere = true;
     // Moving water never puts a wisp ashore in a story run.
@@ -686,6 +687,7 @@ export class GrannyRoom {
     const kid = (id: number, name: string) => ({ id, name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: true });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: GRANNY.shrine,

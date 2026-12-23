@@ -15,6 +15,7 @@ import { LESSON } from "../engine/lesson.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const LUMI_ID = 1;
 const ROOK_ID = 2;
@@ -134,7 +135,7 @@ export class LessonRoom {
       { id: ROOK_ID, guild: (rival ? 1 : 0) as Guild, name: ROOK },
     ];
     const T = LESSON.firstToThree;
-    this.game = new Game(shrine, roster, this.seed(), rival ? [T.wisps, T.rookWisps] : [1, 0], rival ? T.ticks : FOREVER);
+    this.game = new Game(shrine, roster, this.seed(), rival ? [T.wisps, T.rookWisps] : [1, 0], { roundTicks: rival ? T.ticks : FOREVER });
     // The laws of water hold in every story run.
     this.game.waterLawHere = true;
     // Moving water never puts a wisp ashore in a story run.
@@ -458,6 +459,7 @@ export class LessonRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: LUMI_ID,
       shrine: LESSON.shrine,

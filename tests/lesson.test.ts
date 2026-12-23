@@ -48,7 +48,7 @@ describe("Engine pieces for run 2", () => {
   });
 
   it("a jammed wisp holds still for one staff and moves for two", () => {
-    const g = new Game(shrine, [{ id: 1, guild: 0, name: "a" }, { id: 2, guild: 0, name: "b" }], 3, [1, 0], 100);
+    const g = new Game(shrine, [{ id: 1, guild: 0, name: "a" }, { id: 2, guild: 0, name: "b" }], 3, [1, 0], { roundTicks: 100 });
     const c = g.board.center;
     const w = g.wisps[0]!;
     w.pos = w.prev = pt(c.x, c.y - 6);
@@ -65,7 +65,7 @@ describe("Engine pieces for run 2", () => {
   });
 
   it("the tide pull draws the loose wisps on her pool toward her while she holds", () => {
-    const g = new Game(shrine, [{ id: 1, guild: 0, name: "Lumi" }, { id: 2, guild: 0, name: "Rook" }], 3, [3, 0], 100);
+    const g = new Game(shrine, [{ id: 1, guild: 0, name: "Lumi" }, { id: 2, guild: 0, name: "Rook" }], 3, [3, 0], { roundTicks: 100 });
     const b = g.board;
     const pool: Pt[] = [];
     for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (b.tile(pt(x, y)) === Tile.Water) pool.push(pt(x, y));

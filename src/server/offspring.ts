@@ -14,6 +14,7 @@ import { panelTicks, type PanelsId } from "../engine/panels.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction, moveWisp } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, SOL_ID = 2, FEN_ID = 3;
 // The boy's tag is "The boy" until he gives his name himself at camp 2 (the story thread, 28 Nov): nobody has named him to Rook.
@@ -246,7 +247,7 @@ export class FightRoom {
       { id: SOL_ID, guild: 0 as Guild, name: SOLENNE },
       { id: FEN_ID, guild: 0 as Guild, name: FEN },
     ];
-    const g = (this.game = new Game(shrine, roster, this.seed(), [O.wisps.length, 0], 1e7));
+    const g = (this.game = new Game(shrine, roster, this.seed(), [O.wisps.length, 0], { roundTicks: 1e7 }));
     const c = g.board.center;
     // A banked wisp stays in the brazier until the offspring takes it back out.
     g.respawnPause = GONE;
@@ -1689,6 +1690,7 @@ export class FightRoom {
     const one = (id: number, name: string) => ({ id, name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: id !== YOU });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: OFFSPRING.shrine,

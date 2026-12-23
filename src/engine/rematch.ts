@@ -4,7 +4,8 @@
 // and she starts on one. She always wins by one: what can be won is the children's best score
 // against her, chalked on the pond wall. One cheat each rematch, in turn.
 
-import { BOT_CHILD, type BotStyle } from "./bot.js";
+import { BOT_CHILD } from "./bot-child.js";
+import type { BotStyle } from "./bot.js";
 
 export type Cheat = "hold" | "goal" | "nap";
 

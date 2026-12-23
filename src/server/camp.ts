@@ -21,6 +21,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { cleanAction } from "./granny.js";
 import { POND_WALK_SPEED } from "./pond.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1;
 /** The people's ids, in CAMP.people's order. */
@@ -128,7 +129,7 @@ export class CampRoom {
     const shrine = shrineById(CAMP.shrine);
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...CAMP.people.map((p) => ({ id: ID[p.key]!, guild: 0 as Guild, name: p.name }))];
     // No wisps and a clock that never runs out.
-    this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
+    this.game = new Game(shrine, roster, this.seed(), [0, 0], { roundTicks: 1e9 });
     this.s = this.seed() || 1;
     const c = this.game.board.center;
     const put = (id: number, at: readonly [number, number]) => {
@@ -675,6 +676,7 @@ export class CampRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: CAMP.shrine,

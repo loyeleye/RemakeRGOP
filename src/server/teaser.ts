@@ -60,7 +60,7 @@ export class TeaserRoom {
 
   begin() {
     const roster = TEASER.people.map((p) => ({ id: ID[p.key]!, guild: 0 as Guild, name: CAMP.people.find((q) => q.key === p.key)!.name }));
-    this.game = new Game(shrineById(CAMP.shrine), roster, this.seed(), [0, 0], 1e9);
+    this.game = new Game(shrineById(CAMP.shrine), roster, this.seed(), [0, 0], { roundTicks: 1e9 });
     for (const p of TEASER.people) {
       const q = this.player(ID[p.key]!);
       q.pos = q.prev = this.tile(p.at);
@@ -155,7 +155,7 @@ export class TeaserRoom {
 
   view(): RoomView {
     return {
-      code: "STORY", phase: "playing", host: WATCHER, shrine: CAMP.shrine, teams: 2,
+      code: "STORY", ...storyRoomBase(), phase: "playing", host: WATCHER, shrine: CAMP.shrine, teams: 2,
       players: this.game.players.map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: true })),
       countdown: 0, lastScores: null, roundTicks: this.game.roundTicks, story: this.storyView(),
     };
@@ -173,4 +173,5 @@ export class TeaserRoom {
 }
 
 import { CAMP_LIGHTS } from "../engine/camp.js";
+import { storyRoomBase } from "../engine/story-view.js";
 const CAMP_AT = (i: number) => CAMP_LIGHTS[i]!.at;

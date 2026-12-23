@@ -243,7 +243,7 @@ export interface ShipFrame {
   eye?: THREE.Camera;
   players: Map<number, { root: THREE.Object3D; beam: THREE.Object3D }>;
   /** Each wisp's drawing, and where each is (tiles from the lamp) and whether his staff is on it. */
-  wisps: Map<number, { root: THREE.Object3D; halo: THREE.Sprite; light: THREE.PointLight }>;
+  wisps: Map<number, { root: THREE.Object3D; halo: THREE.Sprite; /** How brightly it lights the ground (the view gives the nearest few a real light). */ glow: number }>;
   at: Map<number, { x: number; y: number; held: boolean; away?: boolean }>;
 }
 
@@ -861,7 +861,7 @@ void main() {
       this.sunk.set(id, k);
       rig.root.position.y += K.overLand * up * up * (3 - 2 * up) - K.sunk * k;
       rig.halo.material.opacity *= 1 - (1 - K.sunkLight) * k;
-      rig.light.intensity *= 1 - k;
+      rig.glow *= 1 - k;
       let puff = this.puffs.get(id);
       if (!puff) {
         puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.puffMap, transparent: true, opacity: 0, depthWrite: false }));

@@ -68,7 +68,7 @@ function playRun(seed: number, lumi: "answer" | "ignore" | "bot" = "bot") {
 describe("Game options for story runs", () => {
   it("takes a wisp count per guild and its own round length", () => {
     const shrine = shrineById("fairy-ring");
-    const g = new Game(shrine, [{ id: 1, guild: 0, name: "a" }], 7, [2, 0], 30);
+    const g = new Game(shrine, [{ id: 1, guild: 0, name: "a" }], 7, [2, 0], { roundTicks: 30 });
     expect(g.wisps.filter((w) => w.guild === 0)).toHaveLength(2);
     expect(g.wisps.filter((w) => w.guild === 1)).toHaveLength(0);
     for (let i = 0; i < 40; i++) g.step();

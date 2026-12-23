@@ -17,6 +17,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { cleanAction } from "./granny.js";
 import { POND_WALK_SPEED } from "./pond.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1;
 /** The people's ids, as the camp walk has them (CAMP.people's order), so each keeps their figure. */
@@ -114,7 +115,7 @@ export class DayRoom {
     const shrine = shrineById(CAMP.shrine);
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...CAMP.people.map((p) => ({ id: ID[p.key]!, guild: 0 as Guild, name: p.name }))];
     // No wisps and a clock that never runs out.
-    this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
+    this.game = new Game(shrine, roster, this.seed(), [0, 0], { roundTicks: 1e9 });
     const put = (id: number, at: readonly [number, number]) => {
       const p = this.player(id);
       p.pos = p.prev = this.tile(at);
@@ -509,6 +510,7 @@ export class DayRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: CAMP.shrine,

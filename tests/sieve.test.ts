@@ -10,7 +10,7 @@ import { STILL, STILLS, stillMs } from "../src/engine/stills.js";
 
 /** Rook alone on the Sieve with one wisp, under the falling law. */
 function sieve() {
-  const g = new Game(shrineById(SIEVE.shrine), [{ id: 1, guild: 0, name: "Rook" }], 7, [1, 0], 400);
+  const g = new Game(shrineById(SIEVE.shrine), [{ id: 1, guild: 0, name: "Rook" }], 7, [1, 0], { roundTicks: 400 });
   g.waterLawHere = true;
   g.fallRate = SIEVE.fall;
   g.liftTap = SIEVE.liftTap;
@@ -98,7 +98,7 @@ describe("the falling law", () => {
   });
 
   it("applies nowhere else", () => {
-    const g = new Game(shrineById(SIEVE.shrine), [{ id: 1, guild: 0, name: "Rook" }], 7, [1, 0], 400);
+    const g = new Game(shrineById(SIEVE.shrine), [{ id: 1, guild: 0, name: "Rook" }], 7, [1, 0], { roundTicks: 400 });
     for (let t = 0; t < 80; t++) g.step();
     expect(g.falls).toEqual([]);
     expect(g.snapshot().wisps[0]!.h).toBeUndefined();

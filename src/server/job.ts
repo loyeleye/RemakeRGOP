@@ -16,6 +16,7 @@ import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 export const ROOK_ID = 1;
 export const LUMI_ID = 2;
@@ -150,7 +151,7 @@ export class JobRoom {
       { id: KEEPER_ID, guild: 1 as Guild, name: S.keeper },
     ];
     // The clock is the stop's own; the game's never runs out first.
-    this.game = new Game(shrine, roster, this.seed(), [S.wisps, 0], S.ticks + 10);
+    this.game = new Game(shrine, roster, this.seed(), [S.wisps, 0], { roundTicks: S.ticks + 10 });
     // The laws of water hold in every story run.
     this.game.waterLawHere = true;
     // Moving water never puts a wisp ashore in a story run.
@@ -622,6 +623,7 @@ export class JobRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: ROOK_ID,
       shrine: this.S.shrine,

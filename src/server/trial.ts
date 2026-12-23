@@ -12,6 +12,7 @@ import { TRIAL, trialFirst, trialNeed } from "../engine/trial.js";
 import { voiced } from "../engine/voiced.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ME = 1;
 type Trial = NonNullable<StoryView["trial"]>;
@@ -90,7 +91,7 @@ export class TrialRoom {
 
   /** The court as it starts: her on the north rim, four fresh lights, the glass full. */
   private court() {
-    this.game = new Game(shrineById(TRIAL.shrine), [{ id: ME, guild: 0 as Guild, name: TRIAL.name }], this.seed(), [TRIAL.wisps, 0], 1e9);
+    this.game = new Game(shrineById(TRIAL.shrine), [{ id: ME, guild: 0 as Guild, name: TRIAL.name }], this.seed(), [TRIAL.wisps, 0], { roundTicks: 1e9 });
     this.game.respawnPause = 0;
     this.game.pullReach = TRIAL.reach;
     const c = this.game.board.center, p = this.game.players[0]!;
@@ -220,6 +221,7 @@ export class TrialRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ME,
       shrine: TRIAL.shrine,

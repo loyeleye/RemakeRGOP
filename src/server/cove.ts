@@ -16,6 +16,7 @@ import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction, lineTicks, moveWisp } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, KES_ID = 2, NELL_ID = 3;
 const LUMI = "Lumi", KES = "Kes", NELL = "Nell";
@@ -117,7 +118,7 @@ export class CoveRoom {
       { id: KES_ID, guild: 0 as Guild, name: KES },
       { id: NELL_ID, guild: 0 as Guild, name: NELL },
     ];
-    const g = (this.game = new Game(shrine, roster, this.seed(), [COVE.rich + COVE.singles, 0], coveTicks()));
+    const g = (this.game = new Game(shrine, roster, this.seed(), [COVE.rich + COVE.singles, 0], { roundTicks: coveTicks() }));
     const b = g.board, c = b.center;
     g.waterLawHere = true;
     g.tideStaysWet = true;
@@ -483,6 +484,7 @@ export class CoveRoom {
     const one = (id: number, name: string) => ({ id, name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: id !== YOU });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: COVE.shrine,

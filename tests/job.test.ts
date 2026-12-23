@@ -125,7 +125,7 @@ describe("Tidepool Steps' waves", () => {
 describe("Lumi's tide pull with the clocked tide", () => {
   it("draws a pool's wisps faster with the tide than against it", () => {
     const moved = (startTick: number) => {
-      const g = new Game(shrineById("tidepool-steps"), [{ id: 1, guild: 0, name: "Lumi" }], 1, [3, 0], 999);
+      const g = new Game(shrineById("tidepool-steps"), [{ id: 1, guild: 0, name: "Lumi" }], 1, [3, 0], { roundTicks: 999 });
       g.tidePuller = 1;
       g.tideStaysWet = true;
       const c = g.board.center;

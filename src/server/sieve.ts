@@ -14,6 +14,7 @@ import { SIEVE, SV_WELLS } from "../engine/sieve.js";
 import { STILL, stillMs, type StillCue } from "../engine/stills.js";
 import { lineTicks } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, KEEPER_ID = 2;
 const ROOK = "Rook", HESTA = "Hesta", KEEPER = "Tilda";
@@ -165,7 +166,7 @@ export class SieveRoom {
       ],
       this.seed(),
       [S.onBoard, 0],
-      100000,
+      { roundTicks: 100000 },
     ));
     g.waterLawHere = true;
     g.fallRate = S.fall;
@@ -716,6 +717,7 @@ export class SieveRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: SIEVE.shrine,

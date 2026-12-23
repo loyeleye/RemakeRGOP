@@ -10,7 +10,7 @@ const KES = 2;
 
 /** Kes alone on the race ground with three wisps of hers in a row east of the fire, and her storm light. */
 function storm() {
-  const g = new Game(shrineById(RACE.shrine), [{ id: 1, guild: 0, name: "Rook" }, { id: KES, guild: 1, name: "Kes" }], 7, [1, 3], 400);
+  const g = new Game(shrineById(RACE.shrine), [{ id: 1, guild: 0, name: "Rook" }, { id: KES, guild: 1, name: "Kes" }], 7, [1, 3], { roundTicks: 400 });
   g.stormLight = KES;
   g.noShove = true;
   const c = g.board.center, kes = g.players[1]!, mine = g.wisps.filter((w) => w.guild === 1);

@@ -13,6 +13,7 @@ import { KF_OVAL, KF_REFEREE, kfRace } from "../engine/kitefell.js";
 import { RACE } from "../engine/race.js";
 import { lineTicks } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, KES_ID = 2, LUMI_ID = 3;
 const ROOK = "Rook", KES = "Kes", LUMI = "Lumi";
@@ -137,7 +138,7 @@ export class RaceRoom {
       { id: LUMI_ID, guild: 0 as Guild, name: LUMI },
     ];
     this.travel[this.heat] = [0, 0];
-    const g = (this.game = new Game(shrine, roster, this.seed(), [RACE.group, RACE.group], RACE.ticks));
+    const g = (this.game = new Game(shrine, roster, this.seed(), [RACE.group, RACE.group], { roundTicks: RACE.ticks }));
     // The laws of water hold in every story run (this board is dry, so they never come up).
     g.waterLawHere = true;
     g.noShove = true;
@@ -544,6 +545,7 @@ export class RaceRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: RACE.shrine,

@@ -25,6 +25,7 @@ import { HEAVY, stirView, type Stir } from "../engine/heavy.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 export const ROOK_ID = 1;
 
@@ -283,7 +284,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
       [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...st.others.map((o) => ({ id: o.id, guild: 0 as Guild, name: o.name }))],
       this.drawSeed() + this.tries,
       [n + extra.length, 0],
-      1e9,
+      { roundTicks: 1e9 },
     );
     const g = this.game;
     g.respawnPause = R.respawnPause;
@@ -665,6 +666,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: this.R.shrine,

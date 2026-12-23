@@ -15,6 +15,7 @@ import { panelTicks, type PanelsId } from "../engine/panels.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1, SOLENNE_ID = 2, FEN_ID = 3;
 type Phase = "none" | "words" | "in" | "talk" | "back" | "over";
@@ -113,7 +114,7 @@ export class DayWalkRoom {
     const D = DAYWALK, n = this.n;
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, { id: SOLENNE_ID, guild: 0 as Guild, name: "Solenne" }, { id: FEN_ID, guild: 0 as Guild, name: "Fen" }];
     // No wisps and a clock that never runs out.
-    this.game = new Game(shrineById(D.shrine(n)), roster, this.seed(), [0, 0], 1e9);
+    this.game = new Game(shrineById(D.shrine(n)), roster, this.seed(), [0, 0], { roundTicks: 1e9 });
     this.herX = D.startX + D.her.lead;
     this.beside = n >= 3;
     const put = (id: number, x: number, y: number) => {
@@ -551,6 +552,7 @@ export class DayWalkRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: DAYWALK.shrine(this.n),

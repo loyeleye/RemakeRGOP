@@ -153,7 +153,7 @@ export interface RescueFrame {
   time: number;
   /** Half the board's size in tiles (tiles are world units from the board's middle). */
   half: { w: number; h: number };
-  wisps: Map<number, { root: THREE.Object3D; halo: THREE.Sprite; light: THREE.PointLight }>;
+  wisps: Map<number, { root: THREE.Object3D; halo: THREE.Sprite; /** How brightly it lights the ground (the view gives the nearest few a real light). */ glow: number }>;
   players: Map<number, { root: THREE.Object3D; lantern: THREE.Sprite; beam: THREE.Object3D }>;
 }
 
@@ -652,7 +652,7 @@ export class RescueFx {
       const x = w.root.position.x, z = w.root.position.z;
       w.root.visible = !(p && !p.drag && (under(x, z, -0.15) || taken.includes(id)));
       const k = p?.drag && under(x, z) ? 0.35 : onCourse(x, z) ? 0.45 + 0.2 * Math.sin(time * 17 + x) : eyed(x, z) ? L.sat.dim : 1;
-      if (k < 1) (w.halo.material.opacity *= k), (w.light.intensity *= k);
+      if (k < 1) (w.halo.material.opacity *= k), (w.glow *= k);
     }
     // Where one went out: a grey wick of smoke stands a moment and thins.
     for (const o of r.outs ?? []) {

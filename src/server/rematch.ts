@@ -14,6 +14,7 @@ import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from
 import { REMATCH, cheatOf, type Cheat } from "../engine/rematch.js";
 import { cleanAction, lineTicks, moveWisp } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, LUMI_ID = 2, NELL_ID = 3, SEFA_ID = 4, HESTA_ID = 5;
 const ROOK = "Rook", LUMI = "Lumi", HESTA = "Hesta", NELL = "Nell", SEFA = "Sefa";
@@ -137,7 +138,7 @@ export class RematchRoom {
       { id: SEFA_ID, guild: 0 as Guild, name: SEFA },
       { id: HESTA_ID, guild: 1 as Guild, name: HESTA },
     ];
-    const g = (this.game = new Game(shrine, roster, this.seed(), REMATCH.wisps, REMATCH.ticks));
+    const g = (this.game = new Game(shrine, roster, this.seed(), REMATCH.wisps, { roundTicks: REMATCH.ticks }));
     // The laws of water hold in every story run, and Lumi carries the water light.
     g.waterLawHere = true;
     g.tideStaysWet = true;
@@ -773,6 +774,7 @@ export class RematchRoom {
     const kid = (id: number, name: string) => ({ id, name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: id !== YOU });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: REMATCH.shrine,

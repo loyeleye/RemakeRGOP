@@ -16,6 +16,7 @@ import { KINDLING, banksFrom, compass, acrossFrom, crewCommand, depthIn, halfOf,
 import { shrineById, spawnField, type Shrine } from "../engine/maps.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK = 1;
 const HESTA = "Hesta";
@@ -171,7 +172,7 @@ export class StoryRoom {
         roster.push({ id, guild: 0, name: `${name} (crew)` });
         this.crew.push({ id, name, state: { wisp: null, fed: null, skip: new Map() } });
       });
-    this.game = new Game(shrine, roster, this.seed(), [mv.wisps, 0], mv.ticks);
+    this.game = new Game(shrine, roster, this.seed(), [mv.wisps, 0], { roundTicks: mv.ticks });
     // The laws of water hold in every story run.
     this.game.waterLawHere = true;
     // Moving water never puts a wisp ashore in a story run.
@@ -509,6 +510,7 @@ export class StoryRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: ROOK,
       shrine: KINDLING.shrine,

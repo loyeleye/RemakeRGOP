@@ -8,7 +8,7 @@ import { DyingRoom, type Stand } from "../src/server/dying.js";
 
 /** Rook by the fire on the Kindling ground with one wisp, and a flame. */
 function lit(shrine: string = DYING.shrine) {
-  const g = new Game(shrineById(shrine), [{ id: 1, guild: 0, name: "Rook" }], 7, [1, 0], 4000);
+  const g = new Game(shrineById(shrine), [{ id: 1, guild: 0, name: "Rook" }], 7, [1, 0], { roundTicks: 4000 });
   g.flame = 55;
   g.dimTicks = 5;
   g.respawnPause = 3;

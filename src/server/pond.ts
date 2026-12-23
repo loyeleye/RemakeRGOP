@@ -16,6 +16,7 @@ import { GrannyRoom } from "./granny.js";
 import { JobRoom } from "./job.js";
 import { realClock, type Clock } from "./room.js";
 import { walkByN, type Anchor, type Walk, type WalkPerson } from "../engine/walks.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 // Same ids as Granny's game, so the handover keeps everyone where they stand.
 const ROOK_ID = 1, LUMI_ID = 2, NELL_ID = 3, SEFA_ID = 4, HESTA_ID = 5;
@@ -244,7 +245,7 @@ export class PondRoom {
       { id: HESTA_ID, guild: 1 as Guild, name: "Hesta" },
     ];
     // No wisps and a clock that never runs out: nothing happens unless the player does something.
-    this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
+    this.game = new Game(shrine, roster, this.seed(), [0, 0], { roundTicks: 1e9 });
     const S = (this.spots = pondSpots(this.game.board, shrine.starts, shrine.house));
     const place = (id: number, at: Pt) => {
       const p = this.player(id);
@@ -268,7 +269,7 @@ export class PondRoom {
     const W = this.walkDef;
     const shrine = shrineById(POND.shrine);
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...W.people.map((p, i) => ({ id: 10 + i, guild: (p.name === "Hesta" ? 1 : 0) as Guild, name: p.name }))];
-    this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
+    this.game = new Game(shrine, roster, this.seed(), [0, 0], { roundTicks: 1e9 });
     this.spots = pondSpots(this.game.board, shrine.starts, shrine.house);
     this.gatheredAt = 1e9;
     const taken: Pt[] = [];
@@ -732,6 +733,7 @@ export class PondRoom {
     const kid = (id: number, name: string) => ({ id, name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: id !== ROOK_ID });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: POND.shrine,

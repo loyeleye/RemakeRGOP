@@ -20,6 +20,7 @@ import { cleanAction } from "./granny.js";
 import { YARD_BOY, YardEnding, YardWalkIn, yardLineTicks } from "./run2-scene.js";
 import { run3Starts } from "../engine/run2-scene.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1;
 /** The crew's ids, in RUN2.people's order. */
@@ -125,7 +126,7 @@ export class Run2Room {
     this.inn = this.yard = this.panels = null;
     this.shadesGo = -1;
     if (RUN2.walkIn && !walked) {
-      this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
+      this.game = new Game(shrine, roster, this.seed(), [0, 0], { roundTicks: 1e9 });
       this.filled = this.fizzed = this.rookBanks = 0;
       this.fizz = this.end = null;
       this.inn = new YardWalkIn(this.game, TICK_MS, ID, this.auto);
@@ -133,7 +134,7 @@ export class Run2Room {
       return this.broadcast();
     }
     // No clock: it ends when the brazier is full.
-    this.game = new Game(shrine, roster, this.seed(), [RUN2.wisps, 0], 1e9);
+    this.game = new Game(shrine, roster, this.seed(), [RUN2.wisps, 0], { roundTicks: 1e9 });
     this.game.respawnPause = RUN2.respawnPause;
     this.s = this.seed() || 1;
     const c = this.game.board.center;
@@ -450,6 +451,7 @@ export class Run2Room {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: "playing",
       host: ROOK_ID,
       shrine: RUN2.shrine,

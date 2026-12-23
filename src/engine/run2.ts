@@ -8,7 +8,8 @@
 // story/part2-lines-for-build.md, all DRAFT there and shown with the draft mark. Nothing is voiced.
 // Board tiles: x east, y south, from the brazier.
 
-import { BOT_CHILD, type BotStyle } from "./bot.js";
+import { BOT_CHILD } from "./bot-child.js";
+import type { BotStyle } from "./bot.js";
 import { CREW, type CampLine } from "./camp.js";
 import { RUN2_IN, RUN2_YARD } from "./run2-scene.js";
 

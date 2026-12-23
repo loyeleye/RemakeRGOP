@@ -16,6 +16,7 @@ import { MOSS, mossWord } from "../engine/mosshollow.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction, lineTicks, moveWisp } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, LUMI_ID = 2, GARRICK_ID = 3;
 const ROOK = "Rook", LUMI = "Lumi", GARRICK = "Garrick", HESTA = "Hesta";
@@ -152,7 +153,7 @@ export class MossRoom {
       { id: GARRICK_ID, guild: 0 as Guild, name: GARRICK },
     ];
     const all = MOSS.patches.reduce((a, p) => a + p.n, 0) + MOSS.mossed.length + MOSS.bare.length + MOSS.rise.n + 2;
-    const g = (this.game = new Game(shrine, roster, this.seed(), [all, 0], 100000));
+    const g = (this.game = new Game(shrine, roster, this.seed(), [all, 0], { roundTicks: 100000 }));
     const b = g.board, c = b.center;
     g.pullReach = MOSS.reach;
     g.reachRule = (p, w) => cheb(p.pos, w.pos) <= MOSS.reach;
@@ -631,6 +632,7 @@ export class MossRoom {
     const one = (id: number, name: string) => ({ id, name, guild: 0 as Guild, flame: id === LUMI_ID ? ("frost" as const) : ("amber" as const), connected: true, bot: id !== YOU });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: MOSS.shrine,

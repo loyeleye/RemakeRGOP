@@ -38,9 +38,12 @@ style is drawn along one side and turned 90° for the others, so it is fair to 2
 |---|---|---|---|
 | gates | pillars all round, a 3-wide gate mid-side | tight | Old Bastion (radius 6) |
 | open | gates plus open corners | loose | Crystal Spire, Blossom Garden, Fairy Ring |
-| diagonals | mid-sides walled, corners open | medium | Tidepool Steps, Cascade Falls |
+| diagonals | mid-sides walled, corners open | medium | Tidepool Steps |
+| circle | no archways: eight standing stones, open ground between | easy | Misty Stones (new) |
+| none | no archways: open lawn right up to the fire | easy | Blossom Garden (new) |
 | pillared | open, with a lone pillar on each corner | medium | Misty Stones, Castle Rise |
-| pinwheel | gates pushed off centre, the same way round | medium, no straight shot across | Ember Quarry, Night Glade |
+| pinwheel | gates pushed off centre, the same way round | medium, no straight shot across | Night Glade |
+| great tree | no archways: the tree's roots stand round the brazier, open between | easy, watch for the stags | Night Glade (new) |
 | colonnade | a pillar on every other tile | loose, many narrow ways in | Moss Hollow, Glacier |
 | two rings | outer gates (radius 9), inner diagonals (radius 5) | very tight | Sunwell Terrace |
 
@@ -129,6 +132,8 @@ human are 42 to 44 on small altars; a human who learns the angles should beat th
 **Ice.** A lamplighter who steps onto ice loses their footing: each tick they slide one tile the
 way they were going, glancing off things like a wisp, until something stops them or they're off
 the ice; then their order carries on. Paths plan for it: a step onto ice counts as the whole slide.
+On the new Glacier (`gimmicks.floe`) they slide `glide` tiles a tick, 3 against a run's 2, so ice is the
+quick way; a wisp skates no faster there than anywhere else.
 
 **Skating (experimental).** A pull beats the ice: while a staff is on a wisp it goes where it's
 pulled, ice or not. The tick nobody touches a wisp on ice, it skates on the way it last moved,
@@ -149,11 +154,16 @@ get it back as usual, and drops out of the average until they touch it again.
 | Shrine | Gimmick |
 |---|---|
 | Tidepool Steps | A third of wisps appear far out (11 to 15 tiles) and some appear right on the pools. Big tide pools sit on the way in at the corners and outside each wall, and each wall has a 3-tile gate in the middle as well as the open corners. The tide turns every 20 ticks (the HUD shows which way and how long). While it comes in, a loose wisp on a pool drifts a tile a tick toward the brazier; while it goes out, away. |
+| Tidepool Steps: New Tide | The rebuilt Tidepool Steps (`tidepool-tide`; the old map stays because story mode plays on it). The fire stands on an islet in a lagoon with no archways. Two stone causeways are always dry. Four sandbars (`u`) are dry for 15 ticks, then under water for 15 (`gimmicks.sandbars`), and the water visibly climbs over them in the last 3. Anyone caught floats to the nearest dry tile, never more than 2 away. The tide never moves a wisp (Ladi, 22 Dec: speed the map hands out "would feel cheap"). Wisps appear 6 to 10 tiles out, over water and sandbars too, and every one can be pulled straight over the fire from dry ground at high tide. One wisp in ten lies in a nook behind a wreck, 10 steps' walk from the fire or a pull from the end of a sandbar. Four Hard bots score about 38 to 42 a round between them, against 26 on the old map. Three and four guilds have bigger islands of their own (`tools/tidepool-plan.py`, 1,151 and 1,432 walkable tiles): a home, a causeway, a creek and a nook on each side, and with three guilds the south side is open sea. One Hard bot a guild scores about 9 a round there, within half a point whichever side it starts on. |
+| Glacier (new) | The redrawn Glacier (`glacier-floe`), beside the old one while it is tried. Each guild starts on a high ice shelf with a 3-wide ice slide (one way, down) that runs on as a frozen stream to a round pool at the fire, and two flights of steps back up. No archways. Ice is fast (`gimmicks.floe`, 3 tiles a tick). Two guilds have an S of ice; four have the same side mirrored, so the streams meet in pairs; for three the south has broken off (`tools/glacier-plan.py`). 1 wisp in 5 appears 11 to 15 tiles out and 1 in 10 behind a stack of cut ice (`alcoves`). Two Hard bots a guild score about 32, 43 and 53 points a round with two, three and four guilds (27, 36 and 42 on the old map). |
 | Blossom Garden | Petal paths (`+`) out from each gate and corner: a wisp crossing one moves 2 tiles a tick. |
+| Blossom Garden (new) | No gimmick (Ladi, 22 Dec): an open walled lawn, drawn in gardenPlan.ts (`blossom-lawn`), with bigger gardens of their own for three and four guilds. Staffs reach over the clipped hedges, flower beds and tree trunks, but feet and wisps don't pass them, so some wisps by the hedges only come free from one or two far spots, which saves the run round. A burst of petals from the fire in the scoring guild's colour is only for show, at most one a minute. Four Hard bots score about 42 a round between them, against 35 on the old map. |
 | Night Glade | Half the wisps appear far out (10 to 14 tiles from the brazier). Linked moon ponds: a wisp that flies into one comes out of its twin across the brazier, still heading the same way, flies 3 tiles on and is let go. |
-| Cascade Falls | The stream runs clockwise round the brazier: a loose wisp on water drifts a tile a tick along it. |
-| Ember Quarry | Vents (`^`) in a pinwheel on each arm erupt every 5 ticks: a wisp sitting on one is thrown 6 tiles toward the brazier, out of every staff's grip. |
+| Night Glade (new) | Lantern stags, festival floats on wheels, roll round a winding track at 2 tiles a tick, evenly spaced about 11 s apart: two for two guilds, three for three and four for four. Three and four guilds each have their own, larger board (`stagBoards.ts`). A loose wisp within 2 tiles of a passing stag, anyone's, falls in behind it and rides along, 2 places back and one place each. Any staff takes a wisp out of the line; a stag can't take it back until 5 ticks after the last staff let go. A stag never takes a wisp someone is holding, or one in the bank zone. Wisps don't score by riding. A banked wisp comes back 6 to 10 tiles out (40%), anywhere on the map (30%) or at the end of a stag's line (30%); about one in ten is in an alcove. Anyone in a stag's way is slid aside, two tiles at most, and keeps hold of their wisp. Inside the rim there are no walls but the great tree's roots: low bushes hold wisps back but staffs reach over them, and they form alcoves where only a few far spots pull a wisp free. |
+| Cascade Falls | No archways: open grass round a pool. At each end a river comes to a gate and runs down one of two channels to the fire. The water blocks feet but not staffs, and never moves a wisp: every one is pulled in (Ladi, 23 Dec). About 3 wisps in 10 start over the channels. Running over the gold wheel on the footbridge sends the water down the other channel as a wave (four tiles a tick, then the wheel is locked for 5 ticks), which carries anyone in its way to the grass by the fire. A dry channel is a path: you can slide down into it off a ledge, but not climb back up. About 1 wisp in 10 lies in a stone fold on a meadow, with one line in from beside the fire. Three and four guilds have a bigger island with four rivers and gates, one to each side, and live in the corners between them (`tools/cascade-falls-plan.py`); with three guilds nobody lives in the south-west one. The island is the lowest ground of a bigger one: mountains stand all round, and each river comes down them as a waterfall (`src/client/valley.ts`). |
+| Ember Quarry | No archways: the fire stands on a pillar over open sky. Four blowholes (3x3) on the outer ledge each blow every 10 ticks, the two pairs 5 ticks apart. Each rumbles for its last 3 ticks with its landing spot lit, then throws every person and every wisp on it, held or loose, to that spot beside the fire. The flight takes 2 ticks: no staff in the air, no staff can touch a wisp in the air, and an order given on the way is carried out on landing. One wisp in ten lies in a walled alcove beside the north or south chasm (`alcoves`): from four tiles at the far end of the bridge a pull brings it out across the open sky, and anyone else runs about 9 tiles farther. Three and four guilds have boards of their own (`emberQuarryPlan.ts`): two blowholes a guild, a chasm at each corner with one alcove a guild behind it, and for three guilds the south ledge broken away. |
 | Castle Rise | Portcullises (`=`) in the east and west archways open for 10 ticks, then those shut and the north and south ones open. A shut portcullis is a wall. |
+| Misty Stones (new) | The lit circle. Every wisp banked, by any guild, lights one of eight standing stones. All eight lit starts a rush of 17 ticks (10 s): new wisps appear 4 to 10 tiles from the brazier, and loose wisps farther out that nobody is pulling fly in (`circle.call`). Then the stones go dark and the count starts again. Banks during a rush score as usual but light nothing. The rest of the time 70% of new wisps appear 6 to 10 tiles out and 30% anywhere from 11 to the coast. One wisp in ten (out of that 30%) lies in an alcove behind the edge stacks (`alcoves`). With two guilds, a pull from round (3, 1) or (4, 2) goes through the one-tile gap between two stacks; from anywhere else it is a run of 5 or 6 tiles more. The stones never light in Bonfire, which has no banking. |
 | Misty Stones | Four mist banks drift round the brazier (a lap every 150 ticks). You can't see a wisp through or inside one from more than 2 tiles off, so you can't reach it. Walkers and wisps pass through. |
 | Moss Hollow | Moss (`&`) holds wisps back like a boulder, but you walk through it. Each fresh tap on a wisp it's holding back tears at the tuft in the way; the second tap clears it. Every 6 ticks moss spreads or takes root somewhere out in the field (the same on every side), up to 64 tufts. |
 | Old Bastion | Each closed corner of the gatehouse has a shortcut gate (`=`) that opens while someone stands on that quarter's pressure plate (`_`). The middle arches are always open, so you never need a plate to score. |
@@ -173,6 +183,30 @@ was about 1 in 4 to 1 in 3. Three shrines try a different fix each:
 
 Glacier also sends 1 wisp in 5 to a farther band (10 to 14 tiles out).
 
+## Angle spots on the Bonfire and Dark Harvest maps
+
+About 1 wisp in 10 in Bonfire and Dark Harvest lies behind a few stones 6 to 11 tiles from a torch.
+From one to four tiles by the torch (up to nine for a fold) a single pull brings it all the way in;
+from anywhere else there it catches, and the walk out to it is at least 6 steps. The Bonfire spots
+that fill are by the hearth that burns, or the next one when the fire is about to leave.
+
+| Shape | Known from | How it's pulled |
+|---|---|---|
+| fold | Cascade Falls | straight down a funnel of two pairs of stones |
+| alcove | Tidepool Steps, Ember Quarry | out of a pocket on the slant |
+| gap | Misty Stones | behind a row and out by its one-tile gap |
+| hedge | Blossom Garden | down the end of one row and along the back of the next |
+| posts | new | round three posts set wide apart, a turn at each |
+| dogleg | new | down the back of a crooked row right beside the wisp |
+| shoal | new | past three stones in the open that stop almost every other pull |
+
+Ground that makes a spot by itself is used too ("lie"), and the maze also has bays cut in its hedges
+("notch"). Six Hearths, Ember Road and Aqueduct Courts have fixed lists, found by
+`tools/angle-spots.ts` and kept in `src/engine/angleMarks.ts`: run it again if their ground changes.
+Thornwood Maze, Harvest Cross and Lighthouse Point draw theirs from the round's seed. In Bonfire
+every guild has the same spots, turned or mirrored. The rules are in `src/engine/angles.ts`. Hard
+bots know the angles; the others walk round.
+
 ## Islands
 
 Thirteen shrines, each with its own arena shape (round glade, wide atoll, hourglass, six-point star,
@@ -186,14 +220,18 @@ drifting particles.
 |---|---|---|---|---|---|
 | Moss Hollow | Grove | monoliths | boulders | trees, a pond tier | pollen |
 | Tidepool Steps | Lagoon | monoliths | boulders | palms, streams | |
-| Ember Quarry | Volcano | basalt monoliths | boulders | a volcano with lava runs, lava pools | embers |
+| Ember Quarry | Quarry | tall uncut blocks, old cranes | sawn blocks, half-carved lamp posts | distant quarry islands | embers |
 | Crystal Spire | Crystal | crystal clusters | small crystals | giant crystals | sparkles |
-| Cascade Falls | Cascade | monoliths | boulders | rock crags with waterfalls | mist |
+| Cascade Falls | Cascade | monoliths | boulders | mountains all round, with a waterfall above each river and pines on the slopes | mist |
+| Misty Stones (new) | Misty | tors | boulders | heather moor, pools, eight standing stones that light gold | mist |
 | Misty Stones | Misty | standing stones | standing stones | stone blocks in pools, blue mist | mist |
 | Blossom Garden | Blossom | monoliths | flower beds | giant flowers | petals |
+| Blossom Garden (new) | Blossom | a low brick wall round the rim | clipped hedges, flower beds, blossom trees | lily ponds, gravel round the fire, a petal burst | petals |
 | Castle Rise | Castle | ramparts | boulders | a small castle, towers | |
 | Night Glade | Night | glowing trees | boulders | a giant glowing tree, glowing ponds | fireflies |
+| Night Glade (new) | Night | trees round the rim | low bushes, boulders | a great old tree whose roots stand round the brazier (its top is hidden in play), a track, a lantern stag for each guild | fireflies |
 | Glacier | Glacier | ice spires | ice rocks | ice peaks, ice patches you slide on | snow |
+| Glacier (new) | Glacier | stacks of cut ice, tall ice | ice blocks, lumps, sledges | all drawn by `floeView.ts`: the floe, its slides and cliffs, and the glacier with the cutters' lodge | snow |
 | Fairy Ring | Fairy (moonlit) | pink columns with star lanterns | glowing hydrangeas | glittering blossom trees, mushroom lamps, hyacinths, the moon, shooting stars; star lanterns crown the archways | sparkles |
 | Old Bastion | Bastion (big) | ramparts | boulders | towers and broken ramparts, sunset | pollen |
 | Sunwell Terrace | Sunwell (big) | monoliths | boulders | palms, stone blocks, golden sky | sparkles |
@@ -279,7 +317,7 @@ targeting works the same as it did in 2D.
   Staff button works the ringed wisp, Next picks another, and Pull/Push and Run/Walk toggle.
   The ringed wisp is the nearest you can work in the current mode until you pick one.
   Tapping the map still works.
-- On a computer: scroll or + / − to zoom, drag or arrow keys to look around, C to come back.
+- On a computer: scroll or + / − to zoom, drag or arrow keys to look around, Space (or C) to come back.
 
 ## Roadmap (agreed with Ladi: core first, these as follow-up PRs)
 

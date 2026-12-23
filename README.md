@@ -36,9 +36,9 @@ restart at once if you miss the goal. Its numbers are in `LESSON` in `src/engine
 | Walk | tap the ground | click the ground |
 | Pull / Push | right thumb button | **Q** |
 | Run / Walk | left thumb button | **R** |
-| Stop | | **Space** |
+| Stop | | **S** |
 | Look around | drag, pinch, or tap the mini-map | wheel to zoom |
-| Back to me | double-tap or ◎ | **C** or ◎ |
+| Back to me | double-tap or ◎ | **Space**, **C** or ◎ |
 
 ### Bug notes (F1, dev only)
 
@@ -88,7 +88,7 @@ setup locally.
 | Path | What |
 |---|---|
 | `src/engine/` | The deterministic tick engine (`game.ts`), the grid (`board.ts`), the shrines (`maps.ts`), the bot (`bot.ts`) and the wire protocol. Shared by the server, the client and the tests. |
-| `src/server/room.ts` | One room (lobby, countdown, round, results), independent of the transport. |
+| `src/server/room.ts` | One room (lobby, loading, countdown, round, results), independent of the transport. |
 | `src/server/story.ts`, `src/engine/kindling.ts` | Story run 1, the Grand Kindling: three Games in a row with the story's lines, Hesta's ring, the fetch-only crew and Lumi's calls; in the relay one crewmate fetches for Rook and the other banks from across the brazier. |
 | `src/server/lesson.ts`, `src/engine/lesson.ts` | Story run 2, Lumi's lesson: three rounds with Rook as partner, the pull and call budgets, jammed wisps and the tide pull. |
 | `src/client/sound.ts` | Story sound made in code with WebAudio (bank chimes up a D major pentatonic scale, catch, pull hum, slip, Lumi's bell, the eye), plus the music slot in `public/music/`. |

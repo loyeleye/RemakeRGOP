@@ -17,6 +17,7 @@ import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { lineTicks } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, HESTA_ID = 2;
 const ROOK = "Rook", HESTA = "Hesta", LUMI = "Lumi";
@@ -153,7 +154,7 @@ export class DyingRoom {
 
   private startSix() {
     const S = DYING.six;
-    const g = (this.game = new Game(shrineById(DYING.shrine), [{ id: YOU, guild: 0 as Guild, name: ROOK }], this.seed(), [S.wisps, 0], 100000));
+    const g = (this.game = new Game(shrineById(DYING.shrine), [{ id: YOU, guild: 0 as Guild, name: ROOK }], this.seed(), [S.wisps, 0], { roundTicks: 100000 }));
     g.waterLawHere = true;
     g.flame = S.flame;
     g.flameFeed = S.feed;
@@ -311,7 +312,7 @@ export class DyingRoom {
       ],
       this.seed(),
       [count, 0],
-      100000,
+      { roundTicks: 100000 },
     ));
     g.waterLawHere = true;
     g.flame = S.flame;
@@ -625,6 +626,7 @@ export class DyingRoom {
     const after = this.after();
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: after ? DYING.craterShrine : DYING.shrine,

@@ -18,6 +18,7 @@ import { SHIP, SHIP_DECK, SHIP_SEA, bankCovers, inDraw, shipKindLanes, shipLanes
 import { STILL, stillMs, type StillCue } from "../engine/stills.js";
 import { lineTicks } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1;
 const ROOK = "Rook";
@@ -174,7 +175,7 @@ export class ShipRoom {
   /** From the bow: at first with the opening pause before it, on a restart straight in, with no line. */
   private start(first: boolean) {
     const S = SHIP;
-    const g = (this.game = new Game(shrineById(S.shrine), [{ id: YOU, guild: 0 as Guild, name: ROOK }], this.seed(), [S.wisps, 0], 100000));
+    const g = (this.game = new Game(shrineById(S.shrine), [{ id: YOU, guild: 0 as Guild, name: ROOK }], this.seed(), [S.wisps, 0], { roundTicks: 100000 }));
     g.noShove = true;
     g.pullReach = this.reach;
     // From the band along a rail, everything out over it.
@@ -724,6 +725,7 @@ export class ShipRoom {
   view(): RoomView {
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: SHIP.shrine,

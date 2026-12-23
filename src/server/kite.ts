@@ -16,6 +16,7 @@ import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction, lineTicks, moveWisp } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
 
 const YOU = 1, KES_ID = 2, LUMI_ID = 3;
 const ROOK = "Rook", KES = "Kes", LUMI = "Lumi";
@@ -155,7 +156,7 @@ export class KiteRoom {
       { id: KES_ID, guild: 0 as Guild, name: KES },
       { id: LUMI_ID, guild: 0 as Guild, name: LUMI },
     ];
-    const g = (this.game = new Game(shrine, roster, this.seed(), [(KITE.gust.rich + KITE.gust.lone) * 4, 0], KITE.ticks));
+    const g = (this.game = new Game(shrine, roster, this.seed(), [(KITE.gust.rich + KITE.gust.lone) * 4, 0], { roundTicks: KITE.ticks }));
     const c = g.board.center;
     g.pullReach = KITE.reach;
     g.noShove = true;
@@ -559,6 +560,7 @@ export class KiteRoom {
     const one = (id: number, name: string, flame: "amber" | "pearl") => ({ id, name, guild: 0 as Guild, flame, connected: true, bot: id !== YOU });
     return {
       code: "STORY",
+      ...storyRoomBase(),
       phase: this.phase,
       host: YOU,
       shrine: KITE.shrine,
