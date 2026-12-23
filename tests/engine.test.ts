@@ -127,8 +127,10 @@ describe("shrines", () => {
       // and the lantern stags' wood: the great tree's roots stand round its fire. The walled garden is an open lawn, and a map with
       // blowholes has its fire on a pillar over a chasm. Sluice gate maps have open grass round a pool.
       // The ice cutters' floe leaves its fire open from every side.
+      // The star fort draws its own ring, with corners that sink.
+      // The geode has its mirrors round the fire instead.
       // The castle's own wall and gatehouses stand round its fire.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle && !s.gimmicks.geode && !s.gimmicks.plateHold) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)

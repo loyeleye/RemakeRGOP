@@ -8,7 +8,7 @@ import { FloeGround } from "../src/client/floeView.js";
 const seats = [2, 3, 4];
 const crew = (teams: number) => Array.from({ length: teams }, (_, i) => ({ id: i + 1, guild: i as Guild, name: "ABCD"[i]! }));
 
-describe("Glacier (new)", () => {
+describe("Glacier (glacier-floe)", () => {
   it("has a layout for two, three and four guilds, and every tile can be walked to and home from", () => {
     for (const teams of seats) {
       const s = shrineFor("glacier-floe", teams), slides = s.board.tiles.filter((t) => slideDir(t)).length;

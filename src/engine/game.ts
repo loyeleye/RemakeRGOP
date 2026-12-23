@@ -131,6 +131,17 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
   return out;
 }
 
+/** The ways into the ring that slabs shut (Gimmicks.plateShuts): each tile, from the centre, and the two quarters beside it. */
+export function plateArches({ ring, half }: { ring: number; half: number }): { dx: number; dy: number; beside: [string, string] }[] {
+  return [[0, -1], [1, 0], [0, 1], [-1, 0]].flatMap(([x, y]) =>
+    Array.from({ length: 2 * half + 1 }, (_, k) => ({
+      dx: x! * ring + y! * (k - half),
+      dy: y! * ring + x! * (k - half),
+      beside: (x ? [quarterOf(x, -1), quarterOf(x, 1)] : [quarterOf(-1, y!), quarterOf(1, y!)]) as [string, string],
+    })),
+  );
+}
+
 /** Thin ice: steps an ice tile takes before it breaks, and how many ticks broken ice stays water. */
 export const THIN_ICE = { steps: 3, refreeze: 20, glide: 3 };
 /** Lanterns: how long one burns after a wisp passes beside it. */
@@ -1244,7 +1255,9 @@ export interface JoinSpec {
 export class Game {
   readonly board: Board;
   /** The portcullis tiles, if any, as offsets from the centre too. */
-  private gates: { p: Pt; dx: number; dy: number }[] = [];
+  readonly gates: { p: Pt; dx: number; dy: number }[] = [];
+  /** Slabs that shut the arches beside their corner: every arch tile, and whether stone stands on it now. */
+  readonly waysIn: { p: Pt; beside: [string, string]; shut: boolean }[] = [];
   private bridges: BridgeLayout | null = null;
   /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
   private iceSteps = new Map<number, number>();
@@ -1604,6 +1617,7 @@ export class Game {
         const p = pt(i % this.board.width, Math.floor(i / this.board.width));
         this.gates.push({ p, dx: p.x - c.x, dy: p.y - c.y });
       });
+      if (gm.plateShuts) for (const a of plateArches(gm.plateShuts)) this.waysIn.push({ p: pt(c.x + a.dx, c.y + a.dy), beside: a.beside, shut: false });
       this.setGates();
     }
     this.blowholes = blowholesOf(shrine);
@@ -2387,13 +2401,19 @@ export class Game {
     if (isSlick(this.board.tile(w.pos)) && !this.board.inBankZone(w.pos)) w.skate = pt(dx, dy);
   }
 
+  /** The last tick each quarter's gates stay open, where slabs hold them a while (see Gimmicks.plateHold). */
+  private plateUntil = new Map<string, number>();
+
   /**
    * Open and shut the gates for this tick: by the clock (portcullises) or by who stands on the
    * pressure plates. Shut, a gate is wall, but it never drops on a wisp or a lamplighter in it.
    */
   private setGates() {
     const { portcullis, plates, sideDoors, gateTurns } = this.shrine.gimmicks;
-    const held = plates ? platesHeld(this.board, this.players) : null;
+    const now = plates ? platesHeld(this.board, this.players) : null;
+    const hold = this.shrine.gimmicks.plateHold ?? 0;
+    if (now) for (const q of now) this.plateUntil.set(q, this.tick + hold);
+    const held = now && hold ? new Set([...this.plateUntil].filter(([, t]) => t >= this.tick).map(([q]) => q)) : now;
     let changed = false;
     for (const g of this.gates) {
       const i = g.p.y * this.board.width + g.p.x;
@@ -2404,6 +2424,14 @@ export class Game {
         this.board.tiles[i] = t;
         changed = true;
       }
+    }
+    for (const a of this.waysIn) {
+      const i = a.p.y * this.board.width + a.p.x, shut = a.beside.some((q) => held!.has(q));
+      if (shut === a.shut) continue;
+      if (shut && (this.board.tiles[i] !== Tile.Floor || this.wisps.some((w) => samePt(w.pos, a.p)) || this.players.some((p) => samePt(p.pos, a.p)))) continue;
+      a.shut = shut;
+      this.board.tiles[i] = shut ? Tile.Wall : Tile.Floor;
+      changed = true;
     }
     if (changed) this.board.version++;
   }
