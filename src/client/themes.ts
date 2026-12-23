@@ -315,6 +315,30 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  // The new Blossom Garden. Its wall, hedges, beds, trees and petals are drawn by garden.ts.
+  "blossom-lawn": {
+    name: "Blossom",
+    floor: "blossom-lawn",
+    grass: "#7cb14a",
+    soil: "#8a5a36",
+    rock: "#8f8478",
+    sky: DAY_SKY,
+    fog: "#a8c8ee",
+    clouds: "#ffffff",
+    hemi: ["#fff4ec", "#5a7048", 1.2],
+    sun: ["#fff0dc", 2.9],
+    exposure: 1,
+    wall: "hedge",
+    boulder: "flowerbed",
+    particles: "petals",
+    scatter: (size, seed) => makeBlossomTree(size * 1.1, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, gardenTree(3.6 + k, i * 5 + k, d.low), (k - 0.4) * t.r * 0.6, 0, (k ? -0.2 : 0.2) * t.r);
+        bushes(t.group, t.r, "#4f9a3c", i);
+      });
+    },
+  },
   "fairy-ring": {
     name: "Fairy Ring",
     floor: "fairy-ring",
@@ -1394,6 +1418,14 @@ function makeColumn(h: number, seed: number) {
 }
 
 const blossomMats = ["#ffb6d2", "#ffc8e0", "#f8a0c8"].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, roughness: 0.7 }));
+
+/** A blossom tree that the garden's own tree model takes the place of once it has loaded (view3d looks for the mark). */
+function gardenTree(size: number, seed: number, low = false) {
+  const g = makeBlossomTree(size, seed, low);
+  g.userData.gardenTree = size;
+  g.rotation.y = rnd(seed, 3) * Math.PI * 2;
+  return g;
+}
 
 /** A pink blossom tree with a twinkling cloud of glitter in its crown. */
 function makeBlossomTree(size: number, seed: number, low = false) {
