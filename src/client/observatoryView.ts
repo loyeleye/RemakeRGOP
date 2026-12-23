@@ -89,6 +89,20 @@ const SHADOW = `
   }
 `;
 
+/** A plain marble drum with a slate dome, for the big observatory until its model is in. */
+function domed() {
+  const g = new THREE.Group(), marble = new THREE.MeshStandardMaterial({ color: "#d9cdd6", roughness: 0.85 }), slate = new THREE.MeshStandardMaterial({ color: "#5b6596", roughness: 0.7 });
+  const gold = new THREE.MeshStandardMaterial({ color: "#b8832f", metalness: 0.5, roughness: 0.4 });
+  const add = (geo: THREE.BufferGeometry, m: THREE.Material, y: number) => { const p = new THREE.Mesh(geo, m); p.position.y = y; g.add(p); };
+  add(new THREE.CylinderGeometry(3.7, 3.9, 0.5, 40), marble, 0.25);
+  add(new THREE.CylinderGeometry(3.4, 3.5, 4, 40), marble, 2);
+  add(new THREE.CylinderGeometry(3.8, 3.5, 0.45, 40), marble, 4.1);
+  add(new THREE.CylinderGeometry(3.5, 3.5, 0.4, 40), gold, 4.5);
+  add(new THREE.SphereGeometry(3.35, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), slate, 4.6);
+  add(new THREE.SphereGeometry(0.35, 14, 10), gold, 8.2);
+  return g;
+}
+
 export class ObservatoryView {
   readonly root = new THREE.Group();
   private ring = new THREE.Group();
@@ -521,7 +535,7 @@ export class ObservatoryView {
     mound(-1, back - 6 * size, 15 * size, 0.9, 2.2);
     mound(2, back - 9 * size, 10.5 * size, 2.5, 2);
     mound(3.5, back - 11 * size, 7 * size, 4, 2);
-    this.many([{ x: 3.5, y: 4, z: back - 11 * size, yaw: -0.15, sx: 11, sy: 8.4, sz: 7.5 }], "observatory", "#e6dcea");
+    this.many([{ x: 3.5, y: 4, z: back - 11 * size, yaw: 0, sx: 7.8, sy: 8.6, sz: 7.8 }], "observatory", "#e6dcea", domed);
     // Cypresses and round trees up the slope.
     const green = new THREE.MeshStandardMaterial({ color: "#3f7440", flatShading: true, roughness: 1 });
     for (const [x, z, y, h] of [[-12, -4, 0.9, 4.2], [-10.4, -6, 0.9, 3.4], [10.5, -4.2, 0.9, 3.8], [12, -6, 0.9, 4.6], [-5, -10, 2.5, 4.4], [-3.6, -11, 2.5, 3.6], [9.3, -8.6, 2.5, 4.2], [-6.5, -7.5, 2.5, 3.8]] as const) {
