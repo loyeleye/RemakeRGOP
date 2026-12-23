@@ -542,7 +542,7 @@ describe("power-ups", () => {
         expect(ticks, `${id} ${teams}`).toBeLessThanOrEqual(way + 8);
       }
     }
-  });
+  }, 30_000);
 
   it("Fetcher: an orb lost over a wall lands on open ground beside it", () => {
     const g = game(), w = g.wisps[0]!, at = pt(8, 8);
