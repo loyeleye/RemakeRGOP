@@ -17,6 +17,7 @@ A quick reference for map threads, so story checks don't have to wait. [L] = Lad
 - Whole islands tipping or falling (fallen islands are canon on the low grounds).
 - A spiral sun anywhere (Corvin's mark).
 - Ancient races or temples. Builders are plain working people, lamplighters and guilds.
+- Anything that makes light stronger or makes more of it from nothing (prisms that brighten, wisps that ripen). Light is scarce: drained, paid as tribute, spent at a cost, and Part 1's warning signs are wisps a little weaker. Gathering or merging existing light is fine.
 - New forces that move wisps (sound, wind spirits). Frame them as a staff's push or pull carried on, or as ordinary physics such as water and updraughts.
 
 ## Fine
