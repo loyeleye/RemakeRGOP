@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand, simulatePull } from "../src/engine/bot.js";
-import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
+import { allShrines, LIT_STONES, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
@@ -129,13 +129,18 @@ describe("shrines", () => {
             if (Math.max(Math.abs(dx), Math.abs(dy)) !== r.radius) continue;
             // A gate can stand in a gap or in the wall line: it's either.
             if (b.tile(pt(c.x + dx, c.y + dy)) === Tile.Gate) continue;
+            // The lit circle's stones stand on the ring itself.
+            if (r.style === "circle" && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
+              expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
+              continue;
+            }
             expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
           }
     }
   });
 
   it("archway styles are the same turned a quarter", () => {
-    for (const style of ["gates", "open", "diagonals", "pillared", "pinwheel", "colonnade", "posts"] as const) {
+    for (const style of ["gates", "open", "diagonals", "pillared", "pinwheel", "colonnade", "posts", "circle"] as const) {
       const w = new Set(ringWalls({ radius: 6, style }).map((p) => `${p.x},${p.y}`));
       for (const k of w) {
         const [x, y] = k.split(",").map(Number) as [number, number];
@@ -636,6 +641,86 @@ describe("game", () => {
     // It drifts on: an eighth of a lap later the east lies between two banks, clear.
     for (let i = 0; i < 19; i++) g.step();
     expect(fogged(c.x + 9, c.y)).toBe(false);
+  });
+
+  describe("the lit circle (the new Misty Stones)", () => {
+    const moor = () => shrineFor("misty-moor", 2);
+    const out = (g: Game, w: { pos: { x: number; y: number } }) => Math.hypot(w.pos.x - g.board.center.x, w.pos.y - g.board.center.y);
+    /** Puts a wisp on the rim and steps until it is banked. */
+    const bank = (g: Game, id = 0) => {
+      const w = g.wisps[id]!, n = g.snapshot().scores[w.guild]!;
+      w.pos = pt(g.board.center.x + 2, g.board.center.y);
+      w.target = null;
+      for (let i = 0; i < 12 && g.snapshot().scores[w.guild] === n; i++) g.step();
+      expect(g.snapshot().scores[w.guild]).toBe(n + 1);
+    };
+
+    it("is the same moor turned half round, with a stone on each of the eight places", () => {
+      const s = moor(), b = s.board, W = b.width, H = b.height;
+      for (let i = 0; i < W * H; i++) expect(b.tiles[W * H - 1 - i]).toBe(b.tiles[i]);
+      for (const teams of [2, 3, 4]) {
+        const t = shrineFor("misty-moor", teams), c = t.board.center;
+        for (const [x, y] of LIT_STONES) expect(t.board.tile(pt(c.x + x, c.y + y)), `${teams}`).toBe(Tile.Rock);
+        expect(t.starts).toHaveLength(teams);
+        expect(walksBothWays(t)).toBe(true);
+      }
+    });
+
+    it("sends seven wisps in ten to 6-10 tiles out and the rest anywhere beyond", () => {
+      const s = moor();
+      let near = 0, all = 0, most = 0;
+      for (let seed = 1; seed <= 200; seed++)
+        for (const w of new Game(s, duo, seed).wisps) {
+          const g = Math.hypot(w.pos.x - s.board.center.x, w.pos.y - s.board.center.y);
+          expect(g).toBeGreaterThanOrEqual(6);
+          if (g <= 10) near++;
+          else expect(g).toBeGreaterThanOrEqual(11);
+          most = Math.max(most, g);
+          all++;
+        }
+      expect(near / all).toBeGreaterThan(0.65);
+      expect(near / all).toBeLessThan(0.75);
+      expect(most).toBeGreaterThan(16);
+    });
+
+    it("lights a stone a bank, whoever banks, and the eighth starts a rush", () => {
+      for (const call of [false, true]) {
+        const base = moor(), g = new Game({ ...base, gimmicks: { circle: { ...base.gimmicks.circle!, call } } }, duo, 5);
+        expect(g.snapshot().circle).toEqual({ lit: 0, rush: 0 });
+        for (let k = 1; k < 8; k++) {
+          bank(g, k % 2 ? 0 : 3);
+          expect(g.snapshot().circle).toEqual({ lit: k, rush: 0 });
+        }
+        // One wisp lies far out in nobody's hands, and one is being pulled.
+        const far = moor().farField[0]!, held = moor().farField.at(-1)!;
+        const loose = g.wisps[1]!, mine = g.wisps[2]!;
+        loose.pos = pt(far.x, far.y);
+        mine.pos = pt(held.x, held.y);
+        mine.holder = 1;
+        bank(g);
+        const at = g.snapshot();
+        expect(at.circle).toEqual({ lit: 8, rush: 17 });
+        // Wisps already out there stay put, unless the map calls them in: then one is drawn flying from where it lay.
+        if (call) expect(out(g, loose)).toBeLessThanOrEqual(10);
+        else expect(loose.pos).toEqual(pt(far.x, far.y));
+        expect(at.wisps[1]).toMatchObject({ px: far.x, py: far.y });
+        expect(out(g, mine)).toBeGreaterThan(10);
+        // A bank in the rush scores but lights nothing, and its wisp comes back 4 to 10 tiles out.
+        bank(g);
+        expect(g.snapshot().circle!.lit).toBe(8);
+        expect(out(g, g.wisps[0]!)).toBeGreaterThanOrEqual(4);
+        expect(out(g, g.wisps[0]!)).toBeLessThanOrEqual(10);
+        while (g.tick < at.tick + 17) g.step();
+        expect(g.snapshot().circle).toEqual({ lit: 0, rush: 0 });
+        bank(g);
+        expect(g.snapshot().circle).toEqual({ lit: 1, rush: 0 });
+      }
+      expect(moor().gimmicks.circle!.call).toBe(true);
+    });
+
+    it("other maps have no lit circle", () => {
+      expect(new Game(shrineFor("misty-stones", 2), duo, 1).snapshot().circle).toBeUndefined();
+    });
   });
 
   it("standing on a pressure plate opens that quarter's shortcut gates, and only while you stand there", () => {
