@@ -2808,7 +2808,7 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
 /** A shrine whose board for three or four guilds is drawn as its own map. */
 function drawnFor(def: ShrineDef, teams: 3 | 4): Shrine {
   const plan = teams === 3 ? def.many!.three : def.many!.four;
-  const { blowholes, sluice } = def.gimmicks!;
+  const { blowholes, sluice } = def.gimmicks ?? {};
   const gimmicks = { ...(plan.blowholes && { blowholes: { ...blowholes!, at: plan.blowholes } }), ...(plan.sluice && { sluice: { ...sluice!, ...plan.sluice } }) };
   const alcoves = plan.alcoves && { spots: [], four: plan.alcoves, share: def.alcoves!.share };
   const nookSpawns = plan.nooks && { at: plan.nooks, share: def.nookSpawns!.share };
