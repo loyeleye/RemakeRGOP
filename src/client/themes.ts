@@ -33,6 +33,8 @@ export interface Theme {
   valley?: boolean;
   /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
   quarry?: boolean;
+  /** A hillside observatory round a sunken sundial, with its own ground and kit (observatoryView.ts, models/sundial-court). */
+  observatory?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
   lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
@@ -404,6 +406,36 @@ export const THEMES: Record<string, Theme> = {
       d.group.add(makeShootingStars(d.low ? 2 : 4));
     },
   },
+  // The new Castle Rise. Its ground, walls, gates and great keep are drawn by castleView.ts.
+  "castle-keep": {
+    name: "Castle Rise",
+    floor: "castle-rise",
+    grass: "#74b548",
+    soil: "#9a6a3a",
+    rock: "#a07850",
+    sky: DAY_SKY,
+    fog: "#a2c4ec",
+    clouds: "#ffffff",
+    hemi: ["#e0ecff", "#607050", 1.15],
+    sun: ["#fff0d8", 3],
+    exposure: 0.95,
+    wall: "rampart",
+    boulder: "boulder",
+    particles: "pollen",
+    scatter: (size, seed) => makeTree(size, seed),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        if (Math.abs(a - Math.PI * 1.5) < 0.3) continue;
+        const q = d.ring(a, 1.4);
+        add(d.group, makeTree(1.3 + (i % 3) * 0.4, i + 40), q.x, 0, q.z);
+      }
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeTower(1, i), 0, 0, 0);
+        for (let k = 0; k < 2; k++) add(t.group, makeTree(1.4 + k * 0.4, i * 7 + k), Math.cos(k * 2.6 + i) * t.r * 0.5, 0, Math.sin(k * 2.6 + i) * t.r * 0.4);
+      });
+    },
+  },
   "castle-rise": {
     name: "Castle Rise",
     floor: "castle-rise",
@@ -488,6 +520,25 @@ export const THEMES: Record<string, Theme> = {
     decorate(d) {
       d.tiers.forEach((t, i) => add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3));
     },
+  },
+  // The new Glacier. Its ground, cliffs, cut ice and the glacier behind it are drawn by floeView.ts.
+  "glacier-floe": {
+    name: "Glacier",
+    floor: "glacier",
+    grass: "#eef5fa",
+    soil: "#b9d6ea",
+    rock: "#8cb2cc",
+    sky: { zenith: "#2a6ad0", sky: "#86baf0", haze: "#d4e6f8", below: "#6a9ee0", stars: 0 },
+    fog: "#a9c8ea",
+    clouds: "#ffffff",
+    hemi: ["#d8ecff", "#7890a8", 0.95],
+    sun: ["#fff0da", 2.6],
+    exposure: 0.8,
+    wall: "icespire",
+    boulder: "icerock",
+    particles: "snow",
+    scatter: (size, seed) => makeCrystals(size, "#d4f4ff", seed, true),
+    decorate() {},
   },
   glacier: {
     name: "Glacier",
@@ -633,6 +684,32 @@ export const THEMES: Record<string, Theme> = {
       }
       d.tiers.forEach((t, i) => {
         for (let k = 0; k < 2; k++) add(t.group, makeStoneBlock(0.9 + k * 0.4, i * 5 + k), Math.cos(k * 2.6 + i) * t.r * 0.35, 0, Math.sin(k * 2.6 + i) * t.r * 0.35);
+      });
+    },
+  },
+  "sundial-observatory": {
+    name: "Sundial Court",
+    floor: "tidepool-steps",
+    observatory: true,
+    grass: "#7aa850",
+    soil: "#a07848",
+    rock: "#d8c8c0",
+    sky: { ...DAY_SKY, haze: "#f2e0c0" },
+    fog: "#c8dcf0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a7058", 1.2],
+    sun: ["#fff2d8", 3.2],
+    exposure: 1.02,
+    wall: "column",
+    boulder: "hydrangea",
+    tint: "#f4ece0",
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      // The hill behind is drawn with the map itself. Only the small isles below get anything here.
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeColumn(2, i + 5), t.r * 0.3, 0, 0);
+        add(t.group, makeTree(1.5, i * 4 + 2), -t.r * 0.35, 0, t.r * 0.2);
       });
     },
   },
