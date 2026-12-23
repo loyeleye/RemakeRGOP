@@ -77,7 +77,7 @@ describe("Ember Quarry", () => {
     for (const teams of [2, 3, 4]) {
       const s = shrineFor("ember-quarry", teams), hs = blowholesOf(s);
       expect([s.id, s.teams, s.starts.length, hs.length, s.alcoves.length]).toEqual(["ember-quarry", teams, teams, 2 * teams, teams]);
-      for (const [st] of s.starts) expect(hs.filter((h) => cheb(h.pos, st!) <= 6).map((h) => h.phase).sort()).toEqual([0, 5]);
+      for (const [st] of s.starts) expect(hs.filter((h) => cheb(h.pos, st!) <= 7).map((h) => h.phase).sort()).toEqual([0, 5]);
     }
   });
 
@@ -91,7 +91,7 @@ describe("Ember Quarry", () => {
           for (let dx = -1; dx <= 1; dx++) {
             expect(b.passable(pt(h.pos.x + dx, h.pos.y + dy), Mover.Walker)).toBe(true);
             const to = pt(h.to.x + dx, h.to.y + dy);
-            expect(b.passable(to, Mover.Walker) && cheb(to, c) <= 7 && !b.inBankZone(to)).toBe(true);
+            expect(b.passable(to, Mover.Walker) && cheb(to, c) <= 8 && !b.inBankZone(to)).toBe(true);
           }
     });
 
@@ -109,17 +109,17 @@ describe("Ember Quarry", () => {
         // Offsets from the centre, turned from the west's by a quarter a guild.
         const at = (x: number, y: number) => { for (let k = 0; k < g; k++) [x, y] = [-y, x]; return pt(c.x + x, c.y + y); };
         const d = steps(st!), far = (p: { x: number; y: number }) => d.get(`${p.x},${p.y}`);
-        const nook = at(-12, -11), good: string[] = [];
+        const nook = at(-15, -14), good: string[] = [];
         expect(s.alcoves).toContainEqual(nook);
-        for (let y = -8; y <= 8; y++)
-          for (let x = -8; x <= 8; x++) {
+        for (let y = -12; y <= 12; y++)
+          for (let x = -12; x <= 12; x++) {
             const p = at(x, y);
             if (!b.passable(p, Mover.Walker) || cheb(p, nook) > 10 || !b.canSee(p, nook)) continue;
             if (cheb(simulatePull(b, p, nook, 30, s.gimmicks).end, c) <= cheb(nook, c) - 3) good.push(`${x},${y}`);
           }
-        return { fire: far(at(-5, 0)), vents: [far(at(-13, -5)), far(at(-13, 5))], good };
+        return { fire: far(at(-5, 0)), vents: [far(at(-17, -7)), far(at(-17, 6))], good };
       });
-      expect(all[0]!.fire).toBe(8);
+      expect(all[0]!.fire).toBe(11);
       expect(all[0]!.good.length).toBeGreaterThan(0);
       expect(all[0]!.good.length).toBeLessThanOrEqual(6);
       for (const a of all) expect(a).toEqual(all[0]);

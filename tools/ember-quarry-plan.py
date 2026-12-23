@@ -5,7 +5,7 @@
 # src/engine/emberQuarryPlan.ts. Run from the repository's root: python3 tools/ember-quarry-plan.py
 import collections, json, math
 
-R = 19
+R = 25
 AROUND = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
 turn = lambda p: (-p[1], p[0])  # a quarter clockwise on screen: west to north to east to south
 
@@ -18,15 +18,15 @@ def turns(p):
 
 
 # West's vents, where each throws to and its phase, turned round for the rest.
-VENTS = [(v, to, phase) for v0, to0, phase in [((-13, -5), (6, 3), 0), ((-13, 5), (6, -3), 5)] for v, to in zip(turns(v0), turns(to0))]
-STARTS = turns((-13, 0))  # Dawn, Dusk, Tide, Grove
-ALCOVES = turns((-12, -11))
+VENTS = [(v, to, phase) for v0, to0, phase in [((-17, -7), (7, 3), 0), ((-17, 6), (7, -3), 5)] for v, to in zip(turns(v0), turns(to0))]
+STARTS = turns((-16, 0))  # Dawn, Dusk, Tide, Grove
+ALCOVES = turns((-15, -14))
 near = lambda p, q, d=1: max(abs(p[0] - q[0]), abs(p[1] - q[1])) <= d
 
 
 def coast(x, y):
     a = math.atan2(y, x)
-    return math.hypot(x, y) <= 17.6 + 0.9 * math.cos(4 * a) + 0.75 * math.sin(4 * a + 0.5) + 0.55 * math.sin(8 * a + 0.6) + 0.3 * math.sin(12 * a + 2)
+    return math.hypot(x, y) <= 22.6 + 1.1 * math.cos(4 * a) + 0.95 * math.sin(4 * a + 0.5) + 0.7 * math.sin(8 * a + 0.6) + 0.4 * math.sin(12 * a + 2)
 
 
 def chasm(x, y):
@@ -34,9 +34,9 @@ def chasm(x, y):
     if math.hypot(x, y) <= 3.2:
         return True
     for _ in range(4):
-        u, v = x + 9, y + 9
+        u, v = x + 11.6, y + 11.6
         p, q = (u + v) / 2**0.5, (v - u) / 2**0.5
-        if abs(q) <= 3.4 and abs(p - 0.5 * math.sin(q * 0.8 + 0.5)) <= 2.3 - 0.09 * q * q:
+        if abs(q) <= 4.4 and abs(p - 0.6 * math.sin(q * 0.65 + 0.5)) <= 3 - 0.07 * q * q:
             return True
         x, y = -y, x
     return False
@@ -45,7 +45,7 @@ def chasm(x, y):
 def high(p):
     """True on the outer ledge, one step above the pit."""
     a = math.atan2(p[1], p[0])
-    return any(near(p, v) for v, _, _ in VENTS) or math.hypot(*p) >= 10.6 + 0.7 * math.sin(4 * a + 1.2) + 0.5 * math.sin(8 * a)
+    return any(near(p, v) for v, _, _ in VENTS) or math.hypot(*p) >= 13.3 + 0.9 * math.sin(4 * a + 1.2) + 0.6 * math.sin(8 * a)
 
 
 walkable = lambda g, p: g.get(p, "X") in ".US"
@@ -83,15 +83,16 @@ def island():
             g[q] = c
 
     # Two stairs down from each ledge.
-    for y in (-3, -2, 2, 3):
+    for y in (-4, -3, 3, 4):
         x = -6
         while not high((x, y)):
             x -= 1
         put((x, y), "S")
         put((x + 1, y), "S")
-    put((-16, -3), "o")
-    # The last three wall in an alcove at the corner chasm's far rim.
-    for p in [(-16, 2), (-16, 3), (-11, -10), (-11, -11), (-11, -12)]:
+    for p in [(-21, -4), (-19, -10), (-11, 6)]:
+        put(p, "o")
+    # The last four wall in an alcove at the corner chasm's far rim.
+    for p in [(-21, 3), (-21, 4), (-14, -13), (-14, -14), (-14, -15), (-16, -13)]:
         put(p, "#")
     return g
 
@@ -102,7 +103,7 @@ def finish(g, guilds):
     for p in g:
         if walkable(g, p) and p not in reached:
             g[p] = "X" if p[1] > 5 and guilds == 3 else ":"
-    vents = [v for v in VENTS if guilds == 4 or not near(v[0], STARTS[3], 5)]
+    vents = [v for v in VENTS if guilds == 4 or not near(v[0], STARTS[3], 8)]
     for v, to, _ in vents:
         for i, j in AROUND:
             for c in (v, to):
@@ -119,11 +120,11 @@ def broken():
     """The island with its south ledge gone: past the pit's edge, only the ends of the west and east ledges are left."""
     g = island()
     for (x, y), t in list(g.items()):
-        if y > 8.6 + 0.8 * math.sin(x * 0.7 + 0.4) and abs(x) < y - 1.4 + 0.7 * math.sin(y * 1.9):
+        if y > 11 + 0.9 * math.sin(x * 0.7 + 0.4) and abs(x) < y - 1.4 + 0.7 * math.sin(y * 1.9):
             g[x, y] = "X"
-        elif t == "S" and y > 8 and abs(x) < 9:
+        elif t == "S" and y > 10 and abs(x) < 11:
             g[x, y] = "X"
-        elif t == "#" and y > 9 and (x < 0 or y > 11):
+        elif t == "#" and y > 11 and x < 0:
             g[x, y] = "X"  # Grove's alcove goes with it, and the end of Tide's wall
     return g
 
