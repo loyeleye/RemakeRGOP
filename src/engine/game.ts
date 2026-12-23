@@ -5654,8 +5654,9 @@ export class Game {
   }
 
   /**
-   * A lantern bug has lost its orb, which stays where it dropped. Out of reach (over water, a rift, a wall or a boulder,
-   * or past the island's edge) it's gone, and comes back somewhere new as an eaten one does (Ladi, 23 Dec). True if so.
+   * A lantern bug has lost its orb, which stays where it dropped if a lamplighter can reach it there: on foot, or over
+   * water or a rift with a pull. Anywhere else (too far out, on a wall or a boulder, past the island's edge) it's gone,
+   * and comes back somewhere new as an eaten one does (Ladi, 23 Dec). True if so.
    */
   private dropped(bug: Bug): boolean {
     const w = this.wisps[bug.wisp]!, b = this.board;
@@ -5663,8 +5664,25 @@ export class Game {
     if (!samePt(w.pos, bug.pos) || w.lead !== null) return false;
     // (Nobody can stand on a brazier or a torch, but an orb is set down on one.)
     if (b.passable(w.pos, Mover.Walker) || b.tile(w.pos) === Tile.Brazier || b.torches?.has(w.pos.y * b.width + w.pos.x)) return false;
+    if ((b.tile(w.pos) === Tile.Water || b.tile(w.pos) === Tile.Rift) && this.pullable(w.pos)) return false;
     this.eatWisp(w);
     return true;
+  }
+
+  /** Is there somewhere to stand and pull a wisp at `at` from? Mist doesn't count against it: it drifts off. */
+  private pullable(at: Pt): boolean {
+    const b = this.board, fog = b.fog;
+    b.fog = null;
+    try {
+      for (let dy = -PULL_REACH; dy <= PULL_REACH; dy++)
+        for (let dx = -PULL_REACH; dx <= PULL_REACH; dx++) {
+          const q = pt(at.x + dx, at.y + dy);
+          if (b.passable(q, Mover.Walker) && b.canSee(q, at)) return true;
+        }
+      return false;
+    } finally {
+      b.fog = fog;
+    }
   }
 
   /**

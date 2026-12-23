@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, type JoinSpec } from "../src/engine/game.js";
+import { Game, PULL_REACH, type JoinSpec } from "../src/engine/game.js";
 import { allShrines, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 import { ITEM_PRESETS, cleanItems, defaultItems, matchPreset, MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
 
@@ -563,7 +563,28 @@ describe("power-ups", () => {
       expect([w.holder, w.target, w.touched]).toEqual([null, null, false]);
     };
 
-    it.each([Tile.Wall, Tile.Water, Tile.Rift, Tile.Rock, Tile.Edge])("out of reach (tile %i), it comes back somewhere new", (tile) => {
+    /** Walls a tile in, so nobody can see it to pull it. */
+    const wallIn = (g: Game, at: ReturnType<typeof pt>) => {
+      for (let y = at.y - 1; y <= at.y + 1; y++) for (let x = at.x - 1; x <= at.x + 1; x++) if (x !== at.x || y !== at.y) g.board.tiles[y * g.board.width + x] = Tile.Wall;
+    };
+
+    it.each([Tile.Water, Tile.Rift])("over tile %i, it stays if someone could pull it from where they can stand, and comes back somewhere new if not", (tile) => {
+      const near = over(tile, 0);
+      near.g.step();
+      expect(near.g.bugs).toEqual([]);
+      expect(near.w.pos).toEqual(near.at);
+      const shut = over(tile, 0);
+      wallIn(shut.g, shut.at);
+      shut.g.step();
+      back(shut.g, shut.w, shut.at);
+      // Open water all round, one tile farther out than a pull reaches.
+      const far = over(tile, 0), W = far.g.board.width;
+      for (let y = 0; y < far.g.board.height; y++) for (let x = 0; x < W; x++) if (Math.max(Math.abs(x - 8), Math.abs(y - 8)) <= PULL_REACH) far.g.board.tiles[y * W + x] = tile;
+      far.g.step();
+      expect(far.w.pos).not.toEqual(far.at);
+    });
+
+    it.each([Tile.Wall, Tile.Rock, Tile.Edge])("on tile %i, where a wisp can't lie, it comes back somewhere new", (tile) => {
       const { g, w, at } = over(tile, 0);
       g.step();
       back(g, w, at);
@@ -577,9 +598,9 @@ describe("power-ups", () => {
       expect(w.pos).toEqual(at);
     });
 
-    it.each([["pull", 1], ["push", 2]] as const)("a %s that knocks it off over water sends it back too, and the staff lets go", (mode, id) => {
-      const { g, w, bug } = over(Tile.Water), p = player(g, id);
-      // The bug moves on after the staffs, so it is over the water when the staff lands.
+    it.each([["pull", 1], ["push", 2]] as const)("a %s that knocks it off over a wall sends it back too, and the staff lets go", (mode, id) => {
+      const { g, w, bug } = over(Tile.Wall), p = player(g, id);
+      // The bug moves on after the staffs, so it is over the wall when the staff lands.
       p.pos = p.prev = pt(4, 8);
       p.mode = mode;
       g.command(id, { action: { kind: "staff", wisp: w.id } });
@@ -592,6 +613,7 @@ describe("power-ups", () => {
     it("banked by its bug, it isn't sent back a second time from a pool it came back on", () => {
       const { g, w } = over(Tile.Floor), c = g.board.center, pool = pt(3, 3);
       g.board.tiles[pool.y * g.board.width + pool.x] = Tile.Water;
+      wallIn(g, pool);
       g.bugs[0]!.pos = w.pos = w.prev = pt(c.x - 3, c.y);
       (g as unknown as { comeBack(o: typeof w): void }).comeBack = (o) => void (o.pos = pool);
       g.step();
