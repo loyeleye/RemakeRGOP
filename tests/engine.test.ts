@@ -122,8 +122,8 @@ describe("shrines", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may an islet in a lagoon,
-      // and the lantern stags' wood: the great tree's roots stand round its fire.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // and the lantern stags' wood: the great tree's roots stand round its fire. A map with blowholes has its fire on a pillar over a chasm.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.blowholes) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
