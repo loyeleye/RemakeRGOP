@@ -1,5 +1,5 @@
 // The lantern stags' wood (the new Night Glade): its grass and trodden track, the thickets, the roots of the great old
-// tree arching over the brazier, and the two stags, festival floats of bent wood and paper that roll round the track.
+// tree arching over the brazier, and the stags, festival floats of bent wood and paper that roll round the track.
 // Everything here is made in code, after the concept pictures.
 
 import * as THREE from "three";
@@ -7,7 +7,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { GameSnapshot } from "../engine/game.js";
 import type { Shrine } from "../engine/maps.js";
 import { Tile } from "../engine/board.js";
-import { STAG_START, STAG_TRACK, isBush } from "../engine/stagPlan.js";
+import { isBush, type StagCourse } from "../engine/stagPlan.js";
 import { asPlant } from "./seeThrough.js";
 
 /** Radius of the ground, from the brazier, that the great tree's roots stand in. */
@@ -112,6 +112,7 @@ export class StagWoodView {
   readonly root = new THREE.Group();
   /** The grass of the whole island, for the floor. */
   readonly ground: THREE.Texture;
+  private course: StagCourse;
   private track: THREE.CatmullRomCurve3;
   private stags: StagRig[] = [];
   /** The great tree: its roots as they are in play, faded out above head height, and the whole of it, for the lobby. */
@@ -121,8 +122,9 @@ export class StagWoodView {
 
   constructor(private shrine: Shrine, private low: boolean, private toX: (x: number) => number, private toZ: (y: number) => number) {
     const c = shrine.board.center;
+    this.course = shrine.gimmicks.stags!.course;
     // The track's tiles, with their corners rubbed off.
-    let pts = STAG_TRACK.map(([x, y]) => [x, y] as [number, number]);
+    let pts = this.course.track.map(([x, y]) => [x, y] as [number, number]);
     const n = pts.length;
     for (let k = 0; k < 4; k++) pts = pts.map((p, i) => [0, 1].map((a) => (pts[(i + n - 1) % n]![a]! + 2 * p[a]! + pts[(i + 1) % n]![a]!) / 4) as [number, number]);
     this.track = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(toX(c.x + x), 0, toZ(c.y + y))), true);
@@ -130,14 +132,16 @@ export class StagWoodView {
     this.layTrack();
     this.plantThickets();
     this.growTree();
-    for (let k = 0; k < 2; k++) this.stags.push(this.makeStag());
-    this.place(this.stags[0]!, STAG_START, 0);
-    this.place(this.stags[1]!, STAG_START + n / 2, 0);
+    for (const i of this.course.starts) {
+      const s = this.makeStag();
+      this.stags.push(s);
+      this.place(s, i, 0);
+    }
   }
 
   /** The point on the track at a place, which need not be a whole one. */
   private on(i: number) {
-    const n = STAG_TRACK.length;
+    const n = this.course.track.length;
     return this.track.getPoint((((i % n) + n) % n) / n);
   }
 
@@ -152,11 +156,11 @@ export class StagWoodView {
 
   /** Once a frame: `t` is how far through the tick we are. `whole`: nobody is playing, so the great tree is shown to its top. */
   update(prev: GameSnapshot | null, snap: GameSnapshot, t: number, time: number, whole: boolean) {
-    const n = STAG_TRACK.length;
+    const n = this.course.track.length;
     this.roots.visible = !whole;
     this.tree.visible = whole;
     this.stags.forEach((s, k) => {
-      const now = snap.stags?.[k]?.i ?? STAG_START + (k * n) / 2, was = prev?.stags?.[k]?.i ?? now;
+      const now = snap.stags?.[k]?.i ?? this.course.starts[k]!, was = prev?.stags?.[k]?.i ?? now;
       const by = (now - was + n) % n;
       // (More than a tick's roll is a round starting over: it is just there.)
       this.place(s, by > 6 ? now : was + by * Math.min(1, t), time);
@@ -205,7 +209,7 @@ export class StagWoodView {
       };
       strokes(this.low ? 9000 : 26000, blades, 0.3);
       // The trodden earth the track lies in: dabs all along it, ragged at the edges.
-      const at = new THREE.Vector3(), N = 1500;
+      const at = new THREE.Vector3(), N = Math.round(this.course.track.length * 18.3);
       const earth = ["#7c6450", "#8a7058", "#6c5848", "#957c60"];
       for (const [from, wide, alpha] of [[0, 1.75, "2e"], [1, 1.35, "77"], [2, 1.0, "99"]] as const)
         for (let i = 0; i < N; i++) {
@@ -226,19 +230,19 @@ export class StagWoodView {
   private layTrack() {
     const kit = new Kit();
     const plank = new THREE.MeshStandardMaterial({ color: "#8a5c38", roughness: 0.95 }), rail = new THREE.MeshStandardMaterial({ color: "#5c3b26", roughness: 0.85 });
-    const sleepers = 104, a = new THREE.Vector3(), d = new THREE.Vector3();
+    const n = this.course.track.length, sleepers = Math.round(n * 1.27), bits = Math.round(n * 2.44), a = new THREE.Vector3(), d = new THREE.Vector3();
     for (let i = 0; i < sleepers; i++) {
       this.track.getPointAt(i / sleepers, a);
       this.track.getTangentAt(i / sleepers, d);
       kit.add(plank, new THREE.BoxGeometry(0.24, 0.07, 1.75 + hash(i, 1) * 0.2), [a.x, 0.045, a.z], [0, -Math.atan2(d.z, d.x) + (hash(i, 2) - 0.5) * 0.08, 0]);
     }
     for (const side of [-0.6, 0.6]) {
-      const line = Array.from({ length: 200 }, (_, i) => {
-        this.track.getPointAt(i / 200, a);
-        this.track.getTangentAt(i / 200, d);
+      const line = Array.from({ length: bits }, (_, i) => {
+        this.track.getPointAt(i / bits, a);
+        this.track.getTangentAt(i / bits, d);
         return new THREE.Vector3(a.x - d.z * side, 0.12, a.z + d.x * side);
       });
-      kit.add(rail, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line, true), 400, 0.055, 6, true));
+      kit.add(rail, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line, true), bits * 2, 0.055, 6, true));
     }
     this.root.add(kit.build());
   }
@@ -293,7 +297,7 @@ export class StagWoodView {
 
     // Lantern posts stand in the thickets' front row, never where anyone walks.
     const kit = new Kit(), post = new THREE.MeshStandardMaterial({ color: "#6d4830", roughness: 0.9 }), lit = new THREE.MeshBasicMaterial({ color: "#ffce7a" });
-    const at = new THREE.Vector3(), used: THREE.Vector3[] = [], near = spots.map((t) => ({ t, d: Math.min(...Array.from({ length: 82 }, (_, i) => (this.track.getPoint(i / 82, at), Math.hypot(at.x - t.x, at.z - t.y)))) })).filter((p) => p.d < 3.9).sort((p, r) => p.d - r.d);
+    const at = new THREE.Vector3(), used: THREE.Vector3[] = [], n = this.course.track.length, near = spots.map((t) => ({ t, d: Math.min(...this.course.track.map((_, i) => (this.track.getPoint(i / n, at), Math.hypot(at.x - t.x, at.z - t.y)))) })).filter((p) => p.d < 3.9).sort((p, r) => p.d - r.d);
     for (const { t } of near) {
       const p = new THREE.Vector3(t.x, 0, t.y);
       if (used.some((u) => u.distanceTo(p) < 5)) continue;

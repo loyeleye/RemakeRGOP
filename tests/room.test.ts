@@ -174,20 +174,14 @@ describe("room", () => {
   });
 
   it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
-    // Misty Stones' and Blossom Garden's new versions seat four guilds, so the old ones are off the list everywhere. The
-    // other two new versions are drawn for two guilds: their old maps go for two and stay for three and four.
-    for (const old of ["misty-stones", "blossom-garden"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
-    for (const old of ["tidepool-steps", "night-glade"]) {
-      expect(inLobby(old, 2)).toBe(false);
-      expect(inLobby(old, 3)).toBe(true);
-      expect(inLobby(old, 4)).toBe(true);
-    }
+    // Every new version seats four guilds, so each old map is off the list everywhere.
+    for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
     for (const [old, next] of Object.entries(REPLACED_BY)) {
       expect(allShrines().some((s) => s.id === old)).toBe(true);
       expect(inLobby(next, 2)).toBe(true);
     }
     expect(inLobby("cascade-falls", 2)).toBe(true);
-    // A vote for an old map doesn't count where it is off the list, and counts again where it is back on.
+    // A vote for an old map doesn't count, however many guilds play.
     const room = new Room("ABCD", manualClock(), () => 5);
     const a = client(room);
     const b = client(room);
@@ -195,11 +189,11 @@ describe("room", () => {
     b.send({ t: "hello", name: "Bo" });
     const view = () => a.last("room")!.room;
     a.send({ t: "vote", shrine: "glacier" });
-    b.send({ t: "vote", shrine: "night-glade" });
-    a.send({ t: "vote", shrine: "night-glade" });
-    expect(view().shrine).not.toBe("night-glade");
+    b.send({ t: "vote", shrine: "tidepool-steps" });
+    a.send({ t: "vote", shrine: "tidepool-steps" });
+    expect(view().shrine).not.toBe("tidepool-steps");
     a.send({ t: "teams", teams: 4 });
-    expect(view().shrine).toBe("night-glade");
+    expect(view().shrine).not.toBe("tidepool-steps");
   });
 
   it("a round keeps its map, type and length when the players whose votes picked them drop out", () => {

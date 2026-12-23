@@ -6,7 +6,7 @@ import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen,
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand, bankDistances, simulatePull } from "../src/engine/bot.js";
 import { gardenPlan, PETAL_BURST_EVERY } from "../src/engine/gardenPlan.js";
 import { allShrines, LIT_STONES, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
-import { ALCOVES, STAG_TRACK, linePlace, trackTile } from "../src/engine/stagPlan.js";
+import { GLADE_COURSE, linePlace, trackTile } from "../src/engine/stagPlan.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
@@ -636,7 +636,7 @@ describe("game", () => {
 
   describe("lantern stags (the new Night Glade)", () => {
     const wood = () => shrineFor("night-wood", 2);
-    const L = STAG_TRACK.length;
+    const course = GLADE_COURSE, L = course.track.length;
     /** A round with every wisp out of the way on the outer path, and both players well off the track. */
     const round = (seed = 4) => {
       const g = new Game(wood(), duo, seed), c = g.board.center;
@@ -650,9 +650,9 @@ describe("game", () => {
       const s = wood(), b = s.board, n = b.tiles.length;
       for (let i = 0; i < n; i++) expect(b.tiles[n - 1 - i]).toBe(b.tiles[i]);
       expect(walksBothWays(s)).toBe(true);
-      expect(s.maxGuilds).toBe(2);
-      STAG_TRACK.forEach(([x, y], i) => {
-        const [ox, oy] = STAG_TRACK[(i + L / 2) % L]!, [nx, ny] = STAG_TRACK[(i + 1) % L]!;
+      expect(s.maxGuilds).toBe(4);
+      course.track.forEach(([x, y], i) => {
+        const [ox, oy] = course.track[(i + L / 2) % L]!, [nx, ny] = course.track[(i + 1) % L]!;
         expect([x + ox, y + oy]).toEqual([0, 0]);
         expect(Math.max(Math.abs(nx - x), Math.abs(ny - y))).toBe(1);
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(b.tile(pt(b.center.x + x + dx, b.center.y + y + dy)), `${x},${y}`).toBe(Tile.Floor);
@@ -687,19 +687,19 @@ describe("game", () => {
 
     it("pick up a loose wisp they pass, and carry it along behind", () => {
       const g = round(), w = g.wisps[0]!, s = g.stags[0]!;
-      w.pos = w.prev = trackTile(g.board.center, s.i + 3);
+      w.pos = w.prev = trackTile(course, g.board.center, s.i + 3);
       g.step();
       expect(s.line).toEqual([w.id]);
       for (let k = 0; k < 6; k++) {
         g.step();
-        expect(w.pos).toEqual(trackTile(g.board.center, linePlace(s.i, 0)));
+        expect(w.pos).toEqual(trackTile(course, g.board.center, linePlace(course, s.i, 0)));
       }
     });
 
     it("lose a wisp to any staff, and can't take it back for five ticks", () => {
       const g = round(), w = g.wisps.find((q) => q.guild === 0)!, s = g.stags[0]!;
       s.line = [w.id];
-      w.pos = w.prev = trackTile(g.board.center, linePlace(s.i, 0));
+      w.pos = w.prev = trackTile(course, g.board.center, linePlace(course, s.i, 0));
       // Someone on the inside of the track, in sight of the stag as it passes.
       g.players[0]!.pos = pt(g.board.center.x + 8, g.board.center.y - 4);
       g.command(1, { action: { kind: "staff", wisp: w.id } });
@@ -711,19 +711,19 @@ describe("game", () => {
       const let_go = w.staffAt!;
       while (g.tick - let_go < 4) {
         // Set right in the next stag's way.
-        w.pos = w.prev = trackTile(g.board.center, s.i + 3);
+        w.pos = w.prev = trackTile(course, g.board.center, s.i + 3);
         g.step();
         expect(g.onStag(w.id), `${g.tick - let_go} ticks on`).toBe(false);
       }
-      w.pos = w.prev = trackTile(g.board.center, s.i + 3);
+      w.pos = w.prev = trackTile(course, g.board.center, s.i + 3);
       g.step();
       expect(g.onStag(w.id)).toBe(true);
     });
 
     it("get about three in ten banked wisps on their tails, and about one in ten comes back in an alcove", () => {
       let on = 0, tucked = 0;
-      const N = 2000, c = wood().board.center, alcove = new Set(ALCOVES.map(([x, y]) => `${c.x + x},${c.y + y}`));
-      for (const [x, y] of ALCOVES) expect(wood().board.tile(pt(c.x + x, c.y + y))).toBe(Tile.Floor);
+      const N = 2000, c = wood().board.center, alcove = new Set(course.alcoves.map(([x, y]) => `${c.x + x},${c.y + y}`));
+      for (const [x, y] of course.alcoves) expect(wood().board.tile(pt(c.x + x, c.y + y))).toBe(Tile.Floor);
       const g = round(7), w = g.wisps[0]!;
       for (let k = 0; k < N; k++) {
         for (const s of g.stags) s.line = [];
@@ -741,7 +741,7 @@ describe("game", () => {
       const g = round();
       const p = g.players[0]!, w = g.wisps.find((q) => q.guild === 0)!;
       for (let i = 0; i < L; i++) {
-        const s = g.stags[0]!, to = trackTile(g.board.center, s.i + 3);
+        const s = g.stags[0]!, to = trackTile(course, g.board.center, s.i + 3);
         p.pos = p.prev = to;
         p.path = [];
         p.pathGoal = null;
@@ -769,6 +769,46 @@ describe("game", () => {
       expect(taken).toBeGreaterThan(5);
       expect(g.scores[0]! + g.scores[1]!).toBeGreaterThan(8);
       expect(new Game(shrineFor("night-glade", 2), duo, 1).snapshot().stags).toBeUndefined();
+    });
+
+    it.each([3, 4] as const)("have a wood of their own for %i guilds, a stag to each, with every track clear and every alcove in reach", (teams) => {
+      const s = shrineFor("night-wood", teams), b = s.board, c = b.center, { track, starts, alcoves } = s.gimmicks.stags!.course, n = track.length;
+      expect(walksBothWays(s)).toBe(true);
+      expect(s.teams).toBe(teams);
+      expect(b.tiles.filter((t) => t === Tile.Floor).length).toBeGreaterThan(wood().board.tiles.filter((t) => t === Tile.Floor).length * 1.4);
+      track.forEach(([x, y], i) => {
+        const [nx, ny] = track[(i + 1) % n]!;
+        expect(Math.max(Math.abs(nx - x), Math.abs(ny - y))).toBe(1);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(b.tile(pt(c.x + x + dx, c.y + y + dy)), `${x},${y}`).toBe(Tile.Floor);
+      });
+      expect(starts).toHaveLength(teams);
+      // Evenly spaced, to the tile.
+      starts.forEach((i, k) => expect(Math.abs(((starts[(k + 1) % teams]! - i + n) % n) - n / teams)).toBeLessThan(1));
+      for (const [x, y] of alcoves) expect(b.tile(pt(c.x + x, c.y + y))).toBe(Tile.Floor);
+      // Every guild starts as far from the fire.
+      expect(new Set(s.starts.map((at) => cheb(at[0]!, c))).size).toBe(1);
+      const open = (x: number, y: number) => b.tile(pt(c.x + x, c.y + y));
+      const on = new Set(track.map(String));
+      for (const [x, y] of track) expect(on.has(String(teams === 4 ? [-y, x] : [-x, y])), `${x},${y}`).toBe(true);
+      if (teams === 3) for (let y = -c.y; y <= c.y; y++) for (let x = 0; x <= c.x; x++) expect(open(-x, y), `${x},${y}`).toBe(open(x, y));
+    });
+
+    it.each([3, 4] as const)("are run by the engine with %i guilds: all the stags roll, and nobody is left under one", (teams) => {
+      const all = Array.from({ length: teams * 2 }, (_, k) => ({ id: k + 1, name: `P${k}`, guild: (k % teams) as 0 | 1 | 2 | 3 }));
+      const g = new Game(shrineFor("night-wood", teams), all, 5);
+      expect(g.stags).toHaveLength(teams);
+      let rode = 0;
+      for (let i = 0; i < ROUND_TICKS; i++) {
+        for (const p of all) {
+          const c = botCommand(g, p.id, BOT_HARD, () => 0.5);
+          if (c) g.command(p.id, c);
+        }
+        g.step();
+        rode += g.stags.reduce((k, s) => k + s.line.length, 0);
+        for (const p of g.players) expect(g.underStag(p.pos), `tick ${i}`).toBe(false);
+      }
+      expect(rode).toBeGreaterThan(50);
+      for (const n of g.scores) expect(n).toBeGreaterThan(0);
     });
   });
 
@@ -1058,6 +1098,68 @@ describe("game", () => {
         const beside = [...walk].filter(([at]) => { const [x, y] = at.split(",").map(Number); return cheb(pt(x!, y!), nook) <= 2 && b.canSee(pt(x!, y!), nook); });
         expect(Math.min(...beside.map(([, n]) => n))).toBe(10);
       }
+    });
+
+    describe.each([3, 4])("for %i guilds", (teams) => {
+      const big = shrineFor("tidepool-tide", teams), at = big.board, w = at.width, c = at.center;
+      const high = new Board(w, at.height, at.tiles.map((t) => (t === Tile.Sandbar ? Tile.Water : t)));
+      const all = at.tiles.map((_, i) => pt(i % w, Math.floor(i / w)));
+      /** An offset from the centre drawn for the north (or, for a start, the west), turned to guild `k`'s side. */
+      const turned = (x: number, y: number, k: number) => { for (let n = 0; n < k; n++) [x, y] = [-y, x]; return pt(c.x + x, c.y + y); };
+      const nookOf = (k: number) => turned(-12, 6, k);
+
+      it("has an island of its own, with room for every guild and nobody cut off in either tide", () => {
+        expect(big.starts.length).toBe(teams);
+        expect(all.filter((p) => at.passable(p, Mover.Walker)).length).toBeGreaterThan(1100);
+        for (const board of [at, high]) {
+          const d = steps(board, big.starts[0]!);
+          for (const p of all) if (board.passable(p, Mover.Walker)) expect(d.has(`${p.x},${p.y}`), `(${p.x - c.x},${p.y - c.y})`).toBe(true);
+        }
+      });
+
+      it("gives every guild the same walk to the fire and to its own nook, in either tide", () => {
+        for (const board of [at, high]) {
+          const walks = big.starts.map((from, k) => {
+            const d = steps(board, from), near = (is: (p: Pt) => boolean) => Math.min(...all.filter(is).map((p) => d.get(`${p.x},${p.y}`) ?? 99));
+            return [near((p) => cheb(p, c) <= 2), near((p) => cheb(p, nookOf(k)) <= 1)];
+          });
+          for (const walk of walks) expect(walk).toEqual(walks[0]);
+          expect(walks[0]![0]).toBeLessThanOrEqual(18);
+        }
+      });
+
+      it("floats whoever the tide catches to dry ground within three tiles", () => {
+        const js = Array.from({ length: teams }, (_, k) => ({ id: k + 1, guild: k as 0 | 1 | 2 | 3, name: `T${k}` }));
+        for (const bar of all.filter((p) => at.tile(p) === Tile.Sandbar)) {
+          const g = new Game(big, js, 1);
+          while (g.tick < tide.low - 1) g.step();
+          g.players[0]!.pos = bar;
+          g.step();
+          expect(g.board.tile(g.players[0]!.pos)).toBe(Tile.Floor);
+          expect(cheb(g.players[0]!.pos, bar)).toBeLessThanOrEqual(3);
+        }
+      });
+
+      it("lets every wisp near the fire be pulled straight over it from dry ground at high tide", () => {
+        const dry = all.filter((p) => high.passable(p, Mover.Walker));
+        expect(big.spawnField.some((p) => at.tile(p) === Tile.Water)).toBe(true);
+        for (const p of big.spawnField)
+          expect(dry.some((s) => cheb(s, p) <= PULL_REACH && !samePt(s, p) && high.canSee(s, p) && high.inBankZone(simulatePull(high, s, p, 30, {}).end)), `(${p.x - c.x},${p.y - c.y})`).toBe(true);
+      });
+
+      it("has a nook for every guild that the end of a sandbar can pull from, eight steps short of walking up to it", () => {
+        const islet = all.filter((p) => cheb(p, c) <= 4 && at.passable(p, Mover.Walker)), walk = steps(at, islet);
+        expect(big.alcoves.length).toBe(teams);
+        for (let k = 0; k < teams; k++) {
+          const nook = nookOf(k), spot = turned(-7, -4, k);
+          expect(big.alcoves.some((p) => samePt(p, nook))).toBe(true);
+          expect(at.tile(spot)).toBe(Tile.Sandbar);
+          expect(at.canSee(spot, nook)).toBe(true);
+          expect(cheb(simulatePull(at, spot, nook, 30, {}).end, c)).toBeLessThanOrEqual(cheb(nook, c) - 3);
+          const beside = all.filter((p) => cheb(p, nook) <= 2 && at.passable(p, Mover.Walker) && at.canSee(p, nook));
+          expect(Math.min(...beside.map((p) => walk.get(`${p.x},${p.y}`)!)) - walk.get(`${spot.x},${spot.y}`)!).toBe(8);
+        }
+      });
     });
 
     it("an Earth Wall on a sandbar leaves behind whatever the tide has made of it", () => {
