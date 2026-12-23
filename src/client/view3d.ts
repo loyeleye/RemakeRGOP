@@ -2507,7 +2507,9 @@ export class World {
         // On the islands the same shade lies at the foot of every bank: the ground below a higher tier is dark for a
         // tile and a half out from it, which is what shows from above that the tier stands over it.
         if (plan.isles) {
-          const lv = (tx: number, ty: number) => { const t = tx >= 0 && ty >= 0 && tx < W && ty < H ? b.tiles[ty * W + tx] : undefined; return t === Tile.Peak ? 2 : t === Tile.High ? 1 : t === Tile.Stair ? -1 : 0; };
+          const lv0 = (tx: number, ty: number) => { const t = tx >= 0 && ty >= 0 && tx < W && ty < H ? b.tiles[ty * W + tx] : undefined; return t === Tile.Peak ? 2 : t === Tile.High ? 1 : t === Tile.Stair ? -1 : 0; };
+          // (A teleporter's stone counts as the ground round it: no bank, so no shade.)
+          const lv = (tx: number, ty: number) => (b.tiles[ty * W + tx] === Tile.Stone ? Math.max(lv0(tx + 1, ty), lv0(tx - 1, ty), lv0(tx, ty + 1), lv0(tx, ty - 1)) : lv0(tx, ty));
           const own = lv(ix, iy);
           if (own >= 0)
             for (let ty = iy - 2; ty <= iy + 2; ty++)
@@ -2629,6 +2631,15 @@ export class World {
     // on the ground (groundY) and the ground's own mesh read the same table, so nothing floats or sinks.
     let rise = new Float32Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rise[y * W + x] = peak(x, y) ? (plan.isles ? 3.0 : 2.24) : high(x, y) ? (plan.isles ? 1.5 : 1.12) : tl(x, y) === Tile.Low ? -0.7 : tl(x, y) === Tile.Water ? -0.6 : 0;
+    // A teleporter's stone is its own kind of tile, with no tier of its own: it stands at the height of the ground round
+    // it. (On Lighthouse Point's upper tiers each one sat at the bottom of a pit cut down to the shore's level.)
+    for (let y = 1; y < H - 1; y++)
+      for (let x = 1; x < W - 1; x++) {
+        if (tl(x, y) !== Tile.Stone) continue;
+        let top = -Infinity;
+        for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (tl(x + ex, y + ey) !== Tile.Stone && tl(x + ex, y + ey) !== Tile.Stair) top = Math.max(top, rise[(y + ey) * W + x + ex]!);
+        if (top > -Infinity) rise[y * W + x] = top;
+      }
     // A staircase climbs between the tiers it joins: halfway between the lowest and highest ground round it.
     for (let y = 2; y < H - 2; y++)
       for (let x = 2; x < W - 2; x++) {
@@ -3298,7 +3309,8 @@ export class World {
     // climbs: that gap, and the easy slope through it, is the path.
     if (plan.isles) {
       const rocks: THREE.Matrix4[] = [];
-      const lv = (x: number, y: number) => b.level(pt(x, y));
+      // (A teleporter's stone has no tier of its own: it counts as the ground round it, so no rocks ring it.)
+      const lv = (x: number, y: number): number => (tl(x, y) === Tile.Stone ? Math.max(...([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([ex, ey]) => (tl(x + ex, y + ey) === Tile.Stone ? 0 : b.level(pt(x + ex, y + ey))))) : b.level(pt(x, y)));
       const byStair = (x: number, y: number) => {
         for (let ey = -1; ey <= 1; ey++) for (let ex = -1; ex <= 1; ex++) if (tl(x + ex, y + ey) === Tile.Stair) return true;
         return false;
