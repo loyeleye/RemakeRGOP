@@ -35,7 +35,7 @@ import { BASTION_Y, BastionView } from "./bastion.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
-import { GeodeView, geodeStairs } from "./geodeView.js";
+import { GeodeView, geodeSlopes } from "./geodeView.js";
 import { FloeView } from "./floeView.js";
 import { CastleView, castleStairs } from "./castleView.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -6203,7 +6203,7 @@ export class World {
       g.add(geode.root);
       floor.material.map = geode.ground;
       floor.material.roughness = 0.45;
-      for (const [i, y] of geodeStairs(shrine, HIGH_Y)) this.slideY.set(i, y);
+      for (const [i, y] of geodeSlopes(shrine, HIGH_Y)) this.slideY.set(i, y);
     }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
@@ -6770,7 +6770,7 @@ export class World {
         if (floe && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair)) continue;
         // The castle builds its own walls, stairs, gates and yard (castleView.ts).
         if (shrine.gimmicks.castle && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.Gate)) continue;
-        // The geode grows its own crystals, and has its own steps and mirrors (geodeView.ts).
+        // The geode grows its own crystals, and has its own slopes and mirrors (geodeView.ts).
         if (shrine.gimmicks.geode && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.CrystalA || t === Tile.CrystalB)) continue;
         // The garden plants its own hedges, beds and trees (garden.ts).
         if (t === Tile.Rock && shrine.gimmicks.garden) continue;
