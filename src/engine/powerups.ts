@@ -371,8 +371,8 @@ export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean
       // It rolls away from you, so not on your own tile.
       return cheb(from, at) <= POWER.placeReach && !(from.x === at.x && from.y === at.y);
     case "fetch":
-      // (A brazier itself counts: the orb is set down against it.)
-      return cheb(from, at) <= POWER.fetchReach && (board.passable(at, Mover.Walker) || board.tile(at) === Tile.Brazier);
+      // (A brazier or a torch itself counts, though nobody can stand on one: the orb is set down on it.)
+      return cheb(from, at) <= POWER.fetchReach && (board.passable(at, Mover.Walker) || board.tile(at) === Tile.Brazier || !!board.torches?.has(at.y * board.width + at.x));
     default:
       return true;
   }

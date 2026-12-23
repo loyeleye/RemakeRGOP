@@ -22,12 +22,15 @@ import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
 
-import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
+import { cheb, Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
 import { CART_CLEAR, HARVEST, POINT_WISPS, inBand, quarterOf, railLine, railLoop, type HarvestPlan } from "./harvest.js";
 /** The Dark Harvest plan counts from the centre of its square. */
 const HV_C = (DARK_HARVEST.size - 1) / 2;
+import { judgeAngle, layMarks, mazeAngles, scatterAngle, stepsFrom, torchGround, type AngleSpot } from "./angles.js";
+import { ANGLE_MARKS } from "./angleMarks.js";
+import { BONFIRE, mazePlan } from "./game.js";
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
 import { LIGHTHOUSE, LIGHTHOUSE_ISLES, LIGHTHOUSE_SETS, lighthouseLayout, lighthouseSet, type LighthouseLayout } from "./lighthousePlan.js";
 
@@ -550,6 +553,8 @@ export function ringWalls(ring: Ring): Pt[] {
 }
 
 export interface Shrine {
+  /** Angle spots: places a share of wisps come up in that the right place by a torch can pull from (see angles.ts). */
+  angles?: AngleSpot[];
   id: string;
   /** A maze redrawn from a seed (`shrineFor` with a seed) carries it; the map as first drawn has none. */
   seed?: number;
@@ -2381,6 +2386,9 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   board.gentle = !!def.gimmicks?.harvest && !def.gimmicks.harvest.isles;
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) tiles[(board.center.y + dy) * width + board.center.x + dx] = Tile.Brazier;
+  // (A hearth drawn on the brazier itself is part of its block already.)
+  const torches = hearthTiles.map((h) => h.y * width + h.x).filter((i) => tiles[i] !== Tile.Brazier);
+  if (torches.length) board.torches = new Set(torches);
   if (def.gimmicks?.gatehouses)
     for (const gh of gatehouses(board.center, def.gimmicks.gatehouses))
       for (const t of gh.towers)
@@ -2401,9 +2409,17 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
     const d = board.bankFlow();
     for (let i = 0; i < tiles.length; i++) if (tiles[i] === Tile.Floor && d[i]! >= 2 * every && d[i]! % every === 0) tiles[i] = Tile.Glyph;
   }
+  // The angle spots of a Bonfire map that is drawn whole: their stones go down before the field of wisps is worked out.
+  const marks = ANGLE_MARKS[`${def.id}~${teams > 2 ? 4 : 2}`];
+  const angles = marks ? layMarks(board, clusterCentres(hearthTiles), marks, Tile.Rock, BONFIRE.radius) : undefined;
+  // Ground the harvest cart passes over or close by: no wisp comes up there.
+  const byRails = new Set<number>();
+  for (const r of def.gimmicks?.harvest ? railLoop(board, def.gimmicks.harvest) : [])
+    for (let y = Math.floor(r.y - CART_CLEAR); y <= r.y + CART_CLEAR; y++)
+      for (let x = Math.floor(r.x - CART_CLEAR); x <= r.x + CART_CLEAR; x++) if (Math.hypot(r.x - x, r.y - y) <= CART_CLEAR) byRails.add(y * width + x);
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, ...(angles && { angles }), wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !byRails.has(p.y * width + p.x))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
 }
 
 /** Every channel tile in the band, wet or dry: a wisp over one stays put, whichever way the water runs. */
@@ -2864,14 +2880,15 @@ export function walksBothWays(s: Shrine): boolean {
       (back[k] ??= []).push(i);
     }
   }
-  for (const st of s.starts)
-    for (const g of [out, back]) {
-      const from = st[0]!.y * W + st[0]!.x;
-      const seen = new Set([from]);
-      const open = [from];
-      while (open.length) for (const n of g[open.pop()!] ?? []) if (!seen.has(n)) (seen.add(n), open.push(n));
-      if (seen.size !== all) return false;
-    }
+  // From one gate is enough: if it reaches everywhere and everywhere reaches it, so it is for the others.
+  const from = s.starts[0]![0]!.y * W + s.starts[0]![0]!.x;
+  for (const g of [out, back]) {
+    const seen = new Uint8Array(b.tiles.length), open = [from];
+    let n = 1;
+    seen[from] = 1;
+    while (open.length) for (const k of g[open.pop()!] ?? []) if (!seen[k]) (seen[k] = 1, n++, open.push(k));
+    if (n !== all) return false;
+  }
   return true;
 }
 
@@ -3017,6 +3034,89 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
   return { rows: redraw(DARK_HARVEST_ROWS), two: redraw(DARK_HARVEST_TWO_ROWS), stones };
 }
 
+/** A stream of dice for a round's angle spots, apart from the ones its ground is drawn with. */
+function angleDice(seed: number) {
+  let a = (seed * 2654435761 + 7411) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The braziers of Harvest Cross that have an angle spot this round: any that stand in the dark, by turns from each quarter. */
+function crossBraziers(s: Shrine, rnd: () => number): Pt[] {
+  const plan = s.gimmicks.harvest!, c = s.board.center, by: Pt[][] = [[], [], [], []];
+  for (const h of s.hearths) {
+    const q = quarterOf(plan, h.x - c.x, h.y - c.y);
+    if (q >= 0 && q < 4 && Math.hypot(h.x - c.x, h.y - c.y) > HARVEST.plaza && Math.min(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) < plan.home) by[q]!.push(h);
+  }
+  for (const list of by) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j]!, list[i]!]; }
+  return Array.from({ length: Math.max(...by.map((l) => l.length)) }, (_, k) => by.flatMap((l) => (l[k] ? [l[k]!] : []))).flat();
+}
+
+/** How many angle spots a quarter of Harvest Cross has. */
+const CROSS_ANGLES = 4;
+
+/** A round's Dark Harvest map with angle spots set by its braziers (one at most each), or as it was if they would cut anything off. */
+function withAngles(s: Shrine, seed: number, whole: (s: Shrine) => boolean, braziers: (rnd: () => number) => Pt[]): Shrine {
+  const b = s.board, c = b.center, W = b.width, plan = s.gimmicks.harvest!, rnd = angleDice(seed), was = b.tiles.slice();
+  const field = new Set(s.spawnField.map((p) => p.y * W + p.x));
+  const pads = [...(s.gimmicks.stones ?? []), ...(s.gimmicks.portals ?? [])].flatMap(([ax, ay, bx, by]) => [pt(ax!, ay!), pt(bx!, by!)]);
+  const free = (p: Pt) => field.has(p.y * W + p.x) && pads.every((q) => cheb(p, q) >= 4) && s.wispSpawns.flat().every((q) => cheb(p, q) >= 3);
+  const angles: AngleSpot[] = [], per = [0, 0, 0, 0];
+  for (const h of braziers(rnd)) {
+    const q = plan.isles ? -1 : quarterOf(plan, h.x - c.x, h.y - c.y);
+    if (q >= 0 && per[q]! >= CROSS_ANGLES) continue;
+    const spot = scatterAngle(torchGround(b, s.hearths, h, HARVEST.bank), angles.length % 2 === 0, rnd, free);
+    if (!spot) continue;
+    angles.push(spot);
+    if (q >= 0) per[q]!++;
+  }
+  if (whole(s)) return withSpots(s, angles, was);
+  // Some stones cut a corner off: set the spots down again one by one, and leave out those that do.
+  was.forEach((t, i) => (b.tiles[i] = t));
+  const kept = angles.filter((a) => {
+    for (const p of a.blocks) b.tiles[p.y * W + p.x] = Tile.Wall;
+    if (whole(s)) return true;
+    for (const p of a.blocks) b.tiles[p.y * W + p.x] = was[p.y * W + p.x]!;
+    return false;
+  });
+  return withSpots(s, kept, was);
+}
+
+/** Thornwood Maze with its angle spots. The hedges by a hearth stand open while the fire is there, so each has to work that way too. */
+function withMazeAngles(s: Shrine, teams: 2 | 4, seed: number): Shrine {
+  const b = s.board, W = b.width, was = b.tiles.slice();
+  const c = b.center, gm = s.gimmicks;
+  const away = [...s.starts.map((t) => t[0]!), ...(gm.stones ?? []).flatMap(([ax, ay, bx, by]) => [pt(ax!, ay!), pt(bx!, by!)]), ...(gm.groves ?? []).flatMap(([fx, fy, px, py]) => [pt(c.x + fx!, c.y + fy!), pt(c.x + px!, c.y + py!)])];
+  // From the first gate to every hearth. The maze and its spots are the same from the others.
+  const walks = () => { const d = stepsFrom(b, new Set(), [s.starts[0]![0]!], 9999); return s.hearths.map((h) => d.get(h.y * W + h.x) ?? 9999); };
+  const before = walks();
+  const angles = mazeAngles(b, s.hearths, teams, BONFIRE.radius, angleDice(seed), (p) => away.every((q) => cheb(p, q) >= 4), () => walks().every((d, k) => d <= before[k]! + 1));
+  // (The plan of what shifts is worked out from the finished hedges, so this comes last.)
+  const made = settled(s, angles, was, walksBothWays), plan = mazePlan(made);
+  return { ...made, angles: made.angles!.filter((a) => {
+    const i = s.hearths.indexOf(a.fire), open = new Board(W, b.height, b.tiles.slice());
+    for (const h of plan) if (h.kind === "fire" && h.hearth === i) for (const t of h.tiles) open.tiles[t] = h.under;
+    return !!judgeAngle(torchGround(open, s.hearths, a.fire, BONFIRE.radius), a.at, a.kind);
+  }) };
+}
+
+/** The map with these spots, whose stones already stand on its board: no wisp comes up where one is. */
+const withSpots = (s: Shrine, angles: AngleSpot[], was: Tile[]): Shrine => ({ ...s, angles, spawnField: s.spawnField.filter((p) => s.board.tile(p) === was[p.y * s.board.width + p.x]) });
+
+/** The same, or the map without them if some ground is now cut off. */
+function settled(s: Shrine, angles: AngleSpot[], was: Tile[], whole: (s: Shrine) => boolean): Shrine {
+  const b = s.board;
+  if (!whole(s)) {
+    was.forEach((t, i) => (b.tiles[i] = t));
+    return { ...s, angles: [] };
+  }
+  return withSpots(s, angles, was);
+}
+
 function harvestShrine(id: string, teams: number, seed: number): Shrine {
   const kind = teams >= 3 ? 4 : 2;
   const key = `${id}~${kind}~${seed}`;
@@ -3028,7 +3128,7 @@ function harvestShrine(id: string, teams: number, seed: number): Shrine {
       try {
         const gimmicks = { ...def.gimmicks, stones: lay.stones };
         const made = kind === 4 ? fourWayFrom({ ...def, fourRows: lay.rows, gimmicks }, 0) : buildShrine({ ...def, fullRows: lay.two, gimmicks });
-        if (lay.stones.length === 4 && made.hearths.length === 33 && walksBothWays(made)) s = { ...made, seed };
+        if (lay.stones.length === 4 && made.hearths.length === 33 && walksBothWays(made)) s = withAngles({ ...made, seed }, seed, walksBothWays, (rnd) => crossBraziers(made, rnd));
       } catch {
         // This draw doesn't build: try the next.
       }
@@ -3059,7 +3159,7 @@ function lighthouseShrine(id: string, teams: number, seed: number): Shrine {
       try {
         const gimmicks = { ...def.gimmicks, harvest: { ...def.gimmicks!.harvest!, isles }, portals: lay.portals, escapes: lay.escapes };
         const made = kind === 4 ? fourWayFrom({ ...def, fourRows: lay.four, gimmicks }, 0) : buildShrine({ ...def, fullRows: lay.two, gimmicks });
-        if (reachesAll(made)) s = { ...made, seed };
+        if (reachesAll(made)) s = withAngles({ ...made, seed }, seed, reachesAll, () => isles.dark.map(([x, y]) => pt(made.board.center.x + x, made.board.center.y + y)));
       } catch {
         // This draw doesn't build: try the next.
       }
@@ -3083,18 +3183,18 @@ export function reachesAll(s: Shrine): boolean {
   const escapes = new Set((s.gimmicks.escapes ?? []).map(([x, y]) => y! * W + x!));
   let all = 0;
   for (let i = 0; i < b.tiles.length; i++) if (b.passable(pt(i % W, Math.floor(i / W)), Mover.Walker)) all++;
+  // The steps from each tile, worked out once for all the gates.
+  const steps: number[][] = [];
   for (const st of s.starts) {
-    const home = st[0]!.y * W + st[0]!.x, seen = new Set([home]), open = [home];
+    const home = st[0]!.y * W + st[0]!.x, seen = new Uint8Array(b.tiles.length), open = [home];
+    let count = 1;
+    seen[home] = 1;
     while (open.length) {
-      const i = open.pop()!, p = pt(i % W, Math.floor(i / W));
-      const next: number[] = [];
-      const hop = hops.get(i);
-      if (hop !== undefined) next.push(hop);
-      else if (escapes.has(i)) next.push(home);
-      else for (const d of DIRS) if (b.canStep(p, d.x, d.y, Mover.Walker)) next.push(i + d.y * W + d.x);
-      for (const n of next) if (!seen.has(n)) (seen.add(n), open.push(n));
+      const i = open.pop()!, hop = hops.get(i);
+      const next = hop !== undefined ? [hop] : escapes.has(i) ? [home] : (steps[i] ??= DIRS.filter((d) => b.canStep(pt(i % W, Math.floor(i / W)), d.x, d.y, Mover.Walker)).map((d) => i + d.y * W + d.x));
+      for (const n of next) if (!seen[n]) (seen[n] = 1, count++, open.push(n));
     }
-    if (seen.size !== all) return false;
+    if (count !== all) return false;
   }
   return true;
 }
@@ -3121,7 +3221,7 @@ function mazeShrine(id: string, teams: number, seed: number): Shrine {
           kind === 4
             ? fourWayFrom({ ...def, fourRows: lay.rows, four: { ...def.four, gimmicks: { ...def.four?.gimmicks, stones: lay.stones, groves: lay.groves } } }, 0)
             : buildShrine({ ...def, fullRows: lay.rows, gimmicks: { ...def.gimmicks, stones: lay.stones, groves: lay.groves } });
-        if (walksBothWays(made)) s = { ...made, seed };
+        if (walksBothWays(made)) s = withMazeAngles({ ...made, seed }, kind, seed);
       } catch {
         // This draw doesn't build (a hearth or spawn it can't place): try the next.
       }
