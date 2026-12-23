@@ -11,6 +11,7 @@
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
+import { GLADE_ROWS, type Stags } from "./stagPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
@@ -143,6 +144,11 @@ export interface Gimmicks {
   gateTurns?: number;
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
+  /**
+   * Two lantern stags, floats on wheels, run round a track (stagPlan.ts) half a lap apart and never stop. Loose wisps
+   * fall in behind them, and some banked wisps come back at the end of a line.
+   */
+  stags?: Stags;
   /**
    * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
    * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
@@ -1014,6 +1020,22 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "      ...1..#...................     ",
       "     ..............",
     ],
+  },
+  {
+    // The redesign of Night Glade, beside the old one until it has been played.
+    id: "night-wood",
+    name: "Night Glade (new)",
+    blurb: "Two lantern stags on wheels race round a dark wood. Loose wisps trail behind them, and some you bank come back on a stag's tail: pull yours off as it passes the fire.",
+    tracedCoast: true,
+    rings: [],
+    gimmicks: { stags: { speed: 2, reach: 2, again: 5, tail: 0.3, alcove: 0.08 } },
+    // Of every ten banked wisps, three come back on a stag, four near the fire and three anywhere in the wood. About one
+    // in ten is in an alcove: 8% sent there, and some of the 22% that can be anywhere.
+    spawnBand: [6, 10],
+    farSpawns: { band: [4, 99], share: 22 / 62 },
+    wisps: 3,
+    rows: [],
+    fullRows: GLADE_ROWS,
   },
   {
     id: "glacier",

@@ -428,6 +428,28 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  // The new Night Glade. Its grass, thickets, track, great tree and stags are drawn by stagWood.ts.
+  "night-wood": {
+    name: "Night Glade",
+    floor: "night-glade",
+    grass: "#2f6a5c",
+    soil: "#4a3a48",
+    rock: "#5a5080",
+    sky: { zenith: "#050a24", sky: "#142a5c", haze: "#2a3e78", below: "#0c1840", stars: 1 },
+    fog: "#1a2a52",
+    clouds: "#3a4a7a",
+    hemi: ["#7d98e0", "#26303c", 0.75],
+    sun: ["#b9ccff", 1.5],
+    exposure: 1.35,
+    wall: "glowtree",
+    boulder: "boulder",
+    tint: "#b4b8dc",
+    particles: "fireflies",
+    scatter: (size, seed) => makeGlowTree(size, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3));
+    },
+  },
   glacier: {
     name: "Glacier",
     floor: "glacier",

@@ -37,6 +37,8 @@ const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
 const STAND_IN: Record<string, string> = {
+  // The redesign keeps the old map's track, which was written for a moonlit forest.
+  "night-wood": "night-glade",
   // The new small maps keep the old ones' tracks.
   "misty-moor": "misty-stones",
   "tidepool-tide": "tidepool-steps",
