@@ -1,4 +1,4 @@
-// Which wisps focus mode rings: only ones the player can see. A ring on a wisp off the screen is drawn
+// Which wisps focus mode and the pad's Staff button ring: only ones the player can see. A ring on a wisp off the screen is drawn
 // for nothing, and a ring on one hidden by Darkness, mist or steam would give away where it is.
 // No three.js or DOM here, so it can be tested on its own.
 
@@ -43,6 +43,22 @@ export function unhiddenWisps(snap: GameSnapshot, shrine: Shrine, me: number): G
     const close = !!mine && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= MIST_CLEAR;
     return close || !clouds.some((c) => inside(w, c));
   });
+}
+
+/**
+ * The wisps the pad's Staff button can work in the player's mode, nearest first. Another guild's wisp counts only
+ * while it can be seen, or the button's ring would lead you to it. (You always know where your own are.)
+ */
+export function staffChoices(snap: GameSnapshot, shrine: Shrine, me: number): { id: number; d: number }[] {
+  const p = snap.players.find((q) => q.id === me);
+  if (!p) return [];
+  const rivals = snap.wisps.some((w) => w.guild !== p.guild);
+  const seen = new Set(rivals ? unhiddenWisps(snap, shrine, me).map((w) => w.id) : []);
+  return snap.wisps
+    .filter((w) => w.rim === 0 && (p.mode === "push" ? !rivals || w.guild !== p.guild : w.guild === p.guild || (!!w.gold && w.kept === undefined)))
+    .filter((w) => w.guild === p.guild || seen.has(w.id))
+    .map((w) => ({ id: w.id, d: Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) }))
+    .sort((a, b) => a.d - b.d);
 }
 
 /** Is any of a ring of radius `r` round this point on a screen `w` by `h`? */

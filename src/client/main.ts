@@ -96,7 +96,7 @@ import { initFightDebug } from "./fight-debug.js";
 import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, hoodCast, arrivalCast, catchCast, cityCast, sitCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
-import { ringOnScreen, unhiddenWisps } from "./focus.js";
+import { ringOnScreen, staffChoices, unhiddenWisps } from "./focus.js";
 import { armOffspringSfx, circleSounds, beamSound, blowholeSounds, offspringSounds, sluiceSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
@@ -4601,16 +4601,8 @@ setTouch();
 /** The wisp the pad's Staff button works on. */
 let padWisp: number | null = null;
 
-/** Wisps your staff can work in the current mode, nearest first. */
-function padChoices() {
-  const p = snap?.players.find((q) => q.id === me);
-  if (!snap || !p) return [];
-  const rivals = snap.wisps.some((w) => w.guild !== p.guild);
-  return snap.wisps
-    .filter((w) => w.rim === 0 && (p.mode === "push" ? !rivals || w.guild !== p.guild : w.guild === p.guild || (!!w.gold && w.kept === undefined)))
-    .map((w) => ({ id: w.id, d: Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) }))
-    .sort((a, b) => a.d - b.d);
-}
+/** Wisps the pad's Staff button can work in the current mode, nearest first (focus.ts). */
+const padChoices = () => (snap && room ? staffChoices(snap, shrineFor(room.shrine, room.teams, room.seed), me) : []);
 
 /** Keeps the pad's wisp valid: if it's gone or the wrong kind, take the nearest one. */
 function padTarget(): number | null {
