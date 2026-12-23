@@ -6284,7 +6284,7 @@ export class World {
     const tiers: [number, number, number][] = [[0.9, 0.24, -4.5], [2.6, 0.2, -6.5], [4.3, 0.17, -3.6]];
     const fallU = { value: 0 };
     this.timeUniforms.push(fallU);
-    const falls = th.particles !== "embers";
+    const falls = th.particles !== "embers" && th.rimFalls !== false;
     const tierList: { x: number; y: number; z: number; r: number; group: THREE.Group }[] = [];
     // Each island turns its tiers a different way so no two look alike.
     const spin = [...shrine.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) * 0.37;

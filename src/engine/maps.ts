@@ -66,6 +66,8 @@ export interface ShrineDef {
   gimmicks?: Gimmicks;
   /** A share of wisps (0..1) that appear in a second, farther band instead. */
   farSpawns?: { band: [number, number]; share: number };
+  /** A share of wisps (0..1) appear on these exact tiles instead (from the centre), never two on one tile at once. */
+  nookSpawns?: { at: [number, number][]; share: number };
   /** A share of wisps (0..1) appear on the market tiles (`z`) instead: the bazaars of a town. */
   marketShare?: number;
   /** The most wisps one walk-in court (a joined patch of market tiles) holds at once. */
@@ -750,6 +752,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     rings: [],
     spawnBand: [6, 10],
     poolSpawns: { band: [5, 17], share: 0.5 },
+    // The stone folds out on the two meadows: the way in is six tiles round, but there is a gap in the back that
+    // lines up with three tiles beside the fire (and two more in the channel, while it's dry).
+    nookSpawns: { at: [[-13, -2], [13, 2]], share: 0.1 },
     gimmicks: {
       sluice: {
         lock: 5,
@@ -793,13 +798,13 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "    ............~~~................o..     ",
       "   ..............~~~..........o........    ",
       "  ..........o....~~~...................    ",
-      "  ......o.........~~~...................   ",
+      "  ......o.#.......~~~...................   ",
       "  .................~~~~~................   ",
-      "  ............o....~BBB~.................  ",
-      "  ........1........~BBB~........2........  ",
-      "  .................~BBB~....o............  ",
+      "  ........#...o....~BBB~.................  ",
+      "  .......#1........~BBB~........2#.......  ",
+      "  .................~BBB~....o...#........  ",
       "   ................~~~~~.................  ",
-      "   ...................~~~.........o......  ",
+      "   ...................~~~.......#.o......  ",
       "    ...................~~~....o..........  ",
       "    ........o..........~~~..............   ",
       "     ..o................~~~............    ",
@@ -2155,7 +2160,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** Every channel tile in the band, wet or dry: a wisp is only put on one that has water in it at the time. */

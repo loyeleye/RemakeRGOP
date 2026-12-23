@@ -147,7 +147,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (game.opts.harvest) return harvestCommand(game, me, style, rand);
   if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
   if (game.sluice) {
-    const cmd = sluiceCommand(game, me);
+    const cmd = sluiceCommand(game, me) ?? nookCommand(game, me);
     if (cmd) return cmd;
   }
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
@@ -2364,6 +2364,69 @@ function sluiceCommand(game: Game, me: Game["players"][number]): Command | null 
     if (gain < (away <= 4 ? 1 : 2)) continue;
     note(game, me.id, { intent: `turn the ${end ? "south" : "north"} wheel` });
     return me.action.kind === "walk" && samePt(me.action.to, at) ? {} : { action: { kind: "walk", to: at }, ...(me.run ? {} : { toggleRun: true }) };
+  }
+  return null;
+}
+
+/** Steps on foot to the nearest of these tiles, for every tile within `max` of one. */
+function stepsTo(board: Game["board"], from: Pt[], max: number): Map<number, number> {
+  const out = new Map(from.map((p) => [p.y * board.width + p.x, 0])), q = [...from];
+  for (let i = 0; i < q.length; i++) {
+    const p = q[i]!, d = out.get(p.y * board.width + p.x)!;
+    if (d === max) continue;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const n = pt(p.x + dx, p.y + dy), k = n.y * board.width + n.x;
+        if (!board.inside(n) || out.has(k) || !board.canStep(n, -dx, -dy, Mover.Walker)) continue;
+        out.set(k, d + 1);
+        q.push(n);
+      }
+  }
+  return out;
+}
+
+const nookStands = new WeakMap<Game, Pt[][]>();
+/**
+ * Stone folds: for each one, the tiles beside the fire from which a single pull brings its wisp all the way over. (The
+ * channels are left out: they aren't always dry.)
+ */
+function standsFor(game: Game): Pt[][] {
+  let out = nookStands.get(game);
+  if (out) return out;
+  const b = game.board, c = b.center;
+  out = game.shrine.farField.map((spot) => {
+    const stands: Pt[] = [];
+    for (let y = -4; y <= 4; y++)
+      for (let x = -4; x <= 4; x++) {
+        const p = pt(c.x + x, c.y + y);
+        if (cheb(p, c) < 3 || cheb(p, spot) > PULL_REACH || b.tile(p) !== Tile.Floor || !b.canSee(p, spot)) continue;
+        if (cheb(simulatePull(b, p, spot, 30, game.shrine.gimmicks).end, c) <= 5) stands.push(p);
+      }
+    return stands;
+  });
+  nookStands.set(game, out);
+  return out;
+}
+
+/** A wisp of ours lying in a stone fold: pull it through the gap from beside the fire, not the long way round. */
+function nookCommand(game: Game, me: Game["players"][number]): Command | null {
+  if (me.slipped || (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild && game.wisps[me.action.wisp]?.target)) return null;
+  for (const [i, spot] of game.shrine.farField.entries()) {
+    const w = game.wisps.find((q) => q.guild === me.guild && samePt(q.pos, spot)), stands = standsFor(game)[i]!;
+    if (!w || w.holder !== null || !stands.length) continue;
+    // Steps to the nearest stand as the water lies now: the river can make a near one a long way round.
+    const steps = stepsTo(game.board, stands, 6);
+    const far = (p: Pt) => steps.get(p.y * game.board.width + p.x) ?? 99;
+    const mine = far(me.pos);
+    // One of us goes: whoever is nearest, and only if it's close by.
+    if (mine === 99 || game.players.some((p) => p.guild === me.guild && p.id !== me.id && (far(p.pos) < mine || (far(p.pos) === mine && p.id < me.id)))) continue;
+    if (mine === 0) {
+      note(game, me.id, { intent: `wisp ${w.id}: pull it through the gap in the fold` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: me.mode !== "pull" || undefined };
+    }
+    const to = stands.reduce((a, s) => (cheb(s, me.pos) < cheb(a, me.pos) ? s : a));
+    note(game, me.id, { intent: `line up with the gap in the fold for wisp ${w.id}` });
+    return me.action.kind === "walk" && samePt(me.action.to, to) ? {} : { action: { kind: "walk", to } };
   }
   return null;
 }

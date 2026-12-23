@@ -102,8 +102,8 @@ export function sluiceDrawBoard(b: Board, plan: SluicePlan): Board {
   for (const i of lay.tiles.keys()) tiles[i] = Tile.Floor;
   for (const p of lay.wheels) for (const dx of [-1, 0, 1]) tiles[p.y * W + p.x + dx] = Tile.Water;
   b.tiles.forEach((t, i) => {
-    if (t === Tile.Wall || (t === Tile.Rock && onHigh(b, i))) tiles[i] = Tile.High;
-    else if (t === Tile.Stair && !lay.tiles.has(i)) tiles[i] = Tile.Floor;
+    if ((t === Tile.Wall || t === Tile.Rock) && onHigh(b, i)) tiles[i] = Tile.High;
+    else if (t === Tile.Wall || (t === Tile.Stair && !lay.tiles.has(i))) tiles[i] = Tile.Floor;
   });
   return new Board(b.width, b.height, tiles);
 }
@@ -141,6 +141,7 @@ export class SluiceView {
       this.ends.push(this.makeEnd(p, end));
     });
     this.addMills();
+    this.addFolds();
     this.addSteps();
   }
 
@@ -277,11 +278,28 @@ export class SluiceView {
     });
   }
 
-  /** A roofless square mill with a water wheel to each channel, on each clump of wall tiles. */
+  /** The meadows' stone folds: a stack of rounded stones on each wall tile that stands by itself. */
+  private addFolds() {
+    const W = this.b.width, stone = new THREE.MeshStandardMaterial({ color: "#a39c90", roughness: 1, flatShading: true });
+    this.b.tiles.forEach((t, i) => {
+      if (t !== Tile.Wall || this.b.tiles[i - 1] === Tile.Wall || this.b.tiles[i + 1] === Tile.Wall) return;
+      // Broad at the foot, narrower as it goes up: [size, height of its middle].
+      [[0.56, 0.3], [0.48, 0.8], [0.36, 1.22]].forEach(([r, y], k) => {
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r!, 1), stone);
+        m.position.set(this.x(i % W) + (k ? 0.05 * Math.sin(i + k) : 0), y!, this.z(Math.floor(i / W)) + (k ? 0.05 * Math.cos(i * 2 + k) : 0));
+        m.rotation.y = i + k * 1.3;
+        m.scale.y = 0.72;
+        m.castShadow = m.receiveShadow = true;
+        this.group.add(m);
+      });
+    });
+  }
+
+  /** A roofless square mill with a water wheel to each channel, on each pair of wall tiles. */
   private addMills() {
     const W = this.b.width, stone = new THREE.MeshStandardMaterial({ color: "#9b9186", roughness: 0.95, flatShading: true }), wood = new THREE.MeshStandardMaterial({ color: "#7a4f2c", roughness: 0.9 });
     this.b.tiles.forEach((t, i) => {
-      if (t !== Tile.Wall || this.b.tiles[i - 1] === Tile.Wall || i % W === 0) return;
+      if (t !== Tile.Wall || this.b.tiles[i + 1] !== Tile.Wall) return;
       const g = new THREE.Group();
       this.box(g, [2, 1.9, 0.28], stone, 0, 0.95, -0.55);
       this.box(g, [2, 1.3, 0.28], stone, 0, 0.65, 0.55);

@@ -28,6 +28,8 @@ export interface Theme {
   wall: PropKind;
   boulder: PropKind;
   particles: Particles;
+  /** False when no water pours off the island's rims. */
+  rimFalls?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
   lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
@@ -700,8 +702,18 @@ export const THEMES: Record<string, Theme> = {
   },
 };
 
-// The redrawn Cascade Falls wears today's look until its own models are made.
-THEMES["cascade-sluice"] = THEMES["cascade-falls"]!;
+// The redrawn Cascade Falls wears today's colours. Its shore stands farther in than the round island's, so rocks
+// set out past the shore, or water off a rim, would hang in the air.
+THEMES["cascade-sluice"] = {
+  ...THEMES["cascade-falls"]!,
+  rimFalls: false,
+  decorate(d) {
+    d.tiers.forEach((t, i) => {
+      pond(t.group, t.r * 0.4, "#46a8d8");
+      add(t.group, makeTree(1.6, i * 5), t.r * 0.4, 0, -t.r * 0.3);
+    });
+  },
+};
 
 export function themeFor(id: string): Theme {
   return THEMES[id] ?? THEMES["moss-hollow"]!;

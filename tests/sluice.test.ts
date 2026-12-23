@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile, pt } from "../src/engine/board.js";
-import { BOT_HARD, botCommand } from "../src/engine/bot.js";
+import { BOT_HARD, botCommand, simulatePull } from "../src/engine/bot.js";
 import { Game } from "../src/engine/game.js";
 import { shrineById } from "../src/engine/maps.js";
 
@@ -122,5 +122,29 @@ describe("sluice gates", () => {
       expect(g.scores[0]! + g.scores[1]!).toBeGreaterThan(20);
     }
     expect(turns).toBeGreaterThan(0);
+  });
+
+  it("hides a wisp spot in each stone fold that one line from beside the fire reaches", () => {
+    expect(shrine.farField.map((p) => [p.x - c.x, p.y - c.y])).toEqual([[-13, -2], [13, 2]]);
+    for (const spot of shrine.farField) {
+      const s = spot.x < c.x ? 1 : -1, from = (y: number) => pt(c.x - 3 * s, c.y + y * s);
+      expect(shrine.board.tile(spot)).toBe(Tile.Floor);
+      for (const y of [-2, -1, 0]) expect(Math.abs(simulatePull(shrine.board, from(y), spot, 30, shrine.gimmicks).end.x - c.x)).toBeLessThanOrEqual(4);
+      // Two more tiles line up, but they are in the channel: only while it's dry.
+      for (const y of [-4, -3]) expect(round().sluice!.tiles.has(from(y).y * shrine.board.width + from(y).x)).toBe(true);
+      for (const y of [-6, -5, 1, 2, 3, 4, 5]) expect(shrine.board.canSee(from(y), spot)).toBe(false);
+    }
+  });
+
+  it("now and then puts a wisp in a fold, never two in one", () => {
+    let seen = 0;
+    for (let seed = 0; seed < 60; seed++) {
+      const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], seed, 3);
+      const held = shrine.farField.map((s) => g.wisps.filter((w) => w.pos.x === s.x && w.pos.y === s.y).length);
+      expect(Math.max(...held)).toBeLessThanOrEqual(1);
+      seen += held[0]! + held[1]!;
+    }
+    expect(seen).toBeGreaterThan(10);
+    expect(seen).toBeLessThan(70);
   });
 });
