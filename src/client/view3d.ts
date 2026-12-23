@@ -6856,7 +6856,10 @@ export class World {
       g.add(column);
     }
     const blow = shrine.gimmicks.blowholes;
-    if (blow) this.blowholes = new Blowholes(g, blowholesOf(shrine), blow.every, blow.warn, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y)));
+    if (blow) {
+      this.blowholes = new Blowholes(g, blowholesOf(shrine), blow.every, blow.warn, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y)));
+      this.blowholes.dress((use) => withModel("ember-quarry/vent", use));
+    }
     if (shrine.hearths.length && !shrine.gimmicks.harvest) {
       // Bonfire hearths: a low round dais of stone with a ring of kerb stones and a bed of cold ash.
       const stone = new THREE.MeshStandardMaterial({ map: floorTex, color: "#b0a49a", roughness: 0.85 });

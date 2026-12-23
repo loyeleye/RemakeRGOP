@@ -24,6 +24,9 @@ interface Drawn {
   ring: THREE.MeshBasicMaterial;
   fill: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   dots: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[];
+  hot: THREE.Mesh;
+  /** The model's own glowing cracks, once it's in. */
+  cracks: THREE.MeshStandardMaterial[];
 }
 
 export class Blowholes {
@@ -60,6 +63,7 @@ export class Blowholes {
       hot.rotation.x = -Math.PI / 2;
       hot.position.y = 0.09;
       mouth.add(hot);
+      const cracks: THREE.MeshStandardMaterial[] = [];
       const plume = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 0.7, 6, 18, 1, true), glow(new THREE.Color("#ffd9a8"), 0));
       mouth.add(plume);
       const puffs = Array.from({ length: PUFFS }, () => {
@@ -86,7 +90,7 @@ export class Blowholes {
         into.add(m);
         return m;
       });
-      this.drawn.push({ hole, color, mouth, plain, core, plume, puffs, ring, fill, dots });
+      this.drawn.push({ hole, color, mouth, plain, core, plume, puffs, ring, fill, dots, hot, cracks });
     }
   }
 
@@ -96,6 +100,16 @@ export class Blowholes {
       make((o) => {
         o.rotation.y = i * 1.9;
         d.plain.visible = false;
+        o.userData.shakes = true;
+        // Its cracks glow in the pair's own colour, so each needs its own material.
+        o.traverse((c) => {
+          const m = c as THREE.Mesh;
+          if (!m.isMesh) return;
+          const mat = (m.material as THREE.MeshStandardMaterial).clone();
+          m.material = mat;
+          d.cracks.push(mat);
+        });
+        d.hot.position.y = 0.2;
         d.mouth.add(o);
       }),
     );
@@ -115,6 +129,7 @@ export class Blowholes {
       for (const o of d.mouth.children) if (o.userData.shakes) o.position.set(Math.sin(time * 61) * shake, o.position.y, Math.cos(time * 53) * shake);
       d.core.opacity = Math.min(1, 0.35 + rumble * 0.6 + blast);
       d.core.color.copy(d.color).multiplyScalar(0.8 + rumble * 1.6 + blast * 3);
+      for (const c of d.cracks) c.emissive.copy(d.color).multiplyScalar(0.7 + rumble * 1.5 + blast * 2);
       d.plume.material.opacity = blast * 0.7;
       d.plume.scale.set(1, 0.25 + (1 - blast) * 0.75, 1);
       d.plume.position.y = 3 * d.plume.scale.y;
