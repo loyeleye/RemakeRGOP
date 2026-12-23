@@ -1162,7 +1162,7 @@ function hvRoad(quarter: number | undefined): { ways: { to: number; label: strin
   const here = quarterOf(plan, at.x - c.x, at.y - c.y);
   const ways: { to: number; label: string; key: string; where: string }[] = [];
   const options: [number, string, string, string][] = [
-    [oppositeIsle(plan.isles, quarter), "Across", "X", "on the island across"],
+    [oppositeIsle(plan.isles, quarter), "Far shore", "X", "on the island across the water"],
     [PLAZA, "Lighthouse", "L", "on the lighthouse island"],
     [quarter, "Back", "B", "on your own island"],
   ];
