@@ -1193,7 +1193,7 @@ interface HvChip { name: string; sub?: string; face?: MaskKind; pips?: number; s
  * One of the role's round buttons. `face` puts a mask's picture on it and `ico` a glyph; `badge` and `left` are
  * the seconds and the ring of anything timed, as on an item's button; `why` is what a greyed one says when pressed.
  */
-interface HvBtn { k: string; label: string; ico?: keyof typeof HV_ICON; face?: MaskKind; strike?: boolean; key?: string; tip?: string; on?: boolean; off?: boolean; why?: string; badge?: string; left?: number; big?: boolean; tone?: "amber" }
+interface HvBtn { k: string; label: string; ico?: keyof typeof HV_ICON; face?: MaskKind; skin?: string; strike?: boolean; key?: string; tip?: string; on?: boolean; off?: boolean; why?: string; badge?: string; left?: number; big?: boolean; tone?: "amber" }
 /** The glyphs, drawn in strokes on a 24 by 24 field. */
 const HV_ICON = {
   eye: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/>',
@@ -1649,6 +1649,8 @@ function renderHarvest() {
     else if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Hold to open a catch where you stand, unseen. The longer you hold, the wider it comes down: ${HARVEST.cageTap} tiles for a tap, up to ${k.len}. Let go and it shows, then comes down`, off: stuck, why: "Stuck for a moment" });
     else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", ico: "eye", key: "G", big: true, tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
     else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", ico: "eye", key: "G", big: true, tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
+    // An offspring's buttons have painted skins of their own (ui/offspring/).
+    for (const b of btns) b.skin = b.k === "unmask" ? `face-${kind}` : b.k.startsWith("dive") ? (b.k === `dive${PLAZA}` ? "lighthouse" : "shore") : b.ico === "jump" || b.ico === "dash" ? b.ico : b.ico === "cage" ? "catch" : "gaze";
   } else {
     if (h.def) {
       // The bar runs down from the last wisp kindled, so it is full again at each one.
@@ -1736,9 +1738,10 @@ function drawHvChip(c: HvChip | null) {
 }
 
 /** A mask's picture, as the picker shows it. */
-function maskFace(kind: MaskKind) {
+const maskFace = (kind: MaskKind) => picture(`icons/masks/${kind}.webp`);
+function picture(src: string) {
   const img = document.createElement("img");
-  img.src = `icons/masks/${kind}.webp`;
+  img.src = src;
   img.alt = "";
   img.draggable = false;
   return img;
@@ -1769,11 +1772,12 @@ function drawHvBar(bar: HTMLElement, btns: HvBtn[], touch: boolean) {
   }
   btns.forEach((b, i) => {
     const el = bar.children[i] as HTMLButtonElement;
-    el.className = `hv-btn${b.big ? " big" : ""}${b.on ? " on" : ""}${b.off ? " off" : ""}${b.face ? " face" : ""}${b.strike ? " strike" : ""}${b.tone ? ` ${b.tone}` : ""}`;
-    const ico = el.querySelector<HTMLElement>(".ico")!, art = b.face ? `face:${b.face}` : `ico:${b.ico ?? ""}`;
+    el.className = `hv-btn${b.big ? " big" : ""}${b.on ? " on" : ""}${b.off ? " off" : ""}${b.skin ? " skin" : b.face ? " face" : ""}${b.strike ? " strike" : ""}${b.tone ? ` ${b.tone}` : ""}`;
+    const ico = el.querySelector<HTMLElement>(".ico")!, art = b.skin ? `skin:${b.skin}` : b.face ? `face:${b.face}` : `ico:${b.ico ?? ""}`;
     if (ico.dataset.art !== art) {
       ico.dataset.art = art;
-      if (b.face) ico.replaceChildren(maskFace(b.face));
+      if (b.skin) ico.replaceChildren(picture(`ui/offspring/${b.skin}.webp`));
+      else if (b.face) ico.replaceChildren(maskFace(b.face));
       else ico.innerHTML = b.ico ? `<svg viewBox="0 0 24 24" focusable="false">${HV_ICON[b.ico]}</svg>` : "";
     }
     el.querySelector(".lab")!.textContent = b.label;
