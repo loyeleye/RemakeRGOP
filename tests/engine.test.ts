@@ -1035,6 +1035,68 @@ describe("game", () => {
       }
     });
 
+    describe.each([3, 4])("for %i guilds", (teams) => {
+      const big = shrineFor("tidepool-tide", teams), at = big.board, w = at.width, c = at.center;
+      const high = new Board(w, at.height, at.tiles.map((t) => (t === Tile.Sandbar ? Tile.Water : t)));
+      const all = at.tiles.map((_, i) => pt(i % w, Math.floor(i / w)));
+      /** An offset from the centre drawn for the north (or, for a start, the west), turned to guild `k`'s side. */
+      const turned = (x: number, y: number, k: number) => { for (let n = 0; n < k; n++) [x, y] = [-y, x]; return pt(c.x + x, c.y + y); };
+      const nookOf = (k: number) => turned(-12, 6, k);
+
+      it("has an island of its own, with room for every guild and nobody cut off in either tide", () => {
+        expect(big.starts.length).toBe(teams);
+        expect(all.filter((p) => at.passable(p, Mover.Walker)).length).toBeGreaterThan(1100);
+        for (const board of [at, high]) {
+          const d = steps(board, big.starts[0]!);
+          for (const p of all) if (board.passable(p, Mover.Walker)) expect(d.has(`${p.x},${p.y}`), `(${p.x - c.x},${p.y - c.y})`).toBe(true);
+        }
+      });
+
+      it("gives every guild the same walk to the fire and to its own nook, in either tide", () => {
+        for (const board of [at, high]) {
+          const walks = big.starts.map((from, k) => {
+            const d = steps(board, from), near = (is: (p: Pt) => boolean) => Math.min(...all.filter(is).map((p) => d.get(`${p.x},${p.y}`) ?? 99));
+            return [near((p) => cheb(p, c) <= 2), near((p) => cheb(p, nookOf(k)) <= 1)];
+          });
+          for (const walk of walks) expect(walk).toEqual(walks[0]);
+          expect(walks[0]![0]).toBeLessThanOrEqual(18);
+        }
+      });
+
+      it("floats whoever the tide catches to dry ground within three tiles", () => {
+        const js = Array.from({ length: teams }, (_, k) => ({ id: k + 1, guild: k as 0 | 1 | 2 | 3, name: `T${k}` }));
+        for (const bar of all.filter((p) => at.tile(p) === Tile.Sandbar)) {
+          const g = new Game(big, js, 1);
+          while (g.tick < tide.low - 1) g.step();
+          g.players[0]!.pos = bar;
+          g.step();
+          expect(g.board.tile(g.players[0]!.pos)).toBe(Tile.Floor);
+          expect(cheb(g.players[0]!.pos, bar)).toBeLessThanOrEqual(3);
+        }
+      });
+
+      it("lets every wisp near the fire be pulled straight over it from dry ground at high tide", () => {
+        const dry = all.filter((p) => high.passable(p, Mover.Walker));
+        expect(big.spawnField.some((p) => at.tile(p) === Tile.Water)).toBe(true);
+        for (const p of big.spawnField)
+          expect(dry.some((s) => cheb(s, p) <= PULL_REACH && !samePt(s, p) && high.canSee(s, p) && high.inBankZone(simulatePull(high, s, p, 30, {}).end)), `(${p.x - c.x},${p.y - c.y})`).toBe(true);
+      });
+
+      it("has a nook for every guild that the end of a sandbar can pull from, eight steps short of walking up to it", () => {
+        const islet = all.filter((p) => cheb(p, c) <= 4 && at.passable(p, Mover.Walker)), walk = steps(at, islet);
+        expect(big.alcoves.length).toBe(teams);
+        for (let k = 0; k < teams; k++) {
+          const nook = nookOf(k), spot = turned(-7, -4, k);
+          expect(big.alcoves.some((p) => samePt(p, nook))).toBe(true);
+          expect(at.tile(spot)).toBe(Tile.Sandbar);
+          expect(at.canSee(spot, nook)).toBe(true);
+          expect(cheb(simulatePull(at, spot, nook, 30, {}).end, c)).toBeLessThanOrEqual(cheb(nook, c) - 3);
+          const beside = all.filter((p) => cheb(p, nook) <= 2 && at.passable(p, Mover.Walker) && at.canSee(p, nook));
+          expect(Math.min(...beside.map((p) => walk.get(`${p.x},${p.y}`)!)) - walk.get(`${spot.x},${spot.y}`)!).toBe(8);
+        }
+      });
+    });
+
     it("an Earth Wall on a sandbar leaves behind whatever the tide has made of it", () => {
       const g = new Game(shrine, duo, 1, 3, { powerups: true });
       const at = bars[0]!, i = at.y * W + at.x;

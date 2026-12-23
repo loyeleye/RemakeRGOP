@@ -13,6 +13,7 @@
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
 import { GARDEN_ROWS } from "./gardenPlan.js";
 import { GLADE_ROWS, type Stags } from "./stagPlan.js";
+import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
@@ -41,11 +42,12 @@ export interface Dress {
   scale?: number;
 }
 
-/** A whole board at play size, with its blowholes and alcoves as offsets from the centre. */
+/** A whole board at play size, with its blowholes and alcoves as offsets from the centre, and its own far-out wisps if they differ. */
 export interface BoardPlan {
   rows: string[];
-  blowholes: [number, number, number, number, number][];
+  blowholes?: [number, number, number, number, number][];
   alcoves: [number, number][];
+  farSpawns?: { band: [number, number]; share: number };
 }
 
 export interface ShrineDef {
@@ -768,10 +770,14 @@ export const SHRINE_DEFS: ShrineDef[] = [
     gimmicks: { sandbars: { low: 15, high: 15 } },
     spawnBand: [6, 10],
     spawnWet: true,
+    // One wisp in ten lies in a nook.
+    farSpawns: { band: [6, 10], share: 0.1 },
+    alcoves: { spots: [[-2, -9], [2, 9]], share: 0.1 },
+    many: { three: TIDEPOOL_THREE, four: TIDEPOOL_FOUR },
     rows: [],
     // Drawn whole at play size, and the same turned half round. The three rocks by each wreck make a nook: a wisp in it is
     // ten steps from the islet, but at low tide the end of a sandbar, three steps off, has a clear line in.
-    // Two guilds only until the four-guild board is drawn.
+    // The boards for three guilds and four are drawn by tools/tidepool-plan.py.
     fullRows: [
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
@@ -2715,8 +2721,8 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
 /** A shrine whose board for three or four guilds is drawn as its own map. */
 function drawnFor(def: ShrineDef, teams: 3 | 4): Shrine {
   const plan = teams === 3 ? def.many!.three : def.many!.four;
-  const gimmicks = { blowholes: { ...def.gimmicks!.blowholes!, at: plan.blowholes } };
-  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, four: { whole: true, gimmicks }, alcoves: { spots: [], four: plan.alcoves, share: def.alcoves!.share }, wisps: 3 }, 0, teams);
+  const gimmicks = plan.blowholes && { blowholes: { ...def.gimmicks!.blowholes!, at: plan.blowholes } };
+  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, farSpawns: plan.farSpawns ?? def.farSpawns, four: { whole: true, gimmicks }, alcoves: { spots: [], four: plan.alcoves, share: def.alcoves!.share }, wisps: 3 }, 0, teams);
 }
 
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {

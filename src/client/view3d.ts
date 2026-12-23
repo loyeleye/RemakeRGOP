@@ -23,7 +23,7 @@ import { Blowholes, flyLift } from "./blowholes.js";
 import { blowholesOf, TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
-import { duneWidth, makeLagoon, seaWidth, tidalCoast, type Lagoon } from "./lagoon.js";
+import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
@@ -6041,7 +6041,7 @@ export class World {
     const g = this.shrineGroup;
     const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
-    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : shrine.gimmicks.sandbars ? 18 : 0);
+    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : shrine.gimmicks.sandbars ? (W > 45 ? 42 : 18) : 0);
     this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 50 : 0;
     this.applyTheme(th);
     // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
@@ -6101,7 +6101,9 @@ export class World {
         if (i === 0) floorShape.moveTo(p.x, -p.z);
         else floorShape.lineTo(p.x, -p.z);
       }
+    let shelf: ((a: number) => number) | null = null;
     if (bars) {
+      shelf = tidalShelf(b, coast);
       this.lagoon = makeLagoon(b, bars, tex("textures/six-hearths-sand.webp", 1 / 7), coast);
       this.lagoon.lie.forEach((y, i) => this.slideY.set(i, y));
       g.add(this.lagoon.group);
@@ -6142,7 +6144,7 @@ export class World {
     };
     const island = makeIsland({
       rx: 1, rz: 1, depth: wide ? 34 : bars ? 36 : 24, squareness: 2, seed: W + H,
-      radius: (a) => (wide ? shoulder(a) : coast(a) + (bars ? duneWidth(a) + seaWidth(a) - 0.3 : 2.1)) / 0.95, noTop: !!bars,
+      radius: (a) => (wide ? shoulder(a) : shelf ? shelf(a) - 0.3 : coast(a) + 2.1) / 0.95, noTop: !!bars,
       ledge: bars ? undefined : 2.4, crag: !!bars, spires: this.low ? 3 : 6, grass: th.grass, soil: th.soil, rock: th.rock,
       segments: this.low ? 128 : 220,
     });
@@ -7094,22 +7096,38 @@ export class World {
       }
       const mx = patch.reduce((s, k) => s + (k % W), 0) / patch.length, my = patch.reduce((s, k) => s + Math.floor(k / W), 0) / patch.length;
       // A boat with its back broken: both halves share the whole boat's middle, pulled apart and settled their own ways.
-      const at = this.worldX(b, mx), up = this.worldZ(b, my), yaw = my < c.y ? 0.12 : Math.PI + 0.12;
+      // Lying along the shore, its keel to the lagoon: a quarter turn for each side of the island, north, east, south, west.
+      const tall = new Set(patch.map((k) => k % W)).size < new Set(patch.map((k) => Math.floor(k / W))).size;
+      const side = tall ? (mx > c.x ? 1 : 3) : my < c.y ? 0 : 2;
+      const at = this.worldX(b, mx), up = this.worldZ(b, my), yaw = 0.12 - (side * Math.PI) / 2;
       put("tidepool-tide/boat-bow", at + Math.cos(yaw) * 0.12, up - Math.sin(yaw) * 0.12, yaw - 0.14, 0.86, -0.1);
       put("tidepool-tide/boat-stern", at - Math.cos(yaw) * 0.12, up + Math.sin(yaw) * 0.12, yaw + 0.1, 0.86, 0.06);
     });
     // Marker posts whose white bands show how high the water stands, and rock pools' stones, in water nobody can stand on.
-    for (const s of [1, -1]) {
-      put("tidepool-tide/tide-post", s * -9, s * -3, s, 0.9, 0.06);
-      put("tidepool-tide/tide-post", s * 6, s * -4, s + 2, 0.8, -0.05);
-      put("tidepool-tide/pool-rock", s * -4.6, s * -6, s * 2, 0.75);
-      for (const a of [0.55, 1.9, 2.75]) {
-        const out = coast(a + (s < 0 ? Math.PI : 0)) + duneWidth(a + (s < 0 ? Math.PI : 0)) + 1.6;
-        put("tidepool-tide/pool-rock", s * Math.cos(a) * out, s * Math.sin(a) * out, a * 5, 1.1 + 0.3 * Math.sin(a * 9));
+    const big = W > 45, sides = big ? 4 : 2;
+    for (let k = 0; k < sides; k++) {
+      const turn = (k / sides) * Math.PI * 2, cos = Math.round(Math.cos(turn)), sin = Math.round(Math.sin(turn));
+      const wet = (name: string, x: number, z: number, yaw: number, size: number, lean = 0) => {
+        const px = x * cos - z * sin, pz = x * sin + z * cos;
+        if (b.tile({ x: Math.round(c.x + px), y: Math.round(c.y + pz) }) === Tile.Water) put(`tidepool-tide/${name}`, px, pz, yaw - turn, size, lean);
+      };
+      if (big) {
+        wet("tide-post", -9, -3, 1, 0.9, 0.06);
+        wet("tide-post", -7, 4, 3, 0.8, -0.05);
+        wet("pool-rock", -10, 3.6, 2, 0.75);
+        wet("pool-rock", -12.6, -13.3, 4, 0.8);
+      } else {
+        wet("tide-post", -9, -3, 1, 0.9, 0.06);
+        wet("tide-post", 6, -4, 3, 0.8, -0.05);
+        wet("pool-rock", -4.6, -6, 2, 0.75);
+      }
+      for (const near of big ? [0.35, 1.05] : [0.55, 1.9, 2.75]) {
+        const a = near + turn, out = coast(a) + duneWidth(a) + 1.6, x = Math.cos(a) * out, z = Math.sin(a) * out;
+        if (lagoon.height(x, z) > -0.9) put("tidepool-tide/pool-rock", x, z, near * 5, 1.1 + 0.3 * Math.sin(near * 9));
       }
     }
     // Palms in loose groves, tall behind the play and only young ones and low plants on the camera's side of it.
-    const N = 46;
+    const N = big ? 72 : 46;
     for (let k = 0; k < N; k++) {
       const a = ((k + hash(k, 1) * 0.8) / N) * Math.PI * 2, r = hash(k, 2), out = coast(a) + 0.7 + hash(k, 3) * 1.2;
       const x = Math.cos(a) * out, z = Math.sin(a) * out, near = Math.sin(a) > 0.35, turn = hash(k, 4) * 6.28;
@@ -7122,7 +7140,7 @@ export class World {
       else put("shells", x, z, turn, 1.4);
     }
     // Dune grass: tufts of a few bent blades, thick along the crest of the dunes.
-    const blade: number[] = [], want = this.low ? 260 : 620;
+    const blade: number[] = [], want = (this.low ? 260 : 620) * (big ? 1.5 : 1);
     for (let k = 0; k < 7; k++) {
       const a = (k / 7) * 6.28 + hash(k, 9), r = 0.05 + hash(k, 8) * 0.05, h = 0.3 + hash(k, 7) * 0.25, cx = Math.cos(a), cz = Math.sin(a), w = 0.028;
       const base = [cx * r, 0, cz * r], tip = [cx * (r + 0.16), h, cz * (r + 0.16)];
