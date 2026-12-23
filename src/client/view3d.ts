@@ -28,7 +28,7 @@ import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, gr
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
-import { clipToScreen } from "./project.js";
+import { clipToScreen, frameBox } from "./project.js";
 import { StagWoodView } from "./stagWood.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
@@ -127,6 +127,11 @@ export class Camera {
 
   private minScale(board: Board) {
     return Math.min(this.w / (board.width + 44), this.h / (board.height + 44));
+  }
+
+  /** Where the camera would look, and how close, to have this box of tiles whole on the screen inside a margin (in pixels). */
+  viewOf(box: { x0: number; y0: number; x1: number; y1: number }, margin: { top: number; bottom: number; side: number }) {
+    return frameBox(box, { w: this.w, h: this.h, fov: THREE.MathUtils.degToRad(FOV), pitch: PITCH }, margin);
   }
 
   phoneZoom() {
@@ -2729,7 +2734,8 @@ export class World {
     // two lines of worn iron. It is a ribbon along the cart's own line (railLine), so the cart rides exactly on it,
     // and it is lit as the ground under it is. (Bed first, iron after: where two tracks run into one, both pairs of
     // rails show across the one bed, as at a set of points.)
-    {
+    // (Lighthouse Point has no cart, so no line to lay a track along: a ribbon with no points comes out as NaN.)
+    if (plan.rail > 0) {
       const TIE = 0.5, EDGE = RAIL_HALF + 0.25, GAUGE = RAIL_GAUGE, ACROSS = 5;
       const paint = (w: number, h: number, at: (d: number, v: number, x: number, y: number) => [number, number, number, number]) => {
         const cv = document.createElement("canvas");

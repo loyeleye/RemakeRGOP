@@ -12,6 +12,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, circleSounds, beamSound, blowholeSounds, offspringSounds, sluiceSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
+import { islePicked, isleShape } from "./islePick.js";
 import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
@@ -1060,6 +1061,106 @@ let hvRole = "";
 let hvStolenTick = -1;
 let hvScale = 0;
 let hvZoomed = false;
+/** Lighthouse Point, picking an island: where the mouse is over the map, the island a finger has tapped, and the one asked for (and when). */
+let hvMouse: { x: number; y: number } | null = null;
+let isleTapped: number | null = null;
+let isleAsked: { isle: number; at: number } | null = null;
+/** The island lit up under the pointer, and how brightly: it fades in, and out again once it is left. */
+const isleGlow = new Map<number, number>();
+/** The view moving in on the island picked: where from, where to, since when, and where it last left the camera. */
+let isleZoom: { from: View; to: View; at: number; last: View | null } | null = null;
+type View = { cx: number; cy: number; scale: number };
+const ISLE_ZOOM_MS = 650;
+
+/** The round's shrine while I am picking an island on Lighthouse Point, or null. */
+function islePicking() {
+  const h = hvMine()?.hv;
+  if (!room || h?.role !== "choosing" || h.quarter !== undefined) return null;
+  const shrine = shrineFor(room.shrine, room.teams, room.seed);
+  return shrine.gimmicks.harvest?.isles ? shrine : null;
+}
+
+/** The island my next click would pick: the one asked for already, else the one tapped (touch) or under the mouse. */
+function isleAimed(): number | null {
+  const shrine = islePicking();
+  if (!shrine) return null;
+  if (isleAsked) return isleAsked.isle;
+  if (document.body.classList.contains("touch")) return isleTapped;
+  if (!hvMouse) return null;
+  const tt = cam.toTile(hvMouse.x, hvMouse.y);
+  return islePicked(shrine, Math.floor(tt.x), Math.floor(tt.y));
+}
+
+/** Pick an island, for good: the room is told, and the view moves in at once without waiting for its answer. */
+function pickIsle(isle: number) {
+  act({ hv: { k: "quarter", q: isle } });
+  isleAsked = { isle, at: performance.now() };
+  zoomToIsle(isle);
+}
+
+/** Move the view in until the whole island fills the screen, clear of the state chip above and the note and buttons below. */
+function zoomToIsle(isle: number) {
+  if (!room) return;
+  const { x0, y0, x1, y1 } = isleShape(shrineFor(room.shrine, room.teams, room.seed), isle).box;
+  const to = cam.viewOf({ x0: x0 - 1, y0: y0 - 1, x1: x1 + 1, y1: y1 + 1 }, { top: Math.min(110, cam.h * 0.2), bottom: Math.min(120, cam.h * 0.22), side: Math.min(40, cam.w * 0.06) });
+  cam.follow = false;
+  isleZoom = { from: { cx: cam.cx, cy: cam.cy, scale: cam.scale }, to, at: performance.now(), last: null };
+}
+
+/** One frame of that move. Dragging, pinching or zooming the view yourself takes it over. */
+function stepIsleZoom(now: number) {
+  const z = isleZoom;
+  if (!z) return;
+  if (cam.follow || (z.last && (cam.cx !== z.last.cx || cam.cy !== z.last.cy || cam.scale !== z.last.scale))) return void (isleZoom = null);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const u = still ? 1 : Math.max(0, Math.min(1, (now - z.at) / ISLE_ZOOM_MS)), e = u * u * (3 - 2 * u);
+  // Zooming by equal ratios, and sliding in step with it, so the island goes straight to its place without swinging wide.
+  cam.scale = z.from.scale * Math.pow(z.to.scale / z.from.scale, e);
+  const k = Math.abs(z.to.scale - z.from.scale) < 1e-6 ? e : (1 / z.from.scale - 1 / cam.scale) / (1 / z.from.scale - 1 / z.to.scale);
+  cam.cx = z.from.cx + (z.to.cx - z.from.cx) * k;
+  cam.cy = z.from.cy + (z.to.cy - z.from.cy) * k;
+  if (u >= 1) isleZoom = null;
+}
+
+/** The island my next click would pick, lit up: its ground brightened and its shore drawn round. */
+function drawIslePick(g: CanvasRenderingContext2D, now: number, dt: number) {
+  const aimed = isleAimed();
+  canvas.classList.toggle("picking", aimed !== null);
+  if (aimed !== null && !isleGlow.has(aimed)) isleGlow.set(aimed, 0);
+  if (!isleGlow.size || !room) return;
+  const shrine = shrineFor(room.shrine, room.teams, room.seed);
+  if (!shrine.gimmicks.harvest?.isles) return isleGlow.clear();
+  for (const [isle, was] of isleGlow) {
+    const a = Math.max(0, Math.min(1, was + (isle === aimed ? dt / 120 : -dt / 200)));
+    if (a <= 0 && isle !== aimed) {
+      isleGlow.delete(isle);
+      continue;
+    }
+    isleGlow.set(isle, a);
+    g.save();
+    g.beginPath();
+    for (const loop of isleShape(shrine, isle).loops) {
+      loop.forEach((p, i) => {
+        const s = cam.toScreen(p.x, p.y);
+        if (i) g.lineTo(s.x, s.y);
+        else g.moveTo(s.x, s.y);
+      });
+      g.closePath();
+    }
+    g.lineJoin = "round";
+    g.globalAlpha = a;
+    g.fillStyle = "rgba(243, 236, 255, 0.2)";
+    g.fill("evenodd");
+    g.strokeStyle = `rgba(190, 160, 255, ${0.38 + 0.12 * Math.sin(now / 260)})`;
+    g.lineWidth = 9;
+    g.stroke();
+    g.strokeStyle = "#f3ecff";
+    g.lineWidth = 2.5;
+    g.stroke();
+    g.restore();
+  }
+}
+
 /** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), PLAZA round the bonfire, or -1 on a light band. */
 /**
  * Lighthouse Point, for a mask: the drowned road from where it stands. The ways it can dive from here (when it is by
@@ -1238,7 +1339,19 @@ function harvestTap(sx: number, sy: number): boolean {
   const tt = cam.toTile(sx, sy);
   const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
   if (h.role === "choosing") {
-    const q = hvQuarterAt(at.x, at.y);
+    const q = hvQuarterAt(at.x, at.y), isles = islePicking();
+    // Lighthouse Point: the island lit up is the one picked. A finger has no hover, so its first tap lights an island,
+    // and a second on the same one (or the button) picks it: the islands are small on a phone, and the choice is final.
+    if (isles) {
+      if (isleAsked) return true;
+      const isle = islePicked(isles, at.x, at.y);
+      if (isle === null) toast("Pick one of the dark islands");
+      else if (document.body.classList.contains("touch") && isle !== isleTapped) isleTapped = isle;
+      else pickIsle(isle);
+      return true;
+    }
+    // The view is still moving in: the ground under the pointer isn't yet where it will be.
+    if (isleZoom) return true;
     // First the quarter, which is final. Nothing new is shown until it is chosen.
     if (h.quarter === undefined) {
       // A tap in the plaza picks the quarter on that side of it.
@@ -1247,7 +1360,7 @@ function harvestTap(sx: number, sy: number): boolean {
       return true;
     }
     if (q !== h.quarter && q !== PLAZA) {
-      toast("You chose this quarter. Pick a spot inside it, or in the plaza");
+      toast(h.quarter >= ISLE0 ? "You chose this island. Pick a spot on it, or on the lighthouse island" : "You chose this quarter. Pick a spot inside it, or in the plaza");
       return true;
     }
     // A mouse looks by hovering, so a click lands. A finger looks by tapping, and the button lands.
@@ -1312,6 +1425,7 @@ function renderHarvest() {
     document.body.classList.remove("hv-hint");
     document.body.style.removeProperty("--hv-note-h");
     hvKey = hvRole = hvIdleKey = "";
+    isleTapped = isleAsked = isleZoom = null;
     hvDefMax = hvDefSeen = 0;
     hvAim = null;
     tentAsked = wearAsked = 0;
@@ -1362,7 +1476,11 @@ function renderHarvest() {
     hvAim = null;
     hvSpot = null;
     hvZoomed = false;
+    isleTapped = isleAsked = null;
+    if (h.role !== "landing") isleZoom = null;
   }
+  // The room never took the island asked for (the message was lost): it can be picked again.
+  if (isleAsked && h.quarter === undefined && performance.now() - isleAsked.at > 2000) isleAsked = null;
   // Asked to step inside, or to go through with a mask, and the room hasn't let me: the arch filled, or shut, in
   // the moment between. A full arch is plain as soon as the room says so; anything else is given a moment first.
   const asked = tentAsked || wearAsked;
@@ -1375,10 +1493,16 @@ function renderHarvest() {
   // The quarter is chosen: the view moves in on it.
   if (h.role === "choosing" && h.quarter !== undefined && !hvZoomed && cam.board) {
     hvZoomed = true;
-    const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][h.quarter]!;
-    cam.scale *= 1.8;
-    cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
-    cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
+    if (h.quarter >= ISLE0) {
+      // (Moving in already, from the click, unless the room has it otherwise.)
+      if (isleAsked?.isle !== h.quarter) zoomToIsle(h.quarter);
+      isleAsked = null;
+    } else {
+      const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][h.quarter]!;
+      cam.scale *= 1.8;
+      cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
+      cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
+    }
   }
   const btns: HvBtn[] = [];
   let chip: HvChip | null = null;
@@ -1390,8 +1514,10 @@ function renderHarvest() {
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
   if (h.role === "choosing") {
-    chip = { name: h.quarter === undefined ? "Pick a dark quarter" : "Pick where to land", secs: hvSecs(h.left), left: part(h.left, HARVEST.choose) };
-    need = h.quarter === undefined ? "The choice of quarter is final" : touch ? "Tap a spot to look at it, then Land" : "Point at a spot to look at it, and click to land";
+    const isles = !!islePicking();
+    chip = { name: isles ? "Pick an island" : h.quarter === undefined ? "Pick a dark quarter" : "Pick where to land", secs: hvSecs(h.left), left: part(h.left, HARVEST.choose) };
+    need = isles ? (touch ? "Tap an island, then Hunt here. The choice is final" : "Click an island to hunt there. The choice is final") : h.quarter === undefined ? "The choice of quarter is final" : touch ? "Tap a spot to look at it, then Land" : "Point at a spot to look at it, and click to land";
+    if (isles && touch) btns.push({ k: "isle", label: "Hunt here", ico: "land", big: true, tip: "Hunt on the island you tapped", off: isleTapped === null || !!isleAsked, why: "Tap an island first" });
     if (h.quarter !== undefined && touch) btns.push({ k: "land", label: "Land", ico: "land", big: true, tip: "Come down on the spot you tapped", off: !hvSpot, why: "Tap a spot in this quarter first" });
   } else if (h.role === "landing") chip = { name: "Landing", secs: hvSecs(h.left), left: part(h.left, HARVEST.warn) };
   else if (h.role === "down") chip = { name: "Mask removed", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
@@ -1620,6 +1746,7 @@ $("hv-bar").addEventListener("click", (e) => {
     hvAim = null;
   } else if (k === "stop") act({ action: { kind: "idle" } });
   else if (k === "unmask") act({ hv: { k: "unmask" } });
+  else if (k === "isle" && isleTapped !== null && islePicking()) pickIsle(isleTapped);
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
   // (A click with no press before it, from Enter or Space on the button, is a tap.)
   else if (k === "catch" || k === "release") act({ hv: { k: "release" } });
@@ -1870,7 +1997,9 @@ canvas.addEventListener("pointerdown", (e) => {
   }
 });
 
+canvas.addEventListener("pointerleave", () => (hvMouse = null));
 canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "mouse") hvMouse = { x: e.clientX, y: e.clientY };
   const p = pointers.get(e.pointerId);
   if (!p) {
     if (e.pointerType === "mouse") hoverWisp = targetAt(e.clientX, e.clientY)?.wisp ?? null;
@@ -2912,8 +3041,11 @@ function draw(now: number) {
       cam.cy = shrine.board.height / 2 + 0.5;
     }
   }
+  const dt = Math.min(100, now - followAt);
   followAt = now;
+  stepIsleZoom(now);
   cam.clamp(shrine.board);
+  if (isleZoom) isleZoom.last = { cx: cam.cx, cy: cam.cy, scale: cam.scale };
   const flames = new Map<number, Flame>(room.players.map((p) => [p.id, p.flame]));
   const lit = document.body.classList.contains("touch") ? padTarget() : hoverWisp;
   if (document.body.classList.contains("touch")) {
@@ -2926,6 +3058,7 @@ function draw(now: number) {
   world.render(st);
   if (loading) return loadDrawn();
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
+  drawIslePick(g, now, dt);
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!(snap.bonfire || snap.harvest)) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now, (id) => world?.wispScreen(id));
   drawFerryTimers(g, t);
