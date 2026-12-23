@@ -22,6 +22,7 @@ import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
+import { makeLagoon, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
@@ -2015,6 +2016,8 @@ export class World {
   } | null = null;
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
+  /** A shrine with sandbars: its lagoon, whose water rises and falls. */
+  private lagoon: Lagoon | null = null;
   /** How far onto its cable each lamplighter on a lantern line is: 0 on the ground, 1 hanging, eased between. */
   private hang = new Map<number, number>();
   /** When the last frame was drawn, in seconds, for eases that should take the same time at any frame rate. */
@@ -5967,6 +5970,7 @@ export class World {
     }
     this.point = null;
     this.slideY.clear();
+    this.lagoon = null;
     this.nightK = 0;
     this.glowSpans = [];
     this.poolMats.clear();
@@ -6056,9 +6060,21 @@ export class World {
         if (i === 0) floorShape.moveTo(p.x, -p.z);
         else floorShape.lineTo(p.x, -p.z);
       }
+    // Where sandbars flood, the island is sand and the lagoon is cut out of its floor (see lagoon.ts).
+    const bars = shrine.gimmicks.sandbars;
+    if (bars) {
+      const lagoon = (this.lagoon = makeLagoon(b, bars, tex("textures/six-hearths-sand.webp", 1 / 7), floorTex));
+      for (const shore of lagoon.shores) {
+        const path = new THREE.Path();
+        shore.forEach((p, i) => (i === 0 ? path.moveTo(p.x, -p.y) : path.lineTo(p.x, -p.y)));
+        floorShape.holes.push(path);
+      }
+      lagoon.sink.forEach((y, i) => this.slideY.set(i, y));
+      g.add(lagoon.group);
+    }
     const floor = new THREE.Mesh(
       new THREE.ShapeGeometry(floorShape, 1),
-      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9, color: "#ffffff" }),
+      new THREE.MeshStandardMaterial({ map: bars ? tex("textures/six-hearths-sand.webp", 1 / 7) : floorTex, roughness: 0.9, color: bars ? "#fff3d6" : "#ffffff" }),
     );
     floor.rotation.x = -Math.PI / 2;
     // Harvest Cross draws its own rolling ground (addHarvest); the flat floor lies under its deepest hollow.
@@ -6244,7 +6260,8 @@ export class World {
       if (!wide) g.add(cliff);
       // A dark kerb of basalt along every edge, so a road reads as built and its drop is clear.
       const kerbMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(th.rock).multiplyScalar(0.6), roughness: 0.8 });
-      for (const loop of wide ? [] : traced(0.4)) {
+      // (A beach has no kerb: the sand runs to the lip.)
+      for (const loop of wide || bars ? [] : traced(0.4)) {
         const pts = loop.filter((_, i) => i % 2 === 0).map((p) => new THREE.Vector3(p.x, 0.06, p.y));
         if (pts.length < 4) continue;
         const kerb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), pts.length * 2, 0.16, 6, true), kerbMat);
@@ -6602,6 +6619,8 @@ export class World {
         const wx = this.worldX(b, x);
         const wz = this.worldZ(b, y);
         seed++;
+        // The walls of a tidal island are its wrecked boat (addBeach).
+        if (bars && (t === Tile.Wall || t === Tile.Rock)) continue;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
@@ -6778,7 +6797,9 @@ export class World {
         });
       }
     }
+    if (bars) this.addBeach(b, g);
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
+      if (bars) continue;
       if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
       const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : kind === Tile.Water && shrine.gimmicks.harvest?.isles ? 5 : ice0;
@@ -6928,6 +6949,47 @@ export class World {
    * a pillar on each, a lintel joining neighbours along a side, and an arch over every gap of
    * 1 to 3 tiles between two pillars. A pillar standing alone is drawn taller, as an obelisk.
    */
+  /**
+   * What stands on a tidal island's beach: a wrecked boat on each patch of wall, sea rocks where the rules have
+   * boulders, and palms, driftwood and shells along the outer lip, where nobody has to walk round them.
+   */
+  private addBeach(b: Board, g: THREE.Group) {
+    const W = b.width, H = b.height, c = b.center;
+    const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x]! : Tile.Edge);
+    const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const put = (name: string, x: number, y: number, yaw: number, size: number, up = 0) =>
+      withModel(`lighthouse-point/island/${name}`, (o) => {
+        o.position.set(this.worldX(b, x), up, this.worldZ(b, y));
+        o.rotation.y = yaw;
+        o.scale.setScalar(size);
+        g.add(o);
+      });
+    const seen = new Set<number>();
+    b.tiles.forEach((t, i) => {
+      const x = i % W, y = Math.floor(i / W);
+      if (t === Tile.Rock) put(x < c.x ? "shore-rock-b" : "shore-rock-a", x, y, hash(x, y) * 6.28, x < c.x ? 0.75 : 1.1);
+      if (t !== Tile.Wall || seen.has(i)) return;
+      const patch = [i];
+      seen.add(i);
+      for (const k of patch) for (const n of [k + 1, k - 1, k + W, k - W]) if (b.tiles[n] === Tile.Wall && !seen.has(n)) (seen.add(n), patch.push(n));
+      const mx = patch.reduce((s, k) => s + (k % W), 0) / patch.length, my = patch.reduce((s, k) => s + Math.floor(k / W), 0) / patch.length;
+      put("wreck", mx, my, my < c.y ? 0.12 : Math.PI + 0.12, 1.7);
+    });
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const r = hash(x + 3, y + 8);
+        if (at(x, y) !== Tile.Floor || Math.abs(y - c.y) < 4) continue;
+        const lip = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => at(x + dx!, y + dy!) === Tile.Edge);
+        if (!lip) continue;
+        const ex = x + lip[0]! * 0.45, ey = y + lip[1]! * 0.45;
+        // (Tall palms only on the far side, so none stands between the camera and the play.)
+        if (y < c.y - 3 && r < 0.3) put(r < 0.12 ? "palm-b" : "palm-a", ex, ey, r * 20, 0.8 + r);
+        else if (r < 0.38) put("palm-young", ex, ey, r * 40, 0.7);
+        else if (r < 0.46) put(r < 0.42 ? "driftwood-a" : "driftwood-b", ex, ey, r * 30, 0.8);
+        else if (r < 0.56) put("shells", ex, ey, r * 50, 1.2);
+      }
+  }
+
   /** Scraps of moss flung up off a tuft that's being torn at. */
   private shedMoss(rig: THREE.Group, time: number, n: number) {
     const mat = ((rig.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial).clone();
@@ -8531,6 +8593,7 @@ export class World {
       for (const pl of this.plates) pl.glow.emissiveIntensity += ((on.has(pl.i) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     }
     if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
+    this.lagoon?.update(st.snap.tick - 1 + Math.min(1, st.t), time);
     if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     const steam = this.gimmicks.steam;
     if (steam) {
@@ -9428,7 +9491,7 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     for (let x = 0; x < b.width; x++) {
       const t = b.tiles[y * b.width + x];
       if (t === Tile.Edge) continue;
-      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
+      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Sandbar ? "#b9a46c" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));
     }
   for (const w of st.snap.wisps) {

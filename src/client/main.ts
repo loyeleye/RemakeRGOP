@@ -1,7 +1,7 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, dockOf, dockWay, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, dockOf, dockWay, roadEnd, roadGoes, sandbarsFlooded, tideIn, tideTurnsIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
@@ -782,7 +782,8 @@ function renderHud() {
   renderMatchNote(m?.mode, s);
   const left = s ? total - s.tick : total;
   const tide = shrineFor(room.shrine, room.teams, room.seed).gimmicks.tide;
-  const tideNote = tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
+  const bars = shrineFor(room.shrine, room.teams, room.seed).gimmicks.sandbars;
+  const tideNote = bars && s && room.phase === "playing" ? ` · ${sandbarsFlooded(s.tick, bars) ? "high" : "low"} tide ${Math.ceil((tideTurnsIn(s.tick, bars) * tickMs) / 1000)}s` : tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
   $("ticks").textContent =
     room.phase === "loading"
       ? ""
@@ -2690,6 +2691,9 @@ function drawBackdrop(now: number) {
       still.posts.forEach((l, i) => (l.owner = i % 2));
       while (still.tick < shrine.gimmicks.nightfall.day + 6) still.step();
     }
+    // For screenshots: ?tideshot=N shows a shrine whose sandbars flood as it stands on tick N.
+    const tideshot = Number(new URLSearchParams(location.search).get("tideshot"));
+    if (shrine.gimmicks.sandbars) while (still.tick < tideshot) still.step();
     empty = still.snapshot();
     // For screenshots: ?portshot shows that lamplighter just arrived by a jump from across a few hedges.
     const jumper = empty.players[0];
