@@ -2729,7 +2729,8 @@ export class World {
     // two lines of worn iron. It is a ribbon along the cart's own line (railLine), so the cart rides exactly on it,
     // and it is lit as the ground under it is. (Bed first, iron after: where two tracks run into one, both pairs of
     // rails show across the one bed, as at a set of points.)
-    {
+    // (Lighthouse Point has no cart, so no line to lay a track along: a ribbon with no points comes out as NaN.)
+    if (plan.rail > 0) {
       const TIE = 0.5, EDGE = RAIL_HALF + 0.25, GAUGE = RAIL_GAUGE, ACROSS = 5;
       const paint = (w: number, h: number, at: (d: number, v: number, x: number, y: number) => [number, number, number, number]) => {
         const cv = document.createElement("canvas");
