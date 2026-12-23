@@ -1249,6 +1249,7 @@ export class Game {
     // Earth walls do too.
     this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sluice || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
+    this.board.beds = shrine.board.beds;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
     if (gm.sluice) {
@@ -1782,15 +1783,32 @@ export class Game {
     }
   }
 
-  /** Someone has run onto p: if it is a wheel that will turn, that end's water changes channels. */
-  private tryWheel(p: Pt) {
+  /**
+   * The way on foot from `from` to `to`, going by where the water will lie once any wave has run its course. By the
+   * water as it is this tick, someone crossing a footbridge would set off for a shore their own wheel is cutting off,
+   * turn back over the wheel, and so on for ever.
+   */
+  private sluiceWay(from: Pt, to: Pt): Pt[] {
+    const b = this.board, tiles = b.tiles.slice();
+    for (const t of this.sluice!.tiles.values()) tiles[t.i] = sluiceTile(this.sluiceEnds[t.end]!.open === t.side);
+    const settled = new Board(b.width, b.height, tiles);
+    settled.beds = b.beds;
+    const way = settled.walkPath(from, to), end = way.at(-1);
+    return end && samePt(end, to) ? way : b.walkPath(from, to);
+  }
+
+  /** Someone has run onto p: if it is a wheel that will turn, that end's water changes channels. Says whether one did. */
+  private tryWheel(p: Pt): boolean {
+    let turned = false;
     this.sluice!.wheels.forEach((at, end) => {
       const e = this.sluiceEnds[end]!;
       if (!samePt(at, p) || this.tick < e.free) return;
       e.open = 1 - e.open;
       e.turned = this.tick;
       e.free = this.tick + this.shrine.gimmicks.sluice!.lock;
+      turned = true;
     });
+    return turned;
   }
 
   /**
@@ -2604,7 +2622,7 @@ export class Game {
       case "walk": {
         const to = p.action.to;
         if (!p.pathGoal || !samePt(p.pathGoal, to)) {
-          p.path = this.board.walkPath(p.pos, to);
+          p.path = this.sluice ? this.sluiceWay(p.pos, to) : this.board.walkPath(p.pos, to);
           p.pathGoal = to;
         }
         this.walk(p);
@@ -2668,14 +2686,16 @@ export class Game {
       // In the maze a hedge may have grown across the way since the path was found: find another.
       // (Or the water may have come down a channel.)
       if ((this.hedges.length || this.sluice) && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
-        p.path = p.pathGoal ? this.board.walkPath(p.pos, p.pathGoal) : [];
+        p.path = !p.pathGoal ? [] : this.sluice ? this.sluiceWay(p.pos, p.pathGoal) : this.board.walkPath(p.pos, p.pathGoal);
         if (p.path.length === 0) break;
+        // The way lies down a channel that is still draining: wait on its edge.
+        if (this.sluice && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) break;
       }
       const next = p.path.shift()!;
       p.facing = pt(sign(next.x - p.pos.x), sign(next.y - p.pos.y));
       p.pos = next;
       p.moved = true;
-      if (this.sluice) this.tryWheel(next);
+      if (this.sluice && this.tryWheel(next) && p.pathGoal) p.path = this.sluiceWay(next, p.pathGoal);
       if (this.opts.powerups) this.takeToken(p, next);
       // Stepping onto ice ends the step: the slide takes over next tick.
       if (this.board.tile(next) === Tile.Ice) break;

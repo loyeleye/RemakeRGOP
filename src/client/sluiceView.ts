@@ -134,7 +134,7 @@ export type UseModel = (path: string, use: (o: THREE.Object3D) => void) => void;
 /** How far the bridge model's planks stand above its foot. */
 const PLANKS = 0.26;
 /** How much brighter the models are drawn than they were painted: the pale ones less. */
-const LIFT: Record<string, number> = { steps: 1.1, bankstones: 1.2, mill: 1.45 };
+const LIFT: Record<string, number> = { bankstones: 1.2, mill: 1.45 };
 /** The gold wheel's tint, and its tint while it is locked. */
 const GOLD = new THREE.Color(2.3, 2, 1.1), DULL = new THREE.Color(0.8, 0.76, 0.66);
 
@@ -248,7 +248,7 @@ export class SluiceView {
     // None at a bridge, nor behind it where the river comes in.
     const bridge = (x: number, y: number) => this.lay.wheels.some((p, end) => Math.abs(x - p.x) <= 3 && (y - p.y) * (end ? 1 : -1) >= -1);
     const raised = (i: number) => b.tiles[i] === Tile.High || ((b.tiles[i] === Tile.Wall || b.tiles[i] === Tile.Rock) && onHigh(b, i));
-    this.many("cascade-falls/cliff", this.along(raised, 1.35, -0.16, 0, new THREE.Vector3(1, (high - 0.05) / 0.78, 1), (x, y) => tile(x, y) !== Tile.Edge && !steps(x, y) && !bridge(x, y)));
+    this.many("cascade-falls/cliff", this.along(raised, 1.35, -0.16, 0, new THREE.Vector3(1, (high - 0.05) / 0.78, 1), (x, y) => tile(x, y) !== Tile.Edge && ![x - 1, x, x + 1].some((n) => steps(n, y)) && !bridge(x, y)));
     const c = b.center;
     this.many("cascade-falls/bankstones", this.along((i) => this.lay.tiles.has(i), 1.5, 0.1, -0.03, new THREE.Vector3(1, 0.8, 0.8), (x, y) => {
       const t = tile(x, y);
@@ -336,9 +336,17 @@ export class SluiceView {
     return done;
   }
 
+  private box(size: [number, number, number], mat: THREE.Material, x: number, y: number, z: number) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+    m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true;
+    this.group.add(m);
+  }
+
   /** Flights of steps, two tiles by two, down off the high ground toward the middle; and its boulders. */
   private addSteps() {
     const W = this.b.width, flight = (i: number) => this.b.tiles[i] === Tile.Stair && !this.lay.tiles.has(i), rocks: THREE.Matrix4[] = [];
+    const stone = new THREE.MeshStandardMaterial({ color: "#c9bd9f", roughness: 0.95 }), kerb = new THREE.MeshStandardMaterial({ color: "#a59c8e", roughness: 0.95 });
     this.b.tiles.forEach((t, i) => {
       const x = i % W, y = Math.floor(i / W), north = y < this.b.center.y, down = north ? W : -W;
       if (t === Tile.Rock && onHigh(this.b, i))
@@ -347,7 +355,16 @@ export class SluiceView {
       // The upper tile of the two has the other below it.
       const upper = flight(i + down);
       this.heights.set(i, this.high * (upper ? 0.75 : 0.25));
-      if (upper && flight(i + 1)) this.place("steps", this.x(x + 0.5), 0, this.z(y + (north ? 0.5 : -0.5)), north ? 0 : Math.PI);
+      if (!upper || !flight(i + 1)) return;
+      // Six treads across both tiles between two kerbs. The top one is level with the high ground and runs in under its lip.
+      const s = north ? 1 : -1, cx = this.x(x + 0.5), z0 = this.z(y) - 0.5 * s;
+      for (let k = 0; k < 6; k++) {
+        const h = (this.high * (6 - k)) / 6, back = k ? 0 : 0.35;
+        this.box([1.76, h, 1 / 3 + back], stone, cx, h / 2, z0 + s * ((k + 0.5) / 3 - back / 2));
+        // A worn front edge, so the treads read from uphill too.
+        this.box([1.76, 0.02, 0.07], kerb, cx, h + 0.005, z0 + s * ((k + 1) / 3 - 0.035));
+        for (const side of [-1, 1]) this.box([0.2, h + (k ? 0.07 : 0.03), 1 / 3], kerb, cx + side * 0.97, (h + (k ? 0.07 : 0.03)) / 2, z0 + (s * (k + 0.5)) / 3);
+      }
     });
     this.model("boulder", (o) => {
       // The boulder's own size, brought to about a tile across with its foot on the ground.

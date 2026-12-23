@@ -2350,8 +2350,12 @@ function sluiceCommand(game: Game, me: Game["players"][number]): Command | null 
   // Mid-pull on a wisp of its own, a bot sees it home first.
   if (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild) return null;
   for (const [end, at] of lay.wheels.entries()) {
-    const e = game.sluiceEnds[end]!, away = cheb(me.pos, at), ticks = Math.ceil(away / 2);
-    if (away === 0 || away > 16 || e.free > game.tick + ticks) continue;
+    const e = game.sluiceEnds[end]!;
+    if (samePt(me.pos, at) || cheb(me.pos, at) > 16) continue;
+    if (!game.wisps.some((w) => { const t = lay.tiles.get(w.pos.y * W + w.pos.x); return w.guild === me.guild && t?.end === end && t.side !== e.open; })) continue;
+    // By the steps, not as the crow flies: from the grass or a dry channel the ledge is a walk round.
+    const way = game.board.walkPath(me.pos, at), away = way.length, ticks = Math.ceil(away / 2);
+    if (!away || away > 16 || !samePt(way.at(-1)!, at) || e.free > game.tick + ticks) continue;
     if (game.players.some((p) => p.id < me.id && p.guild === me.guild && p.action.kind === "walk" && samePt(p.action.to, at))) continue;
     let gain = 0;
     for (const w of game.wisps) {

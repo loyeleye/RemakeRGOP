@@ -2151,7 +2151,11 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
             // A tower stands on ground or out of the lava, never on a spoke or in the doorway's way.
             if (tiles[i] !== Tile.Spoke && tiles[i] !== Tile.Bridge) tiles[i] = Tile.Wall;
           }
-  if (def.gimmicks?.sluice) for (const t of sluiceLayout(board, def.gimmicks.sluice).tiles.values()) tiles[t.i] = sluiceTile(t.side === 0);
+  if (def.gimmicks?.sluice) {
+    const channels = sluiceLayout(board, def.gimmicks.sluice).tiles;
+    for (const t of channels.values()) tiles[t.i] = sluiceTile(t.side === 0);
+    board.beds = new Set(channels.keys());
+  }
   const every = def.gimmicks?.glyphs;
   if (every) {
     // Sun glyphs: a band across the way in at every `every` moves, starting two bands out.

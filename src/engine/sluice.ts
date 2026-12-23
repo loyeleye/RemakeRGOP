@@ -102,5 +102,5 @@ export function sluiceWet(t: SluiceTile, ends: { open: number; turned: number }[
   return (e.open === t.side) === passed;
 }
 
-/** A channel tile under water, and dry: a sloping bed you can step into and out of anywhere, whatever the ground beside it. */
+/** A channel tile under water, and dry: a bed you can step into from anywhere, and out of onto low ground only (`Board.beds`). */
 export const sluiceTile = (wet: boolean) => (wet ? Tile.Water : Tile.Stair);

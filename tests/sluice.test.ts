@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Mover, Tile, pt } from "../src/engine/board.js";
+import { DIRS, Mover, Tile, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand, simulatePull } from "../src/engine/bot.js";
 import { Game } from "../src/engine/game.js";
 import { shrineById } from "../src/engine/maps.js";
@@ -97,6 +97,46 @@ describe("sluice gates", () => {
       g.step();
       const from = g.players[0]!.pos;
       for (const to of [g.players[1]!.pos, ...g.sluice!.wheels, ...g.sluice!.banks.flat()]) expect(g.board.walkPath(from, to).at(-1)).toEqual(to);
+    }
+  });
+
+  it("lets you drop off a ledge into a dry channel, but not climb back out of it that way", () => {
+    const g = round(), W = g.board.width, beds = g.sluice!.tiles;
+    let ledges = 0;
+    for (const t of beds.values()) {
+      const p = at(t.i);
+      if (g.board.tile(p) !== Tile.Stair) continue;
+      for (const d of DIRS) {
+        const q = pt(p.x + d.x, p.y + d.y);
+        if (beds.has(q.y * W + q.x)) continue;
+        if (g.board.level(q) > 0) {
+          if (!g.board.canStep(q, -d.x, -d.y, Mover.Walker)) continue;
+          ledges++;
+          expect(g.board.canStep(p, d.x, d.y, Mover.Walker)).toBe(false);
+        }
+      }
+      // Whoever drops in can always walk out, down the channel to the grass.
+      for (const to of [...g.sluice!.wheels, g.players[0]!.pos, g.players[1]!.pos]) expect(g.board.walkPath(p, to).at(-1)).toEqual(to);
+    }
+    expect(ledges).toBeGreaterThan(20);
+  });
+
+  it("gets a walker to the mill yard past the water, turning a wheel once and not back and forth", () => {
+    for (const [set, x] of [[0, -9], [1, 9]] as const) {
+      const g = round(), to = pt(c.x, c.y - 7);
+      g.sluiceEnds[0]!.open = set;
+      g.step();
+      const p = put(g, 1, x, -4);
+      p.run = true;
+      g.command(1, { action: { kind: "walk", to } });
+      let turns = 0;
+      for (let k = 0; k < 60 && !(p.pos.x === to.x && p.pos.y === to.y); k++) {
+        const was = g.sluiceEnds[0]!.open;
+        g.step();
+        if (g.sluiceEnds[0]!.open !== was) turns++;
+      }
+      expect(p.pos).toEqual(to);
+      expect(turns).toBeLessThanOrEqual(1);
     }
   });
 
