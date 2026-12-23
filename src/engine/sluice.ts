@@ -1,4 +1,4 @@
-// The sluice gates (Cascade Falls): at each end of the island a river comes to a gate and runs down one of
+// The sluice gates (Cascade Falls): at each end of the island (two for two guilds, four for more) a river comes to a gate and runs down one of
 // two channels to the pool round the brazier. Running over the wheel on the footbridge swaps them: the water
 // goes over to the other channel as a wave from the gate down, and the first one drains the same way.
 
@@ -9,7 +9,9 @@ export interface SluicePlan {
   lock: number;
   wave: number;
   flow: number;
-  /** The wheel at the north end, in tiles from the centre; the south one is this turned half round. */
+  /** How many gates there are: 2 (north and south, the default) or 4 (north, east, south, west). */
+  ends?: 2 | 4;
+  /** The wheel at the north end, in tiles from the centre; the others are this turned round it. */
   wheel: [number, number];
   /** The row (from the centre) that the first line of `channels` stands on. */
   top: number;
@@ -19,7 +21,7 @@ export interface SluicePlan {
 
 export interface SluiceTile {
   i: number;
-  /** 0 is the north end, 1 the south. */
+  /** Clockwise from the north: 0 is the north end, and the last is the south (of 2) or the west (of 4). */
   end: number;
   /** Channel 0 of an end holds the water when a round begins. */
   side: number;
@@ -45,22 +47,43 @@ export interface SluiceEnd {
   free: number;
 }
 
-export const newSluice = (): SluiceEnd[] => [0, 1].map(() => ({ open: 0, turned: -999, free: 0 }));
+/** How many quarters clockwise each end is turned from the north one. */
+export const sluiceTurns = (plan: SluicePlan): number[] => (plan.ends === 4 ? [0, 1, 2, 3] : [0, 2]);
+
+/** An offset from the centre, turned clockwise by so many quarters. */
+export function quarterTurn(x: number, y: number, quarters: number): [number, number] {
+  for (let k = 0; k < quarters; k++) [x, y] = [-y, x];
+  return [x, y];
+}
+
+/** Which end's wheel is nearest a tile. */
+export function nearestGate(b: Board, plan: SluicePlan, at: Pt): number {
+  const far = sluiceTurns(plan).map((q) => {
+    const [dx, dy] = quarterTurn(...plan.wheel, q);
+    return Math.hypot(b.center.x + dx - at.x, b.center.y + dy - at.y);
+  });
+  return far.indexOf(Math.min(...far));
+}
+
+export const newSluice = (plan: SluicePlan): SluiceEnd[] => sluiceTurns(plan).map(() => ({ open: 0, turned: -999, free: 0 }));
 
 export function sluiceLayout(b: Board, plan: SluicePlan): SluiceLayout {
-  const W = b.width, c = b.center;
+  const W = b.width, c = b.center, turns = sluiceTurns(plan);
   const tiles = new Map<number, SluiceTile>();
   plan.channels.forEach((row, n) =>
     [...row].forEach((ch, x) => {
       if (ch === " ") return;
-      const y = c.y + plan.top + n, side = ch === "e" ? 1 : 0;
-      for (const end of [0, 1]) {
-        const i = end ? (2 * c.y - y) * W + (2 * c.x - x) : y * W + x;
+      const side = ch === "e" ? 1 : 0;
+      turns.forEach((q, end) => {
+        const [dx, dy] = quarterTurn(x - c.x, plan.top + n, q), i = (c.y + dy) * W + c.x + dx;
         tiles.set(i, { i, end, side, from: -1, left: -1 });
-      }
+      });
     }),
   );
-  const wheels = [pt(c.x + plan.wheel[0], c.y + plan.wheel[1]), pt(c.x - plan.wheel[0], c.y - plan.wheel[1])];
+  const wheels = turns.map((q) => {
+    const [dx, dy] = quarterTurn(...plan.wheel, q);
+    return pt(c.x + dx, c.y + dy);
+  });
   const spread = (end: number, side: number, key: "from" | "left", seeds: SluiceTile[]) => {
     seeds.forEach((s) => (s[key] = 0));
     for (let k = 0; k < seeds.length; k++) {
@@ -74,21 +97,21 @@ export function sluiceLayout(b: Board, plan: SluicePlan): SluiceLayout {
     }
   };
   const cheb = (i: number, p: Pt) => Math.max(Math.abs((i % W) - p.x), Math.abs(Math.floor(i / W) - p.y));
-  const banks: Pt[][] = [[], []];
+  const banks: Pt[][] = turns.map(() => []);
   let length = 0;
-  for (const end of [0, 1])
+  for (const [end, q] of turns.entries())
     for (const side of [0, 1]) {
       const mine = [...tiles.values()].filter((t) => t.end === end && t.side === side);
       const top = Math.min(...mine.map((t) => cheb(t.i, wheels[end]!)));
       spread(end, side, "from", mine.filter((t) => cheb(t.i, wheels[end]!) === top));
       spread(end, side, "left", mine.filter((t) => cheb(t.i, c) === 3));
       length = Math.max(length, ...mine.map((t) => t.from));
-      // The channel's outer side: the west one's west, the east one's east (turned round at the south end).
-      const out = (side ? 1 : -1) * (end ? -1 : 1);
-      const mouth = mine.filter((t) => t.left === 0).sort((p, q) => ((q.i % W) - (p.i % W)) * out)[0]!;
+      // The channel's outer side: the west one's west, the east one's east (turned round with its end).
+      const [ox, oy] = quarterTurn(side ? 1 : -1, 0, q), outward = (i: number) => (i % W) * ox + Math.floor(i / W) * oy;
+      const mouth = mine.filter((t) => t.left === 0).sort((p, q) => outward(q.i) - outward(p.i))[0]!;
       const mx = mouth.i % W, my = Math.floor(mouth.i / W);
       for (let k = 1; k < 6 && !banks[end]![side]; k++) {
-        const p = pt(mx + out * k, my);
+        const p = pt(mx + ox * k, my + oy * k);
         if (b.passable(p, Mover.Walker) && !tiles.has(p.y * W + p.x)) banks[end]![side] = p;
       }
     }
