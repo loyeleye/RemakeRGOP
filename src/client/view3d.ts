@@ -7348,6 +7348,16 @@ export class World {
     return a + (z - a) * along + flyLift(along);
   }
 
+  /** How high something flying at a spot must be lifted to clear what stands there: high ground, walls, boulders and crystals. */
+  private clearY(b: Board, x: number, y: number) {
+    const h = (tx: number, ty: number) => {
+      const t = b.tile({ x: tx, y: ty });
+      return t === Tile.Wall || t === Tile.Hedge ? 1.9 : t === Tile.CrystalA || t === Tile.CrystalB ? 1.5 : t === Tile.Rock ? 0.6 : 0;
+    };
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    return this.groundY(b, x, y) + (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy;
+  }
+
   private groundY(b: Board, x: number, y: number) {
     const h = (tx: number, ty: number) => {
       const t = b.tiles[ty * b.width + tx];
@@ -9282,7 +9292,7 @@ export class World {
       const x = lerp(bg.px, bg.x), y = lerp(bg.py, bg.y);
       const bob = Math.sin(time * 6 + bg.id * 2.1) * 0.08;
       // Half a lamplighter at most; it flies with its hang point at a wisp's usual height.
-      rig.root.position.set(this.worldX(b, x), 0.75 - rig.hang.y + 0.15 + bob, this.worldZ(b, y));
+      rig.root.position.set(this.worldX(b, x), 0.75 - rig.hang.y + 0.15 + bob + this.clearY(b, x, y), this.worldZ(b, y));
       const dx = bg.x - bg.px, dz = bg.y - bg.py;
       if (dx || dz) rig.face = Math.atan2(dx, dz);
       rig.root.rotation.set(dx || dz ? 0.2 : 0, rig.face, Math.sin(time * 40 + bg.id) * 0.03);

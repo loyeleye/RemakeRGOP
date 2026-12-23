@@ -201,8 +201,8 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
   const mine = snap.players.find((p) => p.id === me);
   if (aim && mine) {
     const col = POWER_COLORS[aim.kind];
-    if (aim.kind === "wall" || aim.kind === "freeze" || aim.kind === "flare" || aim.kind === "inertia" || aim.kind === "tide") {
-      const R = aim.kind === "inertia" ? POWER.inertiaReach : POWER.placeReach;
+    if (aim.kind === "wall" || aim.kind === "freeze" || aim.kind === "flare" || aim.kind === "inertia" || aim.kind === "tide" || aim.kind === "fetch") {
+      const R = aim.kind === "inertia" ? POWER.inertiaReach : aim.kind === "fetch" ? POWER.fetchReach : POWER.placeReach;
       square(g, cam, mine.x - R, mine.y - R, mine.x + R + 1, mine.y + R + 1, col);
     }
     if (aim.hover) {
