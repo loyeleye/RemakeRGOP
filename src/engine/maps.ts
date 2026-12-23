@@ -2380,6 +2380,9 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   board.gentle = !!def.gimmicks?.harvest && !def.gimmicks.harvest.isles;
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) tiles[(board.center.y + dy) * width + board.center.x + dx] = Tile.Brazier;
+  // (A hearth drawn on the brazier itself is part of its block already.)
+  const torches = hearthTiles.map((h) => h.y * width + h.x).filter((i) => tiles[i] !== Tile.Brazier);
+  if (torches.length) board.torches = new Set(torches);
   if (def.gimmicks?.gatehouses)
     for (const gh of gatehouses(board.center, def.gimmicks.gatehouses))
       for (const t of gh.towers)
