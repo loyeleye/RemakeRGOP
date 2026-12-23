@@ -4,6 +4,7 @@
 import { Tile, type Board } from "../engine/board.js";
 import { GOLDEN, type GameSnapshot } from "../engine/game.js";
 import { POWER, POWER_COLORS, type PowerKind } from "../engine/powerups.js";
+import { darkLights } from "./focus.js";
 import type { Camera } from "./view3d.js";
 import { GUILD_COLORS, bugModelReady, offspringModelReady, tokenModelReady } from "./view3d.js";
 
@@ -313,7 +314,6 @@ function zap(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: { x: n
 let mask: HTMLCanvasElement | null = null;
 
 function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: GameSnapshot, at: Map<number, { x: number; y: number }>, me: number, now: number) {
-  const pw = snap.power!;
   const mine = snap.players.find((p) => p.id === me);
   const dpr = g.getTransform().a || 1;
   mask ??= document.createElement("canvas");
@@ -347,16 +347,7 @@ function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: 
       m.fill();
     }
   };
-  // The fire's own light: the brazier in the middle, or in Bonfire the fire itself, wherever it has got to.
-  const bf = snap.bonfire, k = bf && bf.state === "moving" && bf.from ? Math.max(0, Math.min(1, bf.travel / Math.max(1, bf.travelOf))) : 1;
-  const fire = bf ? { x: bf.from && k < 1 ? bf.from.x + (bf.x - bf.from.x) * k : bf.x, y: bf.from && k < 1 ? bf.from.y + (bf.y - bf.from.y) * k : bf.y } : board.center;
-  hole(fire.x + 0.5, fire.y + 0.5, POWER.lightBrazier);
-  const solar = new Set(pw.solar.map(([id]) => id));
-  for (const w of snap.wisps) {
-    const c = at.get(w.id)!;
-    if (solar.has(w.id)) hole(c.x, c.y, POWER.lightSolar);
-    else if (w.guild === mine?.guild) hole(c.x, c.y, POWER.lightOrb);
-  }
+  for (const l of darkLights(snap, board.center, me, (w) => at.get(w.id)!)) hole(l.x, l.y, l.r);
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(mask, 0, 0);
