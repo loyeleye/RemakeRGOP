@@ -96,6 +96,7 @@ import { initFightDebug } from "./fight-debug.js";
 import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, hoodCast, arrivalCast, catchCast, cityCast, sitCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
+import { ringOnScreen, staffChoices, unhiddenWisps } from "./focus.js";
 import { armOffspringSfx, circleSounds, beamSound, blowholeSounds, offspringSounds, sluiceSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
@@ -4174,10 +4175,10 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
     const c = cam.toScreen(mk.x + 0.5, mk.y + 0.5, 0.75);
     if (Math.hypot(c.x - sx, c.y - sy) <= bigTapRadius()) return { action: { kind: "staff", wisp: mk.id }, wisp: mk.id };
   }
-  // Focus mode: every wisp gets a finger-sized circle on screen, and the nearer centre wins.
+  // Focus mode: every wisp you can see gets a finger-sized circle on screen, and the nearer centre wins.
   if (focusMode) {
     let near: { id: number; d: number } | null = null;
-    for (const w of snap.wisps) {
+    for (const w of focusWisps()) {
       const c = world?.wispScreen(w.id) ?? cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
       const d = Math.hypot(c.x - sx, c.y - sy);
       const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined));
@@ -4318,7 +4319,7 @@ function tapWisp(id: number): boolean {
 /** Radius in CSS pixels of the focused wisp's tap target: a 56 px circle, above the 44-48 px minimum. */
 const FOCUS_TAP_PX = 28;
 
-/** Focus mode: every wisp has a large, ringed target. O on a keyboard, a long press on Next on a phone. It lasts the session. */
+/** Focus mode: every wisp you can see has a large, ringed target. O on a keyboard, a long press on Next on a phone. It lasts the session. */
 let focusMode = false;
 /** On a phone: Next has become the Focus button (a long press on it changes it, and changes it back). */
 let focusBtn = false;
@@ -4343,6 +4344,8 @@ function renderFocusBtn() {
   }
   b.setAttribute("aria-label", focusBtn ? `Focus mode ${focusMode ? "on" : "off"}. Hold for Next` : "Next wisp. Hold for focus mode");
 }
+/** The wisps focus mode works on: the ones this player can see (focus.ts). */
+const focusWisps = () => (snap && room ? unhiddenWisps(snap, shrineFor(room.shrine, room.teams, room.seed), me).filter((w) => world?.wispShown(w.id) ?? true) : []);
 /** A big tap target's radius in CSS pixels: never under the focus target, and never smaller than a normal click. */
 const bigTapRadius = () => Math.max(FOCUS_TAP_PX, cam.scale * (cam.compact ? 1.3 : 0.9));
 
@@ -4598,16 +4601,8 @@ setTouch();
 /** The wisp the pad's Staff button works on. */
 let padWisp: number | null = null;
 
-/** Wisps your staff can work in the current mode, nearest first. */
-function padChoices() {
-  const p = snap?.players.find((q) => q.id === me);
-  if (!snap || !p) return [];
-  const rivals = snap.wisps.some((w) => w.guild !== p.guild);
-  return snap.wisps
-    .filter((w) => w.rim === 0 && (p.mode === "push" ? !rivals || w.guild !== p.guild : w.guild === p.guild || (!!w.gold && w.kept === undefined)))
-    .map((w) => ({ id: w.id, d: Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) }))
-    .sort((a, b) => a.d - b.d);
-}
+/** Wisps the pad's Staff button can work in the current mode, nearest first (focus.ts). */
+const padChoices = () => (snap && room ? staffChoices(snap, shrineFor(room.shrine, room.teams, room.seed), me) : []);
 
 /** Keeps the pad's wisp valid: if it's gone or the wrong kind, take the nearest one. */
 function padTarget(): number | null {
@@ -7268,15 +7263,16 @@ function edgeArrow(g: CanvasRenderingContext2D, p: { x: number; y: number }, col
   g.restore();
 }
 
-/** Focus mode: a dashed ring around each wisp showing its tap target. Ones your staff can work now are bright; the hovered one is solid. */
+/** Focus mode: a dashed ring around each wisp in view showing its tap target. Ones your staff can work now are bright; the hovered one is solid. */
 function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number | undefined, hover: number | null, t: number, now: number) {
   if (!snap) return;
   const r = bigTapRadius();
   g.save();
   g.lineWidth = 2;
-  for (const w of snap.wisps) {
+  for (const w of focusWisps()) {
     const x = w.px + (w.x - w.px) * t + 0.5, y = w.py + (w.y - w.py) * t + 0.5;
     const c = world?.wispScreen(w.id) ?? cam.toScreen(x, y, 0.75);
+    if (!ringOnScreen(c, r, cam.w, cam.h)) continue;
     const usable = push || w.guild === guild;
     const on = w.id === hover;
     g.strokeStyle = push ? (usable ? "#ff8a8ad0" : "#ff8a8a50") : usable ? "#ffffffe0" : "#ffffff55";
