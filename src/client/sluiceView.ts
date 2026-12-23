@@ -148,6 +148,10 @@ export class SluiceView {
   /** The mills' water wheels: each turns while the channel on its side runs. */
   private mills: { wheel: THREE.Object3D; end: number; side: number }[] = [];
 
+  /** Dust kicked up by whoever is sliding down a bank: where each puff is, how it drifts and when it came. */
+  private dust: { at: THREE.Vector3; way: THREE.Vector3; born: number }[] = [];
+  private puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.085, 1), new THREE.MeshStandardMaterial({ color: "#d8c8a4", roughness: 1, transparent: true, opacity: 0.6 }), 32);
+
   constructor(private b: Board, private plan: SluicePlan, private high: number, load: UseModel) {
     this.model = (path, use) =>
       load(path, (o) => {
@@ -172,6 +176,29 @@ export class SluiceView {
     this.addFolds();
     this.addBanks();
     this.addSteps();
+    this.puffs.frustumCulled = false;
+    this.puffs.count = 0;
+    this.group.add(this.puffs);
+  }
+
+  /** Whether a move from one tile to another goes over a ledge and down into a channel bed. */
+  drops(px: number, py: number, x: number, y: number) {
+    return this.b.level({ x: px, y: py }) > 0 && this.lay.tiles.has(y * this.b.width + x);
+  }
+
+  /**
+   * How high someone sliding down a bank is, given the plain slope's height there: out to the lip on the level, then
+   * down the face of it. The plain slope would take them through the lip.
+   */
+  slideHeight(slope: number) {
+    const bed = 0.04, k = Math.min(1, Math.max(0, (slope - bed) / (this.high - bed)) * 1.9);
+    return bed + (this.high - bed) * k * k * (3 - 2 * k);
+  }
+
+  /** A puff of dust at a slider's heels. */
+  scuff(x: number, y: number, z: number, time: number) {
+    if (this.dust.length >= 32) this.dust.shift();
+    this.dust.push({ at: new THREE.Vector3(x + (Math.random() - 0.5) * 0.5, y + 0.08, z + (Math.random() - 0.5) * 0.5), way: new THREE.Vector3((Math.random() - 0.5) * 0.7, 0.5 + Math.random() * 0.4, (Math.random() - 0.5) * 0.7), born: time });
   }
 
   private x(x: number) {
@@ -415,6 +442,17 @@ export class SluiceView {
   /** `sluice` is the snapshot's; `tick` runs smoothly between snapshots. */
   update(sluice: [number, number, number][] | undefined, tick: number, time: number, dt: number) {
     const o = new THREE.Object3D(), W = this.b.width;
+    this.dust = this.dust.filter((d) => time - d.born < 0.6 && time >= d.born);
+    this.dust.forEach((d, i) => {
+      const age = (time - d.born) / 0.6;
+      o.position.copy(d.at).addScaledVector(d.way, age * 0.6);
+      o.scale.setScalar((0.5 + age) * Math.min(1, (1 - age) * 2.5));
+      o.updateMatrix();
+      this.puffs.setMatrixAt(i, o.matrix);
+    });
+    this.puffs.count = this.dust.length;
+    this.puffs.instanceMatrix.needsUpdate = true;
+    o.scale.setScalar(1);
     this.ends.forEach((e, end) => {
       const [open, turned, wait] = sluice?.[end] ?? [0, -999, 0];
       const front = Math.min(99, Math.max(0, (tick - turned) * this.plan.wave));

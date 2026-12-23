@@ -1485,6 +1485,8 @@ function seatMatrix(pos: THREE.Vector3, yaw: number, size = 1) {
 const SIT_THIGH = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -1.45);
 const SIT_SHIN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -1.2);
 const SIT_BACK = 0.16;
+/** Sliding down a bank (Cascade Falls): how far they lean back, how low they sit, and how far their thighs come up. */
+const SLIDE = { back: 0.36, drop: 0.26, legs: 0.8 };
 
 /** Harvest Cross: a seat that waits by a lantern line's post, a tile in from it. */
 interface ParkedSeat {
@@ -1693,6 +1695,10 @@ interface PlayerRig {
   /** The tick of the last jump drawn, and until when the lantern is spent (dim and grey) after it. */
   portTick: number;
   spentUntil: number;
+  /** How far into a slide down a bank they are: 0 on their feet, 1 sat back with their legs out in front. */
+  slide: number;
+  /** When their slide last kicked up dust. */
+  scuffed: number;
   /** Harvest Cross: the seat they ride a lantern line in, made the first time they ride. */
   chair: THREE.Mesh | null;
   /** The last tick the rules had them on a lantern line, and the tick that ride began (when they stepped onto its post). */
@@ -8194,7 +8200,7 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9, prey: null, ward: null };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, slide: 0, scuffed: 0, chair: null, rideTick: -9, rideStart: -9, prey: null, ward: null };
     root.add(rig.worn.group);
     this.dressPlayer(rig);
     return rig;
@@ -9120,6 +9126,12 @@ export class World {
         face = Math.atan2(t.x - wx, t.z - wz);
       } else if (time < rig.anim.strikeUntil) face = rig.anim.strikeFace;
       else if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
+      // Cascade Falls: they slide down the ledge's face into a dry channel, and are on their feet again on its bed.
+      const dropping = moving && !!this.sluice?.drops(p.px, p.py, p.x, p.y), slope = dropping ? this.groundY(b, x, y) : 0;
+      const sliding = dropping && slope < HIGH_Y * 0.92 && slope > HIGH_Y * 0.12;
+      rig.slide = approach(rig.slide, sliding ? 1 : 0, sliding ? 18 : 11, dt);
+      if (rig.slide < 0.01) rig.slide = 0;
+      if (sliding) moving = false;
       rig.facing = lerpAngle(rig.facing, face, aloft ? 0.5 : time < rig.anim.strikeUntil ? 0.4 : 0.18);
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
@@ -9130,7 +9142,7 @@ export class World {
       // they are leaving or coming in to: up over the first tile and a half out, and down over the last, so they
       // are on the ground at both posts. Their height in between follows the cable itself, over every rise and dip
       // of the land below.
-      const gy = p.hv?.role === "aboard" ? this.ferryDeck : this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0;
+      const gy = p.hv?.role === "aboard" ? this.ferryDeck : dropping ? this.sluice!.slideHeight(slope) : this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0;
       const fromPost = away ? Math.hypot(x - p.px, y - p.py) : landing ? Math.hypot(x - p.x, y - p.y) : Infinity;
       const near = Math.min(1, Math.max(0, (fromPost - 0.15) / 1.45)), hangTo = aloft ? near * near * (3 - 2 * near) : 0;
       const on = (aloft && fromPost < 2) || Math.abs(hangTo - hung) < 0.01 ? hangTo : approach(hung, hangTo, 12, dt);
@@ -9139,17 +9151,21 @@ export class World {
       // The seat they ride in is the one that waited a tile out from the post, and it is left a tile short of the far
       // one. Nearer a post than that, the waiting seat is the one that shows.
       const inSeat = aloft && fromPost >= 1;
-      const seatUp = on || inSeat ? this.cableOver(x, y) - RIDE_DROP - gy : 0, lift = on * seatUp;
+      const seatUp = on || inSeat ? this.cableOver(x, y) - RIDE_DROP - gy : 0, lift = on * seatUp - SLIDE.drop * rig.slide;
+      if (sliding && time - rig.scuffed > 0.025) {
+        rig.scuffed = time;
+        this.sluice!.scuff(wx, gy, wz, time);
+      }
       rig.root.position.set(wx, a.bob + seat + gy + lift, wz);
       this.feet.set(p.id, seat + gy + lift);
       // Their ring stays on the ground below them, so it shows how high they ride.
       rig.ring.position.y = 0.03 - lift;
       // Legs fold as they sit: thighs out in front, shins hanging from the knee.
-      if (on)
+      if (on || rig.slide)
         for (const leg of rig.anim.legs) {
           leg.thighWas.copy(leg.thigh.quaternion);
           leg.shinWas.copy(leg.shin.quaternion);
-          leg.thigh.quaternion.slerp(leg.thighSat, on);
+          leg.thigh.quaternion.slerp(leg.thighSat, Math.max(on, SLIDE.legs * rig.slide));
           leg.shin.quaternion.slerp(leg.shinSat, on);
           leg.turned = true;
         }
@@ -9168,7 +9184,7 @@ export class World {
       }
       if (rig.body) {
         rig.body.rotation.y = rig.facing;
-        rig.body.rotation.x = a.lean - SIT_BACK * on;
+        rig.body.rotation.x = a.lean - SIT_BACK * on - SLIDE.back * rig.slide;
         rig.body.rotation.z = a.shake;
         rig.body.scale.y = rig.body.scale.x * a.squash;
       }
