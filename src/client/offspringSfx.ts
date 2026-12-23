@@ -340,3 +340,30 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
     if (pl.hurt?.by === "eye" && pl.hurt.at === snap.tick && !byFist.has(pl.id)) play("catch", pl.x - mx, pl.y - my);
   }
 }
+
+/** One struck stone: a soft low bell, two partials over the note. */
+function chime(freq: number, gain: number, delay: number, ring: number) {
+  if (!ctx || !bus) return;
+  const t = ctx.currentTime + delay;
+  for (const [mul, vol, len] of [[1, 1, 1], [2.76, 0.28, 0.45], [5.4, 0.1, 0.2]] as const) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = freq * mul;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain * vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ring * len);
+    o.connect(g).connect(bus);
+    o.start(t);
+    o.stop(t + ring * len + 0.05);
+  }
+}
+
+/** The lit circle's notes, one a stone, climbing (A minor pentatonic). Made in code: stand-ins until its own sounds are. */
+const STONE_NOTES = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
+
+/** The lit circle, between two ticks: a note as each stone lights, and a run of all eight as the rush begins. */
+export function circleSounds(prev: GameSnapshot | null, snap: GameSnapshot) {
+  const a = prev?.circle, b = snap.circle;
+  if (!a || !b) return;
+  if (b.rush && !a.rush) STONE_NOTES.forEach((f, i) => chime(f, 0.2, i * 0.055, 1.6));
+  else for (let k = a.lit; k < b.lit; k++) chime(STONE_NOTES[k]!, 0.22, (k - a.lit) * 0.12, 1.3);
+}

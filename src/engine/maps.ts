@@ -149,6 +149,13 @@ export interface Gimmicks {
    * fall in behind them, and some banked wisps come back at the end of a line.
    */
   stags?: Stags;
+  /**
+   * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
+   * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
+   * stones go dark and the count starts again. `call`: loose wisps farther out than the band also fly in as the rush
+   * begins.
+   */
+  circle?: { rush: number; band: [number, number]; call?: boolean };
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
   /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
@@ -370,8 +377,9 @@ export const MAP_SCALE = 1.5;
  *   colonnade  a pillar on every other tile: lots of 1-wide gaps, but a wisp can't cut
  *              diagonally between two pillars
  *   posts      one post each side of a narrow middle gate; everything else open
+ *   circle     no archways at all: eight standing stones (the ring's marks) with open ground between
  */
-export type RingStyle = "gates" | "open" | "diagonals" | "pillared" | "pinwheel" | "colonnade" | "posts";
+export type RingStyle = "gates" | "open" | "diagonals" | "pillared" | "pinwheel" | "colonnade" | "posts" | "circle";
 
 export interface Ring {
   /** Chebyshev distance of the pillars from the centre tile. */
@@ -429,6 +437,12 @@ export function courtFeatures(ring: Ring): Map<string, string> {
   return out;
 }
 
+/**
+ * The lit circle's standing stones, as offsets from the centre, in the order they light: clockwise from just east
+ * of north. The ring's `marks` put a boulder on each.
+ */
+export const LIT_STONES: readonly [number, number][] = [[2, -5], [5, -2], [5, 2], [2, 5], [-2, 5], [-5, 2], [-5, -2], [-2, -5]];
+
 export const RING: Ring = { radius: 5, style: "gates" };
 
 /** One line for the lobby on how a shrine's archways play. */
@@ -440,6 +454,7 @@ export const RING_NOTES: Record<RingStyle, string> = {
   pinwheel: "Archways: every gate is off-centre, so nothing lines up across the brazier.",
   colonnade: "Archways: a pillar on every other tile. Lots of narrow ways in.",
   posts: "Archways: a post each side of every gate, wide open corners.",
+  circle: "No archways: eight standing stones with open ground between. Easy to score.",
 };
 
 /** The lobby line for a shrine's archways (outer ring first when there are two). */
@@ -469,6 +484,8 @@ function ringPillar(style: RingStyle, R: number, t: number): boolean {
       return a >= 2 && a % 2 === 0;
     case "posts":
       return a === 1;
+    case "circle":
+      return false;
   }
 }
 
@@ -608,6 +625,45 @@ const LIGHTHOUSE_BASE: LighthouseLayout = (() => {
   }
   throw new Error("lighthouse-point: no layout");
 })();
+
+/** The new Misty Stones' moor, the same turned half round. Tors (`#`), pools, boulders and the eight stones. */
+const MOOR_ROWS = [
+  "                                             ",
+  "                                             ",
+  "                                             ",
+  "                                             ",
+  "                   .....                     ",
+  "             ......#........~~               ",
+  "           ........##......~~~~.             ",
+  "         .......................##           ",
+  "       ........................###..         ",
+  "     ....................o...........        ",
+  "    ...........o.....................        ",
+  "    ...............................o..       ",
+  "   .................o...o...........2.       ",
+  "   ......#o...o........................      ",
+  "   ......##...................o......o.      ",
+  "    .............o.........o............     ",
+  "    ........~~~................~~~......     ",
+  "     ......~~~~...............~~~~......     ",
+  "     ......~~~................~~~........    ",
+  "     ............o.........o.............    ",
+  "      .o......o...................##......   ",
+  "      ........................o...o#......   ",
+  "       .1...........o...o.................   ",
+  "       ..o...............................    ",
+  "        .....................o...........    ",
+  "        ...........o....................     ",
+  "         ..###........................       ",
+  "           ##.......................         ",
+  "             .~~~~......##........           ",
+  "               ~~........#......             ",
+  "                     .....                   ",
+  "                                             ",
+  "                                             ",
+  "                                             ",
+  "                                             ",
+];
 
 export const SHRINE_DEFS: ShrineDef[] = [
   {
@@ -830,6 +886,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "   ...a.......................b2..   ",
       "   ..1.............",
     ],
+  },
+  {
+    // The redesign of Misty Stones, beside the old one until it has been played (Ladi, 22 Dec).
+    id: "misty-moor",
+    name: "Misty Stones (new)",
+    blurb: "An open moor round eight standing stones. Every wisp banked lights one; light all eight and wisps rush in close for 10 seconds.",
+    // The four-guild island only: the two-guild moor is drawn whole.
+    isle: { radius: 11.7, squareness: 2.1, coves: 0.05, heads: 0.05, seed: 5 },
+    tracedCoast: true,
+    rings: [{ radius: 5, style: "circle", marks: [{ x: 5, y: 2, c: "o" }] }],
+    gimmicks: { circle: { rush: 17, band: [4, 10], call: true } },
+    spawnBand: [6, 10],
+    farSpawns: { band: [11, 99], share: 0.3 },
+    wisps: 3,
+    rows: [],
+    fullRows: MOOR_ROWS,
+    fourRows: MOOR_ROWS,
   },
   {
     id: "blossom-garden",

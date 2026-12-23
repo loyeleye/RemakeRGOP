@@ -39,6 +39,7 @@ style is drawn along one side and turned 90° for the others, so it is fair to 2
 | gates | pillars all round, a 3-wide gate mid-side | tight | Old Bastion (radius 6) |
 | open | gates plus open corners | loose | Crystal Spire, Blossom Garden, Fairy Ring |
 | diagonals | mid-sides walled, corners open | medium | Tidepool Steps, Cascade Falls |
+| circle | no archways: eight standing stones, open ground between | easy | Misty Stones (new) |
 | pillared | open, with a lone pillar on each corner | medium | Misty Stones, Castle Rise |
 | pinwheel | gates pushed off centre, the same way round | medium, no straight shot across | Ember Quarry, Night Glade |
 | great tree | no archways: four roots stand round the brazier, open between | easy, watch for the stags | Night Glade (new) |
@@ -157,6 +158,7 @@ get it back as usual, and drops out of the average until they touch it again.
 | Cascade Falls | The stream runs clockwise round the brazier: a loose wisp on water drifts a tile a tick along it. |
 | Ember Quarry | Vents (`^`) in a pinwheel on each arm erupt every 5 ticks: a wisp sitting on one is thrown 6 tiles toward the brazier, out of every staff's grip. |
 | Castle Rise | Portcullises (`=`) in the east and west archways open for 10 ticks, then those shut and the north and south ones open. A shut portcullis is a wall. |
+| Misty Stones (new) | The lit circle. Every wisp banked, by any guild, lights one of eight standing stones. All eight lit starts a rush of 17 ticks (10 s): new wisps appear 4 to 10 tiles from the brazier, and loose wisps farther out that nobody is pulling fly in (`circle.call`). Then the stones go dark and the count starts again. Banks during a rush score as usual but light nothing. The rest of the time 70% of new wisps appear 6 to 10 tiles out and 30% anywhere from 11 to the coast. The stones never light in Bonfire, which has no banking. |
 | Misty Stones | Four mist banks drift round the brazier (a lap every 150 ticks). You can't see a wisp through or inside one from more than 2 tiles off, so you can't reach it. Walkers and wisps pass through. |
 | Moss Hollow | Moss (`&`) holds wisps back like a boulder, but you walk through it. Each fresh tap on a wisp it's holding back tears at the tuft in the way; the second tap clears it. Every 6 ticks moss spreads or takes root somewhere out in the field (the same on every side), up to 64 tufts. |
 | Old Bastion | Each closed corner of the gatehouse has a shortcut gate (`=`) that opens while someone stands on that quarter's pressure plate (`_`). The middle arches are always open, so you never need a plate to score. |
@@ -192,6 +194,7 @@ drifting particles.
 | Ember Quarry | Volcano | basalt monoliths | boulders | a volcano with lava runs, lava pools | embers |
 | Crystal Spire | Crystal | crystal clusters | small crystals | giant crystals | sparkles |
 | Cascade Falls | Cascade | monoliths | boulders | rock crags with waterfalls | mist |
+| Misty Stones (new) | Misty | tors | boulders | heather moor, pools, eight standing stones that light gold | mist |
 | Misty Stones | Misty | standing stones | standing stones | stone blocks in pools, blue mist | mist |
 | Blossom Garden | Blossom | monoliths | flower beds | giant flowers | petals |
 | Castle Rise | Castle | ramparts | boulders | a small castle, towers | |

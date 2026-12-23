@@ -8,7 +8,7 @@ import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlaye
 import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
-import { armOffspringSfx, beamSound, offspringSounds } from "./offspringSfx.js";
+import { armOffspringSfx, circleSounds, beamSound, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
@@ -82,6 +82,7 @@ function onServer(m: ServerMsg) {
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
+      circleSounds(prevSnap, m.snap);
       for (const b of m.snap.banks) bankFlash(b.guild);
       renderHud();
       break;
@@ -784,16 +785,19 @@ function renderHud() {
   const tide = shrineFor(room.shrine, room.teams, room.seed).gimmicks.tide;
   const bars = shrineFor(room.shrine, room.teams, room.seed).gimmicks.sandbars;
   const tideNote = bars && s && room.phase === "playing" ? ` · ${sandbarsFlooded(s.tick, bars) ? "high" : "low"} tide ${Math.ceil((tideTurnsIn(s.tick, bars) * tickMs) / 1000)}s` : tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
+  // The lit circle: how many stones are lit, or how long the rush has left.
+  const circle = room.phase === "playing" ? s?.circle : undefined;
+  const circleNote = !circle ? "" : circle.rush ? ` · Rush! ${Math.max(1, Math.round((circle.rush * tickMs) / 1000))}` : ` · Stones ${circle.lit}/8`;
   $("ticks").textContent =
     room.phase === "loading"
       ? ""
       : room.phase === "countdown"
       ? `Starts in ${room.countdown}`
       : m?.mode === "score"
-        ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
+        ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
         : m?.mode === "lastlight"
-          ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
-          : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}`;
+          ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
+          : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}${circleNote}`;
   const p = s?.players.find((q) => q.id === me);
   $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").classList.toggle("push", p?.mode === "push");
