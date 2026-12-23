@@ -41,6 +41,8 @@ export interface Theme {
   valley?: boolean;
   /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
   quarry?: boolean;
+  /** A broken star fort, which draws its own ground, walls and bastions (bastion.ts). */
+  fort?: boolean;
   /** A hillside observatory round a sunken sundial, with its own ground and kit (observatoryView.ts, models/sundial-court). */
   observatory?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
@@ -361,6 +363,27 @@ export const THEMES: Record<string, Theme> = {
         add(d.group, makeCrystals(1.6 + (i % 3) * 1.1, "#ff7ad9", i * 3), p.x, 0, p.z);
       }
       add(d.group, makeCrystals(7, "#ff6ad2", 99), d.ring(NORTH, 4).x, 0, d.ring(NORTH, 4).z);
+      d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
+    },
+  },
+  // The new Crystal Spire. Its floor, ledges, shell, mirrors and great spire are drawn by geodeView.ts.
+  "crystal-geode": {
+    name: "Crystal",
+    floor: "crystal-spire",
+    grass: "#a78bb4",
+    soil: "#8c6f8e",
+    rock: "#776a84",
+    sky: { ...DAY_SKY, haze: "#ecd0ee", below: "#7a7fe0" },
+    fog: "#cdb8ec",
+    clouds: "#fff2fa",
+    hemi: ["#f6e6ff", "#7a6080", 1.1],
+    sun: ["#fff1e2", 2.8],
+    exposure: 0.95,
+    wall: "crystal",
+    boulder: "smallcrystal",
+    particles: "sparkles",
+    scatter: (size, seed) => makeCrystals(size, "#ff7ad9", seed),
+    decorate(d) {
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
     },
   },
@@ -714,6 +737,26 @@ export const THEMES: Record<string, Theme> = {
       }
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(3 + i, "#c8f0ff", i * 13, true), 0, 0, 0));
     },
+  },
+  // The new Old Bastion: a ruined star fort at sunset. Its ground, walls and bastions are drawn by bastion.ts.
+  "bastion-star": {
+    name: "Bastion",
+    floor: "old-bastion",
+    grass: "#9a9a4c",
+    soil: "#8a5a3a",
+    rock: "#8c5a45",
+    sky: { zenith: "#3a4a92", sky: "#c98a80", haze: "#f2b98a", below: "#8a6494", stars: 0 },
+    fog: "#e0a884",
+    clouds: "#ffe2c8",
+    hemi: ["#ffe6d2", "#6a5058", 1.15],
+    sun: ["#ffc68a", 2.9],
+    exposure: 1,
+    wall: "rampart",
+    boulder: "boulder",
+    fort: true,
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 3 ? makeTower(size * 0.3, seed) : makeStoneBlock(size * 0.5, seed)),
+    decorate() {},
   },
   "old-bastion": {
     name: "Bastion",

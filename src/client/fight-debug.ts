@@ -92,8 +92,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 }
 
 const CSS = `
-#fdbg-btn { position: fixed; top: 52px; left: 8px; z-index: 30; font: 600 12px system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; border: 1px solid #ffffff44; background: #14121ccc; color: #f1e6c8; cursor: pointer; }
-#fdbg { position: fixed; top: 52px; left: 8px; z-index: 31; width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 70px); overflow-y: auto; background: #0e0c14f2; color: #e8e0cc; border: 1px solid #ffffff33; border-radius: 10px; font: 13px/1.35 system-ui, sans-serif; padding: 8px 10px 12px; box-sizing: border-box; }
+#fdbg-btn { position: fixed; top: 100px; left: 8px; z-index: 30; font: 600 12px system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; border: 1px solid #ffffff44; background: #14121ccc; color: #f1e6c8; cursor: pointer; }
+#fdbg { position: fixed; top: 100px; left: 8px; z-index: 31; width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 118px); overflow-y: auto; background: #0e0c14f2; color: #e8e0cc; border: 1px solid #ffffff33; border-radius: 10px; font: 13px/1.35 system-ui, sans-serif; padding: 8px 10px 12px; box-sizing: border-box; }
 #fdbg[hidden], #fdbg-btn[hidden] { display: none; }
 #fdbg h3 { margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #d9b86a; }
 #fdbg .fd-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
