@@ -118,6 +118,30 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  "tidepool-tide": {
+    name: "Lagoon",
+    floor: "tidepool-steps",
+    grass: "#dcc788",
+    soil: "#9a6d42",
+    rock: "#7d5a3c",
+    sky: { ...DAY_SKY, zenith: "#0f6bc4", sky: "#3fa6e8", haze: "#a8dcf4", below: "#63b4e6" },
+    fog: "#a6d2f0",
+    clouds: "#e6f3fb",
+    hemi: ["#d8f0ff", "#8a7a50", 1.2],
+    sun: ["#fff4dc", 3.1],
+    exposure: 1,
+    wall: "monolith",
+    boulder: "boulder",
+    particles: null,
+    scatter: (size, seed) => makePalm(size * 1.5, seed),
+    decorate(d) {
+      // Its beach is dressed from the board itself (addBeach in view3d.ts).
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, makePalm(2 + k * 0.5, i * 4 + k), Math.cos(k * 2.6 + i) * t.r * 0.45, 0, Math.sin(k * 2.6 + i) * t.r * 0.4);
+        bushes(t.group, t.r, "#4fa83a", i);
+      });
+    },
+  },
   "ember-quarry": {
     name: "Volcano",
     floor: "volcano",

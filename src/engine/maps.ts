@@ -61,6 +61,8 @@ export interface ShrineDef {
    * tiles), shared by all guilds and picked at random. Default SPAWN_BAND.
    */
   spawnBand?: [number, number];
+  /** Wisps appear over water and sandbars in that band too, as often as on dry floor. */
+  spawnWet?: boolean;
   /** The shrine's own trick, if any. */
   gimmicks?: Gimmicks;
   /** A share of wisps (0..1) that appear in a second, farther band instead. */
@@ -114,6 +116,11 @@ export interface Gimmicks {
    * tile a tick toward the brazier; while it goes out, away from it.
    */
   tide?: number;
+  /**
+   * Sandbars (`u`): dry ground for `low` ticks, then under water for `high`, and round again, starting
+   * dry. Whoever stands on one when it floods floats to the nearest dry ground. The tide never moves a wisp.
+   */
+  sandbars?: { low: number; high: number };
   /** Pools are linked moon ponds: a wisp flying into one comes out of its mirror image across the brazier. */
   ponds?: boolean;
   /** Pools are streams running clockwise round the brazier: a loose wisp on one is carried a tile a tick. */
@@ -649,6 +656,51 @@ export const SHRINE_DEFS: ShrineDef[] = [
       " ......~~~.................~~~....   ",
       "  ..1..~~~.................~~~..2..  ",
       "  .................",
+    ],
+  },
+  {
+    // The rebuilt Tidepool Steps. The one above stays as it is: story mode plays on it.
+    id: "tidepool-tide",
+    name: "Tidepool Steps: New Tide",
+    blurb: "A lagoon open to the sea, with the fire on an islet in the middle. Two paths of stepping stones are always dry, and you can always wade the two shallow creeks. At low tide four sandbars are too, so run straight in. At high tide they flood, and the water floats you to dry sand. Wisps cross the water either way: pull them in from wherever you stand.",
+    rings: [],
+    gimmicks: { sandbars: { low: 15, high: 15 } },
+    spawnBand: [6, 10],
+    spawnWet: true,
+    rows: [],
+    // Drawn whole at play size, and the same turned half round. The three rocks by each wreck make a nook: a wisp in it is
+    // ten steps from the islet, but at low tide the end of a sandbar, three steps off, has a clear line in.
+    // Two guilds only until the four-guild board is drawn.
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXX......XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXX......##...XXXXXXXXXXXXXX",
+      "XXXXXXXXX......####....o.XXXXXXXXXX",
+      "XXXXXXXX......#............XXXXXXXX",
+      "XXXXXX.........##...........XXXXXXX",
+      "XXXXX.......~~~~~~~~~~uu.....XXXXXX",
+      "XXXX.......u~~~~~~~~~uuuu.....XXXXX",
+      "XXX.o.....uuuu~~~~~~uuuu~~...o.XXXX",
+      "XX.......~uuuuu.....uuu~~~......XXX",
+      "X.......~~~~uu.......u~~~~~......XX",
+      "X......~~~~~~.........~~~~~~.....XX",
+      "X...1...........BBB...........2...X",
+      "X..11...........BBB...........22..X",
+      "X...1...........BBB...........2...X",
+      "XX.....~~~~~~.........~~~~~~......X",
+      "XX......~~~~~u.......uu~~~~.......X",
+      "XXX......~~~uuu.....uuuuu~.......XX",
+      "XXXX.o...~~uuuu~~~~~~uuuu.....o.XXX",
+      "XXXXX.....uuuu~~~~~~~~~u.......XXXX",
+      "XXXXXX.....uu~~~~~~~~~~.......XXXXX",
+      "XXXXXXX...........##.........XXXXXX",
+      "XXXXXXXX............#......XXXXXXXX",
+      "XXXXXXXXXX.o....####......XXXXXXXXX",
+      "XXXXXXXXXXXXXX...##......XXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX......XXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
   },
   {
@@ -1969,6 +2021,8 @@ const TILE_OF: Record<string, Tile> = {
   // A thin hedge, and a teleport stone.
   m: Tile.Hedge,
   O: Tile.Stone,
+  // A sandbar: dry at low tide.
+  u: Tile.Sandbar,
 };
 
 const SWAP: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
@@ -2073,7 +2127,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */
