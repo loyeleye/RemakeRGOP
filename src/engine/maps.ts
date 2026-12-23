@@ -1149,9 +1149,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The redesign of Castle Rise, beside the old one while Ladi tries it.
+    // The redesign of Castle Rise (Ladi, 23 Dec).
     id: "castle-keep",
-    name: "Castle Rise (new)",
+    name: "Castle Rise",
     blurb: "A castle in the sky, with the fire in its inner yard. The gold gates, east and west, open for 6 seconds, then the blue ones, north and south. The stairs over the wall are always open, and you can pull a wisp over the wall anywhere.",
     tracedCoast: true,
     rings: [],
@@ -2830,6 +2830,7 @@ export const REPLACED_BY: Record<string, string> = {
   "misty-stones": "misty-moor",
   "blossom-garden": "blossom-lawn",
   "night-glade": "night-wood",
+  "castle-rise": "castle-keep",
 };
 
 /** Is this map on the lobby's list for a room of this many guilds? An old map is not, where its new version seats them. */
