@@ -2507,7 +2507,9 @@ export class World {
         // On the islands the same shade lies at the foot of every bank: the ground below a higher tier is dark for a
         // tile and a half out from it, which is what shows from above that the tier stands over it.
         if (plan.isles) {
-          const lv = (tx: number, ty: number) => { const t = tx >= 0 && ty >= 0 && tx < W && ty < H ? b.tiles[ty * W + tx] : undefined; return t === Tile.Peak ? 2 : t === Tile.High ? 1 : t === Tile.Stair ? -1 : 0; };
+          const lv0 = (tx: number, ty: number) => { const t = tx >= 0 && ty >= 0 && tx < W && ty < H ? b.tiles[ty * W + tx] : undefined; return t === Tile.Peak ? 2 : t === Tile.High ? 1 : t === Tile.Stair ? -1 : 0; };
+          // (A teleporter's stone counts as the ground round it: no bank, so no shade.)
+          const lv = (tx: number, ty: number) => (b.tiles[ty * W + tx] === Tile.Stone ? Math.max(lv0(tx + 1, ty), lv0(tx - 1, ty), lv0(tx, ty + 1), lv0(tx, ty - 1)) : lv0(tx, ty));
           const own = lv(ix, iy);
           if (own >= 0)
             for (let ty = iy - 2; ty <= iy + 2; ty++)
@@ -2629,6 +2631,15 @@ export class World {
     // on the ground (groundY) and the ground's own mesh read the same table, so nothing floats or sinks.
     let rise = new Float32Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rise[y * W + x] = peak(x, y) ? (plan.isles ? 3.0 : 2.24) : high(x, y) ? (plan.isles ? 1.5 : 1.12) : tl(x, y) === Tile.Low ? -0.7 : tl(x, y) === Tile.Water ? -0.6 : 0;
+    // A teleporter's stone is its own kind of tile, with no tier of its own: it stands at the height of the ground round
+    // it. (On Lighthouse Point's upper tiers each one sat at the bottom of a pit cut down to the shore's level.)
+    for (let y = 1; y < H - 1; y++)
+      for (let x = 1; x < W - 1; x++) {
+        if (tl(x, y) !== Tile.Stone) continue;
+        let top = -Infinity;
+        for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (tl(x + ex, y + ey) !== Tile.Stone && tl(x + ex, y + ey) !== Tile.Stair) top = Math.max(top, rise[(y + ey) * W + x + ex]!);
+        if (top > -Infinity) rise[y * W + x] = top;
+      }
     // A staircase climbs between the tiers it joins: halfway between the lowest and highest ground round it.
     for (let y = 2; y < H - 2; y++)
       for (let x = 2; x < W - 2; x++) {
@@ -3298,7 +3309,8 @@ export class World {
     // climbs: that gap, and the easy slope through it, is the path.
     if (plan.isles) {
       const rocks: THREE.Matrix4[] = [];
-      const lv = (x: number, y: number) => b.level(pt(x, y));
+      // (A teleporter's stone has no tier of its own: it counts as the ground round it, so no rocks ring it.)
+      const lv = (x: number, y: number): number => (tl(x, y) === Tile.Stone ? Math.max(...([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([ex, ey]) => (tl(x + ex, y + ey) === Tile.Stone ? 0 : b.level(pt(x + ex, y + ey))))) : b.level(pt(x, y)));
       const byStair = (x: number, y: number) => {
         for (let ey = -1; ey <= 1; ey++) for (let ex = -1; ex <= 1; ex++) if (tl(x + ex, y + ey) === Tile.Stair) return true;
         return false;
@@ -3393,9 +3405,12 @@ export class World {
     lay("fire-basket", baskets);
     lay("lighthouse-point/lantern-tower", towers);
     // The heart of the cross: the festival bonfire, a great stack of timber, where the stone brazier stands on other maps.
-    lay("bonfire", [{ x: this.worldX(b, c.x), z: this.worldZ(b, c.y), sx: 2.2, sy: 2.2, sz: 2.2 }]);
+    // (Lighthouse Point's middle is the lighthouse island's top tier, raised ground: the fire stands on it, not at sea level
+    // inside the hill, where all but a few sparks of it was buried (Ladi, 22 Dec). Smaller there, to sit between the tower's legs.)
+    const fireSize = plan.isles ? 1.25 : 2.2;
+    lay("bonfire", [{ x: this.worldX(b, c.x), y: this.groundY(b, c.x, c.y), z: this.worldZ(b, c.y), sx: fireSize, sy: fireSize, sz: fireSize }]);
     // Its firelight reaches only a few tiles: the plaza round it is dark, and no safer for the fire (Ladi, 21 Dec).
-    pools.push([c.x, c.y, 5, "rgba(255,150,70,0.35)"]);
+    pools.push(plan.isles ? [c.x, c.y, 8, "rgba(255,160,70,0.95)"] : [c.x, c.y, 5, "rgba(255,150,70,0.35)"]);
 
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
     // It is a disc with the field cut out of it, so that none of it lies under the field: seen from far off (the
@@ -6840,6 +6855,8 @@ export class World {
     const c = b.center;
     const cx = this.worldX(b, c.x);
     const cz = this.worldZ(b, c.y);
+    // The height of the ground at the middle: 0 on a level map, the top tier on Lighthouse Point. The fire and its light stand on it.
+    const lift = this.groundY(b, c.x, c.y);
     const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
     // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
     for (const [r, h] of shrine.gimmicks.harvest ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
@@ -6854,17 +6871,18 @@ export class World {
     this.brazierSlot.visible = !shrine.gimmicks.harvest;
     this.refreshBrazier();
     const fire = particles(this.low ? 140 : 260, "#ffb347", "#ff3a10", 0.8, 2.4, 0.4, 0.75);
-    fire.position.set(cx, 2.3, cz);
+    fire.position.set(cx, lift + (lift ? 0.5 : 2.3), cz);
     this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     g.add(fire);
     const embers = particles(this.low ? 60 : 140, "#ffb060", "#ff5020", 0.35, 14, 2.2, 1.2);
-    embers.position.set(cx, 2.3, cz);
+    embers.position.set(cx, lift + (lift ? 0.7 : 2.3), cz);
     const eu = (embers.material as THREE.ShaderMaterial).uniforms.uTime as { value: number };
     const slow = { get value() { return eu.value; }, set value(v: number) { eu.value = v * 0.35; } };
     this.timeUniforms.push(slow);
     g.add(embers);
-    const fireGlow = glowSprite("#ff7a20", 2.6, 0.3);
-    fireGlow.position.set(cx, 3.0, cz);
+    // (Under the lighthouse the fire is low between the legs, seen through them: a broad bright glow marks it from across the tier.)
+    const fireGlow = lift ? glowSprite("#ff8a30", 5.2, 0.55) : glowSprite("#ff7a20", 2.6, 0.3);
+    fireGlow.position.set(cx, lift + (lift ? 1.3 : 3.0), cz);
     g.add(fireGlow);
     this.brazierFlames = [fire, embers, fireGlow];
     const pillarU = { value: 0 };
@@ -6882,15 +6900,15 @@ export class World {
         fog: false,
       }),
     );
-    pillar.position.set(cx, 14.5, cz);
+    pillar.position.set(cx, lift + 14.5, cz);
     g.add(pillar);
-    this.brazierLight.position.set(cx, 4.2, cz);
+    this.brazierLight.position.set(cx, lift + (lift ? 1.8 : 4.2), cz);
 
     // The banking rim: a glowing square of runes 5x5 around the centre.
     const s = 2.5;
     const pts = [
       [-s, -s], [s, -s], [s, -s], [s, s], [s, s], [-s, s], [-s, s], [-s, -s],
-    ].map(([px, pz]) => new THREE.Vector3(cx + px!, 0.03, cz + pz!));
+    ].map(([px, pz]) => new THREE.Vector3(cx + px!, lift + 0.03, cz + pz!));
     this.rim = new THREE.LineSegments(
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({ color: "#ffcf8a", transparent: true, opacity: 0.8 }),
@@ -6901,7 +6919,7 @@ export class World {
       new THREE.MeshBasicMaterial({ color: "#ff9a3a", transparent: true, opacity: 0.08, depthWrite: false }),
     );
     rimFill.rotation.x = -Math.PI / 2;
-    rimFill.position.set(cx, 0.025, cz);
+    rimFill.position.set(cx, lift + 0.025, cz);
     g.add(rimFill);
   }
 
