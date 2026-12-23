@@ -65,6 +65,8 @@ export interface ShrineDef {
   gimmicks?: Gimmicks;
   /** A share of wisps (0..1) that appear in a second, farther band instead. */
   farSpawns?: { band: [number, number]; share: number };
+  /** Wisps appear on high ground too, not only on the floor. */
+  highSpawns?: boolean;
   /** A share of wisps (0..1) appear on the market tiles (`z`) instead: the bazaars of a town. */
   marketShare?: number;
   /** The most wisps one walk-in court (a joined patch of market tiles) holds at once. */
@@ -120,6 +122,12 @@ export interface Gimmicks {
   current?: "swirl";
   /** Vents erupt every this many ticks, flinging a wisp on one up to 6 tiles toward the brazier. */
   vents?: number;
+  /**
+   * Blowholes: 3x3 vents that throw whoever and whatever stands on them to a set spot. Each one blows every
+   * `every` ticks and rumbles for the last `warn` of them. `at` is [vent x, vent y, landing x, landing y, phase],
+   * from the centre: a vent blows on the ticks where tick % every === phase.
+   */
+  blowholes?: { every: number; warn: number; at: [number, number, number, number, number][] };
   /** Portcullises change every this many ticks: east and west gates open while north and south are shut, then the other way. */
   portcullis?: number;
   /** Side doors (`=`) in a town wall: the north one stands open for this many ticks, then the south one, never both. */
@@ -681,6 +689,61 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "     ..........................      ",
       "     ..............",
     ],
+  },
+  {
+    // A plain playable test of the redesign, beside the live map until Ladi has played it (23 Dec).
+    id: "ember-quarry-test",
+    name: "Ember Quarry (test)",
+    blurb: "An old quarry cut into a hot mountain, its fire on a pillar over open sky. Four blowholes on the outer ledge rumble, then throw whoever and whatever stands on them across, to land beside the fire.",
+    rows: [],
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXUUUXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXUUUUUUUUXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXUUUUUoUUUUUUoUUXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXUUUUUUUUU.....UUUUXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXUUUUUUUU..:::...UUUUUXXXXXXXXXXXX",
+      "XXXXXXXXXXXUUUUUU.....:::....UUUUUXXXXXXXXXXX",
+      "XXXXXXXXXX#UUUSS....::::::....UUUUUUXXXXXXXXX",
+      "XXXXXXXXXUUUUSS.....::::::...SSUUUUUUXXXXXXXX",
+      "XXXXXXXXXUUUUUo....:::::::...SSUUUUUUUXXXXXXX",
+      "XXXXXXXXUUUUU.................UUUUUUUUUXXXXXX",
+      "XXXXXXXUUUUUU.................U##UUUUUUXXXXXX",
+      "XXXXXXUUUUUUU..................UUUUUUUUXXXXXX",
+      "XXXXXUUUUUUUU.#.....:::::......UUUUUUUUUXXXXX",
+      "XXXXUUUUUUUUSS#....:::::::......UUUUUUUUXXXXX",
+      "XXXUUUoUUUUUSS.....:::::::......SSUUUU#UUXXXX",
+      "XXXUUUUUUUUUUo.....::BBB::......SSUUUU#UUUXXX",
+      "XXXUUUUUU1UUU......::BBB::......UUU2UUUUUUXXX",
+      "XXXUUU#UUUUSS......::BBB::.....oUUUUUUUUUUXXX",
+      "XXXXUU#UUUUSS......:::::::.....SSUUUUUoUUUXXX",
+      "XXXXXUUUUUUUU......:::::::....#SSUUUUUUUUXXXX",
+      "XXXXXUUUUUUUUU......:::::.....#.UUUUUUUUXXXXX",
+      "XXXXXXUUUUUUUU..................UUUUUUUXXXXXX",
+      "XXXXXXUUUUUU##U.................UUUUUUXXXXXXX",
+      "XXXXXXUUUUUUUUU.................UUUUUXXXXXXXX",
+      "XXXXXXXUUUUUUUSS...:::::::....oUUUUUXXXXXXXXX",
+      "XXXXXXXXUUUUUUSS...::::::.....SSUUUUXXXXXXXXX",
+      "XXXXXXXXXUUUUUU....::::::....SSUUU#XXXXXXXXXX",
+      "XXXXXXXXXXXUUUUU....:::.....UUUUUUXXXXXXXXXXX",
+      "XXXXXXXXXXXXUUUUU...:::..UUUUUUUUXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXUUUU.....UUUUUUUUUXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXUUoUUUUUUoUUUUUXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXUUUUUUUUXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXUUUXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    ],
+    rings: [],
+    highSpawns: true,
+    farSpawns: { band: [11, 99], share: 0.2 },
+    gimmicks: {
+      // Two pairs, half a turn apart: north-west and south-east, then north-east and south-west.
+      blowholes: { every: 10, warn: 3, at: [[-13, -6, 6, 3, 0], [13, 6, -6, -3, 0], [13, -5, -6, 3, 5], [-13, 5, 6, -3, 5]] },
+    },
   },
   {
     id: "crystal-spire",
@@ -2071,9 +2134,10 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
     const d = board.bankFlow();
     for (let i = 0; i < tiles.length; i++) if (tiles[i] === Tile.Floor && d[i]! >= 2 * every && d[i]! % every === 0) tiles[i] = Tile.Glyph;
   }
+  const field = (band: [number, number]) => [...spawnField(board, band), ...(def.highSpawns ? spawnField(board, band, Tile.High) : [])];
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: field(def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? field(def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */

@@ -1,0 +1,145 @@
+import { describe, expect, it } from "vitest";
+import { Mover, Tile, cheb, pt } from "../src/engine/board.js";
+import { BOT_HARD, botCommand } from "../src/engine/bot.js";
+import { BLOW_FLIGHT, Game, blowIn, blowholesOf } from "../src/engine/game.js";
+import { shrineFor } from "../src/engine/maps.js";
+
+const shrine = shrineFor("ember-quarry-test", 2);
+const holes = blowholesOf(shrine), { every } = shrine.gimmicks.blowholes!;
+const round = (seed = 1) => new Game(shrine, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], seed);
+/** Run to the tick before a vent blows, with nothing but player 1 near it. */
+const upTo = (g: Game, phase: number) => {
+  while (blowIn(g.tick + 1, every, phase) !== 0 || g.tick < 1) g.step();
+};
+
+describe("blowholes", () => {
+  it("throws whoever stands on one, tile for tile, and an order given in the air is carried out on landing", () => {
+    const g = round(), h = holes[0]!, p = g.players[0]!;
+    upTo(g, h.phase);
+    p.pos = pt(h.pos.x + 1, h.pos.y - 1);
+    g.step();
+    const land = pt(h.to.x + 1, h.to.y - 1);
+    expect(p.pos).toEqual(land);
+    expect(g.aloft(p)).toBe(true);
+    const seen = g.snapshot().players[0]!;
+    expect([seen.px, seen.py, seen.fly]).toEqual([h.pos.x + 1, h.pos.y - 1, [0, BLOW_FLIGHT]]);
+    g.command(1, { action: { kind: "walk", to: pt(land.x + 2, land.y) } });
+    g.step();
+    expect(p.pos).toEqual(land);
+    const down = g.snapshot().players[0]!;
+    expect([down.x, down.y]).toEqual([land.x, land.y]);
+    g.step();
+    expect(g.aloft(p)).toBe(false);
+    expect(p.pos).toEqual(pt(land.x + 2, land.y));
+    expect(g.snapshot().players[0]!.fly).toBeUndefined();
+  });
+
+  it("throws any wisp on it, loose or held, out of every grip, and no staff can touch it in the air", () => {
+    for (const held of [false, true]) {
+      const g = round(), h = holes[0]!, w = g.wisps.find((o) => o.guild === 0)!, p = g.players[0]!;
+      upTo(g, h.phase);
+      w.pos = pt(h.pos.x, h.pos.y);
+      w.target = null;
+      p.pos = pt(h.pos.x, h.pos.y + 4);
+      if (held) {
+        w.holder = p.id;
+        w.target = p.pos;
+        w.touched = true;
+        p.action = { kind: "staff", wisp: w.id };
+      }
+      g.step();
+      expect(w.pos).toEqual(h.to);
+      expect(p.action.kind).toBe("idle");
+      expect(w.target).toBeNull();
+      expect(g.canAffect(p, w)).toBe(false);
+      for (let i = 0; i < BLOW_FLIGHT; i++) g.step();
+      expect(g.canAffect(p, w)).toBe(true);
+      expect(w.pos).toEqual(h.to);
+    }
+  });
+
+  it("leaves people and wisps beside the mouth where they are", () => {
+    const g = round(), h = holes[0]!, w = g.wisps[0]!, p = g.players[0]!;
+    upTo(g, h.phase);
+    p.pos = pt(h.pos.x + 2, h.pos.y);
+    w.pos = pt(h.pos.x, h.pos.y + 2);
+    w.target = null;
+    g.step();
+    expect(p.pos).toEqual(pt(h.pos.x + 2, h.pos.y));
+    expect(w.pos).toEqual(pt(h.pos.x, h.pos.y + 2));
+  });
+});
+
+describe("the Ember Quarry test map", () => {
+  const b = shrine.board, c = b.center;
+
+  it("is the same for both guilds: the south half is the north half turned round", () => {
+    const n = b.tiles.length;
+    for (let i = 0; i < n; i++) expect(b.tiles[i]).toBe(b.tiles[n - 1 - i]);
+    for (const h of holes) expect(holes.some((o) => o.phase === h.phase && o.pos.x === 2 * c.x - h.pos.x && o.pos.y === 2 * c.y - h.pos.y && o.to.x === 2 * c.x - h.to.x && o.to.y === 2 * c.y - h.to.y)).toBe(true);
+  });
+
+  it("strands nobody: all the ground is joined on foot, and every throw lands on open floor off the fire", () => {
+    const start = shrine.starts[0]![0]!, seen = new Set([`${start.x},${start.y}`]), q = [start];
+    for (const p of q)
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const to = pt(p.x + dx, p.y + dy), k = `${to.x},${to.y}`;
+        if (seen.has(k) || !b.canStep(p, dx, dy, Mover.Walker)) continue;
+        seen.add(k);
+        q.push(to);
+      }
+    b.tiles.forEach((_, i) => {
+      const p = pt(i % b.width, Math.floor(i / b.width));
+      if (b.passable(p, Mover.Walker)) expect(seen.has(`${p.x},${p.y}`), `${p.x - c.x},${p.y - c.y}`).toBe(true);
+    });
+    for (const h of holes)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const from = pt(h.pos.x + dx, h.pos.y + dy), to = pt(h.to.x + dx, h.to.y + dy);
+          expect(b.tile(from)).toBe(Tile.High);
+          expect(b.tile(to)).toBe(Tile.Floor);
+          expect(b.inBankZone(to)).toBe(false);
+        }
+  });
+
+  it("has wisps appear on the ledge as well as the floor, 6 to 10 tiles out", () => {
+    const kinds = new Set(shrine.spawnField.map((p) => b.tile(p)));
+    expect(kinds).toEqual(new Set([Tile.Floor, Tile.High]));
+    for (const p of shrine.spawnField) {
+      const d = Math.hypot(p.x - c.x, p.y - c.y);
+      expect(d >= 6 && d <= 10).toBe(true);
+    }
+  });
+
+  it("is played by bots to the end of a round, and they score", () => {
+    const js = [0, 1, 2, 3].map((i) => ({ id: i + 1, guild: (i % 2) as 0 | 1, name: `b${i}` }));
+    const g = new Game(shrine, js, 4);
+    let x = 7;
+    const rand = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
+    while (!g.finished) {
+      for (const j of js) {
+        const cmd = botCommand(g, j.id, BOT_HARD, rand);
+        if (cmd) g.command(j.id, cmd);
+      }
+      g.step();
+    }
+    expect(g.scores[0]! + g.scores[1]!).toBeGreaterThan(10);
+  });
+
+  it("a bot with a long way to go waits on a vent that gets it there sooner", () => {
+    const g = round(), h = holes[0]!, me = g.players[0]!;
+    while (blowIn(g.tick, every, h.phase) !== 1) g.step();
+    me.pos = pt(h.pos.x, h.pos.y);
+    // Its only wisps lie past the landing spot, on the far side of the fire.
+    g.wisps.filter((w) => w.guild === 0).forEach((w, i) => ((w.pos = pt(c.x + 12, c.y + 4 + i)), (w.target = null)));
+    let flew = false;
+    for (let i = 0; i < 6 && !flew; i++) {
+      const cmd = botCommand(g, 1, { ...BOT_HARD, sloppiness: 0, lapse: 0, wait: undefined }, () => 0.5);
+      if (cmd) g.command(1, cmd);
+      g.step();
+      flew = g.aloft(me);
+    }
+    expect(flew).toBe(true);
+    expect(cheb(me.pos, h.to)).toBeLessThanOrEqual(1);
+  });
+});

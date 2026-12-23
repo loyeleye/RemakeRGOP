@@ -7,7 +7,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
+import { BLOW_FLIGHT, BONFIRE, FOE_ENERGY, blowIn, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
 import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
@@ -135,6 +135,44 @@ function off(game: Game, p: Pt): string {
 }
 
 export function botCommand(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
+  const cmd = decide(game, id, style, rand);
+  return game.blowholes.length ? rideBlowhole(game, id, cmd) : cmd;
+}
+
+/** How many ticks sooner a blowhole has to get a bot there before it takes one instead of walking. */
+const RIDE_WORTH = 2;
+
+/**
+ * On a long walk, take a blowhole when that gets there sooner: walk to the nearest corner of its mouth, wait for it to
+ * blow, and go on from the landing. It is worked out afresh each tick, so a bot whose plans change just walks off again.
+ */
+function rideBlowhole(game: Game, id: number, cmd: Command | null): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me || game.aloft(me)) return cmd;
+  const act = cmd?.action ?? me.action;
+  if (act.kind !== "walk") return cmd;
+  const b = game.board, { every } = game.shrine.gimmicks.blowholes!;
+  const ticks = (from: Pt, to: Pt) => (samePt(from, to) ? 0 : Math.ceil(b.walkPath(from, to).length / 2));
+  const onFoot = ticks(me.pos, act.to);
+  if (onFoot < BLOW_FLIGHT + RIDE_WORTH + 2) return cmd;
+  let best: { to: Pt; cost: number } | null = null;
+  for (const h of game.blowholes) {
+    const step = pt(Math.max(-1, Math.min(1, me.pos.x - h.pos.x)), Math.max(-1, Math.min(1, me.pos.y - h.pos.y)));
+    const stand = pt(h.pos.x + step.x, h.pos.y + step.y), land = pt(h.to.x + step.x, h.to.y + step.y);
+    const there = ticks(me.pos, stand);
+    if (there + BLOW_FLIGHT + RIDE_WORTH > onFoot) continue;
+    // It has to be on the vent by the end of a tick, for the blow on the next one or a later one.
+    const blows = there + 1 + blowIn(game.tick + there + 1, every, h.phase);
+    const cost = blows + BLOW_FLIGHT + ticks(land, act.to);
+    if (cost + RIDE_WORTH <= onFoot && (!best || cost < best.cost)) best = { to: stand, cost };
+  }
+  if (!best) return cmd;
+  note(game, id, { intent: `ride the blowhole at ${off(game, best.to)}` });
+  if (samePt(me.pos, best.to)) return { ...cmd, action: { kind: "idle" } };
+  return { ...cmd, action: { kind: "walk", to: best.to } };
+}
+
+function decide(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
   const me = game.players.find((p) => p.id === id);
   if (!me) return null;
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
@@ -158,7 +196,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (!team) note(game, id, { role: "solo", half: undefined, home: undefined, team: undefined });
   if (style.lapse && rand() < style.lapse) {
     if (!team) note(game, id, { intent: "lapse: a Medium move" });
-    return botCommand(game, id, BOT_MEDIUM, rand);
+    return decide(game, id, BOT_MEDIUM, rand);
   }
   const c = game.board.center;
   const live = (w: Wisp) => !game.board.inBankZone(w.pos);
@@ -2224,7 +2262,8 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const theirs = (p: Pt) => along(p) * half!.side <= -1;
 
   // The court tiles on my half, inside the archways and off the rim.
-  const inner = Math.min(...game.shrine.rings.map((r) => r.radius));
+  // (A map with no archways plays as if they stood at the usual 5 tiles: with none at all this would search without end.)
+  const inner = Math.min(...(game.shrine.rings.length ? game.shrine.rings.map((r) => r.radius) : [5]));
   const court: Pt[] = [];
   // Inside the archways; if that's all ice (or too cramped), just outside them too.
   for (const reach of [inner - 1, inner + 2]) {

@@ -19,7 +19,8 @@ import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.j
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { Blowholes, flyLift } from "./blowholes.js";
+import { blowholesOf, TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
@@ -1238,6 +1239,26 @@ function makeBridgeSlab(x: number, z: number, spoke: boolean, seed: number, ston
 /** How far high ground stands above the floor. A forge mesa is a real cliff; a garden terrace is a step. */
 let HIGH_Y = 0.7;
 
+/** The walls and boulders that stand on high ground: those with more of it round them than floor. */
+function ledgeTiles(b: Board): Set<number> {
+  const out = new Set<number>();
+  b.tiles.forEach((t, i) => {
+    if (t !== Tile.Wall && t !== Tile.Rock) return;
+    let high = 0, low = 0;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const n = b.tile({ x: (i % b.width) + dx, y: Math.floor(i / b.width) + dy });
+        if (n === Tile.High) high++;
+        else if (n === Tile.Floor) low++;
+      }
+    if (high > low) out.add(i);
+  });
+  return out;
+}
+
+/** The quarry's steps. */
+let quarryStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null;
+
 /** A sun glyph: a gold rune set flat in the floor. */
 const GLYPH_GEO = new THREE.RingGeometry(0.12, 0.44, 8);
 const GLYPH_MAT = new THREE.MeshStandardMaterial({ color: "#ffd36a", emissive: "#ffb830", emissiveIntensity: 0.9, transparent: true, opacity: 0.95 });
@@ -1891,6 +1912,9 @@ export class World {
   /** How far out the sky's cloud puffs must keep so none lies on a wide island's ground. */
   private cloudClear = 0;
   private timeUniforms: { value: number }[] = [];
+  private blowholes: Blowholes | null = null;
+  /** Obstacles that stand up on high ground, not in a pit in it (quarry maps only), by tile. */
+  private ledged: Set<number> | null = null;
   private vents: { plume: THREE.Mesh; core: THREE.MeshStandardMaterial }[] = [];
   private gates: { grille: THREE.Group; dx: number; dy: number; lift: number }[] = [];
   private gimmicks: Shrine["gimmicks"] = {};
@@ -5918,6 +5942,7 @@ export class World {
     this.propSlots = [];
     this.seeThrough.clearPads();
     this.vents = [];
+    this.blowholes = null;
     this.plates = [];
     this.bridges = [];
     this.wheel = null;
@@ -6029,7 +6054,8 @@ export class World {
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
-    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : 0.7;
+    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : th.quarry ? 1.2 : 0.7;
+    this.ledged = th.quarry ? ledgeTiles(b) : null;
     const land = (wx: number, wy: number) => {
       const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
@@ -6359,7 +6385,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths");
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -6613,6 +6639,10 @@ export class World {
         // Harvest Cross lays its own corn, plateaus and ramps from its kit (addHarvest).
         if (shrine.gimmicks.harvest && (t === Tile.Wall || t === Tile.Stair)) continue;
         if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x) || fieldSet.has(y * W + x))) continue;
+        if (th.quarry && (t === Tile.Wall || t === Tile.Rock)) {
+          this.addQuarryPiece(b, x, y);
+          continue;
+        }
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
@@ -6656,22 +6686,24 @@ export class World {
             this.addRocks(this.shrineGroup, rocks, new THREE.Color("#4a4446"), new THREE.Color("#9a9092"));
             continue;
           }
-          if (shrine.gimmicks.maze) {
-            // In the maze the way up is a flight of four stone steps over the two tiles between the lanes.
+          if (shrine.gimmicks.maze || th.quarry) {
+            // In the maze (and the quarry) the way up is a flight of four stone steps over the two tiles between the lanes.
             let dx = 0, dy = 0, far = 0;
             for (const n of [1, 2])
               for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
                 if (!far && b.tiles[(y + ey * n) * W + x + ex * n] === Tile.High && (n === 1 || b.tiles[(y + ey) * W + x + ex] === Tile.Stair)) (dx = ex), (dy = ey), (far = n);
             if (far) {
               mazeStone ??= { top: new THREE.MeshStandardMaterial({ map: tex("textures/floor-moss-hollow.webp", 1), color: "#d8d4c4", roughness: 0.85 }), side: new THREE.MeshStandardMaterial({ map: tex("textures/floor-moss-hollow.webp", 1), color: "#6f6a5c", roughness: 0.95 }) };
-              const mats = [mazeStone.side, mazeStone.side, mazeStone.top, mazeStone.side, mazeStone.side, mazeStone.side];
+              if (th.quarry) quarryStone ??= { top: new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-ledge.webp", 0.5), color: "#fff0dc", roughness: 0.9 }), side: new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-cut.webp", 0.5), color: "#ffe6d0", roughness: 0.95 }) };
+              const stone = th.quarry ? quarryStone! : mazeStone;
+              const mats = [stone.side, stone.side, stone.top, stone.side, stone.side, stone.side];
               const first = far === 2 ? 0 : 2;
               for (let k = 0; k < 2; k++) {
                 const h = (HIGH_Y * (first + k + 1)) / 5, along = -0.25 + k * 0.5;
                 const step = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.5 : 1, h, dy ? 0.5 : 1), mats);
                 step.position.set(wx + dx * along, h / 2, wz + dy * along);
                 // A worn lip of paler stone along the front of each tread.
-                const lip = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.1 : 1.02, 0.05, dy ? 0.1 : 1.02), mazeLip ??= new THREE.MeshStandardMaterial({ color: "#e4dfcc", roughness: 0.8 }));
+                const lip = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.1 : 1.02, 0.05, dy ? 0.1 : 1.02), th.quarry ? stone.top : (mazeLip ??= new THREE.MeshStandardMaterial({ color: "#e4dfcc", roughness: 0.8 })));
                 lip.position.set(wx + dx * (along - 0.22), h + 0.012, wz + dy * (along - 0.22));
                 step.castShadow = step.receiveShadow = lip.receiveShadow = true;
                 this.shrineGroup.add(step, lip);
@@ -6817,6 +6849,14 @@ export class World {
     }
 
     for (const r of shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
+    if (th.quarry) {
+      // The fire's pillar: a column of rock standing up out of the chasm.
+      const column = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.1, 16, 9, 6), new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-cut.webp", 1), color: "#d8b8a4", roughness: 1, flatShading: true }));
+      column.position.set(this.worldX(b, b.center.x), -8.05, this.worldZ(b, b.center.y));
+      g.add(column);
+    }
+    const blow = shrine.gimmicks.blowholes;
+    if (blow) this.blowholes = new Blowholes(g, blowholesOf(shrine), blow.every, blow.warn, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y)));
     if (shrine.hearths.length && !shrine.gimmicks.harvest) {
       // Bonfire hearths: a low round dais of stone with a ring of kerb stones and a bed of cold ash.
       const stone = new THREE.MeshStandardMaterial({ map: floorTex, color: "#b0a49a", roughness: 0.85 });
@@ -7082,9 +7122,18 @@ export class World {
   }
 
   /** How high the ground stands at a (fractional) tile position: high ground is a step up, stairs half of one. */
+  /** The height of something a blowhole has thrown, `t` of the way through this tick. */
+  private flightY(b: Board, o: { x: number; y: number; px: number; py: number; fly?: [number, number] }, t: number) {
+    const [k, of] = o.fly!, along = (k + t) / of;
+    // It leaves from the outer ledge and comes down on the floor, so the ground under it falls away evenly on the way.
+    const a = k === 0 ? this.groundY(b, o.px, o.py) : HIGH_Y, z = k === of - 1 ? this.groundY(b, o.x, o.y) : 0;
+    return a + (z - a) * along + flyLift(along);
+  }
+
   private groundY(b: Board, x: number, y: number) {
     const h = (tx: number, ty: number) => {
       const t = b.tiles[ty * b.width + tx];
+      if (this.ledged?.has(ty * b.width + tx)) return HIGH_Y;
       const own = this.slideY.get(ty * b.width + tx);
       if (own !== undefined) return own;
       // A bridge deck that lands on high ground stands at its height.
@@ -7100,7 +7149,7 @@ export class World {
    * retaining wall down to the floor, and a band of paler capstones round the lip, so it reads as
    * built up from the ground and not as stacked blocks.
    */
-  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false, sandstone = false) {
+  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false, sandstone = false, quarry = false) {
     const W = b.width, H = b.height, R = 2;
     const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
     // In the town a house that stands in a corner of a court, or beside a flight of steps, is built on
@@ -7118,7 +7167,7 @@ export class World {
       }
       return hi >= 2 || head;
     };
-    const isHigh = (x: number, y: number) => (at(x, y) === Tile.High || built(x, y) ? 1 : 0);
+    const isHigh = (x: number, y: number) => (at(x, y) === Tile.High || built(x, y) || this.ledged?.has(y * W + x) ? 1 : 0);
     // High ground beside a flight of steps is drawn square, to the tile, so the flight fills its gap
     // exactly: the slab's rounded corner would otherwise poke out past the steps' cheeks.
     const flank = (x: number, y: number) =>
@@ -7137,7 +7186,7 @@ export class World {
     const pool = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.Water ? 1 : 0);
     const glow = new THREE.Color("#7a2408");
     const seam: number[] = [], rocks: number[][] = [];
-    const dark = new THREE.Color(forge ? "#2a2526" : snowy ? "#4c4e56" : "#5c5546"), mid = new THREE.Color(forge ? "#8f888a" : snowy ? "#8b8e98" : "#8a8068");
+    const dark = new THREE.Color(forge ? "#2a2526" : snowy ? "#4c4e56" : quarry ? "#b09a8c" : "#5c5546"), mid = new THREE.Color(forge ? "#8f888a" : snowy ? "#8b8e98" : quarry ? "#fff4ea" : "#8a8068");
     type V = { x: number; z: number; cross: boolean };
     for (let cy = 0; cy < H * R; cy++)
       for (let cx = 0; cx < W * R; cx++) {
@@ -7259,13 +7308,13 @@ export class World {
         }
     // In the maze the high ground is a terrace of mossy flagstones on a dry-stone wall.
     // A winter town's raised courts are trodden snow, like its streets.
-    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : sandstone ? tex("textures/six-hearths-terrace-top.webp", 1) : null;
+    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : quarry ? tex("textures/ember-quarry-ledge.webp", 1) : sandstone ? tex("textures/six-hearths-terrace-top.webp", 1) : null;
     if (grassy) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.6;
     // Sandstone flags about two tiles across.
     if (sandstone) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.25;
-    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy ? "#ffffff" : grassy ? "#c9d0b8" : sandstone ? "#f1e6cf" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
-    mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide, map: grassy ? tex("textures/floor-moss-hollow.webp", 1) : null }), grassy ? wallUv : undefined, wallCol);
-    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: grassy ? "#d6d2be" : snowy ? "#f4f7fb" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy || quarry ? "#ffffff" : grassy ? "#c9d0b8" : sandstone ? "#f1e6cf" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide, map: grassy ? tex("textures/floor-moss-hollow.webp", 1) : quarry ? tex("textures/ember-quarry-cut.webp", 1) : null }), grassy || quarry ? wallUv : undefined, wallCol);
+    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: grassy ? "#d6d2be" : snowy ? "#f4f7fb" : quarry ? "#d9a869" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
     if (seam.length) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute(seam, 3));
@@ -8069,6 +8118,33 @@ export class World {
     g.add(mesh);
   }
 
+  /**
+   * A quarry's obstacles. Two walls side by side are the foot of an old crane; any other wall is a tall uncut block.
+   * Boulders are stacks of sawn blocks, and the ones furthest out half-carved lamp posts. Until a model is in, plain
+   * blocks stand for it.
+   */
+  private addQuarryPiece(b: Board, x: number, y: number) {
+    const at = (dx: number, dy: number) => b.tile({ x: x + dx, y: y + dy }), wall = at(0, 0) === Tile.Wall;
+    if (wall && at(-1, 0) === Tile.Wall) return;
+    const crane = wall && at(1, 0) === Tile.Wall, far = Math.hypot(x - b.center.x, y - b.center.y) > 13;
+    const name = crane ? "crane" : wall ? "cliff" : far ? "post" : "blocks";
+    const group = new THREE.Group();
+    group.position.set(this.worldX(b, x) + (crane ? 0.5 : 0), this.ledged?.has(y * b.width + x) ? HIGH_Y : 0, this.worldZ(b, y));
+    // The far half of the map is the near half turned round, so its pieces are turned round too.
+    const turned = y > b.center.y || (y === b.center.y && x > b.center.x);
+    group.rotation.y = (crane ? 0 : ((x * 7 + y * 13) % 8) * (Math.PI / 4)) + (turned ? Math.PI : 0);
+    this.shrineGroup.add(group);
+    const size = { crane: [1.9, 1, 0.9], cliff: [1, 2.6, 1], post: [0.5, 2.1, 0.5], blocks: [1, 0.9, 1] }[name] as [number, number, number];
+    const plain = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({ color: "#b5764a", roughness: 0.95 }));
+    plain.position.y = size[1] / 2;
+    plain.castShadow = plain.receiveShadow = true;
+    group.add(plain);
+    withModel(`ember-quarry/${name}`, (o) => {
+      group.remove(plain);
+      group.add(o);
+    });
+  }
+
   private addProp(kind: PropKind, x: number, z: number, height: number, footprint: number, seed: number) {
     const group = new THREE.Group();
     group.position.set(x, 0, z);
@@ -8433,6 +8509,7 @@ export class World {
     for (const f of this.brazierFlames) f.visible = !cold;
     this.brazierLight.intensity = cold ? 4 : 18 + Math.sin(time * 9) * 3 + Math.sin(time * 23) * 2;
     const { vents, portcullis } = this.gimmicks;
+    this.blowholes?.update(st.snap.tick, st.t, time);
     if (vents) {
       // The plume flares on the eruption tick and fades over the next one; the core glows hotter as it nears.
       const since = (st.snap.tick % vents) + Math.min(1, st.t);
@@ -8642,13 +8719,13 @@ export class World {
         this.wisps.set(w.id, rig);
       }
       const pw = st.prev?.wisps.find((q) => q.id === w.id);
-      const jump = !pw || Math.abs(pw.x - w.x) > 2 || Math.abs(pw.y - w.y) > 2;
+      const jump = !w.fly && (!pw || Math.abs(pw.x - w.x) > 2 || Math.abs(pw.y - w.y) > 2);
       // A climb takes two ticks: the first half of the way on the first, the rest on the second.
       const tt = Math.min(1, st.t);
       const climbed = !!pw?.up && pw.up[0] === w.x && pw.up[1] === w.y;
       const x = jump ? w.x : w.up ? w.x + (w.up[0] - w.x) * tt * 0.5 : climbed ? w.px + (w.x - w.px) * (0.5 + tt * 0.5) : lerp(w.px, w.x);
       const y = jump ? w.y : w.up ? w.y + (w.up[1] - w.y) * tt * 0.5 : climbed ? w.py + (w.y - w.py) * (0.5 + tt * 0.5) : lerp(w.py, w.y);
-      const bob = Math.sin(time * 2.2 + w.id * 1.7) * 0.12 + this.groundY(b, x, y);
+      const bob = Math.sin(time * 2.2 + w.id * 1.7) * 0.12 + (w.fly ? this.flightY(b, w, tt) : this.groundY(b, x, y));
       const sink = w.rim > 0 ? Math.min(1, w.rim * 0.5 + st.t * 0.5) : 0;
       rig.root.position.set(this.worldX(b, x), 0.75 + bob + sink * 1.4, this.worldZ(b, y));
       const s = 1 - sink * 0.6;
@@ -9058,7 +9135,7 @@ export class World {
       const y = p.port ? p.y : lerp(p.py, p.y);
       let wx = this.worldX(b, x);
       let wz = this.worldZ(b, y);
-      let moving = !p.port && (p.px !== p.x || p.py !== p.y);
+      let moving = !p.port && !p.fly && (p.px !== p.x || p.py !== p.y);
       // On a caravan: stood on the wagon between its benches, each rider in a place of their own.
       let seat = 0;
       const ci = st.snap.caravans?.findIndex((c) => c.riders.includes(p.id)) ?? -1;
@@ -9103,7 +9180,8 @@ export class World {
       if (aloft) {
         if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
         moving = false;
-      } else if (p.beam !== null && wispPos.get(p.beam)) {
+      } else if (p.fly) face = Math.atan2(p.x - p.px, p.y - p.py);
+      else if (p.beam !== null && wispPos.get(p.beam)) {
         const t = wispPos.get(p.beam)!;
         face = Math.atan2(t.x - wx, t.z - wz);
       } else if (time < rig.anim.strikeUntil) face = rig.anim.strikeFace;
@@ -9127,7 +9205,7 @@ export class World {
       // The seat they ride in is the one that waited a tile out from the post, and it is left a tile short of the far
       // one. Nearer a post than that, the waiting seat is the one that shows.
       const inSeat = aloft && fromPost >= 1;
-      const seatUp = on || inSeat ? this.cableOver(x, y) - RIDE_DROP - gy : 0, lift = on * seatUp;
+      const seatUp = on || inSeat ? this.cableOver(x, y) - RIDE_DROP - gy : 0, lift = p.fly ? this.flightY(b, p, Math.min(1, st.t)) - gy : on * seatUp;
       rig.root.position.set(wx, a.bob + seat + gy + lift, wz);
       this.feet.set(p.id, seat + gy + lift);
       // Their ring stays on the ground below them, so it shows how high they ride.

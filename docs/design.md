@@ -153,6 +153,7 @@ get it back as usual, and drops out of the average until they touch it again.
 | Night Glade | Half the wisps appear far out (10 to 14 tiles from the brazier). Linked moon ponds: a wisp that flies into one comes out of its twin across the brazier, still heading the same way, flies 3 tiles on and is let go. |
 | Cascade Falls | The stream runs clockwise round the brazier: a loose wisp on water drifts a tile a tick along it. |
 | Ember Quarry | Vents (`^`) in a pinwheel on each arm erupt every 5 ticks: a wisp sitting on one is thrown 6 tiles toward the brazier, out of every staff's grip. |
+| Ember Quarry (test) | The redesign, beside the live map until Ladi has played it. No archways: the fire stands on a pillar over open sky. Four blowholes (3x3) on the outer ledge each blow every 10 ticks, the two pairs 5 ticks apart. Each rumbles for its last 3 ticks with its landing spot lit, then throws every person and every wisp on it, held or loose, to that spot beside the fire. The flight takes 2 ticks: no staff in the air, no staff can touch a wisp in the air, and an order given on the way is carried out on landing. |
 | Castle Rise | Portcullises (`=`) in the east and west archways open for 10 ticks, then those shut and the north and south ones open. A shut portcullis is a wall. |
 | Misty Stones | Four mist banks drift round the brazier (a lap every 150 ticks). You can't see a wisp through or inside one from more than 2 tiles off, so you can't reach it. Walkers and wisps pass through. |
 | Moss Hollow | Moss (`&`) holds wisps back like a boulder, but you walk through it. Each fresh tap on a wisp it's holding back tears at the tuft in the way; the second tap clears it. Every 6 ticks moss spreads or takes root somewhere out in the field (the same on every side), up to 64 tufts. |
@@ -187,6 +188,7 @@ drifting particles.
 | Moss Hollow | Grove | monoliths | boulders | trees, a pond tier | pollen |
 | Tidepool Steps | Lagoon | monoliths | boulders | palms, streams | |
 | Ember Quarry | Volcano | basalt monoliths | boulders | a volcano with lava runs, lava pools | embers |
+| Ember Quarry (test) | Quarry | tall uncut blocks, old cranes | sawn blocks, half-carved lamp posts | distant quarry islands | embers |
 | Crystal Spire | Crystal | crystal clusters | small crystals | giant crystals | sparkles |
 | Cascade Falls | Cascade | monoliths | boulders | rock crags with waterfalls | mist |
 | Misty Stones | Misty | standing stones | standing stones | stone blocks in pools, blue mist | mist |
