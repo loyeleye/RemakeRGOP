@@ -3027,8 +3027,6 @@ function frame(now: number) {
 setInterval(() => document.hidden && room?.phase === "loading" && draw(performance.now()), 500);
 
 function draw(now: number) {
-  // Read the canvases once this frame is drawn (still before it is shown, so WebGL's buffer is there).
-  if (__DEV_NOTES__ && devFrame) queueMicrotask(() => devFrameDone(true));
   if (reelCapture) return;
   if (!room) {
     showPreview(null);
@@ -3168,6 +3166,7 @@ function draw(now: number) {
     minimapRect = sideways ? { x: 10, y: 56, w, h: w } : { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
   }
+  if (__DEV_NOTES__) devFrameDone(true);
 }
 requestAnimationFrame(frame);
 
