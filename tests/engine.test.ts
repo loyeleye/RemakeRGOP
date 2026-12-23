@@ -128,8 +128,9 @@ describe("shrines", () => {
       // blowholes has its fire on a pillar over a chasm. Sluice gate maps have open grass round a pool.
       // The ice cutters' floe leaves its fire open from every side.
       // The star fort draws its own ring, with corners that sink.
+      // The geode has its mirrors round the fire instead.
       // The castle's own wall and gatehouses stand round its fire.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle && !s.gimmicks.plateHold) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle && !s.gimmicks.geode && !s.gimmicks.plateHold) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -138,11 +139,14 @@ describe("shrines", () => {
             // A gate can stand in a gap or in the wall line: it's either.
             if (b.tile(pt(c.x + dx, c.y + dy)) === Tile.Gate) continue;
             // The lit circle's stones stand on the ring itself.
-            if (r.style === "circle" && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
+            if (s.gimmicks.circle && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
               expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
               continue;
             }
-            expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
+            const t = b.tile(pt(c.x + dx, c.y + dy)), at = `${s.id} ${s.teams} (${dx},${dy})`;
+            // The observatory's round dial is sunk a step: open ground, but low.
+            if (s.id === "sundial-observatory") expect([Tile.Floor, Tile.Low], at).toContain(t);
+            else expect(t, at).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
           }
     }
   });

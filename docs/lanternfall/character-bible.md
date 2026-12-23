@@ -1,6 +1,8 @@
 # Lanternfall character bible, v2 (story thread, 1 Dec 2026, DRAFT for Ladi)
 
 
+**All Part 2 lines are final [L, 17 Dec 4:52 PM, build thread: "Take off all draft lines for Part 2"].** Every Part 2 line marked [D] or DRAFT in these pages now counts as ruled, with no words changed. The build shows no draft mark in Part 2 from preview 452. Marks below are kept as a record of who wrote each line.
+
 **Arc names [L, 10 Dec 10:50 PM]:** Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Part names stay Kindling (1), Blaze (2), Ash (3).
 
 Ladi, 1 Dec 4:57 PM: "we should have our own character bible: Store core traits, motivations, secrets, speech
@@ -713,6 +715,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 - **Others have fallen from the sky [L, 4 Dec 9:10 PM].** Several. Most do not survive the drop. The Offering is
   "indiscriminate of age", so children have fallen too, besides Solenne. Some of those children are taken in by
   people on the low grounds; "others don't have such a lucky fate" [L, 10:25 PM]. The Fixer says so when asked.
+- **Offspring do not need air [L, 21 Dec 8:17 PM].** Ladi: "We've never specified whether they need air or not in the story. I think it's fair to say that they don't". They can walk the seabed fully under water (first used for the Dark Harvest drowned road).
 - **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
 - **Where the wreck city is built [L, 4 Dec 8:17 AM].** Nobody builds on top of the fallen islands. People
   build under and between the wrecks "so their lights don't travel as far". So from outside, the town's light

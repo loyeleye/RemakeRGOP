@@ -18,6 +18,8 @@ import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPla
 import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
 import { BASTION_FOUR, BASTION_THREE, BASTION_TWO } from "./oldBastionPlan.js";
+import { GEODE_FOUR, GEODE_THREE, GEODE_TWO } from "./crystalSpirePlan.js";
+import { SUNDIAL_COURT_FOUR, SUNDIAL_COURT_THREE, SUNDIAL_COURT_TWO } from "./sundialCourtPlan.js";
 import { CASTLE_FOUR, CASTLE_THREE, CASTLE_TWO } from "./castleRisePlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { GLACIER_FOUR, GLACIER_THREE, GLACIER_TWO } from "./glacierPlan.js";
@@ -197,6 +199,8 @@ export interface Gimmicks {
   stags?: Stags;
   /** The walled garden (gardenPlan.ts). For show only: how it is drawn, and a burst of petals from the fire now and then as a wisp is banked. */
   garden?: boolean;
+  /** The inside of a split-open geode, drawn by geodeView.ts. Looks only: the mirrors play as they do anywhere. */
+  geode?: boolean;
   /**
    * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
    * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
@@ -931,6 +935,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
+    // The redesign of Crystal Spire (Ladi, 23 Dec).
+    id: "crystal-geode",
+    name: "Crystal Spire",
+    blurb: "The inside of a giant geode, split open to the sky. Eight crystal mirrors stand close round the fire: a wisp pulled into one turns a corner and flies straight on, often into the flames. You can still pull straight in between them.",
+    tracedCoast: true,
+    rings: [],
+    many: { three: GEODE_THREE, four: GEODE_FOUR },
+    gimmicks: { geode: true },
+    highSpawns: true,
+    farSpawns: { band: [11, 15], share: 0.15 },
+    // Behind the tall crystals, where only a few places see it.
+    alcoves: { spots: GEODE_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    rows: [],
+    fullRows: GEODE_TWO.rows,
+  },
+  {
     id: "cascade-falls",
     name: "Cascade Falls",
     blurb: "Rivers stand between you and the fire, but your staff reaches over them. Run over the wheel on a footbridge to swap which channel its river runs down: the dry one is a path, until the water comes back.",
@@ -1256,9 +1277,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The redesign of Old Bastion, beside the old map until Ladi has played it (then it goes in REPLACED_BY).
+    // The redesign of Old Bastion (Ladi, 23 Dec). The old map keeps its id and title; only this one is on the lobby's list (see REPLACED_BY).
     id: "bastion-star",
-    name: "Old Bastion (new)",
+    name: "Old Bastion",
     blurb: "A broken star fort over the clouds. Run over a stone slab and a corner of the ring round the fire sinks for a few seconds, while stone rises in the two arches beside it: one way in opens, two shut.",
     tracedCoast: true,
     rings: [],
@@ -1273,9 +1294,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     many: { three: BASTION_THREE, four: BASTION_FOUR },
   },
   {
-    // The redesign of Glacier, beside the old one while Ladi tries it.
+    // The redesign of Glacier (Ladi, 23 Dec).
     id: "glacier-floe",
-    name: "Glacier (new)",
+    name: "Glacier",
     blurb: "An ice floe where cutters saw blocks from the glacier. Take the ice slide from your shelf and you skate all the way to the fire, faster than you can run; let go of a wisp on ice and it skates on too. Two sets of steps lead back up.",
     tracedCoast: true,
     rings: [],
@@ -1468,6 +1489,22 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "     ...........................     ",
       "     ..............",
     ],
+  },
+  {
+    // The redesign of Sundial Court (Ladi, 23 Dec).
+    id: "sundial-observatory",
+    name: "Sundial Court",
+    blurb: "A hillside observatory, its fire at the heart of a sunken marble dial. A great bronze ring turns over it and swings two long shadows down the garden terraces, an eighth of a turn every 15 ticks. No wisp can be pulled across a shadow.",
+    rows: [],
+    fullRows: SUNDIAL_COURT_TWO.rows,
+    many: { three: SUNDIAL_COURT_THREE, four: SUNDIAL_COURT_FOUR },
+    // A plain ring with no arches: bots need one to find their way round the fire.
+    rings: [{ radius: 5, style: "circle" }],
+    highSpawns: true,
+    farSpawns: SUNDIAL_COURT_TWO.farSpawns,
+    alcoves: { spots: SUNDIAL_COURT_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    gimmicks: { sundial: 15 },
   },
   {
     id: "six-hearths",
@@ -2636,7 +2673,7 @@ export function addRings(rows: string[], rings: Ring[]): string[] {
         }
       }
       // A gate mark can stand in the ring's own wall line (it's a wall whenever it's shut).
-      g[y]![x] = court.get(`${dx},${dy}`) === "=" ? "=" : walls.has(`${dx},${dy}`) ? "#" : d > 2 && court.has(`${dx},${dy}`) ? court.get(`${dx},${dy}`)! : d <= 1 ? "B" : ".";
+      g[y]![x] = court.get(`${dx},${dy}`) === "=" ? "=" : walls.has(`${dx},${dy}`) ? "#" : d > 2 && court.has(`${dx},${dy}`) ? court.get(`${dx},${dy}`)! : d <= 1 ? "B" : ch === "V" ? "V" : "."; // (a sunken court stays sunk)
     }
   return g.map((r) => r.join(""));
 }
@@ -2880,6 +2917,10 @@ export const REPLACED_BY: Record<string, string> = {
   "blossom-garden": "blossom-lawn",
   "night-glade": "night-wood",
   "castle-rise": "castle-keep",
+  glacier: "glacier-floe",
+  "crystal-spire": "crystal-geode",
+  "sundial-court": "sundial-observatory",
+  "old-bastion": "bastion-star",
 };
 
 /** Is this map on the lobby's list for a room of this many guilds? An old map is not, where its new version seats them. */

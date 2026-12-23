@@ -18,6 +18,7 @@ import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { othersWaited, startLabel, waitingLine } from "./muster.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
+import { dump, installDevNotes } from "./devnotes.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -37,6 +38,9 @@ let snapAt = 0;
 let tickMs = TICK_MS;
 let practice = false;
 let currentCode = "";
+/** Dev builds only: the last 20 tick snapshots (about 12 s) and the in-page practice Room. */
+const devTicks: GameSnapshot[] = [];
+let devPracticeRoom: Room | null = null;
 
 function onServer(m: ServerMsg) {
   switch (m.t) {
@@ -89,6 +93,11 @@ function onServer(m: ServerMsg) {
         setMuffle(role === "choosing" || role === "landing" || role === "mask");
         harvestIntensity(m.snap, mine);
       }
+      if (__DEV_NOTES__) {
+        if (devTicks.length && devTicks[devTicks.length - 1]!.tick > m.snap.tick) devTicks.length = 0;
+        devTicks.push(m.snap);
+        if (devTicks.length > 20) devTicks.shift();
+      }
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
@@ -106,6 +115,7 @@ function onServer(m: ServerMsg) {
 
 function connectOnline(code: string, name: string) {
   practice = false;
+  if (__DEV_NOTES__) devPracticeRoom = null;
   currentCode = code;
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/ws?room=${code}`);
@@ -137,6 +147,7 @@ function connectPractice(name: string) {
   practice = true;
   const r = new Room("SOLO");
   practiceRoom = r;
+  if (__DEV_NOTES__) devPracticeRoom = r;
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
   link.send({ t: "hello", name, loads: true });
@@ -2998,9 +3009,19 @@ const reel = reelVideo(
 );
 setTimeout(askModels, 8000);
 
+/** Dev builds only: a bug-note screenshot waiting for the next drawn frame. */
+let devFrame: ((ok: boolean) => void) | null = null;
+function devFrameDone(ok: boolean) {
+  const done = devFrame;
+  devFrame = null;
+  done?.(ok);
+}
+
 function frame(now: number) {
   requestAnimationFrame(frame);
   draw(now);
+  // A frame that drew a round has answered already; any other (home, lobby, loading) has nothing to show.
+  if (__DEV_NOTES__) devFrameDone(false);
 }
 // A hidden tab gets no animation frames. Loading carries on there, so that a player who looks away doesn't hold up the round.
 setInterval(() => document.hidden && room?.phase === "loading" && draw(performance.now()), 500);
@@ -3145,6 +3166,7 @@ function draw(now: number) {
     minimapRect = sideways ? { x: 10, y: 56, w, h: w } : { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
   }
+  if (__DEV_NOTES__) devFrameDone(true);
 }
 requestAnimationFrame(frame);
 
@@ -3361,6 +3383,50 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   /** What the last 3D frame cost: triangles, draw calls, point lights. */
   drawStats: () => world?.drawStats() ?? null,
 };
+
+// ------------------------------------------------------------------ dev bug notes
+// F1 in `npm run dev` builds only; see src/client/devnotes.ts. Other builds drop all of this.
+
+/** Left out of the engine dump: the shrine's static layout (rebuilt from its id) and callbacks. */
+const DUMP_SKIP = new Set(["shrine", "send", "clock", "stop", "makeToken", "token"]);
+
+if (__DEV_NOTES__) {
+  installDevNotes({
+    canvases: () => [canvas, overlay],
+    requestFrame: (done) => void (devFrame = done),
+    state: () => {
+      const you = snap?.players.find((p) => p.id === me);
+      return {
+        screen: !room ? "home" : room.phase,
+        practice,
+        room: room && {
+          code: practice ? "practice" : room.code,
+          phase: room.phase,
+          shrine: room.shrine,
+          teams: room.teams,
+          players: room.players,
+          lastScores: room.lastScores,
+        },
+        tick: snap?.tick ?? null,
+        scores: snap?.scores ?? null,
+        you: you ?? null,
+        players: snap?.players ?? null,
+        wisps: snap?.wisps ?? null,
+        camera: { cx: cam.cx, cy: cam.cy, scale: cam.scale, follow: cam.follow, w: cam.w, h: cam.h, compact: cam.compact },
+        hud: document.querySelector<HTMLElement>("#play:not([hidden]) .hud")?.innerText.replace(/\s+/g, " ").trim() ?? null,
+        bigTaps,
+        touch: document.body.classList.contains("touch"),
+        debugPanelOpen: !$("debug").hidden,
+        botLog: debugLog.slice(-40),
+        recentTicks: devTicks.slice(),
+        // Practice runs the whole Room in this page, so its engine can be saved in full: every
+        // wisp's grip and target, queued commands, gates and moss, and the RNG's state, which
+        // with the tick replays the rest of the round exactly. Online, the server holds these.
+        engine: devPracticeRoom ? dump(devPracticeRoom, DUMP_SKIP) : "online round: the server holds the engine; see players, wisps and recentTicks",
+      };
+    },
+  });
+}
 
 // ------------------------------------------------------------------ debug overlay
 // Press ` during a round to see each bot's level, role, half or home square and what it's
