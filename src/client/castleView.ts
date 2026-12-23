@@ -131,10 +131,10 @@ export class CastleView {
     this.ground = this.paintGround(outer);
 
     const wall = plain("#ffffff", { map: tex("textures/castle-wall.webp", 0.25) });
-    const walk = plain("#ffffff", { map: tex("textures/castle-walk.webp", 0.25) });
+    const walk = plain("#d9c7a4", { map: tex("textures/castle-walk.webp", 0.25) });
     const flag = plain("#ffffff", { map: tex("textures/castle-flag.webp", 0.25) });
-    const cap = plain("#e6d6b2");
-    const laid = { wall: [] as THREE.BufferGeometry[], walk: [] as THREE.BufferGeometry[], flag: [] as THREE.BufferGeometry[], cap: [] as THREE.BufferGeometry[] };
+    const cap = plain("#d3bd90"), tread = plain("#b99c6c");
+    const laid = { wall: [] as THREE.BufferGeometry[], walk: [] as THREE.BufferGeometry[], flag: [] as THREE.BufferGeometry[], cap: [] as THREE.BufferGeometry[], tread: [] as THREE.BufferGeometry[] };
     const isWallTop = (t: Tile | undefined) => t === Tile.High || t === Tile.Stair || t === Tile.Wall;
     const bastion: { x: number; y: number }[] = [];
     for (const { x, y, t } of all) {
@@ -164,7 +164,8 @@ export class CastleView {
           const span = (o: number, d: number): [number, number] => (d > 0 ? [o + a, o + z] : [o - z, o - a]);
           const [x0, x1] = s.dx ? span(wx, s.dx) : [wx - 0.5, wx + 0.5], [z0, z1] = s.dy ? span(wz, s.dy) : [wz - 0.5, wz + 0.5];
           laid.wall.push(box(x0, x1, -0.1, h - 0.07, z0, z1));
-          laid.cap.push(box(x0, x1, h - 0.07, h, z0, z1));
+          // Light and dark by turns, so a flight reads as steps from straight above too.
+          laid[i % 2 ? "cap" : "tread"].push(box(x0, x1, h - 0.07, h, z0, z1));
         }
       } else if (t === Tile.Wall && far > outer + 2) bastion.push({ x, y });
     }
@@ -174,7 +175,7 @@ export class CastleView {
       laid.wall.push(box(wx - 0.5, wx + 0.5, -0.1, high - 0.12, wz - 0.5, wz + 0.5));
       laid.cap.push(box(wx - 0.52, wx + 0.52, high - 0.12, high, wz - 0.52, wz + 0.52));
     }
-    for (const [kind, mat] of [["wall", wall], ["walk", walk], ["flag", flag], ["cap", cap]] as const) {
+    for (const [kind, mat] of [["wall", wall], ["walk", walk], ["flag", flag], ["cap", cap], ["tread", tread]] as const) {
       if (!laid[kind].length) continue;
       const m = new THREE.Mesh(worldUV(mergeGeometries(laid[kind])!), mat);
       m.castShadow = kind !== "flag";

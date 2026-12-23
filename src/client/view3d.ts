@@ -7022,7 +7022,7 @@ export class World {
     const cz = this.worldZ(b, c.y);
     // The height of the ground at the middle: 0 on a level map, the top tier on Lighthouse Point. The fire and its light stand on it.
     const lift = this.groundY(b, c.x, c.y);
-    const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
+    const daisMat = new THREE.MeshStandardMaterial(shrine.gimmicks.castle ? { map: tex("textures/castle-walk.webp", 1), color: "#cdb68c", roughness: 0.9 } : { map: floorTex, color: "#9a8f9c", roughness: 0.85 });
     // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
     for (const [r, h] of shrine.gimmicks.harvest ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.1, h, 72), daisMat);
@@ -8470,6 +8470,18 @@ export class World {
 
   private refreshBrazier() {
     this.brazierSlot.clear();
+    if (this.castle) {
+      // The castle's beacon: an iron bowl on a round of its own stone.
+      const slot = this.brazierSlot;
+      withModel("castle-rise/beacon", (o) => {
+        slot.clear();
+        // Its bed of coals.
+        const coals = new THREE.Mesh(new THREE.CircleGeometry(1.12, 32), new THREE.MeshBasicMaterial({ color: "#ff8a2a" }));
+        coals.rotation.x = -Math.PI / 2;
+        coals.position.y = 1.72;
+        slot.add(o, coals);
+      });
+    }
     const model = models.brazier;
     if (model) {
       const m = model.clone();
