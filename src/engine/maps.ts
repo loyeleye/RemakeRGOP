@@ -910,10 +910,12 @@ export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "cascade-falls",
     name: "Cascade Falls",
-    blurb: "Rivers float wisps down to the fire. Run over the wheel on a footbridge to swap which channel its river runs down: the dry one is a path, until the water comes back.",
+    blurb: "Rivers stand between you and the fire, but your staff reaches over them. Run over the wheel on a footbridge to swap which channel its river runs down: the dry one is a path, until the water comes back.",
     rings: [],
-    spawnBand: [6, 10],
-    poolSpawns: { band: [5, 17], share: 0.5 },
+    // The channels are nearly a third of the ground by the fire, so that share of the wisps hangs over them. Water never
+    // moves a wisp: every one is pulled in, from a bank or a dry bed.
+    spawnBand: [5, 9],
+    poolSpawns: { band: [4, 9], share: 0.3 },
     // The stone folds out on the two meadows: the way in is six tiles round, but there is a gap in the back that
     // lines up with three tiles beside the fire (and two more in the channel, while it's dry).
     nookSpawns: { at: [[-13, -2], [13, 2]], share: 0.1 },
@@ -921,7 +923,6 @@ export const SHRINE_DEFS: ShrineDef[] = [
       sluice: {
         lock: 5,
         wave: 4,
-        flow: 2,
         wheel: [0, -15],
         top: -14,
         channels: [
@@ -2404,7 +2405,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
 }
 
-/** Every channel tile in the band, wet or dry: a wisp is only put on one that has water in it at the time. */
+/** Every channel tile in the band, wet or dry: a wisp over one stays put, whichever way the water runs. */
 function sluiceField(board: Board, plan: SluicePlan, [lo, hi]: [number, number]): Pt[] {
   const c = board.center;
   return [...sluiceLayout(board, plan).tiles.keys()].map((i) => pt(i % board.width, Math.floor(i / board.width))).filter((p) => {
