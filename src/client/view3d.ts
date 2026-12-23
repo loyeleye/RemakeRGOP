@@ -28,7 +28,7 @@ import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, gr
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
-import { clipToScreen } from "./project.js";
+import { clipToScreen, frameBox } from "./project.js";
 import { StagWoodView } from "./stagWood.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
@@ -127,6 +127,11 @@ export class Camera {
 
   private minScale(board: Board) {
     return Math.min(this.w / (board.width + 44), this.h / (board.height + 44));
+  }
+
+  /** Where the camera would look, and how close, to have this box of tiles whole on the screen inside a margin (in pixels). */
+  viewOf(box: { x0: number; y0: number; x1: number; y1: number }, margin: { top: number; bottom: number; side: number }) {
+    return frameBox(box, { w: this.w, h: this.h, fov: THREE.MathUtils.degToRad(FOV), pitch: PITCH }, margin);
   }
 
   phoneZoom() {
