@@ -285,7 +285,7 @@ export class SluiceView {
     return spots;
   }
 
-  /** Rock faces round the high ground, and river stones along the channels where they cross the low. */
+  /** Rock faces round the high ground and along the edge of the low, and river stones along the channels where they cross the low. */
   private addBanks() {
     const { b, high } = this, W = b.width;
     const tile = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= b.height ? Tile.Edge : b.tiles[y * W + x]!);
@@ -297,6 +297,8 @@ export class SluiceView {
     });
     const raised = (i: number) => b.tiles[i] === Tile.High || ((b.tiles[i] === Tile.Wall || b.tiles[i] === Tile.Rock) && onHigh(b, i));
     this.many("cascade-falls/cliff", this.along(raised, 1.35, -0.16, 0, new THREE.Vector3(1, (high - 0.05) / 0.78, 1), (x, y) => tile(x, y) !== Tile.Edge && ![x - 1, x, x + 1].some((n) => steps(n, y)) && !steps(x, y - 1) && !steps(x, y + 1) && !bridge(x, y)));
+    // Where low ground runs out at the foot of the mountains, a line of rock marks the limit of play.
+    this.many("cascade-falls/cliff", this.along((i) => b.tiles[i] === Tile.Edge, 1.3, -0.1, -0.05, new THREE.Vector3(1, 1.15, 1.1), (x, y) => tile(x, y) === Tile.Floor || (tile(x, y) === Tile.Rock && !onHigh(b, y * W + x))));
     const c = b.center;
     this.many("cascade-falls/bankstones", this.along((i) => this.lay.tiles.has(i), 1.5, 0.1, -0.03, new THREE.Vector3(1, 0.8, 0.8), (x, y) => {
       const t = tile(x, y);

@@ -2,6 +2,7 @@
 // fire and the wisps' own glow. Three.js with bloom. Game state comes in as snapshots; this
 // file only draws them.
 
+import { VALLEY_REACH, makeValley } from "./valley.js";
 import { SluiceView, meadow, sluiceDrawBoard, sluiceWater } from "./sluiceView.js";
 import { PutOut, PUT_OUT_LOOK } from "./putOutFx";
 import * as THREE from "three";
@@ -6053,8 +6054,8 @@ export class World {
     const g = this.shrineGroup;
     const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
-    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : shrine.gimmicks.sandbars ? 18 : 0);
-    this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 50 : 0;
+    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : shrine.gimmicks.sandbars ? 18 : th.valley ? VALLEY_REACH + 12 : 0);
+    this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 50 : th.valley ? Math.max(W, H) / 2 + VALLEY_REACH + 6 : 0;
     this.applyTheme(th);
     // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
     // further back, where the same haze would white them out, so it thins as the map grows.
@@ -6235,7 +6236,11 @@ export class World {
           });
         });
     }
-    if (drawnSky && !wide) {
+    if (th.valley && sluice) {
+      const flow = { value: 0 };
+      this.timeUniforms.push(flow);
+      g.add(makeValley(rules, sluice, flow, this.low));
+    } else if (drawnSky && !wide) {
       // No one slab and no lumps: one continuous cliff under every road. The rock hangs deeper the
       // further it is from an edge, so a road has a shallow keel and a yard a deep root.
       const dist = new Float32Array(W * H).fill(-1);
@@ -6345,11 +6350,11 @@ export class World {
     const tiers: [number, number, number][] = [[0.9, 0.24, -4.5], [2.6, 0.2, -6.5], [4.3, 0.17, -3.6]];
     const fallU = { value: 0 };
     this.timeUniforms.push(fallU);
-    const falls = th.particles !== "embers" && th.rimFalls !== false;
+    const falls = th.particles !== "embers";
     const tierList: { x: number; y: number; z: number; r: number; group: THREE.Group }[] = [];
     // Each island turns its tiers a different way so no two look alike.
     const spin = [...shrine.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) * 0.37;
-    tiers.forEach(([a0, size, ty], i) => {
+    if (!th.valley) tiers.forEach(([a0, size, ty], i) => {
       const a = a0 + spin;
       const e = edge(a);
       // Sized by the core, not the board: a tentacle island's board is mostly sky.
