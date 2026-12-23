@@ -17,6 +17,7 @@ import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
 import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
 import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
+import { BASTION_FOUR, BASTION_THREE, BASTION_TWO } from "./oldBastionPlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
@@ -201,6 +202,8 @@ export interface Gimmicks {
   circle?: { rush: number; band: [number, number]; call?: boolean };
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
+  /** With `plates`: a slab need only be stepped on, and its gates then stay open this many ticks after the last foot leaves it. */
+  plateHold?: number;
   /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
   drawbridges?: boolean;
   /** Thin ice: every ice tile cracks a little each time someone steps onto it, breaks to water once they step off the last time, and freezes back later. */
@@ -1220,6 +1223,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "      .......#............***.2..    ",
       "    ..1............",
     ],
+  },
+  {
+    // The redesign of Old Bastion, beside the old map until Ladi has played it (then it goes in REPLACED_BY).
+    id: "bastion-star",
+    name: "Old Bastion (new)",
+    blurb: "A broken star fort over the clouds. Run over a stone slab and a corner of the ring round the fire sinks into the ground for a few seconds: a short way in, for anyone.",
+    tracedCoast: true,
+    rings: [],
+    highSpawns: true,
+    spawnBand: [6, 12],
+    farSpawns: { band: [13, 99], share: 0.3 },
+    alcoves: { spots: BASTION_TWO.alcoves!, share: 0.1 },
+    gimmicks: { plates: true, plateHold: 10 },
+    wisps: 3,
+    rows: [],
+    fullRows: BASTION_TWO.rows,
+    many: { three: BASTION_THREE, four: BASTION_FOUR },
   },
   {
     id: "old-bastion",

@@ -9,7 +9,7 @@ import { pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import { linePlace, trackTile } from "./stagPlan.js";
 import type { Gimmicks } from "./maps.js";
-import { BLOW_FLIGHT, BONFIRE, FOE_ENERGY, blowIn, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
+import { BLOW_FLIGHT, BONFIRE, FOE_ENERGY, blowIn, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, quarterOf as plateQuarter, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
 import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
@@ -138,7 +138,95 @@ function off(game: Game, p: Pt): string {
 
 export function botCommand(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
   const cmd = decide(game, id, style, rand);
-  return game.blowholes.length ? dodgeBlowhole(game, id, rideBlowhole(game, id, cmd), style, rand) : cmd;
+  if (game.blowholes.length) return dodgeBlowhole(game, id, rideBlowhole(game, id, cmd), style, rand);
+  return game.shrine.gimmicks.plateHold && !style.straightOnly ? useSlab(game, id, cmd) : cmd;
+}
+
+/** How many steps a slab has to save a bot before it goes by one, and how far off it looks for one. */
+const SLAB_WORTH = 3, SLAB_NEAR = 7;
+const sunkBoards = new WeakMap<Game, Map<string, { version: number; board: Board }>>();
+
+/** The board as it would be with this quarter's gates open as well. */
+function sunkBoard(game: Game, q: string): Board {
+  let all = sunkBoards.get(game);
+  if (!all) sunkBoards.set(game, (all = new Map()));
+  const b = game.board, had = all.get(q);
+  if (had?.version === b.version) return had.board;
+  const board = new Board(b.width, b.height, [...b.tiles]);
+  for (const g of game.gates) if (plateQuarter(g.dx, g.dy) === q) board.tiles[g.p.y * b.width + g.p.x] = Tile.Gate;
+  all.set(q, { version: b.version, board });
+  return board;
+}
+
+/**
+ * Slabs that sink a corner of the ring for a while (Old Bastion): on its way somewhere, or going to fetch a wisp, a bot
+ * runs over a slab first when that is quicker, counting the walk to the slab. Easy bots don't.
+ */
+function useSlab(game: Game, id: number, cmd: Command | null): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me) return cmd;
+  const b = game.board, W = b.width, act = cmd?.action ?? me.action;
+  if (act.kind !== "walk" && act.kind !== "staff") return cmd;
+  // A wisp already coming in is seen home first.
+  if (act.kind === "staff" && game.wisps[act.wisp]?.target) return cmd;
+  const slabs: { q: string; at: Pt }[] = [];
+  for (const { q, at } of slabsOf(game)) {
+    if (cheb(at, me.pos) > SLAB_NEAR || game.gates.some((g) => plateQuarter(g.dx, g.dy) === q && b.tile(g.p) === Tile.Gate)) continue;
+    const had = slabs.find((s) => s.q === q);
+    if (!had) slabs.push({ q, at });
+    else if (cheb(at, me.pos) < cheb(had.at, me.pos)) had.at = at;
+  }
+  if (!slabs.length) return cmd;
+  const steps = (board: Board, from: Pt, to: Pt) => {
+    if (samePt(from, to)) return 0;
+    const way = board.walkPath(from, to);
+    return way.length && samePt(way.at(-1)!, to) ? way.length : Infinity;
+  };
+  // Where it is going to pull from, what it will pull, and what that costs as things stand.
+  const wisp = act.kind === "staff"
+    ? game.wisps[act.wisp]
+    : game.wisps.filter((w) => w.guild === me.guild && !b.inBankZone(w.pos) && cheb(w.pos, act.to) <= PULL_REACH).sort((p, q) => cheb(p.pos, act.to) - cheb(q.pos, act.to))[0];
+  const to = act.kind === "walk" ? act.to : me.pos;
+  const pull = (board: Board, from: Pt) => {
+    if (!wisp || wisp.guild !== me.guild || cheb(from, wisp.pos) > PULL_REACH || !board.canSee(from, wisp.pos)) return 0;
+    const { end, ticks } = simulatePull(board, from, wisp.pos, 30, game.shrine.gimmicks);
+    return ticks + bankDistances(board)[end.y * W + end.x]! * 2.5;
+  };
+  const now = steps(b, me.pos, to) + pull(b, to);
+  let best: { at: Pt; cost: number } | null = null;
+  for (const s of slabs) {
+    const there = steps(b, me.pos, s.at);
+    if (there > SLAB_NEAR) continue;
+    const open = sunkBoard(game, s.q);
+    let after = steps(open, s.at, to) + pull(open, to);
+    // Or straight through the sunk corner to the fire's near side, pulling the wisp in behind it.
+    if (wisp && wisp.guild === me.guild)
+      for (let r = 3; r <= 6; r++) {
+        const from = pt(b.center.x + Math.sign(s.at.x - b.center.x) * r, b.center.y + Math.sign(s.at.y - b.center.y) * r);
+        for (const f of [from, pt(2 * b.center.x - from.x, 2 * b.center.y - from.y)]) {
+          const p = pull(open, f);
+          if (p) after = Math.min(after, steps(open, s.at, f) + p);
+        }
+      }
+    if (there + after + SLAB_WORTH <= now && (!best || there + after < best.cost)) best = { at: s.at, cost: there + after };
+  }
+  if (!best) return cmd;
+  note(game, id, { intent: `sink the corner from the slab at ${off(game, best.at)}` });
+  return { ...cmd, action: { kind: "walk", to: best.at } };
+}
+
+const slabTiles = new WeakMap<Game, { q: string; at: Pt }[]>();
+/** Every slab tile, with the quarter whose gates it opens. */
+function slabsOf(game: Game): { q: string; at: Pt }[] {
+  let out = slabTiles.get(game);
+  if (out) return out;
+  const b = game.board, c = b.center;
+  out = b.tiles.flatMap((t, i) => {
+    const at = pt(i % b.width, Math.floor(i / b.width));
+    return t === Tile.Plate ? [{ q: plateQuarter(at.x - c.x, at.y - c.y), at }] : [];
+  });
+  slabTiles.set(game, out);
+  return out;
 }
 
 /** How many ticks sooner a blowhole has to get a bot there before it takes one instead of walking. */
@@ -1995,6 +2083,8 @@ export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, g
 interface Plan {
   wisp: number;
   at: number;
+  /** The board's version, where slabs open and shut its corners. */
+  version: number;
   spot: Pt | null;
 }
 const plans = new WeakMap<Game, Map<number, Plan>>();
@@ -2010,7 +2100,8 @@ function planSpot(game: Game, id: number, me: Pt, wisp: Wisp, rank = 0, straight
   if (!mine) plans.set(game, (mine = new Map()));
   const at = wisp.pos.y * W + wisp.pos.x;
   const old = mine.get(id);
-  if (old && old.wisp === wisp.id && old.at === at) return old.spot;
+  const version = game.shrine.gimmicks.plateHold ? board.version : 0;
+  if (old && old.wisp === wisp.id && old.at === at && old.version === version) return old.spot;
 
   const bank = bankDistances(board);
   // Walking distance from me to every tile.
@@ -2055,7 +2146,7 @@ function planSpot(game: Game, id: number, me: Pt, wisp: Wisp, rank = 0, straight
   const best = options[0];
   const pickd = rank > 0 && best ? options.find((o) => o.end !== best.end) ?? best : best;
   const spot = pickd ? pickd.s : null;
-  mine.set(id, { wisp: wisp.id, at, spot });
+  mine.set(id, { wisp: wisp.id, at, version, spot });
   return spot;
 }
 

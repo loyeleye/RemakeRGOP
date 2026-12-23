@@ -30,6 +30,7 @@ import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
 import { StagWoodView } from "./stagWood.js";
+import { BASTION_Y, BastionView } from "./bastion.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
@@ -1961,6 +1962,9 @@ export class World {
   } | null = null;
   /** The lantern stags, and the wood they run round. */
   private stagWood: StagWoodView | null = null;
+  /** The broken star fort (the new Old Bastion), and until which tick each of its corners stays down. */
+  private fort: BastionView | null = null;
+  private fortOpen = new Map<string, number>();
   private mossRigs = new Map<number, THREE.Group>();
   private mossHp = new Map<number, { hp: number; hit: number }>();
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
@@ -6046,6 +6050,8 @@ export class World {
     this.mossHp.clear();
     this.mossBits = [];
     this.stagWood = null;
+    this.fort = null;
+    this.fortOpen.clear();
     this.garden = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
@@ -6104,7 +6110,7 @@ export class World {
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
-    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : th.quarry ? 1.2 : 0.7;
+    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : th.quarry ? 1.2 : th.fort ? BASTION_Y : 0.7;
     this.ledged = th.quarry ? ledgeTiles(b) : null;
     this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y, withModel) : null;
     if (this.sluice) {
@@ -6152,7 +6158,12 @@ export class World {
     // Harvest Cross draws its own rolling ground (addHarvest); the flat floor lies under its deepest hollow.
     floor.position.y = shrine.gimmicks.harvest ? -1.5 : 0.01;
     floor.receiveShadow = true;
-    if (!bars) g.add(floor);
+    if (th.fort) {
+      // The fort lays its own ground, ditch and all, and the rock under it.
+      this.fort = new BastionView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), withModel, (path) => tex(path, 1));
+      this.fort.heights.forEach((y, i) => this.slideY.set(i, y));
+      g.add(this.fort.root);
+    } else if (!bars) g.add(floor);
     if (shrine.gimmicks.stags) {
       this.stagWood = new StagWoodView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
       g.add(this.stagWood.root);
@@ -6185,7 +6196,7 @@ export class World {
       segments: this.low ? 128 : 220,
     });
     island.position.y = -0.03;
-    if (!drawnSky || wide) g.add(island);
+    if ((!drawnSky || wide) && !th.fort) g.add(island);
     if (wide) {
       // The shoulder is planted: snowy shrubs and firs round a town, the theme's own trees round a maze.
       // Nothing stands on the board itself or within a few tiles of it.
@@ -6370,11 +6381,12 @@ export class World {
     const tiers: [number, number, number][] = [[0.9, 0.24, -4.5], [2.6, 0.2, -6.5], [4.3, 0.17, -3.6]];
     const fallU = { value: 0 };
     this.timeUniforms.push(fallU);
-    const falls = th.particles !== "embers";
+    const falls = th.particles !== "embers" && !th.fort;
     const tierList: { x: number; y: number; z: number; r: number; group: THREE.Group }[] = [];
     // Each island turns its tiers a different way so no two look alike.
     const spin = [...shrine.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) * 0.37;
-    if (!th.valley) tiers.forEach(([a0, size, ty], i) => {
+    // (The fort stands alone, so that its star shape shows against the clouds.)
+    if (!th.valley && !th.fort) tiers.forEach(([a0, size, ty], i) => {
       const a = a0 + spin;
       const e = edge(a);
       // Sized by the core, not the board: a tentacle island's board is mostly sky.
@@ -6441,7 +6453,7 @@ export class World {
         curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
       }
     // (The stags' wood grows right out to the cliff, with no kerb; the garden has its own brick wall.)
-    if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden) {
+    if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden && !this.fort) {
       const curb = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
         new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
@@ -6450,7 +6462,7 @@ export class World {
       g.add(curb);
     }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden ? 0 : 4); k++) {
+    for (let k = 0; k < (drawnSky || bars || this.stagWood || this.fort || shrine.gimmicks.circle || shrine.gimmicks.garden ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6465,7 +6477,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !this.fort) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null, quarryLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -6711,6 +6723,8 @@ export class World {
         // The walls of a tidal island are its wrecked boat (addBeach).
         if (bars && (t === Tile.Wall || t === Tile.Rock)) continue;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
+        // The fort draws every tile itself (bastion.ts).
+        if (this.fort) continue;
         // The stags' wood plants its own thickets (stagWood.ts).
         if (this.stagWood && (t === Tile.Wall || isBush(b, y * W + x))) continue;
         // The lit circle's stones, tors and boulders are drawn by its own view.
@@ -7374,6 +7388,18 @@ export class World {
     };
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
     return this.groundY(b, x, y) + (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy;
+  }
+
+  /** The fort's slabs: a corner stays down for a while after the last foot leaves its slab, and while anything is in the gap. */
+  private drawFort(b: Board, st: DrawState, time: number, dt: number) {
+    const { snap } = st, c = b.center, hold = this.gimmicks.plateHold ?? 0;
+    const trod = platesHeld(b, snap.players.map((p) => ({ pos: { x: p.x, y: p.y } })));
+    // (A new round starts the count again.)
+    for (const [q, until] of this.fortOpen) if (until < snap.tick || until > snap.tick + hold) this.fortOpen.delete(q);
+    for (const q of trod) this.fortOpen.set(q, snap.tick + hold);
+    const open = new Set(this.fortOpen.keys());
+    for (const o of [...snap.players, ...snap.wisps]) if (b.tile({ x: o.x, y: o.y }) === Tile.Gate) open.add(quarterOf(o.x - c.x, o.y - c.y));
+    this.fort!.update(open, trod, time, dt);
   }
 
   private groundY(b: Board, x: number, y: number) {
@@ -8769,7 +8795,8 @@ export class World {
         v.core.emissiveIntensity = 0.4 + warm * 1.4 + flare * 2;
       }
     }
-    const held = this.gimmicks.plates ? platesHeld(b, st.snap.players.map((p) => ({ pos: { x: p.x, y: p.y } }))) : null;
+    if (this.fort) this.drawFort(b, st, time, dt);
+    const held = this.gimmicks.plates && !this.fort ? platesHeld(b, st.snap.players.map((p) => ({ pos: { x: p.x, y: p.y } }))) : null;
     if (held) for (const pl of this.plates) pl.glow.emissiveIntensity += ((held.has(pl.q) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     const sideDoors = this.gimmicks.sideDoors;
     const gateTurns = this.gimmicks.gateTurns;

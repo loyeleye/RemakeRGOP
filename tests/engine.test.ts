@@ -124,8 +124,9 @@ describe("shrines", () => {
       const b = s.board, c = b.center;
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may an islet in a lagoon,
       // and the lantern stags' wood: the great tree's roots stand round its fire. The walled garden is an open lawn, and a map with
-      // blowholes has its fire on a pillar over a chasm. Sluice gate maps have open grass round a pool.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // blowholes has its fire on a pillar over a chasm. Sluice gate maps have open grass round a pool. The star
+      // fort draws its own ring, with corners that sink.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.plateHold) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)

@@ -1215,7 +1215,7 @@ export interface JoinSpec {
 export class Game {
   readonly board: Board;
   /** The portcullis tiles, if any, as offsets from the centre too. */
-  private gates: { p: Pt; dx: number; dy: number }[] = [];
+  readonly gates: { p: Pt; dx: number; dy: number }[] = [];
   private bridges: BridgeLayout | null = null;
   /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
   private iceSteps = new Map<number, number>();
@@ -1837,13 +1837,19 @@ export class Game {
     if (isSlick(this.board.tile(w.pos)) && !this.board.inBankZone(w.pos)) w.skate = pt(dx, dy);
   }
 
+  /** The last tick each quarter's gates stay open, where slabs hold them a while (see Gimmicks.plateHold). */
+  private plateUntil = new Map<string, number>();
+
   /**
    * Open and shut the gates for this tick: by the clock (portcullises) or by who stands on the
    * pressure plates. Shut, a gate is wall, but it never drops on a wisp or a lamplighter in it.
    */
   private setGates() {
     const { portcullis, plates, sideDoors, gateTurns } = this.shrine.gimmicks;
-    const held = plates ? platesHeld(this.board, this.players) : null;
+    const now = plates ? platesHeld(this.board, this.players) : null;
+    const hold = this.shrine.gimmicks.plateHold ?? 0;
+    if (now) for (const q of now) this.plateUntil.set(q, this.tick + hold);
+    const held = now && hold ? new Set([...this.plateUntil].filter(([, t]) => t >= this.tick).map(([q]) => q)) : now;
     let changed = false;
     for (const g of this.gates) {
       const i = g.p.y * this.board.width + g.p.x;
