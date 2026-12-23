@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIRS, Mover, Tile, pt, type Pt } from "../src/engine/board.js";
 import { shrineFor } from "../src/engine/maps.js";
-import { geodeStairs } from "../src/client/geodeView.js";
+import { slopeAt } from "../src/client/geodeView.js";
 
 const seats = [2, 3, 4];
 /** Steps from a place to every tile. */
@@ -55,21 +55,17 @@ describe("Crystal Spire (new)", () => {
     }
   });
 
-  it("has one straight flight up to each ledge, two tiles deep and three wide, that nobody can step onto from the side", () => {
+  it("has a slope up to each ledge that is walkable just where it is drawn standing clear of the floor", () => {
     for (const teams of seats) {
-      const b = shrineFor("crystal-geode", teams).board, y = geodeStairs(shrineFor("crystal-geode", teams), 1);
-      const stairs = b.tiles.flatMap((t, i) => (t === Tile.Stair ? [i] : []));
-      expect([...y.keys()].sort((p, q) => p - q)).toEqual(stairs);
-      expect(stairs.length).toBe(teams === 2 ? 12 : 24);
-      for (const i of stairs) {
-        const p = pt(i % b.width, Math.floor(i / b.width)), v = y.get(i)!;
-        expect([0.25, 0.75]).toContain(v);
-        for (const { x, y: dy } of DIRS) {
-          const to = b.tile(pt(p.x + x, p.y + dy));
-          if (!b.canStep(p, x, dy, Mover.Walker) || to === Tile.Stair) continue;
-          expect(to).toBe(v < 0.5 ? Tile.Floor : Tile.High);
-        }
-      }
+      const b = shrineFor("crystal-geode", teams).board, c = b.center;
+      let tops = 0;
+      b.tiles.forEach((t, i) => {
+        if (t !== Tile.Stair && t !== Tile.Floor) return;
+        const p = pt(i % b.width, Math.floor(i / b.width));
+        expect(slopeAt(teams, p.x - c.x, p.y - c.y) >= 0.2, `${teams} guilds, tile ${p.x},${p.y}`).toBe(t === Tile.Stair);
+        if (t === Tile.Stair && DIRS.some(({ x, y }) => b.tile(pt(p.x + x, p.y + y)) === Tile.High && b.canStep(p, x, y, Mover.Walker))) tops++;
+      });
+      expect(tops).toBeGreaterThanOrEqual(teams === 2 ? 6 : 12);
     }
   });
 });
