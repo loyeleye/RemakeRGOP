@@ -4,7 +4,7 @@
 
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
-import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
+import { SHRINE_DEFS, inLobby, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { MASK_KINDS, type HarvestOrder, type MaskKind } from "../engine/harvest.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
 import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, SEATS_PER_GUILD, START_ANYWAY, seatsPerGuild, secondsRange, type WaitState, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
@@ -362,10 +362,13 @@ export class Room {
     // A vote counts for any shrine that seats this many guilds, whatever the host's match type:
     // a shrine built for one type sets the type while it leads (see mode()).
     const fits = (id: string) => shrineById(id).maxGuilds >= this.teams;
+    // (A vote doesn't count for a map that is off the lobby's list: an old map whose new version seats this room.
+    // The host's own pick still stands, which is how story mode and tests reach an old map.)
+    const listed = (id: string) => fits(id) && inLobby(id, this.teams);
     const own = (id: string) => fits(id) && shrineById(id).modes.includes(this.match.mode);
     const fallback = own(this.shrine) ? this.shrine : (SHRINE_DEFS.find((d) => own(d.id))?.id ?? this.shrine);
     const count = new Map<string, number>();
-    for (const s of this.seats) if (s.vote && fits(s.vote) && s.connected && !s.bot) count.set(s.vote, (count.get(s.vote) ?? 0) + 1);
+    for (const s of this.seats) if (s.vote && listed(s.vote) && s.connected && !s.bot) count.set(s.vote, (count.get(s.vote) ?? 0) + 1);
     if (!count.size) return fallback;
     const top = Math.max(...count.values());
     const tied = [...count].filter(([, n]) => n === top).map(([id]) => id);
