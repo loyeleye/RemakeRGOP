@@ -26,7 +26,7 @@ import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
 import { StagWoodView } from "./stagWood.js";
-import { trackTile } from "../engine/stagPlan.js";
+import { isBush, trackTile } from "../engine/stagPlan.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -6615,7 +6615,7 @@ export class World {
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         // The stags' wood plants its own thickets (stagWood.ts).
-        if (t === Tile.Wall && this.stagWood) continue;
+        if (this.stagWood && (t === Tile.Wall || isBush(b, y * W + x))) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
         if (t === Tile.Wall && fieldSet.size) continue;

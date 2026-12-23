@@ -7,7 +7,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { GameSnapshot } from "../engine/game.js";
 import type { Shrine } from "../engine/maps.js";
 import { Tile } from "../engine/board.js";
-import { STAG_START, STAG_TRACK } from "../engine/stagPlan.js";
+import { STAG_START, STAG_TRACK, isBush } from "../engine/stagPlan.js";
 import { asPlant } from "./seeThrough.js";
 
 /** Radius of the ground, from the brazier, that the great tree's roots stand in. */
@@ -182,7 +182,7 @@ export class StagWoodView {
       }
       // Under the thickets it is dark.
       b.tiles.forEach((k, i) => {
-        if (k !== Tile.Wall) return;
+        if (k !== Tile.Wall && !isBush(b, i)) return;
         const x = ((i % W) + 0.5) * px, y = (Math.floor(i / W) + 0.5) * px, r = px * 1.15;
         const f = g.createRadialGradient(x, y, 0, x, y, r);
         f.addColorStop(0, "rgba(14,34,44,0.55)");
@@ -245,17 +245,18 @@ export class StagWoodView {
 
   // ---------------------------------------------------------------- thickets
 
-  /** The thickets' trees, one a tile, drawn all together. Those near the front are low, so they don't hide the path behind them. */
+  /** The rim's trees and the low bushes inside it, one a tile, drawn all together. Staffs reach over the bushes, so they stand no higher than a waist. */
   private plantThickets() {
     const b = this.shrine.board, W = b.width, c = b.center;
-    const spots: { x: number; y: number; h: number; s: number }[] = [];
+    const spots: { x: number; y: number; h: number; s: number; bush: boolean }[] = [];
     b.tiles.forEach((t, i) => {
       const x = i % W, y = Math.floor(i / W);
-      if (t !== Tile.Wall || Math.hypot(x - c.x, y - c.y) < ROOTS) return;
+      const bush = isBush(b, i);
+      if ((t !== Tile.Wall && !bush) || Math.hypot(x - c.x, y - c.y) < ROOTS) return;
       const s = hash(x, y);
       // How far this tree may lean over the tiles around it: one with a path just north of it stays low.
       const open = b.tiles[i - W] === Tile.Floor || b.tiles[i - 2 * W] === Tile.Floor;
-      spots.push({ x: this.toX(x) + (s - 0.5) * 0.35, y: this.toZ(y) + (hash(y, x) - 0.5) * 0.35, h: open ? 1.15 + s * 0.35 : 1.75 + s * 0.8, s });
+      spots.push({ x: this.toX(x) + (s - 0.5) * 0.35, y: this.toZ(y) + (hash(y, x) - 0.5) * 0.35, h: bush ? 0.32 + s * 0.14 : open ? 1.15 + s * 0.35 : 1.75 + s * 0.8, s, bush });
     });
     const ball = new THREE.IcosahedronGeometry(1, this.low ? 1 : 2);
     {
@@ -280,9 +281,9 @@ export class StagWoodView {
     spots.forEach((t, i) => {
       trunks.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.y), q.identity(), new THREE.Vector3(1, t.h, 1)));
       for (let k = 0; k < per; k++) {
-        const a = t.s * 6.28 + k * 2.4, out = k ? 0.34 : 0, r = (k ? 0.42 : 0.62) * (0.85 + hash(i, k, 3) * 0.35);
+        const a = t.s * 6.28 + k * 2.4, out = k ? 0.34 : 0, r = (k ? 0.42 : t.bush ? 0.52 : 0.62) * (0.85 + hash(i, k, 3) * 0.35);
         q.setFromEuler(e.set(a, a * 2, 0));
-        crowns.setMatrixAt(i * per + k, m.compose(new THREE.Vector3(t.x + Math.cos(a) * out, t.h * (k === 2 ? 0.55 : 0.92) - k * 0.06, t.y + Math.sin(a) * out), q, new THREE.Vector3(r, r * 0.86, r)));
+        crowns.setMatrixAt(i * per + k, m.compose(new THREE.Vector3(t.x + Math.cos(a) * out, t.h * (k === 2 ? 0.55 : 0.92) - k * 0.06, t.y + Math.sin(a) * out), q, new THREE.Vector3(r, r * (t.bush ? 0.68 : 0.86), r)));
         crowns.setColorAt(i * per + k, col.set(shades[Math.floor(hash(i, k, 7) * shades.length)]!).multiplyScalar(0.8 + hash(i, k, 8) * 0.35));
       }
     });

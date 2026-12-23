@@ -3,7 +3,7 @@ import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
-import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
+import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand, bankDistances, simulatePull } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 import { STAG_TRACK, linePlace, trackTile } from "../src/engine/stagPlan.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
@@ -650,6 +650,22 @@ describe("game", () => {
         expect(Math.max(Math.abs(nx - x), Math.abs(ny - y))).toBe(1);
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(b.tile(pt(b.center.x + x + dx, b.center.y + y + dy)), `${x},${y}`).toBe(Tile.Floor);
       });
+    });
+
+    it("lets a staff reach over the bushes, and frees a wisp in an alcove from a few far spots only", () => {
+      const b = wood().board, c = b.center, w = pt(c.x + 25, c.y + -2);
+      const bank = bankDistances(b), at = (p: Pt) => bank[p.y * b.width + p.x]!;
+      let free = 0, stuck = 0;
+      for (let y = w.y - PULL_REACH; y <= w.y + PULL_REACH; y++)
+        for (let x = w.x - PULL_REACH; x <= w.x + PULL_REACH; x++) {
+          const p = pt(x, y);
+          // From the fire's side, well short of the alcove.
+          if (cheb(p, w) < 6 || !b.passable(p, Mover.Walker) || at(p) > at(w) - 6 || !b.canSee(p, w)) continue;
+          if (at(simulatePull(b, p, w).end) <= at(w) - 4) free++;
+          else stuck++;
+        }
+      expect(free).toBeGreaterThan(0);
+      expect(stuck).toBeGreaterThan(free * 4);
     });
 
     it("roll two tiles a tick, half a lap apart", () => {
