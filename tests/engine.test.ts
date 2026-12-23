@@ -87,7 +87,8 @@ describe("shrines", () => {
 
   it("have four-way versions that are the same from all four sides", () => {
     // (Lighthouse Point's teleporters and staircases are drawn afresh each round, so its quarters can't match.)
-    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4 && !x.gimmicks.harvest?.isles)) {
+    // (The new Glacier's sides are mirrored, not turned: tests/glacierFloe.test.ts checks them.)
+    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4 && !x.gimmicks.harvest?.isles && !x.gimmicks.floe)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -125,8 +126,9 @@ describe("shrines", () => {
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may an islet in a lagoon,
       // and the lantern stags' wood: the great tree's roots stand round its fire. The walled garden is an open lawn, and a map with
       // blowholes has its fire on a pillar over a chasm. Sluice gate maps have open grass round a pool.
+      // The ice cutters' floe leaves its fire open from every side.
       // The castle's own wall and gatehouses stand round its fire.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)

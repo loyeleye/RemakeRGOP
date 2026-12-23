@@ -542,7 +542,8 @@ describe("power-ups", () => {
         expect(ticks, `${id} ${teams}`).toBeLessThanOrEqual(way + 8);
       }
     }
-  });
+    // (It plays every map in the game, so it runs longer with each one added.)
+  }, 20_000);
 
   describe("Fetcher: an orb a bug loses", () => {
     /** Two lamplighters, and a bug carrying a wisp of the first one's guild over a tile of this kind at (8, 8). */
