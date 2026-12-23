@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { HARVEST } from "../src/engine/harvest.js";
 import { Mover } from "../src/engine/board.js";
-import { allShrines, shrineFor } from "../src/engine/maps.js";
+import { REPLACED_BY, allShrines, inLobby, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import { HARVEST_SECONDS, type ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
@@ -171,6 +171,36 @@ describe("room", () => {
     a.send({ t: "vote", shrine: "aqueduct-courts" });
     b.send({ t: "vote", shrine: "aqueduct-courts" });
     expect(view().shrine).toBe("aqueduct-courts");
+  });
+
+  it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
+    // Misty Stones' new version seats four guilds, so the old one is off the list everywhere. The other three new
+    // versions are drawn for two guilds: their old maps go for two and stay for three and four.
+    expect(inLobby("misty-stones", 2)).toBe(false);
+    expect(inLobby("misty-stones", 4)).toBe(false);
+    for (const old of ["tidepool-steps", "blossom-garden", "night-glade"]) {
+      expect(inLobby(old, 2)).toBe(false);
+      expect(inLobby(old, 3)).toBe(true);
+      expect(inLobby(old, 4)).toBe(true);
+    }
+    for (const [old, next] of Object.entries(REPLACED_BY)) {
+      expect(allShrines().some((s) => s.id === old)).toBe(true);
+      expect(inLobby(next, 2)).toBe(true);
+    }
+    expect(inLobby("cascade-falls", 2)).toBe(true);
+    // A vote for an old map doesn't count where it is off the list, and counts again where it is back on.
+    const room = new Room("ABCD", manualClock(), () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    const view = () => a.last("room")!.room;
+    a.send({ t: "vote", shrine: "glacier" });
+    b.send({ t: "vote", shrine: "night-glade" });
+    a.send({ t: "vote", shrine: "night-glade" });
+    expect(view().shrine).not.toBe("night-glade");
+    a.send({ t: "teams", teams: 4 });
+    expect(view().shrine).toBe("night-glade");
   });
 
   it("a round keeps its map, type and length when the players whose votes picked them drop out", () => {

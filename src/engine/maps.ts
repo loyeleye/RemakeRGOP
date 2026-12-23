@@ -2699,6 +2699,24 @@ export function allShrines(): Shrine[] {
 }
 
 /**
+ * Maps that have been redrawn, and the map that replaces each. The old one stays in the game (story mode plays on
+ * the old Tidepool Steps, and three of the new maps are drawn for two guilds only), but it is off the lobby's list
+ * wherever its replacement can be played (Ladi, 23 Dec).
+ */
+export const REPLACED_BY: Record<string, string> = {
+  "tidepool-steps": "tidepool-tide",
+  "misty-stones": "misty-moor",
+  "blossom-garden": "blossom-lawn",
+  "night-glade": "night-wood",
+};
+
+/** Is this map on the lobby's list for a room of this many guilds? An old map is not, where its new version seats them. */
+export function inLobby(id: string, teams: number): boolean {
+  const next = REPLACED_BY[id];
+  return !next || shrineById(next).maxGuilds < Math.max(2, teams);
+}
+
+/**
  * The layout for a round with this many teams: the usual island for 2, the four-way island for
  * 3 or 4 (with 3, one side stays empty). Same id either way, so the look and theme match.
  */
