@@ -146,6 +146,10 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   }
   if (game.opts.harvest) return harvestCommand(game, me, style, rand);
   if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
+  if (game.sluice) {
+    const cmd = sluiceCommand(game, me);
+    if (cmd) return cmd;
+  }
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
   // solo ones. With a person on the team it always plays along, so they can count on it.
   const team = style.coop ? coopTeam(game, me) : null;
@@ -161,7 +165,8 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
     return botCommand(game, id, BOT_MEDIUM, rand);
   }
   const c = game.board.center;
-  const live = (w: Wisp) => !game.board.inBankZone(w.pos);
+  // (A wisp of ours already afloat on its way to the fire needs nobody.)
+  const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !(w.guild === me.guild && game.afloat(w));
 
   // Shove a rival wisp that's about to be banked. In Last light every bank refuels a rival's
   // flame, and a golden wisp is worth 5, so those get shoved from further out.
@@ -2013,7 +2018,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
   if (mates.length === 1 && !bigShrine(game)) return halfCommand(game, me, mates[0]!, rand, style, team.people > 0);
   const board = game.board, W = board.width;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !game.afloat(w);
   const slot = team.bots.indexOf(me.id);
   const home = team.homes[slot];
   const bank = bankDistances(board);
@@ -2182,7 +2187,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const board = game.board, c = board.center, W = board.width;
   const g = game.shrine.gimmicks;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !game.afloat(w);
   // My half: opposite my partner, along whichever axis they're furthest out on.
   let all = halves.get(game);
   if (!all) halves.set(game, (all = new Map()));
@@ -2224,7 +2229,8 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const theirs = (p: Pt) => along(p) * half!.side <= -1;
 
   // The court tiles on my half, inside the archways and off the rim.
-  const inner = Math.min(...game.shrine.rings.map((r) => r.radius));
+  // (A map with no archways has open ground there instead.)
+  const inner = game.shrine.rings.length ? Math.min(...game.shrine.rings.map((r) => r.radius)) : 5;
   const court: Pt[] = [];
   // Inside the archways; if that's all ice (or too cramped), just outside them too.
   for (const reach of [inner - 1, inner + 2]) {
@@ -2333,6 +2339,33 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   // 3. Nothing to do: back to my spot beside the brazier.
   if (!samePt(me.pos, home)) return go(home, -1);
   return fixMode ? { toggleMode: true } : me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+}
+
+/**
+ * Sluice gates: run over a wheel when turning it pays. Water sent down a dry channel floats in the wisps lying there,
+ * and leaves the ones in the wet channel behind; both only count if they'll still be there when the bot arrives.
+ */
+function sluiceCommand(game: Game, me: Game["players"][number]): Command | null {
+  const lay = game.sluice!, W = game.board.width;
+  // Mid-pull on a wisp of its own, a bot sees it home first.
+  if (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild) return null;
+  for (const [end, at] of lay.wheels.entries()) {
+    const e = game.sluiceEnds[end]!, away = cheb(me.pos, at), ticks = Math.ceil(away / 2);
+    if (away === 0 || away > 16 || e.free > game.tick + ticks) continue;
+    if (game.players.some((p) => p.id < me.id && p.guild === me.guild && p.action.kind === "walk" && samePt(p.action.to, at))) continue;
+    let gain = 0;
+    for (const w of game.wisps) {
+      const t = lay.tiles.get(w.pos.y * W + w.pos.x);
+      if (!t || t.end !== end) continue;
+      const ours = w.guild === me.guild ? 1 : -1;
+      if (t.side !== e.open) gain += ours;
+      else if (t.left > ticks * game.shrine.gimmicks.sluice!.flow) gain -= ours;
+    }
+    if (gain < (away <= 4 ? 1 : 2)) continue;
+    note(game, me.id, { intent: `turn the ${end ? "south" : "north"} wheel` });
+    return me.action.kind === "walk" && samePt(me.action.to, at) ? {} : { action: { kind: "walk", to: at }, ...(me.run ? {} : { toggleRun: true }) };
+  }
+  return null;
 }
 
 /** A shrine whose wisps appear well out past the court (Old Bastion, Sunwell Terrace). */

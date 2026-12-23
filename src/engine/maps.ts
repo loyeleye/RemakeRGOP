@@ -11,6 +11,7 @@
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
+import { type SluicePlan, sluiceLayout, sluiceTile } from "./sluice.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
@@ -118,6 +119,8 @@ export interface Gimmicks {
   ponds?: boolean;
   /** Pools are streams running clockwise round the brazier: a loose wisp on one is carried a tile a tick. */
   current?: "swirl";
+  /** Two rivers, each with a gate that sends it down one of two channels (see sluice.ts). */
+  sluice?: SluicePlan;
   /** Vents erupt every this many ticks, flinging a wisp on one up to 6 tiles toward the brazier. */
   vents?: number;
   /** Portcullises change every this many ticks: east and west gates open while north and south are shut, then the other way. */
@@ -737,6 +740,84 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "          ............~~....         ",
       "          .1..............2.         ",
       "          .........",
+    ],
+  },
+  {
+    // Cascade Falls redrawn round its sluice gates. It stands beside today's map until Ladi has played it.
+    id: "cascade-sluice",
+    name: "Cascade Falls (test)",
+    blurb: "Rivers float wisps down to the fire. Run over the wheel on a footbridge to swap which channel its river runs down: the dry one is a path, until the water comes back.",
+    rings: [],
+    spawnBand: [6, 10],
+    poolSpawns: { band: [5, 17], share: 0.5 },
+    gimmicks: {
+      sluice: {
+        lock: 5,
+        wave: 4,
+        flow: 2,
+        wheel: [0, -15],
+        top: -14,
+        channels: [
+          "                 wwwwwweee",
+          "                wwwwwweeeeee",
+          "               wwww     eeeee",
+          "              www         eeee",
+          "              www          eee",
+          "              www          eee",
+          "               www        eee",
+          "               www       eee",
+          "                www     eee",
+          "                 www   eee",
+          "                 www   eee",
+          "                  www eee",
+        ],
+      },
+    },
+    rows: [],
+    fullRows: [
+      "                                           ",
+      "                                           ",
+      "                                           ",
+      "                  UU~~~UUUUUUU             ",
+      "                UUUU~~~UUUUUUUU            ",
+      "              UUUUUU~~~UUUUUUUUU           ",
+      "            UUUUUUUUUUUUUUUUUUUUU          ",
+      "         UUUUUUUU~~~~~~UUUUUUUUUU          ",
+      "        UUUUoUUU~~~~~~UUUUUUUUUUU          ",
+      "        UUUUUUU~~~~UUUUUUUUUUUUoUU         ",
+      "       UUUUUUU~~~UUUU##UUUUUUUUUUUU        ",
+      "      UUUSSUUU~~~UUUUUUUUUUUSSUUSSU        ",
+      "      ...SS.UU~~~UoUUUUUUUUSSS..SS..       ",
+      "     ..........~~~UUUSSU..SS.........      ",
+      "     ..........~~~...SS...............     ",
+      "    ............~~~................o..     ",
+      "   ..............~~~..........o........    ",
+      "  ..........o....~~~...................    ",
+      "  ......o.........~~~...................   ",
+      "  .................~~~~~................   ",
+      "  ............o....~BBB~.................  ",
+      "  ........1........~BBB~........2........  ",
+      "  .................~BBB~....o............  ",
+      "   ................~~~~~.................  ",
+      "   ...................~~~.........o......  ",
+      "    ...................~~~....o..........  ",
+      "    ........o..........~~~..............   ",
+      "     ..o................~~~............    ",
+      "     ...............SS...~~~..........     ",
+      "      .........SS..USSUUU~~~..........     ",
+      "       ..SS..SSSUUUUUUUUoU~~~UU.SS...      ",
+      "        USSUUSSUUUUUUUUUUU~~~UUUSSUUU      ",
+      "        UUUUUUUUUUUU##UUUU~~~UUUUUUU       ",
+      "         UUoUUUUUUUUUUUU~~~~UUUUUUU        ",
+      "          UUUUUUUUUUU~~~~~~UUUoUUUU        ",
+      "          UUUUUUUUUU~~~~~~UUUUUUUU         ",
+      "          UUUUUUUUUUUUUUUUUUUUU            ",
+      "           UUUUUUUUU~~~UUUUUU              ",
+      "            UUUUUUUU~~~UUUU                ",
+      "             UUUUUUU~~~UU                  ",
+      "                                           ",
+      "                                           ",
+      "                                           ",
     ],
   },
   {
@@ -2065,6 +2146,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
             // A tower stands on ground or out of the lava, never on a spoke or in the doorway's way.
             if (tiles[i] !== Tile.Spoke && tiles[i] !== Tile.Bridge) tiles[i] = Tile.Wall;
           }
+  if (def.gimmicks?.sluice) for (const t of sluiceLayout(board, def.gimmicks.sluice).tiles.values()) tiles[t.i] = sluiceTile(t.side === 0);
   const every = def.gimmicks?.glyphs;
   if (every) {
     // Sun glyphs: a band across the way in at every `every` moves, starting two bands out.
@@ -2073,7 +2155,16 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+}
+
+/** Every channel tile in the band, wet or dry: a wisp is only put on one that has water in it at the time. */
+function sluiceField(board: Board, plan: SluicePlan, [lo, hi]: [number, number]): Pt[] {
+  const c = board.center;
+  return [...sluiceLayout(board, plan).tiles.keys()].map((i) => pt(i % board.width, Math.floor(i / board.width))).filter((p) => {
+    const r = Math.hypot(p.x - c.x, p.y - c.y);
+    return r >= lo && r <= hi;
+  });
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */

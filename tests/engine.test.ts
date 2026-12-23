@@ -120,8 +120,8 @@ describe("shrines", () => {
   it("ring the brazier with archways: pillars where the style says, walkable gaps between", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
-      // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways.
-      if (!s.hearthRoute && !s.gimmicks.harvest) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. Sluice gate maps leave the ring out on purpose: open grass round a pool.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sluice) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)

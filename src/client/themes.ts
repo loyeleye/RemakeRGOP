@@ -700,6 +700,9 @@ export const THEMES: Record<string, Theme> = {
   },
 };
 
+// The redrawn Cascade Falls wears today's look until its own models are made.
+THEMES["cascade-sluice"] = THEMES["cascade-falls"]!;
+
 export function themeFor(id: string): Theme {
   return THEMES[id] ?? THEMES["moss-hollow"]!;
 }

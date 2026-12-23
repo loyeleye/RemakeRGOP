@@ -2,6 +2,7 @@
 // fire and the wisps' own glow. Three.js with bloom. Game state comes in as snapshots; this
 // file only draws them.
 
+import { SluiceView, meadow, sluiceDrawBoard, sluiceWater } from "./sluiceView.js";
 import { PutOut, PUT_OUT_LOOK } from "./putOutFx";
 import * as THREE from "three";
 import { TokenFx } from "./tokenFx.js";
@@ -2015,6 +2016,8 @@ export class World {
   } | null = null;
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
+  /** Cascade Falls' sluice gates, when this shrine has them. */
+  private sluice: SluiceView | null = null;
   /** How far onto its cable each lamplighter on a lantern line is: 0 on the ground, 1 hanging, eased between. */
   private hang = new Map<number, number>();
   /** When the last frame was drawn, in seconds, for eases that should take the same time at any frame rate. */
@@ -5994,6 +5997,9 @@ export class World {
     this.dyingBugs = [];
     for (const bu of this.bursts) bu.dispose();
     this.bursts = [];
+    // Sluice channels are cut into the land and their water is drawn apart, so the island is built without it.
+    const sluice = shrine.gimmicks.sluice, rules = shrine.board;
+    if (sluice) shrine = { ...shrine, board: sluiceDrawBoard(rules, sluice) };
     const b = shrine.board;
     const W = b.width;
     const H = b.height;
@@ -6030,6 +6036,11 @@ export class World {
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
     HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : 0.7;
+    this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y) : null;
+    if (this.sluice) {
+      g.add(this.sluice.group);
+      for (const [i, y] of this.sluice.heights) this.slideY.set(i, y);
+    }
     const land = (wx: number, wy: number) => {
       const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
@@ -6058,7 +6069,7 @@ export class World {
       }
     const floor = new THREE.Mesh(
       new THREE.ShapeGeometry(floorShape, 1),
-      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9, color: "#ffffff" }),
+      new THREE.MeshStandardMaterial({ map: sluice ? meadow("#5f9a3c", "#86b851", 1 / 6) : floorTex, roughness: 0.9, color: "#ffffff" }),
     );
     floor.rotation.x = -Math.PI / 2;
     // Harvest Cross draws its own rolling ground (addHarvest); the flat floor lies under its deepest hollow.
@@ -6359,7 +6370,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths");
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", sluice ? meadow("#86b648", "#b4cf66", 1) : null);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -7100,7 +7111,7 @@ export class World {
    * retaining wall down to the floor, and a band of paler capstones round the lip, so it reads as
    * built up from the ground and not as stacked blocks.
    */
-  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false, sandstone = false) {
+  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false, sandstone = false, turf: THREE.Texture | null = null) {
     const W = b.width, H = b.height, R = 2;
     const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
     // In the town a house that stands in a corner of a court, or beside a flight of steps, is built on
@@ -7259,13 +7270,13 @@ export class World {
         }
     // In the maze the high ground is a terrace of mossy flagstones on a dry-stone wall.
     // A winter town's raised courts are trodden snow, like its streets.
-    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : sandstone ? tex("textures/six-hearths-terrace-top.webp", 1) : null;
+    const slag = turf ?? (forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : sandstone ? tex("textures/six-hearths-terrace-top.webp", 1) : null);
     if (grassy) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.6;
     // Sandstone flags about two tiles across.
     if (sandstone) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.25;
-    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy ? "#ffffff" : grassy ? "#c9d0b8" : sandstone ? "#f1e6cf" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy || turf ? "#ffffff" : grassy ? "#c9d0b8" : sandstone ? "#f1e6cf" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
     mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide, map: grassy ? tex("textures/floor-moss-hollow.webp", 1) : null }), grassy ? wallUv : undefined, wallCol);
-    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: grassy ? "#d6d2be" : snowy ? "#f4f7fb" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
+    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: turf ? "#a59c8e" : grassy ? "#d6d2be" : snowy ? "#f4f7fb" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
     if (seam.length) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute(seam, 3));
@@ -8531,6 +8542,7 @@ export class World {
       for (const pl of this.plates) pl.glow.emissiveIntensity += ((on.has(pl.i) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     }
     if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
+    this.sluice?.update(st.snap.sluice, st.snap.tick - 1 + Math.min(1, st.t), time, dt);
     if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     const steam = this.gimmicks.steam;
     if (steam) {
@@ -9418,6 +9430,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
 
 export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawState, rect: { x: number; y: number; w: number; h: number }) {
   const b = st.shrine.board;
+  const plan = st.shrine.gimmicks.sluice, wet = plan && st.snap.sluice ? sluiceWater(b, plan, st.snap.sluice, st.snap.tick) : null;
   const k = rect.w / b.width;
   g.save();
   g.globalAlpha = 0.85;
@@ -9426,7 +9439,7 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
   g.fill();
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
-      const t = b.tiles[y * b.width + x];
+      const t = wet?.get(y * b.width + x) ?? b.tiles[y * b.width + x];
       if (t === Tile.Edge) continue;
       g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));

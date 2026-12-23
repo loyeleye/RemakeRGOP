@@ -340,3 +340,31 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
     if (pl.hurt?.by === "eye" && pl.hurt.at === snap.tick && !byFist.has(pl.id)) play("catch", pl.x - mx, pl.y - my);
   }
 }
+
+/**
+ * A sluice wheel turned: the water comes down with a low rumble that opens into a rush and dies away. Made here
+ * from noise, louder near the end it is at. (A stand-in until the map has sounds of its own.)
+ */
+export function sluiceSounds(prev: GameSnapshot | null, snap: GameSnapshot, y: number, middle: number) {
+  if (!ctx || !bus || !snap.sluice || !prev?.sluice) return;
+  snap.sluice.forEach(([open], end) => {
+    if (open === prev.sluice![end]?.[0]) return;
+    const c = ctx!, now = c.currentTime, len = 3.2;
+    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
+    let low = 0;
+    for (let i = 0; i < d.length; i++) d[i] = (low += (Math.random() * 2 - 1 - low) * 0.12) * 2.5;
+    const src = c.createBufferSource(), cut = c.createBiquadFilter(), vol = c.createGain();
+    src.buffer = buf;
+    cut.type = "lowpass";
+    cut.frequency.setValueAtTime(140, now);
+    cut.frequency.exponentialRampToValueAtTime(2200, now + 1.4);
+    cut.frequency.exponentialRampToValueAtTime(300, now + len);
+    const near = (end === 0) === y < middle ? 0.5 : 0.22;
+    vol.gain.setValueAtTime(0.0001, now);
+    vol.gain.exponentialRampToValueAtTime(near, now + 0.25);
+    vol.gain.setValueAtTime(near, now + 1.6);
+    vol.gain.exponentialRampToValueAtTime(0.0001, now + len);
+    src.connect(cut).connect(vol).connect(bus!);
+    src.start();
+  });
+}
