@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { makeTor } from "./litCircle.js";
-import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
+import { makeCloud, makeTree, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
@@ -194,8 +194,8 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
     },
   },
-  // Three and four guilds: the island cut by two streams.
-  "cascade-falls-wide": {
+  // Its shore isn't round, so rocks set out past the shore, or water off a rim, would hang in the air.
+  "cascade-falls": {
     name: "Cascade",
     floor: "cascade-falls",
     grass: "#6cbf47",
@@ -210,14 +210,9 @@ export const THEMES: Record<string, Theme> = {
     wall: "monolith",
     boulder: "boulder",
     particles: "mist",
+    rimFalls: false,
     scatter: (size, seed) => makeTree(size, seed),
     decorate(d) {
-      const p = d.ring(NORTH, 3.5);
-      add(d.group, makeCliffFall(9, d.time), p.x, 0, p.z - 1);
-      for (const a of [Math.PI * 1.2, Math.PI * 1.8]) {
-        const q = d.ring(a, 1.8);
-        add(d.group, makeCliffFall(4, d.time), q.x, 0, q.z);
-      }
       d.tiers.forEach((t, i) => {
         pond(t.group, t.r * 0.4, "#46a8d8");
         add(t.group, makeTree(1.6, i * 5), t.r * 0.4, 0, -t.r * 0.3);
@@ -803,19 +798,6 @@ export const THEMES: Record<string, Theme> = {
     particles: "fireflies",
     scatter: () => new THREE.Group(),
     decorate() {},
-  },
-};
-
-// The redrawn Cascade Falls wears today's colours. Its shore stands farther in than the round island's, so rocks
-// set out past the shore, or water off a rim, would hang in the air.
-THEMES["cascade-falls"] = {
-  ...THEMES["cascade-falls-wide"]!,
-  rimFalls: false,
-  decorate(d) {
-    d.tiers.forEach((t, i) => {
-      pond(t.group, t.r * 0.4, "#46a8d8");
-      add(t.group, makeTree(1.6, i * 5), t.r * 0.4, 0, -t.r * 0.3);
-    });
   },
 };
 
@@ -1559,37 +1541,6 @@ function crag(w: number, h: number, d: number, seed: number, color: string) {
   }
   geo.computeVertexNormals();
   return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.92 }));
-}
-
-/** A rock outcrop with a waterfall spilling off its face into a pool. */
-function makeCliffFall(h: number, time: (u: { value: number }) => void) {
-  const g = new THREE.Group();
-  const parts: [number, number, number, number][] = [[0, 1, 0, 0], [-0.55, 0.75, -0.1, 1], [0.6, 0.8, -0.15, 2], [-0.3, 0.55, 0.25, 3], [0.35, 0.5, 0.3, 4]];
-  for (const [x, k, z, i] of parts) {
-    const c = crag(h * 0.32 * (0.8 + k * 0.3), h * k, h * 0.28, i * 7 + h, i % 2 ? "#b8b2a6" : "#a8a296");
-    c.position.set(x * h * 0.5, 0, z * h * 0.5 - h * 0.1);
-    g.add(c);
-  }
-  const moss = new THREE.MeshStandardMaterial({ color: "#5aa83a", roughness: 0.9 });
-  for (let i = 0; i < 4; i++) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(h * 0.08, 16, 10), moss);
-    m.scale.y = 0.5;
-    m.position.set((i - 1.5) * h * 0.22, h * (0.55 + (i % 2) * 0.35), h * 0.12);
-    g.add(m);
-  }
-  const u = { value: 0 };
-  time(u);
-  const fall = makeWaterfall(h * 0.26, h * 0.92, u);
-  fall.position.set(0, h * 0.94, h * 0.2);
-  g.add(fall);
-  const pool = new THREE.Group();
-  pond(pool, h * 0.32, "#46a8d8");
-  pool.position.z = h * 0.45;
-  g.add(pool);
-  const spray = makeCloud(h * 0.5, "#ffffff", 0.35);
-  spray.position.set(0, h * 0.12, h * 0.42);
-  g.add(spray);
-  return shadows(g);
 }
 
 /** A cone volcano with a glowing crater, lava runs and a plume of smoke. */
