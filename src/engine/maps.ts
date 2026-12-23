@@ -97,6 +97,11 @@ export interface ShrineDef {
    * the routes match in length, but the land about them need not. `rows` is then unused.
    */
   fullRows?: string[];
+  /**
+   * `fullRows` draws the coast of a two-guild island that stands alone in the sky: its outline is traced from
+   * the land in the drawing. `isle` is then only the shape of the four-guild island.
+   */
+  tracedCoast?: boolean;
   /** A shrine with its own Bonfire lengths: the shortest and longest round, in seconds (default 3 to 10 minutes). */
   bonfireRange?: [number, number];
   /** A big Bonfire shrine: how long the fire burns in one place, in ticks (default BONFIRE.hold), since the walk between hearths is long. */
@@ -131,6 +136,13 @@ export interface Gimmicks {
   gateTurns?: number;
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
+  /**
+   * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
+   * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
+   * stones go dark and the count starts again. `call`: loose wisps farther out than the band also fly in as the rush
+   * begins.
+   */
+  circle?: { rush: number; band: [number, number]; call?: boolean };
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
   /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
@@ -352,8 +364,9 @@ export const MAP_SCALE = 1.5;
  *   colonnade  a pillar on every other tile: lots of 1-wide gaps, but a wisp can't cut
  *              diagonally between two pillars
  *   posts      one post each side of a narrow middle gate; everything else open
+ *   circle     no archways at all: eight standing stones (the ring's marks) with open ground between
  */
-export type RingStyle = "gates" | "open" | "diagonals" | "pillared" | "pinwheel" | "colonnade" | "posts";
+export type RingStyle = "gates" | "open" | "diagonals" | "pillared" | "pinwheel" | "colonnade" | "posts" | "circle";
 
 export interface Ring {
   /** Chebyshev distance of the pillars from the centre tile. */
@@ -411,6 +424,12 @@ export function courtFeatures(ring: Ring): Map<string, string> {
   return out;
 }
 
+/**
+ * The lit circle's standing stones, as offsets from the centre, in the order they light: clockwise from just east
+ * of north. The ring's `marks` put a boulder on each.
+ */
+export const LIT_STONES: readonly [number, number][] = [[2, -5], [5, -2], [5, 2], [2, 5], [-2, 5], [-5, 2], [-5, -2], [-2, -5]];
+
 export const RING: Ring = { radius: 5, style: "gates" };
 
 /** One line for the lobby on how a shrine's archways play. */
@@ -422,6 +441,7 @@ export const RING_NOTES: Record<RingStyle, string> = {
   pinwheel: "Archways: every gate is off-centre, so nothing lines up across the brazier.",
   colonnade: "Archways: a pillar on every other tile. Lots of narrow ways in.",
   posts: "Archways: a post each side of every gate, wide open corners.",
+  circle: "No archways: eight standing stones with open ground between. Easy to score.",
 };
 
 /** The lobby line for a shrine's archways (outer ring first when there are two). */
@@ -451,6 +471,8 @@ function ringPillar(style: RingStyle, R: number, t: number): boolean {
       return a >= 2 && a % 2 === 0;
     case "posts":
       return a === 1;
+    case "circle":
+      return false;
   }
 }
 
@@ -590,6 +612,45 @@ const LIGHTHOUSE_BASE: LighthouseLayout = (() => {
   }
   throw new Error("lighthouse-point: no layout");
 })();
+
+/** The new Misty Stones' moor, the same turned half round. Tors (`#`), pools, boulders and the eight stones. */
+const MOOR_ROWS = [
+  "                                             ",
+  "                                             ",
+  "                                             ",
+  "                                             ",
+  "                   .....                     ",
+  "             ......#........~~               ",
+  "           ........##......~~~~.             ",
+  "         .......................##           ",
+  "       ........................###..         ",
+  "     ....................o...........        ",
+  "    ...........o.....................        ",
+  "    ...............................o..       ",
+  "   .................o...o...........2.       ",
+  "   ......#o...o........................      ",
+  "   ......##...................o......o.      ",
+  "    .............o.........o............     ",
+  "    ........~~~................~~~......     ",
+  "     ......~~~~...............~~~~......     ",
+  "     ......~~~................~~~........    ",
+  "     ............o.........o.............    ",
+  "      .o......o...................##......   ",
+  "      ........................o...o#......   ",
+  "       .1...........o...o.................   ",
+  "       ..o...............................    ",
+  "        .....................o...........    ",
+  "        ...........o....................     ",
+  "         ..###........................       ",
+  "           ##.......................         ",
+  "             .~~~~......##........           ",
+  "               ~~........#......             ",
+  "                     .....                   ",
+  "                                             ",
+  "                                             ",
+  "                                             ",
+  "                                             ",
+];
 
 export const SHRINE_DEFS: ShrineDef[] = [
   {
@@ -767,6 +828,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "   ...a.......................b2..   ",
       "   ..1.............",
     ],
+  },
+  {
+    // The redesign of Misty Stones, beside the old one until it has been played (Ladi, 22 Dec).
+    id: "misty-moor",
+    name: "Misty Stones (new)",
+    blurb: "An open moor round eight standing stones. Every wisp banked lights one; light all eight and wisps rush in close for 10 seconds.",
+    // The four-guild island only: the two-guild moor is drawn whole.
+    isle: { radius: 11.7, squareness: 2.1, coves: 0.05, heads: 0.05, seed: 5 },
+    tracedCoast: true,
+    rings: [{ radius: 5, style: "circle", marks: [{ x: 5, y: 2, c: "o" }] }],
+    gimmicks: { circle: { rush: 17, band: [4, 10], call: true } },
+    spawnBand: [6, 10],
+    farSpawns: { band: [11, 99], share: 0.3 },
+    wisps: 3,
+    rows: [],
+    fullRows: MOOR_ROWS,
+    fourRows: MOOR_ROWS,
   },
   {
     id: "blossom-garden",
@@ -1992,10 +2070,31 @@ export function mirrorRows(half: string[]): string[] {
 
 export function buildShrine(def: ShrineDef): Shrine {
   let rows = def.fullRows ?? scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
-  const isle = scaledIsle(def);
+  const isle = def.tracedCoast ? undefined : scaledIsle(def);
   if (isle) rows = carveIsle(rows, isle);
   rows = addRings(rows, ringsOf(def));
-  return finish(def, rows, 2, isle ? (a) => isleRadius(isle, a) : null, isle);
+  return finish(def, rows, 2, isle ? (a) => isleRadius(isle, a) : def.tracedCoast ? traceCoast(rows) : null, isle);
+}
+
+/** The coastline of a drawn island as a radius per angle: where its land ends along each ray, smoothed. */
+function traceCoast(rows: string[]): (a: number) => number {
+  const H = rows.length, W = rows[0]!.length, cx = (W - 1) / 2, cy = (H - 1) / 2, N = 256;
+  const at = (x: number, y: number) => ((rows[y]?.[x] ?? " ") === " " ? 0 : 1);
+  const land = (x: number, y: number) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+  };
+  const raw = Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * Math.PI * 2;
+    let r = Math.hypot(W, H) / 2;
+    while (r > 2 && land(cx + Math.cos(a) * r, cy + Math.sin(a) * r) < 0.5) r -= 0.1;
+    return r;
+  });
+  const soft = raw.map((_, i) => [-3, -2, -1, 0, 1, 2, 3].reduce((s, k) => s + raw[(i + k + N) % N]! * (4 - Math.abs(k)), 0) / 16);
+  return (a) => {
+    const t = ((((a / (Math.PI * 2)) % 1) + 1) % 1) * N, i = Math.floor(t);
+    return soft[i % N]! * (1 - (t - i)) + soft[(i + 1) % N]! * (t - i);
+  };
 }
 
 const SPAWN_TEAM: Record<string, number> = { a: 0, b: 1, c: 2, d: 3 };

@@ -10,7 +10,7 @@
 // into reach on one tick only touches the wisp on the tick after.
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
-import type { Shrine } from "./maps.js";
+import { LIT_STONES, spawnField, type Shrine } from "./maps.js";
 import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, POINT_GOLD, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
@@ -927,6 +927,8 @@ export interface GameSnapshot {
   tick: number;
   /** Moss tufts as flat [tile index, taps left] pairs, on shrines that have moss. */
   moss?: number[];
+  /** The lit circle: how many of its stones are lit, and the ticks left of the rush (0: no rush on). */
+  circle?: { lit: number; rush: number };
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
@@ -1468,7 +1470,9 @@ export class Game {
         this.letGo(w);
       }
     }
+    if (this.rushUntil && this.tick >= this.rushUntil) this.stonesLit = this.rushUntil = 0;
     for (const w of this.wisps) this.stepWisp(w);
+    if (this.rushCalls) this.callWisps();
     if (this.opts.bonfire) this.bonfireTick();
     if (this.opts.lastLight) this.burnFlames();
     if (this.opts.powerups) {
@@ -2345,8 +2349,9 @@ export class Game {
         return;
       }
     }
+    const rush = this.rushUntil > this.tick;
     // Some shrines send a share of wisps farther out.
-    let farField = this.shrine.farField ?? [];
+    let farField = rush ? [] : this.shrine.farField ?? [];
     if (farField.length > 0 && this.shrine.farCap > 0) {
       // Walk-in courts: leave out any court that already holds its fill of loose wisps.
       const court = this.courts();
@@ -2360,7 +2365,7 @@ export class Game {
     const far = farField.length > 0 && this.rng.next() < this.shrine.farShare;
     // And some on pools, where the tide or the stream will take them.
     const pool = !far && this.shrine.poolField?.length > 0 && this.rng.next() < this.shrine.poolShare;
-    const spawns = far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
+    const spawns = rush ? this.rushField : far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
     // A capped court takes wisps only as its own share, never from the wider field.
     const outside = !far && this.shrine.farCap > 0 ? this.courts() : null;
     const free = spawns.filter((s) => !taken.has(key(s)) && !outside?.has(key(s)));
@@ -2867,6 +2872,40 @@ export class Game {
     }
     this.scores[g]! += value;
     this.banks.push({ tick: this.tick, wisp: w.id, guild: g });
+    this.lightStone();
+  }
+
+  // ---------------------------------------------------------------- the lit circle
+
+  /** The lit circle: stones lit so far, the tick the rush ends (0: none on), and whether it has just begun. */
+  private stonesLit = 0;
+  private rushUntil = 0;
+  private rushCalls = false;
+  /** Where wisps appear during a rush. */
+  private rushField: Pt[] = [];
+
+  /** A wisp was banked: one more stone lights, and the last one starts the rush. Banks during a rush light nothing. */
+  private lightStone() {
+    const circle = this.shrine.gimmicks.circle;
+    if (!circle || this.rushUntil) return;
+    if (++this.stonesLit < LIT_STONES.length) return;
+    this.rushUntil = this.tick + circle.rush;
+    this.rushCalls = !!circle.call;
+    if (!this.rushField.length) this.rushField = spawnField(this.board, circle.band);
+  }
+
+  /** With `call`, as the rush begins: every wisp lying far out that nobody has hold of flies in. */
+  private callWisps() {
+    this.rushCalls = false;
+    const c = this.board.center, far = this.shrine.gimmicks.circle!.band[1];
+    for (const w of this.wisps) {
+      if (Math.hypot(w.pos.x - c.x, w.pos.y - c.y) <= far) continue;
+      if (w.pullers.length || w.holder !== null || w.target || w.skate || w.goldHeld || w.lead !== null || w.frozen > this.tick || this.bugs.some((b) => b.carrying && b.wisp === w.id)) continue;
+      const from = w.prev;
+      this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+      // It is seen to fly there, rather than vanish and turn up.
+      w.prev = from;
+    }
   }
 
   // ---------------------------------------------------------------- dark harvest
@@ -5439,6 +5478,7 @@ export class Game {
         arches: this.arches.flatMap((a, g) => (a ? [{ x: a.x, y: a.y, guild: g as Guild }] : [])),
       } } : {}),
       ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
+      circle: this.shrine.gimmicks.circle ? { lit: this.stonesLit, rush: Math.max(0, this.rushUntil - this.tick) } : undefined,
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,

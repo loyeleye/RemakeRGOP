@@ -20,11 +20,12 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
-import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
+import { GATEHOUSE_HALF, LIT_STONES, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
+import { LitCircleView } from "./litCircle.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -2027,6 +2028,8 @@ export class World {
   /** Dark Harvest, as a mask sees it: the cross as a wall of blinding light, with nothing to be seen past it. */
   private glare: THREE.Mesh | null = null;
   /** Lighthouse Point's beam: the light on the ground everyone sees, and the wall of glare a mask sees. */
+  /** The lit circle: its stones and the ground of its rush. */
+  private circle: LitCircleView | null = null;
   private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
   /** Lighthouse Point: the lighthouse, the Ferry and its docks, each island's value over its brazier, and the nightshades. */
   /** Lighthouse Point: how high the Ferry's deck is over the water, for whoever rides it (it goes by which boat is drawn). */
@@ -5972,6 +5975,7 @@ export class World {
     this.poolMats.clear();
     this.cracks.clear();
     this.iceKey = "";
+    this.circle = null;
     this.mists = [];
     this.steamAt = [];
     this.shade = null;
@@ -6603,6 +6607,8 @@ export class World {
         const wz = this.worldZ(b, y);
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
+        // The lit circle's stones are drawn by its own view.
+        if (t === Tile.Rock && shrine.gimmicks.circle && LIT_STONES.some(([dx, dy]) => x - b.center.x === dx && y - b.center.y === dy)) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
         if (t === Tile.Wall && fieldSet.size) continue;
@@ -6817,6 +6823,10 @@ export class World {
     }
 
     for (const r of shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
+    if (shrine.gimmicks.circle) {
+      this.circle = new LitCircleView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
+      g.add(this.circle.root);
+    }
     if (shrine.hearths.length && !shrine.gimmicks.harvest) {
       // Bonfire hearths: a low round dais of stone with a ring of kerb stones and a bed of cold ash.
       const stone = new THREE.MeshStandardMaterial({ map: floorTex, color: "#b0a49a", roughness: 0.85 });
@@ -8532,6 +8542,7 @@ export class World {
     }
     if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
     if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
+    if (this.circle) this.circle.update(st.snap.circle ?? { lit: 0, rush: 0 }, this.gimmicks.circle!.rush, st.t, time, dt);
     const steam = this.gimmicks.steam;
     if (steam) {
       // A cloud over each vent: it swells when the vent puffs and thins away when it stops.

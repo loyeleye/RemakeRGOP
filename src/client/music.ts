@@ -36,7 +36,10 @@ let intense = false;
 const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
-const STAND_IN: Record<string, string> = {};
+const STAND_IN: Record<string, string> = {
+  // The new Misty Stones keeps the old one's track.
+  "misty-moor": "misty-stones",
+};
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {
   // Harvest Cross: Midnight Lantern Chase (Noiz), its first 66 s, then a 69 s loop.
