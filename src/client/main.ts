@@ -92,6 +92,7 @@ import { fightMusic, fightMusicDuck, fightOnce } from "./fight-music.js";
 import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
 import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, hoodCast, arrivalCast, catchCast, cityCast, sitCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
+import { dump, installDevNotes } from "./devnotes.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -111,6 +112,9 @@ let snapAt = 0;
 let tickMs = TICK_MS;
 let practice = false;
 let currentCode = "";
+/** Dev builds only: the last 20 tick snapshots (about 12 s) and the in-page practice Room. */
+const devTicks: GameSnapshot[] = [];
+let devPracticeRoom: Room | null = null;
 
 function onServer(m: ServerMsg) {
   switch (m.t) {
@@ -148,6 +152,11 @@ function onServer(m: ServerMsg) {
       // Banked wisps waiting to come back (Granny's rim, run 4's waves) aren't on the board.
       if (m.snap.wisps.some((w) => w.away)) m.snap = { ...m.snap, wisps: m.snap.wisps.filter((w) => !w.away) };
       snap = m.snap;
+      if (__DEV_NOTES__) {
+        if (devTicks.length && devTicks[devTicks.length - 1]!.tick > m.snap.tick) devTicks.length = 0;
+        devTicks.push(m.snap);
+        if (devTicks.length > 20) devTicks.shift();
+      }
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
@@ -168,6 +177,7 @@ function onServer(m: ServerMsg) {
 
 function connectOnline(code: string, name: string) {
   practice = false;
+  if (__DEV_NOTES__) devPracticeRoom = null;
   currentCode = code;
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/ws?room=${code}`);
@@ -198,6 +208,7 @@ function connectOnline(code: string, name: string) {
 function connectPractice(name: string) {
   practice = true;
   const r = new Room("SOLO");
+  if (__DEV_NOTES__) devPracticeRoom = r;
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   panelsFresh();
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
@@ -4133,11 +4144,25 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+/** Dev builds only: a bug-note screenshot waiting for the next drawn frame. */
+let devFrame: ((ok: boolean) => void) | null = null;
+function devFrameDone(ok: boolean) {
+  const done = devFrame;
+  devFrame = null;
+  done?.(ok);
+}
+
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (!room || room.phase === "lobby" || !snap) return;
+  if (!room || room.phase === "lobby" || !snap) {
+    if (__DEV_NOTES__) devFrameDone(false);
+    return;
+  }
   // Under the alarm's pictures the board is drawn a few times, to have it built, and then left alone until they go.
-  if (alarmUp && ++alarmDrawn > 4) return;
+  if (alarmUp && ++alarmDrawn > 4) {
+    if (__DEV_NOTES__) devFrameDone(true);
+    return;
+  }
   const shrine = shrineFor(room.shrine, room.teams);
   if (!world) {
     world = new World(canvas, cam);
@@ -4308,6 +4333,7 @@ function frame(now: number) {
     drawMinimap(g, cam, st, minimapRect);
     g.restore();
   } else if (cam.compact) minimapRect = { x: 0, y: 0, w: 0, h: 0 };
+  if (__DEV_NOTES__) devFrameDone(true);
 }
 requestAnimationFrame(frame);
 
@@ -4792,6 +4818,49 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   /** What became of each voiced line (said, waited, let go). */
   voices: () => sound.voiceLog,
 };
+
+// ------------------------------------------------------------------ dev bug notes
+// F1 in `npm run dev` builds only; see src/client/devnotes.ts. Other builds drop all of this.
+
+/** Left out of the engine dump: the shrine's static layout (rebuilt from its id) and callbacks. */
+const DUMP_SKIP = new Set(["shrine", "send", "clock", "stop", "makeToken", "token"]);
+
+if (__DEV_NOTES__) {
+  installDevNotes({
+    canvases: () => [canvas, overlay],
+    requestFrame: (done) => void (devFrame = done),
+    state: () => {
+      const you = snap?.players.find((p) => p.id === me);
+      return {
+        screen: !room ? "home" : room.phase,
+        practice,
+        room: room && {
+          code: practice ? "practice" : room.code,
+          phase: room.phase,
+          shrine: room.shrine,
+          teams: room.teams,
+          players: room.players,
+          lastScores: room.lastScores,
+        },
+        tick: snap?.tick ?? null,
+        scores: snap?.scores ?? null,
+        you: you ?? null,
+        players: snap?.players ?? null,
+        wisps: snap?.wisps ?? null,
+        camera: { cx: cam.cx, cy: cam.cy, scale: cam.scale, follow: cam.follow, w: cam.w, h: cam.h, compact: cam.compact },
+        hud: document.querySelector<HTMLElement>("#play:not([hidden]) .hud")?.innerText.replace(/\s+/g, " ").trim() ?? null,
+        touch: document.body.classList.contains("touch"),
+        debugPanelOpen: !$("debug").hidden,
+        botLog: debugLog.slice(-40),
+        recentTicks: devTicks.slice(),
+        // Practice runs the whole Room in this page, so its engine can be saved in full: every
+        // wisp's grip and target, queued commands, gates and moss, and the RNG's state, which
+        // with the tick replays the rest of the round exactly. Online, the server holds these.
+        engine: devPracticeRoom ? dump(devPracticeRoom, DUMP_SKIP) : "online round: the server holds the engine; see players, wisps and recentTicks",
+      };
+    },
+  });
+}
 
 // ------------------------------------------------------------------ debug overlay
 // Press ` during a round to see each bot's level, role, half or home square and what it's

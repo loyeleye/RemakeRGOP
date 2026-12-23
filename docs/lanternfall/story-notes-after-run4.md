@@ -1,0 +1,3867 @@
+# Arc 1 Part 2 after run 4: working notes (story thread; the shared folder is unreliable, so kept here too)
+
+## 30 Nov 2026, 11:00 PM PT
+Ladi: "we can also start looking at the next part of part 2, after run 4".
+Beats from the spine: 5 the road (2 wayside runs; Dawn's creed over food, she goes quiet); 6 the wreck city
+(boy handed to the Fixer, "You got out, then.", the Fixer uses Rook's name); 7 proving useful (jobs; a crew
+member gives him a shuttered lantern for the shard). Hook: the order's fortune for a glowless man; "How much?"
+Proposed drops, pending Ladi: the boy's dressed burn at camp 1 (burning cut, 28 Nov); Rook's road question
+"Is there a way back up?" (the crew told him on night 1).
+Hole asked: what keeps Rook following her on the road. My lean [D]: he asks once where she is going, "The
+city.", the town with the lift; he follows the lift, not her. AWAITING.
+
+## 30 Nov, 11:00 PM: Ladi's answer
+[L] "Rook can instead ask if Solenne knows about the lift". Replaces my "where are you going" lean.
+[D] On the road just after the yard: Rook: "The lift. Do you know it?" / Solenne: "I know where it is. I'm not
+taking you to it." She walks on; he follows without a word. True on its face; leaves out that she is going to
+the city anyway. Asked Ladi whether the lines work or she should give him less.
+- 11:00 PM, Ladi: "Wouldn't Rook want to know where she is heading?" [D] exchange now: Rook: "The lift. Do you
+  know it?" / Solenne: "I know where it is. I'm not taking you to it." / Rook: "Where are you going?" / Solenne:
+  "The boy goes home to the city." He follows. The crew's "In the big town" (night 1) lets the player connect it.
+- **[L, 10:59 PM]** "This will work." The four-line road exchange is approved as wording. And Ladi's reason, in
+  their words: "he has no idea where he is. The crew he was walking with disappeared and the only two people he
+  knows are heading towards a city where even if it doesn't have the lift, it has other people in it and isn't
+  a dark wasteland. That's reason enough." So he follows for the lift and because the city is people and light.
+
+## 30 Nov, 11:05 PM: next hole, the creed at the first camp
+Checked: the creed's four lines are Ladi's (25 Nov). The note that its last line, "No light goes out alone.", is
+the one Solenne wrote with Hesta is my draft, read by Ladi without objection. At supper in Part 1 Lumi led and
+they said the last line together; at the Offering the village said it as he fell.
+Asked Ladi [D, my lean]: he says the first three lines alone and stops before the last one, which he cannot
+say alone; Solenne turns and looks at the fire for the first time, says nothing. The alternative is stopping
+after line 1 (Lumi's line). AWAITING.
+- **[A, 11:01 PM]** "Your plan works, that's fine by me". Camp 1: he says the first three lines of the creed
+  alone and leaves "No light goes out alone." unsaid; Solenne turns and looks at the fire for the first time,
+  says nothing; the boy looks from one to the other.
+
+## 11:05 PM: next hole, camp 2, what breaks the boy's silence
+Old draft: the boy talks at camp 2 and is funny, gives his name Fen; Rook nearly laughs; Solenne sits one step
+nearer the fire. Fen's humour [L]: sincere and literally wrong. My lean [D]: the next night Rook says nothing
+over the food, and the boy, who heard him the night before, tries the creed for him and gets it wrong: "The
+sun gave light, and the light owes us." Rook nearly laughs. AWAITING.
+- 11:05 PM, Ladi: "Him laughing would play out weird in this game's format... Internal thoughts might play out
+  better." WITHDRAWN (mine): the near-laugh. [D] Boy: "The sun gave light, and the light owes us." / Rook,
+  thought: "Lumi would have corrected him." / Rook, aloud, quiet: "Is owed." Awaiting Ladi.
+- 11:08 PM, Ladi: "Fen should probably keep going. One wrong line and a correction isn't funny. It's just anal."
+  WITHDRAWN (mine): "Is owed." [D] Fen: "The sun gave light, and the light owes us." / "The bright were born to
+  carry it. The rest carry the bright ones about when they're tired." / "What the dark asks for, we give with our
+  hands open, so it can see we've got nothing." He stops where Rook stopped (never heard the last line), waits,
+  nobody finishes. Rook, thought: "Lumi would have corrected every word." Fen: "I'm Fen, by the way, in case you
+  were wondering, which you weren't, I can tell." Solenne silent, one step nearer the fire. Awaiting Ladi.
+- **[L, 11:18 PM]** "The draft looks alright". Camp 2 approved as drafted above (Fen's three wrong lines, he
+  stops where Rook stopped, nobody finishes; Rook's thought "Lumi would have corrected every word."; Fen's name
+  line; Solenne one step nearer the fire, silent). Lukewarm, so open to a polish pass if Ladi wants one.
+
+## 11:25 PM: next hole, the city and the lift
+Checked: the lift is in the city, inside the order's walls (spine, Arc 1 Part 3 beats 1 and 3). The street draft
+already has "the way further in shut". Night 1 told him nobody rides it and it can't be bought.
+Asked Ladi [D, my lean]: from the street he sees the lift's lit column rising into the cloud beyond the order's
+wall; the street ends there, shut. He doesn't try the gate (that is Part 3's way in). He takes the Fixer's job
+because he has no coin, no food, no glow, and the Fixer is the first person who seems to know how things work
+here. The alternative: he asks the Fixer about the lift outright. AWAITING.
+- **[L, 11:22 PM]** "He can ask Fixer about the gate after he does his job if there's a reason for him to do
+  that". So: no gate attempt on arrival; he asks the Fixer after run 7.
+  [D, mine, asked] The reason: run 7's job is carrying the Fixer's goods to the order's wall, and Rook watches
+  them go through a gate he cannot. He has seen that the Fixer's things get in, so he asks whether a man can.
+  This also plants Part 3 (a seller walking goods in is the one way past the wards). The Fixer's answer is where
+  he uses Rook's name mid-sentence, so the two after-run-7 beats become one. Lines not written yet.
+- **[L, 11:22 PM]** "That does work". The reason stands: run 7 carries the Fixer's goods to the order's wall,
+  Rook watches them go through, then asks the Fixer; the name slip sits in the answer.
+
+## 11:30 PM: the after-run-7 exchange [D, all mine, sent to Ladi]
+Sees: end of run 7, the Fixer's carts at a small gate in the order's wall, under the lift's lit column. The gate
+opens a crack, hands inside take the crates, it shuts with Rook outside. Then the Fixer's door: coins counted
+into Rook's palm, the first he has held since the drop. Solenne not in this beat.
+- Rook: "Could a man get through that gate, the way your crates did?" [D]
+- Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." [D] (the slip;
+  nobody reacts)
+- Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [D] (true on its face; on a
+  replay he already knows about the bounty)
+Rook looks past him at the column. No thought bubble.
+Scene check: 3 lines; no kickers, negated tails or three-beat lines; the Fixer's second line is the nearest to
+a saying and to a wink, so it is the weakest. Fixer's sheet: polite, complete sentences, nothing sly.
+- **[L, 11:47 PM]** "The last line is good keep it": the Fixer's "If it ever sends for a man, I expect I would
+  hear of it before he did." stays. The other two lines and the staging drew no objection (not judged one by one).
+
+## 11:50 PM: next hole, handing Fen over (arrival, before run 7)
+Checked: draft staging (part2-between-runs.md) has a door opening down the street, Fen's family in it, Rook
+watching from a distance, Fen looking back once: "Mister." Ladi, 28 Nov 9:35 PM: the family paid the Fixer to
+find the boy.
+Asked Ladi [D, my lean]: Solenne is paid for the boy at the Fixer's door, in plain view, while Fen's mother has
+hold of him down the street. Rook sees a price paid for a child he walked back through the offspring for. It
+gives the player a reason to dislike her that is true and not cruel (it was a job), and it sets up "How much?".
+AWAITING.
+- **[L, 11:48 PM]** "Yes it can happen on screen". Solenne is paid for Fen at the Fixer's door, in plain view.
+  [D, mine, sent to Ladi] Order: "You got out, then." to all three; the Fixer counts coin into Solenne's hand;
+  she weighs it and puts it away without counting; down the street a door opens, Fen's mother, Fen runs; he
+  looks back once: "Mister." Rook lifts a hand, says nothing. Rook looks at Solenne; she meets it, no line; the
+  Fixer turns to Rook with the small job (run 7). No Rook thought here (the picture carries it).
+- **[L, 3:08 AM 1 Dec]** "Why is Fen looking back and saying mister?" Honest answer: "Mister." is my 22 Nov draft,
+  kept from before the camps were written; nothing set it up (Fen never calls him Mister in the approved camp
+  lines). [D, mine, asked] Cut it: Fen runs to his mother and does not look back; Rook is the one who watches.
+  They meet again in Arc 2, so no goodbye is needed. AWAITING.
+- **[L, 3:09 AM]** "Yes please cut it". CUT: Fen's look back and "Mister." He runs to his mother and does not
+  look back. (Also retire "Mister." in part2-between-runs.md's beat 6 draft.)
+
+## 3:10 AM: next hole, the shuttered lantern (beat 7)
+Checked: spine beat 7, "A crew member (Zohra [A]) gives him a shuttered lantern for the shard"; draft sheet in
+story/lantern-giver.md (shutter-maker, about 42, kindness disguised as a fault in the goods). Until now the
+shard is in a hood. Asked Ladi [D, my lean]: he buys it with run 7's pay, his first coin, and she lets it go
+cheap, saying the hinge sticks. AWAITING.
+- 3:32 AM, Ladi: "If she were to give it to him outright, how would you write it?" Base: my 25 Nov scene in
+  story/lantern-giver.md (after run 8). Scene check on its lines: "Not on my street. Here. It's a second. The
+  hinge sticks." is four clipped beats; "A dark street. Keep it shut." is a kicker and a callback; she came out
+  clipped like Solenne. Rewritten [D, sent to Ladi]:
+  Sees: the shard's light shows between his fingers, people look at his hand; Zohra looks at his fist, then the
+  empty hook at his hip; she lines a plain shuttered lantern with hood cloth and holds it out open in both hands;
+  he can't take it for a beat (Hesta's "Let me." at the send-off), then puts the shard in himself; she shuts it;
+  the street goes a shade darker; she is filing again; her hooded niece watches him go.
+  - Zohra: "You're leaking light all down my street." [D]
+  - Zohra: "Take this one, it's a second, the hinge sticks." [D] (it never does; Arc 2 "It never did." payoff)
+  - Rook: "What do I owe you?" [D]
+  - Zohra: "Keep it shut on my street and we're even." [D]
+  Mine: I now prefer the gift to my buying lean, because the same part has Solenne paid for Fen and ends on "How
+  much?"; one person below gives something for nothing and hides that she did. AWAITING.
+- **[L, 3:35 AM]** "I like this also". Taken as: the gift version goes in (my recommendation), with the four
+  lines above. Buying with run 7's pay is dropped unless Ladi says otherwise.
+
+## 3:36 AM: next hole, the hook ("How much?")
+Checked: draft staging has the bill showing "a number with too many noughts"; 29 Nov 8:25 AM [A] the key idea is
+the Fixer's, "How much?" is Solenne hearing it and not saying no. Problem: if the number is on the bill, "How
+much?" has nothing to ask. Asked Ladi [D, my lean]: the order's bill shows the drawing and the mark, no number;
+the Fixer reads it, says the order will pay a great deal for this one, and looks at Rook; Solenne asks "How
+much?" of the Fixer, not of the bill, which is her asking what Rook would fetch. Ends on her mouth. AWAITING.
+- 3:37 AM, Ladi: "I thought the Fixer was just relaying word of mouth gossip here". Ladi is right: 28 Nov 4:13 PM
+  [L] "The hunting was rumors gone amok. They want to know his whereabouts and are willing to pay for it." My
+  bill-on-the-wall staging (24 Nov) predates that. WITHDRAWN (mine): the bill. [D, sent] After run 9 at the
+  Fixer's door, the Fixer passes it on as talk: "They are saying at the wall that the order will pay well to
+  know where a man has got to, one with no glow, who fell out of the sky." He looks at Rook; Solenne looks at
+  Rook; Solenne, to the Fixer: "How much?" Ends on her mouth. The price is for his whereabouts, not him. AWAITING.
+- **[L, 3:39 AM]** "We need a beat showing Rook looking at them worried". [D, placement mine, sent] Order: the
+  Fixer's line; the Fixer looks at Rook; Solenne looks at Rook; Rook looks from one to the other, worried (brows
+  together, mouth shut, hand going to the shuttered lantern on his hip); Solenne, to the Fixer: "How much?";
+  end on her mouth. Alternative offered: end on Rook's face after her line.
+- **[L, 3:40 AM]** "End on her. The Rook still is more apprehension and he's testing "can I really trust you
+  guys" and Solennes response is the answer. End scene." So: Rook's still reads as apprehension, a silent test of
+  whether he can trust them; "How much?" is the answer; end on her mouth. No thought bubble.
+- 3:42 AM: Ladi reminded me "Is there a way back up?" was already replaced by asking about the lift (30 Nov 11:00 PM). My "still open" was wrong; settled.
+
+## 3:45 AM: gameplay's runs 5 to 9 draft (branch claude/project-thread-ipepw4, part2-runs5-9-gameplay-draft.md)
+My judgement sent to gameplay [mine]: Fen silent in runs 5 and 6 (camp 2 breaks his silence); Solenne helps once
+in run 6 for the boy (matches her FINAL "I keep what's left for the boy"); gate tell on the ward lamps, not the lift
+column; trailing offspring in run 5 is new story, to flag.
+Asked Ladi [D, mine]: run 8's errand is a sealed parcel to a door where a hooded child takes it (a house hiding a
+bright one). AWAITING. Next to ask: the offspring trailing them on the road (run 5).
+- **[L, 4:05 AM 1 Dec, via gameplay]** "No, the road is quiet". No offspring trails them in run 5; the road's danger is the dark and the nightshades only. Run 8's errand still open in the gameplay thread (my parcel draft is option 1 of 3).
+- **[via gameplay, 4:10 to 4:13 AM]** Run 8 is the lamp line (Ladi: "Option 3 does that clearly"; the sealed
+  parcel didn't use the mechanics). No hooded child (my recommendation). Lamps go dark by oil (run 7) and curfew
+  (run 8), never by nightshades (Ladi's rule). Ladi on run 8's eyes: a bare shard in a fist is a strange, valuable
+  thing, so it draws looks; the risk is the close look, which shows the man has no glow of his own. Ladi: "That
+  does make more sense."
+- **[L, 4:14 to 4:25 AM, via gameplay]** Run 8's pressure is thieves after the bare shard, not glow (Rook doesn't
+  know about the bounty yet). Hard lesson: first lamp run, no warning; a thief walks up while he pulls; if the
+  shard isn't put away, the knockdown plays as the thief passes; then a line; round resets. "The run itself works
+  for me". Ladi's line for the fail: "Someone escaped with the shard... I'm worried what will happen if she finds
+  them... And me. Try again." [my view, sent] Keep the idea; as Rook's thought: "That was her light. She'll find
+  whoever has it, and then she'll find me." with "Try again" as the game's prompt, not his words. Reasons: "And
+  me." is the trailing-fragment shape banned on his sheet; he doesn't name feelings; no narrator.
+- **[A, FINAL, 4:27 AM, via gameplay]** "I like the story threads version of the retry. Lock it in." Run 8 fail: Rook, thought: "That was her light. She'll find whoever has it, and then she'll find me." "Try again" is the game's retry prompt.
+- **[L, 4:30 AM]** A1P3 taste call A: "Keep it, as fixed". The cage of hooded bright children stays (taken from families who hid them; Rook breaks them out; they go home to those doors).
+- **[L, 4:31 AM]** A1P3 taste call B: "Cold, shown now". Solenne asks something he told her yesterday, he says so, she doesn't apologise.
+- **[L, 4:33 AM]** A1P3 taste call C: "Courier, then order last". Arc 1 ends on the stolen order. All three taste calls answered; the closed holes in the beat sheet are not yet reviewed by Ladi.
+- [via gameplay, 7:52 AM] Runs 5 to 9 v3 (their branch): run 7 gate tell CUT (gate is a credential lock; hands take
+  the crates without looking at him); run 6 Solenne steps in for the boy only as the fail state; run 7 cart pulled by
+  the Fixer's porter (cast: a Scottish father); run 8 shops pay for the lamp line (curfew rations oil); run 9 thieves
+  stop once the shard is in a lantern. Asked why they hire a glowless stranger: [D, mine] below nobody pulls like a
+  sky lamplighter (the crew "couldn't get it past warm"), and he works cheap; the Fixer's own reason is his steering
+  [L, no beats].
+
+## 1 Dec, 8:15 AM. Two answers to the maps thread (boards after run 4) [D, my reading]
+- What is "wreck" about the wreck city: built in and out of fallen sky islands (outline: "slum islands built from
+  wreckage of fallen islands"). In Part 2 nothing may read as sky work (no legible markings, no sky braziers),
+  because Rook knowing a brazier's markings is Arc 2's hook. The order's wall and the lift column are dressed stone.
+- Beat 6: stays a cut to the Fixer's door. Solenne walking up the lamp line to meet him would read as care.
+
+## 1 Dec, 8:30 AM. Offspring are mini-calamities [L, via gameplay]
+"I don't want offspring running rampant in safe zones or the city. They shouldn't be common occurrences in the city.
+They are mini-calamities that people can't really stop so they build safeguards to keep them away. If there are
+offspring in an area, the people will usually either flee or die." Applied: Part 3 jobs and nest in the wreck lands;
+wards flare for guards, her sunlight overwhelms the safeguards; Zohra's fire moved out of the city (cards v3).
+
+## 1 Dec, 8:36 AM. Beacons, the main safeguard [L, via gameplay]
+Bright lights kept away from civilization draw offspring away; an outbreak means a beacon goes down, is taken down,
+or a brighter light shows in the city (Solenne's flare). Other safeguards work in parallel. Fits beat 5 exactly.
+Open, put to Ladi: who keeps the beacons lit. Later-arc note only, not decided: "a beacon taken down" as an outbreak cause.
+- 8:49 AM [L]: the order keeps the beacons; crews feed them on contract.
+
+## 1 Dec, 9:10 AM. Runs 5 and 6: walking round water, her impatient pull [L shape; staging D]
+Ladi (gameplay thread): run 5 shows Rook walking round water while Solenne watches impatiently; run 6 she pulls over
+water, "mostly a story beat", out of impatience, not as a partner. Ladi asked if I agree she is not a partner: yes
+(Part 3 beat 2 is partners by agreement for the first time). Staging sent to gameplay [D]: run 5 one "..." bubble as
+she watches the long walk; run 6 one scripted pull early, no line, glove back on, never draws the offspring; it does
+not hand Rook the trick (no water light until Zohra's lantern, R16); Fen stares at her hand, then tries it himself
+and nothing happens, planting the optional lesson at camp 2.
+
+## 1 Dec, 11:32 AM. Run 6's offspring, restaged for gameplay [D; Ladi's complaint via gameplay]
+Ladi played run 6: the offspring ignoring Solenne and Fen (and they it) is unrealistic and devalues the Sun Eater's
+kind. Sent: the camp fire becomes a small beacon. Tell before it comes (nightshades leave, wisps dim, the stream loses
+its reflections), then it turns its whole body to the brightest light. She gloves, hoods Fen, hides in the tunnel
+mouth, no line; Fen's dropped light by the hide must be pulled away. It turns toward the hide on arrival and whenever
+the fire weakens. Rook strikes its back while it feeds; driven off, not killed; the fire left is camp 2's fire.
+Lose: fire out, it turns to the hide, she holds its eye. End: she comes out wordless.
+- 11:37 AM [L "Yes, maybe we show that through stills."]: why she doesn't help is shown, not said. Two stills [D] when
+  the tell begins: (1) her gloved hand hooding Fen, eyes back up the road; (2) the yard's glow on the horizon with the
+  other offspring small against it, turning toward the road. No lines. Sent to gameplay.
+- 11:56 AM [L "If you can pull it off and communicate all that through gameplay yes."]: her hiding reads as
+  experience. She stands first on a calm board (camera nudge, Rook turns his head), gloves, takes Fen's wrist; then
+  the two stills; then the tell and the sound. Same moment on every retry, so she is the player's early warning [D].
+  Ladi's view (11:53 AM): it makes her seem less powerful, forgivable since she shows up again in Part 3. Mine: it sets
+  up Part 3's cost of her light.
+- 11:57 AM [L, a fact about the models, NOT a rule about her; see the correction of 4 Dec at the end of this
+  file]: no sitting sprites; she is always standing. So her warning is a turn: she faces the exit the
+  offspring will use this round, then gloves and walks to Fen; at the end she walks back to her place [D]. Note for
+  every staging: characters stand; no "sits" or "stands up" beats.
+
+## 1 Dec, 12:05 PM. Run 6: Solenne's multipull and one voice line [L idea, 11:58 AM; lines D]
+Ladi: "It can be a voice line in the middle of the run and maybe she just pulls a bunch of orbs to the fire in a
+multipull right before it." My suggestions: make the multipull the over-water pull (one scripted moment); order:
+turn to the exit, multipull, glove, take Fen to the hide. Line drafts (exit word varies: "the tunnel" / "the wall"):
+1. "One is coming through the tunnel, Salvage, and the fire is what it gets." [my pick]
+2. "Keep that fire fed, Salvage. One is coming through the tunnel."
+3. "Keep that fire fed, because one is coming through the tunnel and it gets nothing else."
+Scene check: run 6 has no other voiced line (Fen silent). Against her Part 2 lines: her run 4 hunt lines are mostly
+statement then order ("It goes for the brightest thing. Pull the lights away from us."), so 2 repeats that shape;
+1 is one flat sentence, no kicker, no saying, no fragment. No reasons given in any; none shows care for Rook.
+- 12:01 PM [L wording]: "Dim, watch that shard and keep the fire fed." Ladi's own line for the multipull; replaces
+  my three drafts. Plays before the tell, so she knows before the player does. Sent to gameplay.
+- 12:03 PM [L]: "her multipull should grab all visible orbs and pull them in. So it registers stronger than Hestas
+  double pull and completely trounces Rook." Sent to gameplay (board empty afterwards: respawns needed). Twist risk
+  noted to Ladi: Solenne matching Hesta's power is a faint same-generation clue; judged too faint.
+- 12:05 PM [L]: "Let's see how it looks. A playtest would probably answer whether people suspect." PLAYTEST QUESTION: after run 6, ask testers who they think Solenne is and how old; any Hesta link = the clue is too strong.
+
+## 1 Dec, 3:15 PM. The lamp run with Fen is back, between runs 1 and 2 [L, maps thread]
+Order sent to maps [D placing]: run 1; camp walk and night 1; day into night (Outrider's first ask: the road posts lit
+by dark); the lamp run with Fen (his fire introduced, [L] 28 Nov), camp gate to the yard's apron; night 2 (tune,
+"she", the second ask: the brazier run); the border road walk down the posts he lit; run 2 and the offspring.
+O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pairs Fen's fire with Rook's pulls).
+- 3:20 PM. The lamp run's story, sent to gameplay [all D, Ladi has not seen]: passage on the map (camp by day, dusk,
+  the lamp hand lights the border lamps); Outrider at the gate: "Can you light a post, friend? I'd say you can. The boy
+  sparks them, you feed them, and we've a road to the yard by morning." Stated reason: the road to the yard is dark;
+  real, unsaid: he prices the boy's brightness and Rook's pull from one lamp back. Fen at post 1: "I can light them, I
+  can light all of them, I just can't make them stay lit, that's the bit they want you for." Rook: "Keep it small."
+  Fen, after a tiny flame that needs an extra bank: "You said keep it small, so I kept it small, that's the smallest
+  one I've ever done." End: Fen looks back up the lit road; cut to night 2.
+- 4:29 PM [L]: "Lamp run, then night 2, then run 2". The Part 2 order is ruled: run 1; camp walk and night 1; day into dusk with the first ask; the lamp run with Fen; night 2 with the second ask; the border road walk; run 2. Build, gameplay and maps told. Lines in the passage and lamp run remain [D].
+- 5:21 PM [L]: "For carries, be more specific. Which hand are they carrying it in or is it on the back or between
+  their arm and body?" Answered with the Carries table in character-bible.md (hands from the approved sheets; the
+  rest [D]).
+- 5:23 PM [L]: "Hush never truly carries Rook's lost lantern. He hands it to the order as soon as he retrieves it."
+  So the order holds the lantern, not Hush. Who he retrieves it from is not ruled here.
+- 5:24 PM [L]: "During the expedition, let's give her a green gem staff to signify her earth powers. Unlike Hesta,
+  the sister only has the earth element." Recorded in the character bible; sent to the cast thread for her sheet.
+  My reading "from the muster on" was wrong and is struck by the next line.
+- 5:25 PM [L]: "In the first flashback she carries nothing". So no staff anywhere in flashback 1, the muster
+  included; the staff is seen only once the expedition is below. Right hand is still [D].
+- 5:27 PM [L]: "Okay let's try the flashback lines again with your suggestions and with this character bible".
+  Take E written (flashback1-lines-take-e.md), read by two cold critics, fixed, sent.
+- 5:51 PM [L, card]: the friend gets "One, cut off, at the lamps" in the first flashback. Count and place ruled;
+  wording still [D]. The rest of take E is unjudged.
+- 5:51 PM [L]: "Read it cold again". Second read: 6.5 and 6 out of 10; findings in flashback1-lines-take-e.md.
+- 5:59 PM [L]: "Maybe just let the friend answer in that scene instead". The friend now has two lines in the first
+  flashback (this replaces the 5:51 PM card pick of one). Hesta's lamp joke is back; the friend answers "Badly. All
+  right." [D wording].
+- 6:01 PM [L]: "Maybe the friend should say something snarky? Or is that against her character bible entry?" Not
+  against a ruling. Her night answer is now "So, the way you do them." [D wording].
+- 6:02 PM [L]: 'Like "Worse than you? That'll be difficult"'. The friend's night answer is Ladi's wording now.
+- 6:05 PM [A]: the sister's last line at night is "Coat on top where you can reach it, Trainee Eight. We're called
+  before light." (Ladi asked for an address without the name, offered "sis", and picked this from two of mine.)
+- 6:07 PM [L]: "Do one more pass. If it's 7 or above let's ship it." Third read: 6 (blind) and 7 (bible). Not
+  shipped; a card asks Ladi what next.
+- 6:10 PM [L]: "We can't really pull off humming in the flashback scene." No hummed tune at the lamps (F3). My
+  draft: the tune stays as music under the scene. Same limit as the boy at night 2 (the build has no humming sound).
+- 6:11 PM [L, card]: "Apply the six changes, read again". Done; fourth read: 6.5 (blind) and 7 (bible). Not
+  shipped. Baseline read of the build's 46 lines: 6.
+- 6:11 PM [L]: "Humming was moved to the next flashback when Solenne is revealed... we talked about that
+  yesterday". Correct; it is in flashback1-brief-addenda-30nov.md (30 Nov 9:58 AM) and I had missed it. My 6:10 PM
+  idea of the tune as music under the lamps is withdrawn. LESSON: read the addenda file with the brief.
+- 7:54 PM [L, card]: "Try one writer per voice". Take F (six cold writers): 6 and 6 out of 10.
+- 7:57 PM [L]: "The flashback clearing 7 isn't that important to me to be honest. But I want to iron out the kinks
+  in the automated writing before we get further along so we don't have to manually check through every arc and
+  part's thousands of lines."
+- 8:15 PM: blind ranking, three readers, three orders: take E, then the build's 46 lines, then take F. All three
+  agreed. Take E ninth pass sent to the build as draft. Method written up in workflow/writing-pipeline.md.
+
+
+## 2 Dec, 12:45 PM. Run 5: why Solenne and Fen don't help [L question; every answer D, AWAITING]
+Ladi: "Part 2 Run 5 - Solenne and Fen need a reason for them to not be helping. Do you have any ideas?"
+Offered for Solenne: (1) my pick, it is his fare: she never asked him along, so at the dead brazier she looks at
+it, looks at him and waits, then turns her back and watches the road behind; wordless, or one order, draft "You
+walk with us, you light the fires."; (2) the dark only wants him, shown by every nightshade watching Rook and none
+watching her or the boy (leans on an unruled point: whether nightshades want anyone but Rook); (3) she is on watch
+for the two offspring from the yard (risk: a guard again). Under all three the real reason stays hidden: her light
+costs her and she is running low. Offered for Fen: (1) my pick, he starts toward a light and her gloved hand takes
+his hood and sets him back, so he points, and in run 6 he goes anyway and she lets him; (2) he is frozen after the
+yard, holding his hood down with both hands. Either way he cannot pull (run 6 shows it). Not sent to gameplay yet.
+- 1:00 PM [L]: "Okay she needs to say something though because it looks weird unexplained in the game". Read as:
+  yes to my picks (his fare; she keeps Fen at the brazier), with a spoken line. Six drafts, one cold reader, blind,
+  against her voice rules. Order: (1) "The fire is yours, Salvage. The boy stays by me." [D, my pick: breaks no
+  rule, covers Fen too]; (2) "Nobody asked you along, Salvage. Light it." [D]; (3) "You walk with us, you light the
+  fires." [D]. Dropped: "My light is not for campfires." (a reason, and it hints she is short of light); "Following
+  me costs a fire a night, Salvage." (a quip; a merchant's voice); "You have my light in your fist, Salvage. Use
+  it." (points at her own cost). Staging: once, at the dead brazier, before the run starts, not on a retry; then
+  she turns her back and watches the road behind. If Fen starts toward a light her gloved hand takes his hood and
+  sets him back, no line. Sent to gameplay as DRAFT. AWAITING Ladi on the wording.
+- 1:06 PM [L]: "Holding Fen might appear a little too cruel. She can be doing 1 & 3 (you can see her on the map
+  keeping watch but she doesn't say anything about it and just tells him "You walk with us, you light the
+  fires."). Maybe Fen is working on dinner and the cast thread can rig an animation of him stirring a pot and some
+  stew bubbling." RULED: her run 5 line is "You walk with us, you light the fires." [L pick of my draft]; she keeps
+  watch on the map and says nothing about it; no hand on Fen; Fen cooks. Withdrawn (mine): the hood-hold, and "The
+  fire is yours, Salvage. The boy stays by me." My addition, not ruled: the pot is cold, then steams, then bubbles
+  as the fire fills. Sent to gameplay and cast.
+- 1:06 PM [L idea]: a day walk between runs 5 and 6. Drafted as `part2-day-walk.md`; his four lift lines move there
+  from just after the yard.
+
+
+## 2 Dec, 2:50 PM. Nightshade lore: brainstorm [every idea D; idea 1 RULED at 2:53 PM, see the next section]
+Ladi: "Let's brainstorm some nightshade lore. I have an idea but I don't want it to influence yours. What do you
+think we can say about nightshades. Also for context, Rook at this point has never talked about Nightshades at
+depth so he's probably still wondering what they are and why he feels cold when the shadow reaches him."
+Ruled before this [L]: blurred human outline, fingers stop at the light's edge; light snuffs them and they never
+snuff light; a threat to Rook in the dark; the natural enemy of the magicless, fended off easily by people with
+light (20 Nov, "not set in stone"); a camp's border must be lit or they overrun it; stronger shadow creatures in
+the depths near the Sun Eater (flexible); the Sun Eater is "more of an animal than a curse".
+My four, sent: (1) my pick, they are what is left of people whose light was taken (eaten or drained), which is why
+they are human-shaped and want a lightless body, and the cold is one trying to get in; the hamlet's forty would be
+the shapes at its edge; (2) scavengers that follow the offspring and feed on warmth; (3) shadows come loose, with
+Rook's own shadow pulled toward them as a tell; (4) the squeeze, which fits with any: too little light brings
+nightshades, too much brings an offspring, and the order sells the band between. Risk named for (1): snuffing one
+then means something, and the player has done it since run 1. Asked for Ladi's idea. AWAITING.
+
+## 2 Dec, 2:53 PM. Nightshades are what is left of people [L]
+Ladi: "1 was exactly mine. Yes snuffing a nightshade means you're removing what's left of the person from this
+world but the cold truth is that they are already dead. That reality is something Rook and Solenne can discuss
+potentially and Solenne delivers the reality succinctly." And of the other three: "2, 3 and 4 are interesting
+takes as well." (interest, not a ruling).
+- **Ruled [L]:** a nightshade is what is left of a person whose light was taken. Light on one removes what is
+  left of that person from the world. They were already dead. From idea 1 as sent, which Ladi called "exactly
+  mine": that is why they are human-shaped and want a body with no light in it, and the cold is one trying to get
+  in.
+- **Ruled [L], the scene:** off the road on the day walk, behind a fork, for players who explore. Solenne and Fen
+  take the road and ignore him at first. At a sign reading "Path ahead has no lamps. Beware of Nightshades." Fen
+  comes back after him and Solenne comes after Fen, with "if you want to get killed on your own that's your
+  problem" (Ladi asked whether it is too harsh; my answer is no). Written up in `part2-day-walk.md`, "The unlamped
+  path": seven lines, all but the first mine and unjudged.
+- **What it changes [D]:** every nightshade the player has snuffed since run 1 was somebody. Nothing in runs 1 to
+  5 says so, and run 6 that night plays the same but reads differently for a player who found the sign. The
+  hamlet's forty are then likely among the shapes at dusk. Arc 2's drained district makes new ones, which is the
+  place to tell every player, since the sign is optional.
+- **Still open:** whether people below all know this (I assumed yes); where the shapes are by day; whether ideas
+  3 (the shadow) and 4 (the squeeze) are ruled in; whether a child-sized shape is wanted, since it will make some
+  players think of Lumi.
+
+## 2 Dec, 11:27 PM. When does Rook learn Solenne's name? [L question; my answer D, AWAITING]
+Ladi: "re: Solenne's nametag, i sent a message to the build thread about Solenne having a nametag before she has
+been identified but that brings the question, when does Rook learn Solenne's name? Should Fen tell him during the
+walk 5-6? Or earlier?"
+My answer, sent: Fen tells him, at camp 2 after run 6, in the same breath as his own name. Not on the walk,
+because Fen is silent until camp 2 [bible]. Not earlier, because the crew only say "she" and her answer at the
+collar ("The one deciding which.") is a refusal; she should never be the one who says it. Draft wording, not
+checked: "And she's Solenne, she won't tell you that, she didn't tell me either, I just heard it."
+Tags [D]: hers reads "Her" until camp 2, then "Solenne"; Fen's changes from "The boy" in the same scene.
+If Ladi agrees: write it into camp 2 with the skill's checks, record it in the bible (Solenne, Fen), tell the build.
+**11:30 PM, Ladi:** "I think camp 2 makes sense to do it there but what do you think? is it too forced or does it
+help move the story along?" My answer: it helps if it grows out of the moment (Fen gives his name, Rook gives his,
+she says nothing, Fen fills the silence). Written into `part2-after-run4-beats.md`, camp 2, with the checks. The
+wording is still my draft. Her tag is "???" until then (Ladi's choice with the build, which replaces my "Her").
+
+## The road stills: Ladi's three answers (3 Dec, 1:16 AM) [L]
+Full quotes are at the top of `part2-road-to-the-city.md`.
+- The depths must be a landmark the player knows again in the flashbacks and in Arc 4. Ideas: a black hole with
+  lightning flickers that show a swarm of eyes, or a pitch black swirl; "try a couple living still options and
+  show them". Passed to the cutscene thread.
+- The other group: "Solenne blinded the other crew before they ever left the city. There's no camp to show
+  here." A camp "decimated by offspring with leftover clothes and items" is the better picture; it is now still
+  2. My mistake: I had written that what she did was never ruled; it was given on 28 Nov and I had not carried
+  it into this folder. Now in the bible under world facts.
+- The boy pointing at the plate is not too early: "If he doesn't talk then it's not really a big deal."
+- Open: the water flip; Ladi's go to draw the four stills; the Fixer's name tag at the hand-over.
+- 1:45 AM: Ladi picked the depths' look on the cutscene thread's card: option C, the black funnel from the cloud
+  lid with lightning showing the eyes inside. In the bible under world facts.
+- 1:51 AM: "Yes flip the water" [L]. Maps asked to turn the flow on runs 5 and 6 to run north. Still open: Ladi's
+  go to draw the four road stills; the Fixer's name tag at the hand-over.
+- 1:51 AM: "Yes draw the stills" [L]. Brief sent to the cutscene thread; the build thread told the hold is off.
+  Still open: Ladi's judgement of the pictures; the Fixer's name tag at the hand-over.
+
+## The sign scene, line 2 (3 Dec, 6:29 AM) [L]
+Ladi threw out Rook's "One of them is no taller than the boy." as distant, and gave "one of them looks like a
+child" or something like it. Taken as given. The rule is in the bible under Rook's voice and in
+`workflow/ladi-taste.md` (27). My own note: his lines 4 and 6 in the same scene have no contractions and read
+stiff in the same way; plainer wordings offered to Ladi, not yet changed.
+- 6:33 AM: Ladi: "Yes, though the second one still is a bit weak." Line 4 swapped [A]. Line 6 rewritten after a
+  blind ranking of four: "I thought I was only clearing the dark." [D], put to Ladi.
+- 6:36 AM: "Yes that one works" [L]. Line 6 is agreed: "I thought I was only clearing the dark." [A]. Rook's
+  three lines in the sign scene are now settled (2 is L wording; 4 and 6 are A). Solenne's lines 3, 5 and 7
+  are still D.
+- 6:37 AM: "I played through it you can lock in her lines as well" [L]. Solenne's lines 1, 3, 5 and 7 in the
+  sign scene are locked. The whole scene's seven lines are now settled. Still unjudged there: the eight
+  pictures, and the unruled details listed in `part2-day-walk.md` ("New here and not ruled").
+- 11:20 AM: Ladi in the cutscene thread: "Locked them both in". The four road stills (v2) and dw-rise-v1 are
+  locked on the stills site, and depths C is marked good (the cutscene thread's note). Open on this stretch: the
+  eight sign pictures; the Fixer's name tag at the hand-over; the unruled details of the day walk.
+
+## Between run 6 and run 7: "needs more" (3 Dec, 7:02 PM) [L ask; everything proposed is D]
+Ladi: "Part 2 between run 6 and 7 needs more. All you see after the offspring is scared away is a hard cut to
+fen going back to his mother with no explanation from the fixer or Solenne then hard cut to run 7 with no
+explanation. What happened between those moments? Let's talk through it."
+
+**Why it is thin (mine).** Section 4 of `part2-after-run4-beats.md` is five bullets and one spoken line. No line
+says who the man is, why he pays her, why the boy leaves, what becomes of Rook, or what the job is. The build
+thread told me on 3 Dec that it had "no line for the job, since none is written", and I did not raise it.
+
+**What is already ruled and not on screen.**
+- The boy's family paid the Fixer to find him; he had lost his group and followed the crew home; Solenne was
+  tracking him [L, 28 Nov 9:35 PM]. Her gate line "Nobody is paying me for you." went when the walk became her
+  entrance, so nothing in play says she is a hired hand.
+- She brought Rook from the yard out of necessity and means to drop him at the city [A, 29 Nov]. The Fixer
+  keeps him on against her wish, politely ("the Fixer covertly ignores her mandates" [L, 27 Nov]); the steering
+  gets no beats of its own [L, 29 Nov].
+- "We have to be particular about the dialogue here to make sure the intentions match." [L, 27 Nov]
+- He takes the job because it goes to the order's wall and the lift; he asks about the gate only after [L].
+- He still holds her shard through runs 7 and 8. Nothing written says why she leaves it with him.
+
+**Proposed shape, beats only (7:15 PM) [D].**
+A. Day 3, the road. Fen has not stopped talking since camp 2. In his own run-on way he tells how he got there
+   and who will be waiting: his mother will have gone to the Fixer, and the Fixer will have sent her. Rook hears
+   the word "Fixer" for the first time. She confirms nothing.
+B. The wall, then the first wide picture of the city [L, kept for the arrival].
+C. The Fixer's door, as written: "You got out, then." [L], the coin [L], the mother's door, Fen runs and does
+   not look back [L], Rook's look at Solenne.
+D. NEW. She is done with him: she holds out her gloved hand for the shard and says nothing. Before his fist
+   opens, the Fixer agrees with her and then asks otherwise: he has crates that must reach the order's small gate
+   tonight, the lamps on that street are going out, none of his carriers will walk it, and here is a man the
+   dark cannot see. Would she leave her light out one more night. She gives one line of conclusion and lowers
+   her hand. The Fixer then asks Rook, the first person below to ask him and not tell him, and says where the
+   crates go. Rook looks at the lit column over the wall and takes it.
+E. Run 7.
+
+**Two more from Ladi (7:03 and 7:04 PM).** "Also gaps between run 7 8 and 9, do they have the same problem? Is
+the ending of Part 2 set up correctly or at all in the current build?" and "Do we have an idea of what happens
+in the story?"
+
+**What the build plays (read from the build thread's branch at e694d25, src/client/part2.ts and
+src/engine/arrival.ts; not played by me).**
+- After run 6: camp 2 on run 6's board. Then a cut to the city board: the hand-over as a scene with no controls,
+  about 12 seconds, one spoken line ("You got out, then."). The first wide picture of the city is not drawn and
+  its card is passed over. No line for the job.
+- After run 7: "The gate" is a text card. After run 8: Zohra's first line plays on the map; the rest of the
+  lantern scene is a text card. After run 9: "The hook" and "End of Part 2" are text cards.
+
+**My answer to Ladi (7:12 PM) [D].** Yes, the story is known in outline, and it is not on screen. Runs 7 to 9
+have the same problem. The ending's facts are planted (the coin for Fen; the Fixer's "I expect I would hear of
+it before he did"), but not its feeling: she has no line and nothing to do in the city before "How much?", and
+nothing shows she wanted to be rid of him.
+
+**The thread I proposed for all three nights [D]: her shard.** At the Fixer's door she holds out her hand for
+it, wordless. The Fixer agrees and asks her to leave it out one more night, with a plain business reason. It
+happens after each job. She is always at his door because she is waiting for her light. On the third night the
+Fixer's news turns the waiting into "How much?". It sets up her Part 3 line "I came back for my light. You were
+next to it." [Bible]. Risk named to Ladi: the rule that no beat shows the Fixer steering [L, 29 Nov]; each ask
+needs a reason that is only business.
+Asked Ladi: whether "one more night" three times is right or shows too much; and whether Fen (my lean) or the
+Fixer explains the boy's story.
+
+## The city as a hub: Ladi's shape (3 Dec, 7:17 PM) [L]
+Ladi: "How about this? The first night is fine that way. The 2nd and 3rd night she figures that the fixer is up
+to something and tells him not to get her involved. Their meeting spot is in the den and it's basically the hub
+for the rest of part 2. Right now only Fixer and Solenne are at the den but as you accomplish more it fills up.
+There should be other things you can do at the den, like a lowgrounds training arena that lets you try to play a
+themed map. You have to beat a certain score on the map to unlock it in multiplayer. Let's talk to the map
+thread about an appropriately themed map. It could be one that is outside with nightshades roaming it. It'd be
+one of the first special themed maps". And, ten seconds later: "What is Fens story?"
+
+What this rules [L]:
+- Night 1 as I proposed: she holds out her hand for the shard, the Fixer asks for one more night.
+- Nights 2 and 3: she works out that the Fixer is up to something and tells him not to get her involved. This
+  changes the older rule that no beat shows the steering [L, 29 Nov]: she may now suspect, aloud. Nothing says
+  what he is up to, and nothing touches the rewinding.
+- The Fixer's and Solenne's meeting place is a den, and it is the hub for the rest of Part 2. It starts with only
+  the two of them and fills as the player gets things done.
+- The den has other things to do, such as a low-grounds training arena: a themed map, outdoors, nightshades
+  roaming; beating a score on it unlocks it in multiplayer. One of the first special themed maps. Maps to be
+  asked.
+
+Mine, raised with Ladi [D]:
+- The name. "The den" in the older Part 2 docs and picture files is the crew's hideout. Working name here: the
+  Fixer's den, until Ladi names it.
+- Why her light stays in Rook's hand once she has said to leave her out. My lean: she stops asking for it. It
+  tells her where he is, which is all the watching she will own to.
+- The hook stays among the three of them. If the den is full by night 3, the curfew bell can empty it first.
+- The arena and the nightshade ruling. Nightshades are what is left of people [L]. I would have them be the
+  arena's hazard and never its score.
+
+**Fen's story, as ruled.** 13, a hidden bright with fire, a street kid from the wreck city (street name
+Pipsqueak) [Bible]. He "had lost his group and followed the crew home"; his family paid the Fixer to find him;
+Solenne was tracking him and found him with the crew she had warned [L, 28 Nov 9:35 PM]. The crew call him "our
+lad" and know he has light. The crew do not burn him [L]. In the yard the offspring goes for his uncovered light
+and Rook comes back for him. He is silent from the yard until camp 2. Not ruled: what his group was and why he
+was outside the city; how long the crew had him; what they wanted him for.
+
+**7:19 PM, Ladi: "I was thinking the fixer explains Fens story. What are the pros / cons in your opinion?"**
+My answer [D]: the Fixer is better than my lean (Fen on the walk), and I dropped the lean. For: it answers the
+question where the player has it; Fen may not know who paid; it is the Fixer's introduction and makes him
+easier to trust than she is [L idea]; her broker speaking for her shows what they are to each other; Fen's run
+to his mother stays clean. Against: a stranger explaining can read as an info-dump, so two lines at most and
+Rook asks first; it must not excuse her; and the name "the Fixer" then needs another source for his tag.
+Not yet ruled by Ladi. Sent to maps and gameplay at 7:20 PM: the hub and the arena, with Ladi's message.
+
+**What maps and gameplay proposed (7:20 PM) [their drafts; nothing built, nothing ruled].**
+- Maps, the den: a room off the city board through the Fixer's door, about 16 by 12. A long front room with a
+  stove, a trestle table and his counter at the back. Her spot is the street window by the door jamb, standing,
+  every visit. Standing room for about eight along the walls; bare at first with benches stacked. A back door to
+  a small walled yard with crates, a cart and the gate to the arena; further things are further doors off it.
+- Maps, the arena, working name "the dark field": open wreck ground just past the city's last lit lamp, about
+  40 by 30, at night. The last lamp at one edge is the start and the one safe pool; cold posts across the field;
+  wreck heaps; a flooded drain with two crossings; nightshades walking slow loops, stepping back from light,
+  chilling whoever their shadow reaches, never scored; no offspring, no small shape; the depths funnel on the
+  north horizon. Four quarters round the lamp for multiplayer.
+- Gameplay: the hub fits, since runs 7 and 9 already begin and end at the Fixer's door. New: the den board, and
+  a step between runs where the player walks the den and starts the next job by talking to the Fixer. The scenes
+  after runs 7 and 9 move inside; Zohra's stays on her street. The filling-up is cheap dressing. The build would
+  own the code.
+- Gameplay, the arena: fine under R1. The score is the base game's (wisps banked in a 200-tick round against
+  bot guilds); the unlock is a target score or beating the Medium bots. **A catch for Ladi:** in multiplayer
+  every player is a lamplighter with a staff, so the nightshades need a rule there; gameplay suggests they hunt
+  whoever stands outside a light.
+- Gameplay, already built: Part 1's optional runs keep a score and have a placeholder "unlocked for multiplayer"
+  pop-up, so a board in the den to replay runs for score is mostly wiring; solo practice could be the arena's
+  door until the themed map exists.
+- My answers to maps [D]: an indoor den suits; who fills it (first visit the two of them; after run 7 two
+  carriers; after run 8 Zohra, her niece and Hob; after run 9 about eight, then the curfew bell empties it for
+  the last scene); the yard also holds the jobs board; leave room for two more doors.
+
+**7:21 PM, Ladi: "Rook can call the boy Fen now. Unless you think that doesn't fit him"** [L]. It fits: a father
+uses a child's name the moment he has it. From camp 2 on Rook says "Fen". So his question at the Fixer's door
+would be about Fen by name. In the bible under Rook's voice.
+
+**7:23 PM, Ladi: "We can call fixers place the hub then"** [L]. The Fixer's place is "the hub" in our files
+from here on; "the den" stays the crew's hideout. I am treating it as our name for the place and not yet a word
+any character says [D]. Maps and gameplay told.
+
+**10:11 PM, Ladi: "1. Yes 2. Yes 3. Yes 4. Yes"** to my numbered list of 7:26 PM. So: the Fixer explains Fen's
+story at the door after Rook asks [L]; Fen's group is city children who pick the wreck field, separated at dusk
+[A]; nightshades in multiplayer go for whoever stands outside a lamp's light [A]; maps may draw the plans and
+cutscene the first wide picture of the city [L go]. Beats: `part2-city-hub-beats.md`. Next: the new lines.
+
+## Correction: "she never sits" was never a rule (4 Dec, 7:00 AM)
+Ladi: "Ive never made a rule that she never sits? Where did that come from?"
+Traced. Ladi, 1 Dec 11:57 AM, after I wrote a run 6 beat in which she "stands up": "She's always standing. We
+don't have sitting model sprites. I guess we could create them but it wouldn't show up as a model much." That is
+a remark about which models existed. I recorded it in the bible as "She is always standing in play (no sitting
+sprites) [L]", and the same day wrote "Note for every staging: characters stand; no 'sits' or 'stands up'
+beats". On 3 Dec I then told Ladi "your rule is that she never sits in play", restaged night 3 with her
+standing against Ladi's "she just sits at the hub impatiently", and told maps that her standing while others
+sit was "part of the point". All of that was mine. Corrected in the bible and the hub beats: there is no rule;
+on the third night she sits. The general note that characters only stand is also withdrawn: the lounge seats
+people, and the build's camp room already has seated people.
+
+## 4 Dec, 8:23 AM: Ladi's rethink of Solenne in the city [L idea; asked me to poke holes]
+Ladi's words are quoted in full at the top of `part2-city-hub-beats.md` ("VERSION 2"). In short: she does not
+wait at the hub; she can find Rook any time and would simply take her light if she wanted it; after the first
+day she asks for it, the Fixer asks once, she says she will be back later, and she is not seen again until...
+(Ladi did not say; "How much?" needs her back for the last scene.)
+My answer (8:24 AM): agreed, and it shows a flaw in my version. Six holes with patches, in that file. Asked
+whether to rework the beats this way. Not yet answered.
+
+## 4 Dec, 8:17 AM: where the wreck city is built [L] (said in the cutscene thread)
+Ladi, on the city arrival picture: "A more practical use would be for people to build their houses under or
+between floating island wrecks so their lights don't travel as far." Nobody builds on top of the wrecks. Full
+quote and the picture check are in `part2-city-hub-beats.md`; the fact is in the bible's world facts. Beat A2
+is reworded to match. city-arrival-v3 follows it; v2 is turned down. Maps told, for the city board and the hub
+plans. My earlier pass of v1's houses on top and its orange cloud was a miss of mine.
+**8:28 AM, maps' check.** Nothing on the city board, the hub plan or the dark field sits on top of a wreck. The
+gap runs the other way: the board has no fallen-island wrecks at all, so it does not yet show a town under and
+between them as v3 does. Matching v3 would mean big leaning grass-topped slabs over and between the blocks;
+dressing only, but gameplay must check that sight lines and the lamps' pools still read under an overhang. Maps
+will not start without Ladi's go. The hub could sit under a wreck, its back window looking out from beneath.
+v3's road agrees with the board (in from the south, turning east into the Fixer's street, wall and column to
+the north). The beacon ahead of them in v2 came from the board: it has two backdrop beacons, one north-east
+over the wall to the right of the column, one west over the warehouse roofs. Backdrop only. Where they belong
+is Ladi's question, still open; maps is holding it.
+
+## 4 Dec, 8:54 AM: Ladi's own draft of the arrival [L]
+Ladi wrote the hand-over scene out in full: the Fixer's "Ah, so you made it out."; Fen's mother calls him, holds
+him, sees blood; Fen: "That's his blood, mom" and points at Rook; she sends him in and thanks all three; the
+Fixer hands Solenne a bag of coin and she leaves for the hub without a word; Rook asks; the Fixer explains.
+Verbatim, with what it changes and my holes, at the top of `part2-city-hub-beats.md`. My answer (8:57 AM): it
+is better than my take 2. Main hole: nothing we have shows Rook bleeding on Fen, so the line needs a source.
+Small ones: "shower", "called", the doubled thanks, "kids", and the hug needing a drawn still.
+
+## Correction: Solenne's look at Zohra's lantern was never Ladi's (4 Dec, 8:56 AM)
+Ladi: "Her look at Zohra's lantern, which you liked: *her* look? Did I weigh in on her look at it rather than
+his interaction with Zohra?"
+Traced. No. Ladi's "I like this also" (3:35 AM entry above) answered the Zohra scene as I sent it: what the
+player sees, and the four lines between Zohra and Rook. That message had no Solenne in it. The look ("Solenne is
+at the fixer's door as before. She looks once at the new lantern on his hip and says nothing.") is a line from
+my own draft in `/mnt/project-files/story/lantern-giver.md`, marked Draft there. I carried it into section 6 of
+`part2-after-run4-beats.md` under the heading that carries Ladi's quote, then tagged it [L] in the hub beats in
+four places, then told Ladi it was something "you liked". All mine. Retagged [D] everywhere. Same fault as "she
+never sits": something of mine sitting under one of Ladi's headings got Ladi's mark. Check from here on: an [L]
+tag on a beat needs Ladi's words about that beat, not about the section it sits in.
+**9:01 AM, Ladi on whose blood [L]:** "Rook's been pushed down and hit a lot to be fair. You can add a thought
+bubble for Rook saying "It must have been from the offspring the other day..." maybe". Source found: the
+knockdown at the yard in Ladi's own ending staging of 2 Dec. So the blood dates from the yard. My answer (9:03
+AM): agreed, the thought closes the hole; offered "the yard the other night" for "the offspring the other day",
+because her blast is what floored him. Not settled.
+
+## Correction: I rephrased Ladi's lines without asking (4 Dec, 9:03 AM)
+Ladi: "Don't rephrase my wording here without asking. I did it purposefully to not sound like you: Your short
+sentences "Not quite. He was a missing child..." is how everyone talks in every scene." Ladi then re-sent the
+Fixer's speech word for word. My "tidied" version is withdrawn; the arrival scene of record is Ladi's draft
+exactly as written. Rule added to `workflow/ladi-taste.md` (item 28). The wider point is about every scene I
+have drafted: my speakers share one rhythm of short flat sentences. To check when the hub lines are reworked.
+**9:04 AM, Ladi: "The rest of the lines you rewrote are fine. The fixers one is the issue."** So "wash" and the
+single thanks are agreed [A]; the Fixer's speech is Ladi's word for word. The scene of record is set out in
+`part2-city-hub-beats.md`. Rook's thought wording is still open.
+**9:05 AM, Ladi: "Keep offspring the other day"** [L]. Rook's thought is locked in Ladi's wording. The arrival
+scene is settled. Sent to the build thread (it replaces the hard cut after camp 2) and the cast thread (Fen's
+mother now speaks). The hub visits after it are not settled.
+**9:06 AM, Ladi, the reason:** "It keeps it ambiguous which offspring we're talking about". The line is meant
+to leave open whether it was the yard's or run 6's. Nothing should pin it down.
+
+## 4 Dec, 9:08 AM: version 2 of the hub visits worked through and read cold [D]
+Written out in `part2-city-hub-beats.md` ("VERSION 2 WORKED THROUGH") with the Fixer's lines redrafted toward
+Ladi's long spoken line, and her exit as Ladi's own phrase, "I'll be back later." One blind read: her absence,
+her return and "How much?" all held; the second and third visits are the same beat twice, Rook is carried on
+the third night, and the repeat makes the Fixer's steering show. Suggested to Ladi: the third visit becomes
+Rook asking about her. Awaiting Ladi.
+
+**9:17 AM, the build thread:** Ladi's arrival is built (its commit a01f573, preview 242, `?part2=c1m`): all nine
+beats in order at the mother's door, lines exact, no voices, the Fixer's answer as one line pinned by a test.
+Staged with what exists: the hug is the boy standing against her; the pointing is him turning to face Rook; the
+bag is the coin stand-in. Hub visits held. Open, for Ladi: the Fixer's tag still reads "The Fixer" throughout,
+because nobody in the new scene says his title. I told the build thread to leave it as it is until Ladi rules.
+
+## 4 Dec, 9:05 PM: the hub's lounge is upstairs [L, via maps; Ladi's words not seen by me]
+Maps reports that Ladi moved the lounge to its own floor: a stair by the street door goes up to 16 seats, a
+stove and lamps (plans hub-plan-7 and hub-upstairs-plan-1 in `maps/part2-hub`, maps' commit 1b72a74). At the
+curfew bell everyone comes down the stair and out by the street door. What it means for the beats [D]: the room
+"filling up" between jobs is now seen upstairs, and Rook's talk with the Fixer stays downstairs at the counter;
+"someone has kept him a place" is upstairs. For version 2's ending it helps: the stair comes down beside the
+street door, so the people leaving and her coming in pass each other in one place. Maps still has her at her
+spot at the bell and the visit-3 chair, which is version 1; told maps that version 2 is still with Ladi.
+
+## 4 Dec, 9:10 PM: questions for the Fixer at the hub [L idea]
+Ladi agreed to Rook asking about her on the third visit, and went further: the hub visits between jobs let the
+player ask the Fixer questions, and he answers with lore. Six questions, quoted in full in
+`part2-city-hub-beats.md`. New fact: several others have fallen from the sky, most do not survive the drop
+(bible, world facts). My answer (9:13 PM): yes; what each question runs into; a layout of two per visit; four
+things only Ladi can rule (fallen islands said aloud, the Sun Eater named, what the Fixer says of her, and
+whether Rook asks about a child). Build asked whether a question list can be offered.
+**10:19 PM, Ladi: "I think Solenne should be available to ask on the first day"** [L]. Recorded in the hub
+beats. My answer: agreed; I would split the question, "who is she" on the first night and "where is she now" as
+the one Rook always asks on the third.
+**10:20 PM, Ladi** [L]: follow-up questions and conversation trees are allowed with the Fixer; "has a child come
+down?" follows "others who fell". Recorded in the hub beats with two guards (no hint about Lumi; the first
+Offering was a girl who fell). Build told that trees are one follow-up deep in my layout.
+**10:21 PM, Ladi** [L]: the Fixer is vague about where offspring come from: part of a greater, stronger thing,
+an unknown entity, and not much further. In the hub beats and the bible's world facts.
+**10:25 PM, Ladi** [L], correcting my framing of the child question: other children have fallen besides Solenne;
+the Offering is indiscriminate of age; the Fixer says yes, some are taken in by people here and others are not
+so lucky. My "a girl fell once" worry was wrong. In the bible's world facts. Raised: Rook's next question would
+be his own daughter, and the scene needs an answer to why he does not search the city.
+**10:25 PM, Ladi: "You can be gentle about this though"** [L]. Tone for the Fixer's answer about fallen children:
+kind, and no detail of the unlucky ones.
+**10:27 PM, Ladi:** yes to Rook asking the Fixer about a girl of nine [A]. New idea [L]: optional quests on the
+low grounds looking for traces of Lumi, whose discovery is "the lore of the child Solenne left behind". The
+files hold only the end-credits child (about 8, some twelve years on). Asked Ladi which child this is and when
+she left it; details and guards in the hub beats.
+
+## Correction: "the child Solenne left behind" was in the older files (4 Dec, 10:29 PM)
+I told Ladi the files held only the end-credits child. Ladi: "this was an idea you mentioned earlier that
+Solenne left a child behind and when she came back for her it was too late and that is why she has it out for
+the order." It is "the one she left" (20 Nov, LG Q4, locked for now; 28 Nov, "the history is good"), in the
+older story folder. I searched for a child of her own and missed it, the second time this week that a ruling in
+that folder was not carried over (the first: what she did to the other group). Now in the bible's world facts.
+Still owed: a pass through `/mnt/project-files/story/` for other 20 to 29 Nov rulings missing from the bible.
+**10:31 PM, Ladi** [L]: the search for Lumi is optional, "so it shouldn't drive the motivation to see the lift or
+anything". My line that it points his hope at the lift is withdrawn. Rule restated for all optional questions
+and quests: they may deepen, and never supply a reason or fact the main story uses.
+
+## 4 Dec, 10:36 PM: the city, and the Fixer's answers drafted
+Ladi on the city [L]: "a dim light in the depths of darkness"; people "just as afraid of a bright light as they
+are of total darkness"; he talks round it, leaves clues, describes feelings and politics in follow-ups, no
+great detail. With that, every question had a ruling, so I laid out the tree and drafted his answers in
+`part2-fixer-questions.md`: one blind read, one bible check, one revision. Main changes from the checks: Rook
+asks for the work after the first night (the Fixer offering it unasked showed the steering); Rook's question
+about Lumi rewritten as a father's; four neat closers of mine cut. For Ladi: whether to write him, the hooded
+children clue, and what the girl chain should leave the player believing.
+**11:31 PM, Ladi: "1. These are fine 2. This is fine to keep 3. Yes, this is fine"** [A]. The Fixer's answers
+(take 2), the hooded-children clue and the girl chain are agreed. Not locked: not yet played. Version 2 is now
+the working version of the hub visits. Sent to the build thread (first-night and ending lines marked draft),
+the cast thread (who fills the hub), the cutscene thread (what stills the ending would want; no go given) and
+maps (the visit-3 chair is not needed). Sections 4 to 7 of `part2-after-run4-beats.md` marked superseded.
+**11:34 PM, Ladi** [L]: the Fixer's tag is "???" until he introduces himself, early: either as Solenne steps out
+on the first night, or after he pays her and she walks away at the arrival. My pick: the arrival, so that Rook
+never gives his name back and the Fixer's later "Rook" is clean. A line offered. Build told.
+
+**11:34 PM, Ladi: "Yes we need a drawn still for the mother hugging Fen"** [L, a go for that one still]. Passed to
+the cutscene thread with Ladi's message, and to the cast thread because she has no look yet. My brief for the
+still (details D): the hug at her door in the evening, under or between the wrecks; Fen hooded; old blood on
+his cloak under her hand, with nothing to say which night it is from.
+**11:35 PM, Ladi (as edited): "Make it emotional - add maybe 3+ stills one for the hug, one for Fen pointing at
+Rook, one for the mother looking at the three"** [L, a go for those three]. Passed to the cutscene thread with
+what each still is for. My suggested fourth, asked of Ladi and not to be drawn without a yes: Rook's face
+while he watches the hug, a father who has lost his own child.
+**11:36 PM, the cast thread, correcting me:** Fen's mother already has a look: persona lf-fen-mother (1 Dec
+draft, not judged by Ladi), rigged figure `production/part2-city-cast/fenmom-rigged.glb`. Mexican, about 38,
+freckles like Fen's, grey shawl, olive blouse, patched brown skirt, carries no light. Sent to the cutscene
+thread. Also already rigged: the porter, his son, Zohra, the niece and city folk. Hob has only a face. Only
+Solenne and Fen have seated clips, so the upstairs lounge would need seated poses for the others. I had told
+Ladi and two threads she had no look; corrected with Ladi.
+**11:41 PM, Ladi** [L]: the Fixer's introduction, word for word (in the hub beats), and at the hub he rewards
+Rook with gold for his part in the job. Asked for holes and whether it sounds like him. My answer: it does;
+split the line at its own break around Rook's "You paid her for Fen?" so "Let's not talk out here" follows the
+long answer; the reward moves "first coin since the drop" to the first night, before her hand goes out.
+**11:42 PM, Ladi: "Yes, add Rooks face as a still"** [L, a go for the fourth still]. Passed to the cutscene
+thread: Rook watching the hug, held in, between the hug and "You're bleeding...". Ladi also edited "gold" to
+"coin" in the reward.
+
+**11:43 PM, Ladi: "Maybe even a 5th still of Rook clutching his hand where the lantern used to be"** [L idea,
+"maybe"]. Passed to the cutscene thread to include in what it puts to Ladi with the cost. Facts given: the
+empty hook at his left hip where Lumi's lantern hung; his left fist shut round the shard. It rhymes with the
+ending's Rook still [L], his hand going to Zohra's lantern on the same hip. Scene order of the pictures [D]:
+the hug, Rook's face, his hand at the hook, Fen pointing, the mother looking at the three.
+**11:44 PM, Ladi: "Yes that order works for me"** [A]. The arrival's scene of record is rewritten in the hub
+beats with the Fixer's introduction split round Rook's question; his tag changes at "call me the Fixer". The
+first-night order at the hub (he pays Rook before her hand goes out) was in the same message and is treated as
+draft. Sent to the build thread.
+
+## 4 Dec, 11:48 PM: what coin is for [L idea, "maybe"; nothing ruled]
+Ladi: "Can't really think of a reason for coin. Maybe we can have coin a requirement to complete some main quest
+in Arc 2? You can collect coin from optional quests and from Fixer jobs but there's something you need to buy at
+a certain point and you need a certain amount of coin at that point to buy it."
+My answer (11:50 PM) [D]:
+- The hole: a price the player can fall short of makes the optional quests compulsory, which breaks Ladi's own
+  rule of an hour earlier (optional things must not drive the main line). A price the main jobs always cover is
+  never a real check, so coin means nothing again.
+- The way through: the Fixer's jobs on the main line always pay enough for the thing the story needs. Coin
+  from optional quests is surplus, and the surplus buys something the story does not need and the player may
+  care about: a better version, a second thing, or something for someone else.
+- It suits the game. Its best beats are about price ("How much?", she always charges, the order paying for
+  news of him), and its kindest is the one thing coin could not buy (Zohra: "Keep it shut on my street and
+  we're even."). Part 2 already teaches that: the first time Rook offers to pay, he is refused.
+- What he buys must matter. A candidate, not checked against Arc 2's current shape: how Lumi's lantern comes
+  back to him has been open since 28 Nov, and a father paying to get his daughter's lantern back would give
+  three nights of the Fixer's coin a meaning. Against: the bible has the order holding the lantern (Hush hands
+  it straight over, 1 Dec), so who sells it is unsolved.
+- Needs the gameplay thread before anything is built: a coin count, what each job pays, where it shows. Not
+  asked yet; this is an idea.
+**11:50 PM, Ladi, turning my revision down:** "No I don't like the revision to be honest because it makes the
+coin just a fake gesture at the end. Another idea - the coin can be saved from main and optional quests and
+there is a secret shop in the city, accessible in Arcs 2 & 4 that lets you buy multiplayer maps with the coin
+you have accumulated." [L idea]
+Fair: my version kept the wall and took the weight out of it. My answer (11:52 PM) [D]: this one works, and
+better than either earlier version, because coin buys something real and the story is never gated. It sits
+beside the 3 Dec idea of the hub's arena, where a score unlocks a themed map: skill opens one, coin opens
+others. Holes: (1) what the shop sells in the story's own terms; suggested, a seller of charts of places past
+the lamps, so buying a chart is buying a map; (2) coin is earned for all of Arc 1 with nowhere to spend it, so
+the player should see the shop shut in Part 2 and know to save; (3) prices against a fixed supply of coin are
+the gameplay thread's to set; (4) it ties multiplayer maps to playing the story, which is Ladi's design call.
+Asked the gameplay thread for its view.
+
+**11:52 PM, the gameplay thread's view on coin and the map shop [gameplay D].**
+1. A fixed supply works if prices are set against it: a player who did every optional buys most of the shop,
+   one who skipped them still buys one map. To stop anyone being locked out for good, one small capped
+   repeatable source: beating your own best on an optional run or in the arena pays a little.
+2. On screen: the count shows in the hub and the shop; a short "+N coin" note when the Fixer pays; not on the
+   run's top bar.
+3. Multiplayer: base shrines stay free, only themed maps are sold; only the host needs to own a map, a guest
+   is never stopped from joining; each map unlocks one way only (bought, or earned by score), or either
+   plainly; unlocks are saved in the browser, so a purchase lives on one device; coin is earned in play only
+   and never sold for money.
+4. The charts idea fits, and it would also show the shop shut in Part 2.
+Put to Ladi at 11:53 PM. Nothing ruled.
+**11:55 PM, the build thread:** the new arrival and the hub visits are built (its commit f94afa3, preview 244;
+jump with `?part2=c1m`, `h1` to `h4`). Arrival beats 8 to 11 as the scene of record, tag "???" until the end of
+line 11. First night and last night marked draft, with bracketed stand-in lines for her hand and the bell. The
+lists carry every line of `part2-fixer-questions.md`, unmarked, in the bottom box. Not built: the upstairs
+lounge and the arena, so nobody but the Fixer is in the room on visits 2 and 3. Nothing voiced. The build
+thread took my sentence about Solenne looking at the lantern out of the run 8 card. Asked whether the run 7
+card's "coin into his palm" should change: told them the pay stays and only any "first" wording goes.
+**11:56 PM, Ladi on coin [L]:** "Multiplayer map unlocks are already tied to playing the story - that was a
+decision we made earlier, with the Fixer's yard for example. It could be cosmetics also if we want to make it
+distinct. At this point though we don't need to build that economy yet since I'm more focused on finishing the
+story. We just need to keep in mind that these quests and optional quests will lead to real rewards that the
+player can use outside of the story mode. The one thing to keep in mind though is there could be several
+instances of story mode played and if the person just starts new story mode instances and stops at Act 2 for
+example they would accumulate a lot of coin. So the coin maybe needs to be a one time unlock across all story
+mode saves?"
+So: the economy is NOT to be built now. What stands for the story: the Fixer's jobs and the optional quests pay
+coin, and that coin will buy real things outside story mode (maps, perhaps cosmetics). The four decisions I
+put to Ladi at 11:53 PM are parked with it. My answer on the last point [D]: yes. Each job and each optional
+quest pays into the player's total once, the first time it is ever finished, however many saves are played.
+In a later playthrough the Fixer still hands Rook coin in the scene, because the story needs it; the total
+simply does not rise again. Gameplay's capped "beat your own best" source is the only repeatable one. Told
+gameplay, as a note to keep.
+
+## 5 Dec, 12:01 AM: the homecoming stills are drawn; my check [D]
+Cutscene thread: five stills in `/mnt/project-files/sogni/lanternfall/production/story/part2/arrival-home/`
+(homecoming-1-hug, -2-rook-face, -3-rook-fist-maybe, -4-fen-points, -5-mother-looks), 0 Spark, shown to Ladi on
+its stills site. Not judged by Ladi that I know of.
+What I saw: the feeling is right in all five. The hug: she kneels at her door under a wreck's underside, eyes
+shut, Fen hooded against her. Rook's face: held in, eyes on them. Fen points with his mother's hand on the
+stain; Rook stands caught, staff in his right hand. The mother in her doorway facing the three, seen from
+behind them: Solenne hooded, the Fixer with his right hand behind his back.
+Continuity points sent to the cutscene thread: (1) in the fist strip the ring hangs at his right hip and the
+fist is not at it; the bible has the hook at his left hip and Ladi's words were "where the lantern used to
+be"; (2) the blood is on his cloak's shoulder in the hug and on his shirt front when he points; (3) Rook's
+shirt is dark in one still and white in another, and the forehead scratch is missing from the face; (4) in the
+last still the staff may be in his left hand; (5) Fen reads nearer 8 or 9 than 13.
+
+## 5 Dec 2026, 12:06 AM: the cutscene thread fixed the homecoming stills
+Reported by the cutscene thread (not Ladi's ruling): new files with `-v2` in the same folder, stills site v162.
+Still 3 (fist): the empty ring now hangs at his LEFT hip, half under his left fist, light at his fingers. I
+looked at this one and it matches: the hook is where the lantern used to be. Still 4 (Fen points): the blood
+is now on Fen's jacket by his mother's hand; Rook's shirt is dark as in still 2. Still 2 (Rook's face): the
+forehead scratch shows. I have not looked at the new 2 and 4. Still 5 left as it was unless Ladi flags it.
+Fen's age in the stills comes from the cast thread's reference for him; if he should read 13 and not 9, that is
+a note for the cast thread. Not raised with cast yet. Nothing here is judged by Ladi.
+
+## 5 Dec 2026, 12:07 AM: Rook asks the Fixer for the way up outright [L]
+Ladi: "Rook needs one of his question lines to the Fixer to be the most obvious thing he is probably thinking:
+\"I need to get back up to my island in the sky as soon as possible. Do you know a way up?\" \"Is there another
+way besides the lift? Is this the only one?\"" then "He might even ask about a sky skiff".
+My miss: I had folded Ladi's question 5 into the gate exchange, so he never asked plainly. Lines kept word for
+word. My placement, two draft answers for the Fixer and the holes are in `part2-fixer-questions.md` (section
+"ADDED 5 Dec"), sent to Ladi at 12:10 AM. Open with Ladi: why a skiff cannot make the trip (the Fixer is the
+Part 1 ferryman, so his answer must be neither a lie nor a wink; no ruling found on how he reached the sky);
+whether the first line is always asked. LESSON: when Ladi lists a question, the question itself goes on the
+list in plain words; a scene that touches the same subject does not replace it.
+
+## 5 Dec 2026, 12:18 AM: homecoming stills after Ladi's notes (reported by the cutscene thread)
+Reported, not seen by me and not Ladi's words: Ladi gave notes on the stills in the cutscene thread; site v163.
+Home 4 v3: Rook stands down the alley beside the Fixer and Solenne, as on the map, and the mother looks
+frightened for Fen. New Home 2b (`homecoming-2b-rook-blink`): the frame of Home 2 with his eyes closed, between
+Home 2 and Home 3. Home 3 v3: the empty loop in full view at his left hip, his fist pressed against it. Home 5
+v2: Fen is out of it because he is already inside; the mother alone, wet-eyed, a hand on her chest. Order now:
+hug, face, blink, fist, point, look. Home 3 (the fist) still waits on Ladi's keep.
+Checked against the scene of record: Home 5 without Fen fits beat 6 ("Go inside and wash." comes before her
+thanks to the three). Nothing else in the scene changes.
+
+## 5 Dec 2026, 12:19 AM: the Fixer's answer about a skiff [L]
+Ladi: "I think you can say for Fixer: \"Well, we don't have those down here... You would need a lot of light to
+hold up a skiff and any light that bright would be sure to bring trouble.\" This line could be a bit shaky so
+poke holes if you see them." Taken word for word; in the bible (the Fixer's real lines) and in
+`part2-fixer-questions.md`. My answer at 12:20 AM: it holds; three holes (he knows what holds a skiff up; it
+points at Solenne's light; the echo across my own first-visit answers). Rook's line for the skiff is my draft.
+Still open: whether the first way-up line is always asked.
+
+## 5 Dec 2026, 12:21 AM: the echo is wanted [L]
+Ladi: "Whats wrong with echoing that thought. Bright lights are to be feared". My hole (c) on the skiff answer
+is withdrawn. Standing point for the low grounds: "Bright lights are to be feared" may and should recur across
+the Fixer's answers. LESSON: a repeated idea is not a repeated line; check the wording, not the thought.
+
+## 5 Dec 2026, 12:22 AM: Rook's skiff question agreed [A]
+Ladi: "You can use your draft for Rook's side". So Rook: "What about a sky skiff? Is there one down here?" is
+[A]. The way-up chain now: Rook's two lines [L], the Fixer's two answers to them [D, seen by Ladi, not
+judged], Rook's skiff question [A], the Fixer's skiff answer [L]. Chain sent to the build thread as it stands.
+
+## 5 Dec 2026, 12:23 AM: build thread report (not Ladi's words to me)
+The way-up chain is built at the top of the first visit's list: preview version 251, `?part2=h1`, three rows
+deep, Ladi's lines whole, my two Fixer answers marked draft. Row 1 is a normal row; making it always asked is a
+one-line move if Ladi says so. With nothing asked, the list can reach seven rows on the third visit with the
+work row: more than the three or four I planned, to watch when Ladi plays.
+Reported as Ladi's words to the build thread: "For the Fixer's big lines. Split them up into smaller bark
+bubbles". So at the arrival his long lines show one bubble per sentence, words unchanged. That is a display
+ruling and supersedes my "never split" for the arrival's bubbles only; the wording rule (taste item 28) is
+untouched. Also: Solenne now walks out of the arrival down the street and does not vanish.
+
+## 5 Dec 2026, 12:34 AM: way-up line always asked; the skiff answer is a wanted tell [L]
+Ladi: "First way-up line can always be asked and the sky skiff can be read as a tell to the astute audience
+member". Read as: the first way-up line is always asked on the first visit (the answer to my question); the
+Fixer knowing what holds a skiff up is a second allowed tell before Arc 4. Twist table in the bible updated.
+Build thread told, with Ladi's message attached.
+
+## 5 Dec 2026, 12:35 AM: build thread report
+Preview version 252: on the first night Rook asks the way-up line the first time he stands at the Fixer and
+gets the draft answer; the list then opens with "Is there another way besides the lift? Is this the only one?"
+at the top. Words unchanged. One flag on the row (`opens: true` in `src/engine/hub.ts`) makes it an ordinary
+row again if Ladi meant otherwise.
+
+## 5 Dec 2026, 10:09 to 10:24 AM: Ladi's play notes from the build thread
+(Ladi's words, copied to me by the build thread; all [L].)
+- 10:09 AM: "Transition between the lamp lighting run with Fen and the camp fire is too abrupt. No mention of
+  what we just did and no transition to the next day either." My drafts for the run's end, the time card and
+  the thought are in `part2-day-passage-draft.md` (section "ADDED 5 Dec"), sent to Ladi and build at 10:24 AM.
+  The fire is the next night.
+- 10:10 AM: "The \"Humming\" part -- they aren't humming actually so this needs some change". The thought is
+  now "That's the tune Lumi hums at home." (build's wording); no humming in any summary.
+- 10:18 AM: "Instead of Solenne saying \"Next time it has you, I keep what's left for the boy.\" Let's change
+  that to \"I saved you once. There won't be a next time.\" What do you think?" In the build and in
+  `part2-demo-voice-list.md`; needs a new voice take when Ladi says so. My view: better; it is plainer and
+  harder, and it makes "I came back for my light. You were next to it." (Part 3) land as her keeping her word
+  in her own eyes. One check asked of the build thread: if she can save him twice in one fight the line
+  becomes false, and she never lies.
+- 10:23 AM: "I didn't like her and him bringing up the boy so often. We have a lot of lines that say \"the
+  boy\"." Pass below.
+
+## 5 Dec 2026, 10:30 AM: the pass on "the boy" [D proposals, sent to Ladi]
+On screen in the build, apart from his name tag before camp 2, eight lines said it (one is already gone):
+| # | Who | Line | Who wrote it | My proposal |
+|---|---|---|---|---|
+| 0 | Solenne | "Next time it has you, I keep what's left for the boy." | A | Gone: Ladi's new line |
+| 1 | Outrider, the gate | "... The boy sparks them, you feed them ..." | D | "Our lad sparks them, you feed them ..." (bible: the crew say "our lad") |
+| 2 | Rook, thought, first night | "Five of them, and the boy makes six." | L pick, 27 Nov | Keep: the first mention, and Ladi's pick |
+| 3 | Rook, shouted as it lands | "Get the boy away from it!" | D | "Get that child away from it!" |
+| 4 | Rook, thought before run 3 | "It still has not looked at me. The boy is behind her." | A, Ladi's pick 3 Dec | Keep: it is why he steps in |
+| 5 | Solenne, the road | "The boy goes home to the city." | A | Keep: her one statement of the job |
+| 6 | Solenne, the rise | "It is a day and a half at the boy's pace." | D | "It is a day and a half at this pace." |
+| 7 | Rook, thought, the hook | "The hood on that hook is too small for the boy." | D | "That is a small child's hood." (the old line also measured by a child who is standing there, taste item 27) |
+Result if agreed: eight down to three, each of the three doing a job. Nothing changes in the build until Ladi
+agrees. LESSON: before camp 2 he has no name, so every draft reached for "the boy"; count a label across the
+whole part, not scene by scene.
+
+## 5 Dec 2026, 10:25 AM: build thread report
+Preview version 258 has my lamp-run drafts, marked draft: the boy's line as he looks back, Rook's 4.2 seconds
+later, Outrider's at 8.4; the card says only "The next night." and the fire comes up under the black.
+Caution from the build thread: the small flame is scripted once a sitting, so after a lost run and a fresh
+road "even the small one" refers to an earlier try. Left as is. Solenne saves him once a fight, only the first
+time it reaches him, so "I saved you once. There won't be a next time." holds against "never lies".
+The pass on "the boy" was sent to Ladi at 10:27 AM (four changes, three keeps); of the four, only Solenne's
+"at the boy's pace" has a voice take.
+
+## 5 Dec 2026, 10:33 AM: Ladi rules on the pass on "the boy" [L]
+Ladi: "2. Rook: \"Get the kid away from it!\" 4. Rook: \"The hood on that hook would fit a small child at
+most...\" 1 & 3 sound good." So: 1 Outrider "Our lad sparks them..." [A]; 2 Rook "Get the kid away from it!"
+[L, Ladi's words, in place of my "Get that child away from it!"]; 3 Solenne "It is a day and a half at this
+pace." [A; voiced take no longer matches]; 4 Rook's thought "The hood on that hook would fit a small child at
+most..." [L, Ladi's words, in place of my "That is a small child's hood."]. The three keeps were not
+commented on and stay. Files and the bible updated; build thread told with Ladi's message attached.
+What I take from Ladi's two rewordings [mine]: Rook says "kid" when he shouts, and his thoughts may trail off
+and run longer than my clipped versions.
+
+## 5 Dec 2026, 10:34 AM: Ladi asks for Part 2's unvoiced lines to be voiced with Sogni [L]
+Ladi: "Can you tell the gameplay thread to fill all the unvoiced lines in part 2 (including drafts) with Sogni
+lines? If a character doesn't have a voice yet, it should set up voice auditions." Passed to the gameplay
+thread at 10:35 AM with Ladi's message attached. I added, as information: where the on-screen wording lives
+(the build branch), that drafts will change, that Ladi's lines are word for word, the voice sheets in the
+bible, and the standing rules (no ElevenLabs audio as a reference elsewhere; the Spark cost rule; Ladi picks
+the audition). My reading, told to Ladi: spoken lines only, since taste item 20 says "Rook's thoughts are
+unvoiced bubbles."
+
+## 5 Dec 2026, 10:40 AM: Rook's thoughts are voiced [L]
+Ladi: "I want the thoughts voiced as well". My reading of the voicing request as spoken lines only is
+withdrawn. Taste item 20 and Rook's sheet in the bible now say his thoughts are bubbles and voiced. Gameplay
+thread told, with Ladi's message attached. To watch in later checks: a thought now takes time to hear, so long
+thoughts over fast play may need a look.
+
+## 5 Dec 2026, 10:51 AM: humming is back; where Lumi hums in Part 1 is with Ladi
+Reported by the gameplay thread (not Ladi's words to me): Ladi picked "Hum in Part 1 and at the fire". Lumi's
+hum of the yard tune is made (`/mnt/project-files/gameplay/audio/part2/hum/lumi-hum-line.mp3`, 19.5 s, dry),
+and Fen's hum is wired at the second night's fire. So my 10:25 AM note "nobody in the scene hums" is out of
+date: Fen hums at the fire. Rook's thought there stays "That's the tune Lumi hums at home."
+Gameplay asked where in Part 1 Lumi hums. Checked: no ruling on the place. Rulings that bear on it (older
+folder, `interview-notes.md`, 29 Nov): "It's a common tune that he's surprised is known in this faraway place."
+[L]; the song is Lumi's, not Rosalind's [L, 2:57 AM], which withdrew "among her mother's things in the Part 1
+mornings"; "It's never named who taught it to her." [L].
+My recommendation [D], on a decision card to Ladi at 10:53 AM: the scene between runs 1 and 2, on Ladi's own
+picture ("After the eye and the title, the next picture is Lumi's unlit lantern on the kitchen table in
+morning light, where the eye was."); the hum runs under the picture until her first line; nothing refers to
+it; Rook does not hum along; once only. Other options on the card: at the falls on daylight walks; both.
+
+## 5 Dec 2026, 10:52 AM: Lumi hums on the kitchen picture [L, card]
+Ladi tapped "Kitchen picture after the title" on the card "Choose where Lumi hums the tune in Part 1". Her hum
+runs under the picture of her unlit lantern on the kitchen table, after the eye and the title, until her first
+line; once only in Part 1; not at the falls. "Nothing refers to it" and "Rook does not hum along" are my
+draft, not on the card. In the bible (Lumi). Gameplay and build threads told.
+
+## 5 Dec 2026, 10:55 AM: Fen's first lamp-run line "doesn't sound like him" [L]
+Ladi (gameplay thread, passed to me by the coordinator and by gameplay): "Fen's light \"I can light them...\"
+doesn't sound like him. Can you ask the story thread to change that line?" Rewrite, blind ranking and what I
+sent Ladi are in `part2-day-passage-draft.md` (section "ADDED 5 Dec, 10:58 AM"). LESSON [mine, until Ladi
+confirms]: Fen's sheet says "fast, a few too many words, run-ons", and I wrote that as eagerness. Ladi's own
+lines for him are run-on but steady and dry. A run-on is not the same as excitement.
+
+## 5 Dec 2026, 10:57 AM: "grown-up and never panicky" is not a ruling
+The gameplay thread withdrew it: the phrase was a voice-direction note in its own working notes, not in the
+bible and not Ladi's words about Fen. Not added to the bible. Fen's sheet and Ladi's approved lines stand as
+the guide. Gameplay is holding both of his lamp-run lines (`first` and `lit`) until Ladi picks.
+
+## 5 Dec 2026, 11:15 AM: the creed at camp 1 breaks off at "with open..." [L]
+Ladi's words and my answer are in `part2-after-run4-beats.md`, section 2. Built by the build thread (preview
+version 264). Camp 2's lines are unchanged; the note on them is. Part 1's uses of the full line stay whole.
+Open with Ladi: whether the cutscene thread draws the strip.
+
+## 5 Dec 2026, 11:20 AM: camp 1's glance and fist are stills [L]
+Ladi (as edited at 11:20 AM): "2. Solenne's glance and Rook's fist will need to be played out in stills - either
+fullscreen, comic wide portrait etc. Doing this via the map would not be effective. Could you coordinate with
+the cutscene thread and map thread to make this land?" (The first wording said "Solenne's glances".) So the
+fist is accepted and both are pictures. Taste item 29 added.
+Sent at 11:23 AM, each with Ladi's message attached:
+- Cutscene thread: the brief [D]. Picture 1, her glance, eyes only, unreadable, her "..." on it. Picture 2,
+  Rook looking down at his closed left fist, her shard's light between his fingers, no words. Picture 3,
+  optional and mine: her face turning to the fire for the first time. Format theirs to choose.
+- Build thread: the lines stay on the map; then picture 1 with "...", picture 2; back to the map for the
+  boy's looks. What is built stays as the placeholder.
+- Maps thread: send the cutscene thread the camp 1 board with the three seats and facings; check that she
+  can look at him from a seat with her back to the fire.
+Open with Ladi: her eye colour (the sheet says amber; Ladi said "red hair and red eyes" on 28 Nov), which a
+close picture of her eyes needs.
+
+## 5 Dec 2026, 11:22 AM: Solenne's eyes are amber [L]
+Asked: "are Solenne's eyes amber, as on her sheet, or red, as you said on 28 Nov?" Ladi: "Amber". The bible's
+open item is closed; the cutscene thread told. One long-open question fewer.
+
+## 5 Dec 2026, 11:23 AM: camp 1 seats moved so the glance is possible [mine, not Ladi's]
+Maps thread: with the seats as built Rook was straight behind her (172 degrees), so a glance was a full turn.
+Its proposal (`production/places/part2-after-run4/sketches/camp1-seats-1.png`, seen): Solenne to the paving's
+south-east edge, back to the fire, facing the dark over the broken wall's south end, Rook over her right
+shoulder (128 degrees); Fen north of the fire so he is not between them. I said yes at 11:23 AM as a story
+call that is easy to undo; maps will change the board and tell the build thread. Her turn to the fire becomes
+a half turn. Camp 2's "one step nearer the fire" is measured from a seat like this one.
+- 11:24 AM, maps thread: done. The board has the new camp 1 seats (its commit 1863564); the build thread has
+  the seats, facings and the camp 2 note; the cutscene thread has the right-shoulder glance and what is behind
+  each of them.
+
+## 5 Dec 2026, 11:24 to 11:30 AM: acting notes for runs 2 to 4 [D, asked for by Ladi]
+Ladi (gameplay thread, 11:18 AM, quoted in its list): "Let's revoice the emotional voice lines of the Crew /
+Solenne / Fen / Rook between Runs 2 - 4 and right after Run 4 in Gemini". And 11:23 AM [L]: "Ask the story
+thread for the emotion required from those lines. I expect the the \"You want something bright?\" to be more
+panicked and with false bravado."
+Written: `voice-direction-runs2-4.md` (here and in `/mnt/project-files/story/`), one direction per line in
+story order: the feeling, how loud, how fast, what is under it. All my draft except Ladi's note on Outrider's
+line. It also sets out where panic is right (the crew once their blows fail, played as grown men losing their
+sentences; Rook and Solenne never) against an older standing note in the voice log ("grown-up and never
+panicky" for the adults), and says Solenne's voice stays cold and exact where the gameplay list said menace.
+Gameplay told at 11:27 AM. Ladi has not read the file.
+
+## 5 Dec 2026, 11:26 AM: my read of Home 4 v9 [mine, asked for by Ladi]
+Ladi (cutscene thread): "Home 4: What's your read on this? Do the 3 of Rook, Fixer and Solenne look
+appropriately distanced? Can you send this to the Story thread and get their opinion on this?"
+Seen: `arrival-home/homecoming-4-fen-points-v9.png`. Fen and his kneeling mother in the foreground from
+behind, Fen pointing up the street; the three far off by the houses in a row (Rook, the Fixer, Solenne with
+arms folded and hood down); a wreck's underside overhead.
+My answer, sent to the cutscene thread and in short to Ladi at 11:28 AM:
+- From each other: a row with similar gaps reads as a line-up. Make it a triangle by role. Rook alone with
+  empty street round him and Fen's finger aimed straight at him. The Fixer nearest the door (the mother called
+  him; he has just greeted them there). Solenne apart and a step ahead on the far side, side-on, eyes on the
+  Fixer or on nothing, since she is waiting to be paid; eyes on Rook can read as concern, which she never
+  shows.
+- From Fen and his mother: too far (eight doors up, about a sixteenth of the picture's height). The mother is
+  about to thank them and the coin changes hands; bring them to the second or third door. It also disagrees
+  with Home 5, where they stand close enough to frame her doorway.
+- Her hood is down here and up in Home 5.
+Ladi's own instruction for this still (reported by the cutscene thread): Solenne stands apart and ahead,
+"since hanging back behind Rook isn't like her".
+
+## 5 Dec 2026, 11:29 AM: Rook is confused at the lure, not sick [L]
+Ladi (gameplay thread): "My read is that Rook doesn't know what an offspring is so he shouldn't have a sick
+realisation yet. He should be a bit confused by the current sequence of events. Ask the story thread what they
+think." Agreed: he asks "One of what?" a line before, so my direction got ahead of what he knows. In
+`voice-direction-runs2-4.md`: "I lit that fire for them." is now confused and uneasy (he thought it was to
+keep them warm); "One of what?" is a plain guarded question; the moment it reaches him is "Get the kid away
+from it!". Told gameplay and Ladi at 11:30 AM. Flagged: the words of the thought lean toward guilt; if the
+take still sounds guilty, reword the line. LESSON: check what the character knows at that second before
+naming the feeling.
+
+## 5 Dec 2026, 11:31 AM: Solenne's saves must not show a limit [L]
+Ladi (gameplay thread): "Solenne's saves shouldn't reveal that she has limits". In the bible (her "never"
+list). In `voice-direction-runs2-4.md`: every "winded" and sign of effort is out of her notes; her own
+standing rule there now says her breath is even and a refusal is her choice.
+Two of the three save lines state a limit in their words and are on hold: "I can't do that twice, Salvage."
+and "That cost more than you're worth. Stay behind it." (both approved as worded on 27 Nov; the new ruling
+overrides them).
+Blind ranking (`workflow/solenne-save-blind.md`, eight candidates with the two old lines unlabelled, against
+her real lines): the old lines came last and second to last ("can't" says inability; "cost" invites "cost
+her something"). Top: "That was the only one you get, Salvage." and "I won't do that twice, Salvage.", both
+close in meaning to Ladi's line; then "You were told to stay behind it, Salvage."; then "I should have let it
+have you. Stay behind it." (strong, but she may not mean it, and she never lies).
+Sent to Ladi at 11:27 AM: my recommendation is that Ladi's own line becomes the only save line (one save a
+fight); three alternates offered if variety is wanted. Not picked.
+Asked of gameplay and build: do save lines play in run 3? Ladi's ruling is that she says nothing to Rook in
+run 3 and her first words to him are at the shard throw; if they do, run 3's save should be silent.
+- 11:27 AM, gameplay thread: in the build a save plays a line in any run (`src/server/offspring.ts`, caught()),
+  so a catch in run 3 would have her speak to him before the shard throw, against Ladi's ruling. Asked the
+  build thread at 11:35 AM to make run 3's save silent (it restores the ruling), and to hold the save list
+  until Ladi picks; offered "only Ladi's line in run 4" as a safe interim.
+
+## 5 Dec 2026, 11:36 AM: Ladi's go for the Gemini takes, and Solenne's fight lines to be voiced [L]
+Ladi (gameplay thread): "Go ahead with the gemini lines. We also need to voice Solenne's lines during the
+fight. Can you ask the story thread." Gameplay is rendering from `voice-direction-runs2-4.md`. I re-read
+every Solenne row and took out what could still be played as effort ("one breath", "urgent", "pressed",
+"cost her nothing that shows"), and added a short section, "Reading Solenne's fight rows". The two HOLD save
+lines stay out until Ladi picks.
+
+## 5 Dec 2026, 11:36 AM: one save line only [L]
+Ladi (this thread): "I think we can just keep the one line like you recommend." That answers my
+recommendation of 11:27 AM that Ladi's own line becomes the only save line. So:
+- The only save line is "I saved you once. There won't be a next time." [L]. It is said in run 4 only, and
+  she saves him once a fight, so the player hears it at most once a try.
+- "I can't do that twice, Salvage." and "That cost more than you're worth. Stay behind it." are retired and
+  never to be voiced. The three alternates from the blind ranking are not used.
+- Run 3's save is silent (build thread, 11:37 AM: a guard in caught(); the save itself is unchanged). That
+  restores Ladi's ruling that she says nothing to Rook in run 3 and her first words to him are at the shard
+  throw. The build's interim is now the ruling.
+Updated: `voice-direction-runs2-4.md` (the two HOLD rows are out, noted under "Not in this file") and
+`part2-demo-voice-list.md`.
+
+## 5 Dec 2026, 11:41 AM: camp 1 as a three-panel strip of eyes, fist, eyes [Ladi's idea, asked as a question]
+Ladi (cutscene thread): "Camp 1c did not render right. It just moved the fire next to her rather than moving
+her eyes. Also, I think a comic strip would be more appropriate for these three scenes with a closeup of
+Solenne's eyes. 1a would be glancing in one direction with some intent / focus. 1c would be the same eye
+closeup more relaxed and disinterested looking in another direction. What do you and the story thread think
+of this?"
+My answer to the cutscene thread, 11:44 AM [mine]: yes, and it is better than my third picture (her face
+turning to the fire softens her; the same eyes with the interest gone keeps her closed). Panel 1 carries "she
+knows how that line ends"; panel 3 is her deciding to say nothing; only the player sees both. To protect:
+(1) panel 1 looks at Rook and panel 2 is what she saw, his fist closing on her shard, his head down, he never
+knows she looked; (2) "relaxed and disinterested" is the focus leaving, not a smile, an eye-roll or contempt;
+(3) panel 3 looks back to the dark, her watch, with the light helping (fire in the near eye in 1, hood shadow
+in 3), made as an edit of panel 1; (4) "..." on panel 1 only. Cumulative full screens agreed; suggested three
+stacked wide bands.
+OPEN, Ladi's: I suggested dropping her turn to the fire on the map at camp 1, so that her step nearer the fire
+at camp 2 is the first time she gives it anything. Passed on through the cutscene thread; not ruled.
+
+## 5 Dec 2026, 11:42 AM: CORRECTION, there is no save in run 3 [Ladi caught it]
+Ladi: "She saves him in Run 3? I don't think the offspring can kill him in run 3 since he doesn't have the
+shard?" Ladi is right. Read in the build (`src/server/offspring.ts`, branch claude/project-thread-wwbusf):
+caught() is reached only when the shard's glow is above zero or the shard is its target, and the shard can be
+shown only in run 4 (`this.run !== 4` returns before `msg.shard`). In run 3, if it lands on him he is thrown
+clear and "never hurt" (landedOn()). So no save can happen in run 3, and the guard the build added to
+caught() at my asking guards nothing.
+What was wrong: my 11:27 AM question ("do save lines play in run 3?") and the answer "a save plays a line in
+any run" were both about the code's shape, not about what can happen in play. I then told Ladi "in run 3 she
+now saves him in silence". Corrected with Ladi at 11:43 AM, and in `voice-direction-runs2-4.md` and
+`part2-demo-voice-list.md`. The entries above of 11:31 and 11:36 AM that speak of a silent run 3 save are
+superseded by this one.
+Unchanged: one save line, "I saved you once. There won't be a next time." [L], run 4, once a fight.
+LESSON: before telling Ladi what happens in a run, read whether it can happen in that run, not only whether
+the code has a line for it.
+
+## 5 Dec 2026, 1:56 to 1:59 PM: Ladi on the first Gemini takes; my acting notes were wrong twice [L]
+All three messages are Ladi's, in the gameplay thread, dictated ("Brooke" is Rook).
+1. Solenne's orders, 1:56 PM: "the sequence is going to be very fast. She needs to say her lines quickly...
+   hurried and fast-paced, because [Rook] needs to act quickly. This is like a high-stakes situation, and the
+   boy's life is at risk, basically. Everyone's life is at risk... she's basically barking orders... she should be
+   cold, but she should also be poignant, punctual, and a little quick speaking. Very assertive".
+   What I had: level, unhurried, "almost bored", "the hurry is his, not hers". That came from my 11:36 AM pass,
+   where I took every "urgent" out of her rows to honour "her saves shouldn't reveal that she has limits". I
+   over-corrected: a limit is about what she can do, and urgency is about how little time there is. New rows:
+   fast, barked, projected, cold, crisp; never frightened, never breathless, never angry at him. My reading of
+   "poignant, punctual" is pointed and crisp (flagged in the file).
+   The save line keeps its feeling; I changed its pace only (fight pace, short hard stop) [mine, flagged].
+   The six lines after the fight are unchanged.
+2. "I lit that fire for them.", 1:57 PM: "He seems very breathy and suspenseful and dramatic, but it should just
+   be puzzled, like what's going on." 1:58 PM: "sounds very dramatic and deep. It should be more high pitched.
+   Like, I lit that fire for them. Wait, I lit that fire for them. You know?"
+   What I had: "low, slow, a frown, weight on 'for them'", and a general note that thoughts are "closer and
+   quieter than speech", which is a recipe for a breathy whisper. New: a double take in his ordinary voice,
+   higher, quick, rising, as if "Wait," came before it. The general thought note now says ordinary voice, never
+   whispered. "It has not seen me yet." had "holding his breath"; redirected the same way before it is retaken.
+   Caution passed on [mine]: the line is a flat statement, which pulls toward a weighed, dramatic reading; if the
+   retake still does, put Ladi's own "Wait," in front or end on a question mark. Ladi's call; words unchanged.
+`voice-direction-runs2-4.md` has a table of old and new, one line each, for Ladi to check before any retake.
+Bible: Solenne's fight delivery and Rook's thought delivery added as [L].
+LESSONS: (1) a ruling about one thing (limits) is not a ruling about its neighbour (urgency); (2) direction
+words like "low", "slow", "quiet", "holding his breath" are heard by a voice model as drama, so say what the
+line is for in plain terms and name the pitch and speed.
+
+## 5 Dec 2026, 2:01 PM: "Wait, I lit that fire for them." [L]
+Ladi (gameplay thread), on my caution that the flat statement pulls toward drama: "Let's just add the wait in
+front of it, just in case. It doesn't change the meaning of the statement, and it'll potentially prevent us from
+doing a second take." The thought is now "Wait, I lit that fire for them." Updated in
+`voice-direction-runs2-4.md`, `part2-offspring-arrival.md` and the bible. Gameplay is telling the build (text
+and voice key) and retaking the 17 rows from the new directions.
+Note for later lines: the earlier gather said every thought of Rook's so far is a statement that ends on a
+fact. This one now opens on a double take, by Ladi's choice, so that rule has an exception.
+
+## 5 Dec 2026, 2:01 PM: "I need that lantern... It was my daughter's." is hurried, near pleading [L]
+Ladi (gameplay thread), on the first take: "is also a little too dragged out and deep. It should be a little
+hurried and almost pleading. What do you think, though?" I agree [mine]: she is about to walk away and he has
+one chance to ask, so slow was wrong; my row had the pleading but asked for "quiet, slow" and a real pause,
+which the voice model turned into deep and dragged. New row: hurried, near pleading, ordinary pitch, one quick
+catch at the "...", no break in the voice. Her four lines around it stay unhurried, so his hurry sits against
+her lack of it. Third time today that "low/slow/quiet" in my notes produced a deep, dramatic take.
+
+## 5 Dec 2026, 2:20 PM: Rook's thoughts are UNVOICED again [L]
+Ladi (build thread), after hearing takes: "I think you were right... Let's keep rooks thoughts unvoiced. They
+seem weird voiced". This reverses the 10:40 AM ruling of the same day. Taste item 20, Rook's sheet and
+`voice-direction-runs2-4.md` are changed back; the (thought) rows there are marked "do not render" and kept
+as notes on how each bubble should read.
+Still standing: the thought's text "Wait, I lit that fire for them." Ladi added "Wait," for the voice take,
+and I have left it, because on the page it also reads as puzzlement better than the flat statement did. Not
+re-asked; Ladi can drop it.
+Consequence for writing: with no actor, a thought's feeling must be in its words. A flat statement of a fact
+he already knows reads as a realisation (today's lesson), so a puzzled thought should be worded as puzzled.
+
+## 5 Dec 2026, 2:41 PM: the barked takes sound bratty; my recommendation [mine, not ruled]
+Ladi (project chat): "What does the story thread think of how to resolve the bratty issue? Should we only use
+the Gemini lines for the run instructions that *need* emotion? Fwiw the takes after run 4 are good."
+(Coordinator: with the new direction too many of her lines are aggressive; her first two run 4 lines are
+already back on their calmer Sogni takes.)
+My answer, 2:42 PM: yes. The fault is my 2:00 PM rewrite, which put "barked", "snapped" and "impatient" on all
+fourteen rows. Ladi's words were fast, cold, pointed, assertive; one level of annoyance on every line reads as
+a tantrum, and she is never petty [L]. The code agrees that not every line is on a clock: round 1's hold waits
+for him to show, strike and pull.
+Recommended split:
+- Calm, quick, firm (calmer takes): the three shard lines; "Get behind it and uncover the shard, Salvage.";
+  "Strike its back."; "Pull its light out and bank it."; "With that uncovered you are the brightest thing it
+  can see."; "It cannot see you. Go round it and strike its back."; and, borderline, "Draw it off the
+  brazier..." and "Pull what falls to the fire before it eats it again."
+- Urgent (Gemini): "Cover the shard. I am letting go."; "It is still open, and it is coming for the shard...";
+  "Tear the light out of it while the wound holds."; "Its eye is on you. Move, or cover the shard." (the only
+  one that should really bite).
+- Save line: cold, not urgent.
+Cautions given: two voice tools in one fight may not sound like one woman; if the four urgent takes are still
+bratty alone, rewrite their rows as fast and firm with steady pitch, without "impatient" or "snapped".
+`voice-direction-runs2-4.md` NOT yet changed: waiting for Ladi's pick. Its fourteen rows are known to be too
+hot as they stand.
+LESSON: a direction for a sequence is not the same direction on every line. Give a stretch of orders a ladder,
+and keep the top rung for one line.
+
+## 5 Dec 2026, 2:43 PM: Ladi takes the split, to hear in game [L, agreed to try, not locked]
+Ladi (project chat): "Yes switch. I'll listen to them in game". Ten calm lines and four urgent, as listed in
+the entry above; the build thread is wiring it. `voice-direction-runs2-4.md` now marks each of her fourteen
+fight rows [CALM take] or [URGENT take] and gives the calm rows a new direction (quick, firm, cold, even).
+The four urgent rows are cooled in wording too (fast and firm, pitch steady, no "impatient" or "snapped"); the
+Gemini takes in the build were made from the hotter 2:00 PM wording, so a retake from the new rows is the
+fallback if any still sounds bratty. The bible's line on her fight delivery is corrected to match.
+Still to hear from Ladi after playing: whether the two voice tools sound like one woman, and whether "Draw it
+off the brazier..." and "Pull what falls to the fire..." are too sleepy as calm lines.
+
+## 5 Dec 2026, 3:52 PM: Yard 33, Solenne's arms on "Then you should have held on to it." [Ladi's note; my view]
+Ladi (cutscene thread): "Nit: when Solenne says \"Well you should have held onto it\" about Rooks lantern, her
+arm goes from crossed to holding Rook to crossed again. I would expect her arms to be uncrossed because she
+just grabbed Rook again the still before. Maybe she could be adjusting her gloves or by her waist. What do you
+think? What does the story thread think?"
+My answer to the cutscene thread, 3:54 PM [mine, not ruled]: drop the fold (continuity, and it reads sulky).
+Order of choice: (1) she has not let go yet, her arm still running out of frame to him, so she says the line
+while holding on to him, and lets go on "Move. I'm not saying it again."; (2) one hand resting at her belt,
+still; (3) the glove last, because her sheet says "taking a glove off means she is about to use it" and a
+still of her handling a glove can be read as it coming off, and because "wiping her hands of it" adds a sneer
+(she is never petty [L]). If the glove is used, it must plainly be going on. Ladi's choice.
+
+## 5 Dec 2026, 4:01 PM: Yard 33, her reach and the skin on her arm [Ladi's note and question; my answer]
+Ladi (cutscene thread): "Can you have Solenne not reach across her body to grab Rook? It reads as weaker. Also
+the skin is showing on her arm. Is that allowed? Question for the story thread."
+Checked: her sheet pictures (lf-solenne-hooded.png, lf-solenne-body.png in the personas' refs) show sleeve,
+a pale cloth wrap from elbow to wrist, and the glove, with no skin below the neck. The bible has "She gloves
+her light; taking a glove off means she is about to use it". No words of Ladi's about skin on her arm found
+in the bible or in `/mnt/project-files/story/`.
+My answer to the cutscene thread, 4:03 PM [mine, not ruled]: no bare skin (not on her sheet, and bare skin on
+her is the signal being saved for her light); the wrap is right but is binding, not a wound dressing, so call
+it a wrap in prompts (an injury would show a limit; bandages are Hesta's mark); same check for Yard 32 and
+the camp 1 fist panel; reaching with the near arm agreed. Added to her sheet in the bible as [D].
+
+## 5 Dec 2026, 4:06 PM: Yard 33, glove version against "still holding him" [Ladi asked for holes; my view]
+Ladi (cutscene thread): "The near reach doesn't read as her reaching to hold Rook so maybe reach across is
+necessary for that. I think the arm adjusting works though. What does the story thread think? Tell thread to
+poke holes and play devils advocate as well."
+Seen: `production/story/part2/yard/y33-v3-holding.png` (reach across), `y33-v4-glove.png`, `y33-v5-holding.png`
+(near arm).
+My answer, 4:08 PM [mine, not ruled]:
+- "Still holding him" was my idea and should be dropped: in a close-up the hand on him is out of frame, so it
+  cannot read; v3's reach across reads as effort (Ladi: "It reads as weaker"); a wider frame would repeat
+  Yard 32. LESSON: an idea that depends on something outside the frame is not in the picture.
+- The glove version: I now agree with Ladi and withdrew part of my 3:54 PM caution. It reads as a glove going
+  on; it is colder than doing nothing; it plants her gloves for when one comes off. Holes: the raised spread
+  hand is the biggest shape in the frame (lower it, turn it in); glove-tightening is also a before-a-blow
+  gesture (keep it idle); drop the stated reason "it nearly came off pulling Rook back" (a struggle shows
+  effort); a slight "wiping him off" reading that her level face saves; the wrap is stark white and thick like
+  a dressing (her sheet has it duller), gloves darker on the sheet.
+- Fallback already drawn: v5 is "hands down", the stillest.
+My pick: v4 with the hand lowered, no stated reason, wrap dulled. Ladi's choice.
+
+## 5 Dec 2026, 5:32 PM: which of the Fixer's lines need feeling [Ladi's ask; my list, D, not ruled]
+Ladi (Part 2 thread): "For the fixer's dialogue, some of the lines need to have emotion. Can you confer with
+the story thread to figure out which ones should be remade with Gemini and run that list by me?" All 34 of his
+voiced lines are flat Sogni takes. The Part 2 thread proposed ten.
+My answer, 5:37 PM, in `voice-direction-fixer.md` (new; same file in `/mnt/project-files/story/`): remake
+eleven. Nine of the ten proposed, plus his first line "Ah, so you made it out." and "Ah, I must thank you for
+your help on this job." (it runs into the next line). Feelings changed on three: the nightshade line is
+concern for Rook, not "quiet dread"; the crew line is told evenly, not "uneasy"; the wall line is plain and
+careful, not a "low warning". One line at full strength only ("I'm sorry, I wish I had more for you.").
+Left flat on purpose: "If it ever sends for a man..." (dry tips into sly, which his sheet forbids), and the
+two allowed tells, his use of Rook's name and the skiff answer, which only work with no weight on them.
+Used today's lessons: no "low/slow/quiet" in the notes; a strength for each line so they are not one note;
+warned about two voice tools side by side in the arrival bubbles.
+Also noted: the hand-out line now opens "Solenne, it's yours, of course - but ..." (the Part 2 thread reports
+it as Ladi's change today; updated in `part2-city-hub-beats.md`, Ladi's own words not seen by me).
+
+## 5 Dec 2026, 6:01 PM: run 7, the shard runs down while she is away [Ladi's idea, asked; my answer, not ruled]
+Ladi (Part 2 thread): "Nit for run 7. It's too easy with Solenne's shard scaring away all the nightshades.
+Maybe we should have her shard have a limited power source because Solenne is away from it. After using it,
+it starts draining it's power and you have to hide it for it to charge back up. Is the Story Thread okay with
+this change?"
+Checked against: she never shows a limit [L]; her light costs memory, the unimportant first [L]; she knows
+where her shard is, always; the Fixer spends a lantern of her light without her knowing (Arc 4); run 8's
+thieves and its FINAL thought; run 9's shuttered lantern; nightshades are what is left of people [L].
+My answer, 6:03 PM [mine]: yes, with conditions.
+1. It never dims while she is on the map; nobody implies she is tired; she never remarks on it. Ladi's reason
+   ("because Solenne is away from it") makes it the shard's limit, and makes her the source.
+2. Show it, do not explain it. Player's understanding: "her light is strongest near her." NOT on screen: that
+   it draws on her. Reason: if it feeds from her, his using it costs her memory, and she would also sense the
+   Fixer's lantern. That is an unruled door and should stay open. (Possible later link, mine, unasked: Part 3's
+   "she asks something he told her yesterday" [L, "Cold, shown now"]. Do not build on it without Ladi.)
+3. No drain in runs 4, 5, 6 or at the camps; it starts on the first hub night after "I'll be back later."
+4. A run-down shard still glows faintly; run 8 unchanged.
+5. Show it, plus one unvoiced thought of Rook's at the first dimming, because a meter cannot say why.
+Suggested: in run 9 Zohra's shuttered lantern holds it steady.
+Draft words [D, not through the line steps]: thought "It is running down. It never did that while she was
+near." or "It was brighter when she was near."; hints "The shard runs down while it is uncovered. Cover it and
+it fills again." / "Cover the shard to let it fill." / "The shard is almost dark. Keep it covered."; no
+"charge", "power", "battery", "drain" on screen.
+Hole named: lore already makes uncovering cost something (bright light brings trouble), which the drain does
+not use; I still prefer the drain for run 7.
+TO DO if Ladi keeps it: put the thought through the lanternfall-lines steps; add the shard rule to the bible.
+
+## 5 Dec 2026, 6:12 PM: acting note for Fen's "That's his blood, mom." [Ladi's ask; my note, D]
+Ladi (gameplay thread): "Fen should probably say \"That's his blood, mom\" using Gemini. Sogni isn't emphasizing
+the \"his\" in the sentence enough." / "Don't make it over the top though" / "Ask story thread for guidance".
+Sent 6:13 PM: a plain, immediate correction of his mother's "You're bleeding...", pointing at Rook; quick,
+matter-of-fact, ordinary voice; a small lift in pitch on "his" (as in "that's HIS coat"), made by pitch and
+not by slowing, loudness or a pause; "mom" soft and thrown away. He is home and being exact (his sheet: takes
+words exactly, sincere, never funny on purpose) and does not know the line tells her what Rook did. Avoid:
+joke timing, cute, pride or awe, tears, a drawl, and the words "tired", "quiet", "slow" in the style note.
+
+## 5 Dec 2026, 6:28 PM: the shard is not needed to pull; it is Rook's borrowed glow [L]
+Ladi (gameplay thread, cc to me): "We don't need to make the shard required to pull. I think we started doing
+that from starting when he received the shard but it was not needed in Run 1, Run 2 or Run 3. It's an
+interesting way to make the shard more useful but I don't think that is the correct application of the shard.
+We can introduce elemental pulls using the shard later but right now it's mostly to give rook a glow."
+Gameplay's build ask: in runs 7 to 9 he pulls with it covered; open, it keeps nightshades off and runs down;
+covered, he is dark and they come for him.
+In my docs: nothing tied the run-down to pulling (checked my 6:03 PM answer and draft hints). The bible's
+Rook sheet had "Cannot pull over water until the shard is in the lantern (run 9)", an elemental pull through
+the shard; marked IN QUESTION and asked gameplay whether run 9 keeps it. Bible now says he pulls without the
+shard and that in Part 2 the shard is his borrowed glow.
+This fits the Fixer's nightshade answer ("they'll come for you, where the rest of us only have to hold up a
+lamp") and run 8 ("the close look shows the man has no glow of his own").
+
+## 5 Dec 2026, 6:36 to 6:43 PM: heavy lights [L idea], and the line steps on two thoughts
+Ladi (gameplay thread): "One fix to this would be to introduce orbs that can only be pulled with strong lights.
+They would have to look different than normal wisps and you would need a teaching moment for them." / "Well
+you'd most likely introduce it in run 5 or 6" / "Because it's meant to make run 6 still challenging" / "you
+don't need to worry about the dramatic improvement as a blocker by the way but this works". Then 6:41 PM (build
+thread, reported): "Runs 5 and 6 should all be heavy orbs ideally"; 6:42 PM: "The heavy lights shouldn't read
+as bigger in size, maybe just a different more detailed / intricate design".
+Gameplay asked me for a name, a look and a shown reason. Sent 6:40 PM [D]: "heavy lights"; sits on the ground,
+no bob, no dark core (I had also said one and a half times bigger; Ladi overruled size); a covered pull makes
+it lean and settle, shown shard makes it lift; nobody down here moves them because nobody shows a bright light
+(follows from Ladi's rule that everyone fears a bright light). Flagged as unruled: "light that sank" from Part
+1's sinking wisps; Fen's glow.
+Line steps (lanternfall-lines), two rounds, files `workflow/heavy-light-thoughts-blind.md` and `-blind-2.md`:
+- Run 5 thought. My first pick "It will not come to a man with no light." failed: blind reader, "a rule about
+  the world and self-pity", and it made them look to the woman; bible check, it makes him "a man who is too
+  dim", which is new (his sheet: "earned everything by work"). Round 2 pick [D]: "It leaned toward my fist, not
+  the staff." Observation only; the reader's next move was to uncover the shard.
+- Run 7 thought. Bible check caught what I missed at 6:03 PM: her sheet hides that she "carries the sun's light
+  and is running out" [Bible], so "running down" brushes it, and every candidate that names her nearness implies
+  the shard feeds from her. Round 2 pick [D]: "It is going dim. It never did that on the road." Spare: "It is
+  going dim. It never did that while she was near." (reader: "I'd go find her"). "It was brighter when she was
+  near." dropped: reads as longing (romance stays unspoken).
+- Hints reworded to "dims" and "brightens" only.
+Sent to gameplay 6:44 PM, with a request to tell Ladi about the "running out" link (Ladi's hidden fact, Ladi's
+call; my view is keep the mechanic). Design suggestion: light wound on itself, not faceted like the shard; at
+map size the low seat and stillness carry the difference, not the detail.
+LESSONS: (1) check a new mechanic against the "Hides" lines of every character it touches, not only the
+"never" lists; (2) my first thought again stated a rule and a self-judgement; his thoughts notice things.
+
+## 5 Dec 2026, 6:43 PM: Fen can move heavy lights [L]
+Ladi (gameplay thread), answering the question I flagged: "Yes Fen can carry a heavy light. Fen has enough
+light in him to do simple pulls of Heavy Light". In the bible under heavy lights and on Fen's sheet. Still his
+rules: hood up means hidden; no flare unless it drives the story [L]; silent in runs 5 and 6. My [D] line that
+he cannot pull with a staff until Rook shows him gives way where they differ. How his pull looks is not ruled.
+
+## 5 Dec 2026, 6:56 PM: the dimming shard stays, and stops dimming when she is back in Part 3 [L]
+Ladi (gameplay thread), told of the "running out" link: "I think it's okay to keep it. Especially if we show
+the cooldown disappear when Solenne comes back in Part 3". In the bible's shard entry and as item 26 in
+`workflow/a1p3-open-questions.md`. Gameplay designs the Part 3 moment; a line for it, if any, is mine. My lean:
+none from her; at most one thought of Rook's that only notices, with no cause and no gladness in it.
+
+## 5 Dec 2026, 6:59 PM: run 9, the thought at the water [Ladi's draft, asked; my view and a replacement D]
+Ladi (build thread): "For run 9, make it so that the player can't pull the orb over the water unless the
+lantern is on. If they try to click the orb, a thought bubble will show \"It's across the water... maybe I
+could use Solenne's light to help me reach it\"" / "What does the story thread think of this line? Does it seem
+too \"using\" and not like Rook?"
+(So run 9 keeps the pull over water with the lantern open; the bible's "in question" line can be settled once
+gameplay confirms.)
+Blind read, `workflow/run9-water-thought-blind.md`, Ladi's line unmarked among six: it came last ("sounds like
+a tool", "the most calculating", "the game talking"; her first name reads as familiar). First: "It's across
+the water... her light is shut in the lantern." (him noticing; reader's next move was to open the shutter).
+Second: "It's across the water... she pulled over water at the culvert." (least "using"; oblique).
+My answer to the build thread, 7:01 PM [mine]: Ladi's instinct is right, but the fault is the planning voice
+("maybe I could use ... to help me") and her name, not the act of using a tool she gave him. Replacement [D]:
+"It's across the water... her light is shut in the lantern." Spare and a smallest-change version offered.
+In his thoughts she is "her", never "Solenne" (all existing thoughts; not a Ladi ruling).
+
+## 5 Dec 2026, 7:12 PM: run 9's objective is not clear [Ladi]; drafts sent [D]
+Ladi (build thread, cc story and gameplay): "It's hard to tell what the objective is of run 9. I had to have you
+explain it to me. I think the players would need a similar explanation." Also reported: Ladi picked my line
+for the water thought, "It's across the water... her light is shut in the lantern." [L pick, via the build
+thread], and run 9 keeps the pull over water with the lantern open.
+The run (build): bring the alleys' lights to the Fixer's warehouse brazier before the tower's bell; the open
+lantern throws a beam the way he faces and pulls go along it; shut, he pulls near lights but never over water.
+The gap: the Fixer's third offer names no job ("There is, across the water tomorrow night, if you want it."),
+unlike his first two.
+Line steps, one blind read (`workflow/run9-objective-blind.md`); bible check done by me against the Fixer's
+sheet (asked-for work only, no wink, kind, no neat last line) and Rook's (thoughts notice; no list shapes).
+Sent 7:23 PM:
+1. Fixer, after "I'll take it." [D]: "It's my warehouse on the far bank. The brazier in the yard has gone cold,
+   and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning
+   before then. There are lights loose all through the alleys round it, and one of those alleys is flooded,
+   I'm afraid." (In `part2-fixer-questions.md`.) The clipped version "Light the brazier at my warehouse before
+   the bell..." read as a quest log, not him.
+2. Rook, thought, run start [D]: "Every light this brazier needs is down those alleys." ("A cold brazier, ten
+   alleys and one bell." was called a writer's triad; a recap of the Fixer was called narration.)
+3. First lantern open: a plain hint, not a thought: "The open lantern throws a beam the way you face. Lights in
+   the beam come to you along it." A thought failed: he would recite a rule he cannot know.
+4. Named as the build's, not lines: the count as a goal, the bell as a visible clock, what happens at the bell;
+   label suggested "Light the brazier before the bell".
+Asked the build to check "one flooded alley" and "the tower's bell" against the board.
+
+## 5 Dec 2026, 7:37 PM: run 9 drafts are in preview v299 (build thread)
+The Fixer's job line (unvoiced for now), Rook's start thought, the goal label "Light the brazier before the
+bell" (then "Lights at the brazier: n of 10") and the beam hint are wired with the draft mark; the build is
+putting the Fixer's line to Ladi. The loss label "The bell. 6 of 10 lights." (gameplay's) I left as it is: a
+plain result label, not narration. No further line for the bell; if it still does not read as a clock, try
+picture and sound first.
+
+## 5 Dec 2026, 7:52 PM: let Rook leave the hub and walk part of the city? [Ladi's question; my view, not ruled]
+Ladi (build thread, cc gameplay and story): "Do you think it'd be a good idea to let Rook leave the hub and
+wander around part of the city to see people like Fen and the city folk?" Build's take: small and optional,
+one street between the Fixer's door and Fen's mother's door, three or four folk with a line each, from the
+second visit.
+My answer in the build thread, 7:54 PM [mine]: yes, small and optional. Reasons: the last hub visit's "somewhere
+a man could stay" needs the city liked; the hook ("They are saying at the wall...") needs him seen; it makes
+him active between jobs. Conditions: existing faces only (no token characters; Fen and his mother, Zohra and
+her niece, Hob, the porter); the street warms over the nights as the hub does (people "won't ask your
+business" at first); Fen once only, as the goodbye the arrival never gave (Arc 2 returns to his street); Rook
+has a reason to be out (asks once about a girl of nine, gets nothing; can walk to a view of the wall and
+lift); no new lore; skippable, since Part 2 is already long. Lines to be drafted through the line steps only
+after Ladi agrees the shape. This would also be the home for the parked "search for Lumi" idea.
+
+## 5 Dec 2026, 8:01 PM: the city walk's lines, drafted [D]; the shape is Ladi's yes
+Ladi (build thread, 7:54 PM), to the shape: "The shape works". That agrees the shape; it is not "locked" and
+it says nothing about any line. The build asked for the lines row by row; they are in `part2-city-walk.md`.
+Picks, all [D] and not seen by Ladi:
+- Second hub visit (shard bare in his fist): the row's shutters close ahead of him, no words. At Zohra's stall
+  Rook asks his existing [A] line, "My daughter's nine. Has a girl come down these last few nights?", and she
+  answers "..." and goes on filing. At Fen's mother's door, once only: Fen: "I washed, Mister. She said wash
+  and I washed, twice, and it's still on the cloak, your blood." Rook: "Cold water, Fen. Hot sets it." At the
+  street's end a view of the wall and the lift, no thought.
+- Third hub visit (shard shut in the lantern): no shutter closes; Rook, thought: "Not one shutter moved."
+  Zohra's stall is shut for the night. Fen's mother alone in her doorway: "He asked if you'd come by. I told
+  him to sleep." Rook says nothing. The same view.
+Fen's mother has a voice sheet now (in the walk doc and a row in the bible's short entries) [D].
+Lessons:
+1. My clever first picks lost the blind reads again. "She said don't open the door to a light, Mister..." was
+   called too clever and funny for the boy; the plain, worried line about the blood won. "From here it is as
+   thick as my staff." at the view was called a writer's flourish and cut; the view has no thought.
+2. A silence cannot be authored on a map the way it can in a still. The shutters and Zohra's "..." carry it;
+   Rook not answering the mother is the map simply not giving him a line.
+3. The warmth between the two visits is shown by what does not happen (no shutter closes), with one noticing
+   thought, not by anyone saying the city has warmed.
+Not a go for voice takes. Open: whether Zohra's stall is on this street (fallback in the doc); Hob has only a
+face, so he stays in the hub.
+
+## 5 Dec 2026, 8:06 PM: Ladi agreed the city walk's lines [A]; and asked for the porter on the street
+Ladi (build thread, 8:06 PM): "The rest of the draft lines look good to me." So Fen's line, Rook's answer,
+Rook's question with Zohra's "...", the mother's line and Rook's thought are [A]: agreed, not locked. The build
+took the draft mark off. Not voiced; takes need Ladi's go.
+Ladi (build thread, 8:06 PM): "We could add the porter to the street. Does the story thread have any lines for
+him?" He had no voice sheet and had never spoken. Drafted 8:12 PM, all [D], in `part2-city-walk.md`:
+- Second visit, at his own door, his son on the step: to his son, "Away in, son."; to Rook, "Wheel never
+  touched a dark stone. I'll say that for you."; Rook says nothing; the porter goes in and his door shuts.
+- Third visit, his door open, his son on the step and not sent in: "Evening." Rook: "Evening."
+- He is on the street and not in the hub's lounge on those visits, if Ladi keeps it.
+Lessons:
+1. My favourite lost again, for the fourth time today: the father praising the lit lamp line while his son,
+   who went for the shard, stands beside him, and Rook's "He was. I saw him." It was called arranged, and it
+   only worked for a player who knew the boy's face. The plain "Evening." won.
+2. I wrote "about forty" for Rook in the blind file. He is 28 [L, locked]. I did not check the bible before
+   writing background for a reader; the rule about checking names and claims covers background too.
+3. I put the porter at his cart on the street. The cart is in the yard behind the hub. Check where a prop is
+   before standing a scene on it.
+
+## 5 Dec 2026, 8:26 PM: the porter is on the street on night 2 only [L, as reported by the build]
+The build thread, 8:25 PM: Ladi ruled in the project chat, "Porter can be in the hub on Night 3". I have not
+seen the message myself. Result: street on the second visit ("Away in, son." then "Wheel never touched a dark
+stone. I'll say that for you."; Rook says nothing; both go in), hub on the third, and the "Evening." exchange
+is not used. In preview v306 with no draft mark. The build reads the ruling as Ladi picking those lines; I
+have no words of Ladi's about the lines themselves, so my doc marks them [D, shown to Ladi, wired] until Ladi
+says so or plays them and lets them stand.
+Asked of the build: stand the two at a doorway so "Away in" has somewhere to go; keep the son out alone and
+wordless on the third visit, not sent in, since that row already has "The child stays on the step".
+
+## 5 Dec 2026, 9:52 PM: acting notes for Rook's 26 lines, for the Gemini remake [D], waiting for Ladi's yes
+Ladi (build thread, 9:44 PM): "Okay let's just voice them in Gemini" / "But make sure you get the direction
+from the story thread" / "And let me see the acting notes before we submit them to gemini". The complaint, as
+the build reported it: with the Fixer he sounded like a southern cowboy; Ladi wants him like his run 3 and 4
+dialogue. The notes are in `voice-direction-rook-remake.md` (copy in `/mnt/project-files/story/`). Not sent to
+the gameplay thread as final; nothing goes to Gemini before Ladi's yes.
+What the notes say: ordinary pitch, ordinary to quick pace; his lines are short because he is in a hurry, not
+because he is a man of few words; no pause in front, no stretched vowels, no drop at the end; polite with the
+Fixer; gentler with a child; one line only at full strength ("My daughter's nine..."); make three lines first
+and play them beside the yard takes.
+Lessons:
+1. My own earlier note for "One of what?" ("Guarded, quiet, flat, unhurried") is the cowboy. Short line plus
+   those words gives a deep, slowed read. Withdrawn for the remake.
+2. The cold check caught scene claims I had not verified again: a scene built on a line of Fen's that Ladi
+   had rejected, "I'll take it." directed as tired habit (breaks "never passive" [L]), and "You paid her for
+   Fen?" directed as not accusing when my own hub notes call it his charge against them.
+3. A line note must be pasteable into a prompt, so it must not name the fault it avoids.
+
+## 5 Dec 2026, 9:59 PM: Ladi's yes to the acting notes for Rook's 26 lines [A]
+Ladi (build thread, 9:59 PM): "okay go ahead with these lines". The build passed that message to the gameplay
+thread as the go for the Gemini renders. Before the yes, the gameplay thread showed me its whole prompt: his
+profile now reads "a working father" (was "a father who says little"), one style line goes in front of every
+direction, and it took my two changes (statements end on a level pitch so they do not turn into questions; a
+kinder style line for the three lines said to a child). I also rewrote 19 directions so they say only what he
+does, after seeing my own "no sob", "not mourning" pasted into a prompt.
+Lesson: read the note as the model will get it, inside the full prompt, before calling it done.
+
+## 5 Dec 2026, 10:14 PM: Rook's first three Gemini takes; Ladi on the voice [L, as the gameplay thread reported it]
+The gameplay thread made lines 16, 17 and 11 first and stopped. Ladi, in the project chat, as reported to me
+(I have not seen the message): "Rook doesn't sound like an African American man in the last couple takes".
+The gameplay thread changed only the profile, restoring his yard profile's second half: "Rook, a 28-year-old
+African American man from Atlanta, a working father. A grown man's voice: feeling, but never childlike or
+whiny. He speaks with the natural voice, rhythm and accent of a Black man raised in Atlanta." It remade the
+three (median 144, 140 and 152 Hz; the lantern line is 148) and is waiting for Ladi's ear before the other
+23. My acting notes and the style line are unchanged. I asked for no change to the profile: it is the one
+his yard takes were made with, and those are the takes Ladi wants matched.
+Lesson: when the brief is "sound like the takes I liked", keep the whole prompt those takes were made with and
+change one thing at a time. Cutting "who says little" also cut the sentences after it.
+
+## 5 Dec 2026, 10:16 PM: Rook's voice profile v3 [L, as the gameplay thread reported it]
+Ladi, project chat, as reported: "Add that he is a African American upper middle class businessman from
+Atlanta". The voice profile now says so, and the style line opens "A young father". My reading: this tells the
+voice tool how he should sound; it is not a story fact, and he stays a lamplighter [Bible]. Written into
+`voice-direction-rook-remake.md` so nobody later takes the profile for canon. I took "tradesman" and "working
+man" out of four directions (lines 2, 8, 18, 23) so the notes do not pull against the profile in the prompt.
+
+## 5 Dec 2026, 10:21 PM: Ladi's go for all 26 of Rook's Gemini lines [L]
+Ladi, in this thread, 10:21 PM: "Go ahead and make the 26 lines". Passed to the gameplay thread with the
+message attached (recorded 10:22 PM); the coordinator passed it too. They are made with the v3 profile, the "A
+young father" style line and the notes in `voice-direction-rook-remake.md` as they stand, with lines 2, 8,
+18 and 23 reworded. Ladi judges the takes by ear; a go to make them is not a lock on any take.
+
+## 5 Dec 2026, 10:23 PM: Rook's voice profile is v2, "a working father" [L]
+Ladi (gameplay thread, 10:23 PM): "lets do the working father one" / "v2". So all 26 lines are made with "Rook,
+a 28-year-old African American man from Atlanta, a working father. A grown man's voice: feeling, but never
+childlike or whiny. He speaks with the natural voice, rhythm and accent of a Black man raised in Atlanta." and
+"A young working father" in the style line. The v3 "upper middle class businessman" profile was tried on three
+lines and set aside. The question of whether "businessman" was canon is moot. Correction to the entry above:
+the 26 are made with v2, not v3.
+
+## 5 Dec 2026, 10:30 PM: Rook's 26 Gemini lines are made (gameplay thread)
+Made with the v2 profile and the notes as they stand; handed to the build. Files in
+`gameplay/voice/final/part2-gemini/<piece>/`; listen file `part2-gemini/listen-rook-gemini-26.mp3` in the
+notes' order. Extra takes were needed on lines 1, 15 and 24 (the tool read the prompt aloud or changed words).
+Line 26's "Fen" was heard by the word check as another word on every take, as with earlier takes of the name;
+the cleanest was kept and flagged for Ladi's ear. Ladi has not judged the takes yet.
+
+## 5 Dec 2026, 10:31 PM: Rook's voice profile is v3 after all [L]
+Ladi heard the 26 made with v2 (gameplay thread, 10:30 and 10:31 PM): "It's missing his african american
+accent in a lot of his takes" / "let's use the african american atlanta businessman." All 26 are being made
+again with the v3 profile and "A young father" in the style line; my notes are unchanged. "Businessman" is in
+the voice profile only and is not a story fact [my reading; he is a lamplighter in the bible]. The entry of
+10:23 PM is overtaken by this one.
+Lesson for acting notes: the profile carries the voice and the accent; a long direction after it can crowd it
+out. If the accent drops on a take, repeat the accent sentence last in the director's notes before trying
+anything else.
+
+## 5 Dec 2026, 10:47 PM: Part 2, piece 7e "The gate": stills, a walk or a run? [Ladi's question; my view, not ruled]
+Ladi (build thread, 10:46 PM): "Part 2, 7e - what does the story thread think should be here? stills? a
+walkable area? another run?" Today it is a text card (hands take the crates, the gate shuts on Rook, coin
+into his palm).
+My answer [mine], posted in my thread and sent to the build: two stills, no walk, no run, no card.
+- Still A, the hands: the small gate open the width of a crate, light behind it, sleeves and hands lifting a
+  crate off the cart; Rook a step away, staff lit, shard shut in his left fist; the porter at the cart; no
+  face turned to him; nothing seen past the hands.
+- Then the build's existing shot of the shut gate and the lit column.
+- Still B, the coin, opening the second hub visit: coin counted into his open palm, his other fist closed on
+  the shard.
+Reasons: run 7 ends at the gate and the hub's gate question follows, so a walk or run would cover ground twice
+in a part that is already long; the beat is a gesture, and a gesture a scene turns on is played in stills
+(taste 29); the existing map shot keeps the two stills apart (taste 21). No new lines.
+Holes I named: the order's sleeves must match Part 3; if the stills feel passive in play, let the player walk
+Rook into the shut gate once on run 7's map. Renders need Ladi's own go.
+
+## 5 Dec 2026, 11:01 PM: Fen and his mother stay out on night 2, with follow-up lines [L change; lines D]
+Ladi (build thread, 11:01 PM, after playing): "Seeing both Fen and his mother disappear after that short
+dialogue on Night 2 looks kind of weird. Especially since Fen's mother didn't talk for it. Maybe keep Fen and
+his mother out that night and give them some basic dialogue after the initial one."
+Drafted 11:06 PM, all [D], in `part2-city-walk.md`: Fen: "Cold. Not hot. I'll do it again cold, then, that's three
+times." / "You've still got the cut, Mister. It's stopped, though." / repeats "I'll do it cold, Mister." His
+mother: "That cut on your head needs washing." / repeats "A minute, Fen. Then in." Her night 3 line stands.
+Lessons:
+1. My design fault, caught by Ladi in play: I had two people walk off after one bubble, and one of them had
+   not spoken. A person who stands in a scene and says nothing, then leaves, reads as a glitch on a map.
+2. A line that repeats on every tap must be a state, not an event: a goodbye, a joke or a time limit gets
+   worse each time.
+3. Fen is 13. Half my first candidates (the step rule) wrote him as about eight.
+4. My favourite lost again ("Nobody's shut our door, Mister. She said leave it."): it explained the picture.
+
+## 5 Dec 2026, 11:16 PM: Ladi ruled on the night 2 follow-ups [A]
+Ladi (build thread): "I agree with teh story thread. Fen's 1 & 3 and mothers 1 & 2". Kept [A]: Fen "Cold. Not
+hot. I'll do it again cold, then, that's three times." and, repeating, "I'll do it cold, Mister."; his mother
+"That cut on your head needs washing." and, repeating, "A minute, Fen. Then in." Dropped [L]: Fen's "You've
+still got the cut, Mister. It's stopped, though." Recorded 11:18 PM. The build has asked the gameplay thread for
+voices; I sent short acting notes [D].
+
+## 5 Dec 2026, 11:36 PM: Ladi's own lines for Fen's repeating follow-up [L wording; my view sent; not ruled in]
+Ladi (build thread, edited 11:37 PM): "Fen's \"I'll do it cold, mister\" doesn't sound like a repeatable line
+to me. You could have him confuse the instructions you gave him and mix between those lines as his final
+lines." Lines: "I'll do it cold, mister!" then "I'll do it cold then set it to hot like you said... or was it
+the other way?" / "I'll do it hot then set it to cold like you said... or was it the other way?" "What does
+the story thread think of these lines?"
+My answer (11:38 PM): yes, word for word; they are his sincere-and-wrong rule and they make repeat taps the point.
+One hole: Rook is silent to a direct question from a confused child; suggested Rook answers each time "Cold,
+Fen." [D]. Asked which spelling of "mister". Waiting for Ladi.
+Lesson: my blind reader passed "I'll do it cold, Mister." as repeatable and Ladi, playing it, did not. A reader
+judging a repeat on paper is not a player tapping it. For repeating lines, alternate two, or make the repeat
+itself the joke.
+
+## 5 Dec 2026, 11:39 PM: Fen's muddle and Rook's "Cold, Fen." are in [L and A]
+Ladi (build thread): "Use capital Mister and yes Rook can answer." Night 2 at the door now runs: the fixed
+exchange; Fen "Cold. Not hot. I'll do it again cold, then, that's three times." [A]; Fen "I'll do it cold,
+Mister!" [L]; then Ladi's two muddles taking turns [L], each answered by Rook's "Cold, Fen." [A]. His mother's
+two lines are unchanged. Build commit d7287d3. Recorded 11:43 PM. Four new takes asked of the gameplay thread by the
+build; I sent acting notes [D]. "Cold, Fen." also goes into Rook's real lines in the bible.
+
+## 6 Dec 2026, 12:11 AM: "How much?" does not land as played; Ladi floats a new ending [L idea; my view sent; not ruled]
+Ladi, in this thread, 12:11 AM: "After run 9, the \"How much?\" doesn't land. Maybe it needs stills or comic
+strips. I was also thinking of another way to end Arc 1 Part 2 following the Not Much -- We cut back to the
+crew campsite and show the Hush scene with Lumi's lantern." And at 12:12 AM: "I am talking specifically how the
+game plays it out, not the writing". (I read "the Not Much" as "How much?"; not confirmed.)
+My answer (recorded 12:14 AM) [mine]:
+- The ending is a hand, three looks and her mouth, and a map shows none of them (taste 29). Draft staging: the
+  bell, the room emptying and her entrance stay on the map; one still of her gloved hand out with the Fixer's
+  news over it; one three-panel strip in silence (the Fixer's eyes on Rook, her eyes on Rook, Rook's hand
+  going to the lantern on his hip); a last still of her mouth and "How much?"; black, held, no card at once.
+- The new ending: yes, as a short scene after that black, so "How much?" still ends on her mouth [L]. The
+  crew's camp by lamplight, Outrider explaining why they kept the lantern, the lamps going out one by one,
+  the lantern on the ground, a pale glove; no face, no name. This is Ladi's own cut-away of 28 Nov ("a short
+  beat... of the Outrider explaining his stupid plan to them, followed by Hush taking them out... you can
+  just see the lantern drop to the floor and a glove pick it up"), moved from before Arc 2 Part 1 beat 3
+  (where I had put it) to the end of Arc 1 Part 2.
+- Costs I named: the bible's "Hush: not on screen in Arc 1" and "the crew survive Part 2; Hush kills them
+  later" [L] would both change; and Part 2's last picture becomes the lantern, not her mouth.
+- Needs if Ladi says yes: a few lines for Outrider through the line steps; stills for the lantern and glove.
+Not changed in the bible until Ladi rules.
+
+## 6 Dec 2026, 12:02 AM: run 8's win and piece 8e (build thread, cc from Ladi) [my view, not ruled]
+Ladi (build thread): "Is run 8 required to be won? Can we build out Part 2, 8E? cc: gameplay thread and story
+thread". The build has made 8e a played scene on run 8's street with Zohra's four lines word for word.
+My answer to the build [mine]: the story needs him to have worked her street with the shard showing, nobody
+to have taken the shard, and him paid; the build's rule (all lamps, or at least 4 at the end) gives that, so
+a short night can lead into 8e, with a retry below it; on a short night 8e opens at the last lamp he lit, not
+on "every lamp lit". Staging: the lantern is all hands, so one three-panel strip (her eyes from his fist to
+the empty hook; the open lantern in both her hands; his hand putting the shard in), the rest on the map. No
+thought for Rook.
+
+## 6 Dec 2026, 12:15 AM: Ladi corrects my reason for the lantern ending [L]
+I had said the camp scene "shows what 'the order will pay well' means". Ladi, 12:15 AM: "The audience wouldn't
+really have a clue what just happened they would just see the crew basically be taken out and someone pick up
+the lantern. They would not tie that back to the order." Ladi is right; withdrawn (12:16 AM). What the scene gives
+is only: the lantern is not lost, and something is taking out people who met Rook. No mark or line should tie
+it to the order there; the tie comes at the handover in Arc 2, as Ladi wanted on 28 Nov.
+Lesson: I judged the scene with what I know from the bible, not with what the player has been shown. State
+what the player has SEEN by that point before claiming what a scene tells them.
+
+## 6 Dec 2026, 12:18 AM: the lantern scene is a teaser after the end, not the end [L]; drafted 12:25 AM [D]
+Ladi, 12:18 AM: "I see the end of Part 2 is her saying how much and the unnamed Hush scene is more of an end of
+part teaser. It's in the same vein as Rook falling from the sky being the end of Part 1 and Hesta being an end
+of part teaser." So my "cost" (the last picture stops being her mouth) was wrong framing; withdrawn.
+Draft in `part2-end-teaser.md`: the camp, Outrider tossing the lantern, two lines of his ("Did you see him go
+looking for it, with her hand on his collar? He'll be back for this, lads." / "One fire. That's all I'd ask
+him. One fire like the last, and he has it back with my thanks."), the border lamps going out one by one, the
+lamp hand's "I filled those. They shouldn't...", Outrider holding the lantern and saying nothing, dark, then
+a still of the lantern on the ground and a pale glove coming toward it.
+The main risk, found by the blind read: the reader guessed SOLENNE did it. Mitigations are in the doc.
+Lessons:
+1. The blind reader is the only one who sees a scene without the bible in their head. I would never have
+   guessed Solenne; a player may.
+2. I again wrote scene facts from memory (road posts for border lamps; crew lines that are switched off).
+
+## 6 Dec 2026, 12:27 AM: Solenne's glove is brown [L]
+Ladi, on the teaser's risk that players take the glove for hers: "Solenne's glove is brown so that's not too
+much of an issue". Recorded in the bible (12:28 AM). The teaser's pale glove is therefore a clear tell in a still;
+the guard that stays is that no crew line says "It's her". Ladi has not yet said the teaser is in.
+
+## 6 Dec 2026, 12:30 AM: the misdirection toward Solenne in the teaser is wanted [L]
+Ladi: "I think the misdirection towards Solenne is a good thing honestly. Misdirection makes the story more
+interesting. We are going to clear it up in Arc 2 Part 2 so them believing it's Solenne is a happy unintended
+consequence." I had called it the main risk; it is not one. Recorded 12:30 AM. Cost I named once: Part 3 asks the
+player to accept her deal with Rook while some think she killed the crew. Decision card sent: leave the
+teaser open as drafted [my pick] or have Outrider whisper "It's her. Down, lads. Down, and not a word."
+Lesson: a wrong guess by the player is only a fault if the story never pays it off. Ask where it is cleared
+before calling it a risk.
+
+## 6 Dec 2026, 12:30 AM: nothing in the teaser names Solenne [L]
+Ladi: "Like you said, we don't want the crew themselves to name Solenne or anything in the scene to name
+Solenne but if the player believes it is her then that's not an issue." The card is closed on "leave it open,
+as drafted" (12:31 AM). Still Ladi's to say: whether the teaser is in at all, and whether Outrider's second line
+(his terms) stays.
+
+## 6 Dec 2026, 12:31 AM: Outrider's second line is good [A]; I take the teaser as in [my reading]
+Ladi: "Outrider's second line is good". So "One fire. That's all I'd ask him. One fire like the last, and he
+has it back with my thanks." is [A]. Ladi has now placed the teaser, ruled on the glove, the misdirection and
+this line, so I am treating the teaser as in and said so to Ladi (12:32 AM). The bible's Hush and Outrider entries
+carry the exception, marked as my reading. Passed to the build and cutscene threads to plan, with the "How
+much?" strip [D]; no still or take without Ladi's go.
+
+## 6 Dec 2026, 12:35 AM: the teaser is in [L]; my Solenne concern withdrawn
+Ladi, 12:32 AM: "The teaser is in, let's start building it". Passed by id to the build thread (the camp scene,
+three lines, lamps going out) and the cutscene thread (one still; cost to Ladi first). The "How much?" strip,
+7e and 8e stills went to them as plans only, not ruled.
+Ladi asked what my concern about the Solenne misreading was. I said: a player who believes she killed five men
+over a lantern may simply dislike her, against "never petty" and "You *like* to dislike her", and would hold it
+through Arc 2 Part 1. Ladi, 12:35 AM: "nobody in the audience really cares about the crew. They played on the
+screen as selfish idiots who put Rook and Fen's lives at risk for their own vengeance. Them believing she
+killed the crew would just make them see her as someone who is very brutal behind the scenes which is not far
+from how she is read already at this stage of the story."
+Lessons: (1) weigh a death by what the player feels for the dead, not by the count; (2) [L] at this stage
+Solenne already reads as "very brutal behind the scenes", so a brutal act the player pins on her does not
+break her; pettiness would, and taking something Rook wants is purpose, not pettiness [the last clause is my
+reading]. Still mine to watch later, not ruled: Arc 2 Part 1 should not need the player to trust her, and the
+Arc 2 Part 2 reveal should be plain.
+
+## 6 Dec 2026, 12:37 AM: the glove picks the lantern up [L]
+Ladi, 12:36 AM: "A white glove should still pick up the lantern though". The teaser's last still now shows a
+worn white glove lifting Lumi's lantern, then black. My draft had stopped before the lift to keep the 1 Dec
+carries rule; I read the pick-up as the "retrieves" in Ladi's own sentence, so the rule holds [my reading,
+told to Ladi]. Lesson: I narrowed Ladi's 28 Nov picture ("a glove pick it up") to protect a rule Ladi wrote
+for a different moment, and did not ask. When my draft is smaller than Ladi's own words, say so and ask.
+
+## 6 Dec 2026, 12:39 AM: where Solenne was for the three days [OPEN, asked on a card]
+Ladi, 12:37 AM, on the pick-up: "My concern if nobody picks up the lantern is that they will think the lantern
+might be lost again rather than taken."
+Ladi, 12:38 AM: "We should probably answer where Solenne went those 3 days since the player might want to know
+later".
+What exists: the Fixer, third visit [A]: "I don't know where she is, I'm afraid. She doesn't tell me where she
+goes..."; Ladi, 4 Dec: "I'd give her something else to do - whether it's at the hub or elsewhere"; my optional
+far-off cloaked figure "on the wall road, then on the far bank" in runs 8 and 9 [D]. Nothing says where.
+My suggestion [D, sent to Ladi, not ruled]: she was at the order's wall on her old business. It rests on
+"the order owes her for the one she left" [A, 28 Nov] and on my own draft of 28 Nov that she "could not pass
+its glow-sensing wards quietly until a man with no glow fell" [D, never ruled, so this suggestion stands on a
+draft]. Chain: three nights working out the way in; she hears at the wall what the order will pay; she comes
+back; "How much?"; Part 3 she sells him and holds up the stolen order ["holds up" L]. Shown in Part 3, not
+said: she already knows the gate and Rook works it out (she never explains herself [L]).
+Things to check if Ladi picks it: the shard dims "because Solenne is away from it" [L], so she must be off the
+map on those nights; "How much?" must stay a real question (she never lies); why this matters more now: once
+Arc 2 Part 2 clears her of the camp, players will ask where she was.
+Other choices on the card: a paid job outside the walls; leave it unanswered on purpose.
+
+## 6 Dec 2026, 12:41 AM: Solenne's three nights away [A]
+Ladi chose on the card, 12:40 AM: "At the order's wall, her old debt". The card's words for it, which are what
+Ladi agreed to: "She spent the nights finding a way in for the one she left; Part 3 shows she already knows the
+gate, and Rook works it out." In the bible under Solenne. Nothing in Part 2 changes.
+To carry into Part 3 [mine]: show it by what she knows (the gate's hours, who stands where), one line from Rook
+when he sees it, no answer from her. To settle before then: my optional far-off cloaked figure in runs 8 and 9
+[D] against "the shard never dims while she is on the map" (if she is seen on the wall road, the shard should
+not be dimming in that run; simplest is to drop the figure or keep it to one sighting past the map's edge);
+whether she had already heard of the price at the wall, which changes how "How much?" is acted [not ruled].
+
+## 6 Dec 2026, 12:21 PM: she sits at the camps (build thread's report)
+Reported by the build thread as Ladi's words of 6 Dec, 12:14 PM (in the note, not copied by the server, so I
+have not seen them verbatim): "What About when when Rook is saying the Dawn Creed. This whole Selene never
+sits thing was actually a misunderstanding that you had when I said Selene is not sitting previously."
+This matches the bible ("Sitting: NOT a rule", corrected 4 Dec). Built: at the camps after runs 5 and 6 Rook,
+Fen and Solenne sit on stones at their places. Camp 1: she sits with her back to the fire, glances at Rook,
+turns to the fire, all seated. Camp 2: she sits until her one step nearer the fire, gets up for it and stays
+standing through the names. Runs 5 and 6 unchanged (she stands on watch in run 5). Her run 6 figure has no sit
+clip, so camp 2 uses her usual model.
+My view sent to the build [D, mine]: at camp 2 she takes the step and sits again there, finished before
+"Rook."; then "She does not move, turn or answer". Standing still after the step is the fallback. Ladi's eye
+decides.
+
+## 6 Dec 2026, 1:01 PM: how do the crew know he fell? [OPEN, asked on a card]
+Ladi, 12:59 PM: "There's a small hole in the part where the crew arrive first. They automatically know that you
+fell from the sky, but that wasn't really explained. They didn't say it. They saw you fall, and it's not like
+Rook told them. I'm wondering how we can resolve that gap." 1:00 PM: "They didn't say that they saw you fall.
+That's what I meant. They didn't say that they saw you fall."
+Checked in the build (branch claude/project-thread-wwbusf): run1.ts has Outrider's "That's new rope. That's not
+ours." and "You lit that? On your own? Come and eat, friend."; camp.ts has the cook's "Seconds? You fell a long
+way for stew.", the lantern man's "Nice work, this. Sky-made." and the lamp hand's "Never met a sky man
+before. Is it true you lot eat every day?" Nothing on screen says how they know. The only bridge is in my own
+24 Nov notes ("crews string nets for what falls out of the sky, so a net is ordinary" [my draft]), which the
+player never hears. Ladi is right.
+My suggestion [D, sent, not ruled]: at the net Outrider asks and Rook answers with the bible's [A] line: 'if
+asked, "I fell."'. First-draft wording, not through the line steps: "A net's for what the sky lets go of. Did
+it let go of you?" / Rook: "I fell." Other choices on the card: the crew say they saw it come down (I like it
+less: scavengers who saw it would have gone straight to the net, and "the light he made is what brought
+them"); both.
+Lesson: a fact that lives only in my notes is not in the game. For each thing a character knows, ask where on
+screen they learned it.
+
+## 6 Dec 2026, 1:05 PM: how the crew know he fell: they saw something fall, then "I fell." [L shape; wording D]
+Ladi chose on the card, 1:02 PM: "Outrider asks at the net; 'I fell.'". Then Ladi, 1:03 PM, in words: "Actually,
+I like both. I like the crew saying that they saw something fall and then Rook saying I fell." So the shape is
+[L]: the crew say they saw something fall; Rook answers "I fell." ([A] in the bible: 'if asked, "I fell."').
+The exchange as it now stands, at the end of run 1:
+- Outrider, up at the net: "That's new rope. That's not ours." (as built)
+- Outrider, to Rook: "We watched something fall out of the cloud. I said a crate. Was I wrong?" [D]
+- Rook: "I fell." [A]
+- Outrider, the grin: "You lit that? On your own? Come and eat, friend." (as built)
+Line steps, two rounds, stopped there.
+Round 1 (`workflow/net-question-blind.md`, before Ladi's change; six questions about the net): the blind reader
+put "Things come down, and we hang nets for them..." first and my favourite "A net's for what the sky lets go
+of. Did it let go of you?" third ("a line the writer is proud of"). Both readers caught that "we hang nets"
+contradicts "That's not ours". All six are dropped; none is used.
+Round 2 (`workflow/net-question-blind-2.md`, six "we saw something fall" lines, four Outrider's, two the lamp
+hand's): the blind reader put the chosen line first ("short, in character"; "I fell." "undercuts the crate
+guess") and said the leader should say it, straight on to "You lit that?" with no line between. The bible check
+put "We saw a thing come down and went looking. A crate, I'd hoped. Did you see it land?" first for voice; the
+blind reader found its question "odd ... to ask a man lying in a net" (he is standing at the brazier by then,
+my blind file was loose on that, but the question is still the weaker one). The lamp hand's "He said a crate.
+It's not a crate." was thrown out by both ("planted for the player"; a quotable last line).
+What the chosen line does not do, to tell Ladi: it does not say why they reach him only now (the next line,
+"You lit that?", carries it); "crate" is my invention (nothing in the bible says cargo falls; nothing
+contradicts it). Version without it: "We watched something fall out of the cloud. Was that you?"
+I withdraw my objection to the crew having seen the fall: seeing it and losing it in the wrecks is compatible
+with his light being what brings them.
+Needs: one Outrider take, one Rook take ("I fell.", his first words below). Takes are Ladi's to approve.
+
+Added 1:08 PM (build thread's report; I have not watched it): both are in the preview. Camp 2: Solenne gets
+up for her step, sits again where it leaves her before "Rook.", and does not move after. Run 1's ending: the
+rope line, the B2 picture (Outrider looking up at the net), then he turns to Rook with the question (held
+4.6 s), "I fell." (1.8 s), and straight on into the grin line. The two new lines carry the draft mark and
+play as captions with no takes. I told the build the picture is in the right place.
+
+## 6 Dec 2026, 2:25 PM: Outrider acknowledges "I fell." [L]
+Ladi, 2:20 PM: "So him not asking more about Rook falling is by design? Why?" I gave my reasons (worth
+underneath, so the light interests him more than the fall; Rook has only "I fell." to give; the camp lines
+carry the curiosity) and the weakness (a real man would react; the blind reader called it "a little cold").
+Ladi, 2:24 PM: "It also reads as not socially savvy. Which I think that's also part of Outriders personality.
+He should make some acknowledgement of what Rook said. Like \"That's quite a long way isn't it?\" Then he goes
+straight to asking about the Brazier."
+So: [L] Outrider is not socially savvy; [L] he acknowledges the fall in one remark and goes straight on. The
+line is Ladi's own wording, "That's quite a long way, isn't it?" (comma mine). My sample "Fell. And got up
+again, did you? You did." is dropped; Ladi's is better because it is an understatement and asks nothing.
+To watch [mine]: "a long way" now comes twice within a minute (this line, then the cook's "Seconds? You fell a
+long way for stew."). It may read as the cook picking up his phrase, or as a repeat. Ladi's ear decides.
+Sent to the build thread with Ladi's message attached.
+
+Added 2:25 PM: Ladi, 2:25 PM: "Push back if you don't agree with my explanation". I agree and said so. Support
+in his existing line: "I asked what it would cost and they laughed, and I've a good face for asking." The limit
+I proposed [mine, not ruled]: a tin ear for feelings, sharp about worth; never a fool.
+
+## 6 Dec 2026, 2:28 PM: Outrider, worth and cost
+Ladi, 2:27 PM: "I agree with your add about Outrider. Do you believe his new line or any proceeding actions
+lead to him going against those principles? Also, per the long way lines, do you suggest a reword for either
+line?"
+So the limit is agreed [A]: a tin ear for feelings, sharp about worth. My "never a fool" was too strong and I
+said so: Ladi's own words are "They are idiots" (calling the offspring down) and "his stupid plan" (the
+lantern). Restated [D, sent]: he is sharp about what a thing is worth and blind to what it costs. Worth read
+rightly each time: Rook's fire, the boy, the lantern to Rook. Cost never seen: Rook's feelings at the net, his
+crew in the yard, who else might come for the lantern.
+"A long way" twice: my advice is to leave both and listen; the cook's can play as her having overheard him.
+If it grates, change his (no take yet) and keep hers (has a take): "That's quite a drop, isn't it?" [D; "the
+drop" is the Fixer's word: "most of them don't make the drop"]. Not ruled.
+
+## 6 Dec 2026, 2:31 PM: the drop line [A]
+Ladi, 2:31 PM: "Let's use the drop line". Outrider's acknowledgement is now "That's quite a drop, isn't it?"
+(my rewording of Ladi's "That's quite a long way, isn't it?", chosen by Ladi). The cook's "Seconds? You fell a
+long way for stew." is unchanged. Sent to the build thread with Ladi's message. The build had the first wording
+in the preview at 2:30 PM (held 2.6 s, he keeps facing Rook, no take).
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. I said a crate. Was I wrong?" [D] / "I fell." [A] / "That's quite a drop, isn't it?" [A] / "You
+lit that? On your own? Come and eat, friend."
+
+## 6 Dec 2026, 2:32 PM: back to "a long way" [L]
+Ladi, 2:32 PM: "Actually keep long way". Outrider's acknowledgement is Ladi's own wording again: "That's quite
+a long way, isn't it?" The drop line is out. The echo with the cook's "You fell a long way for stew." is
+therefore accepted by Ladi, having seen both in the preview; I do not raise it again. Sent to the build thread.
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. I said a crate. Was I wrong?" [D] / "I fell." [A] / "That's quite a long way, isn't it?" [L] /
+"You lit that? On your own? Come and eat, friend."
+
+## 6 Dec 2026, 2:34 PM: why "drop" was wrong [L]
+Ladi, 2:33 PM: "Drop is too revealing of Outriders character. He has to somewhat fool Rook and the audience that
+he might be a decent guy". In the bible under Outrider. Test for every early Outrider line from now on: could a
+decent man have said it? My "drop" failed that, and I had offered it for a tidy reason (the Fixer's word, no
+repeat) without asking what it told the player about him. Lesson: a neat fix to a small fault can cost a
+bigger thing; ask what the new words reveal.
+Told Ladi, once: by the same test "I said a crate." is the line of mine to listen to again; the plain version
+is "We watched something fall out of the cloud. Was that you?" Not ruled.
+
+## 6 Dec 2026, 2:35 PM: the plain question [A]
+Ladi, 2:35 PM: "I think either is fine but we could use the is that you to help disarm the audience and make
+the reveal land harder". Outrider's question is now "We watched something fall out of the cloud. Was that
+you?" (my plain version, chosen by Ladi; Ladi said "is that you" from memory and I kept "Was", told to Ladi).
+"I said a crate. Was I wrong?" is out, and with it my invention that cargo falls. Sent to the build thread.
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. Was that you?" [A] / "I fell." [A] / "That's quite a long way, isn't it?" [L] / "You lit that? On
+your own? Come and eat, friend."
+Lesson, again: the blind reader's first choice ("I said a crate") was the cleverer line, and Ladi's reason for
+the plain one is structural: disarm now so the reveal lands harder. A blind read of one exchange cannot see
+that.
+
+## 6 Dec 2026, 2:38 PM: cold read, "Was that you?" against "I said a crate. Was I wrong?"
+Ladi, 2:36 PM: "Can you do a cold read pass on the was that you vs was it a crate?"
+Three cold readers. Two saw one version each and were told nothing about him (`workflow/net-man-blind-A.md`
+crate, `net-man-blind-B.md` plain); one saw both and was told what the story needs (`net-man-compare.md`).
+- Crate only: "warm, easygoing, curious"; "jokes gently"; "My gut says he's safe"; "I said a crate. Was I
+  wrong?" is "self-deprecating and friendly".
+- Plain only: "friendly, easygoing and a bit odd"; "also watchful"; "yes, go and eat, but keep an eye on him";
+  "the meal feels like a way to keep me close while he works it out".
+- Comparer: thought the plain one easier to half-trust in theory ("I said a crate" shows him "sizing up
+  salvage") but said the crate one makes the later turn land harder, because the player can look back on it,
+  and would ship the crate line.
+Reading [mine]: with one reader each this is thin, but it does not support my worry. The reader who met the
+crate line was the more disarmed, by the joke; the comparer's theory that it reads as fishing did not show up
+in the reader who actually met it cold. So on Ladi's own aim (disarm now, land harder later) the crate line
+does slightly better on both halves. Against it: "crate" is still my invention about what falls.
+Also found, and told to Ladi once: both single readers picked "That's quite a long way, isn't it?" [L] as the
+line that "sounds written"; the crate reader also named it as a reason to trust him ("a gentle joke, not
+suspicion"). Both noticed he shows no concern for a man who fell and finds the fire the remarkable part,
+which is intended.
+
+## 6 Dec 2026, 2:43 PM: the crate line [A]
+Ladi, 2:42 PM, after the cold read: "Let's do the crate. I like the crate, actually." Sent to the build thread.
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. I said a crate. Was I wrong?" [A] / "I fell." [A] / "That's quite a long way, isn't it?" [L] / "You
+lit that? On your own? Come and eat, friend."
+With it, one world fact is now implied on screen and agreed by use: things like crates fall out of the cloud
+and scavengers go looking for them [A by this line; nothing more is ruled about what falls or why].
+Takes outstanding: Outrider 2, Rook 1. Agreed is not locked; Ladi locks after playing.
+
+## 6 Dec 2026, 3:34 PM: timing of the wake and of the net exchange [D, sent to the build thread]
+Ladi, build thread, 3:33 PM: "Okay ... timing is kind of important between the lines in the wake part. Can you
+sync with the story thread on what the timing between lines should be... I think there should be pauses in
+some places."
+As built before this (build thread): black 1.5 s; a2 3.5 s; a3 caption up after 1.2 s, held 3 s, then 1.2 s;
+a4 the same; a5 3.5 s; the second line as one caption. Both captions silent as thoughts (Ladi, 5 Dec, per the
+build thread); takes exist (1.15 s, 1.85 s); Ladi has asked whether unvoiced is intended and has not ruled.
+What I sent, word for word:
+
+> Story thread. Timing for the wake (piece 0). All of it is my draft [D]; Ladi's eye decides. The idea: nothing hurries, each thought gets silence after it, and the second thought breaks in two because he does not want to finish it.
+>
+> 1. Black: 2.5 s (was 1.5).
+> 2. a2, him in the net: 4.5 s, no line. Let the player find the net, the lantern, the staff.
+> 3. a3, the cloud and no sky: picture alone 2.5 s, then "She sent me the long way." held 3.5 s, then picture alone 2 s. This is the first hint of Hesta's hand, so it needs air on both sides.
+> 4. a4, he sits up and looks at the break: picture alone 1.8 s. Then split the line into two captions:
+>    "Ground doesn't just go." held 2.2 s
+>    no caption for 1.2 s (the pause; he is looking at the break)
+>    "Not like that." held 2.5 s
+>    then picture alone 2.5 s. The suspicion lands on the second caption, so the longest silence in the piece is after it.
+> 5. a5, he listens and something moves: 4 s, no line. If you can, 2.5 s of nothing before the shape moves.
+> Cross-fades of 0.8 s are fine.
+>
+> Voiced or silent: my view is silent. The bible has his thoughts unvoiced, and since today "I fell." is his first spoken word on the low grounds; voicing these two would take that from it. Ladi has not ruled, so this is only my view.
+>
+> In case Ladi also meant the net exchange at run 1's end, the pauses I would add there [D]:
+> - after the B2 picture, 0.6 s as Outrider turns from the net to Rook, then the crate line;
+> - 0.9 s of nothing before "I fell." (he has not spoken since the fall, and the player should wonder if he will);
+> - 0.8 s after "I fell." before "That's quite a long way, isn't it?";
+> - no pause after that line: 0.2 s at most, then the grin line. Ladi's words: "Then he goes straight to asking about the Brazier."
+> When the takes arrive, keep the gaps and let the takes set the holds.
+
+## 6 Dec 2026, 4:29 PM: the wake's timing stays as it was [L]; the net pauses are built
+Ladi, build thread, 4:27 PM: "Actually the wake was fine and the pauses might make it worse... I was talking
+about when the crew arrives after you light the brazier". So my wake timing above (longer holds, the second
+thought split in two) is NOT used and the wake is back to its first timing, unsplit [L: "the wake was fine"].
+Do not propose it again.
+Run 1's ending, as built with my pauses (build thread's report): 0.6 s after the B2 picture as he turns; the
+crate line (take 4.75 s) then 0.9 s; "I fell." (take 0.62 s) then 0.8 s; "long way" (take 1.46 s) then about
+0.2 s; the grin line. So the three new takes exist. I have not heard them. The pauses are [D] until Ladi has
+played it.
+Lesson: Ladi said "the wake part" and the build and I both took it for piece 0. When a place name could mean
+two scenes, ask which before writing timings for both.
+
+## 6 Dec 2026, 4:41 PM: the pause goes after "a long way" [L]
+Ladi, build thread, 4:40 PM, after playing run 1's ending: "I think the pause should be between long way and
+you lit that? It doesn't read well when you're seeing it in the game. Because it doesn't give the player time
+to process the first thought. I get what the story thread is trying to do but it's not delivering the way
+you'd expect it to."
+Built: "That's quite a long way, isn't it?" holds 1.2 s past its take before the grin line. My "no pause, he
+goes straight on" is withdrawn. The other pauses stand for now (0.6 s as he turns; 0.9 s before "I fell.";
+0.8 s after it).
+Lesson: I staged his tin ear as speed, and on screen speed only stopped the player reading the line. The tin
+ear is in the words; the player still needs time to take a line in before the next. A caption is not a stage
+line: pace for the reader first.
+
+## 6 Dec 2026, 5:43 PM: Ladi could not find the day lines [my fault]
+Ladi, 5:43 PM: "Uh... this doesn't address what I asked which is that they don't have lines during the day. You
+gave them stuff to do but still no lines." I had linked `part2-day-passage-draft.md`, whose top is my 1 Dec
+table saying "no line" for everyone; the new lines were appended at the bottom. Sent Ladi all the lines in
+the thread and moved them to the top of the doc under a READ THIS FIRST note.
+Lesson: when I link a doc as the answer, the answer must be the first thing in it. Append records; put the
+current state at the top. And when the answer is lines, put the lines in the reply, not a taste of them.
+
+## 6 Dec 2026, 5:49 PM: the camp must cut both ways [L]; day lines, second version
+Ladi, 5:47 PM: "This kind of makes them seem like the original bandits that would burn the boy if given the
+chance. It reads a little too suspicious. I thought we would try to toe the line a little bit more where they
+give you reasons to be suspicious and reasons to think they are just regular people at the same time. One
+thought: should we treat this almost like a mystery minigame in deducing their intentions? I think that might
+be going too far potentially and adding more content than the player would be able to keep up with."
+In the bible under the crew. Second version written, one cold read, at the top of
+`part2-day-passage-draft.md`. My view on the minigame: no, for Ladi's own reason.
+Lesson: I had Ladi's rule from that same afternoon (Outrider must pass as possibly decent) and applied it to
+Outrider only. It is a rule about the camp. Also "Rook is rightfully suspicious" [L] is about Rook's eye, not
+about making the people sinister; his suspicion works best when the evidence is fair to them.
+
+## 6 Dec 2026, 6:09 PM: the day lines are agreed and go to voice [A]
+Ladi, 6:08 PM: "what dial?" (my shorthand; I explained it is the one thought, "Too heavy for lamp work.", kept
+or cut). Ladi, 6:09 PM: "The lines all look good. we can voice them and add them to the build". The second
+version of the day lines is [A], the hook thought included. Takes: Rook 5 (lines 28 to 32 of his notes), the
+cook 3, the lamp hand 3, the gate one 2, the lantern man 3, Outrider 2. Acting notes written; Ladi's go passed
+by id to the gameplay thread for takes and the build thread to clear the draft marks. Agreed is not locked.
+Lesson: do not coin shorthand ("the dial") in a reply to Ladi; say the plain thing.
+
+## 6 Dec 2026, 8:00 PM: Rook cannot ask about "the lift" by day unless someone has said it [L; my fault]
+Ladi, 8:00 PM: "Rook asking about the lift on day 1 when it's not 100% that anyone has talked about a lift to
+him yet is wrong." The agreed day lines had him say "the lift" and "the big town". I had leaned on the first
+night's lift lines (build piece 1-2a), which are my unruled draft placeholders. Fix sent as [D] captions: he
+asks "Who here knows the way back up?", the lamp hand is the one who says "The lift?", and "How far is the
+lift?" to Outrider can only be heard after her. In preview version 364, silent, draft mark on. The build thread
+says 1-2a always plays before the day and cannot be tapped past; the day no longer needs it either way.
+Lesson (again): a fact that lives only in my drafts is not in the game. Before a character names a thing, find
+the line on screen where he heard the name, and check that line is ruled.
+
+## 6 Dec 2026, 8:03 PM: Rook does not brush off a friendly question [L; my fault]
+Ladi, 8:03 PM: "I don't really like him dismissing her question or answering it so dismissively like her
+inquiries aren't important. That's out of character for him and he doesn't know these people and as far as he
+knows, they literally just saved him from wasting away in the darkness alone." My "There's dark." was a step
+to his own question. Redrafted [D]: he answers her properly ("Every night. I lit the lamps against it, that was
+my work. Yours is deeper, from the one night I've had of it."), she gets a line back ("A lamp man! And here's me
+asking a lamp man about the dark."), then he asks. At the top of `part2-day-passage-draft.md`. Sent to the build
+as silent draft captions; no takes until Ladi's go. I also flagged the cook's exchange (no word for her offer)
+and suggested "Thank you." Not built.
+Lesson: at this point in the story Rook owes these people his life as far as he knows, and he is courteous by
+nature. When a crew member speaks first, his reply must answer THEM before it serves him. Rightful suspicion
+shows in his thoughts, not in bad manners.
+
+## 6 Dec 2026, 8:10 PM: the camp walk lines fail two goals; rethink from the ground [L]
+Ladi, 8:10 PM: "I think the whole walkable lines for the camp nights need to be more deeply thought about
+because it fails to accomplish two goals: it doesn't allow you to become immersed in the story via believable
+and consistent emotions, characters, lore and dialogue and from there it doesn't make you can be in Rooks
+position and make the same decisions and mistakes that he makes."
+I agree. Diagnosis and a proposed method (no new lines yet) are in `part2-camp-walks-rethink.md`. Cause: I wrote
+the three walks at three times under three ideas of the crew and never read them as one sitting. The first
+night's thoughts are still from the slaver camp. Card put to Ladi: why Rook lights the brazier. All camp walk
+takes held.
+Lesson: a scene the player walks through is one piece. Patching taps one at a time, each to answer the last
+note, produced lines that each passed and a whole that fails. Start from what the character decides and what
+the player must believe to decide it with him.
+
+## 6 Dec 2026, 8:51 PM: why Rook lights the brazier [A, card]; the deep dive so far
+Ladi, 8:12 PM [L]: "If we can do a deep dive of the crew interactions between end of run 1 until end of run 4,
+we should be able to tease out careful dialogue and scenes that generate the right emotion and engagement
+from our audience". Ladi chose "A trade for the road to the lift" on my card (8:51 PM): one fire for an escort
+to the big town. Pages: `part2-crew-end-to-end.md` (as built, eleven findings), `part2-crew-sheets-draft.md`
+(the five, the lore order), `part2-crew-beats.md` (scene by scene, one cold read, round 1 changes).
+Still Ladi's to rule: the mistake sentence (he checks the people and never checks the fire); "the crew never
+lie to him"; whether he says "my daughter" at their fire; whether we learn who any of them lost.
+Lesson from the cold read: a clue needs an innocent job on screen or the reader takes it at face value (the
+hooks read as weapons at once because I never showed them hauling anything). And warnings stacked just before
+a choice make the choice look foolish; put a feeling between the warning and the yes.
+
+## 6 Dec 2026, 8:57 PM: Rook tells the crew he has a daughter [L]
+Ladi, 8:57 PM: "Yes he can tell them he has a daughter and that he needs to get back home". In the bible under Rook and the crew, and in the beats (scene 3) and sheets. Still
+unruled: the mistake sentence and "the crew never lie to him".
+
+## 6 Dec 2026, 9:00 PM: Rook is not overly suspicious of the crew; he is desperate and takes the help [L]
+Ladi, 9:00 PM: "Sure he can check the people -- I don't think being overly suspicious is warranted because that would just seem odd to the audience. If the audience doesn't have a reason to suspect them than Rook shouldn't deviate too much from their belief. Also, put yourself in his shoes. He was just pushed out of the sky by someone he trusted his whole life. Even if he is suspicious, he's also a bit desperate and not in any position to refuse help."
+This limits the 27 Nov camp feeling, which I was leaning on too hard. In the bible under Rook and the crew.
+Card to Ladi on the two approved first-night thoughts ("I'll eat, and I'll watch their hands while I do." and
+"He weighed that like a man who means to sell it."); my recommendation is keep the first, cut the second.
+Also corrected today: I called the cook's agreed line about the boy wrong against a ruling; it was right
+against the bible's later ruling (he followed the nearest fire and they kept him). I had not checked the bible.
+Lesson: a feeling ruled early ("suspicion") is a level, and later scenes and rulings move the level. Test each
+thought of Rook's by asking what the player has SEEN that would make them think it too.
+
+## 6 Dec 2026, 9:02 to 9:04 PM: soften the two wary thoughts; the lantern is the exception [L]
+Ladi's card answer: "Soften both, I will reword". Ladi, 9:02 PM: "Let's try softening them". 9:03 PM: "I think
+him being wary of someone touching his daughter's lantern is different because that's the one thing he would
+be guarded about." 9:04 PM: "Though I am open to your thoughts here. If you have pushback or doubts, say so."
+Sent to Ladi: the hands thought softened to "I'm in no place to refuse this, and I'll keep my eyes open." [D];
+the lantern thought kept as approved, with a softer alternative "That is Lumi's. I don't like it in another
+man's hands." [D]. I said I had been wrong to recommend cutting the lantern thought. My one pushback: a cold
+reader called his suspicion "about right, maybe slightly low" and ranked the original hands thought among
+the three strongest lines, so softening it is taste, not a fix. Waiting on Ladi's pick.
+From the same blind read (round 1 on batch 1 of the lines): "He's not theirs." became "He sits apart from all
+of them."; Outrider's reply to "my girl is on her own" read as leverage ("he is using the daughter as leverage
+within seconds") and is now a clumsy reassurance; "Yours is deeper" cut. The reader would light the road at 4
+of 5 and did not guess the fire.
+
+## 6 Dec 2026, 9:13 PM: both wary thoughts stay as approved [L]; "He sits apart from all of them." [A]
+Ladi, 9:13 PM: "Keep both of the original lines for lantern and hands, honestly. I like the phrasing of the watching their hands better than the other phrasing so I agree." And: "I like the change to "He sits apart from all of them.""
+So "I'll eat, and I'll watch their hands while I do." and "He weighed that like a man who means to sell it."
+stay word for word; my softened wordings are dropped. In the bible and `part2-crew-lines-v1.md`. Ladi has the
+whole first set (first night, day, first ask) to judge; "the crew never lie to him" is still unruled and
+batch 2 is being written on it as my assumption.
+
+## 6 Dec 2026, 9:16 to 9:18 PM: two notes from Ladi on the first set
+Ladi, 9:16 PM, on my softened hands thought (already dropped at 9:13): "That's a weird statement to me. It seems
+like it comes out of left field a bit and also kind of seems paranoid - the difference between what he's
+saying and what he's thinking is a bit unlikeable unless you give him a reason to be that paranoid. You may
+need to elude to his suspicion in a different way." My answer: the point holds for the kept original too, so
+the reason goes at the bowl, before it: Rook, thought [D]: "Granny fed me too." Waiting on Ladi.
+Ladi, 9:17 PM, on Outrider lobbing the lantern: "This might be too big of a clue to be honest. What do you
+think? Like I wouldn't trust Outrider after he does something like this at all." My answer: agreed; today's
+"possibly decent" rule beats the 28 Nov outline; the lantern man lobs it and Outrider says "That's the man's
+own. Give it him back." [D]. Waiting on Ladi.
+Batch 2 (lamp run, second night, road, after the fire) written and checked once: `part2-crew-lines-v1-batch2.md`.
+Lesson: a wary thought with no cause on screen makes him two-faced. Show the wound first, then the wariness.
+And when an old outline and a new rule disagree, the new rule wins before I write, not after Ladi catches it.
+
+## 6 Dec 2026, 9:19 PM: the lantern man lobs the lantern; Outrider says to give it back [A]
+Ladi, 9:19 PM: "Yes, I think this way is better. Now your hate is misdirected towards the lantern man before you realize that Outrider himself is also a twat."
+In the bible under Outrider and in `part2-crew-lines-v1.md`. The player's dislike goes to the lantern man first,
+by design. Still waiting on: "Granny fed me too." at the bowl; the rest of the first set; batch 2; whether the
+crew ever lie; the dialect question; the lamp hand being mournable.
+
+## 6 Dec 2026, 9:20 PM: Ladi on the direction of the crew (a comment, not a lock)
+Ladi, 9:20 PM: "It's getting closer to the crew we had designed originally but without the burning of the kid which I think is a good thing. The level of deception with this iteration of the crew has more potential to immerse the player and not be a complete cliche."
+Not a ruling on any line. I told Ladi I am keeping "the crew never say a false thing to him" as the working
+rule that holds the deception at this level, unless Ladi says otherwise. It stays [D].
+
+## 6 Dec 2026, 9:21 PM: "the crew never lie" is a guideline, not a rule [L]
+Ladi, 9:21 PM: "I'd treat that more as a guideline than a rule. We have a lot of people that follow that rule which makes it less special if everyone does it."
+Never lying stays Solenne's. The crew mostly leave things out. Proposed to Ladi 9:22 PM [D]: Outrider tells
+one flat lie by day ("Salvage, friend. There's good iron under those old walls and no light to lift it by.")
+and after the fire Rook asks "Where's your iron?". Reason given: a careful true answer sounds like a riddle and
+the cold reader half solved it; a plain lie sounds like nothing. Not cold read. Waiting on Ladi.
+Lesson: before giving a group a rule, check who else in the cast already owns it.
+
+## 6 Dec 2026, 9:24 PM: Fen does not talk before camp 2 [L; my fault]
+Ladi, 9:24 PM: "Fen is talking a lot here. I thought we were saving his warm-up for after run 6."
+My own notes (3 Dec) say camp 2 breaks his silence. I wrote him talking on the lamp run tonight, with "Mister"
+and a sincere-and-wrong exchange, and the lamp run lines in the build since 1 Dec (mine, [D]) have him talking
+too. Rewritten: he says nothing on the lamp run; Rook speaks to him as a father teaching ("Keep it small." /
+"That's it. Hold it there." / "That small one will still be going at dawn."). In the bible under Fen. The
+build's lamp run lines for the boy should come out when the set is agreed.
+Lesson: a character's first real scene is a payoff someone is saving. Before giving anyone lines, find where
+they FIRST speak in the plan and check I am not ahead of it. The cold readers could not have caught this;
+they asked for more Fen, and I followed them over a ruling.
+
+## 6 Dec 2026, 9:25 PM: the boy may talk where necessary, without his personality yet [L]
+Ladi, 9:25 PM: "We can have him talk some where it's necessary but not show too much of his personality until later."
+Lamp run now [D]: the boy has two lines, "I can start them. They don't stay." and "Like that?". In the bible
+under Fen and in batch 2.
+
+## 6 Dec 2026, 9:25 PM: silent or a few lines is left to my judgment [L]
+Ladi, 9:25 PM: "Unless you think it's better for him to be silent. Use your judgment". My call, told to Ladi: the
+two short lines stay. He goes silent after the yard (runs 5 and 6) and that silence must show what the yard
+did to him; if he never spoke before it, the change cannot be seen. Guarded, then silent, then open at camp 2.
+The first line also tells the player the flame will not hold without Rook. This is my judgment [D], not Ladi's
+ruling on the wording.
+
+## 7 Dec 2026, 12:05 AM: Ladi asks if the lines sound like my single voice again; yes [L question, my fault]
+Ladi, 12:05 AM: "So do you think the writing is starting to sound like your single voice again?"
+My answer: yes. Counted over about 75 lines of version 1: a short fact then a second short sentence on about
+27 lines from all seven speakers; words said back on about 11; Outrider answering himself on 9 of 14; one
+dialect. My scene checks had counted kickers and sayings and missed these.
+Version 2 (`part2-crew-lines-v2.md`, [D]) gave each of the five a way of talking. Names-hidden test, two cold
+readers, 12:13 AM (`workflow/crew-v2-who-speaks-result.md`): 35 and 36 of 43 speakers right, but both said
+most of that came from the scene or from one device per person, and both said it is still mostly one writer.
+Both put Ladi's two "she" lines on the wrong speaker and said they sound like none of the five.
+Lessons: (1) when I remove a shared shape, count what replaced it; the sameness moves. (2) One device per
+character is still one writer. (3) Ladi's lines and mine are in two different ways of talking, and I have
+been writing around Ladi's lines in my own dialect instead of toward them. Which way the crew talks is
+Ladi's call; asked by card.
+
+## 7 Dec 2026, 12:19 AM: the plain version lost its test; my card recommendation was wrong [my fault]
+At 12:14 AM I told Ladi the fix was to move the crew to the plain way Ladi's lines talk, and put it on a card
+as my recommendation, before testing it. Then I wrote it (`part2-crew-lines-v3.md`) and tested it
+(`workflow/crew-v3-test-and-ranking.md`): 33 of 43 in the names-hidden test against 36 for version 2, and it
+lost a blind comparison 0 to 3 overall ("a dead camp"). It did win on trust and on willingness to light the
+fire with two of three readers, because Outrider stopped sounding like a salesman. All three said to cut his
+asking and answering himself, which is in his agreed sheet [A], so that is Ladi's call.
+I had also over-read the first test: Ladi's lamp hand line was placed right by every reader; only the two "she"
+lines stood apart, and they did so in both versions, to five readers.
+Card withdrawn. Two rounds done, so I stopped rewriting. `part2-crew-lines-merged.md` puts the tested lines on
+one page (version 2, plain Outrider, the version 3 lines readers picked). Not tested as a whole. Nothing is in
+the build and no takes are asked for.
+Lessons: (1) test a direction before recommending it on a card. (2) Do not build a claim about Ladi's lines
+from two of them. (3) Lively and trustworthy pulled in opposite directions here; Outrider needs plain, the
+others need flavour.
+
+## 7 Dec 2026, 1:13 AM: Ladi's idea: model each voice on a different book's way of writing [L idea, not a ruling]
+Ladi, 1:13 AM: "What if you take inspiration from different books' writing styles? Like, for example, if you have the Lantern Man speak in a similar fashion to the protagonist or the main character of Catcher in the Rye, what would his lines sound like, for example?"
+My answer: a better idea than either of my rounds, because a book voice is a whole person (what he notices,
+how he judges, how he exaggerates) and it is a model that is not me. Samples sent for the lantern man [D, for
+the ear only, agreed lines unchanged], taking the manner and leaving out that narrator's famous words:
+- First night: "I've been round this cage about fifty times and I can't find a join in it. Not one. I'm not
+  kidding. Somebody made the whole thing in one piece and didn't even bother to show off about it. Who does
+  that?" / "Relax, I was only looking at it. Nobody was going to eat it or anything. Here, catch." / "It's
+  brass. You could drop it off a wagon and it'd be fine. People get so touchy about their stuff, they really do."
+- The day: "Do you know what this is off? I've had it about a year and I've asked everybody. The cook told me it
+  was a spoon handle, which it obviously isn't, and she knows it isn't. She just wanted me to go away." / "A
+  shutter catch. That's sort of depressing, to tell you the truth. You carry a thing around for a year thinking
+  it might be something."
+Told Ladi: he gets longer and so would have fewer lines; the throw reads worse, which suits the hate landing on
+him first [L]; the risk is that he is funnier and so harder to hate. Offered: a far-apart book voice for each
+of the other four, then one names-hidden test of all five. Waiting on Ladi for whether to go on and which
+books. The card on which page to carry forward is still open. Nothing in the build, no takes.
+
+## 7 Dec 2026, 1:19 AM to 1:27 AM: the book-voice try, tested; the lantern man's book voice withdrawn
+Ladi, 1:19 AM: "How about you propose 4. I think this runs the risk of very divergent personalities that can't fit on the same screen but let's see how it works out anyway."
+Proposed and written (`part2-crew-lines-book-voices.md`, [D]): Outrider on Mack (Cannery Row), the cook on Ma
+Joad (The Grapes of Wrath), the gate one on Puddleglum (The Silver Chair), the lamp hand on Scout (To Kill a
+Mockingbird), with the lantern man on the narrator of The Catcher in the Rye. Manner only; no famous words.
+Ladi, 1:24 AM [L, an observation]: "I think charm is a real risk. He outshines Rook and even Solenne with only a few lines."
+Ladi, 1:25 AM [L]: "Again keep going im just making observations not judging yet"
+Test (`workflow/crew-book-voices-test.md`): won the blind comparison with version 2 two of three; "five
+different people" three of three; names hidden 36 of 43 with the gate one 5 of 5, and the reader called three
+voices real. Lost "one world" three of three, as Ladi predicted, and all four readers named the lantern man as
+the one from another story. So his book voice is withdrawn and his agreed lines are back. Outrider's "I was
+working at nine" cut. Two of three readers were sorry for the gate one, against [L] not mourning the crew.
+The card on which page to carry forward is withdrawn, since Ladi is observing and not judging yet.
+Lessons: (1) Ladi's method beat both of mine: a borrowed person, not a device. (2) Borrow from SUPPORTING
+characters, not narrators; a narrator's voice takes the scene over. (3) Ladi named both risks (one screen,
+charm) before the readers did.
+
+## 7 Dec 2026, 1:28 AM: the lamp hand moved off a narrator model [D]
+Following the lesson above, the lamp hand's model changed from Scout (a narrator) to Pippin in The Lord of the
+Rings (the youngest of a company; cheeky questions, the next meal, gets hushed). One line changed on
+`part2-crew-lines-book-voices.md`: "Twice! We all thought that was only a story. I'd put up with a lot of sky
+for two meals a day." Not tested. Ladi has not judged any of the book-voice page.
+
+## 7 Dec 2026, 1:42 AM: all the crew's lines are drafts; "Granny fed me too." is cut [L]
+Ladi, 1:42 AM: "As far as I'm concerned all of the crews lines at this point are drafts. I don't like the Granny fed me too line. It comes a across as a man grieving the loss of his granny or someone who is still trying to hold onto his positive memories of Granny Hesta."
+1. Every crew line, including those marked [A], is a draft and may be reworded. In the bible under Outrider.
+   My reading [D]: Ladi's own lines for them are still not reworded without asking. Told Ladi so.
+2. "Granny fed me too." (mine, 6 Dec 9:17 PM) is cut from the book-voice page and the merged page, and is in
+   the bible under Rook as rejected. I told Ladi I would put nothing in its place: the hands thought [L] comes
+   straight after "That's kind of you." and the player has just watched him fall. It was never in the build.
+Lesson: I wrote the line for its job (give the wary thought a cause) and did not hear its feeling. Said alone,
+"Granny fed me too" is fondness. Read a thought for what it feels like before what it explains.
+
+## 7 Dec 2026, 1:42 AM to 1:48 AM: new references for three of the crew, tested [L ask; D lines]
+Ladi, 1:42 AM: "Lamp hand, gate one and lantern man need new book references"
+Proposed and written (`part2-crew-lines-book-voices-2.md`): lantern man on Carlson (Of Mice and Men), gate one
+on Sancho Panza (Don Quixote), lamp hand on Lydia Bennet (Pride and Prejudice). Told Ladi that three of five
+are now from one author. Test (`workflow/crew-book-voices-2-test.md`): beat the first book page two of three,
+narrowly; names hidden 34 of 43; the lantern man more disliked (wanted); the lamp hand took the scene from Rook
+and asked for pity (all four readers); the gate one still pitied (two of three). Both faults were my lines
+straying from the reference (I wrote her wistful and him put-upon). Lines changed after the test, not
+re-tested. All four readers also said Rook is the plainest speaker on screen, so anyone with a turn of phrase
+outshines him. Two rounds of book voices done; stopped rewriting. Ladi has judged none of it.
+Lessons: (1) a reference only helps while the line keeps to it; check each line against the model's FAULT, not
+its flavour. (2) Readers pity whoever shows fear or longing; for a crew nobody mourns, their wants must show as
+selfish or pleased. (3) "Outshines Rook" is partly Rook's lines.
+
+## 7 Dec 2026, 8:09 AM: Ladi on changing Rook; my answer (8:10 AM) [L caution; D proposal]
+Ladi, 8:09 AM: "Changing Rook can be dangerous because he's the personality that we will see all throughout the game. Is there is a book personality that closely fits his or did you have another idea in mind?"
+My answer: do not change who he is. The fault is what I gave him to do in the camp (thanks, and the questions
+that set up crew lines). Two book people fit the Rook already in the bible and would be used as a check on my
+lines, not as a new personality: the father in The Road (few plain practical words, wary of strangers at
+fires, a father crossing a dark land for his child) and the old man in The Old Man and the Sea for the
+thought bubbles (plain working words, counts what the job needs). The bible still says "Model: none assigned";
+nothing is assigned until Ladi says so.
+Proposed [D], not judged: at the bowl "Thank you. I'll work for it." in place of "That's kind of you."; with the
+lamp hand he takes her lamp, pinches the wick down and says "You're trimming them too long. That one will last
+till morning."; "How many days to the big town on foot?" in place of "How far is the big town?". Reason given:
+the camp is the one place so far where he is the expert, and being seen good at his trade holds a scene
+without making him louder. Offered to go through his camp lines and show only the ones I would touch. Waiting
+on Ladi. None of Ladi's own lines for him would change.
+
+## 7 Dec 2026, 8:12 AM: Rook says "Let me take a look..." before he fixes her lamp [L wording]
+Ladi, 8:12 AM: "For the you're trimming line. You should preface it with him saying \"Let me take a look...\""
+The beat on `part2-crew-lines-book-voices-2.md`: the lamp hand [D] "A lamplighter. Good, then you can do mine
+tonight. Half of them are out by midnight and I'm sick of getting the blame." / Rook [L] "Let me take a
+look..." / he takes the lamp, pinches the wick down, hands it back / Rook [D] "You're trimming them too long.
+That one will last till morning." In the bible under Rook. Ladi adding to the trimming line is not a ruling on
+its wording or on the other two Rook proposals of 8:11 AM; those still wait. Not in the build.
+
+## 7 Dec 2026, 8:13 AM: "These are all drafts still" [L]
+Ladi, 8:13 AM: "These are all drafts still"
+I had marked "Let me take a look..." as [L] and told Ladi it was marked as theirs. Corrected on the page and
+in the bible: it is Ladi's wording and a draft, like every crew line and every Rook camp proposal of this
+morning. Nothing from 6 to 7 Dec in the camp stretch is settled except what Ladi ruled in plain words (the
+cut of "Granny fed me too.", the trade, he tells them of his daughter, how wary he is, the two first-night
+thoughts kept).
+Lesson: Ladi adding words to a draft is Ladi drafting, not Ladi locking. Do not raise a mark because Ladi
+touched the line.
+
+## 7 Dec 2026, 8:14 AM to 8:18 AM: the audit of Rook's camp lines [L ask; D proposals; tested]
+Ladi, 8:14 AM: "You can do the audit of Rook and his camp lines now"
+`part2-rook-camp-audit.md`: 42 lines (27 spoken, 15 thoughts). 11 of the 27 spoken were setup (9 questions, 2
+thanks); the 10 about his own life or trade were the ones readers had liked. The fault was not his voice: the
+lamplighter never looked at a lamp until the second day. Proposed six line changes and one silence; none of
+Ladi's own lines touched.
+Test (`workflow/rook-camp-audit-test.md`): readers were given ten of his settled lines from elsewhere, then the
+camp before and after. After won three of three overall, on sounding like the same man, and on "lighting the
+fire felt like my own choice". After the test: "I'll work for it." (no "Thank you."; one reader of three
+against the line as servile); "None of the posts down that road are lit."; "How many days to the big town on
+foot?" WITHDRAWN, three of three against. All three flagged the trailing dots on Ladi's "Let me take a
+look..."; reported to Ladi, not changed. The changes are on `part2-crew-lines-book-voices-2.md` as drafts.
+Lesson: give the test readers the character's settled lines from elsewhere. It is the only way a cold reader
+can say "this is a different man", which was Ladi's worry.
+
+## 7 Dec 2026, 10:12 AM: "Wait, I lit that fire for them." is mine to touch [L; my marking fault]
+Ladi, 10:12 AM: "\"Wait, I lit that fire for them.\" *is yours to touch. You wrote it.*"
+In the audit I had marked three of my own thoughts as Ladi's and "not mine to touch": this one (Ladi added
+"Wait," on 5 Dec), and the hands and weighed-it thoughts (mine, kept by Ladi on 6 Dec). Marks corrected on the
+audit page and the current lines page; the rule is in the bible under Rook.
+Audited the fire thought at 10:13 AM: keep it. The fault was the tail I added to Outrider's line last night ("and
+you're the one who made it possible"), which said the thought a second early. Tail cut. Told Ladi, and asked
+what they hear in the line if it bothers them for another reason.
+Lesson: a mark has two parts, who wrote the line and what Ladi ruled. I had let "Ladi ruled on it" stand in
+for "Ladi wrote it", and so exempted my own lines from my own audit.
+
+## 7 Dec 2026, 10:14 AM: which Rook camp lines are Ladi's own; the tail is cut [L]
+Ladi, 10:14 AM: "Yes cut the tail. It doesn't bother me, I'm just trying to be clear that these lines are yours to touch because you wrote them. The only ones I truly wrote were "Let me take a look..." and "Who's she?""
+1. Outrider's tail before the fire thought ("and you're the one who made it possible") is cut by Ladi's word.
+2. In the camp stretch only "Let me take a look..." and "Who's she?" are Ladi's own Rook lines. Every other
+   Rook line there is mine to audit and change, including the ones Ladi kept or added a word to. In the bible
+   under Rook and on the audit page.
+3. The fire thought does not bother Ladi; it stays.
+
+## 7 Dec 2026, 10:16 AM to 10:22 AM: the audit agreed; the boy's three pictures; a whole read [L ask; D pictures; tested]
+Ladi, 10:16 AM: "Okay I read the audit and it looks good to me. What's next? The only other issue I have in my mental backlog is that we may have dialed back Fen a little too much. Do you think he reads as too quiet and plain? Or no?"
+Ladi, 10:17 AM: "I haven't seen the new scenes with new Rook and crew so I could be wrong."
+1. The Rook camp audit "looks good" to Ladi. That is agreement with the audit, not a lock on any line; all
+   camp lines are still drafts.
+2. My answer on Fen: quiet is right, plain is the fault, and the cure is things he does, with no new words
+   (bible: he does not talk to Rook before camp 2). Three pictures, all [D], not yet judged by Ladi: he cups
+   his hand round the flame as Rook does; he raps a post with his knuckles as Rook raps one with his staff;
+   on the second night he has moved to the gap beside Rook's place.
+   My fault: in chat I offered "Rook shifts his staff to his other hand" for the second picture without
+   checking the bible, which keeps a staff in the right hand. Changed to the rap on the post before it went
+   on the page; said so on the page and to Ladi.
+3. Test (`workflow/fen-pictures-test.md`): the pictures won three readers of three. Two asides cut after it.
+   All three said the boy never risks anything and Rook never notices him back. Open with Ladi.
+4. The whole read, two cold readers: the people can be told apart, but both said lighting the big fire was
+   not a choice they would have made, and both stopped going along at the talk of "she" on the second night,
+   because the warning and the big ask fall on the same evening. Proposed to Ladi, not done: try the same
+   words earlier, by day. Both also called "Wait, I lit that fire for them." his weakest line.
+5. `part2-crew-read-through.md` is the lines page with the marks off, for Ladi to read in one sitting, with
+   eight yes or no questions at the bottom. The lines page stays the working page.
+Lesson: check the carries table before I describe anything a hand does, in chat as well as on a page.
+
+## 7 Dec 2026, 10:33 AM to 10:36 AM: Rook's camp lines did not match his Part 1 voice [L; D changes, tested]
+Ladi, 10:33 AM, of "I'd be glad of that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in the first arc."
+Ladi is right, and it was more than the one line. Checked all his spoken camp lines against his Part 1 lines
+(`workflow/rook-part1-voice-test.md`): three readers, eleven pairs. The plainer version won three of three on
+ten pairs and lost on one ("That's the shutter catch off a lamp." stays). Twelve lines changed on the lines page
+and the read-through page, all drafts: among them "Yes. Thank you. What's the work?", "Every day.", "Every
+night. I'm a lamplighter.", "At first light. Done or not.", "So where's the iron?", and "my girl" is now "my
+daughter" or "she".
+Cause: I wrote the crew in the manner of old books and Rook's replies took on their sound.
+Lesson: when a hero's lines are tested, put his lines from the part the player has ALREADY played beside each
+new line and ask line by line. "Is he the same man" is too loose a question. And for Rook, when in doubt, the
+shorter line.
+
+## 7 Dec 2026, 10:41 AM: I overtuned Rook; seven lines go back [L]
+Ladi, 10:41 AM: "My girl is fine, and I think you overtuned. These are the ones that can probably change back to the "old" speak:" and six lines (quoted in full in the bible under Rook and in `workflow/rook-part1-voice-test.md`).
+1. The six are back as they were on both pages, and "My girl hums that in the mornings." with them (my
+   reading of "My girl is fine"; told to Ladi).
+2. Five changes stand as drafts: "Yes. Thank you. What's the work?", "Thank you. I wouldn't have made it till
+   morning.", "If she's coming here, I need to know.", "in the morning" for "at dawn", "now" on the trimming
+   line.
+3. The rule I wrote into the bible at 10:36 AM (fragments, no "my girl", no turn of phrase) was wrong and is
+   replaced by Ladi's words.
+Lesson: one wrong line from Ladi is one wrong line until I have shown otherwise. I turned it into a rule for
+all his lines, built a test that could only reward cutting, and changed twelve lines in ten minutes. Next
+time: fix the line Ladi named, list the others I suspect, and ask before changing them.
+
+## 7 Dec 2026, 10:41 AM, second message: "My daughter hums that in the mornings." is kept [L]
+Ladi: "Keep "My daughter hums that in the mornings." it sounds slightly better"
+I had put "My girl hums that in the mornings." back on my reading of "My girl is fine". That reading was wrong
+for this line; it is "My daughter hums that in the mornings." again on both pages. "my girl" stays in "Every
+night I'm here, my girl is on her own." So six lines went back, and six plainer ones stand, this one kept by
+Ladi and the other five as drafts.
+Lesson: when Ladi gives a list, change what is on the list and ask about the rest.
+
+## 7 Dec 2026, 10:43 AM: the cupped hand is cut; a picture in a run must be the run [L]
+Ladi, 10:43 AM, of the lamp run: "I don't see how this fits with the gameplay. It's a nice story moment but Rook doesn't cup his hands around a flame to light a fire. He pulls wisps to Fen's light to make it brighter."
+1. Picture 1 of the boy (Rook cups the flame, the boy copies) is cut on both pages. The lamp run is the boy's
+   spark and Rook's pulls, as it was (notes, 1 Dec: "the lamp run already pairs Fen's fire with Rook's pulls").
+2. Picture 2 (Rook raps a lit post with his staff, the boy raps one with his knuckles) has the same risk: I
+   do not know that Rook is ever at a post in the run. Marked unchecked; asked gameplay how the run looks.
+3. Picture 3 (the boy's seat on the second night) is not in a run and stands as a draft.
+4. The blind test that the pictures won three of three included picture 1; readers named the rap and the seat
+   as the strong ones, but the result is not proven for the two alone.
+My fault: Ladi's priority is Emotion, then Gameplay, then Story, and "pulling is central". I wrote hands on a
+flame because it made a nice picture and never asked what the player does in that run.
+Lesson: before I write what a body does inside a run, write down what the player does in that run, and make
+the picture out of that.
+
+## 7 Dec 2026, 10:48 AM: how the lamp run plays (from gameplay), and the boy's pictures remade from it [D]
+Gameplay's facts, the lamp run as built (`src/engine/border.ts` on the build's branch):
+- Rook is wherever the player walks him. He pulls a light from up to 4 tiles off and pushes it into the post's
+  rim (2 tiles). The lights lie 5 to 11 tiles from the newest post, so he keeps going out to the dark edge and
+  coming back.
+- Fen waits on the street about 3 tiles short of the next post and sparks it from there: an orange glow round
+  him, a stream of motes along an arc from his hands, a flash on the post. The lamp settles to a small circle
+  that grows with each light Rook banks.
+- It is a small maze of 17 posts from the camp gate to the yard. When a lamp is full Fen walks on to the next
+  post; Rook picks the branch at forks (some are dead ends). The crew follow one lamp behind. A loss sends
+  both back to the gate.
+- The small lamp is real play: the first time the second post is lit it starts at half the usual circle and
+  needs one bank more.
+- "There is no touch action: staff on post does nothing."
+- After the last lamp fills Fen looks back (1.5 s), then the lines, and the board holds about 15 s. A short
+  walk follows: the whole party down the lit road to the yard.
+So the rap on the post is cut as well as the cupped hand. In their place, both [D], untested, not judged by
+Ladi: after the small lamp the boy waits for Rook and walks to each post at his side; on the road the next
+night the small lamp is still lit and he slows at it. The second builds on the cook's "You stay by the
+wagons", which every reader said nothing built on. The first needs gameplay's word that it does not slow play.
+
+## 7 Dec 2026, 10:59 AM: the boy's "pictures" are behaviours, not stills [L]
+Ladi, 10:59 AM: "Pictures 1 & 2 can't really be pictures. They are behaviors which might be possible for the gameplay thread to execute but they won't be stills or comic strips as they are described now."
+Right. Relabelled on both pages and in the bible: a behaviour in play (he waits and walks at Rook's side), a
+behaviour on the walk (he slows at the small lamp), a placement (his seat on the second night). Asked
+gameplay whether the two behaviours can be done and at what cost; told Ladi nothing is built from the
+question. Offered Ladi one real still if wanted: the held moment after the last lamp.
+Lesson: name the kind of thing before describing it. In this game a thing is a still or strip, a line, a
+placement in a scene, or a behaviour in play, and each is made by a different thread at a different cost.
+
+## 7 Dec 2026, 11:00 AM: gameplay on the boy's two behaviours [facts from gameplay; nothing agreed by Ladi]
+1. The wait in the lamp run: "Yes, and small", a few lines and a bot test. It cannot really stall a player
+   (nothing to bank into until Fen sparks the next post; nightshades grow with banks, not time). Gameplay
+   prefers the softer form: he waits until Rook is within about 4 tiles or 4 seconds pass, turns to face him,
+   then walks on. Walking in step beside Rook is "more work than it's worth". From the small lamp on, Fen
+   already waits for Rook at every fork, so the new wait shows only on the single-way stretches.
+2. The walk to the yard: putting him at Rook's east shoulder is easy (today he is last in the file, and
+   Outrider is at Rook's west shoulder). The stop and look at the small lamp is moderate work, does not slow
+   the player, and "at the walk's camera distance a small figure turning for a second is easy to miss, so the
+   look may not land without a held beat." The small lamp is on every route. The walk sits inside the stretch
+   under rethink, so its placing may change.
+Pages changed to the softer form of the wait. Passed to Ladi at 11:00 AM.
+
+## 7 Dec 2026, 11:06 AM: Rook's silence after "I'd have held on." is a bark bubble "..." [L]
+Ladi, 11:06 AM: "After the lamp hand says "I'd have held on", Rook's silence should be visible. You can add a bark bubble with Rook only saying "...""
+On both pages: Rook, a bark bubble, "...", then he looks at the lamp she has just filled (the look is mine,
+kept; offered Ladi the bubble alone). In the bible under Rook. Part 1 has the same device (Kes: "Race you home,
+then." / Rook: "...").
+
+## 7 Dec 2026, 11:07 AM: the look at her lamp is cut [L question; my cut]
+Ladi, 11:07 AM: "How would you have him look at her lamp? Through a still, a comic strip?"
+Neither: I had written the look without naming what kind of thing it was. On the camp walk it could only be
+his small figure turning, which is too slight to see, and it is not worth a still. Cut on both pages. The
+exchange ends on Ladi's "..." bubble. The lamplighter noticing her lamp on the first night is carried by his
+thought at the shapes: "They stop at the last lamp, and that lamp is trimmed wrong."
+Same lesson as 10:59 AM, broken eight minutes after I wrote it: name the kind of thing first.
+
+## 7 Dec 2026, 11:11 AM to 11:13 AM: how every action on the page is shown [facts from the build; my cuts D]
+After Ladi's 11:07 AM question I asked the build thread how preview 365 shows each action on the page.
+What a camp figure can do today: turn to face Rook or a spot and turn back; walk somewhere; sit on a seat or
+on the ground (and Outrider's seated toss arm in the teaser). "No other gestures exist: no reach, hand-over,
+nod, shrug, look up or sleep." "There are no emotes, no facial expressions and no hand props on any figure. A
+new gesture needs a clip from the cast thread; a new prop needs a model." Also available: a comic strip over a
+line (wide, or low in the bottom third), a still held over the map, a one-off sound with the music dipping,
+a goal line, a one-button choice ("Sit down and eat?").
+As built: the lantern man has a strip (C6 cropped, the lantern in his hand); the throw back is not shown. The
+cook's bowl is not shown. The lamp hand sits facing the fire on night 1 (her round of the lamps is only at the
+day's dusk, with nothing in her hand); her second tap is a sound only. The boy's figure strolls near his place
+and steps away when Outrider comes close; no look, no breath. Rook looking up is a still (yard 5). By day the
+lamp hand stands at her stump facing two poles on the ground; the boy is in the sitting pose against the west
+cart. After the lamp run the boy's figure turns to look back. The tune is two stills (yard 9 his face, yard 10
+his boot). Outrider walks round the fire. The ask has a strip (p2-wide-ask) and NO choice: a tap starts it,
+and after 12 seconds he asks anyway. The bar is drawn across the gateway and gone 0.8 s after the ask, with a
+sound. On the border road Outrider is at Rook's west shoulder and the boy is last in the file; nobody looks
+behind. The yard lines ride the cutscene thread's arrival strips A to H.
+Done: every action on `part2-crew-lines-book-voices-2.md` now says how it is shown; eleven actions the game
+cannot show are cut; `part2-crew-read-through.md` is regenerated from it with nine questions. New [D]: the boy
+turns to Rook with a "..." bubble at the end of the lamp run (in place of looking at the lamp, then at him).
+Finding about my tests: this morning's cold readers praised "draws breath to speak" and the lantern thrown
+back. Neither would have reached a player. A blind read of a script tests the script, not the game.
+Lesson: a line page for this game carries, beside each action, how it is shown and whether that is built.
+
+## 7 Dec 2026, 11:20 AM: the lantern thrown back is to be shown [L]
+Ladi, 11:20 AM: "The lantern thrown back is not shown today: This can be done, but will require some extra work from the build thread. It is probably worth doing though"
+Recorded on both pages: the throw is seen by the player; how (a strip, or a clip on the figure) is the build
+thread's to say. My reading, told to Ladi: this says the throw is wanted, and it goes to the build with the
+rest of the stretch as one set; it is not a go to build it today. Asked the build thread what the ways and
+costs are.
+
+## 7 Dec 2026, 11:21 AM: where the handshake plays, and how it could be shown [L suggestion; D pick]
+Ladi, 11:21 AM: "There is no handshake choice today. Where is the handshake played out? It could be a comic strip or still or wide portrait after the one button tap if the visual handshake is needed."
+Answered: end of the second night, after the tune and Outrider's ask. Drafted on both pages: Outrider's
+"Here's my hand on it, friend."; one button, "Take his hand."; after the tap a strip of the two hands clasped
+in the firelight under Rook's "Then I'll light it."; the bar gone from the gate.
+My pick [D]: a strip of the hands, not a wide portrait, because Outrider's hand comes back when he takes the
+lantern off Rook's hip after run 2 [L, bible]. The tap matters more than the strip. Neither is built; the
+strip is new art and needs Ladi's go with the set. Ladi has not yet said yes to the tap or the strip.
+
+## 7 Dec 2026, 11:23 AM: ways to show the lantern thrown back [facts and estimates from the build thread]
+- The lantern is NOT on Rook's hip in the camp today: "it is on nobody's figure, only in strips." The build can
+  hang a prop on his left hip (it does for the shut lantern after run 8) and a model of Lumi's lantern exists
+  (the teaser uses it). Small build work, no new art; the cast thread's numbers for the model need checking,
+  and the build needs a rule on when it leaves his hip (Outrider takes it at run 2's end [L, bible]).
+- Way 1, a second strip: minutes to wire; the art is the cutscene thread's and needs Ladi's yes for a render.
+- Way 2, on the figures as the teaser does: the lantern model in the lantern man's hand from his first line,
+  his arm flicks (bent in code, tuned by frames), the lantern flies in an arc to Rook and hangs on his hip;
+  Rook's arm raised in code, roughly. "About half a day of build with headless frame checks, no renders, no
+  Spark." The lantern is drawn larger than life to read. Reads without a strip.
+- Way 3, a sound alone: gameplay's to make; "alone it would not tell the player what happened."
+- The build thread's pick: way 2 with the hip lantern, plus the sound if Ladi wants it, keeping the first
+  strip. Way 1 is the cheapest fallback.
+My view, told to Ladi: way 2. It also puts the lantern on his hip through the camp, which the story needs for
+Outrider taking it from his hip after run 2. Ladi has not chosen.
+
+## 7 Dec 2026, 11:24 AM: the handshake needs a way to decline [L; D draft of what a decline does]
+Ladi, 11:24 AM: "The one button tap comes with the caveat that there should be an option to decline. If he declines then what happens? Are you put back into the walkable scene and able to ask him again by clicking him again?"
+Ruling [L]: the choice has an option to decline.
+Draft [D], told to Ladi and on both pages: two buttons, "Take his hand." and "Not yet." On the decline Outrider
+lowers his hand: "Then we're all here another night, friend. There's no harm in it. My hand's still good when
+you want it." Back to the walkable second night; second-tap lines; the gateway thought; tapping Outrider
+again gives "Still good, friend." and the buttons. No limit, no punishment, the crew stay warm (turning cold
+would warn the player off). "Not yet." and not "Refuse" because the game cannot honour a refusal; offered
+Ladi a plain no if wanted. A second button is not something the build has today.
+Why: Ladi's aim that the player "make the same decisions and mistakes that he makes". A doubting player acts
+on the doubt and then finds what Rook finds: no road out but theirs.
+Also passed to Ladi: the build thread's ways to show the lantern throw; my view is on the figures.
+
+## 7 Dec 2026, 11:27 AM: "Shake on it", and Outrider's line on the second tap [L]
+Ladi, 11:27 AM: "Change "Take his hand" to "Shake on it"" and "Tapping Outrider again: change this to the original ask = "We move out first light. Not a second later, friend.""
+Both on the pages and in the bible under Outrider. The second-tap line is Ladi's own; my "Still good, friend."
+is gone. I did not change his first line before the buttons ("First light. Here's my hand on it, friend.");
+asked Ladi whether their line should stand there too.
+
+## 7 Dec 2026, 11:28 AM to 11:29 AM: what I meant by where the "she" talk sits; the salvage lie is kept [L]
+Ladi, 11:28 AM: "Where the talk of "she" sits. -- What do you mean by this?"
+My shorthand, and I should not have used it to Ladi. Explained with the lines: the exchange about the woman
+is at the start of the second night, and the big ask comes later the same scene; two cold readers stopped
+trusting the crew there. Told Ladi I am less sure than I sounded: Ladi's outline has it come out on the
+second night that a woman warned them; the readers were looking for a trap; "Not yet." now gives a doubting
+player something to do. I would move it only if Ladi feels what the readers did, and would test first.
+Ladi, 11:29 AM: "The salvage lie -- keep"
+Ruled: Outrider's salvage lie stays. On both pages and in the bible under Outrider. (Rook's "Now where's this
+iron of yours?" was restored by Ladi at 10:41 AM.)
+
+## 7 Dec 2026, 11:30 AM: the lantern throw is shown on the map, with no strip [L]
+Ladi, 11:30 AM: "The lantern thrown back. I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens."
+Ruled: no strip of the throw. The toss is shown on the map (the build thread's way 2, about half a day, no
+renders). Fallback: the lantern man's figure holds the lantern while the lines play. On both pages and in the
+bible under Rook's hip hook. It goes to the build with the set, not before.
+What follows from Ladi's reason [my reading, told to Ladi]: pictures of the lantern being handled are saved for
+Outrider's grab. The same thought may count against my strip of the two hands at the handshake, which I had
+argued for as a set-up for that grab. Left as a question for Ladi. The built strip of the lantern man with
+the lantern in his hand (C6 cropped) was not ruled on.
+
+## 7 Dec 2026, 11:31 AM: "I'd have held on." stays [L]
+Ladi, 11:31 AM: "Two small calls for your ear: It is cruel, the "..." addresses that though"
+The lamp hand's line is cruel and stays, because Rook's "..." bubble answers it. The other small call (the
+dots on "Let me take a look...") is not answered.
+
+## 7 Dec 2026, 11:31 AM: "Wait, I lit that fire for them." is cut [L]
+Ladi, 11:31 AM: ""Wait, I lit that fire for them." sounds kind of dumb considering the sequence of events going on. It's an obvious plain thought that adds nothing."
+Cut on both pages; in the bible under Rook. Nothing in its place: "One of what?" carries the puzzlement Ladi
+asked for on 5 Dec, and Outrider's answer says the rest. Offered Ladi a "..." bubble if his silence should be
+seen; my view is none, so he gets no time to stand and think before the thing arrives.
+Note: both cold readers at 10:21 AM called it his weakest line, and at 10:13 AM I had audited it and kept it.
+My audit was wrong; I judged it against the tail I had added to Outrider, not on its own.
+
+## 7 Dec 2026, 11:32 AM: what I meant by "the boy and danger" [L question; my answer D]
+Ladi, 11:32 AM: "The boy and danger -- what do you mean by this?"
+My shorthand again. Explained: readers said that before the yard the boy is never at risk, wants nothing, and
+Rook only teaches him, so they felt little pull to go back for him; the cook's "You stay by the wagons" is
+the one line that points at danger. My answer to my own question: add nothing. Ladi ruled the boy's warmth
+comes after run 6; Rook already notices him (asks the cook where his people are; two thoughts); a father
+needs no built-up reason to pull a child from a monster, so "Get the kid away from it!" [L] lands on its own.
+Offered to take the question off the page if Ladi agrees.
+Lesson, third time today: do not put my own labels in front of Ladi. Write the question out in full.
+
+## 7 Dec 2026, 11:32 AM: a thought for the yard, if there is one [L question; D candidates, untested]
+Ladi, 11:32 AM: "If you were to put a thought, what matches your current references?"
+My reading, told to Ladi: a thought for the yard in place of the cut one (and asked if Ladi meant the boy).
+His references are his own settled thoughts, since he has no book model. What they share: he looks at one
+real thing in front of him and the player draws the conclusion. The cut thought stated the conclusion and
+looked at nothing.
+Candidates, not on the page, not tested: "Those hooks were never for iron." (my pick; pays off "Too heavy for
+lamp work.") and "They had the poles down here before I lit it." My lean is still no thought there.
+
+## 7 Dec 2026, 11:36 AM to 11:39 AM: a thought for the yard, tested [L ask; D options]
+Ladi, 11:36 AM: "I don't know about either of those. I feel like he should think something though..."
+Record: `workflow/rook-yard-thought-test.md`. Seven options ranked blind by three readers. "The shapes at the
+edge are gone." was first with all three. No bubble second or third; the cut fire thought and the hooks
+thought near the bottom; a thought about Lumi's lantern gives away the grab. All three readers offered a
+thought about the boy unasked; in his words, "The boy is still up by the wagons." (not ranked).
+Told Ladi both, and that I have not checked whether the shapes leave the edge at that moment in the build;
+asked the build thread. Nothing is on the page until Ladi chooses.
+
+## 7 Dec 2026, 11:39 AM: the yard has no shapes and no boy on screen in run 2 [facts from the build]
+Build thread: run 2's yard draws no nightshades at all; only the first night's camp has them (seven). The boy
+has no figure in run 2 and first appears in the ending, after the lantern is thrown. So both thoughts I gave
+Ladi at 11:38 AM ("The shapes at the edge are gone." and "The boy is still up by the wagons.") look at things
+the player cannot see. Shapes at the yard edge that leave on a cue: two or three hours of build, no art, spots
+from the maps thread. Told Ladi at 11:40 AM, with a third option that needs nothing new: a thought that looks at
+Outrider's strip, "He keeps looking at the top of the wall." (untested; the strip's drawing not checked).
+A hole this shows [mine]: the cook says the shapes "come when we light the lamps", and the yard with the
+biggest fire in the story has none.
+Lesson, again: I ranked lines before asking what is on screen at that moment. Ask the build first.
+
+## 7 Dec 2026, 11:46 AM to 11:47 AM: Ladi's thought for the yard, in two taps [L wording; my placing D]
+Ladi, 11:46 AM: "How about something like this for Rook's thought: "The shadows have all disappeared... Why does it feel like something worse is coming?""
+Ladi, 11:47 AM: "We would do that line in two taps"
+On both pages and in the bible as Ladi's draft, two taps: "The shadows have all disappeared..." / "Why does it
+feel like something worse is coming?" I did not change a word. My view, told to Ladi: after Outrider's line
+the question reads slow, since he has just been told what is coming; placed before "Now where's this iron of
+yours?" his unease comes first and Outrider confirms it, and nothing stands between Outrider's last line and
+the arrival. It is on the pages in that earlier place; Ladi has not ruled on the place. It needs the shapes
+drawn at the yard (build: two or three hours, no art; maps to place them). Goes with the set.
+
+## 7 Dec 2026, 11:47 AM: the yard thought goes after Outrider's line [L]
+Ladi, 11:47 AM: "I think that placement is too early for that line"
+Moved back on both pages: Outrider's hooks line; the shapes go; Rook's two taps, "The shadows have all
+disappeared..." / "Why does it feel like something worse is coming?"; then it comes over the wall. My earlier
+placing is withdrawn. The shapes leave on Outrider's line, so the thought has something to notice.
+
+## 7 Dec 2026, 11:49 AM: my honest view of the yard thought [L ask; my opinion]
+Ladi, 11:49 AM: "Hmm... what do you think of this? HONESTLY"
+Told Ladi: the first tap is right; the second weakens it. (1) Outrider has just told him a big one is coming,
+so the question asks about what he was told, close to the fault of the cut fire thought. (2) It names the
+feeling, which none of his settled thoughts do. (3) The thing comes over the wall two seconds later and does
+that job better. My pick: stop after "The shadows have all disappeared...". If a second tap is wanted: "Why
+would they leave?" [D, untested]. In fairness: Ladi's version makes him the most worried person in the yard
+(Ladi's own direction of 2 Dec) and is far better than what it replaced. The page is left as Ladi wrote it.
+
+## 7 Dec 2026, 11:50 AM: shapes in the yard, and the boy by the wagon [L]
+Ladi, 11:50 AM: "1. Lets put the shapes in the yard and the boy by the wagon"
+Ruled. Passed to the build thread with Ladi's message attached: shapes at the yard's light edge from the start
+of run 2, leaving on Outrider's hooks line; the boy's figure by the wagons, on screen, through the run and the
+confession, still there for "Get the kid away from it!". Told the build to change no lines from it; the lines
+come later as one set; when it is built is the build's and Ladi's to settle. On both pages and in the bible's
+world facts. The "1." answers my option 1 of 11:40 AM (put the shapes at the yard).
+
+## 7 Dec 2026, 11:50 AM: the yard thought is "The shadows have all disappeared..." [L]
+Ladi, 11:50 AM: "Okay let's keep the first thought and remove the second right before the offspring comes"
+Ruled: Rook's thought right before the offspring comes is "The shadows have all disappeared..." (Ladi's own
+words). The second tap is removed. On both pages and in the bible under Rook. It depends on the shapes in the
+yard, which Ladi ruled in the same minute.
+
+## 7 Dec 2026, 11:53 AM to 11:57 AM: the talk about the woman tried in four places; the morning wins [L ask; tested]
+Ladi, 11:53 AM: "Let's try moving the she sits talk to the day." / "However, that runs the same risk since Outrider asks a favor then too."
+Ladi, 11:54 AM: "A fourth test: The first night"
+Record: `workflow/she-talk-placement-test.md`. Round 1 (night as it was, morning, dusk): morning first with
+three readers of three; trust at the handshake about 6 of 10 against 4 (night) and 5 (dusk). Ladi's worry was
+right about dusk: right before the small favour it reads as a lever. Round 2 (first night against morning):
+morning three of three; the first night hurts the daughter scene and she is forgotten by the handshake.
+Moved to the morning on both pages as a draft: "As Rook comes to the pot, the crew are already talking." Ladi's
+words unchanged. Not built there. Still true in every place: the brush-off reads as hiding something, and
+nothing brings her back near the handshake.
+
+## 7 Dec 2026, 12:03 PM to 12:07 PM: Outrider's answer about the woman rejected and reworded [L; tested]
+Ladi, 12:03 PM, on "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing for you
+to worry about. We'll be gone before she gets here.": "This phrasing makes Solenne look like the good guy too early. And I don't believe Outrider or his crew is sensible enough to say this. Can we reword this?"
+Record: `workflow/outrider-she-answer-test.md`. Two rounds, three blind readers each. The rejected line: she is
+in the right and he is honest and self-aware, six of six (Ladi's read confirmed); also the line all six trusted
+most. On the page as a try: "She's somebody who told us to pack up and go, friend, like we answer to her. Don't
+you worry about it. We'll be gone before she comes round." (tested with "go home"; "home" dropped, untested).
+Second candidate with Ladi: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry
+about it. We'll be gone before she comes round." Not ruled yet.
+
+## 7 Dec 2026, 12:05 PM: the shapes and the boy are in run 2 (build thread, preview 366)
+Build thread's word: eleven nightshades at the foot of the yard's walls from the walk in, faint until the
+brazier has a few banks; they start to go 7 seconds after the hooks line starts and are gone in 1.5 seconds;
+the boy by the wagons, hood up, facing the brazier, through the walk in, the run and the confession. No line
+changed. Not built: a sound for the shapes; the cook's "You stay by the wagons" line. Frame:
+`/mnt/project-files/part2-build/run2-yard-shapes-and-boy.jpg`.
+
+## 7 Dec 2026, 12:21 PM: Outrider's answer about the woman is picked [L]
+Ladi: "Let's take this one. It tells us nothing about Solenne's reasonability or their exchange and still serves as an answer."
+The line (my wording, Ladi's pick): "Somebody we'd sooner not meet again, friend, that's all she is. Don't you
+worry about it. We'll be gone before she comes round." On both pages. My pick (the grievance line) was not
+taken; a grievance still tells the player there was an order and a refusal.
+
+## 7 Dec 2026, 12:22 PM to 12:25 PM: the lantern toss goes to the build as a trial [L]
+Ladi, 12:22 PM: "Was the game able to simulate the lantern man toss". Not tried until now; sent to the build
+thread at 12:23 PM with Ladi's 11:30 AM and 12:22 PM messages attached, lines unchanged. Ladi, 12:23 PM: "That will influence whether that line should be changed or kept". My reading [D]: "that line" is Rook's "Please
+don't throw it." (and "It's brass, what harm?" with it); both held until the build reports. Told Ladi the reading.
+Ladi to the build thread, 12:25 PM, copied to me: "It probably has to be a high arcing throw since Rook and the lantern man are very close to each other on the map"
+
+## 7 Dec 2026, 12:38 PM: the lantern toss is built (build thread, preview 368)
+Build thread's word: the lantern hangs from the lantern man's hand from the walk in; after his first talk it
+flies in a high arc to Rook over 2 seconds, about half a figure tall, with a soft brass glint; clear at the top,
+start and landing partly hidden by name tags; neither figure moves an arm (throw and catch clips asked of the
+cast thread). Then on Rook's left hip through the first night, the day, the lamp run, the second night, the
+border road and run 2, until Outrider takes it. The fallback is one switch: turn the arc off and he simply
+holds it. Gaps: if the player never taps the lantern man on night 1 the lantern is on Rook's hip the next day
+anyway; the toss waits on today's built lines and moves to "Here." when the lines go over. I saw one frame
+(`/mnt/project-files/part2-build/lantern-toss-top-of-arc.jpg`): the lantern in a pale glow above his figure,
+easy to find. I have not seen it move. "Please don't throw it." and "It's brass, what harm?" wait on Ladi.
+
+## 7 Dec 2026, 12:44 PM to 12:48 PM: the six open questions answered; the crew lines go to build and voice [L]
+Ladi, 12:44 PM: "Okay are there any open questions? Otherwise, let's send these lines in to be voiced and built."
+I listed six with a default each. Ladi, 12:48 PM, word for word:
+"1. Yes
+2. Yes, stills might need to be adjusted if they show as nighttime stills
+3. Yes
+4. Yes
+5. Keep, should still be optional -- why do you think it should be required?
+6. No moment of risk... what would the moment of risk be if you had to have one?"
+So: (1) the boy waits after the small lamp, walks beside Rook on the road, sits beside Rook's place, and has
+the "..." bubble; his slowing at the small lamp is dropped. (2) The talk about the woman stays in the morning;
+any still riding it must not show night. (3) Two buttons, "Shake on it" and "Not yet.", the decline line as
+drafted, no strip of the hands. (4) Rook's figure walks to a ring lamp and its light steadies; "Let me take a
+look..." keeps its dots. (5) "Please don't throw it." and "It's brass, what harm?" kept; the lantern man's talk
+stays optional (my "required" was only to close the gap where a player who skips him finds the lantern on
+Rook's hip next morning; I offered the toss at sit-down as a way to close it and did not send that). (6) No
+moment of risk before the yard. Asked what it would be, I said: in the lamp run a shape closes on Rook in the
+dark and the boy walks out past the light's edge with a spark held up; Rook: "Go back to the lamp." Not wanted,
+not on any page.
+Mistake: I told Ladi the lines would go to "the cast thread to be voiced". Takes are made by the gameplay
+thread (as on 6 Dec); the cast thread makes figures and clips. Corrected in my next reply.
+
+## 7 Dec 2026, 12:55 PM: the set sent to the build thread and the gameplay thread [L go passed by id]
+File: `part2-crew-final-set.md` (80 spoken lines V1 to V80 with acting notes, 29 of them Rook's; 13 thoughts,
+unvoiced; sixteen build items; the cut list). Checked by script against the read-through both ways: every V
+and T text is on the page and every quoted line on the page is in the set. Copied to
+`/mnt/project-files/story/` with the read-through and `voice-direction-rook-remake.md` (its 6 Dec day
+section marked superseded). Ladi's 12:44 PM and 12:48 PM messages attached to both notes. Build thread: all of
+part B, the stills question for the morning, asked to report anything the game cannot show. Gameplay thread:
+takes only where words are new or changed, the count before starting, the two behaviours in play. Not sent:
+the toss at sit-down. Waiting on both.
+
+## 7 Dec 2026, 12:56 PM: the gameplay thread's count and four corrections to my notes
+Gameplay thread: 11 of the 80 have takes with the same words (V17, V28, V29, V30, V33, V34, V35, V36, V37,
+V61, V79); V74 has none. 69 new takes: Rook 25 (Gemini), Outrider 19 (ElevenLabs, about 2,260 characters, a
+cost card goes to Ladi first), the cook 7, the lantern man 7, the lamp hand 5, the gate one 4 (Sogni clones,
+free), the boy 2 (Gemini). It started the free and Gemini ones.
+Its corrections, all accepted and fixed in `part2-crew-final-set.md`: "working man" (V5) and "tradesman" (V40)
+pulled Rook toward the sound Ladi disliked on 5 Dec, so they are out; negated sentences ("The voice does not
+break", "He is not angry", "The voice does not catch") still steer the model, so they are out. Lesson, again:
+a note for Rook's prompt says what he is and never what he is not, and trade words are on the list with the
+banned ones. The crew's clones cannot take notes; I flagged only V78 ("said pleased") as worth the acting
+model, as a suggestion. V24's cut-off is the build's timing.
+
+## 7 Dec 2026, 12:59 PM: I had the yard wrong; the boy does not put himself in danger for Rook [L correction]
+In my 12:49 PM reply I gave as my reason for no moment of risk: "The yard is the first time the boy puts
+himself in danger for Rook". Ladi: "The boy didn't put himself in danger for Rook, his hood snagged accidentally."
+Ladi is right and the record already said so (`part2-solenne-entrance-mocks.md`, step 4: he backs against a
+wheel, his hood snags on a spoke and pulls off, his light shows, and the offspring charges him). I stated a
+story fact from memory without checking it, which is the rule I am meant to keep. Fixed in the bible under Fen.
+The ruling stands (no moment of risk before the yard). My reason, corrected: danger finds the boy by accident
+and Rook is the one who chooses; a boy who had already walked into the dark for Rook would turn Rook's going
+back into a debt paid.
+
+## 7 Dec 2026, 1:12 PM: Rook's note at the lantern was wrong; the take came out happy [L, in the gameplay thread]
+Ladi, to the gameplay thread, copied to me: "Rook's acting direction in the lantern toss is not correct. He says "I'd like it back" happily."
+My note for V8 said he answers "politely and quickly" and that "I'd like it back" is "a clear, polite request
+that he expects to be met". It named his manners and left out his feeling: a stranger is weighing the only
+thing he has of Lumi's. New note: worried and earnest, eyes on the lantern, the first sentence got out of the
+way, "I'd like it back" serious and pressing, a little hurried. V11 "Please don't throw it." had the same
+fault ("still polite") and is changed to alarmed, quick, an earnest plea; Ladi has not judged that one.
+Lesson: every Rook note names what he feels first. "Polite" is how he says it, never what the line is.
+To check in the rest of the set: any note of his that leads with "polite" or "easy" where he has something at
+stake (V31, V50, V71 lead with firm, direct, firm; V8 and V11 were the two that did not).
+
+## 7 Dec 2026, 1:13 PM to 1:17 PM: "A lot of his lines were made coached wrong" [L, in the gameplay thread]
+Ladi, 1:13 PM: "A lot of his lines were made coached wrong" / "I think gameplay / build / story need to sync to get the correct emotions for each of his lines". Ladi, 1:14 PM: "Not all Rooks lines need to be made in Gemini either. If they are low strength / not much emotion they can be done in Sogni."
+The fault is my notes in `part2-crew-final-set.md`: "warm", "easy", "glad", "a small smile", "a little
+cheerful", "friendly", "polite" on line after line, written for a man who fell out of his life the night
+before. I rewrote all of Rook's new notes so each names what he feels first (worried, earnest, serious,
+pressing; gentle with the boy), and added his state for the whole stretch at the top of part A. Not yet sent
+to the voice thread: first asked the build thread what is on screen at each of his 29 lines, as the
+coordinator passed on from Ladi. Each line will be marked Sogni (plain) or Gemini (needs direction). The voice
+thread is holding the current takes.
+Lesson: a note written to keep him from sounding deep and grave went too far the other way. Courtesy is his
+manner in this camp; it is never the feeling of a line.
+
+## 7 Dec 2026, 1:16 PM to 1:19 PM: the build thread's word on what is on screen; the one corrected Rook list
+Build thread, 1:16 PM: 24 of Rook's 29 lines play on the map as a bubble over his small figure with no face
+readable. Pictures: V8, first 1.7 s under the old C6 strip fading (the lantern on the man's palm, Rook's hand
+reaching); V23 and V26 over still yard 5 (he sits with the bowl, head tipped up, searching, sober); V71, first
+1.7 s under the ask strip (Outrider smiling, hand out); V79 under arrival strip A (Outrider's wide grin). V66
+follows the two tune stills (his face sober, brows lifted). The "she" strip is a night picture and rides
+nothing in the morning (this answers Ladi's 12:48 PM note about night stills). By day the camp lamps are out
+in the build, so the lamp Rook goes to is lit, not steadied. T13 is a timed bubble, since run 2's ending is
+timed. The set is built from (committed, not yet published).
+The list: `part2-crew-final-set.md`, section A2. 25 lines; 15 Gemini (feeling that needs direction), 10 Sogni
+(plain) after Ladi's 1:14 PM message. V29, V34, V61 and V79 keep their takes. Sent to the voice thread.
+
+## 7 Dec 2026, 1:27 PM: the set is in preview 370 (build thread's word)
+V1 to V80 and T1 to T13 are in preview version 370 with the 69 takes and Rook's 25 retakes wired; checked by
+the build thread with tests and three frames, nothing heard. Differences from the set, as already recorded:
+T13 timed; the mended lamp is lit, not steadied; the "she" strip rides nothing by day; C6 shows a handover
+while the map shows a throw; arrival strip A shows a wide grin. The build asked for words for the goal line
+after "Not yet." (its placeholder: "Talk to the Outrider when you are ready"). My draft, sent 1:28 PM, not
+seen by Ladi: "Give the Outrider your answer when you are ready." Screen text, no take.
+
+## 7 Dec 2026, 3:27 PM: Ladi on the day and night changes at the crew's camp; my view sent to the build thread [L ask; D view]
+Ladi, in the build thread, to the story, gameplay and build threads: "the transitions between day and night and day for the crew camp runs from run 1 until run 4 are too abrupt. It almost seems like the most you see is either like a tint change with the same people standing in the same location, or it just switches instantly to the next day." Ladi offered: a tint change with people moving at about 10x speed; a fade in and out; a fade with a card such as "next day" or "the next night"; "Tell me your ideas and yeah, come up with a fix if you have a strong idea."
+My view, sent to the build thread at 3:29 PM so one plan goes to Ladi [D, not ruled]:
+- One rule: when the light comes back three things have changed (where people are, lamps lit or out, shapes at
+  the edge or gone), and the next scene's sound leads its picture by a second. A card only when a whole day is
+  skipped.
+- First night to morning: hold the still after "There is a way up.", fade to black, the fire dies in the sound;
+  come up on grey light with the camp in its day places, the last lamp going out and the last shapes thinning
+  away (the cook: they "stand there till morning"); Rook's figure walks to the pot and the gate one's line
+  starts. No card. Seeing the shapes go at dawn makes their going in the yard at night read as wrong.
+- Day to dusk: a tint over four or five seconds while the ring lamps come on one after another and the shapes
+  arrive as they light (the cook: "They come when we light the lamps"); the lamp hand walks the ring if cheap.
+- Lamp run to the second night: keep black and "The next night."; before it hold two seconds on the lit road;
+  her tune starts under the card.
+- Second night to the road: the bar's sound, a short fade, the walk.
+- Against fast-forwarding the figures: sped-up walking reads as comedy.
+
+## 7 Dec 2026, 3:33 PM: Ladi's idea of a sped-up background for time passing; my view [L idea; D view]
+Ladi, in the build thread, copied to me: "Do time passing without having the people speed up, you'd probably need to add parallax background, like or parallax like clouds or something else that can speed up to show the passage of time. Like how the gameplay said clouds will be moving faster, or you have like sun rays showing as parallax background. I don't know how well that would look in a 3D setting, but something worth considering."
+Sent to the build thread, 3:35 PM [D]: yes to the cloud (the low grounds lie under the cloud lid; show its
+shadow sliding fast over the ground while the light goes from black to grey or back); no to sun rays (no sun
+reaches the low grounds: "grey daylight with no sun in it", "the black where the sky should be"; a ray would
+promise a sun the story saves for later); the cloud is the clock and the camp's own changes are the proof
+(lamps, shapes, people in new places); at night the sky is black, so the cloud only shows once there is grey,
+which suits dawn and dusk and not the skip to "The next night.".
+
+## 7 Dec 2026, 3:34 PM: what the build thread is building for the time changes; evening places confirmed
+Build thread: wordless fades through black for the first night to morning, dusk to the lamp run, and the
+second night to the road; "The next night." stays after the lamp run. Day to dusk: Rook held about 3.6 s at
+the gate, the view draws back, cloud shadows race over the ground and slow while the light drops, people at
+normal speed walk to evening places, then the lamp hand's round and the shapes arriving. Not in that build: the
+last ring lamp going out and the shapes thinning at dawn; the two-second hold on the lit road; sound leading
+the picture.
+Evening places confirmed by me [D]: cook at the pot, gate one at the gate, lantern man by the fire, lamp hand
+at her stump before her round, Outrider at the gate post. Added: the boy gets up from the west cart and stands
+near the gate, hood up, a few steps apart from Outrider and on the far side from him. Asked the build to name
+the dawn piece to Ladi as left out, since it sets up the yard thought.
+
+## 7 Dec 2026, 3:40 PM: the time changes are in preview 372 (build thread's word)
+Wordless fades through black for the three changes where hours pass; at the gate by day a 3.6 s hold with
+cloud shadows racing then slowing as the grey light drops, nobody sped up, the crew walking to the evening
+places; the boy gets up at dusk and stands by the gate on the far side from Outrider's post. The build named
+the dawn idea (last ring lamp out, shapes thinning) and the sound lead to Ladi as left out. Not seen by me.
+
+## 7 Dec 2026, 3:52 PM: preview 373 has the dawn; and "no sun" was my draft, not a ruling [my fault]
+Build thread: preview 373 has everything that was left out. Dawn: the day opens dark with the view standing
+back, the gate-side ring lamp burning until about 7.5 s, all seven shapes thinning away from 6 s, the light up
+flat and grey, then the view comes in to Rook; the gate one's line starts about 3.6 s in. The lamp run holds
+2 s on the lit road before the card. Under each black the air is silent and returns a second before the
+picture. Not seen by me.
+The build also flagged: the camp's existing day look has a sun and a warm low-sun stage on the way to dusk
+(CAMP_DAY in themes.ts, older than today), which conflicts with what I told it.
+My mistake: at 3:35 PM I told Ladi and the build "No sun reaches the low grounds" as settled. Checked the
+bible and these notes: Ladi never ruled it. "Grey daylight with no sun in it" is my own wording on the day
+page, which Ladi read without comment; that is not a ruling. Ladi's own idea at 3:33 PM included "sun rays".
+What supports a sunless low ground is only inference: the Sun Eater, "The sun gave light" in the past tense,
+Solenne "to become the new sun", a world lit by lamps. Corrected to Ladi and to the build thread at 3:53 PM,
+and asked Ladi on a card: flat grey with no sun (my recommendation), keep the sun as built, or a sun above the
+cloud that shows only as grey below. Build told to leave CAMP_DAY and the new dawn as they are until Ladi
+answers. Lesson, again: a description on a page of mine is a draft until Ladi says it, however often I repeat it.
+
+## 7 Dec 2026, 5:10 PM: the sun question waits on how it looks [L]
+Ladi: "I think it depends what grey light looks like. I think the aesthetic matters most here. If it doesn't look great than its better to adjust the story slightly to accommodate the aesthetic. Can you ask the cutscene / map / game thread to show a couple screenshots or some other way to compare the different options?"
+So the look decides and the story bends to it. Card withdrawn. Sent to the build thread at 5:11 PM with Ladi's
+message attached: the same view of the camp at dawn, midday and the last stage before dusk, in three looks (as
+built with its sun and warm low sun; flat grey; a middle look with a cool brighter patch), plus one frame of
+Ladi's sun rays if cheap; from the game itself, no paid render without Ladi's yes; to be posted to Ladi in the
+build thread. Whichever wins, I change the day page and the set to match. Standing rule from this: on a
+question of look against lore, Ladi's order is look first.
+
+## 7 Dec 2026, 5:19 PM: the daylight comparison is with Ladi (build thread)
+Nine frames from the game, same camp view: A the sun as built, B flat grey, C a sun above the cloud, each at
+dawn, midday and before dusk. Light settings only, no renders. Frames at `/mnt/project-files/build/camp-light/`.
+The build's read to Ladi: A has the most shape and sense of time; B and C are hard to tell apart on the dark
+red ground and read dull at dawn and late; C at midday is the better grey. No sun-ray frame (needs new work).
+Ladi has not picked. If A wins, the day page's "grey daylight with no sun in it" goes, and the story takes a
+sun over the low grounds.
+
+## 7 Dec 2026, 5:43 PM: C is now a cool silver sun; overhead clouds on the camp walks (build thread, preview 374) [L asks, in the build thread]
+Build thread: Ladi said B and C looked almost the same, so C is now a strong cool silver sun with clear
+slanting shadows (comparison page refreshed). Ladi then asked for parallax clouds and "overhead clouds for the
+camp walks": built in preview 374. A cloud sheet drifts between the view and the camp on the first night, the
+day and the second night, pale by day and dark by night, and it races with its ground shadows in the
+afternoon lapse. Ladi has not picked A, B or C.
+My "the night sky is black with nothing in it" was my own wording; withdrawn. The black over the camp at night
+is the cloud lid, so dark patches of it fit. Told the build there is no clash.
+
+## 7 Dec 2026, 11:52 PM: the camp's daylight is look C, a cold silver sun behind cloud [L, in the build thread]
+Ladi: "Go with C". The build's description: a sun above the cloud, a strong cool silver light with clear
+slanting shadows and darker shade, no warm colour anywhere, so the fire and lamps are the only warm things in
+camp; the low sun before dusk is silver, in the west, and the dusk is cool. Built on the build's PR #5
+(CAMP_DAY). Changed to match: the day's scene line on the read-through, the lines page and the set; a world
+fact in the bible. "No sun" is gone from every page of mine. No spoken line or thought depended on it.
+Also from the build thread, Ladi's ruling of 7 Dec on long crew lines: bubbles for lines up to three bubble
+lines; a conversation with a longer line (past about 102 letters) is said whole in the dialogue box; no words
+changed. Recorded in the bible. No line of this stretch needs to stay a bubble for story reasons: the two
+"..." bubbles are short.
+
+## 8 Dec 2026, 12:09 AM: V52 "Yes. Thank you. What's the work?" sounds too eager [L, in the gameplay thread]
+Ladi: "I don't think the yes, thank you, what's the work, Gemini redo has the right acting notes. Though I'm wondering how it sounds in game. It sounds a little too eager. What does the story thread think? I think it might require the story thread, gameplay thread, and build thread collaborating on the correct sound or correct acting notes."
+The take followed my note exactly ("relieved and earnest, and quick"), so the note is the fault, the third of
+its kind. The gameplay thread's read, which I agree with: he has just heard three nights on a bad road with no
+lamps; walking with the crew is the best of poor options and not a rescue. The beat, as I see it: he takes the
+only way there is and goes straight at the catch in the offer, "as soon as we're done here". New note [D, not
+agreed]: sober and decided; "Yes." settled and plain; "Thank you." courteous and brief; "What's the work?"
+pointed and pressing, the point of the line; pitch level. Asked of the build: a short hold before the line so
+he is heard taking in "three nights". My honest view, told to Ladi: part of the eagerness is in my words, three
+short sentences with "Yes." first; if a sober take still sounds eager the words should change.
+Lesson: before a note for him, ask what the line before it just cost him.
+
+## 8 Dec 2026, 12:10 AM: the gameplay thread's check table for Rook's plain lines; three notes changed
+Ladi told the gameplay thread that notes must be right before any Gemini take. It drafted
+`/mnt/project-files/gameplay/voice/rook-notes-check-8dec.md`: for V52 and the nine lines still on Sogni, what
+he just heard, what he wants, my note, and a risk. It accepted my V52 note as written. Changes after its check
+[D]: V5 "serious and firm" to "serious and courteous" (firm alone could sound cold to the woman feeding him);
+V29 "quick and curious" to "alert and direct", a step under V31 so V31 has somewhere to go (the existing take
+is kept unless Ladi says otherwise; the gameplay thread proposed "sharp and wary", which I think is one step
+too far for his first question); V77 "brisk, businesslike, impatient to be gone" to "businesslike and a
+little puzzled that nobody has moved" (he has sensed nothing wrong yet, and brisk could come out bright).
+Nothing renders until Ladi approves the rows.
+
+## 8 Dec 2026, 12:14 AM: the gap before V52 (build thread, preview 380)
+Build thread: lines run on a 0.6 s tick and the next line comes at the take plus a 0.4 s breath, rounded up.
+V51 is 9.99 s, so V52 already started about 0.8 s after it. With my 0.8 s hold added it now starts about 1.4 s
+after, in preview 380. A line can now carry a hold (engine/day.ts). I asked it to leave 1.4 s for Ladi's ear
+[D, a dial]. The exchange plays in the dialogue box under the day bed with no music, at ?part2=day after
+tapping Outrider, with the current (too eager) take still in place.
+
+## 8 Dec 2026, 1:03 AM: V54 "sounds wrong... trying to evoke sympathy" [L, in the build thread]; all 16 Gemini notes rechecked
+Ladi: ""Every night I'm here, my girl is on here own" sounds wrong. It's like he's trying to evoke sympathy instead of making a firm statement about his resolve cc: story thread"
+My note said "worried and pressing, a little hurried", weight on "on her own". After the 7 Dec correction
+(too happy) I swung every note to worried, and worried reads as asking for sympathy. Three faults now (V8
+happy, V52 eager, V54 pleading), one cause: I named a soft feeling where he is resolved.
+Rule added to part A of the set [D, from Ladi's words]: he states things; he never asks these people to feel
+for him; where his daughter comes into a line, the feeling is resolve. V54 new note: firm and resolved, a fact
+said to a man's face, level, weight on "every night". Rechecked all 16 Gemini notes with the gameplay thread's
+two questions and changed nine (V2, V8, V11, V14, V23, V26, V52, V54, V68). Table for Ladi:
+`rook-gemini-notes-check-8dec.md` (also in `/mnt/project-files/story/`). No take from any row until Ladi
+approves it. The words of V54 are on Ladi's restored list of 7 Dec 10:41 AM and are not changed.
+
+## 8 Dec 2026, 1:05 AM: three word changes from the gameplay thread to Rook's notes; all accepted
+"Sober" is out (the model hears "sob" inside it): now "serious" or "steady" (V2, V52, V66, and the picture
+descriptions). V26: "On 'She's nine' he stays steady, and it costs him." in place of "his voice is only just
+steady" (acted as a wobble). V63: "at an ordinary pace" in place of "Quick" (rushed on short lines). The scene
+paragraph the gameplay thread adds to every camp take loses "worried" and "grateful"; part A's state paragraph
+now uses its wording. Words to add to the list kept out of his prompts: sober, worried, relieved, grateful,
+polite, plea, and "quick" on a line of four words or fewer.
+
+## 8 Dec 2026, 1:01 AM: the lamp hand's "Don't touch those..." is unclear [L, in the build thread]
+Ladi: "When the lamp hand says "Don't touch those..." it's not clear she's talking about the poles on the ground since we were just talking about lamps."
+The line is mine. In reworking her voice I dropped the noun that the 6 Dec agreed line had ("Mind the hooks,
+I've only now put an edge on them."). The build thread did its half without changing a word: as she says it
+she turns to the poles at her stump and they glint. On the pages as a try, not picked, no take: "Don't touch the hooks. I've only just put an edge on them, and they've got to be right."
+The other option put to Ladi: the 6 Dec line as it was, which has a take. Rook's thought after it, "Too heavy
+for lamp work.", is unchanged. Lesson: when a line points at a thing, name the thing; the player was just
+talking about something else.
+
+## 8 Dec 2026, 1:14 AM to 1:22 AM: new lines for the camp after "Not yet." [L ask, in the build thread; D lines, tested once]
+Ladi: "The dialogue from the crew if you say "Not yet" is plain and doesn't match" cc: Story thread. Build thread: after a decline a tap reused each person's first-night
+second-tap line, the lamp hand said nothing, and the boy gave the cook's first-night line.
+Drafts on the pages, not picked, no takes (record `workflow/not-yet-camp-lines-test.md`):
+cook "Think on it, then. He'll keep till you've eaten. There's still some in the pot." / lamp hand "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month." / gate one "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third." / lantern man "It's a fire and you light fires. I don't see what there is to think over." / at the boy, Rook's thought "He heard all of it. He hasn't moved."
+Put to Ladi as a choice: the gate one's other line, which brings the woman back ("Take all the time you want. It's only that every night we sit here, she's a night nearer. I've told him that as well."); two readers of three
+said it reads as fear used to push, which was Ladi's worry at dusk. Outrider's own line on the decline is
+unchanged (agreed 7 Dec 12:48 PM); asked Ladi whether the note covered it too.
+
+## 8 Dec 2026, 1:19 AM: the cook's notes table, for her new older voice (gameplay thread's ask)
+Gameplay thread: Ladi wants the cook in an older voice (she is 50), is choosing between two older Gemini
+voices, and is deciding whether she has a Vietnamese accent; the pick becomes the Sogni reference for her ten
+lines. It asked for her notes in the Rook format. Written: `cook-notes-check-8dec.md` (also in
+`/mnt/project-files/story/`): ten rows from the manifest, each with what she just heard or saw, what she
+wants, the note, the model and the risk. Flagged for Gemini: V25 only (the one line with a turn in it). V30
+and the draft V81 are not in that manifest and are listed under the table. No ruling exists on where she is
+from; her words carry no dialect, so an accent is Ladi's and the cast's call. Nothing here approves a take.
+
+## 8 Dec, 1:22 AM: a correction on the cook, and the build's wiring after "Not yet."
+
+- **My mistake on the cook.** In `cook-notes-check-8dec.md` I wrote that the story has no ruling on where
+  the cook is from. The gameplay thread corrected me: `story/part2-cast-concepts.md`, "The cook's fixed bio"
+  (29 Nov), says "Vietnamese woman of about 50 [Ladi's pick, 27 Nov]". I had checked the crew sheet and the
+  bible and not the cast concepts page. The table and the bible's crew row now say it. No accent is ruled
+  for her voice; the gameplay thread is asking Ladi with the voice pick.
+- **Build thread's word (relay, not Ladi's approval):** the camp after "Not yet." is wired with my five
+  drafts (V81 to V84 and T14), draft-marked and silent, the same line on every tap; the lamp hand's goes in
+  the dialogue box by the long-lines rule; the cook's first-night line about the boy no longer plays there.
+  The day line "Don't touch the hooks..." is NOT swapped in; the voiced line stays until Ladi picks.
+
+## 8 Dec, 1:34 AM: Ladi rules out the gate one's line with the woman
+
+Ladi (project chat, copied to me by the server): "Should the gate one also bring the woman up there? There's no need. In Solenne's entrance, they specifically say "It's her" so there's no reason to need to drop more hints."
+
+So the gate one keeps the draft "I've barred that gate two nights now with that fire cold. I'd as soon not
+bar it a third." and the candidate with the woman is marked NOT WANTED on the lines page, in the set's
+Part C and in the bible's crew row. The build already has the line without the woman, so nothing changes
+there. Still open with Ladi: whether the "plain and doesn't match" note also covered Outrider's own line on
+the decline, and the picks on the five drafts themselves.
+
+## 8 Dec, 1:35 AM: Outrider's line on "Not yet." stays
+
+Asked whether the "plain and doesn't match" note also covered Outrider's own line ("Then we're all here
+another night, friend..."), Ladi (project chat, copied by the server): "No, Outrider's response is good."
+V73 is unchanged and marked so in the set. Open on that camp now: only Ladi's picks on the five drafts
+(V81 to V84 and T14).
+
+## 8 Dec, 4:30 AM: the lamp hand's "Why, do you like it?" (V67)
+
+Ladi (build thread, 4:29 AM, copied by the server): "\"My gran taught me. Why do you like it?\" said by the
+lamp hand should probably be be voiced in gemini. She doesn't change tone so it sounds like she is asking why
+Rook would like the song. cc: Story thread"
+
+- The cause is partly mine. The line's meaning hangs on a comma, and my note ("Careless, pleased to be
+  asked... fishing for a compliment") never said where the turn was. The Sogni clone reads words only.
+- The set now holds what she has just heard, what she wants, and two notes: one for a try at the words
+  ("Why? Do you like it?", two short questions, which Rook's next line answers) and one for the words as
+  they are, taken from the gameplay thread's draft with its closing negated sentence replaced ("She hopes
+  he will say yes."), since negated sentences have steered Gemini wrongly before.
+- The try is NOT picked. It is on a card to Ladi. The build thread raised the same worry about a player
+  reading the bubble with no voice. No blind test was run for a change of one mark of punctuation.
+- Notes sent to the gameplay thread, which makes the takes. Nothing I sent approves a take.
+
+## 8 Dec, 4:33 AM: the cook's wagons line addresses the boy (V76)
+
+Ladi (build thread, 4:31 and 4:32 AM, copied by the server): "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line" "cc: gameplay story thread".
+
+- New words, my draft: "Lad. You stay by the wagons. You don't come down till I come and get you." Was: "You stay by the wagons. You don't come down till I come and get you."
+- Why "Lad": the bible has the crew say "our lad", and the cook does not know his name (V35, "He's not
+  said."). Put first and as its own sentence so the player knows who she means before the order, and so the
+  boy's figure can turn at the word.
+- Asked of the build: the cook's figure turns to the boy as the bubble opens and the boy stops and faces her.
+- The acting note is in the set at V76 and in the cook's table. Sent to the gameplay thread (takes) and the
+  build thread (text). Not tested blind: one word added at Ladi's direction. It stays a draft until Ladi
+  says it is right.
+
+## 8 Dec, 4:40 AM: Ladi approves the cook's wagons line
+
+Ladi (build thread, 4:39 AM, copied by the server): "I approve the cooks new line". So V76 is "Lad. You stay
+by the wagons. You don't come down till I come and get you.", written by me and approved by Ladi. The pages,
+the set and the cook's table carry the mark. The approval is of the words; the take is the gameplay
+thread's to make and Ladi's to pick.
+
+## 8 Dec, 4:40 AM: Ladi picks "Why? Do you like it?" for the lamp hand (V67)
+
+Ladi tapped the first option on the card "Change the end of the lamp hand's tune line so it cannot be
+misread?": "Why? Do you like it?". V67 is now "That old thing? Everybody knows it down here. My gran taught
+me. Why? Do you like it?" The comma version and "Do you like it?" alone are not taken. The set keeps one note,
+for the picked words. Told the build thread (text) and the gameplay thread (Gemini take, which Ladi asked
+for at 4:29 AM in the build thread).
+
+## 8 Dec, 4:41 AM: the lamp hand's take may not need Gemini
+
+Ladi (this thread): "We might not need the gemini take honestly if you use this new line but im assuming
+you've already made it so that's okay". I had not made it; takes are the gameplay thread's. Passed Ladi's
+message to that thread by its id with my suggestion: the plain take on the new words first, Gemini only if
+"Why?" still comes out flat. In the set, V67's mark still quotes Ladi's earlier ask for Gemini; this entry
+is the later word.
+- 4:42 AM, gameplay thread's word (a relay, not Ladi's): the Gemini take on the new words was already made
+  with the two-questions note before Ladi's card, and it is wired and with the build (6.70 s). No plain take
+  is planned unless Ladi hears "Why?" come out wrong. So Ladi's assumption at 4:41 AM was right.
+
+## 8 Dec, 5:35 AM: Outrider's line when the crew's wisps stop counting (V85, run 2)
+
+Ladi (gameplay thread, 5:34 AM, copied by the server): "Outrider should say \"We can't get it any warmer than
+this. The rest is on you, friend.\" or something like that. cc: Story thread what the line should be"
+
+Gameplay thread's word: from the half mark (8 of 16 banks) a crew member's wisp at the brazier fizzles and
+does not count; Ladi could not tell what the fizz meant, so Outrider says it the first time it happens.
+
+My answer: Ladi's words, unchanged. Reasons: it says the mechanic in his own terms (they cannot, Rook
+can); it pays off his line at the ask, "We never once got it past warm." (V69); it has his "friend"; and it
+is short enough for the middle of a run. I did not write alternatives, because the words are Ladi's and I
+have nothing better. In the set as V85 with the two questions and a note; on the lines page and the
+read-through. Sent to the gameplay thread (ElevenLabs, which it prices for Ladi first) and the build
+thread. No take is approved by anything I sent.
+
+## 8 Dec, 5:52 AM: more crew lines for the yard run, put to Ladi
+
+Ladi's three notes in the build thread (5:26, 5:41 and 5:42 AM) and the build thread's ask are quoted in
+`workflow/run2-barks-test.md`, with both rounds of the test. Eight drafts are put to Ladi; none is picked.
+- Rejected by the bible check as a break: an Outrider line pricing Rook's hands. The bible forbids him
+  pricing a person aloud. No new Outrider line is proposed.
+- Dropped for Ladi's 8 Dec ruling on hints about the woman: the gate one asking someone to watch the gate.
+- Recommended and not ruled: drop Outrider's bank-8 line now that V85 says the same thing at the same moment.
+- Asked of the build: whether the yard has more shapes than the camp, so the gate one's line is true.
+- 5:53 AM, build thread's word (a relay, not Ladi's): nothing is wired. The count holds: the camp has seven
+  shapes (three down the road, two north, one east, one west) and the yard eleven, of which the five along
+  the south wall are the ones a player clearly sees; the north four were moved outside the wall at Ladi's ask
+  and cannot be seen. So the gate one's line is true if he looks at the south wall, and I asked the build
+  for that. The bank-8 line and V85 can play about 3 s apart today; the build removes the bank-8 line if
+  Ladi drops it.
+
+## 8 Dec, 11:40 AM: Ladi on the yard run's timer lines: "It doesn't match the runs vibe"
+
+Ladi (this thread, 11:38 AM): "I think 1 is kind of weak too. What do you think?" then "It doesn't match the
+runs vibe". Line 1 was the gate one counting the shapes. I agreed, withdrew lines 1, 2 and 3 and my worried
+replacement, and wrote ten happy timer candidates; a third round of three cold readers is in
+`workflow/run2-barks-test.md`. Four timer lines and the five kept lines are put to Ladi on a new card; the
+old card is withdrawn. The bible's world facts now carry the run's mood with Ladi's quote. Lesson for me: I
+judged the first batch by unease, which was the wrong test for this run.
+
+## 8 Dec, 12:04 PM: the gate one's yard line does not sound like him
+
+Ladi (this thread, 12:03 PM): "Are you matching their reference personalities? The gate one in particular
+doesn't sound like him." Ladi is right. I picked the round 3 lines on reader votes with no bible check, and
+the readers never had the references (Sancho Panza for him). "Feel that! You can feel that from here!" is
+withdrawn; the check of all nine against the references and two new drafts for him are in
+`workflow/run2-barks-test.md`. Rule for me from now: a reader's vote never replaces the check against the
+reference, and every round gets that check.
+
+## 8 Dec, 12:08 PM: Ladi picks nine new crew lines for the yard run (V86 to V94)
+
+Ladi's list is quoted in `workflow/run2-barks-test.md` ("Here are the ones that are good"). Both gate one
+lines are in, one at random. The lantern man's "drawing" line was not in the list and is out. The set, the
+lines page and the read-through carry the nine with Ladi's mark; the set has a note for each, written in the
+run's mood. Sent to the build thread (wiring) and the gameplay thread (takes) with Ladi's message attached.
+
+## 8 Dec, 12:10 PM: Outrider's bank-8 line is cut
+
+Ladi (story thread, 12:10 PM): "Yes drop that line", to my question "Drop Outrider's \"A week we couldn't get
+it past warm.\" from the yard run?" The line and its take leave the run; V85 carries the idea. Told the
+build thread with Ladi's message attached.
+- 12:10 PM, Ladi's next message: "*Or append it to the end of the other line*". My answer: leave it dropped.
+  Appended to V85 it says one thing twice, makes a mid-run bubble of about 22 words, and ends on the weaker
+  sentence; V69 already carries the week. The cut stands unless Ladi says to append.
+- 12:11 PM: Ladi, "it adds some flavor to the other line" (sent before my answer above reached them), then,
+  after that answer, "Okay thats fine". My second reply, offering the week at the end or in the middle,
+  crossed with it. Read by the order of the messages (the coordinator checked the same): Ladi accepts
+  leaving it dropped. The cut stands and V85 is unchanged. I corrected my crossed reply and told the build
+  the hold was over. Not ruled out: Ladi may still ask for the week back; the two placements are in that
+  reply.
+
+## 8 Dec, 12:12 PM: the week goes into the middle of V85
+
+Ladi (story thread, 12:12 PM): "I think in the middle is good". This answers my question of 12:11 PM (the week
+at the end or in the middle) and is later than "Okay thats fine", so it is the ruling. V85 is now
+"We can't get it any warmer than this. A week we couldn't get it past warm. The rest is on you, friend." The line no longer plays on its own at bank 8. The order of the messages, for the record: 12:10 "Yes drop
+that line"; 12:10 "*Or append it to the end of the other line*"; 12:11 "it adds some flavor to the other
+line"; my answer to leave it dropped; 12:11 "Okay thats fine"; my crossed reply offering end or middle; my
+correction saying the cut stands; 12:12 "I think in the middle is good". One new Outrider take is needed, on
+ElevenLabs, which the gameplay thread prices for Ladi first. Told both threads with Ladi's message attached.
+
+## 8 Dec, 12:13 PM: V85 is open again, on a card
+
+Ladi (12:12 PM, after picking the middle): "Actually what do you think? In the middle or drop it?" and "Or
+rewrite it?" My answer: rewrite, with one sentence carrying both the ceiling and the week: "A week, and we
+never got it warmer than this. The rest is on you, friend." (my draft; untested). Second choice the middle,
+third the drop. All three are on a card. Both threads are asked to hold V85: no price, no take, no text change
+until the pick. The bank-8 row goes under all three.
+
+## 8 Dec, 12:13 PM: V85 is settled by Ladi's tap
+
+Ladi tapped "Rewrite, one sentence for both" on the card. V85 is "A week, and we never got it warmer than this. The rest is on you, friend." The separate bank-8 line is gone. The
+middle version and the drop are not taken. Sent to the build thread (text) and the gameplay thread (one new
+ElevenLabs take, to be priced for Ladi first).
+- 12:13 PM, gameplay thread's word (a relay): the middle version costs nothing; it spliced it from two
+  existing takes (`gameplay/voice/final/part2-outrider/run2/alt/outrider-cant-get-it-any-warmer-middle-splice.mp3`,
+  5.45 s). My card had told Ladi the middle needed a new take. That was wrong, and I told Ladi so at once:
+  the rewrite Ladi picked is the only one of the three that costs. Asked Ladi whether to keep the rewrite.
+  Until Ladi answers, the pick stands and nothing is rendered.
+- 12:14 PM, build thread's word (a relay): the bank-8 row is removed and published; the nine barks V86 to V94
+  are wired as text and published; V85 stays on its old words and take until the final take arrives, then
+  text and take swap together. The rewrite is 73 characters and stays a bubble; the middle version is 108
+  and would go to the dialogue box mid-run (the long-lines rule is 102). Told Ladi, since it bears on the
+  open question of keeping the rewrite.
+
+## 8 Dec, 12:22 PM: V85 is final and voiced
+
+Ladi (this thread, 12:22 PM): "Keep the rewrite if you haven't done so already". V85 is "A week, and we never
+got it warmer than this. The rest is on you, friend." Gameplay thread's word (a relay): Ladi tapped its price
+card at 12:14 PM ("Yes, cap 200"), two takes cost 130 credits, and the build has the new text and take live
+in preview v402 (`part2-outrider/run2/outrider-a-week-never-warmer`, 4.49 s). Nothing is left open on the
+yard run's lines from me: V85 final and voiced; V86 to V94 picked by Ladi and wired as text, takes with the
+gameplay thread; the bank-8 line cut.
+
+## 8 Dec, 1:06 PM: the plan for the "How much?" pictures, restated with one change
+
+Ladi (cutscene thread, 1:01 PM): "I think we still need stills for the \"How much?\" scene? What is the story
+thread's plan for that?" The plan is at the end of `part2-city-hub-beats.md`. It is my 6 Dec draft with one
+change: the Rook still [L] becomes its own full picture with his face, and the strip is the two looks only.
+Three stills and a two-panel strip; nothing drawn; the cutscene thread prices it for Ladi. Sent to the
+cutscene thread and answered to Ladi here.
+
+- 8 Dec, 1:08 PM, the cutscene thread's report of Ladi's ruling (a relay; the card was in its thread, not
+copied to me by the server): Ladi picked "Reuse Hub 1 band 3 as A". So Still A is the locked hand band from
+the first hub visit, not new art, which suits the beat: her hand goes out "as on the first night". The
+cutscene thread is drawing Strip B (the two looks), Still C (the Rook still) and Still D (her mouth).
+
+## 8 Dec, 1:10 PM: "her mouth" was mine, not Ladi's
+
+Ladi (this thread, 1:09 PM): "5) Why just her mouth and not her whole face?" The source, 1 Dec 3:40 AM [L]: "End
+on her." I had written "end on her mouth" in my own summary of that ruling the same minute and carried it as
+[L] ever since, onto the beats pages, the teaser page and today's plan. That is the same fault as the grey
+daylight: my own staging passed off as settled. Marks corrected on `part2-city-hub-beats.md`,
+`part2-end-teaser.md` and `part2-after-run4-beats.md`. Recommended to Ladi, not ruled: her whole face, level,
+eyes on the Fixer; the mouth as the fallback. Still D is on hold in the cutscene thread.
+
+**8 Dec, 1:11 PM: Still D is her whole face [L].** I asked: "Shall I tell the cutscene thread to draw her whole
+face, eyes on the Fixer?" Ladi (story thread, 1:10 PM): "yes and include your risks that you have mentioned
+to me so it has that in mind" (Ladi's edit a few seconds later; first sent with "details"). Sent to the cutscene thread with Ladi's message attached: her whole face,
+still and level, no smile and no sneer; her eyes on the Fixer and not on Rook (in Strip B she looks at Rook,
+in Still D she has turned from him to ask the price); Rook not in the frame; the mouth alone is the fallback
+if a level face cannot be drawn, and that goes back to Ladi.
+
+## 8 Dec, 1:42 PM: run 5's heavy-light clue is not clear enough [Ladi]; new drafts put to Ladi
+
+Ladi (build thread, 1:40 PM): "\"It leaned toward my fist not the staff\" isn't a good enough clue that the
+heavy wisps dont work without shard on on run 5". Record: `workflow/heavy-light-clue-test-8dec.md`. Drafts,
+not picked: first covered pull, "It won't come to the staff. It leaned toward the shard."; third failed
+covered pull, "The staff alone won't do it. I need to show the shard." The explicit choice is also on the
+card. The build adds a beating "Show shard" button. Teaching the mechanic outranks his voice here (Ladi's
+order: emotion, then gameplay, then story).
+
+**RULED, 8 Dec 1:44 PM.** Ladi tapped "Two steps" on the card "Pick the clue for heavy lights in run 5". So, both
+written by me, picked by Ladi, unvoiced, each shown once:
+- First covered pull at a heavy light: "It won't come to the staff. It leaned toward the shard."
+- Third failed covered pull, if the shard has still not been shown: "The staff alone won't do it. I need to
+  show the shard."
+"It leaned toward my fist, not the staff." leaves the build. The explicit single line is not taken.
+
+**8 Dec, 1:54 PM: Ladi's notes on Stills C and D (cutscene thread, 1:52 PM).** Copied by the server: "For D I think
+it could be a dialogue text box with this still in it so we see her turn toward the Fixer. I would crop out the
+backdrop lamp and background since it doesn't actually fit what the map is showing at the time for D. C
+probably needs to look at where Rook is on the map and draw the backdrop accordingly." and "But I think the C
+backdrop is lowest priority so we can fix the rest and take a look at it after." Reported by the cutscene
+thread as Ladi's comment on Still C (from the stills site, not copied by the server): "His face doesn't read as
+guarded. Here's my idea for this still. Cut it into a top and bottom half. Have both haves come from opposite
+(left and right) sides of the screen and join together. When they join together have his pupils shift the
+other way to look at the other person. This would work better if we saw the backs of Fixer and Solenne to
+show he is looking at the Fixer first and Solenne second."
+So: Still C becomes two halves that slide in and join, his face between the backs of the Fixer and Solenne,
+his eyes on the Fixer first and then on her; the bottom half is his hand on the lantern. Still D becomes a
+dialogue box with her portrait, showing her turn toward the Fixer, with no room behind her.
+What I told the cutscene thread to watch: left and right must agree between C (seen from behind them) and D
+(the reverse view); the lantern is at his left hip in his left hand; his face is apprehension with no
+pleading; and the cut to black must come from the open box with her face held, because the ruling is "End
+on her." Told the build the same about the cut. Left for Ladi: whether Strip B still earns its place now that
+C shows their backs.
+
+**8 Dec, 1:59 PM: B stays; D may go [Ladi, cutscene thread, 1:58 PM].** "I think B is still relevant because it is
+the closeup of their faces. I think D is the one that could be cut since her words carry the weight as well as
+her turn to the Fixer. Pushback if you disagree." The cutscene thread's geometry (the Fixer at [4,-8], her at
+about [3,-4], Rook at [-1,-6]; C looks west, D looks east) checks out from the story side. My answer to Ladi,
+the same as the cutscene thread's: drop D as a full still, keep her portrait in the talk box turned to the
+Fixer. Reasons: a figure's turn on the map is easy to miss; this line on the map is what did not land on 6
+Dec; the portrait is a crop of art that exists; and it keeps "End on her." Not ruled yet.
+
+**8 Dec, 1:59 PM: RULED [Ladi, cutscene thread, copied by the server]: "Yes I agree with the pushback".** The
+pushback was the cutscene thread's: drop D as a full still and keep her talk-box portrait turned to the
+Fixer, so her face is the last thing before black. The ending's pictures are now: the Hub 1 hand band (A,
+reused); Strip B, their two faces close; Still C, Rook, in two halves that join, his eyes on the Fixer and
+then on her; "How much?" in a talk box with her portrait turning to the Fixer; black.
+
+**8 Dec, 2:01 PM: her face comes before the turn [L, story thread].** Ladi: "I think the turn to the Fixer won't
+matter as much as seeing her face clearly so I'd rather use the text box art to fully show her face and none
+of the Fixer if that is what you were suggesting". It was: the portrait is her alone. Sent to the cutscene
+thread with Ladi's message attached: her face square to us and fully seen, level, no Fixer, no room; no head
+turn that hides any of her face. Kept from Ladi's 1:10 PM yes, as mine to drop if it muddies the face: her
+eyes go to the Fixer's side while her head stays square. Her figure on the map does the turning.
+
+**8 Dec, 2:02 PM: her body turns to the Fixer, to be judged by eye [L, story thread].** Ladi, of my "eyes to
+the Fixer's side, head square": "I'd rather her body turn to the Fixer. It's more noticeable. But we can see how
+it looks before making that call." Sent to the cutscene thread with the message attached: body turned to the
+Fixer, face still fully seen; not final until Ladi has looked.
+
+**8 Dec, 5:33 PM: the Part 2 drafts are accepted [L, project chat].** I had listed for Ladi what was left in
+Part 2, and under story: the hooks line (V42), the five drafts for after "Not yet." (V81 to V84 and T14) and the
+goal line. Ladi: "Mark all the part 2 drafts as accepted". Marked accepted in the final set: V42 "Don't touch
+the hooks. I've only just put an edge on them, and they've got to be right."; V81 the cook; V82 the lamp hand;
+V83 the gate one; V84 the lantern man; T14 Rook's thought at the boy (unvoiced). All written by me; the ruling is
+Ladi's. My reading of "drafts" is those lines. It does not cover the acting-note tables, the V52 retake or the
+parked questions (run 9 water pull, one city or two, hub lines, porter), which I listed apart from the drafts.
+
+**8 Dec, 5:33 PM: the goal line is held out [question from Ladi].** Eight seconds later Ladi asked: "What do you
+mean Give the outrider your answer?" So the goal line "Give the Outrider your answer when you are ready." is
+not marked accepted. I explained it (screen text after "Not yet.", pointing the player back to Outrider and the
+two buttons) and offered "Talk to the Outrider when you are ready to shake on it." Waiting for Ladi's pick.
+
+**8 Dec, 5:34 PM: the nine yard lines are voiced; my list was wrong.** I told Ladi the yard-run lines V86 to
+V94 had no takes "as far as I know". Ladi: "I thought the voices were already made for the nine yard run
+lines". The coordinator confirmed all nine were voiced on 8 Dec and are in preview v403, and the voice thread
+shows Ladi picking take 1 of the calmer "Lad! Are you seeing this? You stay there!" (V88) at 12:24 PM. The set
+is corrected. Lesson: read the voice thread before telling Ladi what has no take.
+
+**8 Dec, 5:34 PM: the goal line is accepted, shortened [L, project chat].** Ladi: "That goal line works for me,
+you can remove the "when you're ready" part". The goal text after "Not yet." is now "Give the Outrider your
+answer." I read "that goal line" as the first wording, since the part Ladi names sits at its end; my offered
+"Talk to the Outrider when you are ready to shake on it." is dropped. Told Ladi which reading I took. Sent to
+the build thread.
+
+**8 Dec, 5:35 PM: the goal line keeps "when you are ready" [L, project chat].** Ladi, a half minute after the
+entry above: "Hmm actually I think when you're ready is fine". The goal text after "Not yet." is, as first
+written: "Give the Outrider your answer when you are ready." Accepted. The short form "Give the Outrider your
+answer." is withdrawn. Sent to the build thread.
+
+**8 Dec, 5:36 PM: the acting notes in use are approved [L, project chat].** Ladi: "Acting notes: I think the
+latest ones we've used for the latest takes work". This closes three things I had listed as open: Rook's
+Gemini table (`rook-gemini-notes-check-8dec.md`), the cook's table (`cook-notes-check-8dec.md`) and the V52
+retake. The rule as I read it: the note that made the take now in use is the final note for that line, and no
+retake is owed because a table of mine says something else. It is not a blanket approval of rows that never
+made a take. Both pages and V52 in the set are marked. Asked the voice thread to name any line whose take in
+use came from a note different from the pages, so the pages can be made to match the takes.
+
+**8 Dec, 5:38 PM: Ladi asked what three parked items are; my answer.** "what is the one city or two question?
+what are the hub lines? what about the porter?" I answered: (1) one city or two: Ladi's 28 Nov ruling "Several
+cities in the low grounds; the largest is the order's" against a Part 2 city that already shows the order's
+wall, gate and lift column; the Part 3 outline assumes one city (it opens in the Fixer's back room and goes
+"inside the walls"); my pick is one city; not ruled. (2) the hub lines: my lines for the visits in the Fixer's
+room (the gate question and its answer, the job offers, Rook's bargain, "Has that gate sent for anything?" /
+"Nothing yet...", and the wording of the Fixer's last speech), with the cold reader's two faults; not ruled.
+(3) the porter's two street lines and his missing voice. I asked whether "accept all" covered the hub lines and
+the porter's lines.
+
+**8 Dec, 5:58 PM: the porter's lines are agreed [L, story thread].** Ladi: "Porters lines are good". Marked [A]
+in `part2-city-walk.md` and the bible row: "Away in, son." and "Wheel never touched a dark stone. I'll say that
+for you." His voice sheet stays my draft and he has no voice; a new voice is Ladi's go. Ladi said nothing here
+about the hub lines or the city question, so those stay open.
+
+**8 Dec, 5:59 PM: the porter is already voiced; I was wrong a second time today about takes.** I told Ladi "He
+still has no voice." The voice thread: both lines have takes with these exact words, made 6 Dec in his Sogni
+designed voice D (the livelier remake after Ladi said voice A was "too drab"), files
+`part2b/street/the-porter-away-in-son.mp3` and `the-porter-wheel-never-touched.mp3`, wired in preview 309. I
+corrected my message to Ladi and the pages. Lesson, now twice in one evening (the yard lines, then this): my
+pages do not track takes. Before telling Ladi a line has no take or no voice, ask the voice thread or read its
+manifest.
+
+**8 Dec, 10:13 PM: one city or two; Ladi leans to two, not ruled [L lean, story thread].** Ladi: "That's a good
+question... I kind of prefer 2 cities only because it makes the world seem bigger." and "But we can discuss
+pros and cons". A lean, not a ruling. I put a card with three options and gave pros and cons:
+1. The second city is talked about now and visited later (my pick): Rook's city stays the order's city with the
+   lift; the boy, the crew and the Fixer name other cities; a later arc can go there. Nothing built changes.
+2. Part 3 moves to a second city: seen bigness and a real arrival, against Rook's reason for staying in Part 2
+   (the gate and lift are right there), the crew's promise of "the big town" with the lift, Solenne's three
+   nights at the order's wall, run 7's gate, the column in the pictures, "They are saying at the wall", and a
+   journey to open Part 3.
+3. The wreck city and the order's city as two places under one wall: a few lines; the map is no bigger.
+The card is open. Until Ladi picks, nobody says where the order sits.
+
+**8 Dec, 10:14 PM: which arc would go to the other city [Ladi's question; my answer, not ruled].** Ladi: "Which
+arc would go to the other city though?" I had written "a later arc can go there" without checking. Checked
+against `story-spine.md`: Arc 3 is the sky, Arc 4 the sky and the abyss, so only Arc 2 ("the low grounds") can.
+The fit is Arc 2 Part 1, the hunt (Hush "kills whoever sheltered them"; a hunt moves); Parts 2 and 3 return to
+the order's city (the offer, the drain of Fen's district, the lift refused, the uprising). Told Ladi two things
+that follow: a second city gives "the low grounds unite" something to unite; and if Arc 2 Part 1 does not go
+there, the second city is only talked about for the whole game, which counts against my pick. Nothing written
+names a second city in Arc 2, and Arc 2 "may be rethought" [L]. The card is still open.
+
+**8 Dec, 10:17 PM: the Arc 2 drain and the hub street are the same place [Ladi's catch; OPEN, for the Arc 2
+rethink].** Ladi: "Fen's district as of now is the same place as Fixer's hub. Does the draining account for
+that?" and "If not, we need to move Fen or the hub elsewhere" (as Ladi edited it; first sent without "Fen"). It does not. The spine's beat (Arc 2 Part 2 beat 4,
+22 Nov, mine, agreed in shape) reads: "The drain: he pulls a district's light for the tribute, knowing. People
+die. Fen's family lives there. His hood drops. "Mister?"" The hub came on 3 Dec, and Fen's mother's door is on
+the Fixer's street (`part2-city-walk.md`: "One street, between the Fixer's door and Fen's mother's door").
+So as written the drain takes the hub street: Zohra, Hob, the porter and his son, Fen's mother.
+My answer: move neither now. Moving Fen's home breaks Ladi's own arrival lines and the street walk; moving the
+hub breaks the city board (run 7 starts at the Fixer's door); the drain beat is the cheaper thing to change.
+Two fixes inside Arc 2: (1) the drain hits the hub street on purpose (felt, but who lives must be settled: the
+Fixer, Hob, Zohra and Fen are needed later; and it presses on Ladi's standing worry about Rook's likeability);
+(2) it hits another district and Fen's family is there because the Arc 2 Part 1 hunt drove them out (safer,
+weaker). My lean is (1). Not ruled. Nothing in Part 2 changes unless Ladi says so.
+
+**8 Dec, 10:18 PM: I quoted my old arrival line as Ladi's [corrected].** In the answer above I wrote that moving
+Fen's home "breaks your own arrival scene" and quoted "Fixer! He's whole. Look at him, he's whole." Ladi: those
+"are the old lines btw". They are mine, from take 2 of 3 Dec; Ladi's arrival draft of 4 Dec 8:54 AM replaced
+them ("Mom: Fen!", the hug, "You're bleeding...", "That's his blood, mom", her thanks to all three). In Ladi's
+draft Solenne "heads to the hub", so the hub is somewhere she walks to and nothing in Ladi's words puts Fen's
+door on the Fixer's street. What ties them is the street walk (mine, agreed 5 Dec): "One street, between the
+Fixer's door and Fen's mother's door". So moving Fen is a real option and cheaper than I said: his stop on the
+walk moves with him and the arrival is placed in his district. My view stands that the drain beat is settled
+first. Lesson: when I say "your own lines", open the page and read the lines.
+
+**8 Dec, 10:21 PM: Ladi's fix: Fen's home is elsewhere and they are only staying near the hub [L proposal, story
+thread; I agree; not yet confirmed as a ruling].** Ladi: "Moving him has very little resource cost honestly.
+You can still see Fen hanging out on Fixer's street during the day and give them an excuse that they are
+visiting someone. Hell, you can just say that she was camped at one of the diners / shops near Fixer's hub
+waiting for any news of Fen. And then have them visit the next couple of days because Fen wanted to see Rook
+and Solenne or because Fen's mom wanted to ask about who the crew was that Fen is talking about and what
+happened during the time he was gone."
+My answer: agreed, and better than my two fixes. The mother asking who the crew were is the stronger reason
+(Fen was the hooded boy at their fire; Rook is the one who can tell her). Three things I raised: (1) Ladi's
+arrival line "Go inside and shower." does not fit a diner; if she took a room over a shop on the Fixer's
+street the line stays word for word and the walk keeps her door; (2) Solenne is away on nights two and three,
+so the visits are to Rook alone; (3) mine, offered: before they go home she tells Rook where home is, so the
+player knows whose district it is before the Arc 2 drain. Asked Ladi whether to write it up that way.
+
+**8 Dec, 10:24 to 10:36 PM: the inn; where Rook sleeps; Fen does not know she is gone; no sign [L, story
+thread].** Ladi, 10:24 PM: "If she's taken a room: We'd have to explain that. And it would basically be an inn
+that she is camping out in. We could make that a place the player can enter and see the lobby of. Maybe that's
+also where Rook stays? Though Fixer letting him stay at his place makes more sense." and "Solenne is away: Fen
+doesn't know that the second night though." Ladi, 10:26 PM: "We can't show an inn sign because the map has
+their door placement top down facing north. A really astute user could tilt the camera to see it but they'd
+have to go really out of their way to do that." and "Also I don't think an inn sign would show well at that
+size". My sign-and-no-line idea is withdrawn. Beats written, no lines: `part2-fen-inn-beats.md`. In it: Rook
+sleeps at the Fixer's; no lobby for now (mine); Fen asks after her on night 2; his mother asks about the crew
+on night 3 and says they go home in the morning; that Fen does not live here has to be SAID at the arrival,
+since the walk is optional (I offered one added sentence after the Fixer's answer; the line is Ladi's).
+Also found while writing, not ruled: Fen was lost "at dusk" near his city yet the crew's camp is "Three nights"
+from the big town. A second, smaller town as Fen's home mends that and gives the second city a family the
+player knows. Told Ladi this moves my view on the city card.
+
+**8 Dec, 10:30 PM: how Rook gets to the drained district [Ladi's question; my answer, not ruled]; and a
+correction of what the drain is.** Ladi, of Fen's home as a second town: "That depends... how does the story
+show Rook traveling to a district to drain it?" It does not show it; Arc 2 is outline lines only.
+CORRECTION: tonight I quoted the spine's 22 Nov beat, "he pulls a district's light for the tribute, knowing".
+Ladi's rulings of 28 Nov in `story-spine.md` came later and win: (4:05 PM) "the lift needs a power source and
+Hesta needs one. She drains low-grounds districts to power her high-ground utopia and her greater-good goal of
+killing the Sun Eater from afar. She was going to drain that district anyway; Rook coming up with the shipment
+is a bonus"; (4:06 PM) "he knew it was coming and did nothing to help the people evacuate. Warning them risked
+the order not bringing him up with the shipment". The bible's Rook row agrees ("lets the drain happen"). So
+Rook does not drain it. The order does; the light is the shipment; his part is knowing and silence. He is
+present: his hood drops, "Mister?" [L], Hush's whispers stop "in the drained district" [L]; my outline has him
+"out with Hush's crew".
+Two versions put to Ladi: a street below the wall (a walk, no travel shown), or Fen's town three nights off
+(the order's crew rides out and back with the shipment, Rook with them; one road sequence in Arc 2; three
+nights of knowing; a place for the talk with Hush). My view: the second town does not break the drain and the
+road would earn its place. The spine's beat 4 wording should be brought into line with the 28 Nov rulings when
+Arc 2 is next worked.
+
+**8 Dec, 10:31 to 10:45 PM: the check Ladi asked for; a town three nights off breaks the story; my "hole" is
+withdrawn [L ask; my findings].** Ladi: "Let's make sure making the town three nights off doesn't break
+anything" "in the story". It does. Full list in `part2-fen-inn-beats.md`. The main ones: Ladi's 28 Nov ruling
+that Fen "had lost his group and followed the crew home" and that "Solenne was tracking him" (he followed the
+crew out from the big town, where she had warned them); the Fixer's [L] lines "The neighborhood kids went
+scavenging in the outskirts ... They came back without Fen. So his mother called me" and "jobs that far out";
+the crew keeping "our lad" a week; Solenne walking him three days from a home next door; and the built road,
+which has no town on it.
+WITHDRAWN: at 10:36 PM I told Ladi there was a distance hole (lost "at dusk", camp "Three nights" off) that a
+second town would mend, and that it changed my view on the cities. Ladi's 28 Nov ruling already explains the
+distance. I had read my own agreed summary ("followed the nearest fire") and not the ruling under it. Also
+corrected: I quoted "Go inside and shower."; the scene of record has "Go inside and wash." [A, 4 Dec 9:04 AM].
+What breaks nothing: Fen's home in another district of the same city (Ladi's first form of the idea), with
+the curfew bell as the reason she stays on the Fixer's street overnight. The city card is back to where it
+was: my pick is one city for Arc 1, with a second city left for Arc 2 Part 1 if Ladi wants it.
+Lessons, again: quote the ruling, not my summary of it; and check before telling Ladi something "changes my
+view".
+
+**9 Dec, 12:22 AM: Fen's home is another district of the same city [L, story thread].** Ladi: "Okay this works
+then", in answer to my report that a town three nights off breaks the story and that what breaks nothing is
+"Home is another district of the same city, far enough across it that the curfew bell keeps his mother on the
+Fixer's street overnight." Recorded in the bible (Fen's continuity, and the Arc 2 drain note) and on
+`part2-fen-inn-beats.md`. Nothing built moves. Still open: the city card (a second city at all); the one
+sentence at the arrival that tells the player she does not live on this street; who tells Rook where home is;
+the new lines for nights 2 and 3 (being drafted now under the standing go-ahead for the line steps).
+
+**9 Dec, 12:22 to 12:28 AM: lines for Fen and his mother at the lodging door, drafted and tested [Draft, mine].**
+Record: `workflow/fen-inn-lines-test.md`. One bible check, one blind read, then a blind ranking with three
+readers; two rounds, stopped. The scenes as built came last with all three readers; the new set won two of
+three. The set: Fen "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their
+face." / Rook "She went out last night, Fen. She said she'd be back later." / Fen "It's later now, Mister. I'll
+wait here till she comes." / his mother "Those people at the fire. Who were they?" / Rook "Salvagers. Their
+cook fed him, the same as she fed me." / his mother "We go home in the morning. It's too far to cross before
+the bell." One taste call for Ladi, on a card: Fen's "It's later now..." was the readers' favourite beat and
+also the line all three called neatest, and it uses his misreading where it hurts; my pick is to cut it and
+end on his look up the street. Not sent to the build or the voice thread; nothing is wired.
+
+**9 Dec, 12:29 to 12:40 AM: Ladi on the lodging-door lines [L, story thread].**
+- 12:29 AM: "What were the criteria the blind readers were ranking on?" Answered: "which you would most want to
+  play and hear", plus four side questions; and two limits (the built version had no new lines so it was always
+  likely to lose; two to one between the new sets is thin).
+- 12:31 AM: "Why is Fen calling Solenne by her name and calling Rook mister?" I had not weighed it. "Mister" is
+  his bible habit and Ladi's own lines; "Solenne" is from camp 2 ("That's Solenne. She won't tell you...").
+  Offered: keep (her name is something he found out), "Miss", or no name ("Is she coming, Mister?", my pick).
+  NOT ANSWERED yet.
+- 12:36 AM, Ladi's reshaping [L idea]: "My take: put Fen out in the third night and have him look for Solenne
+  then since they are leaving the next night. We can have Fen playing with another kid on the street so his mom
+  isn't next to him but she can see him. I think the third night is where you need to light the lamps right? We
+  can have Fen and his friend want to play but they need the lamp to be lit so they ask you to do that first.
+  Then once you do you can access his Solenne dialogue."
+  My view, sent: better than mine (a pull in the scene; the question on the right night; his mother free to ask
+  about the crew out of his hearing; and Fen, who has fire, cannot show it on a city street, so he asks the
+  lamplighter). Costs: the built night-3 line "He asked if you'd come by. I told him to sleep." [A] stops being
+  true; the friend needs a figure (my suggestion: Zohra's hooded niece); the six draft lines need rewriting.
+  The card on Fen's "It's later now..." is WITHDRAWN. My pages have no lamp to light on the street walk; asked
+  the build thread what is there, what lighting it would cost, and whether a child figure is free.
+
+**9 Dec, 12:38 to 12:42 AM: the third night, the niece and the ball [L ideas and questions, story thread].**
+- Ladi, 12:38 AM: "Just to confirm, does Rook have the shuttered lantern by the third night and is run 9 the
+  next run?" Yes to both by the pages (third visit is after run 8 and Zohra's street; the Fixer then starts run
+  9); I said I had not re-checked the preview.
+- Ladi, 12:38 AM: "And what's the situation with Zohra's niece on the third night?" Told: about 15, hooded and
+  bright, name ready (Dounia), all my draft and not ruled; rigged, with a pane of glass and a cloth; no lines;
+  on the street on the second night, on Zohra's street after run 8, in the lounge on the third night by my
+  layout [D]. I said her age makes her less a playmate than a minder.
+- Ladi, 12:40 AM [L idea]: "They could be playing soccer or something. Maybe she offered to play with him to
+  Fen's mom."
+My answer: a ball suits both ages, reads from above and gives the reason for the lamp; her offer fits and
+carries something unsaid (Zohra's house knows what a hooded child is). She stays wordless [mine], so Fen asks
+for both. Beats sent to Ladi, no lines: (1) Fen and the niece with a ball under a dark lamp post, his mother
+in the lodging doorway; (2) Fen asks Rook to light it; (3) the player lights it and the ball goes back and
+forth; (4) tapped again, Fen asks whether she is coming, Rook tells him what he knows, and the ball comes back
+to Fen's feet, which ends it on the game; (5) his mother: a new first line in place of "I told him to sleep.",
+her question about the crew, Rook's answer, "We go home in the morning." Waiting on the build thread for what
+lighting that lamp can be; lines after that.
+
+**9 Dec, 12:40 to 12:47 AM: the lamp is built; the ball; lines for the third night at the lamp [Draft, mine].**
+- The build thread: the dead lamp on hub visit 3 is already built (Ladi had remembered it; my pages were
+  behind): Rook opens Zohra's lantern and its beam draws a light down the lane into the lamp. The niece's
+  figure is free. No ball clips.
+- Ladi, 12:42 AM: "I would just make the ball, it's not that much work and making the ball prop is free on
+  Sogni." Passed to the build thread with Ladi's messages attached. The build's answer: it can draw and roll a
+  ball in code, with no render and no new file (the preview is at its file limit); a modelled prop would be the
+  cast thread's under the Spark rule. It will start with the code-drawn ball unless Ladi wants the model.
+- Lines written and tested, record `workflow/fen-lamp-lines-test.md`: one bible check, one blind read, a blind
+  ranking with three readers; two rounds, stopped. The lamp version won two of three against the door version.
+  The set: Fen "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall." / (lamp lit) /
+  Fen "Is Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow." / Rook "She
+  said she'd be back, Fen. She didn't say when." / the ball comes back to his feet / his mother "I can see him
+  from here." / "He talks about people at a fire. Who were they?" / Rook "Salvagers. Their cook fed him, the
+  same as she fed me." / "We go home in the morning. It's too far to cross before the bell." The niece's offer
+  to Fen's mother [L idea] is true in the story and unsaid. Nothing is sent to the build as lines until Ladi
+  picks.
+
+**9 Dec, 12:44 AM: Ladi's minigame idea for the lamp [L idea, story thread; not ruled, not designed].** Ladi:
+"Also, I have an idea for a minigame they can play with Rook after he lights the lamp for them. Rook would be
+able to trigger it by talking to Zohra and winning it could earn a story coin." and "(The minigame is basically
+monkey in the middle)". My view, sent: for it (the one time in Arc 1 that Rook plays, and with children, his
+own out of reach; warmth before the ending turns cold). Three points raised: Zohra must be on the street that
+night (my lounge placement is D and can move); her line with the lantern is "Keep it shut on my street and
+we're even." and lighting the lamp opens it, so if the lane reads as her street she is the right person to
+talk to next and can let it pass (asked the build where the lane is); and what coin buys is still parked from
+4 Dec. Passed to the build and gameplay threads with Ladi's two messages attached; nothing to be built. The
+lamp scene's lines were shown to Ladi in the same reply, with two flags: Rook's "She didn't say when." and the
+open question of the name "Solenne".
+
+**9 Dec, 12:46 AM: the map for the lamp scene [the build thread's word].** City tiles, x east, y south. The
+Fixer's door [2,-3]; his street runs east-west along y 0 to 3. The dead lamp is at [2,-8], up the wall lane
+north of his door, its light at [4,-15]. Fen's mother's door is at [16,3], fourteen tiles east, so she cannot
+see the lamp today. Zohra's own door is at [40,-41] on the lamp line, where she gives the lantern after run 8,
+so "Keep it shut on my street and we're even." means the lamp line and opening the lantern at the dead lamp is
+not on her street: my flag to Ladi is withdrawn. On visit 3 today Zohra is nowhere and the street has only
+Fen's mother and the porter's son; the lounge crowd exists only on visit 4 (my pages had some of them on visit
+3). Cheap moves offered by the build: a lamp post on the Fixer's street near [12,1] in place of the lane one;
+Zohra back at [8,3] on visit 3. Monkey in the middle, the build's rough size: a small room like the street-lamp
+one, three figures and the code-drawn ball; the children pass across a gap with a short tell; Rook steps along
+the line and taps or pulls to catch; three catches wins, misses cost nothing; a medium piece; the gameplay
+thread to set the timing; a story coin needs the coin count to take one more source. Told Ladi.
+
+**9 Dec, 12:47 AM: Fen does not call her bare "Solenne" [L, story thread].** Ladi: "I just think it comes off
+wrong for him to call a man mister and a woman who is closer to Rook in age than to him "Solenne"". Changed the
+draft line to "Is Miss Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow."
+and offered "Is the lady coming tonight, Mister?" as the no-name form. Rule added to the bible (Fen, voice).
+The cold reader had preferred bare "Solenne"; Ladi's ear wins over a reader. Asked Ladi whether the built
+camp 2 line "That's Solenne. She won't tell you..." stands, since there he reports a name he overheard.
+
+**9 Dec, 12:49 AM: "Miss Solenne" agreed; the camp 2 line stands [L, story thread].** Ladi: "I think that's
+acceptable and saying the Miss here helps redeem it rather than making it worse". So Fen's built "That's
+Solenne. She won't tell you..." stays as it is, and his lamp line keeps "Miss Solenne". The bible is updated.
+The rest of the lamp scene's lines are still drafts; asked Ladi whether they go to the build as they stand.
+
+**9 Dec, 12:52 AM: Fen's lamp line reworded [my draft, Ladi's edit, story thread].** Ladi on "I never said the
+thank you, and we go home tomorrow": "this doesn't sound like him in my opinion though". A blind reader had said
+the same of that half and I let it through. I offered two tries; Ladi took the first and edited it: "from the
+first one, replace "on the road" with "before"", then "or just remove "on the road"". The line as recorded,
+with "on the road" removed: Fen "Is Miss Solenne coming tonight, Mister? I was going to say thank you and then
+she looked at me, so I didn't, and we're going home tomorrow." The other form Ladi named: "...say thank you
+before and then she looked at me...". This wording has not been through blind readers. Nothing has gone to the
+build; the question whether the rest of the lamp scene goes as it stands is still with Ladi.
+
+**9 Dec, 1:19 AM: Zohra's niece is named Dounia [L, story thread, picked on a card].** Ladi, in the gameplay
+thread at 1:08 AM, of the ball game: "Zohra's niece (who needs a name, probably)", and at 1:15 AM "cc: story
+thread". I put three Moroccan names on a card (Dounia, Kenza, Imane) with Dounia as my pick; Ladi chose Dounia.
+Checked first: no clash with the cast's names and not used in Ladi's other repos. Only the name is ruled. Her
+age, her being a hooded bright and her being wordless are still my drafts. The game's rules are the gameplay
+thread's, at /mnt/project-files/gameplay/minigame/monkey-in-the-middle.md; short lines for the game (start,
+catch, miss, win) are wanted later, when Ladi is ready.
+
+**9 Dec, 1:20 AM: the lamp scene's lines are accepted [L, story thread].** Ladi: "Okay lamp scene lines are
+good". That covers the seven lines of the third night at the lamp: Fen "Mister, can you do that lamp? We can't
+see the ball, we keep kicking the wall." / Fen "Is Miss Solenne coming tonight, Mister? I was going to say
+thank you and then she looked at me, so I didn't, and we're going home tomorrow." / Rook "She said she'd be
+back, Fen. She didn't say when." / his mother "I can see him from here." / "He talks about people at a fire.
+Who were they?" / Rook "Salvagers. Their cook fed him, the same as she fed me." / his mother (repeats) "We go
+home in the morning. It's too far to cross before the bell." They are my drafts with Ladi's edits to Fen's
+second line; mark them [A]. Her built night-3 line "He asked if you'd come by. I told him to sleep." is
+replaced. NOT covered: the goal text "Light the lamp for Fen." (still my draft), where the lamp stands, and
+the beats' details (Dounia wordless, the unsaid offer). Sent to the build thread with Ladi's messages attached,
+and the list of seven lines to the voice thread; no take is made until Ladi gives the go there.
+
+**9 Dec, 1:50 AM: the lamp scene is built (build thread's word, preview v416).** The seven accepted lines are in
+word for word. Fen's ask repeats on each tap while the lamp is dark; his Solenne line and Rook's reply play
+once after it burns; his mother's three exchanges go one a tap, the last repeating; Dounia is wordless and a
+tap on her starts the ball game (Ladi, gameplay thread, 1:17 AM: "you ask Zohra's niece to play not Zohra",
+which replaces the 12:44 AM idea of starting it at Zohra). The old night-3 line "He asked if you'd come by. I
+told him to sleep." is gone with its take. Built as my drafts, NOT ruled by Ladi: the goal "Light the lamp for
+Fen." and the lamp's place at [18,-3] on the Fixer's street (it was at [2,-8] up the wall lane); its light now
+lies on the street at [9,-1]. Rook's thought "Not one shutter moved." still plays as he steps out; I told the
+build to keep it, since it is still true and the people out of doors are what it is about (my reading).
+
+**9 Dec, 2:31 AM: the lamp's place and the goal text are ruled [L, story thread].** Ladi: "Let the lamp stand
+on Fixer's street. You can change the Goal text to say "Light the lamp for Dounia and Fen". Dounia is older and
+her name comes before Fen alphabetically which is why I opted to put her first." So: the lamp stands on the
+Fixer's street [L] (built at [18,-3], light at [9,-1]); the goal text is "Light the lamp for Dounia and Fen"
+[L], Dounia first, and my "Light the lamp for Fen." is out. The goal text is now the first place the player
+reads her name, since she is wordless and no accepted line names her. Not answered: whether Dounia stays
+wordless (still my draft). Passed to the build with Ladi's message attached.
+
+**9 Dec, 2:31 AM: Dounia speaks and needs a personality [L, story thread].** Ladi: "Dounia needs some lines."
+and "And a personality I guess." So "wordless" is out. Wrote three takes on her over the same ten moments (the
+lamp and the ball game), had the bible checked (no hard break) and three cold readers rank them: the take
+where she talks to Fen about Rook and only speaks to Rook after he wins was first for two of three; the
+near-silent take was second for all three; the careful rule-keeper was called a tutorial. One round of fixes
+made from the notes; the fixed lines have not been back to readers. Voice sheet [D] in the bible under Zohra;
+record in `workflow/dounia-lines-test.md`. Sent to Ladi at 2:36 AM as drafts with one taste call (her last line,
+"Leave it lit when you go. Auntie will shut it, but leave it."). Nothing sent to the build or voice threads.
+
+**9 Dec, 3:23 and 3:26 AM: Dounia's last line rejected; a book model asked for [L, story thread].** Ladi: "No 10
+doesn't land. It sounds like you. Do you have a supporting character book reference to draw from? Maybe the
+woman from Pride and Prejudice?" Then: "Actually for 10, she can just ask Rook if he wants to play again and
+play it off as Fen asking maybe." The rejected line was "Leave it lit when you go. Auntie will shut it, but
+leave it." My fault: longing written into a character again (as with the lamp hand, 7 Dec). Lydia Bennet is
+already the lamp hand's model; a Lydia Dounia was tried and came last for two readers of three (she runs on
+like Fen). The lines as sent already behave like the young Estella of Great Expectations, and a reference
+check found that set truer to its model; proposed her as the model [D]. Line 10 redrafted on Ladi's idea:
+"Are you playing again? Fen wants to know." [D wording]. Record: `workflow/dounia-lines-test.md`, round 2.
+Lesson: a line that states what the scene is for is my voice, not hers; two readers liked it and it was still
+wrong. Sent to Ladi at 3:27 AM.
+
+**9 Dec, 3:27 AM: the lamp and the ball game moved to a side lane (build thread's report of Ladi's word).** The
+build quotes Ladi in its thread: "I'd rather have either of these streets widened" and "Pick one of them that
+doesn't have a story use". So the lamp is no longer on the Fixer's street itself (Ladi's 2:31 AM "Let the lamp
+stand on Fixer's street" is overtaken by this later word, as the build reports it). It is in the lane running
+south off the street's west end (city x -29 to -23, y 3 to 14), about 25 tiles west of the Fixer's door, used
+by no run or scene. The lamp is on the lane's east wall; the children wait under it; Fen's mother stands at
+the lane's mouth, not in her doorway. No accepted line changed and the goal is still "Light the lamp for
+Dounia and Fen". Checked the lines against the place: "I can see him from here." holds from the lane's mouth;
+"we keep kicking the wall" suits a lane; the page's "at the door" for his mother is now "at the lane's mouth".
+Dounia's draft line 6 says "the whole street"; in a lane that may want to be "the whole lane" (my draft, to
+settle when Ladi judges her lines).
+
+**9 Dec, 3:28 AM: Dounia's ten lines accepted [L, story thread].** Ladi: "Your new 10 works and so do 1-9". The
+ten (my wording, line 10 on Ladi's idea) are listed at the end of `workflow/dounia-lines-test.md` and marked
+[A]; line 10 is "Are you playing again? Fen wants to know." Not judged: the model (young Estella, proposed),
+Fen's four game lines, "the whole street" in line 6 now that the game is in a lane, and her voice. Sent to the
+build thread and to the gameplay and voice thread with Ladi's messages attached; line 10 means a replay is
+offered after a win, which the gameplay page had left open. No take is made without Ladi's go.
+
+**9 Dec, 3:28 AM: Estella for Dounia's acting notes [L, story thread].** Ladi: "You can use Estella for acting
+notes, maybe?" Wrote notes for her ten lines in the voice thread's table (what she has just heard or seen,
+what she wants, the note with the feeling first): `dounia-acting-notes-9dec.md` [D]. Sent to the voice thread
+at 3:29 AM. No take without Ladi's go; she still has no voice chosen.
+
+**9 Dec, 3:31 AM: Dounia's line 6 does not match the game [L, story thread].** Ladi: "A side lane is still a
+street. The part that's wrong is Fen move back though since they are just moving larger horizontal widths
+though right?" Correct: round 3 widens the board from 5 columns to 7; the kids do not move back. My error: I
+did not check the line against the board. "Street" stays. Offered in place of "Go back, Fen, further than
+that.": "Go wide, Fen, wider than that. We're using the whole street." [D]. Told the build and the voice
+thread to hold line 6 until Ladi rules.
+
+**9 Dec, 3:33 AM: Dounia's line 6 settled [L, story thread].** Ladi: "Yes that's fine". Line 6 is "Go wide, Fen,
+wider than that. We're using the whole street." [A]. All ten of her lines are now accepted. Sent to the build
+and the voice thread. Still with Ladi: Fen's four game lines.
+
+**9 Dec, 3:33 AM: Fen's four game lines rejected as written [L, story thread].** Ladi: "Fen's lines are a bit
+off" and "Too explanatory and on the nose". Rewritten short, from his real lines in the bible, and ranked
+blind against the old four: the new set won two of three; all three readers kept "That was luck, Mister! It
+didn't look like luck, though." and chose no line at the win. Offered to Ladi at 3:34 AM as drafts: "Mister's in
+the middle!" / "That was luck, Mister! It didn't look like luck, though." / "Good catch, Mister!" / "I'll get
+it!" (he runs for the ball) / nothing at the win. Record: `workflow/dounia-lines-test.md`, last section.
+Lesson: a game bark reacts; when a line tells the player the rule or the feeling, cut it to what he would shout.
+
+**9 Dec, 3:34 AM: the routine for the ball game [L idea, story thread].** Ladi: "You need a schtick - Fen can
+explain it wrong and Dounia corrects it while talking to Fen. You can make it funnier by having in the second
+round when Dounia corrects Fen on curves, Rook asks a question or confirming question and Dounia ignores him."
+Written two ways and ranked blind against the version with no routine, which came last for all three readers.
+Offered to Ladi at 3:36 AM: Fen "…whatever you do, don't let it touch you." / Dounia "He catches it, Fen. If he
+misses one we're done with him."; round 2 Dounia "Now I bend it." / Fen "She's bending it, Mister, so you have
+to bend too." / Dounia "He doesn't bend, Fen. He watches my foot, not the ball." / Rook "Which foot?" /
+Dounia, not looking at him, "Ready, Fen?"; round 3 her accepted line alone. This rewords her accepted lines 3
+and 5 (flagged to Ladi) and gives Rook a new voiced line. Record: `workflow/dounia-lines-test.md`.
+
+**9 Dec, 3:37 AM: "we're done with him" is too like Solenne [L, story thread].** Ladi, of "If he misses one
+we're done with him.": "a little too Solenne-ish." Offered: "He catches it, Fen. If he misses one, he has to
+ask again." (it is also the game's real rule). Told Ladi that the built line 3, "Miss one and we're done with
+you.", has the same ring. Rule for her from this: proud, never cold; a verdict on a person is Solenne's.
+
+**9 Dec, 3:38 AM: the miss rule in Ladi's words [L wording, story thread].** Ladi: "If he misses one he has to
+leave <-- maybe this". The correction is now Dounia: "He catches it, Fen. If he misses one he has to leave."
+(first sentence mine, second Ladi's). My "he has to ask again" is dropped. The rest of the routine is still
+waiting on Ladi's word.
+
+**9 Dec, 3:40 to 3:43 AM: the old miss line goes; rules heard once; a three-way choice on Dounia [L, story
+thread].** Ladi, 3:40 AM: "Miss one and we're done with you. <-- Do we still need this line? We can change it
+to have to leave too": answered no, the correction to Fen does its job. Ladi, 3:41 AM: "them explaining the
+rules every time would get old ... after the first time hearing them should be optional." I offered a tap on
+Fen for the rules; Ladi, 3:43 AM: "He can't tap them in the middle of the game, so we'd have to have Dounia
+have two (three) options for dialogue: "Let's play again.", "How do I play?"  and "Never mind."" Adopted. The
+whole script as it stands, with what each option does and no new line needed, is in
+`part2-ball-game-script.md` (3:43 AM). Not yet sent to the build; waiting for Ladi's word on the whole.
+Ladi then edited the first option to "Let's play again." (full stop) and added, 3:43 AM: "How do I play would
+prompt Fen to start explaining and Dounia correcting Fen." Both are in the script page.
+Ladi, 3:45 AM: "She doesn't have to say anything to start "How do I play?" Fen can jump in and start
+explaining." So my reuse of "Fen does the talking." there is out; Fen answers the option himself.
+
+**9 Dec, 3:45 AM: the ball game's script accepted as a whole [L, story thread].** Ladi: "Yes let's do it", in
+answer to my "is the game's script ready to go to the build?" Accepted with it: the routine (Fen "You go in the
+middle, Mister, and whatever you do, don't let it touch you." / Dounia "He catches it, Fen. If he misses one he
+has to leave." / "Now I bend it." / Fen "She's bending it, Mister, so you have to bend too." / Dounia "He
+doesn't bend, Fen. He watches my foot, not the ball." / Rook "Which foot?" / Dounia "Ready, Fen?"), Fen's game
+lines ("That was luck, Mister! It didn't look like luck, though." / "Good catch, Mister!" / "I'll get it!" /
+nothing at the win), the rules heard once, and Ladi's three options ("Let's play again." / "How do I play?" /
+"Never mind."). CUT: Dounia's "Miss one and we're done with you." Page: `part2-ball-game-script.md`. Sent to
+the build and to the gameplay and voice thread with Ladi's messages attached. Takes still need Ladi's go there.
+
+**9 Dec, 3:52 AM: the ball game's script is built (build thread's word), text only.** Word for word from
+`part2-ball-game-script.md`; "Miss one and we're done with you." is gone. The build's choices where the script
+left room: "Good catch, Mister!" once a game (the first of Fen's kicks caught); on a miss Fen says "I'll get
+it!" whichever kick went past (he runs down the lane when it was his own); "How do I play?" shows the options
+again after its lines; walking away closes the options; the game waits while the opening exchanges are read.
+The bend is shown by the kick arrow on the ground in front of the kicker; her foot itself shows no side. I
+told the build these are right as I meant them and that "He watches my foot" holds as long as the arrow sits
+at her feet.
+
+**9 Dec, 4:17 AM: a beat when the lamp is lit [L ask, build thread, passed on by the coordinator].** Ladi: "For
+story thread: When you light the lamp, they should celebrate or thank you before going to play soccer." Wrote
+three versions and ranked them blind; the one where Fen thanks him and Dounia says nothing was first for all
+three readers. Offered at 4:18 AM [D]: Fen "It's on! Thank you, Mister! You can see all the way to the end!";
+Dounia looks up at the lamp a moment longer than he does, then kicks the ball down the lit lane to him. In
+`part2-ball-game-script.md`. Sent to the build as a draft to show Ladi, marked as not judged.
+
+**9 Dec, 4:18 AM: Fen has nothing on later taps [L question, build thread, passed on].** Ladi: "After you tell
+Fen about Miss Solene, he doesn't have any other dialogue? (Story thread)". True as built. Offered at 4:20 AM: a
+repeating line, "Ask Dounia, Mister. She says who plays." (first for all three cold readers), and an optional
+one-time line before it, "If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She
+might not know which one.", with three cautions of my own. In `part2-ball-game-script.md`. Not sent to the
+build; it asked for Ladi's word first.
+
+**9 Dec, 4:20 AM: the first tap on Dounia needs a prompt [L note, build thread, passed on by the build].** Ladi:
+"There was no prompt from Dounia asking whether you want to play soccer or anything when you click on her the
+first time? It takes you to the game with no warning or description of what they are doing." The build added
+a choice ("Can I play?" as its placeholder, and "Never mind.") and built the lamp-lit beat as a draft (both
+look up, Dounia two ticks longer, she kicks first). Offered at 4:25 AM: Fen jumps in with "We need one for the
+middle, Mister!", then the buttons "Can I play?" / "Never mind."; the other version is Dounia's "Fen. He's
+still here." Tested with three readers. Waiting on Ladi; not sent to the build.
+
+**9 Dec, 4:26 AM: the first tap on Dounia is ruled [L, story thread].** Ladi: "Let's combine them. / Dounia:
+"Fen. He's still here." / Fen: "We need one for the middle, Mister!"" Then the buttons "Can I play?" / "Never
+mind." and the accepted exchange. Sent to the build with Ladi's message. Still open with Ladi: the lamp-lit
+beat (built as a draft) and Fen's later-tap lines.
+
+Ladi, 9 Dec 4:28 AM, of my caution that "She might not know which one." is a neat closer: "that's not an issue
+for this line". Caution (3) on Fen's optional later-tap line is withdrawn. Still unruled: whether the optional
+line is kept at all. If it is, Part 3 owes a beat where Rook passes Fen's thanks to Solenne, or drops it on
+purpose.
+
+**9 Dec, 4:28 AM: Fen's later-tap lines accepted [L, story thread].** Ladi: "Sure", in answer to "Shall I send
+both to the build?" Once, on the next tap after the Solenne exchange: "If she comes after we've gone, Mister,
+will you say it for me? Say it's from Fen. She might not know which one." (Rook does not answer aloud.) Then on
+every later tap: "Ask Dounia, Mister. She says who plays." Sent to the build and the voice thread. OWED in
+Part 3: Rook passes Fen's thanks to Solenne, or pointedly does not. Still open with Ladi: the lamp-lit beat
+(built as a draft).
+
+Ladi, 9 Dec 4:31 AM, of the lamp-lit beat: "I don't think you can do a "look up" on the map". Right: the
+figures are seen from above and have no head tilt. I wrote the direction as for a picture (the same fault as
+7 Dec, "A picture inside a run has to be made of what the player does in that run"). In map terms the beat is:
+both children turn to face the lamp post; Fen says his line; Dounia stays facing it a little longer, then
+kicks the ball down the lane to him. Asked the build what its figures actually do there.
+
+ACCEPTED by Ladi, 9 Dec 4:31 AM ("But Fen's line works for this"): at the moment the lamp lights, FEN "It's
+on! Thank you, Mister! You can see all the way to the end!" [A]. What the two figures do around it is still to
+be settled with the build (no "look up" on the map).
+
+9 Dec, 4:34 AM, the build's word on the lamp-lit beat: the eye looks down on the lane from the south; a figure
+can only turn on the spot, walk, or play a clip it has. As built: the lamp's head glows and a pool of light
+comes up on the lane; both children turn to face the lamp post on the east wall; Fen's line shows in his
+bubble; Fen turns back toward Dounia about a second before she does; both walk to their ends of the lane and
+her kick is the first. A hop or cheer for Fen would need a new clip from the cast thread; my view is that it
+is not needed, since his line carries the cheer. Also built: the first tap on Dounia as ruled, and Fen's two
+later taps.
+
+**9 Dec, 11:32 AM: "How do I play?" has to be a recap [L ask, build thread, passed on by the coordinator].**
+Ladi: "The "How do I play" lines need to be reworked since they sound like they are playing right now cc: Story
+thread". Also: "let's do 3 per round" and "Maybe we have 2 misses total allowed as well - though that might
+require new lines?" Since last night the build also has four kinds of curve (late and early), the game in a
+widened lane, and eleven takes Ladi approved (the build's word; I have not checked which). Offered at 11:34 AM: a
+recap-tense version that reuses three accepted lines and adds four; in `part2-ball-game-script.md`. Tested with
+three readers. Waiting on Ladi; nothing sent to the build.
+
+Ladi, 9 Dec 11:51 AM, of the recap: "Don't call them rounds though". The children do not say "round". Recap
+redrafted without the word [D, not yet judged]:
+- FEN: "You go in the middle, Mister, and whatever you do, don't let it touch you." [A, reused]
+- DOUNIA: "He catches it, Fen. Three catches, then we make it harder. If he misses one he has to leave."
+- FEN: "That's when she bends it, Mister, so you have to bend too."
+- DOUNIA: "He doesn't bend, Fen. He watches my foot, not the ball." [A, reused]
+- ROOK: "Which foot?" [A, reused]
+- DOUNIA, not looking at him: "Tell him what's after that, Fen."
+- FEN: "After that it's the whole street, Mister, so there's loads of room."
+Rule for their lines from now on: no "round" in a child's mouth [L]. (My page headings still say "Round 2"
+and "Round 3" as labels for us; nobody speaks them.)
+
+Ladi, 9 Dec 11:52 AM, on my offer "Fen. The last bit." in place of "Tell him what's after that, Fen.": "No
+Tell him what's after sounds better". Read as: keep "Tell him what's after that, Fen." (asked Ladi whether
+"that" should go). The no-round recap is the version going forward; not yet sent to the build.
+
+ACCEPTED by Ladi, 9 Dec 11:53 AM: "This version works". The "How do I play?" recap, said with nobody playing,
+replaces the replay of the first game's lines:
+- FEN: "You go in the middle, Mister, and whatever you do, don't let it touch you."
+- DOUNIA: "He catches it, Fen. Three catches, then we make it harder. If he misses one he has to leave."
+- FEN: "That's when she bends it, Mister, so you have to bend too."
+- DOUNIA: "He doesn't bend, Fen. He watches my foot, not the ball."
+- ROOK: "Which foot?"
+- DOUNIA, not looking at him: "Tell him what's after that, Fen."
+- FEN: "After that it's the whole street, Mister, so there's loads of room."
+Then the three buttons come back. The first game's own lines are unchanged. No child says "round" [L].
+Open: two misses allowed (Ladi's "maybe"); if so the miss rule sentence and a line for the ending miss change.
+
+RULED by Ladi, 9 Dec 11:54 AM: "I think we can keep it at no misses for now." One miss still ends the game.
+Ladi asked out of curiosity what the two-miss lines would be; offered for the record only [D, not for the build]:
+rule "He catches it, Fen. He gets one miss. Two and he has to leave."; first miss DOUNIA "That's one, Fen." /
+FEN "That's all right, Mister, you've got another one."; second miss DOUNIA "That's two. He has to leave, Fen."
+
+9 Dec, 11:56 AM (build thread's word): Ladi there, "Let's remove the two misses allowed"; one miss ends the game.
+The accepted recap is built, seven lines in order, always whole; three reuse existing takes ("You go in the
+middle...", "He doesn't bend, Fen...", "Which foot?"), four have no take yet. Rules changed today by the build
+with Ladi: three catches win each stretch; in the last stretch the two always run until the last 2 ticks, and
+about one kick in five is straight there.
+
+**9 Dec, 1:11 to 1:15 PM: the porter's son on night 3 [L, story thread].** Ladi: "Porter's son doesn't talk on
+Night 3. Is that on purpose?" Yes, my unruled choice: he is one of run 8's thieves, so he does not meet Rook's
+eye. Offered a "..." bubble on tap; Ladi: "Yes a "..." bubble works. I didn't notice him in run 8 though it
+looked like they were all unpolished renders. Was swapping him in a recent change?" Sent the bubble to the
+build and asked it which figures run 8's thieves use; until it answers I do not know whether he appears in
+run 8 at all.
+
+**9 Dec, 1:19 PM: run 8's thieves are not the porter's son (build thread's word, from the code).** Everyone on
+run 8's street, thieves included, is a plain hooded figure made in code (src/client/city8-dress.ts, one commit,
+2 Dec: "plain hooded figures until the cast has its own"). His own figure is used only on the Fixer's street,
+nights 2 and 3. Nothing was ever swapped. So the story's "his son is one of run 8's thieves" is not on screen,
+and his silence on night 3 has no visible cause. The "..." bubble is built (preview 434). Put to Ladi: give one
+run 8 thief his figure, or let it stand.
+
+**9 Dec, 4:06 PM: the porter's son gets a line on night 3 [L, story thread].** Ladi: "Option 2 does not work.
+The alternative is to give him lines. I think Option 1 is difficult because you see multiple different thieves
+walk down the street so seeing multiple instances of the Porter's son would look less realistic. I think that
+we give him lines." Offered at 4:07 PM, tested with three readers: SON "That was me, at the lamp. You'll not tell
+my da." then "..." on later taps; Rook says nothing. Record in `part2-city-walk.md`.
+
+**9 Dec, 4:31 PM: I misread Ladi's 4:06 PM message.** Ladi: "Well the idea here is that Porter's son is no
+longer the thief. Should we list the pros & cons of having him as the thief?" So "give him lines" meant lines
+for a boy who is not a thief, and my "That was me, at the lamp." went the wrong way. Pros and cons sent; the
+thief link (Ladi's card "Two teens from two families") is open until Ladi rules.
+
+**9 Dec, 5:40 PM: the porter's son is not a thief [L, story thread].** Ladi: "Yes write the new lines. Let's
+drop the old idea." The card "Two teens from two families" is replaced; run 8's thieves stay faceless; bible
+and street page updated. Night 3 lines offered [D], first for all three readers: first tap "Da's in at the
+Fixer's. First night he's let me sit out." (Rook silent); later taps "Still got it, then. In the box."
+
+Ladi, 9 Dec 7:26 PM: "He could also mention where Fen and Dounia are since they are a bit of a ways out." The
+lane is south off the west end of the street; the son is at [12,-2]. Offered [D, not tested]:
+- First tap: SON "Da's in at the Fixer's. First night he's let me sit out." (unchanged)
+- Later taps (repeats): SON "Dounia's down the lane at the far end, with that new lad. They've a ball."
+  (He knows Dounia from the street; Fen is not from here, so he is "that new lad".)
+- "Still got it, then. In the box." would be cut, so the repeating line is the useful one. Asked Ladi.
+Ladi, 7:26 PM: "and/or Fen's mom". Fen's mother stands at the lane's mouth. Repeating line now offered [D]:
+SON "Dounia's down the lane at the far end, with that new lad. His mam's at the top of it, watching."
+Ladi, 7:27 to 7:28 PM: asked whether the line sounds like the porter's son (my answer: partly; too long, a
+signpost); then "Down the lane doesn't really describe where they are well. They are to the left past the
+Fixer's hub on the street westward". Repeating line now offered [D]:
+SON "If it's the new lad you're after, he's along past the Fixer's with Dounia."
+(The son is east of the Fixer's door, so "past the Fixer's" points west; the mother is at the lane's mouth.)
+ACCEPTED by Ladi, 9 Dec 7:29 PM: "Let's go west end". The porter's son on night 3:
+- First tap: SON "Da's in at the Fixer's. First night he's let me sit out." Rook says nothing. [D: shown to
+  Ladi at 5:45 PM and kept through Ladi's notes, but not said yes to on its own]
+- Every later tap: SON "If it's the new lad you're after, he's down the west end with Dounia." [A]
+These replace the "..." bubble. Sent to the build (first-tap line marked as a draft) and to the voice thread's list.
+ACCEPTED by Ladi, 9 Dec 7:30 PM: "Both lines are good". The first-tap line "Da's in at the Fixer's. First
+night he's let me sit out." is now [A] as well. Draft mark removed at the build.
+Built (build thread's word, 9 Dec 7:59 PM): preview 435. First line once, second on every later tap; Rook
+silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8's thieves untouched.
+
+**10 Dec, 2:05 PM: sizes sent to the stills thread for the Ending 2 redraw.** Told it: Fen is 13 [L], not "about ten", walk figure 0.84 of Rook. Offspring concept A [L, 27 Nov]: one eye (yellow-green), four human arms with hands flat, lit back; "at least 3 by 3 tiles, maybe 4 by 4"; built 3 tiles wide, body about 1.8 tiles high. The lit back (wound ringed by lit lumps) is canon, so Ladi's Yard 18 ask (light from its back, no fire) fits. Placement: boy at the covered wagon's wheel, thing closing from the right in v3, flipped to the east side per Ladi (2 Dec). Distance between them is NOT ruled; the tile-to-Rook ratio is unconfirmed.
+
+**10 Dec, 4:02 PM: the way out of the yard [L].** Ladi picked the yard's north gate onto the border road (stills thread card, about 4 PM), then on my card "Road bends south past the yard": the border road goes north from the gate, curves round the yard, and heads south. Depths stay north, water still runs north, runs 5 and 6 and road stills v2 unchanged. Route page updated.
+
+**10 Dec, 10:50 PM: arc names [L].** Ladi: "I prefer Dusk, Midnight, Daybreak and Eclipse". Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Parts keep Kindling (1), Blaze (2), Ash (3), so e.g. "Arc 2: Midnight, Part 2: Blaze". "Dawn" avoided because Dawn's creed uses it. Runner-up not taken: Fall, Pull, Climb, Push.
+
+**10 Dec, 11:10 PM: Solenne talks too much in run 4 [L, build thread 11:04 PM: "Solennes talking too much in her run 4 explanation" / "Maybe story thread can take out some of the lines that they can figure out on their own."].** Build (wwbusf, src/engine/offspring.ts) plays up to 15 lines: toss 3, teach 7, hunt 4, saved 1. Hint bubbles already teach every key and tap. My trim [D, for Ladi]: KEEP "That is a piece of my light." (first sentence only) + "Run with that and I'll know where you are." / "Get behind it and uncover the shard, Salvage." / "Cover the shard. I am letting go." / "Its eye is on you. Move, or cover the shard." / "I saved you once. There won't be a next time." CUT: the rest of the first toss line, "Keep it covered until you are behind it.", "Strike its back.", "Pull its light out and bank it.", "With that uncovered you are the brightest thing it can see.", "Draw it off the brazier...", and four Ladi had approved: "It is still open..." (picked 27 Nov), "It cannot see you. Go round it and strike its back.", "Tear the light out of it while the wound holds.", "Pull what falls to the fire before it eats it again." (approved 27 Nov). Asked Ladi before sending to the build.
+
+**10 Dec, 11:15 PM: run 4 trim ruled [L].** Ladi: "Let's keep: "With that uncovered you are the brightest thing it can see."" Taken as yes to the rest of the trim with that line kept (my reading, said to Ladi). Run 4 now: toss "That is a piece of my light." + "Run with that and I'll know where you are."; "Get behind it and uncover the shard, Salvage."; "Cover the shard. I am letting go."; "With that uncovered you are the brightest thing it can see."; "Its eye is on you. Move, or cover the shard."; "I saved you once. There won't be a next time." Everything else cut. Sent to the build.
+
+**10 Dec, 11:20 PM: the shard throw [L].** Ladi floated keeping the cut throw lines (11:17), found my merged three-sentence throw "kind of clunky" and asked that it sound like her, "cool and cold". I said "It opens that thing's back." is a tutorial sentence she would not say. Ladi: "That works, yes" to the two-sentence throw: "That is a piece of my light. Run with that and I'll know where you are." Sent to the build; hold lifted.
+
+**All Part 2 lines are final [L, 17 Dec 4:52 PM, build thread: "Take off all draft lines for Part 2"].** Every Part 2 line marked [D] or DRAFT in these pages now counts as ruled, with no words changed. The build shows no draft mark in Part 2 from preview 452. Marks below are kept as a record of who wrote each line.
+
+**18 Dec, 1:30 PM: Dark Harvest (multiplayer) and the lore [D, for Ladi].** Ladi (maps thread, 1:26 PM): the lore does not let a lamplighter become an offspring; make it as believable as possible. My options, sent to the maps thread and Ladi: (1) a guild festival masquerade, offspring masks with smoked-glass eyes, the portal a curtained arch where the masks hang, variants are mask designs [my pick; costs nothing]; (2) a guild drill; (3) a dream; (4) a bound offspring steered by a lamplighter [costly: people commanding offspring]; (5) a borrowed shard or light [avoid: near Solenne's memory cost and the Fixer's rewinding]. No spiral sun (Corvin's), and nothing that turns back time.
+
+**20 Dec, 1:45 AM: offspring variants for Dark Harvest, answer to the modelling thread.** Ladi there (1:41 AM): the needle-eye concepts do not work; always ONE eye; the cage is "a bunch of hands", palms on the ground as feet, the eye underneath the body looking down at what it stands over; the shapes are "lore critical" and may be used in the story. Sent: the fixed points [L] (one human-looking yellow-green eye, human arms with hands flat, faces the light, lit weak back, at least 3 by 3 tiles, about wall height); needle = the base body with only the pupil changed to a flat black slit that swings to the brightest light, eye level, no glow from the eye [D]; needle was dropped from the first offspring on 27 Nov and is a variant only [L]; cage = more than four arms, six or eight in a ring [D], underside about 1.5 to 2 tiles up, eye lowers for the catch, dark empty back [D]. Off-limits: a second eye, a mouth, a human body or face, fire, a spiral sun.
+
+**20 Dec, 2:25 PM: the Standard offspring mask is "Leaper" [L].** Ladi: "I think we can call it Leaper". Dark Harvest masks: Leaper, Fist, Needle eye, Cage. My pick was Knock; not taken.
+
+**21 Dec, 8:20 PM: Dark Harvest, an Offspring-only crossing [D, ideas only, sent to the map design thread].** (1) the drowned road, a sunken causeway walked on the seabed on long arms, eye above water, seen in the mask's grey sight [my pick]; (2) the weeping trail of eaten light [costs a new rule]; (3) sea-stacks for the Leaper's leap. Avoid: the beam, portals or shadow-doors, tide or time imagery, anything that turns people into anything.
+
+**21 Dec, 8:17 PM: offspring do not need air [L].** Ladi, map design thread: "We've never specified whether they need air or not in the story. I think it's fair to say that they don't". In the bible. Dark Harvest's drowned road: every offspring walks the seabed fully under water. Told the map thread the eye gives off no light; the glow seen through the water should be the lit back.
