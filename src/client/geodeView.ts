@@ -74,6 +74,31 @@ const cube = (color: string) => () => new THREE.Mesh(new THREE.BoxGeometry(1, 1,
 /** Which way each raised ledge lies from the fire. */
 const ledges = (teams: number) => (teams === 2 ? [60, 240] : [45, 135, 225, 315]).map((d) => (d * Math.PI) / 180);
 
+type Step = { x: number; y: number; dx: number; dy: number; /** Its place in the flight: 0 is the foot. */ step: number; of: number };
+/** Every stair tile: which way it climbs, and its place in its flight. */
+function stairTiles(shrine: Shrine): Step[] {
+  const b = shrine.board, out: Step[] = [];
+  b.tiles.forEach((t, i) => {
+    if (t !== Tile.Stair) return;
+    const x = i % b.width, y = Math.floor(i / b.width);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const run = (s: number) => {
+        let n = 1;
+        while (b.tile({ x: x + dx * s * n, y: y + dy * s * n }) === Tile.Stair) n++;
+        return n;
+      };
+      const up = run(1), down = run(-1);
+      if (b.tile({ x: x + dx * up, y: y + dy * up }) === Tile.High && b.tile({ x: x - dx * down, y: y - dy * down }) === Tile.Floor) return void out.push({ x, y, dx, dy, step: down - 1, of: up + down - 1 });
+    }
+  });
+  return out;
+}
+
+/** The height of the middle of every stair tile, by tile index: what someone climbing it stands at. */
+export function geodeStairs(shrine: Shrine, high: number): Map<number, number> {
+  return new Map(stairTiles(shrine).map((s) => [s.y * shrine.board.width + s.x, ((s.step + 0.5) / s.of) * high]));
+}
+
 export class GeodeView {
   readonly root = new THREE.Group();
   /** The painted floor: polished agate, banded in the shape of the star. */
@@ -101,7 +126,7 @@ export class GeodeView {
     const footing = (x: number, y: number) => (raised(x, y) ? H : 0);
 
     this.buildLedges(raised, at, tex);
-    this.buildSteps(each, at, dirs);
+    this.buildSteps(at);
     this.buildShell(ring, raised, dirs, load);
 
     // Tall crystals on the wall tiles; on the boulder tiles, low ones and crates of cut crystal.
@@ -206,24 +231,32 @@ export class GeodeView {
     this.root.add(m);
   }
 
-  /** Steps cut in pale stone. Each flight is one tile deep and climbs straight away from the fire, whichever way its ledge lies. */
-  private buildSteps(each: (use: (x: number, y: number, t: Tile) => void) => void, at: (x: number, y: number) => Tile, dirs: number[]) {
-    const parts: THREE.BufferGeometry[] = [], K = 4;
-    each((x, y, t) => {
-      if (t !== Tile.Stair) return;
-      const a = dirs.reduce((p, q) => (x * Math.cos(q) + y * Math.sin(q) > x * Math.cos(p) + y * Math.sin(p) ? q : p));
-      // Straight steps where the ground below lies to one side only; round the corner where it lies to two.
-      const lowX = at(x - Math.sign(Math.cos(a)), y) === Tile.Floor, lowY = at(x, y - Math.sign(Math.sin(a))) === Tile.Floor;
-      const dx = lowX ? Math.sign(Math.cos(a)) : 0, dy = lowY ? Math.sign(Math.sin(a)) : 0;
-      for (let j = 0; j < K; j++)
-        for (let i = 0; i < K; i++) {
-          const px = (i + 0.5) / K - 0.5, py = (j + 0.5) / K - 0.5;
-          const up = Math.min(dx ? px * dx : 1, dy ? py * dy : 1), step = Math.min(K, Math.floor((up + 0.5) * K) + 1), h = (step / K) * this.high;
-          const g = new THREE.BoxGeometry(1 / K, h, 1 / K);
-          g.translate(x + px, h / 2, y + py);
-          parts.push(tinted(g, new THREE.Color(step % 2 ? "#f0dbe6" : "#dfc4d6")));
-        }
-    });
+  /** The steps: straight flights cut into the ledges, with a stone cheek down each side. */
+  private buildSteps(at: (x: number, y: number) => Tile) {
+    const parts: THREE.BufferGeometry[] = [], K = 3, H = this.high, c = this.shrine.board.center;
+    // Laid with the way up along +x, then turned to its own.
+    const lay = (s: Step, x0: number, x1: number, z0: number, z1: number, h: number, color: string) => {
+      const g = new THREE.BoxGeometry(x1 - x0, h + 0.1, z1 - z0);
+      g.translate((x0 + x1) / 2, (h - 0.1) / 2, (z0 + z1) / 2);
+      g.rotateY(-Math.atan2(s.dy, s.dx));
+      g.translate(s.x - c.x, 0, s.y - c.y);
+      parts.push(tinted(g, new THREE.Color(color)));
+    };
+    for (const s of stairTiles(this.shrine)) {
+      for (let i = 0; i < K; i++) {
+        const n = s.step * K + i + 1, a = i / K - 0.5;
+        // Each tread has a paler nosing, so the steps can be counted from above.
+        lay(s, a, a + 1 / K, -0.5, 0.5, (n / (s.of * K)) * H - 0.005, "#c9a9c4");
+        lay(s, a, a + 0.09, -0.5, 0.5, (n / (s.of * K)) * H, "#fbeef4");
+      }
+      const x = s.x - c.x, y = s.y - c.y;
+      for (const side of [-1, 1]) {
+        if (at(x - s.dy * side, y + s.dx * side) === Tile.Stair) continue;
+        // The cheek runs on a little over the ledge at the top.
+        for (let i = 0; i < K; i++) lay(s, i / K - 0.5, (i + 1) / K - 0.5 + (s.step === s.of - 1 && i === K - 1 ? 0.25 : 0), side * 0.5 - 0.2, side * 0.5 + 0.2, ((s.step * K + i + 1) / (s.of * K)) * H + 0.2, "#e9d2df");
+        if (!s.step) lay(s, -0.72, -0.3, side * 0.5 - 0.27, side * 0.5 + 0.27, 0.62, "#f6e6ee");
+      }
+    }
     if (!parts.length) return;
     const m = new THREE.Mesh(mergeGeometries(parts)!, plain("#ffffff", { vertexColors: true }));
     m.castShadow = m.receiveShadow = true;

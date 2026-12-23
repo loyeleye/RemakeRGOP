@@ -33,6 +33,8 @@ export interface Theme {
   valley?: boolean;
   /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
   quarry?: boolean;
+  /** A broken star fort, which draws its own ground, walls and bastions (bastion.ts). */
+  fort?: boolean;
   /** A hillside observatory round a sunken sundial, with its own ground and kit (observatoryView.ts, models/sundial-court). */
   observatory?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
@@ -567,6 +569,26 @@ export const THEMES: Record<string, Theme> = {
       }
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(3 + i, "#c8f0ff", i * 13, true), 0, 0, 0));
     },
+  },
+  // The new Old Bastion: a ruined star fort at sunset. Its ground, walls and bastions are drawn by bastion.ts.
+  "bastion-star": {
+    name: "Bastion",
+    floor: "old-bastion",
+    grass: "#9a9a4c",
+    soil: "#8a5a3a",
+    rock: "#8c5a45",
+    sky: { zenith: "#3a4a92", sky: "#c98a80", haze: "#f2b98a", below: "#8a6494", stars: 0 },
+    fog: "#e0a884",
+    clouds: "#ffe2c8",
+    hemi: ["#ffe6d2", "#6a5058", 1.15],
+    sun: ["#ffc68a", 2.9],
+    exposure: 1,
+    wall: "rampart",
+    boulder: "boulder",
+    fort: true,
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 3 ? makeTower(size * 0.3, seed) : makeStoneBlock(size * 0.5, seed)),
+    decorate() {},
   },
   "old-bastion": {
     name: "Bastion",

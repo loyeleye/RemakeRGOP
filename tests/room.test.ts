@@ -241,7 +241,7 @@ describe("room", () => {
     c.send({ t: "hello", name: "Cy" });
     const view = () => a.last("room")!.room;
     b.send({ t: "vote", shrine: "glacier-floe" });
-    c.send({ t: "vote", shrine: "old-bastion" });
+    c.send({ t: "vote", shrine: "bastion-star" });
     expect(view().shrine).toBe("glacier-floe");
     a.send({ t: "start" });
     for (let i = 0; i < COUNTDOWN_TICKS + 3; i++) clock.fire();
@@ -257,7 +257,7 @@ describe("room", () => {
     expect([cv().phase, cv().shrine, cv().match.seconds]).toEqual(["results", "glacier-floe", 120]);
     // Back in the lobby the votes of those still here count again.
     c.send({ t: "lobby" });
-    expect([cv().phase, cv().shrine]).toEqual(["lobby", "old-bastion"]);
+    expect([cv().phase, cv().shrine]).toEqual(["lobby", "bastion-star"]);
   });
 
   it("bonfire runs 3 to 20 minutes, and a big bonfire shrine sets its own length until the host picks", () => {
