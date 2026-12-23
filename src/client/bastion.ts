@@ -290,7 +290,7 @@ export class BastionView {
     const wall = (x: number, y: number) => tile(x, y) === Tile.Wall && !(Math.max(Math.abs(x), Math.abs(y)) === RING) && !done.has(`${x},${y}`);
     const lay = (x: number, y: number, dx: number, dy: number, n: number) => {
       for (let k = 0; k < n; k++) done.add(`${x + dx * k},${y + dy * k}`);
-      const parts = n > 1 ? Math.round(n / 1.5) : 1, size = n / parts;
+      const parts = n > 1 ? Math.round(n / 1.9) : 1, size = n / parts;
       for (let k = 0; k < parts; k++) {
         const o = (k + 0.5) * size - 0.5, px = x + dx * o, py = y + dy * o, high = tile(x + 1, y) === Tile.High || tile(x - 1, y) === Tile.High || tile(x, y + 1) === Tile.High || tile(x, y - 1) === Tile.High;
         const onTop = high && Math.min(Math.abs(px), Math.abs(py)) >= 13;
