@@ -6,8 +6,9 @@
 // Used for practice rivals, tests and (later) story-mode opponents.
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
+import { linePlace, trackTile } from "./stagPlan.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
+import { BLOW_FLIGHT, BONFIRE, FOE_ENERGY, blowIn, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
 import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
@@ -135,6 +136,79 @@ function off(game: Game, p: Pt): string {
 }
 
 export function botCommand(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
+  const cmd = decide(game, id, style, rand);
+  return game.blowholes.length ? dodgeBlowhole(game, id, rideBlowhole(game, id, cmd), style, rand) : cmd;
+}
+
+/** How many ticks sooner a blowhole has to get a bot there before it takes one instead of walking. */
+const RIDE_WORTH = 2;
+/** The tick each bot last chose to ride, so that it isn't sent off the vent it is waiting on. */
+const riding = new WeakMap<Game, Map<number, number>>();
+
+/**
+ * On a long walk, take a blowhole when that gets there sooner: walk to the nearest corner of its mouth, wait for it to
+ * blow, and go on from the landing. It is worked out afresh each tick, so a bot whose plans change just walks off again.
+ */
+function rideBlowhole(game: Game, id: number, cmd: Command | null): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me || game.aloft(me)) return cmd;
+  const act = cmd?.action ?? me.action;
+  if (act.kind !== "walk") return cmd;
+  const b = game.board, { every } = game.shrine.gimmicks.blowholes!;
+  const ticks = (from: Pt, to: Pt) => (samePt(from, to) ? 0 : Math.ceil(b.walkPath(from, to).length / 2));
+  const onFoot = ticks(me.pos, act.to);
+  if (onFoot < BLOW_FLIGHT + RIDE_WORTH + 2) return cmd;
+  let best: { to: Pt; cost: number } | null = null;
+  for (const h of game.blowholes) {
+    const step = pt(Math.max(-1, Math.min(1, me.pos.x - h.pos.x)), Math.max(-1, Math.min(1, me.pos.y - h.pos.y)));
+    const stand = pt(h.pos.x + step.x, h.pos.y + step.y), land = pt(h.to.x + step.x, h.to.y + step.y);
+    const there = ticks(me.pos, stand);
+    if (there + BLOW_FLIGHT + RIDE_WORTH > onFoot) continue;
+    // It has to be on the vent by the end of a tick, for the blow on the next one or a later one.
+    const blows = there + 1 + blowIn(game.tick + there + 1, every, h.phase);
+    const cost = blows + BLOW_FLIGHT + ticks(land, act.to);
+    if (cost + RIDE_WORTH <= onFoot && (!best || cost < best.cost)) best = { to: stand, cost };
+  }
+  if (!best) return cmd;
+  if (!riding.has(game)) riding.set(game, new Map());
+  riding.get(game)!.set(id, game.tick);
+  note(game, id, { intent: `ride the blowhole at ${off(game, best.to)}` });
+  if (samePt(me.pos, best.to)) return { ...cmd, action: { kind: "idle" } };
+  return { ...cmd, action: { kind: "walk", to: best.to } };
+}
+
+/**
+ * A vent about to blow under a bot that isn't there for the ride: step off it, or stop short of it. It has the next
+ * step to do it in, because the vent blows before anyone moves on the tick after. Bots miss some, the easy ones more.
+ */
+function dodgeBlowhole(game: Game, id: number, cmd: Command | null, style: BotStyle, rand: () => number): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me || game.aloft(me) || riding.get(game)?.get(id) === game.tick) return cmd;
+  const { every } = game.shrine.gimmicks.blowholes!, b = game.board;
+  const h = game.blowholes.find((o) => blowIn(game.tick + 1, every, o.phase) === 1 && cheb(o.pos, me.pos) <= 3);
+  if (!h) return cmd;
+  const act = cmd?.action ?? me.action, on = (p: Pt) => cheb(p, h.pos) <= 1;
+  const path = act.kind === "walk" ? b.walkPath(me.pos, act.to).slice(0, 2) : [];
+  if (!on(path.at(-1) ?? me.pos)) return cmd;
+  if (rand() < style.sloppiness * (style.wait ? 2 : 1)) return cmd;
+  note(game, id, { intent: "keep off the blowhole" });
+  if (!on(me.pos)) return { ...cmd, action: { kind: "idle" } };
+  // The nearest way off, towards where it was going, or where it can still reach the wisp it was working.
+  const to = act.kind === "walk" ? act.to : null, wisp = act.kind === "staff" ? game.wisps[act.wisp]?.pos : null;
+  let best: { to: Pt; cost: number } | null = null;
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      const p = pt(h.pos.x + dx, h.pos.y + dy);
+      if (on(p) || !b.passable(p, Mover.Walker) || cheb(p, me.pos) > 2) continue;
+      const steps = b.walkPath(me.pos, p);
+      if (steps.length > 2 || !steps.length || !samePt(steps.at(-1)!, p)) continue;
+      const cost = steps.length + (to ? cheb(p, to) : wisp && !b.canSee(p, wisp) ? 5 : 0);
+      if (!best || cost < best.cost) best = { to: p, cost };
+    }
+  return best ? { ...cmd, action: { kind: "walk", to: best.to } } : cmd;
+}
+
+function decide(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
   const me = game.players.find((p) => p.id === id);
   if (!me) return null;
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
@@ -146,6 +220,10 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   }
   if (game.opts.harvest) return harvestCommand(game, me, style, rand);
   if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
+  if (game.stags.length) {
+    const sc = stagCommand(game, me, style, rand);
+    if (sc !== undefined) return sc;
+  }
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
   // solo ones. With a person on the team it always plays along, so they can count on it.
   const team = style.coop ? coopTeam(game, me) : null;
@@ -158,10 +236,10 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (!team) note(game, id, { role: "solo", half: undefined, home: undefined, team: undefined });
   if (style.lapse && rand() < style.lapse) {
     if (!team) note(game, id, { intent: "lapse: a Medium move" });
-    return botCommand(game, id, BOT_MEDIUM, rand);
+    return decide(game, id, BOT_MEDIUM, rand);
   }
   const c = game.board.center;
-  const live = (w: Wisp) => !game.board.inBankZone(w.pos);
+  const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !ridingOff(game, me, w);
 
   // Shove a rival wisp that's about to be banked. In Last light every bank refuels a rival's
   // flame, and a golden wisp is worth 5, so those get shoved from further out.
@@ -1722,6 +1800,63 @@ function waited(game: Game, id: number, style: BotStyle, rand: () => number): Co
 const UNREACHABLE = 0x7fff;
 const bankCache = new WeakMap<Board, { version: number; d: Int16Array }>();
 
+/** In a stag's line and out of this lamplighter's reach: it goes as fast as they can run, so there's no use in chasing it. */
+const ridingOff = (game: Game, me: Me, w: Wisp) => game.stags.length > 0 && game.onStag(w.id) && !game.inReach({ ...me, mode: "pull" }, w);
+
+/** How many ticks ahead a bot looks along the stags' track, and how near the fire (in wisp steps) a wisp must pass to be worth waiting for. */
+const STAG_AHEAD = 10;
+const STAG_NEAR = 9;
+
+/**
+ * Lantern stags: wait by the fire for a wisp of its own guild that a stag is bringing past, and pull it out of the line
+ * where that banks it soonest. Undefined to play on as usual, when a loose wisp is the better bet.
+ */
+function stagCommand(game: Game, me: Me, style: BotStyle, rand: () => number): Command | null | undefined {
+  const b = game.board, W = b.width, bank = bankDistances(b), speed = game.shrine.gimmicks.stags!.speed;
+  const steps = (p: Pt) => bank[p.y * W + p.x]!;
+  // Busy with a pull already.
+  if (me.action.kind === "staff" && me.mode === "pull" && game.wisps[me.action.wisp]?.target && !game.onStag(me.action.wisp)) return undefined;
+  const mates = game.players.filter((p) => p.id !== me.id && p.guild === me.guild);
+  let best: { w: Wisp; t: number; at: Pt; cost: number } | null = null;
+  for (const s of game.stags)
+    s.line.forEach((id, k) => {
+      const w = game.wisps[id]!;
+      if (w.guild !== me.guild || mates.some((m) => m.action.kind === "staff" && m.action.wisp === id)) return;
+      for (let t = 0; t <= STAG_AHEAD; t++) {
+        const at = trackTile(b.center, linePlace(s.i + speed * t, k)), d = steps(at);
+        if (d > STAG_NEAR) continue;
+        // Whoever is nearer to where it passes has it.
+        if (mates.some((m) => cheb(m.pos, at) < cheb(me.pos, at))) continue;
+        // Being there in time counts too, and a wisp in hand is worth more than one to come.
+        const late = Math.max(0, Math.ceil((cheb(me.pos, at) - PULL_REACH) / 2) - t);
+        const cost = t * 1.2 + d + late * 4;
+        if (!best || cost < best.cost) best = { w, t, at, cost };
+      }
+    });
+  if (!best) return undefined;
+  const { w, t, at, cost } = best as { w: Wisp; t: number; at: Pt; cost: number };
+  const loose = game.wisps.some((o) => o.guild === me.guild && !b.inBankZone(o.pos) && !game.onStag(o.id) && steps(o.pos) + Math.max(0, cheb(o.pos, me.pos) - PULL_REACH) <= cost);
+  if (loose) return undefined;
+  // Easy and Medium bots often don't think of it.
+  if (rand() < style.sloppiness * (style.straightOnly ? 2 : 1)) return undefined;
+  const toggleMode = me.mode !== "pull" || undefined;
+  const banks = game.inReach({ ...me, mode: "pull" }, w) && b.inBankZone(simulatePull(b, me.pos, w.pos, 30, game.shrine.gimmicks).end);
+  if (t === 0 && banks) {
+    note(game, me.id, { intent: `stag: pull wisp ${w.id} out of the line` });
+    return { action: { kind: "staff", wisp: w.id }, toggleMode };
+  }
+  const spot = planSpot(game, me.id, me.pos, { ...w, pos: at }, 0, false);
+  if (!spot) return undefined;
+  if (samePt(me.pos, spot)) {
+    if (t === 0) return { action: { kind: "staff", wisp: w.id }, toggleMode };
+    note(game, me.id, { intent: `stag: wait for wisp ${w.id} to come past` });
+    return me.action.kind === "idle" ? (toggleMode ? { toggleMode } : null) : { action: { kind: "idle" }, toggleMode };
+  }
+  note(game, me.id, { intent: `stag: meet wisp ${w.id} from ${off(game, spot)}` });
+  if (me.action.kind === "walk" && samePt(me.action.to, spot)) return toggleMode ? { toggleMode } : null;
+  return { action: { kind: "walk", to: spot }, toggleMode };
+}
+
 /** For each tile, how many wisp steps it is from the brazier rim (going round the archways). */
 export function bankDistances(board: Board): Int16Array {
   const cached = bankCache.get(board);
@@ -2013,7 +2148,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
   if (mates.length === 1 && !bigShrine(game)) return halfCommand(game, me, mates[0]!, rand, style, team.people > 0);
   const board = game.board, W = board.width;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
   const slot = team.bots.indexOf(me.id);
   const home = team.homes[slot];
   const bank = bankDistances(board);
@@ -2182,7 +2317,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const board = game.board, c = board.center, W = board.width;
   const g = game.shrine.gimmicks;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
   // My half: opposite my partner, along whichever axis they're furthest out on.
   let all = halves.get(game);
   if (!all) halves.set(game, (all = new Map()));
@@ -2224,7 +2359,8 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const theirs = (p: Pt) => along(p) * half!.side <= -1;
 
   // The court tiles on my half, inside the archways and off the rim.
-  const inner = Math.min(...game.shrine.rings.map((r) => r.radius));
+  // (With no archways, the ground round the fire is the court: inside the great tree's roots, where there are stags.)
+  const inner = game.shrine.rings.length ? Math.min(...game.shrine.rings.map((r) => r.radius)) : g.stags ? 4 : 5;
   const court: Pt[] = [];
   // Inside the archways; if that's all ice (or too cramped), just outside them too.
   for (const reach of [inner - 1, inner + 2]) {

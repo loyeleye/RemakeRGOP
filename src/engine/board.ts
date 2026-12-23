@@ -72,6 +72,8 @@ export enum Tile {
   Low = 29,
   /** The top of a hill: open floor two levels up, reached only by stairs from high ground (Lighthouse Point's top tier). */
   Peak = 30,
+  /** Sandbar: open ground at low tide. At high tide the round turns it to water, and back (see Gimmicks.sandbars). */
+  Sandbar = 31,
 }
 
 /** The way a slide tile runs downhill, or null for any other tile. */
