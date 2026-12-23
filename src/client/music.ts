@@ -45,6 +45,7 @@ const STAND_IN: Record<string, string> = {
   "misty-moor": "misty-stones",
   "tidepool-tide": "tidepool-steps",
   "glacier-floe": "glacier",
+  "castle-keep": "castle-rise",
 };
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {

@@ -88,11 +88,11 @@ describe("shrine vote", () => {
     conns.forEach((c, i) => c.message(JSON.stringify({ t: "hello", name: "P" + i })));
     const shrine = () => ([...got[0]!].reverse().find((m) => m.t === "room") as Extract<ServerMsg, { t: "room" }>).room.shrine;
     conns[0]!.message(JSON.stringify({ t: "vote", shrine: "glacier" }));
-    conns[1]!.message(JSON.stringify({ t: "vote", shrine: "castle-rise" }));
+    conns[1]!.message(JSON.stringify({ t: "vote", shrine: "castle-keep" }));
     expect(shrine()).toBe("glacier");
-    conns[2]!.message(JSON.stringify({ t: "vote", shrine: "castle-rise" }));
-    expect(shrine()).toBe("castle-rise");
+    conns[2]!.message(JSON.stringify({ t: "vote", shrine: "castle-keep" }));
+    expect(shrine()).toBe("castle-keep");
     conns[2]!.message(JSON.stringify({ t: "vote", shrine: "not-a-shrine" }));
-    expect(shrine()).toBe("castle-rise");
+    expect(shrine()).toBe("castle-keep");
   });
 });

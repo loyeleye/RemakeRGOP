@@ -17,6 +17,7 @@ import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
 import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
 import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
+import { CASTLE_FOUR, CASTLE_THREE, CASTLE_TWO } from "./castleRisePlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { GLACIER_FOUR, GLACIER_THREE, GLACIER_TWO } from "./glacierPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
@@ -175,6 +176,8 @@ export interface Gimmicks {
    * from the centre: a vent blows on the ticks where tick % every === phase.
    */
   blowholes?: { every: number; warn: number; at: [number, number, number, number, number][] };
+  /** A whole castle, drawn by castleView.ts: the high ground is a wall you can walk along. A portcullis someone held up drops once they step out. */
+  castle?: boolean;
   /** Portcullises change every this many ticks: east and west gates open while north and south are shut, then the other way. */
   portcullis?: number;
   /** Side doors (`=`) in a town wall: the north one stands open for this many ticks, then the south one, never both. */
@@ -1150,6 +1153,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "         ....................        ",
       "         ..........",
     ],
+  },
+  {
+    // The redesign of Castle Rise (Ladi, 23 Dec).
+    id: "castle-keep",
+    name: "Castle Rise",
+    blurb: "A castle in the sky, with the fire in its inner yard. The gold gates, east and west, open for 6 seconds, then the blue ones, north and south. The stairs over the wall are always open, and you can pull a wisp over the wall anywhere.",
+    tracedCoast: true,
+    rings: [],
+    many: { three: CASTLE_THREE, four: CASTLE_FOUR },
+    gimmicks: { castle: true, portcullis: 10 },
+    highSpawns: true,
+    farSpawns: { band: [11, 14], share: 0.15 },
+    // Outside a corner wall, where only a few places see it through the gap.
+    alcoves: { spots: CASTLE_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    rows: [],
+    fullRows: CASTLE_TWO.rows,
   },
   {
     id: "night-glade",
@@ -2834,6 +2854,7 @@ export const REPLACED_BY: Record<string, string> = {
   "misty-stones": "misty-moor",
   "blossom-garden": "blossom-lawn",
   "night-glade": "night-wood",
+  "castle-rise": "castle-keep",
 };
 
 /** Is this map on the lobby's list for a room of this many guilds? An old map is not, where its new version seats them. */
