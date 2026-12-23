@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { Tile, pt } from "../src/engine/board.js";
+import { Mover, Tile, pt } from "../src/engine/board.js";
 import { Game, type JoinSpec } from "../src/engine/game.js";
-import { buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { allShrines, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 import { ITEM_PRESETS, cleanItems, defaultItems, matchPreset, MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
 
 /** An empty 27x27 shrine: the brazier in the middle, Dawn starts west, Dusk east. */
@@ -516,6 +516,46 @@ describe("power-ups", () => {
     expect(g.scores[0]).toBe(start + 2);
   });
 
+  it.each([2, 3, 4])("Fetcher: a bug flies straight over water, walls and ledges, there and back, on every map with %i guilds", (teams) => {
+    for (const { id, maxGuilds, gimmicks } of allShrines()) {
+      if (gimmicks.harvest || teams > maxGuilds) continue;
+      const s = shrineFor(id, teams), c = s.board.center, people = Array.from({ length: teams }, (_, k) => ({ id: k + 1, guild: k as 0 | 1, name: `${k}` }));
+      const far = (p: { x: number; y: number }) => Math.max(Math.abs(p.x - c.x), Math.abs(p.y - c.y));
+      const spots = s.spawnField.length ? s.spawnField : s.wispSpawns[0]!;
+      // From each guild's start to the wisp spot on the far side of the fire.
+      for (const p of people) {
+        const g = new Game(s, people, 3, 1, { powerups: true, roundTicks: 5000 }), me = player(g, p.id);
+        const w = g.wisps.find((x) => x.guild === p.guild)!, v = { x: c.x - me.pos.x, y: c.y - me.pos.y };
+        const spot = [...spots].sort((a, b) => (b.x - c.x) * v.x + (b.y - c.y) * v.y - ((a.x - c.x) * v.x + (a.y - c.y) * v.y))[0]!;
+        g.wisps.forEach((x) => x !== w && (x.frozen = 1e9));
+        // (Its night prize would whisk away the one wisp in play.)
+        (g as unknown as { nightPrize(): void }).nightPrize = () => {};
+        g.players.forEach((x) => (x.pos = x.prev = s.starts[x.guild]![0]!));
+        w.pos = w.prev = spot;
+        const way = Math.max(Math.abs(me.pos.x - spot.x), Math.abs(me.pos.y - spot.y)) + far(spot), start = g.scores[p.guild]!;
+        g.bugs.push({ id: 99, guild: p.guild, pos: me.pos, prev: me.pos, wisp: w.id, carrying: false, seen: spot, until: 1e9 });
+        let ticks = 0;
+        // (An offspring wandering its maze breaks a bug it meets, as it should, so there are none here.)
+        while (g.bugs.length && ticks < 400) ((g.eyes = []), g.step(), ticks++);
+        expect([id, teams, p.guild, g.scores[p.guild]! - start]).toEqual([id, teams, p.guild, 1]);
+        // (A map may move the wisp a little while the bug is on its way.)
+        expect(ticks, `${id} ${teams}`).toBeLessThanOrEqual(way + 8);
+      }
+    }
+  });
+
+  it("Fetcher: an orb lost over a wall lands on open ground beside it", () => {
+    const g = game(), w = g.wisps[0]!, at = pt(8, 8);
+    for (const [x, y] of [[8, 8], [7, 8], [8, 7]] as const) g.board.tiles[y * g.board.width + x] = Tile.Wall;
+    w.pos = w.prev = at;
+    const bug = { id: 9, guild: w.guild, pos: at, prev: at, wisp: w.id, carrying: true, seen: at, until: g.tick };
+    g.bugs.push(bug);
+    g.step();
+    expect(g.bugs).toEqual([]);
+    expect(g.board.passable(w.pos, Mover.Wisp)).toBe(true);
+    expect(Math.max(Math.abs(w.pos.x - 8), Math.abs(w.pos.y - 8))).toBe(1);
+  });
+
   it("Fetcher in Bonfire: you pick a tile within your pull's reach, and the bugs set your orbs down there; nothing is banked", () => {
     const g = new Game(openShrine(), duo, 7, 3, { powerups: true, bonfire: true, roundTicks: 1000 });
     g.step();
@@ -543,6 +583,35 @@ describe("power-ups", () => {
     expect(carried.every((w) => w.stirred)).toBe(true);
     // The drop is well away from the fire's four spots on the middle column, so nothing scored.
     expect(g.scores[0]).toBe(before);
+  });
+
+  it("Fetcher in Dark Harvest: you pick a tile, and the bugs bring your orbs there; at a brazier they score", () => {
+    for (const id of allShrines().filter((s) => s.gimmicks.harvest).map((s) => s.id)) {
+      const g = new Game(shrineFor(id, 2), duo, 7, 3, { powerups: true, harvest: true, roundTicks: 5000 });
+      const me = player(g, 1), z = g.braziers.find((b) => b.worth > 0 && (b.home === -1 || b.home === 0))!;
+      const near = (p: { x: number; y: number }, d: number) => {
+        for (let y = p.y - d; y <= p.y + d; y++) for (let x = p.x - d; x <= p.x + d; x++) if (Math.hypot(x - p.x, y - p.y) >= d && g.board.inside(pt(x, y)) && g.board.passable(pt(x, y), Mover.Walker)) return pt(x, y);
+        throw new Error("no ground");
+      };
+      me.pos = me.prev = near(z.pos, 5);
+      // Two orbs lie near enough; the third is across the board, and the bugs leave it be.
+      const mine = g.wisps.filter((w) => w.guild === 0), away = mine[2]!;
+      mine.slice(0, 2).forEach((w, i) => (w.pos = w.prev = near(z.pos, 9 + i * 3)));
+      away.pos = away.prev = z.pos.x < g.board.width / 2 ? pt(g.board.width - 12, g.board.height - 12) : pt(12, 12);
+      give(g, 1, "fetch");
+      g.command(1, { use: {} });
+      g.step();
+      expect(g.bugs, id).toEqual([]);
+      expect(me.items[0]?.kind).toBe("fetch");
+      const start = g.scores[0]! + g.isleTally.reduce((n, t) => n + t.tally, 0);
+      g.command(1, { use: { at: z.pos } });
+      g.step();
+      expect(g.bugs.map((b) => b.wisp).sort(), id).toEqual([mine[0]!.id, mine[1]!.id].sort());
+      for (let i = 0; i < 150 && g.bugs.length; i++) g.step();
+      g.step();
+      expect(g.bugs, id).toEqual([]);
+      expect(g.scores[0]! + g.isleTally.reduce((n, t) => n + t.tally, 0), id).toBeGreaterThan(start);
+    }
   });
 
   it("Fetcher: any pull or push breaks the bug and the orb drops where it is", () => {

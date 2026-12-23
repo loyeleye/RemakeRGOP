@@ -55,12 +55,16 @@ export function quarterTurn(x: number, y: number, quarters: number): [number, nu
   return [x, y];
 }
 
+/** Each end's wheel tile. */
+export const gateWheels = (b: Board, plan: SluicePlan): Pt[] =>
+  sluiceTurns(plan).map((q) => {
+    const [dx, dy] = quarterTurn(...plan.wheel, q);
+    return pt(b.center.x + dx, b.center.y + dy);
+  });
+
 /** Which end's wheel is nearest a tile. */
 export function nearestGate(b: Board, plan: SluicePlan, at: Pt): number {
-  const far = sluiceTurns(plan).map((q) => {
-    const [dx, dy] = quarterTurn(...plan.wheel, q);
-    return Math.hypot(b.center.x + dx - at.x, b.center.y + dy - at.y);
-  });
+  const far = gateWheels(b, plan).map((w) => Math.hypot(w.x - at.x, w.y - at.y));
   return far.indexOf(Math.min(...far));
 }
 
@@ -79,10 +83,7 @@ export function sluiceLayout(b: Board, plan: SluicePlan): SluiceLayout {
       });
     }),
   );
-  const wheels = turns.map((q) => {
-    const [dx, dy] = quarterTurn(...plan.wheel, q);
-    return pt(c.x + dx, c.y + dy);
-  });
+  const wheels = gateWheels(b, plan);
   const spread = (end: number, side: number, key: "from" | "left", seeds: SluiceTile[]) => {
     seeds.forEach((s) => (s[key] = 0));
     for (let k = 0; k < seeds.length; k++) {
