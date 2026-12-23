@@ -47,6 +47,7 @@ const STAND_IN: Record<string, string> = {
   "sundial-observatory": "sundial-court",
   "glacier-floe": "glacier",
   "castle-keep": "castle-rise",
+  "crystal-geode": "crystal-spire",
 };
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {

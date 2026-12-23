@@ -196,6 +196,27 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
     },
   },
+  // The new Crystal Spire. Its floor, ledges, shell, mirrors and great spire are drawn by geodeView.ts.
+  "crystal-geode": {
+    name: "Crystal",
+    floor: "crystal-spire",
+    grass: "#a78bb4",
+    soil: "#8c6f8e",
+    rock: "#776a84",
+    sky: { ...DAY_SKY, haze: "#ecd0ee", below: "#7a7fe0" },
+    fog: "#cdb8ec",
+    clouds: "#fff2fa",
+    hemi: ["#f6e6ff", "#7a6080", 1.1],
+    sun: ["#fff1e2", 2.8],
+    exposure: 0.95,
+    wall: "crystal",
+    boulder: "smallcrystal",
+    particles: "sparkles",
+    scatter: (size, seed) => makeCrystals(size, "#ff7ad9", seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
+    },
+  },
   "cascade-falls": {
     name: "Cascade",
     floor: "cascade-falls",

@@ -17,6 +17,7 @@ import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
 import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
 import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
+import { GEODE_FOUR, GEODE_THREE, GEODE_TWO } from "./crystalSpirePlan.js";
 import { SUNDIAL_COURT_FOUR, SUNDIAL_COURT_THREE, SUNDIAL_COURT_TWO } from "./sundialCourtPlan.js";
 import { CASTLE_FOUR, CASTLE_THREE, CASTLE_TWO } from "./castleRisePlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
@@ -197,6 +198,8 @@ export interface Gimmicks {
   stags?: Stags;
   /** The walled garden (gardenPlan.ts). For show only: how it is drawn, and a burst of petals from the fire now and then as a wisp is banked. */
   garden?: boolean;
+  /** The inside of a split-open geode, drawn by geodeView.ts. Looks only: the mirrors play as they do anywhere. */
+  geode?: boolean;
   /**
    * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
    * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
@@ -922,6 +925,23 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "    ..1....a..................2..    ",
       "   ................",
     ],
+  },
+  {
+    // The redesign of Crystal Spire (Ladi, 23 Dec).
+    id: "crystal-geode",
+    name: "Crystal Spire",
+    blurb: "The inside of a giant geode, split open to the sky. Eight crystal mirrors stand close round the fire: a wisp pulled into one turns a corner and flies straight on, often into the flames. You can still pull straight in between them.",
+    tracedCoast: true,
+    rings: [],
+    many: { three: GEODE_THREE, four: GEODE_FOUR },
+    gimmicks: { geode: true },
+    highSpawns: true,
+    farSpawns: { band: [11, 15], share: 0.15 },
+    // Behind the tall crystals, where only a few places see it.
+    alcoves: { spots: GEODE_TWO.alcoves!, share: 0.1 },
+    wisps: 3,
+    rows: [],
+    fullRows: GEODE_TWO.rows,
   },
   {
     id: "cascade-falls",
@@ -2872,6 +2892,7 @@ export const REPLACED_BY: Record<string, string> = {
   "blossom-garden": "blossom-lawn",
   "night-glade": "night-wood",
   "castle-rise": "castle-keep",
+  "crystal-spire": "crystal-geode",
   "sundial-court": "sundial-observatory",
 };
 
