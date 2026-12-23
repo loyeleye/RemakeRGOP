@@ -6986,6 +6986,14 @@ export class World {
       const patch = [i];
       seen.add(i);
       for (const k of patch) for (const n of [k + 1, k - 1, k + W, k - W]) if (b.tiles[n] === Tile.Wall && !seen.has(n)) (seen.add(n), patch.push(n));
+      // A few tiles of wall are tall rocks, too high for a staff to reach over; a boat takes six.
+      if (patch.length < 6) {
+        for (const k of patch) {
+          const rx = k % W, ry = Math.floor(k / W);
+          put(hash(rx, ry) < 0.5 ? "shore-rock-a" : "shore-rock-b", this.worldX(b, rx), this.worldZ(b, ry), hash(ry, rx) * 6.28, 1.15);
+        }
+        return;
+      }
       const mx = patch.reduce((s, k) => s + (k % W), 0) / patch.length, my = patch.reduce((s, k) => s + Math.floor(k / W), 0) / patch.length;
       put("wreck", this.worldX(b, mx), this.worldZ(b, my), my < c.y ? 0.12 : Math.PI + 0.12, 1.75, 0.07);
     });

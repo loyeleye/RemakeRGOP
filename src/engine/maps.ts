@@ -668,15 +668,17 @@ export const SHRINE_DEFS: ShrineDef[] = [
     spawnBand: [6, 10],
     spawnWet: true,
     rows: [],
-    // Drawn whole at play size, and the same turned half round. Two guilds only until the four-guild board is drawn.
+    // Drawn whole at play size, and the same turned half round. The three rocks by each wreck make a nook: a wisp in it is
+    // ten steps from the islet, but at low tide the end of a sandbar, three steps off, has a clear line in.
+    // Two guilds only until the four-guild board is drawn.
     fullRows: [
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXX......XXXXXXXXXXXXXXXXX",
       "XXXXXXXXXX......##...XXXXXXXXXXXXXX",
       "XXXXXXXXX......####....o.XXXXXXXXXX",
-      "XXXXXXXX...................XXXXXXXX",
-      "XXXXXX......................XXXXXXX",
+      "XXXXXXXX......#............XXXXXXXX",
+      "XXXXXX.........##...........XXXXXXX",
       "XXXXX.......~~~~~~~~~~uu.....XXXXXX",
       "XXXX.......u~~~~~~~~~uuuu.....XXXXX",
       "XXX.o.....uuuu~~~~~~uuuu~~...o.XXXX",
@@ -692,8 +694,8 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "XXXX.o...~~uuuu~~~~~~uuuu.....o.XXX",
       "XXXXX.....uuuu~~~~~~~~~u.......XXXX",
       "XXXXXX.....uu~~~~~~~~~~.......XXXXX",
-      "XXXXXXX......................XXXXXX",
-      "XXXXXXXX...................XXXXXXXX",
+      "XXXXXXX...........##.........XXXXXX",
+      "XXXXXXXX............#......XXXXXXXX",
       "XXXXXXXXXX.o....####......XXXXXXXXX",
       "XXXXXXXXXXXXXX...##......XXXXXXXXXX",
       "XXXXXXXXXXXXXXXXX......XXXXXXXXXXXX",

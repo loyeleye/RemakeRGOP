@@ -673,6 +673,7 @@ describe("game", () => {
     const shrine = shrineFor("tidepool-tide", 2), b = shrine.board, W = b.width, tide = shrine.gimmicks.sandbars!;
     const bars = b.tiles.flatMap((t, i) => (t === Tile.Sandbar ? [pt(i % W, Math.floor(i / W))] : []));
     const flip = (p: Pt) => pt(W - 1 - p.x, b.height - 1 - p.y);
+    const nooks = [pt(15, 5), flip(pt(15, 5))];
     const flooded = () => new Board(W, b.height, b.tiles.map((t) => (t === Tile.Sandbar ? Tile.Water : t)));
     /** Steps from any of `from` to every tile a lamplighter can walk to. */
     const steps = (board: Board, from: Pt[]) => {
@@ -733,8 +734,23 @@ describe("game", () => {
       const board = flooded(), dry = board.tiles.flatMap((t, i) => (t === Tile.Floor ? [pt(i % W, Math.floor(i / W))] : []));
       expect(shrine.spawnField.some((p) => b.tile(p) === Tile.Water)).toBe(true);
       expect(shrine.spawnField.some((p) => b.tile(p) === Tile.Sandbar)).toBe(true);
-      for (const w of shrine.spawnField)
+      for (const w of shrine.spawnField.filter((p) => !nooks.some((n) => samePt(n, p))))
         expect(dry.some((s) => cheb(s, w) <= PULL_REACH && !samePt(s, w) && board.canSee(s, w) && board.inBankZone(simulatePull(board, s, w, 30, {}).end)), `(${w.x},${w.y})`).toBe(true);
+    });
+
+    it("hides a wisp spot behind each wreck that the end of a sandbar can pull from, seven steps short of walking up to it", () => {
+      for (const [k, nook] of nooks.entries()) {
+        expect(shrine.spawnField.some((p) => samePt(p, nook))).toBe(true);
+        const islet = b.tiles.flatMap((_, i) => { const p = pt(i % W, Math.floor(i / W)); return cheb(p, b.center) <= 3 && b.passable(p, Mover.Walker) ? [p] : []; });
+        const walk = steps(b, islet), spot = k ? flip(pt(23, 9)) : pt(23, 9);
+        expect(islet.some((p) => b.canSee(p, nook))).toBe(false);
+        expect(b.tile(spot)).toBe(Tile.Sandbar);
+        expect(b.canSee(spot, nook)).toBe(true);
+        expect(cheb(simulatePull(b, spot, nook, 30, {}).end, b.center)).toBeLessThanOrEqual(cheb(nook, b.center) - 3);
+        expect(walk.get(`${spot.x},${spot.y}`)).toBe(3);
+        const beside = [...walk].filter(([at]) => { const [x, y] = at.split(",").map(Number); return cheb(pt(x!, y!), nook) <= 2 && b.canSee(pt(x!, y!), nook); });
+        expect(Math.min(...beside.map(([, n]) => n))).toBe(10);
+      }
     });
 
     it("an Earth Wall on a sandbar leaves behind whatever the tide has made of it", () => {
