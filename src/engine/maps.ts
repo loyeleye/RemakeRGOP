@@ -1269,9 +1269,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The redesign of Glacier, beside the old one while Ladi tries it.
+    // The redesign of Glacier (Ladi, 23 Dec).
     id: "glacier-floe",
-    name: "Glacier (new)",
+    name: "Glacier",
     blurb: "An ice floe where cutters saw blocks from the glacier. Take the ice slide from your shelf and you skate all the way to the fire, faster than you can run; let go of a wisp on ice and it skates on too. Two sets of steps lead back up.",
     tracedCoast: true,
     rings: [],
@@ -2892,6 +2892,7 @@ export const REPLACED_BY: Record<string, string> = {
   "blossom-garden": "blossom-lawn",
   "night-glade": "night-wood",
   "castle-rise": "castle-keep",
+  glacier: "glacier-floe",
   "crystal-spire": "crystal-geode",
   "sundial-court": "sundial-observatory",
 };
