@@ -33,6 +33,7 @@ import { StagWoodView } from "./stagWood.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
+import { GeodeView } from "./geodeView.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -6109,7 +6110,7 @@ export class World {
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
-    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : th.quarry ? 1.2 : 0.7;
+    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : th.quarry || shrine.gimmicks.geode ? 1.2 : 0.7;
     this.ledged = th.quarry ? ledgeTiles(b) : null;
     this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y, withModel) : null;
     if (this.sluice) {
@@ -6162,6 +6163,12 @@ export class World {
       this.stagWood = new StagWoodView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
       g.add(this.stagWood.root);
       floor.material.map = this.stagWood.ground;
+    }
+    if (shrine.gimmicks.geode) {
+      const geode = new GeodeView(shrine, this.low, HIGH_Y, ring, withModel, tex);
+      g.add(geode.root);
+      floor.material.map = geode.ground;
+      floor.material.roughness = 0.45;
     }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
@@ -6375,7 +6382,7 @@ export class World {
     const tiers: [number, number, number][] = [[0.9, 0.24, -4.5], [2.6, 0.2, -6.5], [4.3, 0.17, -3.6]];
     const fallU = { value: 0 };
     this.timeUniforms.push(fallU);
-    const falls = th.particles !== "embers";
+    const falls = th.particles !== "embers" && !shrine.gimmicks.geode;
     const tierList: { x: number; y: number; z: number; r: number; group: THREE.Group }[] = [];
     // Each island turns its tiers a different way so no two look alike.
     const spin = [...shrine.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) * 0.37;
@@ -6445,8 +6452,8 @@ export class World {
         const p = ring((i / 240) * Math.PI * 2, 0.45);
         curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
       }
-    // (The stags' wood grows right out to the cliff, with no kerb; the garden has its own brick wall.)
-    if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden) {
+    // (The stags' wood grows right out to the cliff, with no kerb; the garden has its own brick wall, and the geode its shell.)
+    if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden && !shrine.gimmicks.geode) {
       const curb = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
         new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
@@ -6455,7 +6462,7 @@ export class World {
       g.add(curb);
     }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden ? 0 : 4); k++) {
+    for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden || shrine.gimmicks.geode ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6470,7 +6477,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !shrine.gimmicks.geode) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null, quarryLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -6720,6 +6727,8 @@ export class World {
         if (this.stagWood && (t === Tile.Wall || isBush(b, y * W + x))) continue;
         // The lit circle's stones, tors and boulders are drawn by its own view.
         if ((t === Tile.Rock || t === Tile.Wall) && shrine.gimmicks.circle) continue;
+        // The geode grows its own crystals, and has its own steps and mirrors (geodeView.ts).
+        if (shrine.gimmicks.geode && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.CrystalA || t === Tile.CrystalB)) continue;
         // The garden plants its own hedges, beds and trees (garden.ts).
         if (t === Tile.Rock && shrine.gimmicks.garden) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
@@ -7011,8 +7020,8 @@ export class World {
     // The height of the ground at the middle: 0 on a level map, the top tier on Lighthouse Point. The fire and its light stand on it.
     const lift = this.groundY(b, c.x, c.y);
     const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
-    // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
-    for (const [r, h] of shrine.gimmicks.harvest ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
+    // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest. The geode has its own.)
+    for (const [r, h] of shrine.gimmicks.harvest || shrine.gimmicks.geode ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.1, h, 72), daisMat);
       d.position.set(cx, h / 2, cz);
       d.receiveShadow = d.castShadow = true;
