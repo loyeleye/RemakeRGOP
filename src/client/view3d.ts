@@ -8269,14 +8269,16 @@ export class World {
   }
 
   /**
-   * A quarry's obstacles. Two walls side by side are the foot of an old crane; any other wall is a tall uncut block.
+   * A quarry's obstacles. Two walls side by side, on their own, are the foot of an old crane; any other wall is a tall uncut block.
    * Boulders are stacks of sawn blocks, and the ones furthest out half-carved lamp posts. Until a model is in, plain
    * blocks stand for it.
    */
   private addQuarryPiece(b: Board, x: number, y: number) {
     const at = (dx: number, dy: number) => b.tile({ x: x + dx, y: y + dy }), wall = at(0, 0) === Tile.Wall;
-    if (wall && at(-1, 0) === Tile.Wall) return;
-    const crane = wall && at(1, 0) === Tile.Wall, far = Math.hypot(x - b.center.x, y - b.center.y) > 13;
+    // The pair's left tile, with nothing else walled round the two: in an alcove's wall, a crane would look like a gap.
+    const pair = (l: number) => at(l, 0) === Tile.Wall && at(l + 1, 0) === Tile.Wall && ![-1, 0, 1].some((dy) => [-1, 0, 1, 2].some((dx) => (dy !== 0 || dx < 0 || dx > 1) && at(l + dx, dy) === Tile.Wall));
+    if (wall && pair(-1)) return;
+    const crane = wall && pair(0), far = Math.hypot(x - b.center.x, y - b.center.y) > 13;
     const name = crane ? "crane" : wall ? "cliff" : far ? "post" : "blocks";
     const group = new THREE.Group();
     group.position.set(this.worldX(b, x) + (crane ? 0.5 : 0), this.ledged?.has(y * b.width + x) ? HIGH_Y : 0, this.worldZ(b, y));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile, cheb, pt } from "../src/engine/board.js";
-import { BOT_HARD, botCommand } from "../src/engine/bot.js";
+import { BOT_HARD, botCommand, simulatePull } from "../src/engine/bot.js";
 import { BLOW_FLIGHT, Game, blowIn, blowholesOf } from "../src/engine/game.js";
 import { blowSamples } from "../src/client/blowholeSfx.js";
 import { shrineFor } from "../src/engine/maps.js";
@@ -182,5 +182,26 @@ describe("the blowholes' sounds", () => {
     // The rumble builds.
     const r = blowSamples("rumble", 24000, 1.8), loud = (a: number, b: number) => Math.sqrt(r.slice(a, b).reduce((t, v) => t + v * v, 0) / (b - a));
     expect(loud(36000, 42000)).toBeGreaterThan(2 * loud(0, 6000));
+  });
+
+  it("sends about one wisp in ten to the walled alcoves by the north and south chasms", () => {
+    const b = shrine.board, c = b.center, nooks = new Set(shrine.alcoves.map((p) => `${p.x},${p.y}`));
+    expect(nooks.size).toBe(2);
+    let all = 0, there = 0;
+    for (let seed = 1; seed <= 400; seed++) for (const w of round(seed).wisps) all++, (there += nooks.has(`${w.pos.x},${w.pos.y}`) ? 1 : 0);
+    expect(there / all).toBeGreaterThan(0.07);
+    expect(there / all).toBeLessThan(0.13);
+    for (const w of shrine.alcoves) {
+      // Seen from two tiles or more off, only a few spots free it, and one near the bridge brings it at least 3 tiles nearer.
+      const good: [number, number][] = [];
+      for (let y = w.y - 10; y <= w.y + 10; y++)
+        for (let x = w.x - 10; x <= w.x + 10; x++) {
+          const p = pt(x, y);
+          if (cheb(p, w) < 2 || !b.passable(p, Mover.Walker) || !b.canSee(p, w)) continue;
+          if (cheb(simulatePull(b, p, w, 30, shrine.gimmicks).end, c) <= cheb(w, c) - 3) good.push([x - c.x, y - c.y]);
+        }
+      const half = w.y < c.y ? 1 : -1;
+      expect(good.map(([x, y]) => [x * half, y * half]).sort().join(" ")).toBe([[4, -7], [5, -7], [6, -6], [6, -7]].join(" "));
+    }
   });
 });
