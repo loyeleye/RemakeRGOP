@@ -5,6 +5,7 @@
 // set it also shoves rival wisps that get close to the rim.
 // Used for practice rivals, tests and (later) story-mode opponents.
 
+import { pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import { linePlace, trackTile } from "./stagPlan.js";
 import type { Gimmicks } from "./maps.js";
@@ -321,6 +322,18 @@ function clearPull(game: Game, from: Pt, to: Pt): boolean {
   return true;
 }
 
+/**
+ * An angle spot (angles.ts) this wisp lies in, undisturbed, and the tile by the torch that a Hard bot pulls it from: the
+ * nearest that works as the board stands. The others don't know the angles and go round.
+ */
+function angleStand(game: Game, me: Game["players"][number], w: Wisp, style: BotStyle, reach: number): { fire: Pt; stand: Pt } | null {
+  if (style.straightOnly || w.holder !== null) return null;
+  const a = game.shrine.angles?.find((q) => samePt(q.at, w.pos));
+  if (!a) return null;
+  const stand = a.stands.filter((p) => pullsIn(game.board, p, a.at, a.fire, reach)).sort((p, q) => cheb(p, me.pos) - cheb(q, me.pos))[0];
+  return stand ? { fire: a.fire, stand } : null;
+}
+
 function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle, rand: () => number): Command | null {
   const soon = !game.bonfireMoving() && game.bonfireNext !== null && game.bonfireMoveIn() <= BONFIRE.warn;
   const ring = soon ? game.bonfireNext! : game.bonfireAt;
@@ -330,7 +343,7 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
   // Keep hold of a wisp already on its way.
   if (me.action.kind === "staff") {
     const w = game.wisps[me.action.wisp];
-    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && clearPull(game, w.pos, me.pos) : inRing(w.pos))) {
+    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && (clearPull(game, w.pos, me.pos) || pullsIn(game.board, me.pos, w.pos, ring, BONFIRE.radius)) : inRing(w.pos))) {
       // Unless it has stopped coming (snagged on a corner): then it is left for this ring.
       const tr = botTraces(game).get(me.id);
       const spot = `${w.id}:${w.pos.x},${w.pos.y}`;
@@ -426,6 +439,15 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
       return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
     }
   }
+  // Knowing the angles: a wisp in an angle spot by this ring comes in from the right tile, with one pull.
+  if (!game.bonfireMoving() || soon)
+    for (const w of mine) {
+      const a = cheb(me.pos, ring) <= 6 ? angleStand(game, me, w, style, BONFIRE.radius) : null;
+      if (!a || !samePt(a.fire, ring) || game.players.some((p) => p.id !== me.id && p.guild === me.guild && cheb(p.pos, a.stand) < cheb(me.pos, a.stand))) continue;
+      if (!samePt(me.pos, a.stand)) return walk(a.stand, `bonfire: to the angle at ${off(game, a.stand)} for wisp ${w.id}`);
+      note(game, me.id, { intent: `bonfire: pull wisp ${w.id} round its stones` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
   const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos)) : undefined;
   if (pull && cheb(pull.pos, me.pos) <= 1) {
     // It has come right up to me and is still outside: I'm on the ring's near edge. Step across the
@@ -1687,6 +1709,17 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     }
   }
   if (!trip) return null;
+  // Knowing the angles: a wisp in an angle spot goes to the brazier the spot is for, from the right tile by it.
+  const angle = trip.j < 0 ? angleStand(game, me, trip.w, style, HARVEST.bank) : null;
+  if (angle && pays.some((q) => samePt(q.pos, angle.fire))) {
+    const { w } = trip;
+    team.claims.set(w.id, { by: me.id, tick: game.tick });
+    if (samePt(me.pos, angle.stand)) {
+      note(game, me.id, { intent: `harvest: pulling wisp ${w.id} round its stones` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
+    return { ...(go(angle.stand, `harvest: to the angle at ${off(game, angle.stand)} for wisp ${w.id}`) ?? {}), toggleMode: fixMode };
+  }
   const { w, z } = trip, forCart = trip.j >= 0;
   my.meet = forCart ? { wisp: w.id, j: trip.j } : null;
   team.claims.set(w.id, { by: me.id, tick: game.tick });

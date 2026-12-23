@@ -5530,6 +5530,20 @@ export class World {
       const cx = Math.round(b.center.x + d.x), cy = Math.round(b.center.y + d.y);
       for (let y = Math.max(0, cy - r); y <= Math.min(H - 1, cy + r); y++) for (let x = Math.max(0, cx - r); x <= Math.min(W - 1, cx + r); x++) used[y * W + x] = 1;
     }
+    // The stones of its angle spots are goods left about the lanes, one sort to each kind of spot.
+    const goods = [["clay-jars", 0.72], ["yards/bales-crates", 0.52], ["yards/column-drum", 0.68]] as const;
+    const sorts = [...new Set((shrine.angles ?? []).map((a) => a.kind))];
+    for (const a of shrine.angles ?? [])
+      for (const p of a.blocks) {
+        const [kit, size] = goods[sorts.indexOf(a.kind) % goods.length]!;
+        withModel(`${id}/${kit}`, (o) => {
+          o.scale.setScalar(size);
+          o.position.set(this.worldX(b, p.x), 0, this.worldZ(b, p.y));
+          o.rotation.y = hash(p.y * W + p.x, 61) * 6.28;
+          sandFoot(o, kit, 0);
+          g.add(o);
+        });
+      }
     const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x] && !inTown(x, y);
     const order = [...fields].sort((p, q) => hash(p, 23) - hash(q, 23));
     const duneMat = sandMat;
