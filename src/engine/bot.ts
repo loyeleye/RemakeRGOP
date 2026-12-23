@@ -220,6 +220,10 @@ function decide(game: Game, id: number, style: BotStyle, rand: () => number = Ma
   }
   if (game.opts.harvest) return harvestCommand(game, me, style, rand);
   if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
+  if (game.sluice) {
+    const cmd = sluiceCommand(game, me) ?? nookCommand(game, me);
+    if (cmd) return cmd;
+  }
   if (game.stags.length) {
     const sc = stagCommand(game, me, style, rand);
     if (sc !== undefined) return sc;
@@ -239,7 +243,8 @@ function decide(game: Game, id: number, style: BotStyle, rand: () => number = Ma
     return decide(game, id, BOT_MEDIUM, rand);
   }
   const c = game.board.center;
-  const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !ridingOff(game, me, w);
+  // (A wisp of ours already afloat on its way to the fire needs nobody.)
+  const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !ridingOff(game, me, w) && !(w.guild === me.guild && game.afloat(w));
 
   // Shove a rival wisp that's about to be banked. In Last light every bank refuels a rival's
   // flame, and a golden wisp is worth 5, so those get shoved from further out.
@@ -2148,7 +2153,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
   if (mates.length === 1 && !bigShrine(game)) return halfCommand(game, me, mates[0]!, rand, style, team.people > 0);
   const board = game.board, W = board.width;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w) && !game.afloat(w);
   const slot = team.bots.indexOf(me.id);
   const home = team.homes[slot];
   const bank = bankDistances(board);
@@ -2317,7 +2322,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const board = game.board, c = board.center, W = board.width;
   const g = game.shrine.gimmicks;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w) && !game.afloat(w);
   // My half: opposite my partner, along whichever axis they're furthest out on.
   let all = halves.get(game);
   if (!all) halves.set(game, (all = new Map()));
@@ -2469,6 +2474,100 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   // 3. Nothing to do: back to my spot beside the brazier.
   if (!samePt(me.pos, home)) return go(home, -1);
   return fixMode ? { toggleMode: true } : me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+}
+
+/**
+ * Sluice gates: run over a wheel when turning it pays. Water sent down a dry channel floats in the wisps lying there,
+ * and leaves the ones in the wet channel behind; both only count if they'll still be there when the bot arrives.
+ */
+function sluiceCommand(game: Game, me: Game["players"][number]): Command | null {
+  const lay = game.sluice!, W = game.board.width;
+  // Mid-pull on a wisp of its own, a bot sees it home first.
+  if (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild) return null;
+  for (const [end, at] of lay.wheels.entries()) {
+    const e = game.sluiceEnds[end]!;
+    if (samePt(me.pos, at) || cheb(me.pos, at) > 16) continue;
+    if (!game.wisps.some((w) => { const t = lay.tiles.get(w.pos.y * W + w.pos.x); return w.guild === me.guild && t?.end === end && t.side !== e.open; })) continue;
+    // By the steps, not as the crow flies: from the grass or a dry channel the ledge is a walk round.
+    const way = game.board.walkPath(me.pos, at), away = way.length, ticks = Math.ceil(away / 2);
+    if (!away || away > 16 || !samePt(way.at(-1)!, at) || e.free > game.tick + ticks) continue;
+    if (game.players.some((p) => p.id < me.id && p.guild === me.guild && p.action.kind === "walk" && samePt(p.action.to, at))) continue;
+    let gain = 0;
+    for (const w of game.wisps) {
+      const t = lay.tiles.get(w.pos.y * W + w.pos.x);
+      if (!t || t.end !== end) continue;
+      const ours = w.guild === me.guild ? 1 : -1;
+      if (t.side !== e.open) gain += ours;
+      else if (t.left > ticks * game.shrine.gimmicks.sluice!.flow) gain -= ours;
+    }
+    if (gain < (away <= 4 ? 1 : 2)) continue;
+    note(game, me.id, { intent: `turn the ${end ? "south" : "north"} wheel` });
+    return me.action.kind === "walk" && samePt(me.action.to, at) ? {} : { action: { kind: "walk", to: at }, ...(me.run ? {} : { toggleRun: true }) };
+  }
+  return null;
+}
+
+/** Steps on foot to the nearest of these tiles, for every tile within `max` of one. */
+function stepsTo(board: Game["board"], from: Pt[], max: number): Map<number, number> {
+  const out = new Map(from.map((p) => [p.y * board.width + p.x, 0])), q = [...from];
+  for (let i = 0; i < q.length; i++) {
+    const p = q[i]!, d = out.get(p.y * board.width + p.x)!;
+    if (d === max) continue;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const n = pt(p.x + dx, p.y + dy), k = n.y * board.width + n.x;
+        if (!board.inside(n) || out.has(k) || !board.canStep(n, -dx, -dy, Mover.Walker)) continue;
+        out.set(k, d + 1);
+        q.push(n);
+      }
+  }
+  return out;
+}
+
+const nookStands = new WeakMap<Game, Pt[][]>();
+/**
+ * Stone folds: for each one, the tiles beside the fire from which a single pull brings its wisp all the way over. (The
+ * channels are left out: they aren't always dry.)
+ */
+function standsFor(game: Game): Pt[][] {
+  let out = nookStands.get(game);
+  if (out) return out;
+  const b = game.board, c = b.center;
+  out = game.shrine.farField.map((spot) => {
+    const stands: Pt[] = [];
+    for (let y = -4; y <= 4; y++)
+      for (let x = -4; x <= 4; x++) {
+        const p = pt(c.x + x, c.y + y);
+        if (cheb(p, c) < 3 || cheb(p, spot) > PULL_REACH || b.tile(p) !== Tile.Floor || !b.canSee(p, spot)) continue;
+        if (cheb(simulatePull(b, p, spot, 30, game.shrine.gimmicks).end, c) <= 5) stands.push(p);
+      }
+    return stands;
+  });
+  nookStands.set(game, out);
+  return out;
+}
+
+/** A wisp of ours lying in a stone fold: pull it through the gap from beside the fire, not the long way round. */
+function nookCommand(game: Game, me: Game["players"][number]): Command | null {
+  if (me.slipped || (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild && game.wisps[me.action.wisp]?.target)) return null;
+  for (const [i, spot] of game.shrine.farField.entries()) {
+    const w = game.wisps.find((q) => q.guild === me.guild && samePt(q.pos, spot)), stands = standsFor(game)[i]!;
+    if (!w || w.holder !== null || !stands.length) continue;
+    // Steps to the nearest stand as the water lies now: the river can make a near one a long way round.
+    const steps = stepsTo(game.board, stands, 6);
+    const far = (p: Pt) => steps.get(p.y * game.board.width + p.x) ?? 99;
+    const mine = far(me.pos);
+    // One of us goes: whoever is nearest, and only if it's close by.
+    if (mine === 99 || game.players.some((p) => p.guild === me.guild && p.id !== me.id && (far(p.pos) < mine || (far(p.pos) === mine && p.id < me.id)))) continue;
+    if (mine === 0) {
+      note(game, me.id, { intent: `wisp ${w.id}: pull it through the gap in the fold` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: me.mode !== "pull" || undefined };
+    }
+    const to = stands.reduce((a, s) => (cheb(s, me.pos) < cheb(a, me.pos) ? s : a));
+    note(game, me.id, { intent: `line up with the gap in the fold for wisp ${w.id}` });
+    return me.action.kind === "walk" && samePt(me.action.to, to) ? {} : { action: { kind: "walk", to } };
+  }
+  return null;
 }
 
 /** A shrine whose wisps appear well out past the court (Old Bastion, Sunwell Terrace). */
