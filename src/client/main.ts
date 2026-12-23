@@ -4,7 +4,7 @@ import type { Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, sandbarsFlooded, tideIn, tideTurnsIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, inLobby, ringNote, shrineById, shrineFor } from "../engine/maps.js";
-import { nearestGate } from "../engine/sluice.js";
+import { gateWheels } from "../engine/sluice.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
@@ -72,7 +72,7 @@ function onServer(m: ServerMsg) {
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
         if (mine && room && m.snap.sluice) {
           const sh = shrineFor(room.shrine, room.teams, room.seed);
-          sluiceSounds(prevSnap, m.snap, nearestGate(sh.board, sh.gimmicks.sluice!, mine));
+          sluiceSounds(prevSnap, m.snap, gateWheels(sh.board, sh.gimmicks.sluice!), sh.board.center, mine.x, mine.y);
         }
         if (mine && room) {
           const sh = shrineFor(room.shrine, room.teams, room.seed), blow = sh.gimmicks.blowholes;
