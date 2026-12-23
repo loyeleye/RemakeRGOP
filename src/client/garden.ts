@@ -200,7 +200,7 @@ export class GardenView {
       this.last = k.tick;
       this.began = time;
       const base = new THREE.Color(colors[k.guild] ?? colors[0]!), pale = new THREE.Color("#ffffff"), col = new THREE.Color();
-      for (let i = 0; i < this.burst.count; i++) this.burst.setColorAt(i, col.copy(base).lerp(pale, hash(i, 1, 30) * 0.55));
+      for (let i = 0; i < this.burst.count; i++) this.burst.setColorAt(i, col.copy(base).lerp(pale, hash(i, 1, 30) * 0.4));
       this.burst.instanceColor!.needsUpdate = true;
       break;
     }
@@ -211,14 +211,14 @@ export class GardenView {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
     for (let i = 0; i < this.burst.count; i++) {
       // Up fast and out, then a slow fluttering fall.
-      const a = hash(i, 2, 31) * 6.28, far = 1.2 + hash(i, 3, 32) * 5, high = 2.6 + hash(i, 4, 33) * 3, late = hash(i, 5, 34) * 0.35;
+      const a = hash(i, 2, 31) * 6.28, far = 1 + hash(i, 3, 32) * 5.5, high = 3 + hash(i, 4, 33) * 3.5, late = hash(i, 5, 34) * 0.35;
       const u = Math.max(0, t - late), out = 1 - Math.exp(-u * 1.7), rise = 1 - Math.exp(-u * 3.4);
       const y = Math.max(0.05, 1.3 + high * rise - 0.62 * u * u);
       const sway = y > 0.06 ? Math.sin(u * 3 + i) * 0.22 : 0;
       p.set(Math.cos(a) * (0.4 + far * out) + sway, y, Math.sin(a) * (0.4 + far * out) + sway * 0.6);
       const fall = y > 0.06 ? 1 : 0;
       q.setFromEuler(e.set(fall ? u * 3 + i : -Math.PI / 2, fall ? u * 2 + i * 2 : 0, i));
-      const size = u > 0 ? 0.2 + hash(i, 6, 35) * 0.1 : 0;
+      const size = u > 0 ? 0.4 + hash(i, 6, 35) * 0.22 : 0;
       this.burst.setMatrixAt(i, m.compose(p, q, s.set(size, size * 1.15, size)));
     }
     this.burst.instanceMatrix.needsUpdate = true;
