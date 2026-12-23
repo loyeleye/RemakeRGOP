@@ -903,7 +903,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
     else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
   }
   for (const v of snap?.power?.waves ?? []) if (v.carry.length) fx.push(`${GUILD_NAMES[v.guild]}'s Wave is carrying ${v.carry.length} orb${v.carry.length > 1 ? "s" : ""}`);
-  if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
+  if (aim) fx.push(`${aim.kind === "fetch" ? `Pick a spot within ${POWER.fetchReach} tiles: the bugs bring two of your wisps there.` : POWER_BLURBS[aim.kind]} Esc to cancel`);
   $("effects").textContent = fx.join(" · ");
 }
 
@@ -920,7 +920,7 @@ function useItem(slot = 0) {
     aim = null;
     if (same) return renderHud();
   }
-  if (powerTarget(item.kind, !!snap?.bonfire) && !item.active) {
+  if (powerTarget(item.kind, !!(snap?.bonfire || snap?.harvest)) && !item.active) {
     aim = { kind: item.kind, slot, hover: null };
     return renderHud();
   }
@@ -1931,7 +1931,7 @@ const endPointer = (e: PointerEvent) => {
     const tt = cam.toTile(x, y);
     const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
     const mine = snap?.players.find((q) => q.id === me);
-    if (powerTarget(aim.kind, !!snap?.bonfire) === "player") {
+    if (powerTarget(aim.kind, !!(snap?.bonfire || snap?.harvest)) === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
       if (who == null) return toast(`${document.body.classList.contains("touch") ? "Tap" : "Click"} a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
       act({ use: slotUse(aim.slot, { player: who }) });
@@ -2905,7 +2905,7 @@ function draw(now: number) {
   world.render(st);
   if (loading) return loadDrawn();
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
-  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
+  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!(snap.bonfire || snap.harvest)) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now, (id) => world?.wispScreen(id));
   drawFerryTimers(g, t);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);

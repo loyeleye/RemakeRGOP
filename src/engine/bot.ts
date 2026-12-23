@@ -2728,6 +2728,12 @@ function itemUse(game: Game, me: Me, item: HeldItem, it: BotItems, rand: () => n
         if (mine.length >= 1 && !game.bonfireMoving() && spotOk("fetch", b, me.pos, f)) return { at: { x: f.x, y: f.y } };
         return expiring ? { at: { x: me.pos.x, y: me.pos.y } } : null;
       }
+      if (game.opts.harvest) {
+        // Dark Harvest: to the nearest brazier that pays its guild, if one is within reach; with the item about to go, to its own feet.
+        const z = game.braziers.filter((z) => z.worth > 0 && (z.home === -1 || z.home === me.guild) && spotOk("fetch", b, me.pos, z.pos)).sort((p, q) => cheb(me.pos, p.pos) - cheb(me.pos, q.pos))[0];
+        if (z && mine.length) return { at: { x: z.pos.x, y: z.pos.y } };
+        return expiring ? { at: { x: me.pos.x, y: me.pos.y } } : null;
+      }
     // falls through
     case "double":
     case "chain":
