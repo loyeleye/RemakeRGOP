@@ -10,7 +10,7 @@
 // into reach on one tick only touches the wisp on the tick after.
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
-import { ALCOVES, STAG_START, STAG_TRACK, linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
+import { linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
 import { LIT_STONES, spawnField, type Shrine } from "./maps.js";
 import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, POINT_GOLD, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
@@ -1347,7 +1347,7 @@ export class Game {
       this.bridges = bridgeLayout(shrine.board);
       this.setBridges();
     }
-    if (gm.stags) this.stags = [0, STAG_TRACK.length / 2].map((k) => ({ i: STAG_START + k, line: [] }));
+    if (gm.stags) this.stags = gm.stags.course.starts.map((i) => ({ i, line: [] }));
     if (gm.sandbars) this.floats = floatSpots(shrine.board);
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
@@ -3084,9 +3084,9 @@ export class Game {
     if (roll < stags.tail) {
       const s = this.stags[this.rng.int(this.stags.length)]!;
       s.line.push(w.id);
-      w.pos = w.prev = trackTile(this.board.center, linePlace(s.i, s.line.length - 1));
+      w.pos = w.prev = trackTile(stags.course, this.board.center, linePlace(stags.course, s.i, s.line.length - 1));
     } else {
-      const c = this.board.center, free = ALCOVES.map(([x, y]) => pt(c.x + x, c.y + y)).filter((p) => !taken.has(key(p)));
+      const c = this.board.center, free = stags.course.alcoves.map(([x, y]) => pt(c.x + x, c.y + y)).filter((p) => !taken.has(key(p)));
       w.pos = w.prev = free[this.rng.int(free.length)]!;
     }
     w.target = w.skate = null;
@@ -3115,8 +3115,8 @@ export class Game {
     for (const s of this.stags) s.line = s.line.filter((id) => this.stagMay(this.wisps[id]!));
     for (const s of this.stags) {
       for (let k = 0; k < cfg.speed; k++) {
-        s.i = stagOn(s.i, 1);
-        const at = trackTile(c, s.i);
+        s.i = stagOn(cfg.course, s.i, 1);
+        const at = trackTile(cfg.course, c, s.i);
         for (const w of this.wisps) {
           if (cheb(w.pos, at) > cfg.reach || this.onStag(w.id) || !this.stagMay(w)) continue;
           if (w.staffAt !== undefined && this.tick - w.staffAt < cfg.again) continue;
@@ -3127,14 +3127,15 @@ export class Game {
           w.grip = Grip.Free;
         }
       }
-      s.line.forEach((id, k) => (this.wisps[id]!.pos = trackTile(c, linePlace(s.i, k))));
+      s.line.forEach((id, k) => (this.wisps[id]!.pos = trackTile(cfg.course, c, linePlace(cfg.course, s.i, k))));
     }
     for (const p of this.players) if (this.underStag(p.pos)) this.stepAside(p);
   }
 
   /** Is this tile under a stag? Each covers 3x3. */
   underStag(p: Pt) {
-    return this.stags.some((s) => cheb(p, trackTile(this.board.center, s.i)) <= 1);
+    const course = this.shrine.gimmicks.stags?.course;
+    return !!course && this.stags.some((s) => cheb(p, trackTile(course, this.board.center, s.i)) <= 1);
   }
 
   /** Slides someone in a stag's way to the nearest open ground, the side they were heading for if there's a choice. They keep hold of their wisp. */

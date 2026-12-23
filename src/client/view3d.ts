@@ -9692,7 +9692,7 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));
     }
   for (const s of st.snap.stags ?? []) {
-    const at = trackTile(b.center, s.i);
+    const at = trackTile(st.shrine.gimmicks.stags!.course, b.center, s.i);
     g.fillStyle = "#ffe3a0";
     g.fillRect(rect.x + (at.x - 1) * k, rect.y + (at.y - 1) * k, k * 3, k * 3);
   }

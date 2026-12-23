@@ -12,7 +12,8 @@
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
 import { GARDEN_ROWS } from "./gardenPlan.js";
-import { GLADE_ROWS, type Stags } from "./stagPlan.js";
+import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
+import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
 import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
@@ -41,11 +42,12 @@ export interface Dress {
   scale?: number;
 }
 
-/** A whole board at play size, with its blowholes and alcoves as offsets from the centre. */
+/** A whole board at play size, with its blowholes, its alcoves (as offsets from the centre) or its stags' course, if it has them. */
 export interface BoardPlan {
   rows: string[];
-  blowholes: [number, number, number, number, number][];
-  alcoves: [number, number][];
+  blowholes?: [number, number, number, number, number][];
+  alcoves?: [number, number][];
+  stags?: StagCourse;
 }
 
 export interface ShrineDef {
@@ -170,7 +172,7 @@ export interface Gimmicks {
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
   /**
-   * Two lantern stags, floats on wheels, run round a track (stagPlan.ts) half a lap apart and never stop. Loose wisps
+   * Lantern stags, floats on wheels, run round a track (stagPlan.ts), one for each guild, evenly spaced, and never stop. Loose wisps
    * fall in behind them, and some banked wisps come back at the end of a line.
    */
   stags?: Stags;
@@ -1102,10 +1104,11 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // The redesign of Night Glade, beside the old one until it has been played.
     id: "night-wood",
     name: "Night Glade (new)",
-    blurb: "Two lantern stags on wheels race round a dark wood. Loose wisps trail behind them, and some you bank come back on a stag's tail: pull yours off as it passes the fire.",
+    blurb: "Lantern stags on wheels race round a dark wood. Loose wisps trail behind them, and some you bank come back on a stag's tail: pull yours off as it passes the fire.",
     tracedCoast: true,
     rings: [],
-    gimmicks: { stags: { speed: 2, reach: 2, again: 5, tail: 0.3, alcove: 0.08 } },
+    many: { three: GLADE_THREE, four: GLADE_FOUR },
+    gimmicks: { stags: { course: GLADE_COURSE, speed: 2, reach: 2, again: 5, tail: 0.3, alcove: 0.08 } },
     // Of every ten banked wisps, three come back on a stag, four near the fire and three anywhere in the wood. About one
     // in ten is in an alcove: 8% sent there, and some of the 22% that can be anywhere.
     spawnBand: [6, 10],
@@ -2540,7 +2543,7 @@ function fourWayFrom(def: ShrineDef, turn: number, teams = 4): Shrine {
   const H0 = src.length, W0 = src[0]!.length;
   const scx = Math.floor(W0 / 2), scy = Math.floor(H0 / 2);
   const isle = scaledIsle(def);
-  const outline = isle ? (a: number) => Math.max(isleRadius(isle, a), isleRadius(isle, a + Math.PI / 2)) : null;
+  const outline = isle ? (a: number) => Math.max(isleRadius(isle, a), isleRadius(isle, a + Math.PI / 2)) : def.tracedCoast && def.four?.whole ? traceCoast(src) : null;
   let half = Math.max(scx, scy);
   if (isle && outline) half = Math.max(half, Math.ceil(landReach(isle, outline) + 1.5));
   const S = half * 2 + 1;
@@ -2715,8 +2718,11 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
 /** A shrine whose board for three or four guilds is drawn as its own map. */
 function drawnFor(def: ShrineDef, teams: 3 | 4): Shrine {
   const plan = teams === 3 ? def.many!.three : def.many!.four;
-  const gimmicks = { blowholes: { ...def.gimmicks!.blowholes!, at: plan.blowholes } };
-  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, four: { whole: true, gimmicks }, alcoves: { spots: [], four: plan.alcoves, share: def.alcoves!.share }, wisps: 3 }, 0, teams);
+  const gimmicks: ShrineDef["gimmicks"] = {};
+  if (plan.blowholes) gimmicks.blowholes = { ...def.gimmicks!.blowholes!, at: plan.blowholes };
+  if (plan.stags) gimmicks.stags = { ...def.gimmicks!.stags!, course: plan.stags };
+  const alcoves = plan.alcoves && { spots: [], four: plan.alcoves, share: def.alcoves!.share };
+  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, four: { whole: true, gimmicks }, alcoves, wisps: 3 }, 0, teams);
 }
 
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {
