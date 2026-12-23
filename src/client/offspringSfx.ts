@@ -372,7 +372,7 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
  * A sluice wheel turned: the water comes down with a low rumble that opens into a rush and dies away. Made here
  * from noise, louder near the end it is at. (A stand-in until the map has sounds of its own.)
  */
-export function sluiceSounds(prev: GameSnapshot | null, snap: GameSnapshot, y: number, middle: number) {
+export function sluiceSounds(prev: GameSnapshot | null, snap: GameSnapshot, near: number) {
   if (!ctx || !bus || !snap.sluice || !prev?.sluice) return;
   snap.sluice.forEach(([open], end) => {
     if (open === prev.sluice![end]?.[0]) return;
@@ -386,10 +386,10 @@ export function sluiceSounds(prev: GameSnapshot | null, snap: GameSnapshot, y: n
     cut.frequency.setValueAtTime(140, now);
     cut.frequency.exponentialRampToValueAtTime(2200, now + 1.4);
     cut.frequency.exponentialRampToValueAtTime(300, now + len);
-    const near = (end === 0) === y < middle ? 0.5 : 0.22;
+    const loud = end === near ? 0.5 : 0.22;
     vol.gain.setValueAtTime(0.0001, now);
-    vol.gain.exponentialRampToValueAtTime(near, now + 0.25);
-    vol.gain.setValueAtTime(near, now + 1.6);
+    vol.gain.exponentialRampToValueAtTime(loud, now + 0.25);
+    vol.gain.setValueAtTime(loud, now + 1.6);
     vol.gain.exponentialRampToValueAtTime(0.0001, now + len);
     src.connect(cut).connect(vol).connect(bus!);
     src.start();

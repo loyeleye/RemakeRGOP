@@ -1087,18 +1087,6 @@ describe("game", () => {
     });
   });
 
-  it("a stream carries a loose wisp clockwise round the brazier", () => {
-    const shrine = openShrine([pt(13, 6)], [pt(20, 23)]);
-    for (let x = 10; x <= 16; x++) shrine.board.tiles[6 * 27 + x] = Tile.Water;
-    shrine.gimmicks = { current: "swirl" };
-    const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 1, 1);
-    g.players[0]!.pos = pt(2, 2);
-    g.step();
-    g.step();
-    // North of the brazier, clockwise is east.
-    expect(g.wisps[0]!.pos).toEqual(pt(15, 6));
-  });
-
   it("teammates pulling one wisp pull it toward the point between them", () => {
     const roster: JoinSpec[] = [
       { id: 1, guild: 0, name: "A" },

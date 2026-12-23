@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DIRS, Mover, Tile, pt } from "../src/engine/board.js";
+import { Board, DIRS, Mover, Tile, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand, simulatePull } from "../src/engine/bot.js";
 import { Game } from "../src/engine/game.js";
 import { shrineById, shrineFor } from "../src/engine/maps.js";
+import { sluiceLayout, sluiceTile } from "../src/engine/sluice.js";
 
 const shrine = shrineById("cascade-falls");
 const c = shrine.board.center;
@@ -26,11 +27,11 @@ const turnNorth = (g: Game) => {
 };
 
 describe("sluice gates", () => {
-  it("are Cascade Falls for two guilds; three and four keep the island cut by two streams, with its own look", () => {
-    expect([shrine.name, shrine.look, shrine.maxGuilds]).toEqual(["Cascade Falls", "cascade-falls", 4]);
-    for (const teams of [3, 4]) {
+  it("are Cascade Falls for two, three and four guilds: two gates for two, four for more", () => {
+    expect([shrine.name, shrine.maxGuilds]).toEqual(["Cascade Falls", 4]);
+    for (const [teams, gates] of [[2, 2], [3, 4], [4, 4]] as const) {
       const s = shrineFor("cascade-falls", teams);
-      expect([s.id, s.look, s.teams, s.starts.length, s.gimmicks.current, s.gimmicks.sluice]).toEqual(["cascade-falls", "cascade-falls-wide", teams, teams, "swirl", undefined]);
+      expect([s.id, s.teams, s.starts.length, sluiceLayout(s.board, s.gimmicks.sluice!).wheels.length]).toEqual(["cascade-falls", teams, teams, gates]);
     }
   });
 
@@ -194,5 +195,64 @@ describe("sluice gates", () => {
     }
     expect(seen).toBeGreaterThan(10);
     expect(seen).toBeLessThan(70);
+  });
+});
+
+describe.each([3, 4])("sluice gates for %i guilds", (teams) => {
+  const s = shrineFor("cascade-falls", teams), b = s.board, W = b.width, lay = sluiceLayout(b, s.gimmicks.sluice!);
+
+  it("turns each gate a quarter from the last, with a way down every channel", () => {
+    for (const t of lay.tiles.values()) {
+      expect(Math.min(t.from, t.left)).toBeGreaterThanOrEqual(0);
+      const dx = (t.i % W) - b.center.x, dy = Math.floor(t.i / W) - b.center.y;
+      const m = lay.tiles.get((b.center.y + dx) * W + b.center.x - dy)!;
+      expect([m.end, m.side, m.from, m.left]).toEqual([(t.end + 1) % 4, t.side, t.from, t.left]);
+    }
+    expect(lay.length / s.gimmicks.sluice!.wave).toBeLessThan(s.gimmicks.sluice!.lock);
+    for (const p of lay.banks.flat()) expect(b.passable(p, Mover.Walker) && !lay.tiles.has(p.y * W + p.x)).toBe(true);
+  });
+
+  it("never cuts anyone off, whichever way the water lies", () => {
+    for (let state = 0; state < 16; state++) {
+      const tiles = b.tiles.slice();
+      for (const t of lay.tiles.values()) tiles[t.i] = sluiceTile(((state >> t.end) & 1) === t.side);
+      const now = new Board(W, b.height, tiles);
+      now.beds = b.beds;
+      // From each tile to the ones it can be reached from, so this finds every tile with a way home to the first start.
+      const home = s.starts[0]![0]!, todo = [home], seen = new Set([home.y * W + home.x]);
+      for (const p of todo)
+        for (const d of DIRS) {
+          const q = pt(p.x - d.x, p.y - d.y), i = q.y * W + q.x;
+          if (seen.has(i) || !now.inside(q) || !now.passable(q, Mover.Walker) || !now.canStep(q, d.x, d.y, Mover.Walker)) continue;
+          seen.add(i);
+          todo.push(q);
+        }
+      expect(seen.size).toBe(tiles.filter((_, i) => now.passable(pt(i % W, Math.floor(i / W)), Mover.Walker)).length);
+    }
+  });
+
+  it("hides a wisp in each yard's stone fold, in line with the fire", () => {
+    expect(s.farField.length).toBe(4);
+    const spot = s.farField[0]!, from = (x: number) => pt(b.center.x + x, b.center.y - 3);
+    expect([spot.x - b.center.x, spot.y - b.center.y]).toEqual([0, -11]);
+    expect(Math.abs(simulatePull(b, from(0), spot, 30, s.gimmicks).end.y - b.center.y)).toBeLessThanOrEqual(4);
+    for (const x of [-3, 3]) expect(b.canSee(from(x), spot)).toBe(false);
+  });
+
+  it("plays a round with bots in which every guild scores and the wheels turn", () => {
+    const g = new Game(s, Array.from({ length: teams }, (_, k) => ({ id: k + 1, guild: k as 0 | 1 | 2 | 3, name: `b${k}` })), 1);
+    let r = 7919;
+    const rand = () => ((r = (r * 48271) % 2147483647) / 2147483647), turned = new Set<number>();
+    while (!g.finished) {
+      for (const p of g.players) {
+        const cmd = botCommand(g, p.id, BOT_HARD, rand);
+        if (cmd) g.command(p.id, cmd);
+      }
+      g.step();
+      g.sluiceEnds.forEach((e, k) => e.turned > 0 && turned.add(k));
+      for (const w of g.wisps) expect(g.board.passable(w.pos, Mover.Wisp)).toBe(true);
+    }
+    for (const n of g.scores.slice(0, teams)) expect(n).toBeGreaterThan(0);
+    expect(turned.size).toBeGreaterThan(1);
   });
 });

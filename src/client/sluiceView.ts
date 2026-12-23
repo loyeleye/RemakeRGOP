@@ -1,11 +1,11 @@
 // Draws the sluice gates (Cascade Falls): the channel beds, the water that runs down one of each pair, the wave
-// at its front, and at each end the footbridge with its gold wheel, the two sluice doors and the ruined mill, with
+// at its front, and at each gate the footbridge with its gold wheel, the two sluice doors and the ruined mill, with
 // river stones along the banks and rock faces round the high ground (models/cascade-falls).
 
 import * as THREE from "three";
 import { Board, Tile, type Pt } from "../engine/board.js";
 import { contourLoops } from "./contour.js";
-import { sluiceLayout, sluiceTile, sluiceWet, type SluiceLayout, type SluicePlan } from "../engine/sluice.js";
+import { nearestGate, quarterTurn, sluiceLayout, sluiceTile, sluiceTurns, sluiceWet, type SluiceLayout, type SluicePlan } from "../engine/sluice.js";
 
 const VS = `
 varying vec2 vUv;
@@ -94,6 +94,13 @@ export function meadow(dark: string, light: string, repeat: number): THREE.Textu
 /** A boulder that stands on high ground, or in the open. */
 const onHigh = (b: Board, i: number) => [1, -1, b.width, -b.width].some((d) => b.tiles[i + d] === Tile.High);
 
+/** The footbridges' tiles: each wheel's, and the one to either side of it across its river. */
+const decks = (b: Board, plan: SluicePlan, lay: SluiceLayout) =>
+  lay.wheels.flatMap((p, end) => [-1, 0, 1].map((k) => {
+    const [dx, dy] = quarterTurn(k, 0, sluiceTurns(plan)[end]!);
+    return (p.y + dy) * b.width + p.x + dx;
+  }));
+
 /**
  * The board as it is drawn: the channels cut down to low ground and the river open under the footbridges. The mills,
  * the stairs and the boulders on high ground are taken off it, as this view draws its own.
@@ -101,7 +108,7 @@ const onHigh = (b: Board, i: number) => [1, -1, b.width, -b.width].some((d) => b
 export function sluiceDrawBoard(b: Board, plan: SluicePlan): Board {
   const tiles = b.tiles.slice(), W = b.width, lay = sluiceLayout(b, plan);
   for (const i of lay.tiles.keys()) tiles[i] = Tile.Floor;
-  for (const p of lay.wheels) for (const dx of [-1, 0, 1]) tiles[p.y * W + p.x + dx] = Tile.Water;
+  for (const i of decks(b, plan, lay)) tiles[i] = Tile.Water;
   b.tiles.forEach((t, i) => {
     if ((t === Tile.Wall || t === Tile.Rock) && onHigh(b, i)) tiles[i] = Tile.High;
     else if (t === Tile.Wall || (t === Tile.Stair && !lay.tiles.has(i))) tiles[i] = Tile.Floor;
@@ -144,6 +151,8 @@ export class SluiceView {
   readonly heights = new Map<number, number>();
   private model: UseModel;
   private lay: SluiceLayout;
+  /** How many quarters clockwise each end is turned from the north one. */
+  private turns: number[];
   private ends: End[] = [];
   /** The mills' water wheels: each turns while the channel on its side runs. */
   private mills: { wheel: THREE.Object3D; end: number; side: number }[] = [];
@@ -168,10 +177,9 @@ export class SluiceView {
       });
     this.lay = sluiceLayout(b, plan);
     for (const i of this.lay.tiles.keys()) this.heights.set(i, 0.04);
-    this.lay.wheels.forEach((p, end) => {
-      for (const dx of [-1, 0, 1]) this.heights.set(p.y * b.width + p.x + dx, high + 0.1);
-      this.ends.push(this.makeEnd(p, end));
-    });
+    this.turns = sluiceTurns(plan);
+    for (const i of decks(b, plan, this.lay)) this.heights.set(i, high + 0.1);
+    this.lay.wheels.forEach((p, end) => this.ends.push(this.makeEnd(p, end)));
     this.addMills();
     this.addFolds();
     this.addBanks();
@@ -206,6 +214,16 @@ export class SluiceView {
   }
   private z(y: number) {
     return y - this.b.height / 2 + 0.5;
+  }
+
+  /** A tile's offset from the centre as it would be if its end stood at the north. */
+  private north(x: number, y: number, end: number): [number, number] {
+    const c = this.b.center;
+    return quarterTurn(x - c.x, y - c.y, (4 - this.turns[end]!) % 4);
+  }
+  /** The turn about y that brings something made for the north end round to this one. */
+  private facing(end: number) {
+    return (-this.turns[end]! * Math.PI) / 2;
   }
 
   /** A model on its own at a spot, turned about y. */
@@ -273,9 +291,12 @@ export class SluiceView {
     const tile = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= b.height ? Tile.Edge : b.tiles[y * W + x]!);
     const steps = (x: number, y: number) => tile(x, y) === Tile.Stair && !this.lay.tiles.has(y * W + x);
     // None at a bridge, nor behind it where the river comes in.
-    const bridge = (x: number, y: number) => this.lay.wheels.some((p, end) => Math.abs(x - p.x) <= 3 && (y - p.y) * (end ? 1 : -1) >= -1);
+    const bridge = (x: number, y: number) => this.turns.some((_, end) => {
+      const [u, v] = this.north(x, y, end);
+      return Math.abs(u - this.plan.wheel[0]) <= 3 && v <= this.plan.wheel[1] + 1;
+    });
     const raised = (i: number) => b.tiles[i] === Tile.High || ((b.tiles[i] === Tile.Wall || b.tiles[i] === Tile.Rock) && onHigh(b, i));
-    this.many("cascade-falls/cliff", this.along(raised, 1.35, -0.16, 0, new THREE.Vector3(1, (high - 0.05) / 0.78, 1), (x, y) => tile(x, y) !== Tile.Edge && ![x - 1, x, x + 1].some((n) => steps(n, y)) && !bridge(x, y)));
+    this.many("cascade-falls/cliff", this.along(raised, 1.35, -0.16, 0, new THREE.Vector3(1, (high - 0.05) / 0.78, 1), (x, y) => tile(x, y) !== Tile.Edge && ![x - 1, x, x + 1].some((n) => steps(n, y)) && !steps(x, y - 1) && !steps(x, y + 1) && !bridge(x, y)));
     const c = b.center;
     this.many("cascade-falls/bankstones", this.along((i) => this.lay.tiles.has(i), 1.5, 0.1, -0.03, new THREE.Vector3(1, 0.8, 0.8), (x, y) => {
       const t = tile(x, y);
@@ -305,7 +326,7 @@ export class SluiceView {
   }
 
   private makeEnd(at: Pt, end: number): End {
-    const { width: W, height: H } = this.b, out = end ? 1 : -1;
+    const { width: W, height: H } = this.b, face = this.facing(end);
     const mats = [0, 1].map((side) => {
       const mat = new THREE.ShaderMaterial({
         vertexShader: VS,
@@ -325,9 +346,10 @@ export class SluiceView {
     const gold = new THREE.MeshStandardMaterial({ color: "#ffc93c", roughness: 0.35, metalness: 0.4, emissive: "#ff9d00", emissiveIntensity: 0.5 });
     const cx = this.x(at.x), cz = this.z(at.y), y = this.high;
     // The bridge's rail, and the wheel on it, are on the far side of the deck, clear of whoever runs over it.
-    this.place("bridge", cx, y + 0.1 - PLANKS, cz, end ? Math.PI : 0);
-    const wheel = new THREE.Group();
-    wheel.position.set(cx, y + 0.95, cz + out * 0.66);
+    this.place("bridge", cx, y + 0.1 - PLANKS, cz, face);
+    const wheel = new THREE.Group(), [ox, oz] = quarterTurn(0, -0.66, this.turns[end]!);
+    wheel.position.set(cx + ox, y + 0.95, cz + oz);
+    wheel.rotation.y = face;
     this.group.add(wheel);
     // A gold plate marks the tile that turns it.
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 24), gold);
@@ -336,9 +358,9 @@ export class SluiceView {
     const doors = [0, 1].map((side) => {
       const head = [...this.lay.tiles.values()].filter((t) => t.end === end && t.side === side && t.from <= 1);
       const mx = head.reduce((s, t) => s + (t.i % W), 0) / head.length, my = head.reduce((s, t) => s + Math.floor(t.i / W), 0) / head.length;
-      const wide = Math.max(...head.map((t) => Math.floor(t.i / W))) - Math.min(...head.map((t) => Math.floor(t.i / W))) + 1;
+      const rows = head.map((t) => this.north(t.i % W, Math.floor(t.i / W), end)[1]), wide = Math.max(...rows) - Math.min(...rows) + 1;
       // A door hangs across its channel's mouth.
-      const g = this.place("door", this.x(mx), 0, this.z(my), Math.PI / 2, (o) => o.scale.multiply(new THREE.Vector3(wide + 0.1, 1, 1)));
+      const g = this.place("door", this.x(mx), 0, this.z(my), face + Math.PI / 2, (o) => o.scale.multiply(new THREE.Vector3(wide + 0.1, 1, 1)));
       // A round begins with the water in channel 0, so its door is down.
       g.position.y = side ? 0 : -1.3;
       return g;
@@ -363,36 +385,44 @@ export class SluiceView {
     return done;
   }
 
-  private box(size: [number, number, number], mat: THREE.Material, x: number, y: number, z: number) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
-    m.position.set(x, y, z);
-    m.castShadow = m.receiveShadow = true;
-    this.group.add(m);
-  }
-
-  /** Flights of steps, two tiles by two, down off the high ground toward the middle; and its boulders. */
+  /** Flights of steps, two tiles by two, down off the high ground; and its boulders. */
   private addSteps() {
-    const W = this.b.width, flight = (i: number) => this.b.tiles[i] === Tile.Stair && !this.lay.tiles.has(i), rocks: THREE.Matrix4[] = [];
-    const stone = new THREE.MeshStandardMaterial({ color: "#c9bd9f", roughness: 0.95 }), kerb = new THREE.MeshStandardMaterial({ color: "#a59c8e", roughness: 0.95 });
-    this.b.tiles.forEach((t, i) => {
-      const x = i % W, y = Math.floor(i / W), north = y < this.b.center.y, down = north ? W : -W;
-      if (t === Tile.Rock && onHigh(this.b, i))
-        rocks.push(new THREE.Matrix4().compose(new THREE.Vector3(this.x(x), this.high, this.z(y)), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i), new THREE.Vector3(1, 1, 1)));
+    const { b, high } = this, W = b.width, flight = (i: number) => b.tiles[i] === Tile.Stair && !this.lay.tiles.has(i), rocks: THREE.Matrix4[] = [];
+    // Every flight's blocks, drawn in one go for each of the two stones.
+    const treads: THREE.Matrix4[] = [], kerbs: THREE.Matrix4[] = [];
+    const raised = (i: number) => b.tiles[i] === Tile.High || b.tiles[i] === Tile.Rock;
+    b.tiles.forEach((t, i) => {
+      const x = i % W, y = Math.floor(i / W);
+      if (t === Tile.Rock && onHigh(b, i))
+        rocks.push(new THREE.Matrix4().compose(new THREE.Vector3(this.x(x), high, this.z(y)), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i), new THREE.Vector3(1, 1, 1)));
       if (!flight(i)) return;
-      // The upper tile of the two has the other below it.
-      const upper = flight(i + down);
-      this.heights.set(i, this.high * (upper ? 0.75 : 0.25));
-      if (!upper || !flight(i + 1)) return;
+      // A flight goes down from the high ground behind it to the grass in front: quarters clockwise from one that goes down to the south.
+      const q = [0, 1, 2, 3].find((n) => {
+        const [dx, dy] = quarterTurn(0, 1, n), [sx, sy] = quarterTurn(1, 0, n), d = dy * W + dx, s = sy * W + sx;
+        const upper = [i, i + s].every((k) => flight(k) && flight(k + d) && raised(k - d));
+        return upper && [i + d + d, i + s + d + d].every((k) => b.tiles[k] === Tile.Floor);
+      });
+      if (q === undefined) return;
+      const [dx, dy] = quarterTurn(0, 1, q), [sx, sy] = quarterTurn(1, 0, q);
+      for (const k of [0, 1]) (this.heights.set(i + k * (sy * W + sx), high * 0.75), this.heights.set(i + k * (sy * W + sx) + dy * W + dx, high * 0.25));
+      const run = new THREE.Matrix4().makeRotationY((-q * Math.PI) / 2).setPosition(this.x(x + sx / 2), 0, this.z(y + sy / 2));
+      const box = (size: [number, number, number], of: THREE.Matrix4[], bx: number, by: number, bz: number) => of.push(run.clone().multiply(new THREE.Matrix4().makeScale(...size).setPosition(bx, by, bz)));
       // Six treads across both tiles between two kerbs. The top one is level with the high ground and runs in under its lip.
-      const s = north ? 1 : -1, cx = this.x(x + 0.5), z0 = this.z(y) - 0.5 * s;
       for (let k = 0; k < 6; k++) {
-        const h = (this.high * (6 - k)) / 6, back = k ? 0 : 0.35;
-        this.box([1.76, h, 1 / 3 + back], stone, cx, h / 2, z0 + s * ((k + 0.5) / 3 - back / 2));
+        const h = (high * (6 - k)) / 6, back = k ? 0 : 0.35, z = -0.5 + (k + 0.5) / 3;
+        box([1.76, h, 1 / 3 + back], treads, 0, h / 2, z - back / 2);
         // A worn front edge, so the treads read from uphill too.
-        this.box([1.76, 0.02, 0.07], kerb, cx, h + 0.005, z0 + s * ((k + 1) / 3 - 0.035));
-        for (const side of [-1, 1]) this.box([0.2, h + (k ? 0.07 : 0.03), 1 / 3], kerb, cx + side * 0.97, (h + (k ? 0.07 : 0.03)) / 2, z0 + (s * (k + 0.5)) / 3);
+        box([1.76, 0.02, 0.07], kerbs, 0, h + 0.005, z + 1 / 6 - 0.035);
+        for (const side of [-1, 1]) box([0.2, h + (k ? 0.07 : 0.03), 1 / 3], kerbs, side * 0.97, (h + (k ? 0.07 : 0.03)) / 2, z);
       }
     });
+    for (const [spots, color] of [[treads, "#c9bd9f"], [kerbs, "#a59c8e"]] as const) {
+      const all = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color, roughness: 0.95 }), spots.length);
+      spots.forEach((at, i) => all.setMatrixAt(i, at));
+      all.castShadow = all.receiveShadow = true;
+      all.frustumCulled = false;
+      this.group.add(all);
+    }
     this.model("boulder", (o) => {
       // The boulder's own size, brought to about a tile across with its foot on the ground.
       const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()), k = 1.05 / Math.max(size.x, size.z), mid = box.getCenter(new THREE.Vector3());
@@ -411,7 +441,7 @@ export class SluiceView {
   private addFolds() {
     const W = this.b.width, spots: THREE.Matrix4[] = [];
     this.b.tiles.forEach((t, i) => {
-      if (t !== Tile.Wall || this.b.tiles[i - 1] === Tile.Wall || this.b.tiles[i + 1] === Tile.Wall) return;
+      if (t !== Tile.Wall || [1, -1, W, -W].some((d) => this.b.tiles[i + d] === Tile.Wall)) return;
       spots.push(new THREE.Matrix4().compose(new THREE.Vector3(this.x(i % W), 0, this.z(Math.floor(i / W))), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (i % 5) * 0.12 - 0.24), new THREE.Vector3(0.58, 1.7, 1.55)));
     });
     this.many("cascade-falls/cliff", spots);
@@ -421,20 +451,23 @@ export class SluiceView {
   private addMills() {
     const W = this.b.width;
     this.b.tiles.forEach((t, i) => {
-      if (t !== Tile.Wall || this.b.tiles[i + 1] !== Tile.Wall) return;
-      const x = this.x((i % W) + 0.5), z = this.z(Math.floor(i / W)), end = z < 0 ? 0 : 1;
-      this.place("mill", x, this.high, z, end ? Math.PI : 0);
+      const next = [1, W].find((d) => this.b.tiles[i + d] === Tile.Wall);
+      if (t !== Tile.Wall || !next) return;
+      const tx = (i % W) + (next === 1 ? 0.5 : 0), ty = Math.floor(i / W) + (next === 1 ? 0 : 0.5), x = this.x(tx), z = this.z(ty);
+      const end = nearestGate(this.b, this.plan, { x: tx, y: ty });
+      const [mid] = this.north(tx, ty, end), face = this.facing(end);
+      this.place("mill", x, this.high, z, face);
       for (const s of [-1, 1]) {
-        const wheel = new THREE.Group();
-        wheel.position.set(x + s * 1.25, this.high + 0.7, z);
-        wheel.rotation.y = Math.PI / 2;
+        const wheel = new THREE.Group(), [dx, dz] = quarterTurn(s * 1.25, 0, this.turns[end]!);
+        wheel.position.set(x + dx, this.high + 0.7, z + dz);
+        wheel.rotation.y = face + Math.PI / 2;
         this.group.add(wheel);
         this.model("cascade-falls/waterwheel", (o) => {
           o.position.y = -0.9;
           wheel.add(o);
         });
-        const mouth = [...this.lay.tiles.values()].filter((c) => c.end === end && c.from > 2 && Math.sign(this.x(c.i % W) - x) === s);
-        this.mills.push({ wheel, end, side: mouth[0]?.side ?? 0 });
+        const mouth = [...this.lay.tiles.values()].find((c) => c.end === end && c.from > 2 && Math.sign(this.north(c.i % W, Math.floor(c.i / W), end)[0] - mid) === s);
+        this.mills.push({ wheel, end, side: mouth?.side ?? 0 });
       }
     });
   }
