@@ -114,11 +114,11 @@ export class GardenView {
     GARDEN_PLAN.forEach((row, y) => [...row].forEach((ch, x) => {
       const at = { x: toX(x), z: toZ(y) }, turn = Math.floor(hash(x, y, 1) * 4) * (Math.PI / 2);
       // Blocks side by side overlap a touch, so a row of them reads as one hedge.
-      if (ch === "h") (hash(x, y, 2) < 0.4 ? flowering : hedges).push({ ...at, yaw: turn, sx: 1.1, sy: 0.92 + hash(x, y, 3) * 0.05, sz: 1.1 });
+      if (ch === "h") (hash(x, y, 2) < 0.4 ? flowering : hedges).push({ ...at, yaw: turn, sx: 1.24, sy: 0.92 + hash(x, y, 3) * 0.05, sz: 1.24 });
       else if (ch === "f") ((x + y) % 2 ? pink : gold).push({ ...at, yaw: 0, sx: 1.0, sy: 0.55, sz: 1.0 });
       else if (ch === "t") {
         const s = 0.92 + hash(x, y, 4) * 0.2;
-        trees.push({ ...at, yaw: hash(x, y, 5) * 6.28, sx: 4 * s, sy: 4.5 * s, sz: 4 * s });
+        trees.push({ ...at, yaw: hash(x, y, 5) * 6.28, sx: 5 * s, sy: 4.3 * s, sz: 4.5 * s });
       }
     }));
     plantMany(this.root, hedges, "blossom-lawn/hedge", box("#3f7a38"), load, { shadow });
