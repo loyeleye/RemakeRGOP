@@ -120,6 +120,8 @@ export class Board {
   version = 0;
   /** Rolling land: every slope is walked up and down anywhere, and height only changes how fast a wisp travels. */
   gentle = false;
+  /** Tiles someone slides in a tick on ice (see the `floe` gimmick). A run is two. */
+  glide = 1;
   /** Dry channel beds (Cascade Falls): you can drop into one off a ledge, but not climb back up out of it. Set before the board is walked. */
   beds: ReadonlySet<number> | null = null;
 
@@ -413,7 +415,9 @@ export class Board {
         let c = 1;
         if (tiles[nk] === Tile.Ice && !done(cx + d.x, cy + d.y)) {
           const nx = pt(cx + d.x, cy + d.y), end = this.slideEnd(nx, d);
-          c += cheb(nx, end);
+          // A step costs half a tick. (Slow ice counts its tiles as steps, which is how those maps have always played.)
+          const far = cheb(nx, end);
+          c += this.glide > 1 ? Math.ceil(far / this.glide) * 2 : far;
           k = end.y * W + end.x;
         }
         const nc = cost[ck]! + c;
