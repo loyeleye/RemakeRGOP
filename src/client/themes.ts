@@ -29,6 +29,8 @@ export interface Theme {
   wall: PropKind;
   boulder: PropKind;
   particles: Particles;
+  /** False when no water pours off the island's rims. */
+  rimFalls?: boolean;
   /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
   quarry?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
@@ -192,7 +194,8 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
     },
   },
-  "cascade-falls": {
+  // Three and four guilds: the island cut by two streams.
+  "cascade-falls-wide": {
     name: "Cascade",
     floor: "cascade-falls",
     grass: "#6cbf47",
@@ -800,6 +803,19 @@ export const THEMES: Record<string, Theme> = {
     particles: "fireflies",
     scatter: () => new THREE.Group(),
     decorate() {},
+  },
+};
+
+// The redrawn Cascade Falls wears today's colours. Its shore stands farther in than the round island's, so rocks
+// set out past the shore, or water off a rim, would hang in the air.
+THEMES["cascade-falls"] = {
+  ...THEMES["cascade-falls-wide"]!,
+  rimFalls: false,
+  decorate(d) {
+    d.tiers.forEach((t, i) => {
+      pond(t.group, t.r * 0.4, "#46a8d8");
+      add(t.group, makeTree(1.6, i * 5), t.r * 0.4, 0, -t.r * 0.3);
+    });
   },
 };
 
