@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ringOnScreen, unhiddenWisps } from "../src/client/focus.js";
+import { ringOnScreen, staffChoices, unhiddenWisps } from "../src/client/focus.js";
 import { Game, mistBanks, steamOn, steamVents, type GameSnapshot, type JoinSpec } from "../src/engine/game.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { POWER } from "../src/engine/powerups.js";
@@ -70,5 +70,34 @@ describe("focus mode's rings", () => {
     expect(ringOnScreen({ x: -20, y: 100 }, 28, 390, 800)).toBe(true);
     expect(ringOnScreen({ x: -30, y: 100 }, 28, 390, 800)).toBe(false);
     expect(ringOnScreen({ x: 100, y: 829 }, 28, 390, 800)).toBe(false);
+  });
+});
+
+describe("the pad's Staff button", () => {
+  it("in Push, does not pick a rival's wisp the Darkness hides", () => {
+    const { shrine, snap, me } = start("night-glade");
+    const own = snap.wisps.find((w) => w.guild === 0)!, rival = snap.wisps.find((w) => w.guild === 1)!;
+    const c = shrine.board.center, pick = () => staffChoices(snap, shrine, 1).map((w) => w.id);
+    snap.wisps = [own, rival];
+    put(snap, own.id, { x: c.x - POWER.lightBrazier - 6, y: c.y });
+    put(snap, rival.id, { x: c.x + POWER.lightBrazier + POWER.lightOrb + 6, y: c.y });
+    me.mode = "push";
+    expect(pick()).toEqual([rival.id]);
+    snap.power!.dark = { in: 0, left: 10 };
+    expect(pick()).toEqual([]);
+    // Once it drifts into the fire's light it can be picked again.
+    put(snap, rival.id, { x: c.x + 1, y: c.y });
+    expect(pick()).toEqual([rival.id]);
+    me.mode = "pull";
+    expect(pick()).toEqual([own.id]);
+  });
+
+  it("in Pull, still picks your own wisp inside a mist bank", () => {
+    const { shrine, snap, me } = start(allShrines().find((s) => s.gimmicks.mist)!.id);
+    const own = snap.wisps.find((w) => w.guild === 0)!;
+    snap.wisps = [own, snap.wisps.find((w) => w.guild === 1)!];
+    put(snap, own.id, mistBanks(snap.tick, shrine.board.center)[0]!);
+    Object.assign(me, { x: own.x + 8, y: own.y, mode: "pull" });
+    expect(staffChoices(snap, shrine, 1).map((w) => w.id)).toEqual([own.id]);
   });
 });
