@@ -52,8 +52,8 @@ export function makeTor(height: number, seed: number): THREE.Object3D {
 /** Loads a kit model and hands over a copy (view3d's withModel). */
 export type LoadModel = (path: string, use: (o: THREE.Object3D) => void) => void;
 
-/** Fits a model to a width across the ground or to a height, stands it on the floor over its own middle, and turns it. */
-function fit(o: THREE.Object3D, by: { width?: [number, number]; height?: number }, yaw: number): THREE.Group {
+/** Fits a model to a width across the ground (and to `tall`, if given) or to a height, stands it on the floor over its own middle, and turns it. */
+function fit(o: THREE.Object3D, by: { width?: [number, number]; height?: number; tall?: number }, yaw: number): THREE.Group {
   const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const inner = new THREE.Group(), g = new THREE.Group();
   const s = by.height ? by.height / size.y : Math.min(by.width![0], by.width![1]) / Math.min(size.x, size.z);
@@ -65,7 +65,7 @@ function fit(o: THREE.Object3D, by: { width?: [number, number]; height?: number 
   });
   inner.add(o);
   // A patch of tiles longer one way than the other stretches the model a little to match.
-  if (by.width) inner.scale.set(by.width[0] / size.x, Math.min(2.5 / size.y, (s + Math.max(by.width[0] / size.x, by.width[1] / size.z)) / 2), by.width[1] / size.z);
+  if (by.width) inner.scale.set(by.width[0] / size.x, by.tall ? by.tall / size.y : Math.min(2.5 / size.y, (s + Math.max(by.width[0] / size.x, by.width[1] / size.z)) / 2), by.width[1] / size.z);
   else inner.scale.setScalar(s);
   g.add(inner);
   g.rotation.y = yaw;
@@ -113,7 +113,9 @@ function makeRocks(shrine: Shrine, toX: (x: number) => number, toZ: (y: number) 
     });
     // The far one of a pair is the near one turned half round, as the board is.
     const half = x > c.x ? Math.PI : 0, long = Math.max(w, d) > Math.min(w, d);
-    stand(px, py, slabs, `misty-stones/${long ? "tor-a" : "tor-b"}`, (o) => (d > w ? fit(o, { width: [d * tight, w * tight] }, half + Math.PI / 2) : fit(o, { width: [w * tight, d * tight] }, half)));
+    // A stack on a tile of its own stands as tall as the rest: a low one would pass for a boulder, which staffs reach over.
+    const tall = p.length === 1 ? 2 : undefined;
+    stand(px, py, slabs, `misty-stones/${long ? "tor-a" : "tor-b"}`, (o) => (d > w ? fit(o, { width: [d * tight, w * tight] }, half + Math.PI / 2) : fit(o, { width: [w * tight, d * tight], tall }, half)));
   }
   b.tiles.forEach((t, i) => {
     const x = i % b.width, y = Math.floor(i / b.width);

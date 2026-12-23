@@ -42,7 +42,7 @@ style is drawn along one side and turned 90° for the others, so it is fair to 2
 | circle | no archways: eight standing stones, open ground between | easy | Misty Stones (new) |
 | none | no archways: open lawn right up to the fire | easy | Blossom Garden (new) |
 | pillared | open, with a lone pillar on each corner | medium | Misty Stones, Castle Rise |
-| pinwheel | gates pushed off centre, the same way round | medium, no straight shot across | Ember Quarry, Night Glade |
+| pinwheel | gates pushed off centre, the same way round | medium, no straight shot across | Ember Quarry (three or four guilds), Night Glade |
 | great tree | no archways: four roots stand round the brazier, open between | easy, watch for the stags | Night Glade (new) |
 | colonnade | a pillar on every other tile | loose, many narrow ways in | Moss Hollow, Glacier |
 | two rings | outer gates (radius 9), inner diagonals (radius 5) | very tight | Sunwell Terrace |
@@ -158,9 +158,10 @@ get it back as usual, and drops out of the average until they touch it again.
 | Night Glade | Half the wisps appear far out (10 to 14 tiles from the brazier). Linked moon ponds: a wisp that flies into one comes out of its twin across the brazier, still heading the same way, flies 3 tiles on and is let go. |
 | Night Glade (new) | Two lantern stags, festival floats on wheels, roll round an oval track at 2 tiles a tick, half a lap (12 s) apart. A loose wisp within 2 tiles of a passing stag, anyone's, falls in behind it and rides along, 2 places back and one place each. Any staff takes a wisp out of the line; a stag can't take it back until 5 ticks after the last staff let go. A stag never takes a wisp someone is holding, or one in the bank zone. Wisps don't score by riding. A banked wisp comes back 6 to 10 tiles out (40%), anywhere on the map (30%) or at the end of a stag's line (30%); about one in ten is in an alcove. Anyone in a stag's way is slid aside, two tiles at most, and keeps hold of their wisp. Inside the rim there are no walls but the great tree's roots: low bushes hold wisps back but staffs reach over them, and they form alcoves where only a few far spots pull a wisp free. |
 | Cascade Falls | The stream runs clockwise round the brazier: a loose wisp on water drifts a tile a tick along it. |
-| Ember Quarry | Vents (`^`) in a pinwheel on each arm erupt every 5 ticks: a wisp sitting on one is thrown 6 tiles toward the brazier, out of every staff's grip. |
+| Ember Quarry (two guilds) | No archways: the fire stands on a pillar over open sky. Four blowholes (3x3) on the outer ledge each blow every 10 ticks, the two pairs 5 ticks apart. Each rumbles for its last 3 ticks with its landing spot lit, then throws every person and every wisp on it, held or loose, to that spot beside the fire. The flight takes 2 ticks: no staff in the air, no staff can touch a wisp in the air, and an order given on the way is carried out on landing. |
+| Ember Quarry (three or four guilds) | Vents (`^`) in a pinwheel on each arm erupt every 5 ticks: a wisp sitting on one is thrown 6 tiles toward the brazier, out of every staff's grip. |
 | Castle Rise | Portcullises (`=`) in the east and west archways open for 10 ticks, then those shut and the north and south ones open. A shut portcullis is a wall. |
-| Misty Stones (new) | The lit circle. Every wisp banked, by any guild, lights one of eight standing stones. All eight lit starts a rush of 17 ticks (10 s): new wisps appear 4 to 10 tiles from the brazier, and loose wisps farther out that nobody is pulling fly in (`circle.call`). Then the stones go dark and the count starts again. Banks during a rush score as usual but light nothing. The rest of the time 70% of new wisps appear 6 to 10 tiles out and 30% anywhere from 11 to the coast. The stones never light in Bonfire, which has no banking. |
+| Misty Stones (new) | The lit circle. Every wisp banked, by any guild, lights one of eight standing stones. All eight lit starts a rush of 17 ticks (10 s): new wisps appear 4 to 10 tiles from the brazier, and loose wisps farther out that nobody is pulling fly in (`circle.call`). Then the stones go dark and the count starts again. Banks during a rush score as usual but light nothing. The rest of the time 70% of new wisps appear 6 to 10 tiles out and 30% anywhere from 11 to the coast. One wisp in ten (out of that 30%) lies in an alcove behind the edge stacks (`alcoves`). With two guilds, a pull from round (3, 1) or (4, 2) goes through the one-tile gap between two stacks; from anywhere else it is a run of 5 or 6 tiles more. The stones never light in Bonfire, which has no banking. |
 | Misty Stones | Four mist banks drift round the brazier (a lap every 150 ticks). You can't see a wisp through or inside one from more than 2 tiles off, so you can't reach it. Walkers and wisps pass through. |
 | Moss Hollow | Moss (`&`) holds wisps back like a boulder, but you walk through it. Each fresh tap on a wisp it's holding back tears at the tuft in the way; the second tap clears it. Every 6 ticks moss spreads or takes root somewhere out in the field (the same on every side), up to 64 tufts. |
 | Old Bastion | Each closed corner of the gatehouse has a shortcut gate (`=`) that opens while someone stands on that quarter's pressure plate (`_`). The middle arches are always open, so you never need a plate to score. |
@@ -193,7 +194,8 @@ drifting particles.
 |---|---|---|---|---|---|
 | Moss Hollow | Grove | monoliths | boulders | trees, a pond tier | pollen |
 | Tidepool Steps | Lagoon | monoliths | boulders | palms, streams | |
-| Ember Quarry | Volcano | basalt monoliths | boulders | a volcano with lava runs, lava pools | embers |
+| Ember Quarry (two guilds) | Quarry | tall uncut blocks, old cranes | sawn blocks, half-carved lamp posts | distant quarry islands | embers |
+| Ember Quarry (three or four guilds) | Volcano | basalt monoliths | boulders | a volcano with lava runs, lava pools | embers |
 | Crystal Spire | Crystal | crystal clusters | small crystals | giant crystals | sparkles |
 | Cascade Falls | Cascade | monoliths | boulders | rock crags with waterfalls | mist |
 | Misty Stones (new) | Misty | tors | boulders | heather moor, pools, eight standing stones that light gold | mist |

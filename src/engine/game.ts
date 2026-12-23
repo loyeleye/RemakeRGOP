@@ -78,6 +78,31 @@ export function sundialTiles(board: Board, k: number): Pt[] {
   return out;
 }
 
+/** How long a blowhole's throw takes, in ticks. In the air nobody can use a staff, and no staff can touch a wisp. */
+export const BLOW_FLIGHT = 2;
+
+export interface Blowhole {
+  /** The middle of its 3x3 mouth, and of where it sets you down. */
+  pos: Pt;
+  to: Pt;
+  phase: number;
+}
+
+/** A map's blowholes, in board tiles. */
+export function blowholesOf(shrine: Shrine): Blowhole[] {
+  const c = shrine.board.center;
+  return (shrine.gimmicks.blowholes?.at ?? []).map(([x, y, lx, ly, phase]) => ({ pos: pt(c.x + x, c.y + y), to: pt(c.x + lx, c.y + ly), phase }));
+}
+
+/** Ticks until a blowhole next blows, counted from `tick`: 0 on the tick it does. */
+export const blowIn = (tick: number, every: number, phase: number) => (((phase - tick) % every) + every) % every;
+
+/** Something thrown by a blowhole: where from, and the tick it left the ground. (Its `pos` is already where it lands.) */
+interface Flight {
+  from: Pt;
+  at: number;
+}
+
 /** Does a vent erupt on this tick? */
 export function ventErupts(tick: number, period: number) {
   return tick % period === 0;
@@ -819,6 +844,8 @@ export interface Wisp {
   ported?: number;
   /** Halfway up a ledge to this tile: it spent last tick on the climb and steps up on this one. */
   climb?: Pt | null;
+  /** Thrown by a blowhole. */
+  flight?: Flight | null;
   id: number;
   guild: Guild;
   pos: Pt;
@@ -870,6 +897,8 @@ export interface Wisp {
 export interface Lamplighter {
   /** Dark Harvest: which role they are playing (set only in a harvest round). */
   hv?: HarvestRole;
+  /** Thrown by a blowhole. */
+  flight?: Flight | null;
   id: number;
   /** Energy for touching rival orbs (see FOE_ENERGY), and whether the staff was on one this tick. */
   energy: number;
@@ -993,7 +1022,7 @@ export interface GameSnapshot {
   fists?: { id: number; x: number; y: number; face: number; state: Fist["state"]; left: number; fired: boolean }[];
   /** One score per team in the round. */
   scores: number[];
-  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Golden and claimed by its guild: the ticks left before it goes free if they stay off it (GOLDEN.loose while they hold it). */ kept?: number; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
+  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Golden and claimed by its guild: the ticks left before it goes free if they stay off it (GOLDEN.loose while they hold it). */ kept?: number; /** Halfway up a ledge to this tile. */ up?: [number, number]; /** Thrown by a blowhole: ticks in the air so far, and how many the throw takes. */ fly?: [number, number] }[];
   /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
   /**
    * Bonfire: where it burns (or, while moving, where it's going), its radius, and its state.
@@ -1059,6 +1088,8 @@ export interface GameSnapshot {
     slid: boolean;
     /** Went through a teleport stone on this tick (so it isn't drawn as a walk). */
     port?: [number, number];
+    /** Thrown by a blowhole: ticks in the air so far, and how many the throw takes. */
+    fly?: [number, number];
     walkTo: Pt | null;
     /** Energy for rival orbs, 0 to FOE_ENERGY.full (left out when full). */
     energy?: number;
@@ -1215,6 +1246,8 @@ export class Game {
   scores: number[];
   wisps: Wisp[] = [];
   players: Lamplighter[] = [];
+  /** The map's blowholes, if it has any. */
+  readonly blowholes: Blowhole[];
   banks: BankEvent[] = [];
   private rng: Rng;
   private queued = new Map<number, Command>();
@@ -1331,6 +1364,7 @@ export class Game {
       });
       this.setGates();
     }
+    this.blowholes = blowholesOf(shrine);
     this.rng = new Rng(seed);
     this.scores = Array<number>(this.teams).fill(0);
     const used = new Set<string>();
@@ -1473,6 +1507,52 @@ export class Game {
     for (const w of this.wisps) if (w.holder === playerId) w.holder = null;
   }
 
+  /** Is this in the air, thrown by a blowhole? */
+  aloft(o: { flight?: Flight | null }) {
+    return !!o.flight && this.tick - o.flight.at < BLOW_FLIGHT;
+  }
+
+  /**
+   * The blowholes due on this tick throw everyone and every wisp on them, tile for tile, to their landing spots.
+   * A wisp leaves every staff's grip. A frozen one is stuck fast, and stays.
+   */
+  private blow() {
+    const { every } = this.shrine.gimmicks.blowholes!;
+    for (const h of this.blowholes) {
+      if (blowIn(this.tick, every, h.phase) !== 0) continue;
+      const land = (p: Pt) => pt(p.x + h.to.x - h.pos.x, p.y + h.to.y - h.pos.y);
+      for (const p of this.players) {
+        if (cheb(p.pos, h.pos) > 1 || this.aloft(p)) continue;
+        p.flight = { from: p.pos, at: this.tick };
+        p.pos = land(p.pos);
+        p.action = { kind: "idle" };
+        p.second = null;
+        p.path = [];
+        p.pathGoal = null;
+      }
+      for (const w of this.wisps) {
+        if (cheb(w.pos, h.pos) > 1 || w.frozen > this.tick || this.aloft(w)) continue;
+        w.flight = { from: w.pos, at: this.tick };
+        w.pos = land(w.pos);
+        w.target = null;
+        w.skate = null;
+        w.glide = 0;
+        w.climb = null;
+        w.touched = false;
+        this.letGo(w);
+      }
+    }
+  }
+
+  /** Where something in the air is drawn this tick: from, to, and how much of the throw is behind it. Null on the ground. */
+  private flightView(o: { pos: Pt; flight?: Flight | null }) {
+    if (!this.aloft(o)) return null;
+    const f = o.flight!, k = this.tick - f.at;
+    const on = (n: number) => pt(Math.round(f.from.x + ((o.pos.x - f.from.x) * n) / BLOW_FLIGHT), Math.round(f.from.y + ((o.pos.y - f.from.y) * n) / BLOW_FLIGHT));
+    const a = on(k), z = on(k + 1);
+    return { x: z.x, y: z.y, px: a.x, py: a.y, fly: [k, BLOW_FLIGHT] as [number, number] };
+  }
+
   step() {
     if (this.finished) return;
     this.tick++;
@@ -1510,6 +1590,7 @@ export class Game {
         this.letGo(w);
       }
     }
+    if (this.blowholes.length) this.blow();
     if (this.rushUntil && this.tick >= this.rushUntil) this.stonesLit = this.rushUntil = 0;
     for (const w of this.wisps) this.stepWisp(w);
     if (this.rushCalls) this.callWisps();
@@ -1560,6 +1641,7 @@ export class Game {
     const held = w.touched;
     w.touched = false;
     w.prev = w.pos;
+    if (this.aloft(w)) return;
     if (this.opts.bonfire) {
       // A wisp parked and left alone drifts home, so nobody can stock every hearth ahead of the fire.
       if (held || w.holder !== null) {
@@ -2432,6 +2514,9 @@ export class Game {
       farField = farField.filter((s) => (held.get(court.get(key(s))!) ?? 0) < this.shrine.farCap);
     }
     const far = farField.length > 0 && this.rng.next() < this.shrine.farShare;
+    // A few of those lie in the alcoves, if the shrine has any with room.
+    const nooks = far && this.shrine.alcoveShare ? this.shrine.alcoves.filter((s) => !taken.has(key(s))) : [];
+    if (nooks.length && this.rng.next() < this.shrine.alcoveShare) farField = nooks;
     // And some on pools, where the tide or the stream will take them.
     const pool = !far && this.shrine.poolField?.length > 0 && this.rng.next() < this.shrine.poolShare;
     const spawns = rush ? this.rushField : far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
@@ -2485,6 +2570,15 @@ export class Game {
       p.spentAt = this.tick;
     } else if (this.tick - p.spentAt >= FOE_ENERGY.rest) p.energy = Math.min(FOE_ENERGY.full, p.energy + FOE_ENERGY.refill);
     p.foeTouch = false;
+    // Thrown by a blowhole: they can do nothing in the air. An order given on the way is carried out on landing.
+    if (this.aloft(p)) {
+      if (cmd) this.queued.set(p.id, cmd);
+      p.prev = p.pos;
+      p.moved = false;
+      p.beam = null;
+      p.beam2 = null;
+      return;
+    }
     // Last light: a guild whose flame is out stands snuffed for the rest of the round.
     if (this.opts.lastLight && this.flames[p.guild] === 0) {
       p.prev = p.pos;
@@ -2660,7 +2754,9 @@ export class Game {
 
   /** Pull works on your own guild's wisps; push works on any wisp. A golden wisp on the rim is locked to its guild, and rivals can only push a claimed one. */
   canAffect(p: Lamplighter, w: Wisp) {
-    if (w.frozen > this.tick) return false;
+    if (w.frozen > this.tick || this.aloft(w)) return false;
+    // Carried by a wave: no staff can take it back until the wave lets it go.
+    if (this.waves.length && this.waves.some((v) => v.carry.includes(w.id))) return false;
     // A golden wisp on the rim is its bringer's: no rival can knock it off and bank it themselves.
     if (w.golden && w.guild !== p.guild && !this.opts.bonfire && this.board.inBankZone(w.pos)) return false;
     return p.mode === "push" || w.guild === p.guild || (!!w.golden && !w.goldHeld);
@@ -4736,6 +4832,8 @@ export class Game {
       if (busy.has(w.id) || !front.some((q) => samePt(q, w.pos))) continue;
       if (w.frozen > this.tick || this.board.inBankZone(w.pos)) continue;
       if (this.bugs.some((b) => b.carrying && b.wisp === w.id)) continue;
+      // A rival's solar charged orb: nothing stops it, a wave included.
+      if (w.solar > this.tick && w.guild !== v.guild) continue;
       this.unlink(w);
       this.letGo(w);
       w.target = null;
@@ -5558,6 +5656,7 @@ export class Game {
         y: w.pos.y,
         px: w.prev.x,
         py: w.prev.y,
+        ...this.flightView(w),
         port: w.ported === this.tick || undefined,
         rim: w.rimTicks,
         holder: w.holder,
@@ -5574,6 +5673,7 @@ export class Game {
         y: p.pos.y,
         px: p.prev.x,
         py: p.prev.y,
+        ...this.flightView(p),
         run: p.run,
         mode: p.mode,
         beam: p.beam,

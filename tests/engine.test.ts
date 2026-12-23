@@ -123,8 +123,9 @@ describe("shrines", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may an islet in a lagoon,
-      // and the lantern stags' wood: the great tree's roots stand round its fire. The walled garden is an open lawn.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // and the lantern stags' wood: the great tree's roots stand round its fire. The walled garden is an open lawn, and a map with
+      // blowholes has its fire on a pillar over a chasm.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -852,6 +853,31 @@ describe("game", () => {
       expect(near / all).toBeGreaterThan(0.65);
       expect(near / all).toBeLessThan(0.75);
       expect(most).toBeGreaterThan(16);
+    });
+
+    it("sends one wisp in ten to an alcove: pulled out from a few tiles by the fire, or after a longer run", () => {
+      for (const teams of [2, 4]) {
+        const s = shrineFor("misty-moor", teams), b = s.board, c = b.center;
+        const nooks = new Set(s.alcoves.map((p) => `${p.x},${p.y}`));
+        const crew: JoinSpec[] = Array.from({ length: teams * 2 }, (_, id) => ({ id, guild: (id % teams) as JoinSpec["guild"], name: `P${id}` }));
+        let all = 0, there = 0;
+        for (let seed = 1; seed <= 400; seed++) for (const w of new Game(s, crew, seed).wisps) all++, (there += nooks.has(`${w.pos.x},${w.pos.y}`) ? 1 : 0);
+        expect(there / all, `${teams}`).toBeGreaterThan(0.08);
+        expect(there / all, `${teams}`).toBeLessThan(0.14);
+        for (const w of s.alcoves) {
+          expect(s.farField.some((p) => samePt(p, w)), `${teams}: ${w.x - c.x},${w.y - c.y}`).toBe(true);
+          // Within 5 tiles of the brazier: only a few places, and at least one, bring it 3 tiles nearer.
+          let good = 0;
+          for (let y = c.y - 5; y <= c.y + 5; y++)
+            for (let x = c.x - 5; x <= c.x + 5; x++) {
+              const p = pt(x, y);
+              if (!b.passable(p, Mover.Walker) || cheb(p, w) > PULL_REACH || !b.canSee(p, w)) continue;
+              if (cheb(simulatePull(b, p, w, 30, s.gimmicks).end, c) <= cheb(w, c) - 3) good++;
+            }
+          expect(good, `${teams}: ${w.x - c.x},${w.y - c.y}`).toBeLessThanOrEqual(8);
+          if (teams === 2) expect(good, `${w.x - c.x},${w.y - c.y}`).toBeGreaterThan(0);
+        }
+      }
     });
 
     it("lights a stone a bank, whoever banks, and the eighth starts a rush", () => {

@@ -271,6 +271,33 @@ describe("power-ups", () => {
     expect(b2.pos).toEqual(pt(13, 4));
   });
 
+  it("Wave: takes an orb out of a rival's staff and keeps it, but not a rival's solar charged orb", () => {
+    const g = game(2);
+    const me = player(g, 1), rival = player(g, 2);
+    me.pos = me.prev = pt(4, 5);
+    rival.pos = rival.prev = pt(2, 4);
+    const [theirs, charged] = g.wisps.filter((w) => w.guild === 1);
+    theirs!.pos = theirs!.prev = pt(10, 5);
+    charged!.pos = charged!.prev = pt(9, 6);
+    charged!.solar = g.tick + 100;
+    for (const w of g.wisps.filter((w) => w.guild === 0)) w.pos = w.prev = pt(20, 20 + w.id);
+    // The rival pulls the first one toward them, into the wave's path.
+    g.command(2, { action: { kind: "staff", wisp: theirs!.id } });
+    g.step();
+    give(g, 1, "tide");
+    g.command(1, { use: { at: pt(6, 5) } });
+    g.step();
+    g.step();
+    expect(g.waves[0]!.carry).toContain(theirs!.id);
+    expect(g.waves[0]!.carry).not.toContain(charged!.id);
+    expect(rival.action.kind).toBe("idle");
+    // Clicking it again does nothing while the wave has it.
+    g.command(2, { action: { kind: "staff", wisp: theirs!.id } });
+    g.step();
+    expect(rival.action.kind).toBe("idle");
+    expect(g.waves[0]!.carry).toContain(theirs!.id);
+  });
+
   it("Wave: an orb stops where something blocks it; the wave rolls on", () => {
     const shrine = openShrine();
     shrine.board.tiles[10 * shrine.board.width + 11] = Tile.Wall;
