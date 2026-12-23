@@ -6036,7 +6036,7 @@ export class World {
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
     HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : 0.7;
-    this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y) : null;
+    this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y, withModel) : null;
     if (this.sluice) {
       g.add(this.sluice.group);
       for (const [i, y] of this.sluice.heights) this.slideY.set(i, y);
