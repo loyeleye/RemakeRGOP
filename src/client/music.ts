@@ -44,6 +44,7 @@ const STAND_IN: Record<string, string> = {
   "blossom-lawn": "blossom-garden",
   "misty-moor": "misty-stones",
   "tidepool-tide": "tidepool-steps",
+  "sundial-observatory": "sundial-court",
   "glacier-floe": "glacier",
   "castle-keep": "castle-rise",
 };

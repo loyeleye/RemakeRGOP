@@ -16,10 +16,10 @@ const hash = (x: number, y: number, k: number) => {
 };
 
 /** A place to stand a copy of a model: where, which way it faces, and its size along x, y and z. */
-export type Spot = { x: number; z: number; yaw: number; sx: number; sy: number; sz: number; /** Height of its foot; the ground if left out. */ y?: number };
+export type Spot = { x: number; /** The ground it stands on, if not at 0. */ y?: number; z: number; yaw: number; sx: number; sy: number; sz: number };
 
 /** One model stood in many places, drawn as one instanced mesh a part. The stand-in shows until it has loaded. */
-export function plantMany(root: THREE.Group, spots: Spot[], path: string, standIn: () => THREE.Object3D, load: LoadModel, o: { shadow: boolean; plant?: boolean }) {
+export function plantMany(root: THREE.Group, spots: Spot[], path: string, standIn: () => THREE.Object3D, load: LoadModel, o: { shadow: boolean; plant?: boolean; dress?: (m: THREE.Material) => THREE.Material }) {
   if (!spots.length) return;
   const lay = (src: THREE.Object3D) => {
     // Fitted to a box one tile wide, one deep and one high, standing on the ground over its own middle.
@@ -30,7 +30,7 @@ export function plantMany(root: THREE.Group, spots: Spot[], path: string, standI
     src.traverse((n) => {
       const part = n as THREE.Mesh;
       if (!part.isMesh) return;
-      const im = new THREE.InstancedMesh(part.geometry, part.material, spots.length), own = unit.clone().multiply(part.matrixWorld);
+      const im = new THREE.InstancedMesh(part.geometry, o.dress && !Array.isArray(part.material) ? o.dress(part.material) : part.material, spots.length), own = unit.clone().multiply(part.matrixWorld);
       spots.forEach((s, i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y ?? 0, s.z), q.setFromAxisAngle(up, s.yaw), new THREE.Vector3(s.sx, s.sy, s.sz)).multiply(own)));
       im.castShadow = o.shadow;
       im.receiveShadow = true;

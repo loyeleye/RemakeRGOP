@@ -27,6 +27,7 @@ import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shri
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
+import { DIAL_Y, ObservatoryView, TERRACE_Y } from "./observatoryView.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen, frameBox } from "./project.js";
 import { StagWoodView } from "./stagWood.js";
@@ -2061,6 +2062,8 @@ export class World {
   } | null = null;
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
+  /** The new Sundial Court draws its own ground, props and shadows. */
+  private observatory: ObservatoryView | null = null;
   /** Cascade Falls' sluice gates, when this shrine has them. */
   private sluice: SluiceView | null = null;
   /** A shrine with sandbars: its lagoon, whose water rises and falls. */
@@ -6052,6 +6055,7 @@ export class World {
     this.mists = [];
     this.steamAt = [];
     this.shade = null;
+    this.observatory = null;
     this.mossRigs.clear();
     this.mossHp.clear();
     this.mossBits = [];
@@ -6115,8 +6119,8 @@ export class World {
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
-    HIGH_Y = forge || shrine.gimmicks.harvest || shrine.gimmicks.floe || shrine.gimmicks.castle ? 1.5 : th.quarry ? 1.2 : 0.7;
-    this.ledged = th.quarry ? ledgeTiles(b) : null;
+    HIGH_Y = forge || shrine.gimmicks.harvest || shrine.gimmicks.floe || shrine.gimmicks.castle ? 1.5 : th.observatory ? TERRACE_Y : th.quarry ? 1.2 : 0.7;
+    this.ledged = th.quarry || th.observatory ? ledgeTiles(b) : null;
     this.sluice = sluice ? new SluiceView(rules, sluice, HIGH_Y, withModel) : null;
     if (this.sluice) {
       g.add(this.sluice.group);
@@ -6169,7 +6173,7 @@ export class World {
       g.add(floe.root);
       for (const [i, y] of floe.ground.stand) this.slideY.set(i, y);
     }
-    if (!bars && !floe) g.add(floor);
+    if (!bars && !floe && !th.observatory) g.add(floor);
     if (shrine.gimmicks.stags) {
       this.stagWood = new StagWoodView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
       g.add(this.stagWood.root);
@@ -6283,7 +6287,7 @@ export class World {
       const flow = { value: 0 };
       this.timeUniforms.push(flow);
       g.add(makeValley(rules, sluice, flow, this.low));
-    } else if (drawnSky && !wide) {
+    } else if (drawnSky && !wide && !th.observatory) {
       // No one slab and no lumps: one continuous cliff under every road. The rock hangs deeper the
       // further it is from an edge, so a road has a shallow keel and a yard a deep root.
       const dist = new Float32Array(W * H).fill(-1);
@@ -6489,7 +6493,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !floe && !shrine.gimmicks.castle) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !floe && !shrine.gimmicks.castle && !th.observatory) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null, quarryLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -6754,6 +6758,7 @@ export class World {
         if (t === Tile.Wall && shrine.gimmicks.maze) continue;
         // Harvest Cross lays its own corn, plateaus and ramps from its kit (addHarvest).
         if (shrine.gimmicks.harvest && (t === Tile.Wall || t === Tile.Stair)) continue;
+        if (th.observatory && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair)) continue;
         if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x) || fieldSet.has(y * W + x))) continue;
         if (th.quarry && (t === Tile.Wall || t === Tile.Rock)) {
           this.addQuarryPiece(b, x, y);
@@ -7015,7 +7020,17 @@ export class World {
         }
       });
     }
-    if (shrine.gimmicks?.sundial) {
+    if (th.observatory) {
+      this.observatory = new ObservatoryView(b, shrine.gimmicks.sundial!, this.low, this.ledged!, tex, withModel);
+      g.add(this.observatory.root);
+      // People and wisps climb a flight by its treads and step down into the dial.
+      b.tiles.forEach((t, i) => {
+        if (t === Tile.Low || t === Tile.Brazier) this.slideY.set(i, DIAL_Y);
+        if (t !== Tile.Stair) return;
+        const foot = [1, -1, W, -W].every((d) => b.tiles[i + d] !== Tile.High || b.tiles[i - d] !== Tile.Stair);
+        this.slideY.set(i, TERRACE_Y * (foot ? 0.34 : 0.84));
+      });
+    } else if (shrine.gimmicks?.sundial) {
       // The dial's hour marks: a bronze peg where each of the eight shadow lines begins.
       const bronze = new THREE.MeshStandardMaterial({ color: "#b8863a", metalness: 0.6, roughness: 0.35, emissive: "#3a2008" });
       for (let k = 0; k < 8; k++) {
@@ -7032,10 +7047,10 @@ export class World {
     const cx = this.worldX(b, c.x);
     const cz = this.worldZ(b, c.y);
     // The height of the ground at the middle: 0 on a level map, the top tier on Lighthouse Point. The fire and its light stand on it.
-    const lift = this.groundY(b, c.x, c.y);
+    const lift = th.observatory ? 0 : this.groundY(b, c.x, c.y);
     const daisMat = new THREE.MeshStandardMaterial(shrine.gimmicks.castle ? { map: tex("textures/castle-walk.webp", 1), color: "#cdb68c", roughness: 0.9 } : { map: floorTex, color: "#9a8f9c", roughness: 0.85 });
     // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
-    for (const [r, h] of shrine.gimmicks.harvest ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
+    for (const [r, h] of shrine.gimmicks.harvest || th.observatory ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.1, h, 72), daisMat);
       d.position.set(cx, h / 2, cz);
       d.receiveShadow = d.castShadow = true;
@@ -7084,7 +7099,7 @@ export class World {
     const s = 2.5;
     const pts = [
       [-s, -s], [s, -s], [s, -s], [s, s], [s, s], [-s, s], [-s, s], [-s, -s],
-    ].map(([px, pz]) => new THREE.Vector3(cx + px!, lift + 0.03, cz + pz!));
+    ].map(([px, pz]) => new THREE.Vector3(cx + px!, (th.observatory ? DIAL_Y : lift) + 0.03, cz + pz!));
     this.rim = new THREE.LineSegments(
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({ color: "#ffcf8a", transparent: true, opacity: 0.8 }),
@@ -8898,7 +8913,8 @@ export class World {
     if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
     this.sluice?.update(st.snap.sluice, st.snap.tick - 1 + Math.min(1, st.t), time, dt);
     this.lagoon?.update(st.snap.tick - 1 + Math.min(1, st.t), time);
-    if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
+    if (this.observatory) this.observatory.update(st.snap.tick, dt, time);
+    else if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     this.garden?.update(st.snap, time, GUILD_COLORS);
     if (this.circle) this.circle.update(st.snap.circle ?? { lit: 0, rush: 0 }, this.gimmicks.circle!.rush, st.t, time, dt);
     const steam = this.gimmicks.steam;

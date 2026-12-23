@@ -33,6 +33,8 @@ export interface Theme {
   valley?: boolean;
   /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
   quarry?: boolean;
+  /** A hillside observatory round a sunken sundial, with its own ground and kit (observatoryView.ts, models/sundial-court). */
+  observatory?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
   lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
@@ -661,6 +663,32 @@ export const THEMES: Record<string, Theme> = {
       }
       d.tiers.forEach((t, i) => {
         for (let k = 0; k < 2; k++) add(t.group, makeStoneBlock(0.9 + k * 0.4, i * 5 + k), Math.cos(k * 2.6 + i) * t.r * 0.35, 0, Math.sin(k * 2.6 + i) * t.r * 0.35);
+      });
+    },
+  },
+  "sundial-observatory": {
+    name: "Sundial Court",
+    floor: "tidepool-steps",
+    observatory: true,
+    grass: "#7aa850",
+    soil: "#a07848",
+    rock: "#d8c8c0",
+    sky: { ...DAY_SKY, haze: "#f2e0c0" },
+    fog: "#c8dcf0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a7058", 1.2],
+    sun: ["#fff2d8", 3.2],
+    exposure: 1.02,
+    wall: "column",
+    boulder: "hydrangea",
+    tint: "#f4ece0",
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      // The hill behind is drawn with the map itself. Only the small isles below get anything here.
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeColumn(2, i + 5), t.r * 0.3, 0, 0);
+        add(t.group, makeTree(1.5, i * 4 + 2), -t.r * 0.35, 0, t.r * 0.2);
       });
     },
   },
