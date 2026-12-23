@@ -5,7 +5,7 @@ import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from ".
 import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand, bankDistances, simulatePull } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
-import { STAG_TRACK, linePlace, trackTile } from "../src/engine/stagPlan.js";
+import { ALCOVES, STAG_TRACK, linePlace, trackTile } from "../src/engine/stagPlan.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
@@ -713,16 +713,21 @@ describe("game", () => {
       expect(g.onStag(w.id)).toBe(true);
     });
 
-    it("get about three in ten banked wisps on their tails", () => {
-      let on = 0;
-      const N = 600, g = round(7), w = g.wisps[0]!;
+    it("get about three in ten banked wisps on their tails, and about one in ten comes back in an alcove", () => {
+      let on = 0, tucked = 0;
+      const N = 2000, c = wood().board.center, alcove = new Set(ALCOVES.map(([x, y]) => `${c.x + x},${c.y + y}`));
+      for (const [x, y] of ALCOVES) expect(wood().board.tile(pt(c.x + x, c.y + y))).toBe(Tile.Floor);
+      const g = round(7), w = g.wisps[0]!;
       for (let k = 0; k < N; k++) {
         for (const s of g.stags) s.line = [];
         (g as unknown as { comeBack(w: Wisp): void }).comeBack(w);
         if (g.onStag(w.id)) on++;
+        else if (alcove.has(`${w.pos.x},${w.pos.y}`)) tucked++;
       }
-      expect(on / N).toBeGreaterThan(0.24);
-      expect(on / N).toBeLessThan(0.36);
+      expect(on / N).toBeGreaterThan(0.26);
+      expect(on / N).toBeLessThan(0.34);
+      expect(tucked / N).toBeGreaterThan(0.08);
+      expect(tucked / N).toBeLessThan(0.13);
     });
 
     it("nudge people off the track by two tiles at most, never under a stag, still holding their wisp", () => {

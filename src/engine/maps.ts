@@ -903,10 +903,11 @@ export const SHRINE_DEFS: ShrineDef[] = [
     blurb: "Two lantern stags on wheels race round a dark wood. Loose wisps trail behind them, and some you bank come back on a stag's tail: pull yours off as it passes the fire.",
     tracedCoast: true,
     rings: [],
-    gimmicks: { stags: { speed: 2, reach: 2, again: 5, tail: 0.3 } },
-    // Of every ten banked wisps, three come back on a stag, three anywhere in the wood and four near the fire.
+    gimmicks: { stags: { speed: 2, reach: 2, again: 5, tail: 0.3, alcove: 0.08 } },
+    // Of every ten banked wisps, three come back on a stag, four near the fire and three anywhere in the wood. About one
+    // in ten is in an alcove: 8% sent there, and some of the 22% that can be anywhere.
     spawnBand: [6, 10],
-    farSpawns: { band: [4, 99], share: 3 / 7 },
+    farSpawns: { band: [4, 99], share: 22 / 62 },
     wisps: 3,
     rows: [],
     fullRows: GLADE_ROWS,

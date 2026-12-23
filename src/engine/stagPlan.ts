@@ -69,6 +69,22 @@ export const STAG_TRACK: readonly (readonly [number, number])[] = [
   [-2, -6], [-1, -6],
 ];
 
+/**
+ * The alcoves' ground in the north half, as offsets from the brazier: from a distance, at most one pull in five frees a
+ * wisp here. The south half is the same turned half round. Work it out again if the bushes move.
+ */
+const ALCOVES_NORTH: readonly (readonly [number, number])[] = [
+  [7, -17], [8, -17], [11, -17], [1, -16], [3, -16], [4, -16], [5, -16], [6, -16], [7, -16], [8, -16], [10, -16], [11, -16],
+  [12, -16], [13, -16], [14, -16], [15, -16], [16, -16], [-15, -15], [-14, -15], [-13, -15], [-1, -15], [0, -15], [1, -15],
+  [3, -15], [4, -15], [5, -15], [6, -15], [7, -15], [8, -15], [9, -15], [10, -15], [11, -15], [13, -15], [14, -15],
+  [15, -15], [-15, -14], [-14, -14], [-13, -14], [-11, -14], [-10, -14], [-9, -14], [-8, -14], [-7, -14], [3, -14],
+  [4, -14], [5, -14], [6, -14], [7, -14], [8, -14], [-11, -13], [-10, -13], [-9, -13], [-8, -13], [-7, -13], [-6, -13],
+  [-22, -9], [-21, -9], [-22, -8], [-21, -8], [26, -8], [27, -8], [26, -7], [27, -7], [-20, -6], [25, -6], [-20, -5],
+  [-20, -4], [28, -4], [26, -3], [27, -3], [28, -3], [25, -2], [26, -2], [27, -2], [28, -2], [-12, -1], [-11, -1], [24, -1],
+  [25, -1], [26, -1], [27, -1], [28, -1],
+];
+export const ALCOVES = [...ALCOVES_NORTH, ...ALCOVES_NORTH.map(([x, y]) => [-x, -y] as const)];
+
 /** Where on the track the first stag stands as a round starts. The other is half a lap on. */
 export const STAG_START = 6;
 /** How many places behind its stag the first wisp of a line rides. */
@@ -84,6 +100,8 @@ export interface Stags {
   again: number;
   /** The share of banked wisps that come back at the end of a stag's line. */
   tail: number;
+  /** The share that come back in an alcove. The rest are placed as on any shrine. */
+  alcove: number;
 }
 
 const wrap = (i: number) => ((i % STAG_TRACK.length) + STAG_TRACK.length) % STAG_TRACK.length;

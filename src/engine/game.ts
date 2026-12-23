@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { STAG_START, STAG_TRACK, linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
+import { ALCOVES, STAG_START, STAG_TRACK, linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
 import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, POINT_GOLD, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
@@ -2880,13 +2880,20 @@ export class Game {
 
   // ---------------------------------------------------------------- lantern stags
 
-  /** A banked wisp comes back: on a shrine with stags, some do at the end of a stag's line. */
+  /** A banked wisp comes back: on a shrine with stags, some do at the end of a stag's line and some in an alcove. */
   private comeBack(w: Wisp) {
     const stags = this.shrine.gimmicks.stags;
-    if (!stags || this.rng.next() >= stags.tail) return this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
-    const s = this.stags[this.rng.int(this.stags.length)]!;
-    s.line.push(w.id);
-    w.pos = w.prev = trackTile(this.board.center, linePlace(s.i, s.line.length - 1));
+    const taken = new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos)));
+    const roll = stags ? this.rng.next() : 1;
+    if (!stags || roll >= stags.tail + stags.alcove) return this.placeWisp(w, taken);
+    if (roll < stags.tail) {
+      const s = this.stags[this.rng.int(this.stags.length)]!;
+      s.line.push(w.id);
+      w.pos = w.prev = trackTile(this.board.center, linePlace(s.i, s.line.length - 1));
+    } else {
+      const c = this.board.center, free = ALCOVES.map(([x, y]) => pt(c.x + x, c.y + y)).filter((p) => !taken.has(key(p)));
+      w.pos = w.prev = free[this.rng.int(free.length)]!;
+    }
     w.target = w.skate = null;
     w.rimTicks = w.glide = 0;
     w.holder = null;
