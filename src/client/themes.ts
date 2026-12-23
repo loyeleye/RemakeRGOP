@@ -145,29 +145,7 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
-  // The older island, which three and four guilds still play.
-  "ember-quarry-wide": {
-    name: "Volcano",
-    floor: "volcano",
-    grass: "#5b4e48",
-    soil: "#8f4f2c",
-    rock: "#6e3b28",
-    sky: { zenith: "#2e5aa8", sky: "#7d9ed6", haze: "#e0b8a0", below: "#5a78b8", stars: 0 },
-    fog: "#c8b0a8",
-    clouds: "#f2e4dc",
-    hemi: ["#ffe2cc", "#4a3028", 1.0],
-    sun: ["#ffd8b0", 2.8],
-    exposure: 1,
-    wall: "monolith",
-    boulder: "boulder",
-    tint: "#6a5a5a",
-    particles: "embers",
-    scatter: (size, seed) => makeCrystals(size * 0.6, "#5a4a48", seed),
-    decorate(d) {
-      d.tiers.forEach((t, i) => lavaPool(t.group, t.r * 0.45, d.time, i));
-    },
-  },
-  // The playable test of the redesigned Ember Quarry: rust-red stone in warm daylight. The only glow is in the vents.
+  // Rust-red stone in warm daylight. The only glow is in the vents.
   "ember-quarry": {
     name: "Quarry",
     floor: "ember-quarry-pit",
@@ -334,6 +312,30 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => {
         add(t.group, makeFlower(4.5 + i * 0.8, colours[(i + 1) % 4]!, i * 7), 0, 0, 0);
         bushes(t.group, t.r, "#3f9a3a", i);
+      });
+    },
+  },
+  // The new Blossom Garden. Its wall, hedges, beds, trees and petals are drawn by garden.ts.
+  "blossom-lawn": {
+    name: "Blossom",
+    floor: "blossom-lawn",
+    grass: "#7cb14a",
+    soil: "#8a5a36",
+    rock: "#8f8478",
+    sky: DAY_SKY,
+    fog: "#a8c8ee",
+    clouds: "#ffffff",
+    hemi: ["#fff4ec", "#5a7048", 1.2],
+    sun: ["#fff0dc", 2.9],
+    exposure: 1,
+    wall: "hedge",
+    boulder: "flowerbed",
+    particles: "petals",
+    scatter: (size, seed) => makeBlossomTree(size * 1.1, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, gardenTree(3.6 + k, i * 5 + k, d.low), (k - 0.4) * t.r * 0.6, 0, (k ? -0.2 : 0.2) * t.r);
+        bushes(t.group, t.r, "#4f9a3c", i);
       });
     },
   },
@@ -1417,6 +1419,14 @@ function makeColumn(h: number, seed: number) {
 
 const blossomMats = ["#ffb6d2", "#ffc8e0", "#f8a0c8"].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, roughness: 0.7 }));
 
+/** A blossom tree that the garden's own tree model takes the place of once it has loaded (view3d looks for the mark). */
+function gardenTree(size: number, seed: number, low = false) {
+  const g = makeBlossomTree(size, seed, low);
+  g.userData.gardenTree = size;
+  g.rotation.y = rnd(seed, 3) * Math.PI * 2;
+  return g;
+}
+
 /** A pink blossom tree with a twinkling cloud of glitter in its crown. */
 function makeBlossomTree(size: number, seed: number, low = false) {
   const g = new THREE.Group();
@@ -1621,18 +1631,6 @@ export function makeVolcano(r: number, h: number, time: (u: { value: number }) =
   const u = { value: 0 };
   time(u);
   return shadows(g);
-}
-
-/** A pool of glowing lava, a little sunken, for the volcano's tiers. */
-function lavaPool(g: THREE.Object3D, r: number, _time: (u: { value: number }) => void, seed: number) {
-  const shape = blob(r, seed);
-  const m = new THREE.Mesh(
-    new THREE.ShapeGeometry(shape, 1),
-    new THREE.MeshStandardMaterial({ color: "#ff7a2a", emissive: "#ff4a10", emissiveIntensity: 1.3, roughness: 0.5 }),
-  );
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = 0.03;
-  g.add(m);
 }
 
 /** A soft irregular blob outline, for ponds and pools. */

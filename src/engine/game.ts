@@ -2755,6 +2755,8 @@ export class Game {
   /** Pull works on your own guild's wisps; push works on any wisp. A golden wisp on the rim is locked to its guild, and rivals can only push a claimed one. */
   canAffect(p: Lamplighter, w: Wisp) {
     if (w.frozen > this.tick || this.aloft(w)) return false;
+    // Carried by a wave: no staff can take it back until the wave lets it go.
+    if (this.waves.length && this.waves.some((v) => v.carry.includes(w.id))) return false;
     // A golden wisp on the rim is its bringer's: no rival can knock it off and bank it themselves.
     if (w.golden && w.guild !== p.guild && !this.opts.bonfire && this.board.inBankZone(w.pos)) return false;
     return p.mode === "push" || w.guild === p.guild || (!!w.golden && !w.goldHeld);
@@ -4830,6 +4832,8 @@ export class Game {
       if (busy.has(w.id) || !front.some((q) => samePt(q, w.pos))) continue;
       if (w.frozen > this.tick || this.board.inBankZone(w.pos)) continue;
       if (this.bugs.some((b) => b.carrying && b.wisp === w.id)) continue;
+      // A rival's solar charged orb: nothing stops it, a wave included.
+      if (w.solar > this.tick && w.guild !== v.guild) continue;
       this.unlink(w);
       this.letGo(w);
       w.target = null;

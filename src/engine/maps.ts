@@ -11,7 +11,9 @@
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
+import { GARDEN_ROWS } from "./gardenPlan.js";
 import { GLADE_ROWS, type Stags } from "./stagPlan.js";
+import { EMBER_QUARRY_FOUR, EMBER_QUARRY_THREE } from "./emberQuarryPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
@@ -39,11 +41,16 @@ export interface Dress {
   scale?: number;
 }
 
+/** A whole board at play size, with its blowholes and alcoves as offsets from the centre. */
+export interface BoardPlan {
+  rows: string[];
+  blowholes: [number, number, number, number, number][];
+  alcoves: [number, number][];
+}
+
 export interface ShrineDef {
-  /** The theme it is drawn with, if not the one under its own id. */
-  look?: string;
-  /** A different map for three or four guilds, under the same id and name. */
-  many?: ShrineDef;
+  /** Boards drawn for three guilds and for four, each as its own map (without them, the two-guild one is turned to make four). */
+  many?: { three: BoardPlan; four: BoardPlan };
   /** Set pieces to stand on the board (see Dress). */
   dress?: Dress[];
   /** House plots as [x, y, w, d] from the centre, drawn for the west half and mirrored: one house each. */
@@ -167,6 +174,8 @@ export interface Gimmicks {
    * fall in behind them, and some banked wisps come back at the end of a line.
    */
   stags?: Stags;
+  /** The walled garden (gardenPlan.ts). For show only: how it is drawn, and a burst of petals from the fire now and then as a wisp is banked. */
+  garden?: boolean;
   /**
    * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
    * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
@@ -529,8 +538,6 @@ export function ringWalls(ring: Ring): Pt[] {
 
 export interface Shrine {
   id: string;
-  /** The theme it is drawn with: its id, unless three or four guilds play a different map under it. */
-  look: string;
   /** A maze redrawn from a seed (`shrineFor` with a seed) carries it; the map as first drawn has none. */
   seed?: number;
   name: string;
@@ -800,7 +807,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "ember-quarry",
     name: "Ember Quarry",
-    blurb: "An old quarry cut into a hot mountain, its fire on a pillar over open sky. Four blowholes on the outer ledge rumble, then throw whoever and whatever stands on them across, to land beside the fire.",
+    blurb: "An old quarry cut into a hot mountain, its fire on a pillar over open sky. Blowholes on the outer ledge rumble, then throw whoever and whatever stands on them across, to land beside the fire.",
     rows: [],
     fullRows: [
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
@@ -809,33 +816,33 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "XXXXXXXXXXXXXXXXXUUUXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXUUUUUUUUXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXUUUUUoUUUUUUoUUXXXXXXXXXXXXXXXX",
-      "XXXXXXXXXXXXXUUUUUUUUU.....UUUUXXXXXXXXXXXXXX",
-      "XXXXXXXXXXXXUUUUUUUU..:::...UUUUUXXXXXXXXXXXX",
-      "XXXXXXXXXXXUUUUUU.....:::....UUUUUXXXXXXXXXXX",
-      "XXXXXXXXXX#UUUSS....::::::....UUUUUUXXXXXXXXX",
-      "XXXXXXXXXUUUUSS.....::::::...SSUUUUUUXXXXXXXX",
-      "XXXXXXXXXUUUUUo....:::::::...SSUUUUUUUXXXXXXX",
-      "XXXXXXXXUUUUU.................UUUUUUUUUXXXXXX",
+      "XXXXXXXXXXXXXUUUUUUUU......UUUUXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXUUUUUU#U..:::...UUUUUXXXXXXXXXXXX",
+      "XXXXXXXXXXXUUUUU.#....:::....UUUUUXXXXXXXXXXX",
+      "XXXXXXXXXX#UUUSS..##::::::...UUUUUUUXXXXXXXXX",
+      "XXXXXXXXXUUUUUSS....::::::...SSUUUUUUXXXXXXXX",
+      "XXXXXXXXXUUUUUUU...:::::::...SSUUUUUUUXXXXXXX",
+      "XXXXXXXXUUUUU................UUUUUUUUUUXXXXXX",
       "XXXXXXXUUUUUU.................U##UUUUUUXXXXXX",
       "XXXXXXUUUUUUU..................UUUUUUUUXXXXXX",
-      "XXXXXUUUUUUUU.#.....:::::......UUUUUUUUUXXXXX",
-      "XXXXUUUUUUUUSS#....:::::::......UUUUUUUUXXXXX",
-      "XXXUUUoUUUUUSS.....:::::::......SSUUUU#UUXXXX",
-      "XXXUUUUUUUUUUo.....::BBB::......SSUUUU#UUUXXX",
-      "XXXUUUUUU1UUU......::BBB::......UUU2UUUUUUXXX",
-      "XXXUUU#UUUUSS......::BBB::.....oUUUUUUUUUUXXX",
-      "XXXXUU#UUUUSS......:::::::.....SSUUUUUoUUUXXX",
-      "XXXXXUUUUUUUU......:::::::....#SSUUUUUUUUXXXX",
-      "XXXXXUUUUUUUUU......:::::.....#.UUUUUUUUXXXXX",
+      "XXXXXUUUUUUUUU#.....:::::......UUUUUUUUUXXXXX",
+      "XXXXUUUUUUUUSS.....:::::::.....UUUUUUUUUXXXXX",
+      "XXXUUUoUUUUUSS.....:::::::.....SSUUUUU#UUXXXX",
+      "XXXUUUUUUUUUUU.....::BBB::.....SSUUUUU#UUUXXX",
+      "XXXUUUUUU1UUUU.....::BBB::.....UUUU2UUUUUUXXX",
+      "XXXUUU#UUUUUSS.....::BBB::.....UUUUUUUUUUUXXX",
+      "XXXXUU#UUUUUSS.....:::::::.....SSUUUUUoUUUXXX",
+      "XXXXXUUUUUUUUU.....:::::::.....SSUUUUUUUUXXXX",
+      "XXXXXUUUUUUUUU......:::::.....#UUUUUUUUUXXXXX",
       "XXXXXXUUUUUUUU..................UUUUUUUXXXXXX",
       "XXXXXXUUUUUU##U.................UUUUUUXXXXXXX",
-      "XXXXXXUUUUUUUUU.................UUUUUXXXXXXXX",
-      "XXXXXXXUUUUUUUSS...:::::::....oUUUUUXXXXXXXXX",
-      "XXXXXXXXUUUUUUSS...::::::.....SSUUUUXXXXXXXXX",
-      "XXXXXXXXXUUUUUU....::::::....SSUUU#XXXXXXXXXX",
-      "XXXXXXXXXXXUUUUU....:::.....UUUUUUXXXXXXXXXXX",
-      "XXXXXXXXXXXXUUUUU...:::..UUUUUUUUXXXXXXXXXXXX",
-      "XXXXXXXXXXXXXXUUUU.....UUUUUUUUUXXXXXXXXXXXXX",
+      "XXXXXXUUUUUUUUUU................UUUUUXXXXXXXX",
+      "XXXXXXXUUUUUUUSS...:::::::...UUUUUUUXXXXXXXXX",
+      "XXXXXXXXUUUUUUSS...::::::....SSUUUUUXXXXXXXXX",
+      "XXXXXXXXXUUUUUUU...::::::##..SSUUU#XXXXXXXXXX",
+      "XXXXXXXXXXXUUUUU....:::....#.UUUUUXXXXXXXXXXX",
+      "XXXXXXXXXXXXUUUUU...:::..U#UUUUUUXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXUUUU......UUUUUUUUXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXUUoUUUUUUoUUUUUXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXUUUUUUUUXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXUUUXXXXXXXXXXXXXXXXX",
@@ -846,43 +853,14 @@ export const SHRINE_DEFS: ShrineDef[] = [
     rings: [],
     highSpawns: true,
     farSpawns: { band: [11, 99], share: 0.2 },
+    // Walled in west of the north chasm, and turned half round by the south one: from beside the other end of the bridge
+    // a pull brings the wisp out over the open sky; anyone else runs about 9 tiles farther. One wisp in ten lies there (Ladi, 22 Dec).
+    alcoves: { spots: [[-4, -11], [4, 11]], share: 0.1 },
     gimmicks: {
       // Two pairs, half a turn apart: north-west and south-east, then north-east and south-west.
       blowholes: { every: 10, warn: 3, at: [[-13, -6, 6, 3, 0], [13, 6, -6, -3, 0], [13, -5, -6, 3, 5], [-13, 5, 6, -3, 5]] },
     },
-    // Three or four guilds still play the older island, until this one is drawn for them.
-    many: {
-      id: "ember-quarry",
-      look: "ember-quarry-wide",
-      name: "Ember Quarry",
-      blurb: "Two halves of a broken mountain, joined only at the brazier. Basalt pillars break sight. Ember vents erupt every 5 ticks, flinging a wisp on one toward the brazier.",
-      isle: { radius: 13, squareness: 2.6, coves: 0.1, heads: 0.08, seed: 7, turn: Math.PI / 4, waves: [[2, 0.42, 0]] },
-      rings: [{ radius: 5, style: "pinwheel", marks: [{ x: 7, y: 3, c: "^", turns: true }, { x: 8, y: 5, c: "^", turns: true }] }],
-      gimmicks: { vents: 5 },
-      // A fifth of its wisps can turn up anywhere a wisp can reach from 11 tiles out, to the map's edge (Ladi, 21 Dec).
-      farSpawns: { band: [11, 99], share: 0.2 },
-      rows: [
-        "                                     ",
-        "                                     ",
-        "           ....                      ",
-        "          .......                    ",
-        "         .........                   ",
-        "        ............                 ",
-        "      .#...#...b....                 ",
-        "    .................                ",
-        "   ...a..........o...                ",
-        "  .......o...#........               ",
-        "  ...#................               ",
-        "  ....................               ",
-        "   ...1.....a.........               ",
-        "   ......#..............             ",
-        "   .......................           ",
-        "    ....b.............#....          ",
-        "    ....................2....        ",
-        "     ..........................      ",
-        "     ..............",
-      ],
-    },
+    many: { three: EMBER_QUARRY_THREE, four: EMBER_QUARRY_FOUR },
   },
   {
     id: "crystal-spire",
@@ -1018,6 +996,19 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "          ................           ",
       "           ........",
     ],
+  },
+  {
+    // The redesign of Blossom Garden, beside the old one until it has been played.
+    id: "blossom-lawn",
+    name: "Blossom Garden (new)",
+    blurb: "An open walled lawn with two orchards and two lily ponds. Reach over the clipped hedges and flower beds: from the right spot you can pull out a wisp that others have to run round for.",
+    tracedCoast: true,
+    rings: [],
+    gimmicks: { garden: true },
+    spawnBand: [6, 10],
+    wisps: 3,
+    rows: [],
+    fullRows: GARDEN_ROWS,
   },
   {
     id: "fairy-ring",
@@ -2334,7 +2325,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, look: def.look ?? def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !railLoop(board, def.gimmicks.harvest).some((r) => Math.hypot(r.x - p.x, r.y - p.y) <= CART_CLEAR))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */
@@ -2544,7 +2535,7 @@ export function buildFourWay(def: ShrineDef): Shrine {
 /** A quarter turn clockwise of each slide's way down: east to south to west to north. */
 const SLIDE_TURN: Record<string, string> = { E: "Z", Z: "Q", Q: "Y", Y: "E" };
 
-function fourWayFrom(def: ShrineDef, turn: number): Shrine {
+function fourWayFrom(def: ShrineDef, turn: number, teams = 4): Shrine {
   const src = def.fourRows ?? scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
   const H0 = src.length, W0 = src[0]!.length;
   const scx = Math.floor(W0 / 2), scy = Math.floor(H0 / 2);
@@ -2587,7 +2578,7 @@ function fourWayFrom(def: ShrineDef, turn: number): Shrine {
   let carved = isle && outline ? carveFolded(rows, (dx, dy) => coastDepth(isle, dx, dy, outline), isle) : rows;
   carved = addRings(carved, ringsOf(def));
   const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange, bonfireSeconds: def.four.bonfireSeconds ?? def.bonfireSeconds, dress: def.four.dress ?? def.dress } : def, carved, 4, outline, isle);
-  for (let t = 0; t < 4; t++) {
+  for (let t = 0; t < teams; t++) {
     // A shrine that scatters its wisps over the field (`wisps`) needs no drawn spawns.
     if (!def.wisps && s.wispSpawns[t]!.length < 2) throw new Error(`${def.id} four-way: team ${t} has ${s.wispSpawns[t]!.length} wisp spawns`);
     if (s.starts[t]!.length < 1) throw new Error(`${def.id} four-way: team ${t} has no start`);
@@ -2721,8 +2712,12 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
   return [Math.max(def.bonfireRange?.[0] ?? 180, fair), Math.max(def.bonfireRange?.[1] ?? 0, 1200)];
 }
 
-/** The map a shrine is built from for three or four guilds: usually the same one, turned round. */
-const manyOf = (def: ShrineDef): ShrineDef => def.many ?? def;
+/** A shrine whose board for three or four guilds is drawn as its own map. */
+function drawnFor(def: ShrineDef, teams: 3 | 4): Shrine {
+  const plan = teams === 3 ? def.many!.three : def.many!.four;
+  const gimmicks = { blowholes: { ...def.gimmicks!.blowholes!, at: plan.blowholes } };
+  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, four: { whole: true, gimmicks }, alcoves: { spots: [], four: plan.alcoves, share: def.alcoves!.share }, wisps: 3 }, 0, teams);
+}
 
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {
   const base = shrineById(id);
@@ -2730,10 +2725,11 @@ export function shrineFor(id: string, teams: number, seed = 0): Shrine {
   if (seed && base.gimmicks.harvest?.isles) return lighthouseShrine(base.id, teams, seed);
   if (seed && base.gimmicks.harvest) return harvestShrine(base.id, teams, seed);
   if (teams <= 2 || base.maxGuilds < teams) return base;
-  let four = FOUR_WAY.get(base.id);
+  const def = SHRINE_DEFS.find((d) => d.id === base.id)!, key = def.many ? `${base.id}~${teams}` : base.id;
+  let four = FOUR_WAY.get(key);
   if (!four) {
-    four = buildFourWay(manyOf(SHRINE_DEFS.find((d) => d.id === base.id)!));
-    FOUR_WAY.set(base.id, four);
+    four = def.many ? drawnFor(def, teams === 3 ? 3 : 4) : buildFourWay(def);
+    FOUR_WAY.set(key, four);
   }
   if (teams >= 4) return four;
   return { ...four, teams, wispSpawns: four.wispSpawns.slice(0, teams), starts: four.starts.slice(0, teams) };

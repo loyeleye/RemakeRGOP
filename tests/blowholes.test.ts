@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { Mover, Tile, cheb, pt } from "../src/engine/board.js";
-import { BOT_HARD, botCommand } from "../src/engine/bot.js";
+import { DIRS, Mover, Tile, cheb, pt } from "../src/engine/board.js";
+import { BOT_HARD, botCommand, simulatePull } from "../src/engine/bot.js";
 import { BLOW_FLIGHT, Game, blowIn, blowholesOf } from "../src/engine/game.js";
 import { blowSamples } from "../src/client/blowholeSfx.js";
-import { shrineFor } from "../src/engine/maps.js";
+import { shrineFor, walksBothWays } from "../src/engine/maps.js";
 
 const shrine = shrineFor("ember-quarry", 2);
 const holes = blowholesOf(shrine), { every } = shrine.gimmicks.blowholes!;
@@ -72,12 +72,94 @@ describe("blowholes", () => {
 });
 
 describe("Ember Quarry", () => {
-  it("is the new map for two guilds, and the older island for three and four", () => {
-    for (const teams of [3, 4]) {
-      const s = shrineFor("ember-quarry", teams);
-      expect([s.id, s.teams, s.look, s.gimmicks.vents, s.gimmicks.blowholes]).toEqual(["ember-quarry", teams, "ember-quarry-wide", 5, undefined]);
+  it("sets every stair square into a straight ledge: two deep, with high ground behind and along both sides", () => {
+    for (const teams of [2, 3, 4]) {
+      const s = shrineFor("ember-quarry", teams), b = s.board, t = (x: number, y: number) => b.tile({ x, y });
+      const seen = new Set<string>();
+      let stairs = 0;
+      for (let y = 0; y < b.height; y++)
+        for (let x = 0; x < b.width; x++) {
+          if (t(x, y) !== Tile.Stair || seen.has(`${x},${y}`)) continue;
+          let w = 1, h = 1;
+          while (t(x + w, y) === Tile.Stair) w++;
+          while (t(x, y + h) === Tile.Stair) h++;
+          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) expect(t(x + i, y + j)).toBe(Tile.Stair), seen.add(`${x + i},${y + j}`);
+          const line = (n: number, at: (i: number) => Tile) => new Set(Array.from({ length: n }, (_, i) => at(i)));
+          const [W, E, N, S] = [line(h, (i) => t(x - 1, y + i)), line(h, (i) => t(x + w, y + i)), line(w, (i) => t(x + i, y - 1)), line(w, (i) => t(x + i, y + h))];
+          const all = (l: Set<Tile>, k: Tile) => l.size === 1 && l.has(k);
+          const across = w === 2 && all(N, Tile.High) && all(S, Tile.High) && ((all(W, Tile.High) && all(E, Tile.Floor)) || (all(E, Tile.High) && all(W, Tile.Floor)));
+          const down = h === 2 && all(W, Tile.High) && all(E, Tile.High) && ((all(N, Tile.High) && all(S, Tile.Floor)) || (all(S, Tile.High) && all(N, Tile.Floor)));
+          expect(across || down, `${teams} guilds, stair at ${x},${y}`).toBe(true);
+          stairs++;
+        }
+      expect(stairs).toBe(teams === 3 ? 6 : 8);
     }
-    expect([shrine.look, shrine.teams, shrine.maxGuilds, shrine.gimmicks.vents]).toEqual(["ember-quarry", 2, 4, undefined]);
+  });
+
+  it("has a board of its own for two, three and four guilds, each with two vents a guild", () => {
+    expect(shrine.maxGuilds).toBe(4);
+    for (const teams of [2, 3, 4]) {
+      const s = shrineFor("ember-quarry", teams), hs = blowholesOf(s);
+      expect([s.id, s.teams, s.starts.length, hs.length, s.alcoves.length]).toEqual(["ember-quarry", teams, teams, 2 * teams, teams]);
+      for (const [st] of s.starts) expect(hs.filter((h) => cheb(h.pos, st!) <= 8).map((h) => h.phase).sort()).toEqual([0, 5]);
+    }
+  });
+
+  describe.each([3, 4])("for %i guilds", (teams) => {
+    const s = shrineFor("ember-quarry", teams), b = s.board, c = b.center;
+
+    it("strands nobody, and every throw lands on open floor beside the fire", () => {
+      expect(walksBothWays(s)).toBe(true);
+      for (const h of blowholesOf(s))
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            expect(b.passable(pt(h.pos.x + dx, h.pos.y + dy), Mover.Walker)).toBe(true);
+            const to = pt(h.to.x + dx, h.to.y + dy);
+            expect(b.passable(to, Mover.Walker) && cheb(to, c) <= 8 && !b.inBankZone(to)).toBe(true);
+          }
+    });
+
+    it("gives each guild the same walk to the fire, to its vents and to its own alcove's angle", () => {
+      const steps = (from: { x: number; y: number }) => {
+        const d = new Map([[`${from.x},${from.y}`, 0]]), q = [from];
+        for (const p of q)
+          for (const v of DIRS) {
+            const n = pt(p.x + v.x, p.y + v.y), k = `${n.x},${n.y}`;
+            if (!d.has(k) && b.canStep(p, v.x, v.y, Mover.Walker)) d.set(k, d.get(`${p.x},${p.y}`)! + 1), q.push(n);
+          }
+        return d;
+      };
+      const all = s.starts.map(([st], g) => {
+        // Offsets from the centre, turned from the west's by a quarter a guild.
+        const at = (x: number, y: number) => { for (let k = 0; k < g; k++) [x, y] = [-y, x]; return pt(c.x + x, c.y + y); };
+        const d = steps(st!), far = (p: { x: number; y: number }) => d.get(`${p.x},${p.y}`);
+        const nook = at(-17, -16), good: string[] = [];
+        expect(s.alcoves).toContainEqual(nook);
+        for (let y = -15; y <= 15; y++)
+          for (let x = -15; x <= 15; x++) {
+            const p = at(x, y);
+            if (!b.passable(p, Mover.Walker) || cheb(p, nook) > 10 || !b.canSee(p, nook)) continue;
+            if (cheb(simulatePull(b, p, nook, 30, s.gimmicks).end, c) <= cheb(nook, c) - 3) good.push(`${x},${y}`);
+          }
+        return { fire: far(at(-5, 0)), vents: [far(at(-19, -8)), far(at(-19, 7))], good };
+      });
+      expect(all[0]!.fire).toBe(13);
+      expect(all[0]!.good.length).toBeGreaterThan(0);
+      expect(all[0]!.good.length).toBeLessThanOrEqual(6);
+      for (const a of all) expect(a).toEqual(all[0]);
+    });
+
+    it("is played by bots to the end of a round, and every guild scores", () => {
+      const js = Array.from({ length: teams }, (_, k) => ({ id: k + 1, guild: k as 0 | 1 | 2 | 3, name: `B${k}` })), g = new Game(s, js, 3);
+      while (!g.finished) {
+        for (const j of js) {
+          const cmd = botCommand(g, j.id, BOT_HARD);
+          if (cmd) g.command(j.id, cmd);
+        }
+        g.step();
+      }
+      for (const v of g.scores.slice(0, teams)) expect(v).toBeGreaterThan(0);
+    }, 30000);
   });
 
   const b = shrine.board, c = b.center;
@@ -182,5 +264,26 @@ describe("the blowholes' sounds", () => {
     // The rumble builds.
     const r = blowSamples("rumble", 24000, 1.8), loud = (a: number, b: number) => Math.sqrt(r.slice(a, b).reduce((t, v) => t + v * v, 0) / (b - a));
     expect(loud(36000, 42000)).toBeGreaterThan(2 * loud(0, 6000));
+  });
+
+  it("sends about one wisp in ten to the walled alcoves by the north and south chasms", () => {
+    const b = shrine.board, c = b.center, nooks = new Set(shrine.alcoves.map((p) => `${p.x},${p.y}`));
+    expect(nooks.size).toBe(2);
+    let all = 0, there = 0;
+    for (let seed = 1; seed <= 400; seed++) for (const w of round(seed).wisps) all++, (there += nooks.has(`${w.pos.x},${w.pos.y}`) ? 1 : 0);
+    expect(there / all).toBeGreaterThan(0.07);
+    expect(there / all).toBeLessThan(0.13);
+    for (const w of shrine.alcoves) {
+      // Seen from two tiles or more off, only a few spots free it, and one near the bridge brings it at least 3 tiles nearer.
+      const good: [number, number][] = [];
+      for (let y = w.y - 10; y <= w.y + 10; y++)
+        for (let x = w.x - 10; x <= w.x + 10; x++) {
+          const p = pt(x, y);
+          if (cheb(p, w) < 2 || !b.passable(p, Mover.Walker) || !b.canSee(p, w)) continue;
+          if (cheb(simulatePull(b, p, w, 30, shrine.gimmicks).end, c) <= cheb(w, c) - 3) good.push([x - c.x, y - c.y]);
+        }
+      const half = w.y < c.y ? 1 : -1;
+      expect(good.map(([x, y]) => [x * half, y * half]).sort().join(" ")).toBe([[4, -7], [5, -7], [6, -6], [6, -7]].join(" "));
+    }
   });
 });
