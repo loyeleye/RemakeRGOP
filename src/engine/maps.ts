@@ -1423,9 +1423,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     ],
   },
   {
-    // The redrawn Sundial Court. It stands beside the old one until Ladi says it takes over (then: REPLACED_BY).
+    // The redesign of Sundial Court (Ladi, 23 Dec).
     id: "sundial-observatory",
-    name: "Sundial Court (new)",
+    name: "Sundial Court",
     blurb: "A hillside observatory, its fire at the heart of a sunken marble dial. A great bronze ring turns over it and swings two long shadows down the garden terraces, an eighth of a turn every 15 ticks. No wisp can be pulled across a shadow.",
     rows: [],
     fullRows: SUNDIAL_COURT_TWO.rows,
@@ -2848,6 +2848,7 @@ export const REPLACED_BY: Record<string, string> = {
   "blossom-garden": "blossom-lawn",
   "night-glade": "night-wood",
   "castle-rise": "castle-keep",
+  "sundial-court": "sundial-observatory",
 };
 
 /** Is this map on the lobby's list for a room of this many guilds? An old map is not, where its new version seats them. */
