@@ -4,11 +4,12 @@
 
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
+import { makeTor } from "./litCircle.js";
+import { makeCloud, makeTree, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn" | "tor";
 
 export interface Theme {
   name: string;
@@ -16,7 +17,10 @@ export interface Theme {
   grass: string;
   soil: string;
   rock: string;
-  sky: { zenith: string; sky: string; haze: string; below: string; stars: number };
+  /** `disc: 0` hides the sun or moon; `aurora` (0 to 1) hangs curtains of light in the north. */
+  sky: { zenith: string; sky: string; haze: string; below: string; stars: number; disc?: number; aurora?: number };
+  /** The land runs on to mountains: no islands or cloud sea drifting round it. */
+  grounded?: boolean;
   fog: string;
   clouds: string;
   hemi: [string, string, number];
@@ -25,6 +29,14 @@ export interface Theme {
   wall: PropKind;
   boulder: PropKind;
   particles: Particles;
+  /** The board lies at the foot of mountains, on a bigger island: no tiers or cliffs of its own (see valley.ts). */
+  valley?: boolean;
+  /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
+  quarry?: boolean;
+  /** A hillside observatory round a sunken sundial, with its own ground and kit (observatoryView.ts, models/sundial-court). */
+  observatory?: boolean;
+  /** Pools are lava (glowing, crusted) instead of water. */
+  lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
   tint?: string;
   /** What deflector stones inside the archways look like, if not the island's boulders. */
@@ -113,28 +125,50 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
-  "ember-quarry": {
-    name: "Volcano",
-    floor: "volcano",
-    grass: "#5b4e48",
-    soil: "#8f4f2c",
-    rock: "#6e3b28",
-    sky: { zenith: "#2e5aa8", sky: "#7d9ed6", haze: "#e0b8a0", below: "#5a78b8", stars: 0 },
-    fog: "#c8b0a8",
-    clouds: "#f2e4dc",
-    hemi: ["#ffe2cc", "#4a3028", 1.0],
-    sun: ["#ffd8b0", 2.8],
+  "tidepool-tide": {
+    name: "Lagoon",
+    floor: "tidepool-steps",
+    grass: "#dcc788",
+    soil: "#9a6d42",
+    rock: "#7d5a3c",
+    sky: { ...DAY_SKY, zenith: "#0f6bc4", sky: "#3fa6e8", haze: "#a8dcf4", below: "#63b4e6" },
+    fog: "#a6d2f0",
+    clouds: "#e6f3fb",
+    hemi: ["#d8f0ff", "#8a7a50", 1.2],
+    sun: ["#fff4dc", 3.1],
     exposure: 1,
     wall: "monolith",
     boulder: "boulder",
-    tint: "#6a5a5a",
-    particles: "embers",
-    scatter: (size, seed) => makeCrystals(size * 0.6, "#5a4a48", seed),
+    particles: null,
+    scatter: (size, seed) => makePalm(size * 1.5, seed),
     decorate(d) {
-      const p = d.ring(NORTH, 6.5);
-      add(d.group, makeVolcano(9, 10, d.time), p.x, -0.2, p.z - 3);
-      d.tiers.forEach((t, i) => lavaPool(t.group, t.r * 0.45, d.time, i));
+      // Its beach is dressed from the board itself (addBeach in view3d.ts).
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, makePalm(2 + k * 0.5, i * 4 + k), Math.cos(k * 2.6 + i) * t.r * 0.45, 0, Math.sin(k * 2.6 + i) * t.r * 0.4);
+        bushes(t.group, t.r, "#4fa83a", i);
+      });
     },
+  },
+  // Rust-red stone in warm daylight. The only glow is in the vents.
+  "ember-quarry": {
+    name: "Quarry",
+    floor: "ember-quarry-pit",
+    grass: "#a8794e",
+    soil: "#a0552f",
+    rock: "#7d4630",
+    sky: { zenith: "#2e5aa8", sky: "#7d9ed6", haze: "#e0b8a0", below: "#5a78b8", stars: 0 },
+    fog: "#c8b0a8",
+    clouds: "#f2e4dc",
+    hemi: ["#ffe2cc", "#5a3a2c", 1.1],
+    sun: ["#ffd8b0", 2.9],
+    exposure: 1,
+    wall: "monolith",
+    boulder: "boulder",
+    tint: "#b5805e",
+    quarry: true,
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate() {},
   },
   "crystal-spire": {
     name: "Crystal",
@@ -177,19 +211,9 @@ export const THEMES: Record<string, Theme> = {
     wall: "monolith",
     boulder: "boulder",
     particles: "mist",
+    valley: true,
     scatter: (size, seed) => makeTree(size, seed),
-    decorate(d) {
-      const p = d.ring(NORTH, 3.5);
-      add(d.group, makeCliffFall(9, d.time), p.x, 0, p.z - 1);
-      for (const a of [Math.PI * 1.2, Math.PI * 1.8]) {
-        const q = d.ring(a, 1.8);
-        add(d.group, makeCliffFall(4, d.time), q.x, 0, q.z);
-      }
-      d.tiers.forEach((t, i) => {
-        pond(t.group, t.r * 0.4, "#46a8d8");
-        add(t.group, makeTree(1.6, i * 5), t.r * 0.4, 0, -t.r * 0.3);
-      });
-    },
+    decorate() {},
   },
   "misty-stones": {
     name: "Misty Stones",
@@ -226,6 +250,36 @@ export const THEMES: Record<string, Theme> = {
       }
     },
   },
+  "misty-moor": {
+    name: "Misty",
+    floor: "misty-moor",
+    grass: "#75806a",
+    soil: "#5f5a58",
+    rock: "#7a7c84",
+    sky: { zenith: "#2c4a86", sky: "#7890c0", haze: "#c6cede", below: "#5a70a4", stars: 0 },
+    fog: "#a9b6cf",
+    clouds: "#e8eef8",
+    hemi: ["#d6e0f8", "#565648", 1.1],
+    sun: ["#f4f0e4", 2.5],
+    exposure: 1.05,
+    wall: "tor",
+    boulder: "tor",
+    particles: "mist",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      // Thin mist lies off the coast only: nothing on the moor is hidden by it.
+      for (let i = 0; i < (d.low ? 6 : 12); i++) {
+        const p = d.ring((i / 12) * Math.PI * 2, 3.5 + (i % 3));
+        const c = makeCloud(6 + (i % 3) * 2, "#c4d2ee", 0.24);
+        c.position.set(p.x, 0.4 + (i % 2) * 0.6, p.z);
+        d.group.add(c);
+      }
+      d.tiers.forEach((t, i) => {
+        pond(t.group, t.r * 0.5, "#5d7fa8");
+        for (let k = 0; k < 3; k++) add(t.group, makeStoneBlock(0.8 + k * 0.3, i * 3 + k), Math.cos(k * 2.1) * t.r * 0.3, 0, Math.sin(k * 2.1) * t.r * 0.3);
+      });
+    },
+  },
   "blossom-garden": {
     name: "Blossom",
     floor: "blossom-garden",
@@ -252,6 +306,30 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => {
         add(t.group, makeFlower(4.5 + i * 0.8, colours[(i + 1) % 4]!, i * 7), 0, 0, 0);
         bushes(t.group, t.r, "#3f9a3a", i);
+      });
+    },
+  },
+  // The new Blossom Garden. Its wall, hedges, beds, trees and petals are drawn by garden.ts.
+  "blossom-lawn": {
+    name: "Blossom",
+    floor: "blossom-lawn",
+    grass: "#7cb14a",
+    soil: "#8a5a36",
+    rock: "#8f8478",
+    sky: DAY_SKY,
+    fog: "#a8c8ee",
+    clouds: "#ffffff",
+    hemi: ["#fff4ec", "#5a7048", 1.2],
+    sun: ["#fff0dc", 2.9],
+    exposure: 1,
+    wall: "hedge",
+    boulder: "flowerbed",
+    particles: "petals",
+    scatter: (size, seed) => makeBlossomTree(size * 1.1, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, gardenTree(3.6 + k, i * 5 + k, d.low), (k - 0.4) * t.r * 0.6, 0, (k ? -0.2 : 0.2) * t.r);
+        bushes(t.group, t.r, "#4f9a3c", i);
       });
     },
   },
@@ -305,6 +383,36 @@ export const THEMES: Record<string, Theme> = {
       moon.position.set(-160, 200, -420);
       d.group.add(moon);
       d.group.add(makeShootingStars(d.low ? 2 : 4));
+    },
+  },
+  // The new Castle Rise. Its ground, walls, gates and great keep are drawn by castleView.ts.
+  "castle-keep": {
+    name: "Castle Rise",
+    floor: "castle-rise",
+    grass: "#74b548",
+    soil: "#9a6a3a",
+    rock: "#a07850",
+    sky: DAY_SKY,
+    fog: "#a2c4ec",
+    clouds: "#ffffff",
+    hemi: ["#e0ecff", "#607050", 1.15],
+    sun: ["#fff0d8", 3],
+    exposure: 0.95,
+    wall: "rampart",
+    boulder: "boulder",
+    particles: "pollen",
+    scatter: (size, seed) => makeTree(size, seed),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        if (Math.abs(a - Math.PI * 1.5) < 0.3) continue;
+        const q = d.ring(a, 1.4);
+        add(d.group, makeTree(1.3 + (i % 3) * 0.4, i + 40), q.x, 0, q.z);
+      }
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeTower(1, i), 0, 0, 0);
+        for (let k = 0; k < 2; k++) add(t.group, makeTree(1.4 + k * 0.4, i * 7 + k), Math.cos(k * 2.6 + i) * t.r * 0.5, 0, Math.sin(k * 2.6 + i) * t.r * 0.4);
+      });
     },
   },
   "castle-rise": {
@@ -369,6 +477,47 @@ export const THEMES: Record<string, Theme> = {
         add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3);
       });
     },
+  },
+  // The new Night Glade. Its grass, thickets, track, great tree and stags are drawn by stagWood.ts.
+  "night-wood": {
+    name: "Night Glade",
+    floor: "night-glade",
+    grass: "#2f6a5c",
+    soil: "#4a3a48",
+    rock: "#5a5080",
+    sky: { zenith: "#050a24", sky: "#142a5c", haze: "#2a3e78", below: "#0c1840", stars: 1 },
+    fog: "#1a2a52",
+    clouds: "#3a4a7a",
+    hemi: ["#7d98e0", "#26303c", 0.75],
+    sun: ["#b9ccff", 1.5],
+    exposure: 1.35,
+    wall: "glowtree",
+    boulder: "boulder",
+    tint: "#b4b8dc",
+    particles: "fireflies",
+    scatter: (size, seed) => makeGlowTree(size, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3));
+    },
+  },
+  // The new Glacier. Its ground, cliffs, cut ice and the glacier behind it are drawn by floeView.ts.
+  "glacier-floe": {
+    name: "Glacier",
+    floor: "glacier",
+    grass: "#eef5fa",
+    soil: "#b9d6ea",
+    rock: "#8cb2cc",
+    sky: { zenith: "#2a6ad0", sky: "#86baf0", haze: "#d4e6f8", below: "#6a9ee0", stars: 0 },
+    fog: "#a9c8ea",
+    clouds: "#ffffff",
+    hemi: ["#d8ecff", "#7890a8", 0.95],
+    sun: ["#fff0da", 2.6],
+    exposure: 0.8,
+    wall: "icespire",
+    boulder: "icerock",
+    particles: "snow",
+    scatter: (size, seed) => makeCrystals(size, "#d4f4ff", seed, true),
+    decorate() {},
   },
   glacier: {
     name: "Glacier",
@@ -460,6 +609,267 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  "lantern-market": {
+    name: "Lantern Market",
+    floor: "castle-rise",
+    grass: "#6a8a48",
+    soil: "#7a5238",
+    rock: "#8a7060",
+    sky: { zenith: "#141a48", sky: "#5a3a78", haze: "#e08a5a", below: "#2a2050", stars: 1 },
+    fog: "#6a4a70",
+    clouds: "#c89aa8",
+    hemi: ["#ffd8b0", "#3a3048", 0.85],
+    sun: ["#ffb070", 2.1],
+    exposure: 1.15,
+    wall: "house",
+    boulder: "stall",
+    particles: "fireflies",
+    scatter: (size, seed) => (seed % 3 ? makeHouse(seed, size * 0.6) : makeTower(size * 0.3, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        const p = d.ring(a, 1.2 + (i % 3) * 0.5);
+        if (i % 4 === 1) add(d.group, makeTower(0.9 + (i % 2) * 0.3, i), p.x, 0, p.z);
+        else add(d.group, makeHouse(i + 60, 1.6 + (i % 2) * 0.4), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 3; k++) add(t.group, makeHouse(i * 7 + k, 1.3), Math.cos(k * 2.1 + i) * t.r * 0.45, 0, Math.sin(k * 2.1 + i) * t.r * 0.4);
+      });
+    },
+  },
+  "shattered-moon": {
+    name: "Shattered Moon",
+    floor: "misty-stones",
+    grass: "#6a7898",
+    soil: "#4a4a68",
+    rock: "#8a8aa8",
+    sky: { zenith: "#060820", sky: "#1c2458", haze: "#5a6aa8", below: "#101848", stars: 1 },
+    fog: "#2a3468",
+    clouds: "#7a88c8",
+    hemi: ["#b8c8ff", "#2a2840", 0.8],
+    sun: ["#dce6ff", 1.9],
+    exposure: 1.25,
+    wall: "standing",
+    boulder: "standing",
+    tint: "#c8ccec",
+    particles: "sparkles",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      // Broken-off pieces of the moon hang in the air round the island.
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + 0.3;
+        const p = d.ring(a, 2.5 + (i % 4) * 1.6);
+        add(d.group, makeStoneBlock(0.8 + (i % 3) * 0.5, i + 80), p.x, 0.6 + (i % 5) * 0.7 - (i % 2) * 2.5, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, makeStoneBlock(0.9 + k * 0.4, i * 5 + k), Math.cos(k * 2.6 + i) * t.r * 0.35, 0, Math.sin(k * 2.6 + i) * t.r * 0.35);
+      });
+    },
+  },
+  "sundial-observatory": {
+    name: "Sundial Court",
+    floor: "tidepool-steps",
+    observatory: true,
+    grass: "#7aa850",
+    soil: "#a07848",
+    rock: "#d8c8c0",
+    sky: { ...DAY_SKY, haze: "#f2e0c0" },
+    fog: "#c8dcf0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a7058", 1.2],
+    sun: ["#fff2d8", 3.2],
+    exposure: 1.02,
+    wall: "column",
+    boulder: "hydrangea",
+    tint: "#f4ece0",
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      // The hill behind is drawn with the map itself. Only the small isles below get anything here.
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeColumn(2, i + 5), t.r * 0.3, 0, 0);
+        add(t.group, makeTree(1.5, i * 4 + 2), -t.r * 0.35, 0, t.r * 0.2);
+      });
+    },
+  },
+  "sundial-court": {
+    name: "Sundial Court",
+    floor: "tidepool-steps",
+    grass: "#7aa850",
+    soil: "#a07848",
+    rock: "#e0d4c0",
+    sky: { ...DAY_SKY, haze: "#f2e0c0" },
+    fog: "#c8dcf0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a7058", 1.2],
+    sun: ["#fff2d8", 3.2],
+    exposure: 1.02,
+    wall: "column",
+    boulder: "hydrangea",
+    tint: "#f4ece0",
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        const p = d.ring(a, 1.3);
+        if (i % 2) add(d.group, makeColumn(2.6, i), p.x, 0, p.z);
+        else add(d.group, makeTree(1.6 + (i % 3) * 0.3, i + 30), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeColumn(2, i + 5), t.r * 0.3, 0, 0);
+        add(t.group, makeTree(1.5, i * 4 + 2), -t.r * 0.35, 0, t.r * 0.2);
+      });
+    },
+  },
+  "six-hearths": {
+    name: "Six Hearths",
+    floor: "six-hearths-sand",
+    grass: "#d9cdb0",
+    soil: "#b89a72",
+    rock: "#a8563c",
+    sky: { zenith: "#2f5fae", sky: "#8fc0e8", haze: "#f6dcae", below: "#c9b089", stars: 0.2 },
+    fog: "#e6d6b6",
+    clouds: "#fff2dc",
+    hemi: ["#fff4dc", "#9a7c58", 1.1],
+    sun: ["#ffe6b8", 3.0],
+    exposure: 1.02,
+    wall: "rampart",
+    boulder: "boulder",
+    tint: "#c8a890",
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      for (let i = 0; i < 10; i++) {
+        const p = d.ring(Math.PI * (1.04 + (i / 9) * 0.92), 1.4);
+        add(d.group, i % 2 ? makeColumn(2.4, i) : makeStoneBlock(1.2, i), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => add(t.group, makeStoneBlock(1.1, i + 3), t.r * 0.3, 0, 0));
+    },
+  },
+  "ember-road": {
+    name: "Ember Road",
+    floor: "ember-road",
+    grass: "#5a4a30",
+    soil: "#5a2a18",
+    rock: "#4a3a3a",
+    sky: { zenith: "#2a1a3a", sky: "#8a3a30", haze: "#f0904a", below: "#3a1a20", stars: 0 },
+    fog: "#8a4a3a",
+    clouds: "#d08a6a",
+    hemi: ["#ffc890", "#2a1818", 0.95],
+    sun: ["#ffa060", 2.6],
+    exposure: 1.05,
+    lava: true,
+    wall: "monolith",
+    boulder: "boulder",
+    tint: "#9a7a6a",
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      for (let i = 0; i < 8; i++) {
+        const p = d.ring(Math.PI * (1.06 + (i / 7) * 0.88), 1.3);
+        add(d.group, makeStoneBlock(1 + (i % 3) * 0.4, i + 11), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => add(t.group, makeStoneBlock(1, i + 5), 0, 0, 0));
+    },
+  },
+  "aqueduct-courts": {
+    name: "Aqueduct Courts",
+    floor: "aqueduct-courts",
+    grass: "#e6edf8",
+    soil: "#8a8794",
+    rock: "#b9bdc9",
+    sky: DAY_SKY,
+    fog: "#c4d2ec",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a6a50", 1.2],
+    sun: ["#fff0d0", 3.1],
+    exposure: 1,
+    wall: "house",
+    boulder: "boulder",
+    tint: "#f0e0c8",
+    particles: null,
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const p = d.ring(Math.PI * (1.02 + (i / 11) * 0.96), 1.2);
+        add(d.group, makeColumn(3 + (i % 2) * 0.6, i), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        pond(t.group, t.r * 0.45, "#4fb0d8");
+        add(t.group, makeColumn(2.2, i + 4), t.r * 0.35, 0, 0);
+      });
+    },
+  },
+  "thornwood-maze": {
+    name: "Thornwood Maze",
+    floor: "thornwood-maze",
+    grass: "#3a7a30",
+    soil: "#5a4030",
+    rock: "#6a6a58",
+    sky: { zenith: "#1a3a7a", sky: "#6aa0d8", haze: "#c8e0c0", below: "#3a6a8a", stars: 0 },
+    fog: "#a0c0b0",
+    clouds: "#ffffff",
+    hemi: ["#e8f8e0", "#30402a", 1.1],
+    sun: ["#fff4d8", 2.8],
+    exposure: 1,
+    wall: "hedge",
+    boulder: "mushrooms",
+    particles: "pollen",
+    scatter: (size, seed) => makeTree(size, seed),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const p = d.ring(Math.PI * (1.02 + (i / 11) * 0.96), 1.3 + (i % 2) * 0.6);
+        add(d.group, makeTree(1.8 + (i % 3) * 0.4, i + 70), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 3; k++) add(t.group, makeTree(1.4 + k * 0.3, i * 6 + k), Math.cos(k * 2.1) * t.r * 0.4, 0, Math.sin(k * 2.1) * t.r * 0.35);
+      });
+    },
+  },
+  // Harvest Cross: a ploughed plain at night in autumn, ringed by mountains. No moon, no clock.
+  "dark-harvest": {
+    name: "Harvest Cross",
+    floor: "night-glade",
+    grass: "#3a2c22",
+    soil: "#33261e",
+    rock: "#3c3a44",
+    sky: { zenith: "#03050f", sky: "#0b1430", haze: "#1c2440", below: "#070a16", stars: 1, disc: 0, aurora: 0.8 },
+    grounded: true,
+    fog: "#15100e",
+    clouds: "#2a3050",
+    hemi: ["#9aa6c8", "#3a2a1c", 0.7],
+    sun: ["#d8dcf0", 1.0],
+    exposure: 1.4,
+    wall: "corn",
+    boulder: "boulder",
+    tint: "#6a6470",
+    particles: "fireflies",
+    // Its mountains, tower, corn and lanterns come from the shrine's kit (view3d's addHarvest).
+    scatter: () => new THREE.Group(),
+    decorate() {},
+  },
+  // Lighthouse Point: dark islands in a black sea on the same autumn night. (Its lighthouse and beam come later.)
+  "lighthouse-point": {
+    name: "Lighthouse Point",
+    floor: "night-glade",
+    grass: "#2c3228",
+    soil: "#2a2622",
+    rock: "#34363e",
+    sky: { zenith: "#03050f", sky: "#0a1228", haze: "#18223a", below: "#05080f", stars: 1, disc: 0, aurora: 0.5 },
+    grounded: true,
+    fog: "#0c1016",
+    clouds: "#262c48",
+    hemi: ["#9aa6c8", "#2a2a24", 0.7],
+    sun: ["#d8dcf0", 1.0],
+    exposure: 1.4,
+    wall: "corn",
+    boulder: "boulder",
+    tint: "#5e6470",
+    particles: "fireflies",
+    scatter: () => new THREE.Group(),
+    decorate() {},
+  },
 };
 
 export function themeFor(id: string): Theme {
@@ -491,6 +901,16 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeColumn(height, seed);
     case "hydrangea":
       return makeHydrangea(0.9, seed);
+    case "house":
+      return makeHouse(seed);
+    case "stall":
+      return makeStall(seed);
+    case "hedge":
+      return makeHedge(seed);
+    case "corn":
+      return makeCorn(seed);
+    case "tor":
+      return makeTor(height * 0.7, seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {
@@ -588,6 +1008,173 @@ function makeRampart(seed: number) {
     g.add(merlon);
   }
   return shadows(g);
+}
+
+const plasters = ["#e8d6b8", "#d8b898", "#c8a8a0", "#e0c8a0", "#b8a890"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }));
+const roofs = ["#8a3a2a", "#6a3a48", "#4a5a6a", "#7a4a2a"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+const timber = new THREE.MeshStandardMaterial({ color: "#4a3020", roughness: 0.9 });
+const windowGlow = new THREE.MeshStandardMaterial({ color: "#ffc870", emissive: "#ffa040", emissiveIntensity: 1.6 });
+const awnings = ["#c84a3a", "#3a7ac8", "#d8a83a", "#7a3ac8"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide }));
+
+const gableGeo = (() => {
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.56, 0);
+  sh.lineTo(0.56, 0);
+  sh.lineTo(0, 0.6);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.04, bevelEnabled: false });
+  geo.translate(0, 0, -0.52);
+  // Ridge along x: turn the gable end to face east and west.
+  geo.rotateY(Math.PI / 2);
+  return geo;
+})();
+
+/** A narrow town house filling one tile: plaster walls, a timber band, a steep roof and, often, a lit window. */
+function makeHouse(seed: number, scale = 1) {
+  const g = new THREE.Group();
+  const h = (1.6 + rnd(seed, 1) * 0.5) * scale;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.98 * scale, h, 0.98 * scale), plasters[Math.floor(rnd(seed, 2) * plasters.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(1.0 * scale, 0.08 * scale, 1.0 * scale), timber);
+  band.position.y = h * 0.55;
+  g.add(band);
+  // A gable roof running east-west, so a row of houses shares one long ridge.
+  const roof = new THREE.Mesh(gableGeo, roofs[Math.floor(rnd(seed, 3) * roofs.length)]!);
+  roof.scale.setScalar(scale);
+  roof.position.y = h;
+  g.add(roof);
+  if (rnd(seed, 4) > 0.35) {
+    const side = Math.floor(rnd(seed, 5) * 4);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.26 * scale, 0.3 * scale), windowGlow);
+    const a = (side * Math.PI) / 2;
+    w.position.set(Math.sin(a) * 0.5 * scale, h * 0.75, Math.cos(a) * 0.5 * scale);
+    w.rotation.y = a;
+    g.add(w);
+  }
+  shadows(g);
+  return g;
+}
+
+/**
+ * One town building filling a block of w by d tiles: plaster walls on a stone footing, timber framing,
+ * a single gable roof along its long side, lit windows, a door and a chimney.
+ */
+const footing = new THREE.MeshStandardMaterial({ color: "#8a8478", roughness: 0.95 });
+const doorMat = new THREE.MeshStandardMaterial({ color: "#3a2618", roughness: 0.85 });
+export function makeBuilding(w: number, d: number, seed: number) {
+  const g = new THREE.Group();
+  const h = 1.5 + rnd(seed, 1) * 0.5 + Math.min(w, d) * 0.15;
+  const W = w - 0.06, D = d - 0.06;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.06, 0.3, D + 0.06), footing);
+  base.position.y = 0.15;
+  g.add(base);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, h, D), plasters[Math.floor(rnd(seed, 2) * plasters.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  // Timber: a band under the eaves, one at the floor line, and corner posts.
+  for (const y of [h * 0.5, h - 0.05]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.08, D + 0.04), timber);
+    band.position.y = y;
+    g.add(band);
+  }
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.09), timber);
+    post.position.set((sx * W) / 2, h / 2, (sz * D) / 2);
+    g.add(post);
+  }
+  const along = w >= d;
+  const roof = new THREE.Mesh(gableGeo, roofs[Math.floor(rnd(seed, 3) * roofs.length)]!);
+  const span = along ? d : w, run = along ? w : d;
+  roof.scale.set(run, 0.7 + span * 0.45, span);
+  if (!along) roof.rotation.y = Math.PI / 2;
+  roof.position.y = h;
+  g.add(roof);
+  // Windows along the two long sides, a door on one.
+  const n = Math.max(1, Math.round(run));
+  for (const side of [1, -1])
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) / n - 0.5;
+      const door = side === 1 && k === Math.floor(rnd(seed, 6) * n);
+      if (!door && rnd(seed, 10 + k + side) < 0.25) continue;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(door ? 0.34 : 0.26, door ? 0.62 : 0.3), door ? doorMat : windowGlow);
+      const off = (span / 2) * side + 0.012 * side;
+      m.position.set(along ? u * run : off, door ? 0.61 : h * 0.74, along ? off : u * run);
+      m.rotation.y = along ? (side === 1 ? 0 : Math.PI) : side === 1 ? Math.PI / 2 : -Math.PI / 2;
+      g.add(m);
+    }
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), footing);
+  const cu = (rnd(seed, 8) - 0.5) * run * 0.6;
+  chim.position.set(along ? cu : span * 0.2, h + 0.55, along ? span * 0.2 : cu);
+  g.add(chim);
+  shadows(g);
+  return g;
+}
+
+const hedgeMats = ["#2f6a2a", "#2a5e2a", "#357430"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
+const thornMat = new THREE.MeshStandardMaterial({ color: "#d86a8a", emissive: "#401020", roughness: 0.8 });
+
+/** A clipped hedge block filling one tile, a little lumpy on top, now and then with a flower. */
+function makeHedge(seed: number) {
+  const g = new THREE.Group();
+  const h = 1.5 + rnd(seed, 1) * 0.3;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.02, h, 1.02, 3, 0.18), hedgeMats[Math.floor(rnd(seed, 2) * hedgeMats.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  for (let k = 0; k < 2; k++) {
+    const lump = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), body.material);
+    lump.position.set((rnd(seed, 3 + k) - 0.5) * 0.5, h - 0.05, (rnd(seed, 5 + k) - 0.5) * 0.5);
+    g.add(lump);
+  }
+  if (rnd(seed, 7) > 0.6) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), thornMat);
+    f.position.set(0.52, h * 0.6, (rnd(seed, 8) - 0.5) * 0.6);
+    g.add(f);
+  }
+  shadows(g);
+  return g;
+}
+
+const cornMats = ["#b8923e", "#a8803a", "#c4a04c"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true }));
+const cornTuft = new THREE.MeshStandardMaterial({ color: "#d8c078", roughness: 1, flatShading: true });
+/** A tile of standing dried corn: a tall block of stalks with ragged tops. Twenty triangles or so. */
+function makeCorn(seed: number) {
+  const g = new THREE.Group();
+  const h = 1.7 + rnd(seed, 1) * 0.5;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.02, h, 1.02), cornMats[Math.floor(rnd(seed, 2) * cornMats.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  for (let k = 0; k < 2; k++) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 4), cornTuft);
+    t.position.set((rnd(seed, 3 + k) - 0.5) * 0.5, h + 0.2, (rnd(seed, 5 + k) - 0.5) * 0.5);
+    t.rotation.y = rnd(seed, 7 + k) * 3;
+    g.add(t);
+  }
+  shadows(g);
+  return g;
+}
+
+/** A market stall: a low counter under a striped awning on four posts, with a little lantern. */
+function makeStall(seed: number) {
+  const g = new THREE.Group();
+  const counter = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.5, 0.6, 2, 0.04), timber);
+  counter.position.y = 0.25;
+  g.add(counter);
+  for (const [x, z] of [[-0.42, -0.28], [0.42, -0.28], [-0.42, 0.28], [0.42, 0.28]] as const) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), timber);
+    post.position.set(x, 0.55, z);
+    g.add(post);
+  }
+  const awn = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.75), awnings[Math.floor(rnd(seed, 1) * awnings.length)]!);
+  awn.rotation.x = -Math.PI / 2 + 0.25;
+  awn.position.y = 1.12;
+  g.add(awn);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), windowGlow);
+  lamp.position.set(0.3, 0.95, 0.32);
+  g.add(lamp);
+  g.rotation.y = Math.floor(rnd(seed, 2) * 4) * (Math.PI / 2);
+  shadows(g);
+  return g;
 }
 
 function makeTower(scale: number, seed: number) {
@@ -901,6 +1488,14 @@ function makeColumn(h: number, seed: number) {
 
 const blossomMats = ["#ffb6d2", "#ffc8e0", "#f8a0c8"].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, roughness: 0.7 }));
 
+/** A blossom tree that the garden's own tree model takes the place of once it has loaded (view3d looks for the mark). */
+function gardenTree(size: number, seed: number, low = false) {
+  const g = makeBlossomTree(size, seed, low);
+  g.userData.gardenTree = size;
+  g.rotation.y = rnd(seed, 3) * Math.PI * 2;
+  return g;
+}
+
 /** A pink blossom tree with a twinkling cloud of glitter in its crown. */
 function makeBlossomTree(size: number, seed: number, low = false) {
   const g = new THREE.Group();
@@ -1019,39 +1614,8 @@ function crag(w: number, h: number, d: number, seed: number, color: string) {
   return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.92 }));
 }
 
-/** A rock outcrop with a waterfall spilling off its face into a pool. */
-function makeCliffFall(h: number, time: (u: { value: number }) => void) {
-  const g = new THREE.Group();
-  const parts: [number, number, number, number][] = [[0, 1, 0, 0], [-0.55, 0.75, -0.1, 1], [0.6, 0.8, -0.15, 2], [-0.3, 0.55, 0.25, 3], [0.35, 0.5, 0.3, 4]];
-  for (const [x, k, z, i] of parts) {
-    const c = crag(h * 0.32 * (0.8 + k * 0.3), h * k, h * 0.28, i * 7 + h, i % 2 ? "#b8b2a6" : "#a8a296");
-    c.position.set(x * h * 0.5, 0, z * h * 0.5 - h * 0.1);
-    g.add(c);
-  }
-  const moss = new THREE.MeshStandardMaterial({ color: "#5aa83a", roughness: 0.9 });
-  for (let i = 0; i < 4; i++) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(h * 0.08, 16, 10), moss);
-    m.scale.y = 0.5;
-    m.position.set((i - 1.5) * h * 0.22, h * (0.55 + (i % 2) * 0.35), h * 0.12);
-    g.add(m);
-  }
-  const u = { value: 0 };
-  time(u);
-  const fall = makeWaterfall(h * 0.26, h * 0.92, u);
-  fall.position.set(0, h * 0.94, h * 0.2);
-  g.add(fall);
-  const pool = new THREE.Group();
-  pond(pool, h * 0.32, "#46a8d8");
-  pool.position.z = h * 0.45;
-  g.add(pool);
-  const spray = makeCloud(h * 0.5, "#ffffff", 0.35);
-  spray.position.set(0, h * 0.12, h * 0.42);
-  g.add(spray);
-  return shadows(g);
-}
-
 /** A cone volcano with a glowing crater, lava runs and a plume of smoke. */
-function makeVolcano(r: number, h: number, time: (u: { value: number }) => void) {
+export function makeVolcano(r: number, h: number, time: (u: { value: number }) => void) {
   const g = new THREE.Group();
   const pts: THREE.Vector2[] = [];
   for (let i = 0; i <= 24; i++) {
@@ -1105,18 +1669,6 @@ function makeVolcano(r: number, h: number, time: (u: { value: number }) => void)
   const u = { value: 0 };
   time(u);
   return shadows(g);
-}
-
-/** A pool of glowing lava, a little sunken, for the volcano's tiers. */
-function lavaPool(g: THREE.Object3D, r: number, _time: (u: { value: number }) => void, seed: number) {
-  const shape = blob(r, seed);
-  const m = new THREE.Mesh(
-    new THREE.ShapeGeometry(shape, 1),
-    new THREE.MeshStandardMaterial({ color: "#ff7a2a", emissive: "#ff4a10", emissiveIntensity: 1.3, roughness: 0.5 }),
-  );
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = 0.03;
-  g.add(m);
 }
 
 /** A soft irregular blob outline, for ponds and pools. */

@@ -31,9 +31,9 @@ round in the page against a bot, with no server needed.
 | Walk | tap the ground | click the ground |
 | Pull / Push | right thumb button | **Q** |
 | Run / Walk | left thumb button | **R** |
-| Stop | | **Space** |
+| Stop | | **S** |
 | Look around | drag, pinch, or tap the mini-map | wheel to zoom |
-| Back to me | double-tap or ◎ | **C** or ◎ |
+| Back to me | double-tap or ◎ | **Space**, **C** or ◎ |
 
 ### Bug notes (F1, dev only)
 
@@ -83,7 +83,7 @@ setup locally.
 | Path | What |
 |---|---|
 | `src/engine/` | The deterministic tick engine (`game.ts`), the grid (`board.ts`), the shrines (`maps.ts`), the bot (`bot.ts`) and the wire protocol. Shared by the server, the client and the tests. |
-| `src/server/room.ts` | One room (lobby, countdown, round, results), independent of the transport. |
+| `src/server/room.ts` | One room (lobby, loading, countdown, round, results), independent of the transport. |
 | `src/server/node.ts` | Node server: static files plus `ws`. |
 | `cloudflare/worker.ts` | Worker plus the `RoomObject` Durable Object. |
 | `src/client/view3d.ts` | The 3D renderer (Three.js): tilted camera, sky, cloud sea, floating plaza, firelight, bloom and the models. |

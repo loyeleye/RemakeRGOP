@@ -6,77 +6,143 @@
   <meta name="theme-color" content="#14121c" />
   <title>Lanternfall</title>
   <link rel="icon" href="sprites/wisp-dawn.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya:ital@1&family=Alegreya+Sans:wght@400;700;800&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main id="home" class="panel">
-    <img class="logo" src="sprites/brazier.png" alt="" />
-    <h1>Lanternfall</h1>
-    <p class="tag">Up to four lamplighter guilds. One shrine brazier. Pull your wisps in, push theirs away.</p>
-    <label class="field">Your name <input id="name" maxlength="16" autocomplete="nickname" placeholder="Lamplighter" /></label>
-    <button id="create" class="big">Create a room</button>
-    <form id="join-form" class="row">
-      <input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code" />
-      <button type="submit">Join</button>
-    </form>
-    <button id="practice" class="ghost">Practice alone</button>
-    <details class="how">
-      <summary>How to play</summary>
-      <ul>
-        <li>The shrine runs on a clock: every 0.6 s is one <b>tick</b>. A round is 200 ticks.</li>
-        <li><b>Tap a wisp</b> to reach for it with your staff (10 tiles, in sight). Keep holding the action and it keeps drifting 2 tiles at a time. On a laptop, press <b>O</b> for big taps: every wisp gets a larger ringed target, so it is hard to miss. O again turns it off.</li>
-        <li><b>Pull</b> works on your guild's wisps. <b>Push</b> (Q) works on any wisp, from 8 tiles.</li>
-        <li>A wisp that sits on the glowing rim for 2 ticks is <b>banked</b> for its guild and respawns.</li>
-        <li>Tap the ground to walk. <b>Run</b> (R) moves 2 tiles a tick. If you step into reach, you steady for one tick before your staff takes hold.</li>
-        <li>A wisp in flight belongs to whoever flung it. Rivals can only push once it settles.</li>
-        <li><b>Camera:</b> scroll, pinch or press + and − to zoom, drag or use the arrow keys to look around, and press C or ◎ to come back to yourself.</li>
-      </ul>
-    </details>
+  <button id="music-menu" class="ghost small music-toggle menu-music" aria-label="Music on" aria-pressed="true">♪</button>
+  <main id="home" class="reel">
+    <div class="mark">LANTERNFALL</div>
+    <div class="mid">
+      <p id="caption" class="caption"></p>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+    </div>
+    <div class="menu">
+      <input id="name" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
+      <button id="create" class="big">Create a room</button>
+      <form id="join-form" class="joinrow">
+        <span class="lead">or join room</span>
+        <input id="code" class="codefield" maxlength="4" placeholder="····" autocapitalize="characters" autocomplete="off" aria-label="Room code" />
+        <button type="submit" class="ghost">Join</button>
+      </form>
+      <button id="practice" class="ghost">Practice alone</button>
+      <details class="how">
+        <summary>How to play</summary>
+        <ul>
+          <li>The shrine runs on a clock: every 0.6 s is one <b>tick</b>. A round is 200 ticks.</li>
+          <li><b>Tap a wisp</b> to reach for it with your staff (10 tiles, in sight). Keep holding the action and it keeps drifting 2 tiles at a time. On a laptop, press <b>O</b> for big taps: every wisp gets a larger ringed target, so it is hard to miss. O again turns it off.</li>
+          <li><b>Pull</b> works on your guild's wisps. <b>Push</b> (Q) works on any wisp, from 8 tiles.</li>
+          <li>A wisp that sits on the glowing rim for 2 ticks is <b>banked</b> for its guild and respawns.</li>
+          <li>Tap the ground to walk. <b>Run</b> (R) moves 2 tiles a tick. If you step into reach, you steady for one tick before your staff takes hold.</li>
+          <li>A wisp in flight belongs to whoever flung it. Rivals can only push once it settles.</li>
+          <li><b>Camera:</b> scroll, pinch or press + and − to zoom, drag or use the arrow keys to look around, and press Space or ◎ to come back to yourself. On a phone, double-tapping the board does it too.</li>
+        </ul>
+      </details>
+    </div>
   </main>
 
-  <main id="lobby" class="panel" hidden>
-    <div class="row between">
+  <main id="lobby" class="lineup-lobby" hidden>
+    <div class="roombar">
       <button id="leave" class="ghost small">← Leave</button>
+      <span class="sp"></span>
       <div class="code">Room <b id="room-code"></b></div>
-      <button id="share" class="ghost small">Invite</button>
+      <button id="share" class="pill">Invite</button>
     </div>
-    <div class="guilds">
-      <section class="guild dawn">
-        <h2>Dawn</h2>
-        <ul id="guild-0"></ul>
-        <button id="join-0" class="small">Join Dawn</button>
-        <div class="row host-only"><button id="bot-0" class="ghost small grow">+ Bot</button><button id="unbot-0" class="ghost small" aria-label="Remove a bot">−</button></div>
+    <div class="stagehead"><h2 id="shrine-name" class="stage-name"></h2><span id="vote-line" class="vote-line" aria-live="polite"></span></div>
+    <div class="lineup" id="lineup">
+      <section class="gcol dawn" id="team-0">
+        <div class="ghead"><h2>Dawn</h2><small id="count-0"></small><span class="sp"></span><button id="join-0" class="small join">Join Dawn</button></div>
+        <ul class="ledge" id="guild-0"></ul>
+        <div class="gact host-only"><button id="bot-0" class="ghost small">+ Bot</button><button id="unbot-0" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
-      <section class="guild dusk">
-        <h2>Dusk</h2>
-        <ul id="guild-1"></ul>
-        <button id="join-1" class="small">Join Dusk</button>
-        <div class="row host-only"><button id="bot-1" class="ghost small grow">+ Bot</button><button id="unbot-1" class="ghost small" aria-label="Remove a bot">−</button></div>
+      <section class="gcol dusk" id="team-1">
+        <div class="ghead"><h2>Dusk</h2><small id="count-1"></small><span class="sp"></span><button id="join-1" class="small join">Join Dusk</button></div>
+        <ul class="ledge" id="guild-1"></ul>
+        <div class="gact host-only"><button id="bot-1" class="ghost small">+ Bot</button><button id="unbot-1" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
-      <section class="guild tide" id="team-2" hidden>
-        <h2>Tide</h2>
-        <ul id="guild-2"></ul>
-        <button id="join-2" class="small">Join Tide</button>
-        <div class="row host-only"><button id="bot-2" class="ghost small grow">+ Bot</button><button id="unbot-2" class="ghost small" aria-label="Remove a bot">−</button></div>
+      <section class="gcol tide" id="team-2" hidden>
+        <div class="ghead"><h2>Tide</h2><small id="count-2"></small><span class="sp"></span><button id="join-2" class="small join">Join Tide</button></div>
+        <ul class="ledge" id="guild-2"></ul>
+        <div class="gact host-only"><button id="bot-2" class="ghost small">+ Bot</button><button id="unbot-2" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
-      <section class="guild grove" id="team-3" hidden>
-        <h2>Grove</h2>
-        <ul id="guild-3"></ul>
-        <button id="join-3" class="small">Join Grove</button>
-        <div class="row host-only"><button id="bot-3" class="ghost small grow">+ Bot</button><button id="unbot-3" class="ghost small" aria-label="Remove a bot">−</button></div>
+      <section class="gcol grove" id="team-3" hidden>
+        <div class="ghead"><h2>Grove</h2><small id="count-3"></small><span class="sp"></span><button id="join-3" class="small join">Join Grove</button></div>
+        <ul class="ledge" id="guild-3"></ul>
+        <div class="gact host-only"><button id="bot-3" class="ghost small">+ Bot</button><button id="unbot-3" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
     </div>
-    <div class="field">Lantern flame <div id="flames" class="flames"></div></div>
-    <label class="field">Guilds <select id="teams"><option value="2">2 guilds</option><option value="3">3 guilds</option><option value="4">4 guilds</option></select></label>
-    <label class="field">Shrine <select id="shrine"></select></label>
-    <label class="field host-only">New bots <select id="bot-level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
-    <p id="shrine-blurb" class="blurb"></p>
-    <button id="start" class="big">Light the shrine</button>
-    <p id="wait-host" class="blurb">Waiting for the host (★) to start…</p>
+    <div class="dock">
+      <div class="shrines box">
+        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint" id="vote-hint">Tap a map to vote. The map with the most votes is played.</p></div>
+          <button id="maps-open" class="pill" aria-haspopup="dialog" aria-controls="maps-dlg">All shrines ›</button></div>
+        <div id="hero" class="hero"></div>
+        <div class="rowwrap wide-only">
+          <div class="frow" id="featured"></div>
+          <button type="button" id="row-prev" class="rowarrow prev" aria-label="Earlier maps" hidden>‹</button>
+          <button type="button" id="row-next" class="rowarrow next" aria-label="More maps">›</button>
+        </div>
+        <p id="also-voted" class="hint"></p>
+        <p id="shrine-blurb" class="blurb"></p>
+      </div>
+      <div class="opts box">
+        <section class="og" aria-labelledby="og-match">
+          <h3 id="og-match">Match <small id="host-note" class="host-note" hidden>set by the host</small></h3>
+          <div class="opt"><span class="opt-k">Type</span><div class="choice" data-for="match-mode"></div>
+            <select id="match-mode" hidden><option value="timed">Timed</option><option value="score">Score</option><option value="bonfire">Bonfire</option><option value="lastlight">Last light</option><option value="harvest" hidden>Dark Harvest</option></select></div>
+          <p id="mode-hint" class="opt-hint"></p>
+          <div class="opt" id="opt-len"><label class="opt-k" for="match-len">Length</label>
+            <div class="rate"><input type="range" id="match-len" class="lit-range" min="60" max="300" step="30" value="120" aria-describedby="match-len-label" />
+            <span id="match-len-label" class="rate-label" aria-live="polite">2:00</span></div></div>
+          <div class="opt" id="opt-target" hidden><label class="opt-k" for="match-target">Target</label>
+            <div class="rate"><input type="range" id="match-target" class="lit-range" min="5" max="50" step="5" value="20" aria-describedby="match-target-label" />
+            <span id="match-target-label" class="rate-label" aria-live="polite">20 points</span></div></div>
+          <div class="opt"><span class="opt-k">Golden wisp</span><div class="choice" data-for="golden"></div>
+            <input type="checkbox" id="golden" hidden /></div>
+          <div class="opt" id="opt-masktimer"><span class="opt-k">Mask timer</span><div class="choice" data-for="mask-timer"></div>
+            <input type="checkbox" id="mask-timer" hidden /></div>
+          <div class="opt"><span class="opt-k">Guilds</span><div class="choice" data-for="teams"></div>
+            <select id="teams" hidden><option value="2">Two</option><option value="3">Three</option><option value="4">Four</option></select></div>
+          <div class="opt"><span class="opt-k">Power-ups</span>
+            <button id="items-open" class="items-open" aria-haspopup="dialog" aria-controls="items-dlg"><span id="items-sum">Every 20 s · all 14</span><span class="go" aria-hidden="true">›</span></button></div>
+          <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
+            <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+        </section>
+        <section class="og" aria-labelledby="og-you">
+          <h3 id="og-you">Your lantern</h3>
+          <div id="flames" class="flames" role="group" aria-label="Lantern flame"></div>
+          <div class="opt"><label class="opt-k" for="perf">Performance</label>
+            <div class="rate"><input type="range" id="perf" class="lit-range" min="0" max="3" step="1" value="2" aria-describedby="perf-label perf-hint" />
+            <span id="perf-label" class="rate-label" aria-live="polite">High</span></div></div>
+          <p id="perf-hint" class="opt-hint"></p>
+        </section>
+        <div class="startbar">
+          <p id="match-summary" class="summary" aria-live="polite"></p>
+          <button id="start" class="big">Light the shrine</button>
+          <p id="wait-host" class="waiting" role="status"></p>
+        </div>
+      </div>
+    </div>
   </main>
+
+  <dialog id="maps-dlg" class="maps-dlg" aria-labelledby="maps-title">
+    <div class="maps-in">
+      <div class="maps-head"><h3 id="maps-title">Choose a shrine</h3>
+        <div class="maps-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="featured" aria-pressed="false">Featured</button><button type="button" data-f="fits" aria-pressed="false">Fits this match</button></div>
+        <button type="button" id="maps-done" class="done">Done</button></div>
+      <div class="maps-body">
+        <div class="capline feat"><h4 class="cap" id="maps-feat-cap">Featured maps</h4><span class="hint" id="maps-feat-hint"></span></div>
+        <div class="frow feat" id="maps-featured"></div>
+        <div class="capline rest"><h4 class="cap">All shrines</h4><span class="hint" id="maps-rest-hint"></span></div>
+        <div class="mgrid rest" id="maps-all"></div>
+      </div>
+      <div class="maps-foot"><span id="maps-mine" class="maps-mine" aria-live="polite"></span></div>
+    </div>
+  </dialog>
 
   <div id="play" hidden>
     <canvas id="board"></canvas>
+    <div id="preview" hidden></div>
     <canvas id="overlay"></canvas>
     <header class="hud">
       <button id="leave2" class="ghost small" aria-label="Leave">✕</button>
@@ -85,25 +151,114 @@
       <span id="ticks" class="ticks"></span>
       <span class="score grove" id="score-3" hidden>0</span>
       <span class="score dusk" id="score-1">0</span>
+      <button id="music" class="ghost small music-toggle" aria-label="Music on" aria-pressed="true">♪</button>
       <button id="recenter" class="ghost small" aria-label="Centre on me">◎</button>
     </header>
+    <p id="match-note" class="match-note" aria-live="polite" hidden></p>
+    <button id="ride-cam" class="ride-cam" hidden></button>
+    <div id="hv-top" class="hv-top" hidden>
+      <div id="hv-state" class="hv-state" hidden><span class="hs-ico" aria-hidden="true"></span><span class="hs-pips" aria-hidden="true"></span><b class="hs-name"></b><span class="hs-sub"></span><span class="hs-secs"></span><i class="hs-bar" aria-hidden="true"><i></i></i></div>
+      <p id="hv-note" class="hv-note" aria-live="polite" hidden></p>
+    </div>
+    <div id="hv-bar" class="hv-bar" hidden></div>
+    <div id="mask-pick" class="mask-pick" role="dialog" aria-modal="true" aria-labelledby="mp-title" tabindex="-1" hidden>
+      <div class="mp-wheel">
+        <div id="mp-pie" class="mp-pie" role="radiogroup" aria-label="The four masks"></div>
+        <div id="mp-hub" class="mp-hub"><b id="mp-secs"></b><small>seconds</small></div>
+      </div>
+      <div class="mp-side">
+        <h3 id="mp-title">Pick a mask</h3>
+        <p id="mp-how" class="mp-how"></p>
+        <h4 id="mp-name"></h4>
+        <p id="mp-does"></p>
+        <ul id="mp-stats" class="mp-stats"></ul>
+        <div class="mp-actions">
+          <button type="button" id="mp-wear" class="mp-wear"></button>
+          <button type="button" id="mp-leave" class="mp-leave">Not now</button>
+        </div>
+      </div>
+    </div>
+    <p id="effects" class="effects" hidden></p>
     <div class="thumbs">
       <div id="stick" class="stick touch-only" aria-label="Walk"><div class="knob"></div></div>
       <button id="run" class="thumb desk-only">Run</button>
       <div class="pad">
         <button id="run2" class="thumb touch-only">Run</button>
+        <button id="use" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">E</kbd><span class="secs" aria-hidden="true"></span></button>
+        <button id="use2" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">F</kbd><span class="secs" aria-hidden="true"></span></button>
         <button id="mode" class="thumb">Pull</button>
         <button id="next" class="thumb touch-only" aria-label="Next wisp">Next</button>
         <button id="staff" class="thumb staff touch-only">Staff</button>
       </div>
     </div>
-    <div id="results" class="panel overlay" hidden>
+    <section id="muster" class="muster" aria-labelledby="ms-title" hidden>
+      <div id="ms-bg" class="ms-bg" aria-hidden="true"></div>
+      <button type="button" id="ms-leave" class="ghost small">← Leave</button>
+      <header class="ms-head">
+        <h2 id="ms-title"></h2>
+        <p id="ms-call" class="ms-call"></p>
+        <p id="ms-hint" class="ms-hint"></p>
+      </header>
+      <div id="ms-guilds" class="ms-guilds"></div>
+      <footer class="ms-foot">
+        <div id="ms-load" class="ms-load"><i><b id="ms-fill"></b></i><span id="ms-count"></span></div>
+        <button type="button" id="ms-ready" class="big" aria-pressed="false" hidden>Ready</button>
+        <p id="ms-status" class="ms-status" role="status"></p>
+        <button type="button" id="ms-force" class="ghost" hidden></button>
+      </footer>
+    </section>
+    <div id="results" class="rite" hidden>
+      <div class="rite-flame" aria-hidden="true"><i></i><i></i><i></i></div>
       <h2 id="result-title"></h2>
-      <p id="result-score" class="final"></p>
-      <button id="again" class="big">Back to the lobby</button>
-      <button id="leave3" class="ghost">Leave room</button>
+      <p id="result-score" class="rite-score"></p>
+      <div class="rite-actions">
+        <button id="again" class="big">Back to the lobby</button>
+        <button id="leave3" class="ghost">Leave room</button>
+      </div>
     </div>
   </div>
+  <dialog id="items-dlg" class="items-dlg" aria-labelledby="items-title">
+    <form method="dialog" class="items-in">
+      <div class="items-head"><h3 id="items-title">Power-ups</h3><small id="items-host" class="host-note">Only the host can change these</small></div>
+      <div class="items-group">
+        <div class="opt"><span class="opt-k" id="items-preset-k">Preset</span>
+          <div id="items-presets" class="choice" role="group" aria-labelledby="items-preset-k"></div></div>
+      </div>
+      <div class="items-group">
+        <div class="opt"><label class="opt-k" for="token-rate">How often</label>
+          <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="12" step="1" value="0" aria-describedby="token-rate-label items-drops" />
+          <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+        <p id="items-drops" class="items-note"></p>
+      </div>
+      <div id="items-grid" class="items-grid" role="group" aria-label="Power-ups that can turn up"></div>
+      <p id="items-desc" class="items-desc" aria-live="polite"></p>
+      <details id="items-adv" class="items-adv">
+        <summary>Advanced</summary>
+        <div class="items-group">
+          <div class="opt"><span class="opt-k" id="items-slots-k">Slots</span>
+            <div id="items-slots" class="choice" role="group" aria-labelledby="items-slots-k"></div></div>
+          <p class="items-note">Auto gives two slots on the Bonfire maps and one everywhere else.</p>
+        </div>
+        <div class="items-group">
+          <div class="opt"><span class="opt-k" id="items-doubles-k">Doubles</span>
+            <div id="items-doubles" class="choice" role="group" aria-labelledby="items-doubles-k"></div></div>
+          <p class="items-note">With two slots, lets you carry two of the same power-up.</p>
+        </div>
+        <h4>Power-ups at once</h4>
+        <p class="items-sub">The sliders are weighed against each other. Raise one to make it more likely.</p>
+        <div id="items-multi" class="wt-list"></div>
+        <h4>How often each turns up</h4>
+        <p class="items-sub">Weighed against each other, like the sliders above. Slide one all the way down to turn it off.</p>
+        <div id="items-weights" class="wt-list"></div>
+      </details>
+      <div class="items-foot">
+        <p id="items-undo" class="items-undo" aria-live="polite" hidden><span id="items-undo-text"></span><button type="button" id="items-undo-btn" class="ghost">Undo</button></p>
+        <span class="grow"></span>
+        <button id="items-done" class="big done" value="done">Done</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="loadbar" role="status" aria-live="polite" hidden><span id="loadbar-text"></span><i><b id="loadbar-fill"></b></i></div>
   <div id="toast" hidden></div>
   <div id="debug" hidden><div class="debug-head">Debug <span>(press ` to close)</span></div><pre id="debug-state"></pre><pre id="debug-log"></pre></div>
   <script type="module" src="app.js"></script>
