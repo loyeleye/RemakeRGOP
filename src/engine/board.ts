@@ -74,6 +74,8 @@ export enum Tile {
   Peak = 30,
   /** Sandbar: open ground at low tide. At high tide the round turns it to water, and back (see Gimmicks.sandbars). */
   Sandbar = 31,
+  /** A well: a shaft open to the sky below. Nobody walks on it; wisps float over it, and sight and reach carry across. It is not water. */
+  Well = 32,
 }
 
 /** The way a slide tile runs downhill, or null for any other tile. */
@@ -106,7 +108,8 @@ export const DIRS: readonly Pt[] = [
 ];
 
 export class Board {
-  readonly center: Pt;
+  /** The board's middle, where the brazier is and the bank zone round it. Fixed, but for a story round on its own copy of the board, whose bank moves (Game.moveBank: the border run's newest lamp post). */
+  center: Pt;
 
   constructor(
     readonly width: number,
@@ -115,6 +118,17 @@ export class Board {
   ) {
     this.center = pt(Math.floor(width / 2), Math.floor(height / 2));
   }
+
+  /** Deep water: pool tiles (by index) where a plain pull slips. The rest of the water is shallow. */
+  deep: Set<number> | null = null;
+  isDeep(p: Pt) {
+    return !!this.deep && this.tile(p) === Tile.Water && this.deep.has(p.y * this.width + p.x);
+  }
+
+  /** Story boards whose centre is not their middle (the low one): the part worth looking at, in tiles. The camera fits and centres on it. */
+  frame: { x: number; y: number; w: number; h: number } | null = null;
+  /** On a phone, how many tiles the short side of the screen shows when the camera follows the player (12 when not set). */
+  phoneSpan: number | null = null;
 
   /** Bumped whenever the tiles change during a round (portcullises), so caches know. */
   version = 0;
@@ -224,6 +238,7 @@ export class Board {
         return who === Mover.Sight;
       case Tile.Water:
       case Tile.Rift:
+      case Tile.Well:
       case Tile.Brazier:
         return who !== Mover.Walker;
       case Tile.Moss:
