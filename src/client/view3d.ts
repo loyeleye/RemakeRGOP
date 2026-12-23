@@ -6952,7 +6952,7 @@ export class World {
     const W = b.width, c = b.center;
     const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
     const put = (name: string, x: number, z: number, yaw: number, size: number, lean = 0) =>
-      withModel(`lighthouse-point/island/${name}`, (o) => {
+      withModel(name.includes("/") ? name : `lighthouse-point/island/${name}`, (o) => {
         o.position.set(x, lagoon.height(x, z) - 0.06, z);
         o.rotation.set(0, yaw, lean);
         // The rocks and palms were made for a night map: dry stone and sunlit leaves here.
@@ -6975,6 +6975,14 @@ export class World {
             pale.roughness = 1;
             mesh.material = pale;
           });
+        if (name.startsWith("tidepool-tide/"))
+          o.traverse((n) => {
+            const mesh = n as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            const sunlit = (mesh.material as THREE.MeshStandardMaterial).clone();
+            sunlit.color.setScalar(1.7);
+            mesh.material = sunlit;
+          });
         o.scale.setScalar(size);
         g.add(o);
       });
@@ -6995,8 +7003,21 @@ export class World {
         return;
       }
       const mx = patch.reduce((s, k) => s + (k % W), 0) / patch.length, my = patch.reduce((s, k) => s + Math.floor(k / W), 0) / patch.length;
-      put("wreck", this.worldX(b, mx), this.worldZ(b, my), my < c.y ? 0.12 : Math.PI + 0.12, 1.75, 0.07);
+      // A boat with its back broken: both halves share the whole boat's middle, pulled apart and settled their own ways.
+      const at = this.worldX(b, mx), up = this.worldZ(b, my), yaw = my < c.y ? 0.12 : Math.PI + 0.12;
+      put("tidepool-tide/boat-bow", at + Math.cos(yaw) * 0.12, up - Math.sin(yaw) * 0.12, yaw - 0.14, 0.86, -0.1);
+      put("tidepool-tide/boat-stern", at - Math.cos(yaw) * 0.12, up + Math.sin(yaw) * 0.12, yaw + 0.1, 0.86, 0.06);
     });
+    // Marker posts whose white bands show how high the water stands, and rock pools' stones, in water nobody can stand on.
+    for (const s of [1, -1]) {
+      put("tidepool-tide/tide-post", s * -9, s * -3, s, 0.9, 0.06);
+      put("tidepool-tide/tide-post", s * 6, s * -4, s + 2, 0.8, -0.05);
+      put("tidepool-tide/pool-rock", s * -4.6, s * -6, s * 2, 0.75);
+      for (const a of [0.55, 1.9, 2.75]) {
+        const out = coast(a + (s < 0 ? Math.PI : 0)) + duneWidth(a + (s < 0 ? Math.PI : 0)) + 1.6;
+        put("tidepool-tide/pool-rock", s * Math.cos(a) * out, s * Math.sin(a) * out, a * 5, 1.1 + 0.3 * Math.sin(a * 9));
+      }
+    }
     // Palms in loose groves, tall behind the play and only young ones and low plants on the camera's side of it.
     const N = 46;
     for (let k = 0; k < N; k++) {
