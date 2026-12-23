@@ -3,8 +3,9 @@ import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
-import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
-import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
+import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand, bankDistances, simulatePull } from "../src/engine/bot.js";
+import { allShrines, LIT_STONES, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
+import { ALCOVES, STAG_TRACK, linePlace, trackTile } from "../src/engine/stagPlan.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
@@ -120,9 +121,9 @@ describe("shrines", () => {
   it("ring the brazier with archways: pillars where the style says, walkable gaps between", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
-      // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may a map with
-      // blowholes, whose fire stands on a pillar over a chasm: the chasm does the archways' job.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.blowholes) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways. So may an islet in a lagoon,
+      // and the lantern stags' wood: the great tree's roots stand round its fire. A map with blowholes has its fire on a pillar over a chasm.
+      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.blowholes) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -130,13 +131,18 @@ describe("shrines", () => {
             if (Math.max(Math.abs(dx), Math.abs(dy)) !== r.radius) continue;
             // A gate can stand in a gap or in the wall line: it's either.
             if (b.tile(pt(c.x + dx, c.y + dy)) === Tile.Gate) continue;
+            // The lit circle's stones stand on the ring itself.
+            if (r.style === "circle" && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
+              expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
+              continue;
+            }
             expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
           }
     }
   });
 
   it("archway styles are the same turned a quarter", () => {
-    for (const style of ["gates", "open", "diagonals", "pillared", "pinwheel", "colonnade", "posts"] as const) {
+    for (const style of ["gates", "open", "diagonals", "pillared", "pinwheel", "colonnade", "posts", "circle"] as const) {
       const w = new Set(ringWalls({ radius: 6, style }).map((p) => `${p.x},${p.y}`));
       for (const k of w) {
         const [x, y] = k.split(",").map(Number) as [number, number];
@@ -626,6 +632,144 @@ describe("game", () => {
     for (let i = 0; i < W * H; i++) if (b.tiles[i] === Tile.Moss) expect(b.tiles[W * H - 1 - i]).toBe(Tile.Moss);
   });
 
+  describe("lantern stags (the new Night Glade)", () => {
+    const wood = () => shrineFor("night-wood", 2);
+    const L = STAG_TRACK.length;
+    /** A round with every wisp out of the way on the outer path, and both players well off the track. */
+    const round = (seed = 4) => {
+      const g = new Game(wood(), duo, seed), c = g.board.center;
+      for (const w of g.wisps) (w.pos = pt(c.x + 24, c.y + 0)), (w.prev = w.pos);
+      g.players[0]!.pos = pt(c.x - 9, c.y);
+      g.players[1]!.pos = pt(c.x + 9, c.y);
+      return g;
+    };
+
+    it("is the same wood turned half round, all of it in reach, with a clear track", () => {
+      const s = wood(), b = s.board, n = b.tiles.length;
+      for (let i = 0; i < n; i++) expect(b.tiles[n - 1 - i]).toBe(b.tiles[i]);
+      expect(walksBothWays(s)).toBe(true);
+      expect(s.maxGuilds).toBe(2);
+      STAG_TRACK.forEach(([x, y], i) => {
+        const [ox, oy] = STAG_TRACK[(i + L / 2) % L]!, [nx, ny] = STAG_TRACK[(i + 1) % L]!;
+        expect([x + ox, y + oy]).toEqual([0, 0]);
+        expect(Math.max(Math.abs(nx - x), Math.abs(ny - y))).toBe(1);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(b.tile(pt(b.center.x + x + dx, b.center.y + y + dy)), `${x},${y}`).toBe(Tile.Floor);
+      });
+    });
+
+    it("lets a staff reach over the bushes, and frees a wisp in an alcove from a few far spots only", () => {
+      const b = wood().board, c = b.center, w = pt(c.x + 25, c.y + -2);
+      const bank = bankDistances(b), at = (p: Pt) => bank[p.y * b.width + p.x]!;
+      let free = 0, stuck = 0;
+      for (let y = w.y - PULL_REACH; y <= w.y + PULL_REACH; y++)
+        for (let x = w.x - PULL_REACH; x <= w.x + PULL_REACH; x++) {
+          const p = pt(x, y);
+          // From the fire's side, well short of the alcove.
+          if (cheb(p, w) < 6 || !b.passable(p, Mover.Walker) || at(p) > at(w) - 6 || !b.canSee(p, w)) continue;
+          if (at(simulatePull(b, p, w).end) <= at(w) - 4) free++;
+          else stuck++;
+        }
+      expect(free).toBeGreaterThan(0);
+      expect(stuck).toBeGreaterThan(free * 4);
+    });
+
+    it("roll two tiles a tick, half a lap apart", () => {
+      const g = round();
+      for (let k = 0; k < 50; k++) {
+        const was = g.stags.map((s) => s.i);
+        g.step();
+        g.stags.forEach((s, i) => expect((s.i - was[i]! + L) % L).toBe(2));
+        expect((g.stags[1]!.i - g.stags[0]!.i + L) % L).toBe(L / 2);
+      }
+    });
+
+    it("pick up a loose wisp they pass, and carry it along behind", () => {
+      const g = round(), w = g.wisps[0]!, s = g.stags[0]!;
+      w.pos = w.prev = trackTile(g.board.center, s.i + 3);
+      g.step();
+      expect(s.line).toEqual([w.id]);
+      for (let k = 0; k < 6; k++) {
+        g.step();
+        expect(w.pos).toEqual(trackTile(g.board.center, linePlace(s.i, 0)));
+      }
+    });
+
+    it("lose a wisp to any staff, and can't take it back for five ticks", () => {
+      const g = round(), w = g.wisps.find((q) => q.guild === 0)!, s = g.stags[0]!;
+      s.line = [w.id];
+      w.pos = w.prev = trackTile(g.board.center, linePlace(s.i, 0));
+      // Someone on the inside of the track, in sight of the stag as it passes.
+      g.players[0]!.pos = pt(g.board.center.x + 8, g.board.center.y - 4);
+      g.command(1, { action: { kind: "staff", wisp: w.id } });
+      for (let k = 0; k < 4 && g.onStag(w.id); k++) g.step();
+      expect(g.onStag(w.id)).toBe(false);
+      g.command(1, { stop: true } as never);
+      g.players[0]!.action = { kind: "idle" };
+      g.step();
+      const let_go = w.staffAt!;
+      while (g.tick - let_go < 4) {
+        // Set right in the next stag's way.
+        w.pos = w.prev = trackTile(g.board.center, s.i + 3);
+        g.step();
+        expect(g.onStag(w.id), `${g.tick - let_go} ticks on`).toBe(false);
+      }
+      w.pos = w.prev = trackTile(g.board.center, s.i + 3);
+      g.step();
+      expect(g.onStag(w.id)).toBe(true);
+    });
+
+    it("get about three in ten banked wisps on their tails, and about one in ten comes back in an alcove", () => {
+      let on = 0, tucked = 0;
+      const N = 2000, c = wood().board.center, alcove = new Set(ALCOVES.map(([x, y]) => `${c.x + x},${c.y + y}`));
+      for (const [x, y] of ALCOVES) expect(wood().board.tile(pt(c.x + x, c.y + y))).toBe(Tile.Floor);
+      const g = round(7), w = g.wisps[0]!;
+      for (let k = 0; k < N; k++) {
+        for (const s of g.stags) s.line = [];
+        (g as unknown as { comeBack(w: Wisp): void }).comeBack(w);
+        if (g.onStag(w.id)) on++;
+        else if (alcove.has(`${w.pos.x},${w.pos.y}`)) tucked++;
+      }
+      expect(on / N).toBeGreaterThan(0.26);
+      expect(on / N).toBeLessThan(0.34);
+      expect(tucked / N).toBeGreaterThan(0.08);
+      expect(tucked / N).toBeLessThan(0.13);
+    });
+
+    it("nudge people off the track by two tiles at most, never under a stag, still holding their wisp", () => {
+      const g = round();
+      const p = g.players[0]!, w = g.wisps.find((q) => q.guild === 0)!;
+      for (let i = 0; i < L; i++) {
+        const s = g.stags[0]!, to = trackTile(g.board.center, s.i + 3);
+        p.pos = p.prev = to;
+        p.path = [];
+        p.pathGoal = null;
+        p.action = { kind: "staff", wisp: w.id } as typeof p.action;
+        (g as unknown as { stagTick(c: object): void }).stagTick(g.shrine.gimmicks.stags!);
+        expect(g.underStag(p.pos)).toBe(false);
+        expect(cheb(p.pos, to)).toBeLessThanOrEqual(2);
+        expect(g.board.passable(p.pos, Mover.Walker)).toBe(true);
+        expect(p.action.kind).toBe("staff");
+      }
+    });
+
+    it("are used by the bots, and the old Night Glade has none", () => {
+      const g = new Game(wood(), duo, 9);
+      let taken = 0;
+      for (let i = 0; i < ROUND_TICKS; i++) {
+        for (const p of duo) {
+          const c = botCommand(g, p.id, BOT_HARD, () => 0.5);
+          if (c) g.command(p.id, c);
+        }
+        const rode = g.stags.flatMap((s) => s.line);
+        g.step();
+        taken += rode.filter((id) => !g.onStag(id) && g.wisps[id]!.touched).length;
+      }
+      expect(taken).toBeGreaterThan(5);
+      expect(g.scores[0]! + g.scores[1]!).toBeGreaterThan(8);
+      expect(new Game(shrineFor("night-glade", 2), duo, 1).snapshot().stags).toBeUndefined();
+    });
+  });
+
   it("mist hides a wisp inside it from the staff", () => {
     const def = SHRINE_DEFS.find((d) => d.id === "misty-stones")!;
     const g = new Game(buildShrine(def), duo, 1);
@@ -637,6 +781,86 @@ describe("game", () => {
     // It drifts on: an eighth of a lap later the east lies between two banks, clear.
     for (let i = 0; i < 19; i++) g.step();
     expect(fogged(c.x + 9, c.y)).toBe(false);
+  });
+
+  describe("the lit circle (the new Misty Stones)", () => {
+    const moor = () => shrineFor("misty-moor", 2);
+    const out = (g: Game, w: { pos: { x: number; y: number } }) => Math.hypot(w.pos.x - g.board.center.x, w.pos.y - g.board.center.y);
+    /** Puts a wisp on the rim and steps until it is banked. */
+    const bank = (g: Game, id = 0) => {
+      const w = g.wisps[id]!, n = g.snapshot().scores[w.guild]!;
+      w.pos = pt(g.board.center.x + 2, g.board.center.y);
+      w.target = null;
+      for (let i = 0; i < 12 && g.snapshot().scores[w.guild] === n; i++) g.step();
+      expect(g.snapshot().scores[w.guild]).toBe(n + 1);
+    };
+
+    it("is the same moor turned half round, with a stone on each of the eight places", () => {
+      const s = moor(), b = s.board, W = b.width, H = b.height;
+      for (let i = 0; i < W * H; i++) expect(b.tiles[W * H - 1 - i]).toBe(b.tiles[i]);
+      for (const teams of [2, 3, 4]) {
+        const t = shrineFor("misty-moor", teams), c = t.board.center;
+        for (const [x, y] of LIT_STONES) expect(t.board.tile(pt(c.x + x, c.y + y)), `${teams}`).toBe(Tile.Rock);
+        expect(t.starts).toHaveLength(teams);
+        expect(walksBothWays(t)).toBe(true);
+      }
+    });
+
+    it("sends seven wisps in ten to 6-10 tiles out and the rest anywhere beyond", () => {
+      const s = moor();
+      let near = 0, all = 0, most = 0;
+      for (let seed = 1; seed <= 200; seed++)
+        for (const w of new Game(s, duo, seed).wisps) {
+          const g = Math.hypot(w.pos.x - s.board.center.x, w.pos.y - s.board.center.y);
+          expect(g).toBeGreaterThanOrEqual(6);
+          if (g <= 10) near++;
+          else expect(g).toBeGreaterThanOrEqual(11);
+          most = Math.max(most, g);
+          all++;
+        }
+      expect(near / all).toBeGreaterThan(0.65);
+      expect(near / all).toBeLessThan(0.75);
+      expect(most).toBeGreaterThan(16);
+    });
+
+    it("lights a stone a bank, whoever banks, and the eighth starts a rush", () => {
+      for (const call of [false, true]) {
+        const base = moor(), g = new Game({ ...base, gimmicks: { circle: { ...base.gimmicks.circle!, call } } }, duo, 5);
+        expect(g.snapshot().circle).toEqual({ lit: 0, rush: 0 });
+        for (let k = 1; k < 8; k++) {
+          bank(g, k % 2 ? 0 : 3);
+          expect(g.snapshot().circle).toEqual({ lit: k, rush: 0 });
+        }
+        // One wisp lies far out in nobody's hands, and one is being pulled.
+        const far = moor().farField[0]!, held = moor().farField.at(-1)!;
+        const loose = g.wisps[1]!, mine = g.wisps[2]!;
+        loose.pos = pt(far.x, far.y);
+        mine.pos = pt(held.x, held.y);
+        mine.holder = 1;
+        bank(g);
+        const at = g.snapshot();
+        expect(at.circle).toEqual({ lit: 8, rush: 17 });
+        // Wisps already out there stay put, unless the map calls them in: then one is drawn flying from where it lay.
+        if (call) expect(out(g, loose)).toBeLessThanOrEqual(10);
+        else expect(loose.pos).toEqual(pt(far.x, far.y));
+        expect(at.wisps[1]).toMatchObject({ px: far.x, py: far.y });
+        expect(out(g, mine)).toBeGreaterThan(10);
+        // A bank in the rush scores but lights nothing, and its wisp comes back 4 to 10 tiles out.
+        bank(g);
+        expect(g.snapshot().circle!.lit).toBe(8);
+        expect(out(g, g.wisps[0]!)).toBeGreaterThanOrEqual(4);
+        expect(out(g, g.wisps[0]!)).toBeLessThanOrEqual(10);
+        while (g.tick < at.tick + 17) g.step();
+        expect(g.snapshot().circle).toEqual({ lit: 0, rush: 0 });
+        bank(g);
+        expect(g.snapshot().circle).toEqual({ lit: 1, rush: 0 });
+      }
+      expect(moor().gimmicks.circle!.call).toBe(true);
+    });
+
+    it("other maps have no lit circle", () => {
+      expect(new Game(shrineFor("misty-stones", 2), duo, 1).snapshot().circle).toBeUndefined();
+    });
   });
 
   it("standing on a pressure plate opens that quarter's shortcut gates, and only while you stand there", () => {
@@ -668,6 +892,102 @@ describe("game", () => {
     expect(g.wisps[0]!.pos).toEqual(pt(13, 6));
     g.step();
     expect(g.wisps[0]!.pos).toEqual(pt(13, 6));
+  });
+
+  describe("Tidepool Steps: New Tide", () => {
+    const shrine = shrineFor("tidepool-tide", 2), b = shrine.board, W = b.width, tide = shrine.gimmicks.sandbars!;
+    const bars = b.tiles.flatMap((t, i) => (t === Tile.Sandbar ? [pt(i % W, Math.floor(i / W))] : []));
+    const flip = (p: Pt) => pt(W - 1 - p.x, b.height - 1 - p.y);
+    const nooks = [pt(15, 5), flip(pt(15, 5))];
+    const flooded = () => new Board(W, b.height, b.tiles.map((t) => (t === Tile.Sandbar ? Tile.Water : t)));
+    /** Steps from any of `from` to every tile a lamplighter can walk to. */
+    const steps = (board: Board, from: Pt[]) => {
+      const d = new Map(from.map((p) => [`${p.x},${p.y}`, 0])), q = [...from];
+      for (const p of q)
+        for (const dir of DIRS) {
+          const n = pt(p.x + dir.x, p.y + dir.y);
+          if (d.has(`${n.x},${n.y}`) || !board.canStep(p, dir.x, dir.y, Mover.Walker)) continue;
+          d.set(`${n.x},${n.y}`, d.get(`${p.x},${p.y}`)! + 1);
+          q.push(n);
+        }
+      return d;
+    };
+
+    it("leaves nobody cut off in either tide, and is as long a walk for both guilds", () => {
+      expect(bars.length).toBe(52);
+      for (const board of [b, flooded()]) {
+        const [dawn, dusk] = [steps(board, shrine.starts[0]!), steps(board, shrine.starts[1]!)];
+        board.tiles.forEach((_, i) => {
+          const p = pt(i % W, Math.floor(i / W)), o = flip(p);
+          if (!board.passable(p, Mover.Walker)) return;
+          expect(dawn.get(`${p.x},${p.y}`), `(${p.x},${p.y})`).toBeDefined();
+          expect(dawn.get(`${p.x},${p.y}`)).toBe(dusk.get(`${o.x},${o.y}`));
+        });
+      }
+    });
+
+    it("floods and dries on the clock, and floats whoever is caught to dry ground within two tiles", () => {
+      for (const bar of bars) {
+        const g = new Game(shrine, duo, 1);
+        for (let t = 1; t < tide.low; t++) g.step();
+        expect(g.board.tile(bar)).toBe(Tile.Sandbar);
+        const [a, z] = g.players;
+        a!.pos = bar;
+        z!.pos = flip(bar);
+        g.step();
+        expect(g.tick).toBe(tide.low);
+        for (const p of g.players) expect(g.board.tile(p.pos)).toBe(Tile.Floor);
+        expect(cheb(a!.pos, bar)).toBeLessThanOrEqual(2);
+        // The water treats both guilds alike.
+        expect(z!.pos).toEqual(flip(a!.pos));
+        expect(bars.every((p) => g.board.tile(p) === Tile.Water)).toBe(true);
+        for (let t = 0; t < tide.high; t++) g.step();
+        expect(bars.every((p) => g.board.tile(p) === Tile.Sandbar)).toBe(true);
+      }
+      // The shrine itself, which every round shares, is untouched.
+      expect(b.tile(bars[0]!)).toBe(Tile.Sandbar);
+    });
+
+    it("never moves a wisp", () => {
+      const g = new Game(shrine, duo, 5);
+      const from = g.wisps.map((w) => w.pos);
+      for (let t = 0; t < 2 * (tide.low + tide.high); t++) g.step();
+      expect(g.wisps.map((w) => w.pos)).toEqual(from);
+    });
+
+    it("lets every wisp be pulled straight over the fire from dry ground at high tide", () => {
+      const board = flooded(), dry = board.tiles.flatMap((t, i) => (t === Tile.Floor ? [pt(i % W, Math.floor(i / W))] : []));
+      expect(shrine.spawnField.some((p) => b.tile(p) === Tile.Water)).toBe(true);
+      expect(shrine.spawnField.some((p) => b.tile(p) === Tile.Sandbar)).toBe(true);
+      for (const w of shrine.spawnField.filter((p) => !nooks.some((n) => samePt(n, p))))
+        expect(dry.some((s) => cheb(s, w) <= PULL_REACH && !samePt(s, w) && board.canSee(s, w) && board.inBankZone(simulatePull(board, s, w, 30, {}).end)), `(${w.x},${w.y})`).toBe(true);
+    });
+
+    it("hides a wisp spot behind each wreck that the end of a sandbar can pull from, seven steps short of walking up to it", () => {
+      for (const [k, nook] of nooks.entries()) {
+        expect(shrine.spawnField.some((p) => samePt(p, nook))).toBe(true);
+        const islet = b.tiles.flatMap((_, i) => { const p = pt(i % W, Math.floor(i / W)); return cheb(p, b.center) <= 3 && b.passable(p, Mover.Walker) ? [p] : []; });
+        const walk = steps(b, islet), spot = k ? flip(pt(23, 9)) : pt(23, 9);
+        expect(islet.some((p) => b.canSee(p, nook))).toBe(false);
+        expect(b.tile(spot)).toBe(Tile.Sandbar);
+        expect(b.canSee(spot, nook)).toBe(true);
+        expect(cheb(simulatePull(b, spot, nook, 30, {}).end, b.center)).toBeLessThanOrEqual(cheb(nook, b.center) - 3);
+        expect(walk.get(`${spot.x},${spot.y}`)).toBe(3);
+        const beside = [...walk].filter(([at]) => { const [x, y] = at.split(",").map(Number); return cheb(pt(x!, y!), nook) <= 2 && b.canSee(pt(x!, y!), nook); });
+        expect(Math.min(...beside.map(([, n]) => n))).toBe(10);
+      }
+    });
+
+    it("an Earth Wall on a sandbar leaves behind whatever the tide has made of it", () => {
+      const g = new Game(shrine, duo, 1, 3, { powerups: true });
+      const at = bars[0]!, i = at.y * W + at.x;
+      g.board.tiles[i] = Tile.Wall;
+      g.walls.push({ x: at.x, y: at.y, until: tide.low + 3, under: Tile.Sandbar });
+      for (let t = 0; t < tide.low + 1; t++) g.step();
+      expect(g.board.tile(at)).toBe(Tile.Wall);
+      for (let t = 0; t < 4; t++) g.step();
+      expect(g.board.tile(at)).toBe(Tile.Water);
+    });
   });
 
   it("a stream carries a loose wisp clockwise round the brazier", () => {

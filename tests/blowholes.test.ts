@@ -5,7 +5,7 @@ import { BLOW_FLIGHT, Game, blowIn, blowholesOf } from "../src/engine/game.js";
 import { blowSamples } from "../src/client/blowholeSfx.js";
 import { shrineFor } from "../src/engine/maps.js";
 
-const shrine = shrineFor("ember-quarry-test", 2);
+const shrine = shrineFor("ember-quarry", 2);
 const holes = blowholesOf(shrine), { every } = shrine.gimmicks.blowholes!;
 const round = (seed = 1) => new Game(shrine, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], seed);
 /** Run to the tick before a vent blows, with nothing but player 1 near it. */
@@ -71,7 +71,15 @@ describe("blowholes", () => {
   });
 });
 
-describe("the Ember Quarry test map", () => {
+describe("Ember Quarry", () => {
+  it("is the new map for two guilds, and the older island for three and four", () => {
+    for (const teams of [3, 4]) {
+      const s = shrineFor("ember-quarry", teams);
+      expect([s.id, s.teams, s.look, s.gimmicks.vents, s.gimmicks.blowholes]).toEqual(["ember-quarry", teams, "ember-quarry-wide", 5, undefined]);
+    }
+    expect([shrine.look, shrine.teams, shrine.maxGuilds, shrine.gimmicks.vents]).toEqual(["ember-quarry", 2, 4, undefined]);
+  });
+
   const b = shrine.board, c = b.center;
 
   it("is the same for both guilds: the south half is the north half turned round", () => {

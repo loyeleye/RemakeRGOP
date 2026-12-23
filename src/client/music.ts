@@ -36,7 +36,13 @@ let intense = false;
 const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
-const STAND_IN: Record<string, string> = { "ember-quarry-test": "ember-quarry" };
+const STAND_IN: Record<string, string> = {
+  // The redesign keeps the old map's track, which was written for a moonlit forest.
+  "night-wood": "night-glade",
+  // The new small maps keep the old ones' tracks.
+  "misty-moor": "misty-stones",
+  "tidepool-tide": "tidepool-steps",
+};
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {
   // Harvest Cross: Midnight Lantern Chase (Noiz), its first 66 s, then a 69 s loop.

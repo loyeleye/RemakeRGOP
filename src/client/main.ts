@@ -1,14 +1,14 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, sandbarsFlooded, tideIn, tideTurnsIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
-import { armOffspringSfx, beamSound, blowholeSounds, offspringSounds } from "./offspringSfx.js";
+import { armOffspringSfx, circleSounds, beamSound, blowholeSounds, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
@@ -86,6 +86,7 @@ function onServer(m: ServerMsg) {
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
+      circleSounds(prevSnap, m.snap);
       for (const b of m.snap.banks) bankFlash(b.guild);
       renderHud();
       break;
@@ -340,7 +341,9 @@ function renderLobby() {
   $("match-summary").textContent = matchCall(m);
   const picked = shrineById(room.shrine);
   $("shrine-name").textContent = picked.name;
-  $("shrine-blurb").textContent = `${picked.blurb} ${ringNote(picked.rings)}`;
+  // (Three or four guilds may play a different map under the same name.)
+  const played = shrineFor(room.shrine, room.teams);
+  $("shrine-blurb").textContent = `${played.blurb} ${ringNote(played.rings)}`;
   $("start").hidden = !host;
   document.querySelectorAll<HTMLElement>(".host-only").forEach((el) => (el.hidden = !host));
   $("wait-host").hidden = host;
@@ -786,17 +789,21 @@ function renderHud() {
   renderMatchNote(m?.mode, s);
   const left = s ? total - s.tick : total;
   const tide = shrineFor(room.shrine, room.teams, room.seed).gimmicks.tide;
-  const tideNote = tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
+  const bars = shrineFor(room.shrine, room.teams, room.seed).gimmicks.sandbars;
+  const tideNote = bars && s && room.phase === "playing" ? ` · ${sandbarsFlooded(s.tick, bars) ? "high" : "low"} tide ${Math.ceil((tideTurnsIn(s.tick, bars) * tickMs) / 1000)}s` : tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
+  // The lit circle: how many stones are lit, or how long the rush has left.
+  const circle = room.phase === "playing" ? s?.circle : undefined;
+  const circleNote = !circle ? "" : circle.rush ? ` · Rush! ${Math.max(1, Math.round((circle.rush * tickMs) / 1000))}` : ` · Stones ${circle.lit}/8`;
   $("ticks").textContent =
     room.phase === "loading"
       ? ""
       : room.phase === "countdown"
       ? `Starts in ${room.countdown}`
       : m?.mode === "score"
-        ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
+        ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
         : m?.mode === "lastlight"
-          ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
-          : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}`;
+          ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
+          : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}${circleNote}`;
   const p = s?.players.find((q) => q.id === me);
   $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").classList.toggle("push", p?.mode === "push");
@@ -2694,6 +2701,9 @@ function drawBackdrop(now: number) {
       still.posts.forEach((l, i) => (l.owner = i % 2));
       while (still.tick < shrine.gimmicks.nightfall.day + 6) still.step();
     }
+    // For screenshots: ?tideshot=N shows a shrine whose sandbars flood as it stands on tick N.
+    const tideshot = Number(new URLSearchParams(location.search).get("tideshot"));
+    if (shrine.gimmicks.sandbars) while (still.tick < tideshot) still.step();
     empty = still.snapshot();
     // For screenshots: ?portshot shows that lamplighter just arrived by a jump from across a few hedges.
     const jumper = empty.players[0];

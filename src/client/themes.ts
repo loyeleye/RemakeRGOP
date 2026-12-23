@@ -4,11 +4,12 @@
 
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { makeTor } from "./litCircle.js";
 import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn" | "tor";
 
 export interface Theme {
   name: string;
@@ -120,7 +121,32 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
-  "ember-quarry": {
+  "tidepool-tide": {
+    name: "Lagoon",
+    floor: "tidepool-steps",
+    grass: "#dcc788",
+    soil: "#9a6d42",
+    rock: "#7d5a3c",
+    sky: { ...DAY_SKY, zenith: "#0f6bc4", sky: "#3fa6e8", haze: "#a8dcf4", below: "#63b4e6" },
+    fog: "#a6d2f0",
+    clouds: "#e6f3fb",
+    hemi: ["#d8f0ff", "#8a7a50", 1.2],
+    sun: ["#fff4dc", 3.1],
+    exposure: 1,
+    wall: "monolith",
+    boulder: "boulder",
+    particles: null,
+    scatter: (size, seed) => makePalm(size * 1.5, seed),
+    decorate(d) {
+      // Its beach is dressed from the board itself (addBeach in view3d.ts).
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, makePalm(2 + k * 0.5, i * 4 + k), Math.cos(k * 2.6 + i) * t.r * 0.45, 0, Math.sin(k * 2.6 + i) * t.r * 0.4);
+        bushes(t.group, t.r, "#4fa83a", i);
+      });
+    },
+  },
+  // The older island, which three and four guilds still play.
+  "ember-quarry-wide": {
     name: "Volcano",
     floor: "volcano",
     grass: "#5b4e48",
@@ -142,7 +168,7 @@ export const THEMES: Record<string, Theme> = {
     },
   },
   // The playable test of the redesigned Ember Quarry: rust-red stone in warm daylight. The only glow is in the vents.
-  "ember-quarry-test": {
+  "ember-quarry": {
     name: "Quarry",
     floor: "ember-quarry-pit",
     grass: "#a8794e",
@@ -250,6 +276,36 @@ export const THEMES: Record<string, Theme> = {
         c.position.set(p.x, 1.2 + (i % 2), p.z);
         d.group.add(c);
       }
+    },
+  },
+  "misty-moor": {
+    name: "Misty",
+    floor: "misty-moor",
+    grass: "#75806a",
+    soil: "#5f5a58",
+    rock: "#7a7c84",
+    sky: { zenith: "#2c4a86", sky: "#7890c0", haze: "#c6cede", below: "#5a70a4", stars: 0 },
+    fog: "#a9b6cf",
+    clouds: "#e8eef8",
+    hemi: ["#d6e0f8", "#565648", 1.1],
+    sun: ["#f4f0e4", 2.5],
+    exposure: 1.05,
+    wall: "tor",
+    boulder: "tor",
+    particles: "mist",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      // Thin mist lies off the coast only: nothing on the moor is hidden by it.
+      for (let i = 0; i < (d.low ? 6 : 12); i++) {
+        const p = d.ring((i / 12) * Math.PI * 2, 3.5 + (i % 3));
+        const c = makeCloud(6 + (i % 3) * 2, "#c4d2ee", 0.24);
+        c.position.set(p.x, 0.4 + (i % 2) * 0.6, p.z);
+        d.group.add(c);
+      }
+      d.tiers.forEach((t, i) => {
+        pond(t.group, t.r * 0.5, "#5d7fa8");
+        for (let k = 0; k < 3; k++) add(t.group, makeStoneBlock(0.8 + k * 0.3, i * 3 + k), Math.cos(k * 2.1) * t.r * 0.3, 0, Math.sin(k * 2.1) * t.r * 0.3);
+      });
     },
   },
   "blossom-garden": {
@@ -394,6 +450,28 @@ export const THEMES: Record<string, Theme> = {
         pond(t.group, t.r * 0.45, "#8a7aff", true);
         add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3);
       });
+    },
+  },
+  // The new Night Glade. Its grass, thickets, track, great tree and stags are drawn by stagWood.ts.
+  "night-wood": {
+    name: "Night Glade",
+    floor: "night-glade",
+    grass: "#2f6a5c",
+    soil: "#4a3a48",
+    rock: "#5a5080",
+    sky: { zenith: "#050a24", sky: "#142a5c", haze: "#2a3e78", below: "#0c1840", stars: 1 },
+    fog: "#1a2a52",
+    clouds: "#3a4a7a",
+    hemi: ["#7d98e0", "#26303c", 0.75],
+    sun: ["#b9ccff", 1.5],
+    exposure: 1.35,
+    wall: "glowtree",
+    boulder: "boulder",
+    tint: "#b4b8dc",
+    particles: "fireflies",
+    scatter: (size, seed) => makeGlowTree(size, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3));
     },
   },
   glacier: {
@@ -760,6 +838,8 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeHedge(seed);
     case "corn":
       return makeCorn(seed);
+    case "tor":
+      return makeTor(height * 0.7, seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {
