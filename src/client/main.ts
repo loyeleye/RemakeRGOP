@@ -1201,6 +1201,79 @@ function drawFerryTimers(g: CanvasRenderingContext2D, t: number) {
   }
 }
 
+/**
+ * Lighthouse Point, for a mask only: the way to the drowned road (Ladi, 23 Dec). Its nearest end glows while it is in
+ * view; while it isn't, an arrow at the edge of the screen points to it.
+ */
+function drawRoadMark(g: CanvasRenderingContext2D, t: number, now: number) {
+  const h = hvMine(), shrine = room ? shrineFor(room.shrine, room.teams, room.seed) : undefined, plan = shrine?.gimmicks.harvest;
+  if (!shrine || !plan?.isles || !h || h.hv?.role !== "mask" || h.hv.dive || h.hv.quarter === undefined) return;
+  const c = shrine.board.center, quarter = h.hv.quarter, x = h.px + (h.x - h.px) * t, y = h.py + (h.y - h.py) * t;
+  const here = quarterOf(plan, Math.round(h.x) - c.x, Math.round(h.y) - c.y);
+  let end: { x: number; y: number } | null = null, best = Infinity;
+  for (const to of [quarter, oppositeIsle(plan.isles, quarter), PLAZA]) {
+    const e = roadGoes(shrine, quarter, here, to) ? roadEnd(shrine, here, to) : null, d = e ? Math.hypot(e.x - x, e.y - y) : Infinity;
+    if (d < best) (best = d), (end = e);
+  }
+  if (!end) return;
+  const pulse = 0.5 + 0.5 * Math.sin(now / 350), tint = "143, 227, 255";
+  // Clear of the scores and the badge above, and of the round buttons below. On a phone, clear of the mini-map, the
+  // stick and the thumb buttons too: they take the lower corners upright, and both sides when it is held sideways.
+  const phone = cam.compact, sideways = cam.h < 480 && cam.w > cam.h;
+  const side = sideways ? Math.min(230, cam.w * 0.3) : 34, top = sideways ? 110 : phone ? 220 : 130, foot = sideways ? 110 : phone ? 215 : 130;
+  const at = cam.toScreen(end.x + 0.5, end.y + 0.5);
+  // (Far off to the south it can lie behind the camera, where a spot on the screen means nothing.)
+  const near = Math.abs(end.x + 0.5 - cam.cx) * cam.scale < cam.w && Math.abs(end.y + 0.5 - cam.cy) * cam.scale < cam.h;
+  g.save();
+  if (near && at.x > 0 && at.x < cam.w && at.y > 50 && at.y < cam.h - 20) {
+    const r = cam.scale * 1.45;
+    g.translate(at.x, at.y);
+    g.scale(1, 0.8);
+    const glow = g.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.5);
+    glow.addColorStop(0, `rgba(${tint}, ${0.1 + pulse * 0.1})`);
+    glow.addColorStop(0.55, `rgba(${tint}, ${0.3 + pulse * 0.2})`);
+    glow.addColorStop(1, `rgba(${tint}, 0)`);
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(0, 0, r * 1.5, 0, Math.PI * 2);
+    g.fill();
+  } else {
+    // Out from the middle of the screen toward it, as far as the edge.
+    const dx = end.x + 0.5 - cam.cx, dy = end.y + 0.5 - cam.cy, mx = cam.w / 2, my = cam.h / 2;
+    const k = Math.min(dx ? (mx - side) / Math.abs(dx) : Infinity, dy ? (dy < 0 ? my - top : my - foot) / Math.abs(dy) : Infinity);
+    const px = mx + dx * k, py = my + dy * k;
+    g.translate(px, py);
+    g.fillStyle = "rgba(14, 12, 24, 0.82)";
+    g.strokeStyle = `rgba(${tint}, ${0.6 + pulse * 0.4})`;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(0, 0, 20, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    // Its name, on whichever side has room.
+    const left = px > mx;
+    g.font = "600 12px system-ui, sans-serif";
+    g.textBaseline = "middle";
+    g.textAlign = left ? "right" : "left";
+    g.lineWidth = 4;
+    g.lineJoin = "round";
+    g.strokeStyle = "rgba(14, 12, 24, 0.85)";
+    g.strokeText("Drowned road", left ? -28 : 28, 0);
+    g.fillStyle = "#f3eee2";
+    g.fillText("Drowned road", left ? -28 : 28, 0);
+    g.rotate(Math.atan2(dy, dx));
+    g.fillStyle = `rgb(${tint})`;
+    g.beginPath();
+    g.moveTo(14, 0);
+    g.lineTo(-10, -7);
+    g.lineTo(-5, 0);
+    g.lineTo(-10, 7);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
+}
+
 let shadeTold = 0;
 function harvestNews(was: GameSnapshot | null, now: GameSnapshot) {
   if (!was?.harvest || !now.harvest) return;
@@ -1423,7 +1496,7 @@ function renderHarvest() {
     else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Tap to turn it" : "It follows your mouse"}. ${cancel}`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
     else if (h.dive) need = "Diving…";
-    else if (road?.coming) need = road.here ? "The beam is coming! Dive now" : "The beam is coming! Dive at the ring of pale stones on the shore";
+    else if (road?.coming) need = road.here ? "The beam is coming! Dive now" : "The beam is coming! Dive at the glowing ring of stones";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
     else if (kind === "cage") idle = h.unseen ? `Hold ${touch ? "Catch" : "G"} to open a catch unseen: the longer, the wider. Rivals within ${HARVEST.cageHear} tiles hear it` : "They can still see you, for a moment";
     else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
@@ -2908,6 +2981,7 @@ function draw(now: number) {
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!(snap.bonfire || snap.harvest)) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now, (id) => world?.wispScreen(id));
   drawFerryTimers(g, t);
+  drawRoadMark(g, t, now);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;

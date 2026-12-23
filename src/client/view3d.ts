@@ -4507,6 +4507,7 @@ export class World {
         return mesh;
       };
       // The drowned road's ends: a ring of pale stones on the shore, half sunk, where a mask goes under. Everyone sees them.
+      // To a mask they are lit, and main.ts's drawRoadMark lays a glow on them.
       const roads = new THREE.Group(), stone = new THREE.MeshStandardMaterial({ color: "#c9cdd6", roughness: 0.9, emissive: "#3a4660", emissiveIntensity: 0.5 });
       const ends: { x: number; y: number }[] = [];
       isles.dark.forEach((_, k) => {
@@ -4544,6 +4545,7 @@ export class World {
     }
     this.sweep.ground.visible = !mask;
     this.sweep.glare.visible = mask;
+    ((this.sweep.roads.children[0] as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined)?.emissive.set(mask ? "#c9d6f2" : "#3a4660");
     // A diving mask's trail: bubbles welling up along the road behind where it has got to, the newest the most.
     const bub = this.sweep.bubbles, m4 = new THREE.Matrix4();
     let n = 0;
