@@ -3,7 +3,7 @@
 import type { Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, sandbarsFlooded, tideIn, tideTurnsIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
-import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
+import { allShrines, inLobby, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { nearestGate } from "../engine/sluice.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
@@ -460,14 +460,15 @@ function mapCard(id: string, big: boolean): HTMLButtonElement {
  */
 function renderMaps(myVote: string | null) {
   if (!room) return;
-  const ids = allShrines().map((s) => s.id);
+  // (A map that has been redrawn is off the list wherever its new version can be played.)
+  const ids = allShrines().map((s) => s.id).filter((id) => inLobby(id, room!.teams ?? 2));
   const mode: MatchMode = room.match?.mode ?? "timed";
   // Featured maps in a set order (the ones with a line to show), then any others.
   const order = Object.keys(FEATURED_LINES);
   const feat = ids.filter((id) => onlyMode(id) === mode).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
   const rest = [...ids.filter((id) => !onlyMode(id)), ...ids.filter((id) => onlyMode(id) !== null && onlyMode(id) !== mode)];
-  if (mapsFor !== mode) {
-    mapsFor = mode;
+  if (mapsFor !== `${mode}:${ids.length}`) {
+    mapsFor = `${mode}:${ids.length}`;
     // The lobby's row holds every map: featured first, then a label, then the rest.
     $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)), ...(feat.length ? [el("span", "sep", "All shrines")] : []), ...rest.map((id) => mapCard(id, false)));
     $("maps-featured").replaceChildren(...feat.map((id) => mapCard(id, true)));
@@ -571,7 +572,7 @@ function renderMaps(myVote: string | null) {
 }
 let lastLeading = "";
 /** The match type the map cards were last laid out for ("" before the first time). */
-let mapsFor: MatchMode | "" = "";
+let mapsFor = "";
 /** The row's arrows and edge fades show only on the sides that have more to scroll to. */
 function rowEnds() {
   const row = $("featured");
