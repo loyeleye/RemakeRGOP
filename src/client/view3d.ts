@@ -25,6 +25,8 @@ import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, gr
 import { contourLoops } from "./contour.js";
 import { asHideable, asPlant, isPlantModel, SeeThrough, stoneCopy } from "./seeThrough.js";
 import { clipToScreen } from "./project.js";
+import { StagWoodView } from "./stagWood.js";
+import { trackTile } from "../engine/stagPlan.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1922,6 +1924,8 @@ export class World {
     ang: number;
     len: number[];
   } | null = null;
+  /** The lantern stags, and the wood they run round. */
+  private stagWood: StagWoodView | null = null;
   private mossRigs = new Map<number, THREE.Group>();
   private mossHp = new Map<number, { hp: number; hit: number }>();
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
@@ -5978,6 +5982,7 @@ export class World {
     this.mossRigs.clear();
     this.mossHp.clear();
     this.mossBits = [];
+    this.stagWood = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
     for (const r of this.players.values()) (this.scene.remove(r.root), this.scene.remove(r.beam));
@@ -6065,6 +6070,11 @@ export class World {
     floor.position.y = shrine.gimmicks.harvest ? -1.5 : 0.01;
     floor.receiveShadow = true;
     g.add(floor);
+    if (shrine.gimmicks.stags) {
+      this.stagWood = new StagWoodView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y));
+      g.add(this.stagWood.root);
+      floor.material.map = this.stagWood.ground;
+    }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
     // the cliff, a grassy terrace and hanging spires.
@@ -6335,7 +6345,8 @@ export class World {
         const p = ring((i / 240) * Math.PI * 2, 0.45);
         curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
       }
-    if (!drawnSky) {
+    // (The stags' wood grows right out to the cliff, with no kerb.)
+    if (!drawnSky && !this.stagWood) {
       const curb = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
         new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
@@ -6344,7 +6355,7 @@ export class World {
       g.add(curb);
     }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < (drawnSky ? 0 : 4); k++) {
+    for (let k = 0; k < (drawnSky || this.stagWood ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -6603,6 +6614,8 @@ export class World {
         const wz = this.worldZ(b, y);
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
+        // The stags' wood plants its own thickets (stagWood.ts).
+        if (t === Tile.Wall && this.stagWood) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
         if (t === Tile.Wall && fieldSet.size) continue;
@@ -8569,6 +8582,7 @@ export class World {
         this.mists[i]!.rotation.y = time * 0.05 * (i % 2 ? 1 : -1);
       });
     }
+    this.stagWood?.update(st.prev, st.snap, st.t, time, st.me < 0);
     if (st.snap.moss) {
       const seen = new Set<number>();
       for (let k = 0; k < st.snap.moss.length; k += 2) {
@@ -8642,7 +8656,9 @@ export class World {
         this.wisps.set(w.id, rig);
       }
       const pw = st.prev?.wisps.find((q) => q.id === w.id);
-      const jump = !pw || Math.abs(pw.x - w.x) > 2 || Math.abs(pw.y - w.y) > 2;
+      // (Falling in at the end of a stag's line can be a longer hop than any pull.)
+      const far = pw && pw.rim === 0 && st.snap.stags?.some((s) => s.line.includes(w.id)) ? 9 : 2;
+      const jump = !pw || Math.abs(pw.x - w.x) > far || Math.abs(pw.y - w.y) > far;
       // A climb takes two ticks: the first half of the way on the first, the rest on the second.
       const tt = Math.min(1, st.t);
       const climbed = !!pw?.up && pw.up[0] === w.x && pw.up[1] === w.y;
@@ -9431,6 +9447,11 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
       g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));
     }
+  for (const s of st.snap.stags ?? []) {
+    const at = trackTile(b.center, s.i);
+    g.fillStyle = "#ffe3a0";
+    g.fillRect(rect.x + (at.x - 1) * k, rect.y + (at.y - 1) * k, k * 3, k * 3);
+  }
   for (const w of st.snap.wisps) {
     g.fillStyle = GUILD_COLORS[w.guild]!;
     g.beginPath();

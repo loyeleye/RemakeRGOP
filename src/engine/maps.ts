@@ -11,6 +11,7 @@
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
+import { GLADE_ROWS, type Stags } from "./stagPlan.js";
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
@@ -97,6 +98,11 @@ export interface ShrineDef {
    * the routes match in length, but the land about them need not. `rows` is then unused.
    */
   fullRows?: string[];
+  /**
+   * `fullRows` draws the coast of a two-guild island that stands alone in the sky: its outline is traced from
+   * the land in the drawing. `isle` is then only the shape of the four-guild island.
+   */
+  tracedCoast?: boolean;
   /** A shrine with its own Bonfire lengths: the shortest and longest round, in seconds (default 3 to 10 minutes). */
   bonfireRange?: [number, number];
   /** A big Bonfire shrine: how long the fire burns in one place, in ticks (default BONFIRE.hold), since the walk between hearths is long. */
@@ -131,6 +137,11 @@ export interface Gimmicks {
   gateTurns?: number;
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
+  /**
+   * Two lantern stags, floats on wheels, run round a track (stagPlan.ts) half a lap apart and never stop. Loose wisps
+   * fall in behind them, and some banked wisps come back at the end of a line.
+   */
+  stags?: Stags;
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
   /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
@@ -884,6 +895,21 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "      ...1..#...................     ",
       "     ..............",
     ],
+  },
+  {
+    // The redesign of Night Glade, beside the old one until it has been played.
+    id: "night-wood",
+    name: "Night Glade (new)",
+    blurb: "Two lantern stags on wheels race round a dark wood. Loose wisps trail behind them, and some you bank come back on a stag's tail: pull yours off as it passes the fire.",
+    tracedCoast: true,
+    rings: [],
+    gimmicks: { stags: { speed: 2, reach: 2, again: 5, tail: 0.3 } },
+    // Of every ten banked wisps, three come back on a stag, three anywhere in the wood and four near the fire.
+    spawnBand: [6, 10],
+    farSpawns: { band: [4, 99], share: 3 / 7 },
+    wisps: 3,
+    rows: [],
+    fullRows: GLADE_ROWS,
   },
   {
     id: "glacier",
@@ -1992,10 +2018,31 @@ export function mirrorRows(half: string[]): string[] {
 
 export function buildShrine(def: ShrineDef): Shrine {
   let rows = def.fullRows ?? scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
-  const isle = scaledIsle(def);
+  const isle = def.tracedCoast ? undefined : scaledIsle(def);
   if (isle) rows = carveIsle(rows, isle);
   rows = addRings(rows, ringsOf(def));
-  return finish(def, rows, 2, isle ? (a) => isleRadius(isle, a) : null, isle);
+  return finish(def, rows, 2, isle ? (a) => isleRadius(isle, a) : def.tracedCoast ? traceCoast(rows) : null, isle);
+}
+
+/** The coastline of a drawn island as a radius per angle: where its land ends along each ray, smoothed. */
+function traceCoast(rows: string[]): (a: number) => number {
+  const H = rows.length, W = rows[0]!.length, cx = (W - 1) / 2, cy = (H - 1) / 2, N = 256;
+  const at = (x: number, y: number) => ((rows[y]?.[x] ?? " ") === " " ? 0 : 1);
+  const land = (x: number, y: number) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+  };
+  const raw = Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * Math.PI * 2;
+    let r = Math.hypot(W, H) / 2;
+    while (r > 2 && land(cx + Math.cos(a) * r, cy + Math.sin(a) * r) < 0.5) r -= 0.1;
+    return r;
+  });
+  const soft = raw.map((_, i) => [-3, -2, -1, 0, 1, 2, 3].reduce((s, k) => s + raw[(i + k + N) % N]! * (4 - Math.abs(k)), 0) / 16);
+  return (a) => {
+    const t = ((((a / (Math.PI * 2)) % 1) + 1) % 1) * N, i = Math.floor(t);
+    return soft[i % N]! * (1 - (t - i)) + soft[(i + 1) % N]! * (t - i);
+  };
 }
 
 const SPAWN_TEAM: Record<string, number> = { a: 0, b: 1, c: 2, d: 3 };

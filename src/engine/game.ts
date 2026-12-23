@@ -11,6 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
+import { STAG_START, STAG_TRACK, linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
 import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, POINT_GOLD, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
@@ -809,6 +810,8 @@ export interface Wisp {
   glide: number;
   /** Teammates pulling it together this tick (the midpoint of all of them is what it heads for). */
   pullers: number[];
+  /** Lantern stags: the last tick a staff was on it. A stag leaves it be for a few ticks after. */
+  staffAt?: number;
   /** Tiles left of a sun glyph's relay toward the brazier (0 when it isn't being relayed). */
   relay: number;
   /** Power-ups: frozen until this tick (0 when not frozen). */
@@ -927,6 +930,8 @@ export interface GameSnapshot {
   tick: number;
   /** Moss tufts as flat [tile index, taps left] pairs, on shrines that have moss. */
   moss?: number[];
+  /** Lantern stags: each one's place on the track, and the wisps in its line by id, front first. */
+  stags?: { i: number; line: number[] }[];
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
@@ -1169,6 +1174,8 @@ export class Game {
   private gusted = -1;
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
+  /** The lantern stags: each one's place on the track, and the wisps in its line by id, front first. */
+  stags: { i: number; line: number[] }[] = [];
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
   private flow: Int32Array | null = null;
   tick = 0;
@@ -1274,6 +1281,7 @@ export class Game {
       this.bridges = bridgeLayout(shrine.board);
       this.setBridges();
     }
+    if (gm.stags) this.stags = [0, STAG_TRACK.length / 2].map((k) => ({ i: STAG_START + k, line: [] }));
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gm.steam) {
@@ -1481,6 +1489,7 @@ export class Game {
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
     for (const cv of this.caravans) this.caravanTick(cv);
+    if (g?.stags) this.stagTick(g.stags);
     if (g?.nightfall) this.nightTick();
     if (g?.thinIce) this.iceTick();
     if (this.stones.size || this.escapes.size) this.stoneTick();
@@ -1542,7 +1551,7 @@ export class Game {
       if (w.rimTicks >= BANK_TICKS) {
         this.bankWisp(w);
         if (this.opts.powerups) this.chainScored(w);
-        this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+        this.comeBack(w);
         w.prev = w.pos;
       }
       return;
@@ -2867,6 +2876,88 @@ export class Game {
     }
     this.scores[g]! += value;
     this.banks.push({ tick: this.tick, wisp: w.id, guild: g });
+  }
+
+  // ---------------------------------------------------------------- lantern stags
+
+  /** A banked wisp comes back: on a shrine with stags, some do at the end of a stag's line. */
+  private comeBack(w: Wisp) {
+    const stags = this.shrine.gimmicks.stags;
+    if (!stags || this.rng.next() >= stags.tail) return this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+    const s = this.stags[this.rng.int(this.stags.length)]!;
+    s.line.push(w.id);
+    w.pos = w.prev = trackTile(this.board.center, linePlace(s.i, s.line.length - 1));
+    w.target = w.skate = null;
+    w.rimTicks = w.glide = 0;
+    w.holder = null;
+    w.grip = Grip.Free;
+    w.staffAt = undefined;
+  }
+
+  /** Is this wisp in a stag's line? */
+  onStag(id: number) {
+    return this.stags.some((s) => s.line.includes(id));
+  }
+
+  /** Nothing else has this wisp, so a stag can take it or keep it. */
+  private stagMay(w: Wisp) {
+    if (w.touched || w.frozen > this.tick || w.lead !== null || w.drift || w.coastBy !== null || this.board.inBankZone(w.pos)) return false;
+    if (this.opts.bonfire && this.inBonfire(w.pos)) return false;
+    return !this.wisps.some((o) => o.lead === w.id) && !this.bugs.some((b) => b.carrying && b.wisp === w.id) && !this.waves.some((v) => v.carry.includes(w.id));
+  }
+
+  /** The stags roll on. Loose wisps near one fall in behind it, each line follows, and anyone in the way is slid aside. */
+  private stagTick(cfg: Stags) {
+    const c = this.board.center;
+    for (const w of this.wisps) if (w.touched) w.staffAt = this.tick;
+    for (const s of this.stags) s.line = s.line.filter((id) => this.stagMay(this.wisps[id]!));
+    for (const s of this.stags) {
+      for (let k = 0; k < cfg.speed; k++) {
+        s.i = stagOn(s.i, 1);
+        const at = trackTile(c, s.i);
+        for (const w of this.wisps) {
+          if (cheb(w.pos, at) > cfg.reach || this.onStag(w.id) || !this.stagMay(w)) continue;
+          if (w.staffAt !== undefined && this.tick - w.staffAt < cfg.again) continue;
+          s.line.push(w.id);
+          w.target = w.skate = null;
+          w.glide = 0;
+          w.holder = null;
+          w.grip = Grip.Free;
+        }
+      }
+      s.line.forEach((id, k) => (this.wisps[id]!.pos = trackTile(c, linePlace(s.i, k))));
+    }
+    for (const p of this.players) if (this.underStag(p.pos)) this.stepAside(p);
+  }
+
+  /** Is this tile under a stag? Each covers 3x3. */
+  underStag(p: Pt) {
+    return this.stags.some((s) => cheb(p, trackTile(this.board.center, s.i)) <= 1);
+  }
+
+  /** Slides someone in a stag's way to the nearest open ground, the side they were heading for if there's a choice. They keep hold of their wisp. */
+  private stepAside(p: Lamplighter) {
+    const to = p.pathGoal ?? p.prev, seen = new Set([key(p.pos)]);
+    let ring = [p.pos];
+    for (let n = 1; ring.length; n++) {
+      const next: Pt[] = [];
+      for (const q of ring)
+        for (const d of DIRS) {
+          const at = pt(q.x + d.x, q.y + d.y);
+          if (seen.has(key(at)) || !this.board.canStep(q, d.x, d.y, Mover.Walker)) continue;
+          seen.add(key(at));
+          next.push(at);
+        }
+      const open = next.filter((q) => !this.underStag(q));
+      if (open.length) {
+        p.pos = open.reduce((a, q) => (Math.hypot(q.x - to.x, q.y - to.y) < Math.hypot(a.x - to.x, a.y - to.y) ? q : a));
+        p.moved = true;
+        p.path = [];
+        p.pathGoal = null;
+        return;
+      }
+      ring = next;
+    }
   }
 
   // ---------------------------------------------------------------- dark harvest
@@ -5175,7 +5266,7 @@ export class Game {
           // Home: it scores as the bug vanishes.
           this.bankWisp(w);
           this.chainScored(w);
-          this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+          this.comeBack(w);
           w.prev = w.pos;
           continue;
         }
@@ -5439,6 +5530,7 @@ export class Game {
         arches: this.arches.flatMap((a, g) => (a ? [{ x: a.x, y: a.y, guild: g as Guild }] : [])),
       } } : {}),
       ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
+      stags: this.stags.length ? this.stags.map((s) => ({ i: s.i, line: [...s.line] })) : undefined,
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
