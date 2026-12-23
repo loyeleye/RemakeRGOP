@@ -6036,7 +6036,7 @@ export class World {
     const W = b.width;
     const H = b.height;
     const g = this.shrineGroup;
-    const th = themeFor(shrine.look);
+    const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
     this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : shrine.gimmicks.sandbars ? 18 : 0);
     this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : shrine.gimmicks.sandbars ? Math.max(W, H) / 2 + 50 : 0;
