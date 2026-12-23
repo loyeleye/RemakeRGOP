@@ -997,7 +997,7 @@ export interface GameSnapshot {
   circle?: { lit: number; rush: number };
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
-  /** Sluice gates, north then south: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
+  /** Sluice gates, clockwise from the north: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
   sluice?: [number, number, number][];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
   lamps?: number[];
@@ -1327,7 +1327,7 @@ export class Game {
     if (gm.sundial) this.setShade();
     if (gm.sluice) {
       this.sluice = sluiceLayout(shrine.board, gm.sluice);
-      this.sluiceEnds = newSluice();
+      this.sluiceEnds = newSluice(gm.sluice);
     }
     if (gm.lanterns) {
       // Every lantern starts lit, so the first crossing is there to be seen.
@@ -1790,16 +1790,11 @@ export class Game {
       w.target = null;
       // Loose on a pool when the tide runs: it drifts a tile in or out.
       if (this.sluice && !held) this.floatDown(w);
-      const { tide, current } = this.shrine.gimmicks;
-      if ((tide || current) && !held && this.board.tile(w.pos) === Tile.Water) {
+      const { tide } = this.shrine.gimmicks;
+      if (tide && !held && this.board.tile(w.pos) === Tile.Water) {
         const c = this.board.center;
-        const dir = tide && tideIn(this.tick, tide) ? 1 : -1;
-        // The tide runs in or out; a stream runs clockwise round the brazier (y grows south).
-        // The stream steps along one axis, the tangent of whichever side of the brazier it is on.
-        const ox = w.pos.x - c.x, oy = w.pos.y - c.y;
-        const northSouth = Math.abs(oy) >= Math.abs(ox);
-        const tx = tide ? dir * sign(c.x - w.pos.x) : northSouth ? -sign(oy) : 0;
-        const ty = tide ? dir * sign(c.y - w.pos.y) : northSouth ? 0 : sign(ox);
+        const dir = tideIn(this.tick, tide) ? 1 : -1;
+        const tx = dir * sign(c.x - w.pos.x), ty = dir * sign(c.y - w.pos.y);
         const mv = (tx || ty) && wispMove(this.board, w.pos, tx, ty, Math.abs(c.x - w.pos.x), Math.abs(c.y - w.pos.y));
         if (mv && !mv.bounce) w.pos = pt(w.pos.x + mv.step[0], w.pos.y + mv.step[1]);
       }
