@@ -6366,6 +6366,14 @@ export class World {
     // The island's own set pieces, mostly on the far (north) verge where they frame the view
     // without hiding anyone, and its drifting particles.
     th.decorate({ group: g, ring, tiers: tierList, time: (u) => this.timeUniforms.push(u), low: this.low });
+    if (shrine.gimmicks.garden) g.traverse((spot) => {
+      const tall = spot.userData.gardenTree as number | undefined;
+      if (tall) withModel("blossom-lawn/tree-blossom", (tree) => {
+        spot.clear();
+        tree.scale.setScalar(tall / 6.5); // low enough not to poke up through the lawn above
+        spot.add(tree);
+      });
+    });
     const amb = ambientParticles(th.particles, Math.max(W, H) * 0.65, this.low, (u) => this.timeUniforms.push(u));
     if (amb) g.add(amb);
 

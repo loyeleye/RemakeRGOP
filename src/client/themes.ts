@@ -356,7 +356,7 @@ export const THEMES: Record<string, Theme> = {
     scatter: (size, seed) => makeBlossomTree(size * 1.1, seed),
     decorate(d) {
       d.tiers.forEach((t, i) => {
-        for (let k = 0; k < 2; k++) add(t.group, makeBlossomTree(3.6 + k, i * 5 + k, d.low), (k - 0.4) * t.r * 0.6, 0, (k ? -0.2 : 0.2) * t.r);
+        for (let k = 0; k < 2; k++) add(t.group, gardenTree(3.6 + k, i * 5 + k, d.low), (k - 0.4) * t.r * 0.6, 0, (k ? -0.2 : 0.2) * t.r);
         bushes(t.group, t.r, "#4f9a3c", i);
       });
     },
@@ -1440,6 +1440,14 @@ function makeColumn(h: number, seed: number) {
 }
 
 const blossomMats = ["#ffb6d2", "#ffc8e0", "#f8a0c8"].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, roughness: 0.7 }));
+
+/** A blossom tree that the garden's own tree model takes the place of once it has loaded (view3d looks for the mark). */
+function gardenTree(size: number, seed: number, low = false) {
+  const g = makeBlossomTree(size, seed, low);
+  g.userData.gardenTree = size;
+  g.rotation.y = rnd(seed, 3) * Math.PI * 2;
+  return g;
+}
 
 /** A pink blossom tree with a twinkling cloud of glitter in its crown. */
 function makeBlossomTree(size: number, seed: number, low = false) {
