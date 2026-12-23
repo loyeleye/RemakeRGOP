@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, FOE_ENERGY, GOLDEN, Game, dockOf, roadEnd, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, type BotStyle, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand, bankDistances, simulatePull } from "../src/engine/bot.js";
-import { GARDEN_PLAN, PETAL_BURST_EVERY } from "../src/engine/gardenPlan.js";
+import { gardenPlan, PETAL_BURST_EVERY } from "../src/engine/gardenPlan.js";
 import { allShrines, LIT_STONES, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, reachesAll, walksBothWays, type Shrine } from "../src/engine/maps.js";
 import { GLADE_COURSE, linePlace, trackTile } from "../src/engine/stagPlan.js";
 import { LIGHTHOUSE_SETS, lighthouseSet } from "../src/engine/lighthousePlan.js";
@@ -828,18 +828,43 @@ describe("game", () => {
   describe("the walled garden (the new Blossom Garden)", () => {
     const lawn = () => shrineFor("blossom-lawn", 2);
 
-    it("is the same garden turned half round, for two guilds, with every tile of ground joined up", () => {
+    it("is the same garden turned half round for two guilds, with every tile of ground joined up", () => {
       const s = lawn(), b = s.board, n = b.width * b.height;
       for (let i = 0; i < n; i++) expect(b.tiles[n - 1 - i]).toBe(b.tiles[i]);
-      expect(s.maxGuilds).toBe(2);
       expect(s.starts.map((t) => t.length)).toEqual([2, 2]);
       expect(walksBothWays(s)).toBe(true);
       expect(s.gimmicks).toEqual({ garden: true });
     });
 
+    it("has a bigger garden for four guilds, the same from all four sides, and one for three with the south side gone", () => {
+      const four = shrineFor("blossom-lawn", 4), b = four.board, c = b.center;
+      for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) expect(b.tile(pt(c.x - (y - c.y), c.y + (x - c.x))), `${x},${y}`).toBe(b.tile(pt(x, y)));
+      for (const teams of [3, 4]) {
+        const s = shrineFor("blossom-lawn", teams), ground = s.board.tiles.filter((t) => t === Tile.Floor).length;
+        expect(s.teams).toBe(teams);
+        expect(s.starts.map((t) => t.length)).toEqual(Array(teams).fill(2));
+        expect(walksBothWays(s)).toBe(true);
+        expect(ground).toBeGreaterThan(lawn().board.tiles.filter((t) => t === Tile.Floor).length * 1.5);
+      }
+    });
+
+    it("rewards the right angle at each hedge corner with three and four guilds too", () => {
+      for (const teams of [3, 4]) {
+        const b = shrineFor("blossom-lawn", teams).board, c = b.center;
+        // The wisp lies in the hedge gap at (6, -8), turned to each corner that the board has.
+        for (let k = 0, x = 6, y = -8; k < 4; k++, [x, y] = [-y, x]) {
+          const turn = (px: number, py: number) => { for (let i = 0; i < k; i++) [px, py] = [-py, px]; return pt(c.x + px, c.y + py); };
+          expect(cheb(simulatePull(b, turn(-2, -2), pt(c.x + x, c.y + y)).end, c), `${teams} guilds, corner ${k}`).toBe(3);
+          expect(simulatePull(b, turn(3, -1), pt(c.x + x, c.y + y)).end).toEqual(pt(c.x + x, c.y + y));
+        }
+      }
+    });
+
     it("stands a boulder to the rules under each hedge, bed and tree of its plan", () => {
-      const b = lawn().board;
-      GARDEN_PLAN.forEach((row, y) => [...row].forEach((ch, x) => expect(b.tile(pt(x, y)) === Tile.Rock, `${x},${y}`).toBe("hft".includes(ch))));
+      for (const teams of [2, 3, 4]) {
+        const b = shrineFor("blossom-lawn", teams).board;
+        gardenPlan(teams).forEach((row, y) => [...row].forEach((ch, x) => expect(b.tile(pt(x, y)) === Tile.Rock, `${teams} guilds, ${x},${y}`).toBe("hft".includes(ch))));
+      }
     });
 
     it("lets a wisp in the gap of a pond hedge be pulled right up to the fire from the far corner of it, while from the near side it sticks fast", () => {

@@ -11,8 +11,8 @@
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
+import { GARDEN_PLAN, GARDEN_PLAN_FOUR, GARDEN_PLAN_THREE, gardenRows } from "./gardenPlan.js";
 import { type SluicePlan, sluiceLayout, sluiceTile } from "./sluice.js";
-import { GARDEN_ROWS } from "./gardenPlan.js";
 import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
 import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
@@ -44,7 +44,7 @@ export interface Dress {
   scale?: number;
 }
 
-/** A whole board at play size, with its set pieces as offsets from the centre, and its stags' course if it has them. */
+/** A whole board at play size, with its set pieces, if it has any, as offsets from the centre, and its stags' course if it has them. */
 export interface BoardPlan {
   rows: string[];
   blowholes?: [number, number, number, number, number][];
@@ -1070,7 +1070,8 @@ export const SHRINE_DEFS: ShrineDef[] = [
     spawnBand: [6, 10],
     wisps: 3,
     rows: [],
-    fullRows: GARDEN_ROWS,
+    fullRows: gardenRows(GARDEN_PLAN),
+    many: { three: { rows: gardenRows(GARDEN_PLAN_THREE) }, four: { rows: gardenRows(GARDEN_PLAN_FOUR) } },
   },
   {
     id: "fairy-ring",
@@ -2295,7 +2296,7 @@ export function buildShrine(def: ShrineDef): Shrine {
 /** The coastline of a drawn island as a radius per angle: where its land ends along each ray, smoothed. */
 function traceCoast(rows: string[]): (a: number) => number {
   const H = rows.length, W = rows[0]!.length, cx = (W - 1) / 2, cy = (H - 1) / 2, N = 256;
-  const at = (x: number, y: number) => ((rows[y]?.[x] ?? " ") === " " ? 0 : 1);
+  const at = (x: number, y: number) => (" X".includes(rows[y]?.[x] ?? " ") ? 0 : 1); // blank or X: open sky
   const land = (x: number, y: number) => {
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
     return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
@@ -2654,7 +2655,7 @@ function fourWayFrom(def: ShrineDef, turn: number, teams = 4): Shrine {
   const rows = g.map((r) => r.join(""));
   let carved = isle && outline ? carveFolded(rows, (dx, dy) => coastDepth(isle, dx, dy, outline), isle) : rows;
   carved = addRings(carved, ringsOf(def));
-  const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange, bonfireSeconds: def.four.bonfireSeconds ?? def.bonfireSeconds, dress: def.four.dress ?? def.dress } : def, carved, 4, outline, isle);
+  const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange, bonfireSeconds: def.four.bonfireSeconds ?? def.bonfireSeconds, dress: def.four.dress ?? def.dress } : def, carved, 4, outline ?? (def.tracedCoast ? traceCoast(carved) : null), isle);
   for (let t = 0; t < teams; t++) {
     // A shrine that scatters its wisps over the field (`wisps`) needs no drawn spawns.
     if (!def.wisps && s.wispSpawns[t]!.length < 2) throw new Error(`${def.id} four-way: team ${t} has ${s.wispSpawns[t]!.length} wisp spawns`);
@@ -2810,7 +2811,7 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
 /** A shrine whose board for three or four guilds is drawn as its own map. */
 function drawnFor(def: ShrineDef, teams: 3 | 4): Shrine {
   const plan = teams === 3 ? def.many!.three : def.many!.four;
-  const { blowholes, sluice, stags } = def.gimmicks!;
+  const { blowholes, sluice, stags } = def.gimmicks ?? {};
   const gimmicks = { ...(plan.blowholes && { blowholes: { ...blowholes!, at: plan.blowholes } }), ...(plan.sluice && { sluice: { ...sluice!, ...plan.sluice } }), ...(plan.stags && { stags: { ...stags!, course: plan.stags } }) };
   const alcoves = plan.alcoves && { spots: [], four: plan.alcoves, share: def.alcoves!.share };
   const nookSpawns = plan.nooks && { at: plan.nooks, share: def.nookSpawns!.share };
