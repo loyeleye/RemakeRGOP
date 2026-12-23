@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIRS, Mover, Tile, pt, type Pt } from "../src/engine/board.js";
 import { shrineFor } from "../src/engine/maps.js";
+import { geodeStairs } from "../src/client/geodeView.js";
 
 const seats = [2, 3, 4];
 /** Steps from a place to every tile. */
@@ -51,6 +52,24 @@ describe("Crystal Spire (new)", () => {
         return Math.min(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([x, y]) => d[(c.y + y!) * b.width + c.x + x!]!));
       });
       expect(Math.max(...steps) - Math.min(...steps), `${teams} guilds`).toBe(0);
+    }
+  });
+
+  it("has one straight flight up to each ledge, two tiles deep and three wide, that nobody can step onto from the side", () => {
+    for (const teams of seats) {
+      const b = shrineFor("crystal-geode", teams).board, y = geodeStairs(shrineFor("crystal-geode", teams), 1);
+      const stairs = b.tiles.flatMap((t, i) => (t === Tile.Stair ? [i] : []));
+      expect([...y.keys()].sort((p, q) => p - q)).toEqual(stairs);
+      expect(stairs.length).toBe(teams === 2 ? 12 : 24);
+      for (const i of stairs) {
+        const p = pt(i % b.width, Math.floor(i / b.width)), v = y.get(i)!;
+        expect([0.25, 0.75]).toContain(v);
+        for (const { x, y: dy } of DIRS) {
+          const to = b.tile(pt(p.x + x, p.y + dy));
+          if (!b.canStep(p, x, dy, Mover.Walker) || to === Tile.Stair) continue;
+          expect(to).toBe(v < 0.5 ? Tile.Floor : Tile.High);
+        }
+      }
     }
   });
 });

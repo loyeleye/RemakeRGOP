@@ -6,7 +6,6 @@
 import collections, json, math
 
 AROUND = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
-SIDES = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 FLIP = {"/": "\\", "\\": "/"}
 # Two mirrors on the south-east side, turned four ways (a quarter turn swaps which way a mirror leans): x, y, lean.
 MIRRORS = [(4, -1, "/"), (5, 2, "/")]
@@ -28,6 +27,8 @@ class Geode:
         self.half = 25 if two else 27  # the board's half size
         self.starts = [(-17, 0), (17, 0)] if two else [(-19, 0), (0, -19), (19, 0), (0, 19)][:guilds]
         self.shelves, self.edge = ([60, 240], 14.6) if two else ([45, 135, 225, 315], 16.6)
+        # The one flight of steps up to the north-west ledge, climbing north: its west column and its top row. It is turned for the rest.
+        self.flight = (-9, -12) if two else (-14, -11)
         self.screens = [(9, -6), (10, -6), (11, -6), (11, -7)] if two else [(13, -5), (12, -5), (13, -6), (11, -5)]
         self.boulders = [(13, -3), (3, 11), (-9, 8), (6, -12)] if two else [(15, 4), (11, -7)]
         self.alcoves = {2: [(11, -8), (-11, 8)], 3: [(12, -7), (-12, 7), (-7, -12)], 4: [(12, -7), (7, 12), (-12, 7), (-7, -12)]}[guilds]
@@ -51,20 +52,21 @@ class Geode:
     def plan(self):
         n = self.half
         g = {(x, y): "." if math.hypot(x, y) <= self.coast(angle(x, y)) else "X" for y in range(-n, n + 1) for x in range(-n, n + 1)}
-        # The raised ledges, each across a point of the star, and a flight of steps up to it left of the middle.
+        # The raised ledges, each across a point of the star.
         for (x, y), t in list(g.items()):
             for s in self.shelves:
                 off = apart(angle(x, y), s)
                 if t == "." and off < 30 and math.hypot(x, y) * math.cos(math.radians(off)) >= self.edge:
                     g[x, y] = "U"
-        stairs = []
-        for (x, y), t in g.items():
-            for s in self.shelves:
-                a = (angle(x, y) - s + 180) % 360 - 180
-                if t == "U" and abs(a) < 30 and -4.2 <= math.hypot(x, y) * math.sin(math.radians(a)) <= -0.6 and any(g.get((x + i, y + j)) == "." for i, j in SIDES):
-                    stairs.append((x, y))
-        for p in stairs:
-            g[p] = "S"
+        # Each flight is three tiles wide and two deep, cut into the ledge, with a boulder tile along each side so
+        # that nobody steps on or off it sideways.
+        x0, y0 = self.flight
+        for x in range(x0 - 1, x0 + 4):
+            for y in (y0, y0 + 1):
+                for p in self.same((x, y)):
+                    g[p] = "S" if x0 <= x < x0 + 3 else "o"
+        for x in range(x0, x0 + 3):
+            assert all(g[p] == "U" for p in self.same((x, y0 - 1))) and all(g[p] == "." for p in self.same((x, y0 + 2))), x
         for p in AROUND + [(0, 0)]:
             g[p] = "B"
         for x, y, lean in MIRRORS:
