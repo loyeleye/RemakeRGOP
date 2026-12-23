@@ -1173,7 +1173,7 @@ function hvRoad(quarter: number | undefined): { ways: { to: number; label: strin
   const here = quarterOf(plan, at.x - c.x, at.y - c.y);
   const ways: { to: number; label: string; key: string; where: string }[] = [];
   const options: [number, string, string, string][] = [
-    [oppositeIsle(plan.isles, quarter), "Across", "X", "on the island across"],
+    [oppositeIsle(plan.isles, quarter), "Far shore", "X", "on the island across the water"],
     [PLAZA, "Lighthouse", "L", "on the lighthouse island"],
     [quarter, "Back", "B", "on your own island"],
   ];
@@ -1204,7 +1204,7 @@ interface HvChip { name: string; sub?: string; face?: MaskKind; pips?: number; s
  * One of the role's round buttons. `face` puts a mask's picture on it and `ico` a glyph; `badge` and `left` are
  * the seconds and the ring of anything timed, as on an item's button; `why` is what a greyed one says when pressed.
  */
-interface HvBtn { k: string; label: string; ico?: keyof typeof HV_ICON; face?: MaskKind; strike?: boolean; key?: string; tip?: string; on?: boolean; off?: boolean; why?: string; badge?: string; left?: number; big?: boolean; tone?: "amber" }
+interface HvBtn { k: string; label: string; ico?: keyof typeof HV_ICON; face?: MaskKind; skin?: string; strike?: boolean; key?: string; tip?: string; on?: boolean; off?: boolean; why?: string; badge?: string; left?: number; big?: boolean; tone?: "amber" }
 /** The glyphs, drawn in strokes on a 24 by 24 field. */
 const HV_ICON = {
   eye: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/>',
@@ -1311,6 +1311,79 @@ function drawFerryTimers(g: CanvasRenderingContext2D, t: number) {
     g.fillText(time, x + w - 10, y + hgt / 2 + 0.5);
     g.restore();
   }
+}
+
+/**
+ * Lighthouse Point, for a mask only: the way to the drowned road (Ladi, 23 Dec). Its nearest end glows while it is in
+ * view; while it isn't, an arrow at the edge of the screen points to it.
+ */
+function drawRoadMark(g: CanvasRenderingContext2D, t: number, now: number) {
+  const h = hvMine(), shrine = room ? shrineFor(room.shrine, room.teams, room.seed) : undefined, plan = shrine?.gimmicks.harvest;
+  if (!shrine || !plan?.isles || !h || h.hv?.role !== "mask" || h.hv.dive || h.hv.quarter === undefined) return;
+  const c = shrine.board.center, quarter = h.hv.quarter, x = h.px + (h.x - h.px) * t, y = h.py + (h.y - h.py) * t;
+  const here = quarterOf(plan, Math.round(h.x) - c.x, Math.round(h.y) - c.y);
+  let end: { x: number; y: number } | null = null, best = Infinity;
+  for (const to of [quarter, oppositeIsle(plan.isles, quarter), PLAZA]) {
+    const e = roadGoes(shrine, quarter, here, to) ? roadEnd(shrine, here, to) : null, d = e ? Math.hypot(e.x - x, e.y - y) : Infinity;
+    if (d < best) (best = d), (end = e);
+  }
+  if (!end) return;
+  const pulse = 0.5 + 0.5 * Math.sin(now / 350), tint = "143, 227, 255";
+  // Clear of the scores and the badge above, and of the round buttons below. On a phone, clear of the mini-map, the
+  // stick and the thumb buttons too: they take the lower corners upright, and both sides when it is held sideways.
+  const phone = cam.compact, sideways = cam.h < 480 && cam.w > cam.h;
+  const side = sideways ? Math.min(230, cam.w * 0.3) : 34, top = sideways ? 110 : phone ? 220 : 130, foot = sideways ? 110 : phone ? 215 : 130;
+  const at = cam.toScreen(end.x + 0.5, end.y + 0.5);
+  // (Far off to the south it can lie behind the camera, where a spot on the screen means nothing.)
+  const near = Math.abs(end.x + 0.5 - cam.cx) * cam.scale < cam.w && Math.abs(end.y + 0.5 - cam.cy) * cam.scale < cam.h;
+  g.save();
+  if (near && at.x > 0 && at.x < cam.w && at.y > 50 && at.y < cam.h - 20) {
+    const r = cam.scale * 1.45;
+    g.translate(at.x, at.y);
+    g.scale(1, 0.8);
+    const glow = g.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.5);
+    glow.addColorStop(0, `rgba(${tint}, ${0.1 + pulse * 0.1})`);
+    glow.addColorStop(0.55, `rgba(${tint}, ${0.3 + pulse * 0.2})`);
+    glow.addColorStop(1, `rgba(${tint}, 0)`);
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(0, 0, r * 1.5, 0, Math.PI * 2);
+    g.fill();
+  } else {
+    // Out from the middle of the screen toward it, as far as the edge.
+    const dx = end.x + 0.5 - cam.cx, dy = end.y + 0.5 - cam.cy, mx = cam.w / 2, my = cam.h / 2;
+    const k = Math.min(dx ? (mx - side) / Math.abs(dx) : Infinity, dy ? (dy < 0 ? my - top : my - foot) / Math.abs(dy) : Infinity);
+    const px = mx + dx * k, py = my + dy * k;
+    g.translate(px, py);
+    g.fillStyle = "rgba(14, 12, 24, 0.82)";
+    g.strokeStyle = `rgba(${tint}, ${0.6 + pulse * 0.4})`;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(0, 0, 20, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    // Its name, on whichever side has room.
+    const left = px > mx;
+    g.font = "600 12px system-ui, sans-serif";
+    g.textBaseline = "middle";
+    g.textAlign = left ? "right" : "left";
+    g.lineWidth = 4;
+    g.lineJoin = "round";
+    g.strokeStyle = "rgba(14, 12, 24, 0.85)";
+    g.strokeText("Drowned road", left ? -28 : 28, 0);
+    g.fillStyle = "#f3eee2";
+    g.fillText("Drowned road", left ? -28 : 28, 0);
+    g.rotate(Math.atan2(dy, dx));
+    g.fillStyle = `rgb(${tint})`;
+    g.beginPath();
+    g.moveTo(14, 0);
+    g.lineTo(-10, -7);
+    g.lineTo(-5, 0);
+    g.lineTo(-10, 7);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
 }
 
 let shadeTold = 0;
@@ -1560,7 +1633,7 @@ function renderHarvest() {
     else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Tap to turn it" : "It follows your mouse"}. ${cancel}`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
     else if (h.dive) need = "Diving…";
-    else if (road?.coming) need = road.here ? "The beam is coming! Dive now" : "The beam is coming! Dive at the ring of pale stones on the shore";
+    else if (road?.coming) need = road.here ? "The beam is coming! Dive now" : "The beam is coming! Dive at the glowing ring of stones";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
     else if (kind === "cage") idle = h.unseen ? `Hold ${touch ? "Catch" : "G"} to open a catch unseen: the longer, the wider. Rivals within ${HARVEST.cageHear} tiles hear it` : "They can still see you, for a moment";
     else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
@@ -1587,6 +1660,8 @@ function renderHarvest() {
     else if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Hold to open a catch where you stand, unseen. The longer you hold, the wider it comes down: ${HARVEST.cageTap} tiles for a tap, up to ${k.len}. Let go and it shows, then comes down`, off: stuck, why: "Stuck for a moment" });
     else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", ico: "eye", key: "G", big: true, tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
     else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", ico: "eye", key: "G", big: true, tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
+    // An offspring's buttons have painted skins of their own (ui/offspring/).
+    for (const b of btns) b.skin = b.k === "unmask" ? `face-${kind}` : b.k.startsWith("dive") ? (b.k === `dive${PLAZA}` ? "lighthouse" : "shore") : b.ico === "jump" || b.ico === "dash" ? b.ico : b.ico === "cage" ? "catch" : "gaze";
   } else {
     if (h.def) {
       // The bar runs down from the last wisp kindled, so it is full again at each one.
@@ -1674,9 +1749,10 @@ function drawHvChip(c: HvChip | null) {
 }
 
 /** A mask's picture, as the picker shows it. */
-function maskFace(kind: MaskKind) {
+const maskFace = (kind: MaskKind) => picture(`icons/masks/${kind}.webp`);
+function picture(src: string) {
   const img = document.createElement("img");
-  img.src = `icons/masks/${kind}.webp`;
+  img.src = src;
   img.alt = "";
   img.draggable = false;
   return img;
@@ -1707,11 +1783,12 @@ function drawHvBar(bar: HTMLElement, btns: HvBtn[], touch: boolean) {
   }
   btns.forEach((b, i) => {
     const el = bar.children[i] as HTMLButtonElement;
-    el.className = `hv-btn${b.big ? " big" : ""}${b.on ? " on" : ""}${b.off ? " off" : ""}${b.face ? " face" : ""}${b.strike ? " strike" : ""}${b.tone ? ` ${b.tone}` : ""}`;
-    const ico = el.querySelector<HTMLElement>(".ico")!, art = b.face ? `face:${b.face}` : `ico:${b.ico ?? ""}`;
+    el.className = `hv-btn${b.big ? " big" : ""}${b.on ? " on" : ""}${b.off ? " off" : ""}${b.skin ? " skin" : b.face ? " face" : ""}${b.strike ? " strike" : ""}${b.tone ? ` ${b.tone}` : ""}`;
+    const ico = el.querySelector<HTMLElement>(".ico")!, art = b.skin ? `skin:${b.skin}` : b.face ? `face:${b.face}` : `ico:${b.ico ?? ""}`;
     if (ico.dataset.art !== art) {
       ico.dataset.art = art;
-      if (b.face) ico.replaceChildren(maskFace(b.face));
+      if (b.skin) ico.replaceChildren(picture(`ui/offspring/${b.skin}.webp`));
+      else if (b.face) ico.replaceChildren(maskFace(b.face));
       else ico.innerHTML = b.ico ? `<svg viewBox="0 0 24 24" focusable="false">${HV_ICON[b.ico]}</svg>` : "";
     }
     el.querySelector(".lab")!.textContent = b.label;
@@ -3062,6 +3139,7 @@ function draw(now: number) {
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!(snap.bonfire || snap.harvest)) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now, (id) => world?.wispScreen(id));
   drawFerryTimers(g, t);
+  drawRoadMark(g, t, now);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
