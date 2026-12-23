@@ -151,8 +151,10 @@ export class FloeGround {
     return c(y) * this.w + c(x);
   }
 
+  /** The height of the ground anywhere, as it is drawn: blended between the grid's points. */
   height(x: number, y: number) {
-    return this.heights[this.cell(x, y)]!;
+    const c = (v: number) => Math.max(0, Math.min(this.w - 2, (v - this.from) * this.cells)), i = Math.floor(c(x)), j = Math.floor(c(y)), u = c(x) - i, v = c(y) - j, k = j * this.w + i, h = this.heights;
+    return (h[k]! * (1 - u) + h[k + 1]! * u) * (1 - v) + (h[k + this.w]! * (1 - u) + h[k + this.w + 1]! * u) * v;
   }
 
   /** Every flight of steps, and how high each of its tiles stands. */
@@ -289,7 +291,7 @@ sheet=mix(sheet,vec3(.9,.97,1.),max(smoothstep(.035,0.,floeCrack(q*.42)),smooths
 diffuseColor.rgb=mix(snow,sheet,on);
 float rim=smoothstep(.1,.45,vIce)*(1.-smoothstep(.5,.9,vIce));
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.44,.68),rim*.55);}`)
-        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,.2,smoothstep(.4,.7,vIce));");
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,.5,smoothstep(.4,.7,vIce));");
     };
     const mesh = new THREE.Mesh(g, m);
     mesh.castShadow = mesh.receiveShadow = true;
