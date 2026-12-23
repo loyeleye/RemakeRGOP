@@ -37,8 +37,9 @@ const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
 const STAND_IN: Record<string, string> = {
-  // The new Misty Stones keeps the old one's track.
+  // The new small maps keep the old ones' tracks.
   "misty-moor": "misty-stones",
+  "tidepool-tide": "tidepool-steps",
 };
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {
