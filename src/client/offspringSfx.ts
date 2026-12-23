@@ -11,7 +11,7 @@
 
 import { BLOW_FLIGHT, TICK_MS, blowIn, inBlast, type Blowhole, type GameSnapshot } from "../engine/game.js";
 import { blowSamples, type BlowSound } from "./blowholeSfx.js";
-import { pt } from "../engine/board.js";
+import { pt, type Pt } from "../engine/board.js";
 
 const NAMES = ["step", "wake", "alert", "eye-turn", "gaze", "catch", "hop", "land"] as const;
 type Name = (typeof NAMES)[number];
@@ -368,31 +368,33 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
   }
 }
 
+// Cascade Falls' own sounds, in audio/sluice.pack.json (ElevenLabs sound effects made 2026-12-23, shipped inside the
+// pack as the terms ask): the wheel spun round and the door dropping, and the water coming down the other channel.
+const SLUICE_NAMES = ["wheel-turn", "water-rush"] as const;
+let sluiceBuffers: Partial<Record<(typeof SLUICE_NAMES)[number], AudioBuffer>> = {};
+let sluiceAsked = false;
+
 /**
- * A sluice wheel turned: the water comes down with a low rumble that opens into a rush and dies away. Made here
- * from noise, louder near the end it is at. (A stand-in until the map has sounds of its own.)
+ * Sluice wheels turned since the last tick: the wheel is heard from where it stands (`wheels`), and the water from
+ * halfway down to the fire. The rush is never lost altogether, however far off, since it changes where you can walk.
  */
-export function sluiceSounds(prev: GameSnapshot | null, snap: GameSnapshot, near: number) {
-  if (!ctx || !bus || !snap.sluice || !prev?.sluice) return;
+export function sluiceSounds(prev: GameSnapshot | null, snap: GameSnapshot, wheels: Pt[], fire: Pt, mx: number, my: number) {
+  if (!ctx || !snap.sluice) return;
+  if (!sluiceAsked) {
+    sluiceAsked = true;
+    loadPack("audio/sluice.pack.json", SLUICE_NAMES)
+      .then((b) => (sluiceBuffers = b))
+      .catch(() => {
+        /* missing: the gates stay silent */
+      });
+  }
+  if (!prev?.sluice) return;
   snap.sluice.forEach(([open], end) => {
     if (open === prev.sluice![end]?.[0]) return;
-    const c = ctx!, now = c.currentTime, len = 3.2;
-    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
-    let low = 0;
-    for (let i = 0; i < d.length; i++) d[i] = (low += (Math.random() * 2 - 1 - low) * 0.12) * 2.5;
-    const src = c.createBufferSource(), cut = c.createBiquadFilter(), vol = c.createGain();
-    src.buffer = buf;
-    cut.type = "lowpass";
-    cut.frequency.setValueAtTime(140, now);
-    cut.frequency.exponentialRampToValueAtTime(2200, now + 1.4);
-    cut.frequency.exponentialRampToValueAtTime(300, now + len);
-    const loud = end === near ? 0.5 : 0.22;
-    vol.gain.setValueAtTime(0.0001, now);
-    vol.gain.exponentialRampToValueAtTime(loud, now + 0.25);
-    vol.gain.setValueAtTime(loud, now + 1.6);
-    vol.gain.exponentialRampToValueAtTime(0.0001, now + len);
-    src.connect(cut).connect(vol).connect(bus!);
-    src.start();
+    const w = wheels[end]!;
+    playAt(sluiceBuffers["wheel-turn"], 0.8, w.x - mx, w.y - my);
+    const dx = (w.x + fire.x) / 2 - mx, dy = (w.y + fire.y) / 2 - my, by = Math.min(1, 13 / (Math.hypot(dx, dy) || 1));
+    playAt(sluiceBuffers["water-rush"], 0.9, dx * by, dy * by, 0.15);
   });
 }
 
