@@ -9,6 +9,7 @@
 // So a staff touch shows up as wisp movement on the *next* tick, and a lamplighter who walks
 // into reach on one tick only touches the wisp on the tick after.
 
+import { type SluiceEnd, type SluiceLayout, newSluice, sluiceLayout, sluiceTile, sluiceWet } from "./sluice.js";
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import { ALCOVES, STAG_START, STAG_TRACK, linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
 import { LIT_STONES, spawnField, type Shrine } from "./maps.js";
@@ -996,6 +997,8 @@ export interface GameSnapshot {
   circle?: { lit: number; rush: number };
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
+  /** Sluice gates, north then south: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
+  sluice?: [number, number, number][];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
   lamps?: number[];
   /** Nightfall: is it night, and how many ticks until that changes. */
@@ -1290,6 +1293,10 @@ export class Game {
   private goldOf: (number | null)[] = [null, null, null, null];
   private goldNext: number[] = [];
   fists: Fist[] = [];
+  /** Sluice gates: the channels, what each end's wheel is set to, and who is riding a wave (the tiles they have left to go). */
+  sluice: SluiceLayout | null = null;
+  sluiceEnds: SluiceEnd[] = [];
+  private rides = new Map<number, Pt[]>();
   /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
   darkAt = 0;
   darkUntil = 0;
@@ -1313,10 +1320,15 @@ export class Game {
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || gm.sluice || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
+    this.board.beds = shrine.board.beds;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
+    if (gm.sluice) {
+      this.sluice = sluiceLayout(shrine.board, gm.sluice);
+      this.sluiceEnds = newSluice();
+    }
     if (gm.lanterns) {
       // Every lantern starts lit, so the first crossing is there to be seen.
       this.lanterns = lanternLayout(shrine.board).map((l) => ({ ...l, until: LANTERN_BURN }));
@@ -1576,6 +1588,7 @@ export class Game {
     if (this.bridges && g?.turntable && this.tick % g.turntable === 0) this.turnWheel();
     if (this.bridges) this.setBridges();
     if (g?.steam) this.setSteam();
+    if (this.sluice) this.runSluice();
     if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
@@ -1776,6 +1789,7 @@ export class Game {
     if (!w.target || samePt(w.target, w.pos)) {
       w.target = null;
       // Loose on a pool when the tide runs: it drifts a tile in or out.
+      if (this.sluice && !held) this.floatDown(w);
       const { tide, current } = this.shrine.gimmicks;
       if ((tide || current) && !held && this.board.tile(w.pos) === Tile.Water) {
         const c = this.board.center;
@@ -1843,6 +1857,86 @@ export class Game {
       }
     }
     if (changed) this.board.version++;
+  }
+
+  /** Move the water a tick on down the channels. Anyone its front reaches rides it to the pool. */
+  private runSluice() {
+    const lay = this.sluice!, b = this.board, W = b.width, { wave } = this.shrine.gimmicks.sluice!;
+    let changed = false;
+    for (const t of lay.tiles.values()) {
+      const tile = sluiceTile(sluiceWet(t, this.sluiceEnds, this.tick, wave));
+      if (b.tiles[t.i] === tile) continue;
+      b.tiles[t.i] = tile;
+      changed = true;
+    }
+    if (!changed) return;
+    b.version++;
+    for (const p of this.players) {
+      const t = lay.tiles.get(p.pos.y * W + p.pos.x);
+      if (!t || this.rides.has(p.id) || b.tile(p.pos) !== Tile.Water) continue;
+      const way: Pt[] = [];
+      for (let at = this.downstream(p.pos); at && lay.tiles.has(at.y * W + at.x); at = this.downstream(at)) way.push(at);
+      way.push(lay.banks[t.end]![t.side]!);
+      this.rides.set(p.id, way);
+    }
+  }
+
+  /** The next tile down a channel from p: one nearer the pool, straight on if it can be. Null off the channels. */
+  private downstream(p: Pt): Pt | null {
+    const lay = this.sluice!, W = this.board.width, t = lay.tiles.get(p.y * W + p.x);
+    if (!t) return null;
+    const c = this.board.center;
+    let best: Pt | null = null, score = Infinity;
+    for (const d of DIRS) {
+      const n = pt(p.x + d.x, p.y + d.y), q = lay.tiles.get(n.y * W + n.x);
+      const next = t.left === 0 ? this.board.inBankZone(n) : q && q.end === t.end && q.side === t.side && q.left < t.left;
+      if (!next || !this.board.canStep(p, d.x, d.y, Mover.Wisp)) continue;
+      const s = Math.hypot(n.x - c.x, n.y - c.y);
+      if (s < score) [score, best] = [s, n];
+    }
+    return best;
+  }
+
+  /** Is this wisp loose in running water, on its way to the fire by itself? */
+  afloat(w: Wisp): boolean {
+    return !!this.sluice && !w.target && !w.touched && this.sluice.tiles.has(w.pos.y * this.board.width + w.pos.x) && this.board.tile(w.pos) === Tile.Water;
+  }
+
+  /** A loose wisp in a wet channel floats down it and over the pool's edge. */
+  private floatDown(w: Wisp) {
+    for (let k = this.shrine.gimmicks.sluice!.flow; k > 0 && this.board.tile(w.pos) === Tile.Water; k--) {
+      const n = this.downstream(w.pos);
+      if (!n) return;
+      w.pos = n;
+    }
+  }
+
+  /**
+   * The way on foot from `from` to `to`, going by where the water will lie once any wave has run its course. By the
+   * water as it is this tick, someone crossing a footbridge would set off for a shore their own wheel is cutting off,
+   * turn back over the wheel, and so on for ever.
+   */
+  private sluiceWay(from: Pt, to: Pt): Pt[] {
+    const b = this.board, tiles = b.tiles.slice();
+    for (const t of this.sluice!.tiles.values()) tiles[t.i] = sluiceTile(this.sluiceEnds[t.end]!.open === t.side);
+    const settled = new Board(b.width, b.height, tiles);
+    settled.beds = b.beds;
+    const way = settled.walkPath(from, to), end = way.at(-1);
+    return end && samePt(end, to) ? way : b.walkPath(from, to);
+  }
+
+  /** Someone has run onto p: if it is a wheel that will turn, that end's water changes channels. Says whether one did. */
+  private tryWheel(p: Pt): boolean {
+    let turned = false;
+    this.sluice!.wheels.forEach((at, end) => {
+      const e = this.sluiceEnds[end]!;
+      if (!samePt(at, p) || this.tick < e.free) return;
+      e.open = 1 - e.open;
+      e.turned = this.tick;
+      e.free = this.tick + this.shrine.gimmicks.sluice!.lock;
+      turned = true;
+    });
+    return turned;
   }
 
   /**
@@ -2283,7 +2377,7 @@ export class Game {
     if (changed) this.board.version++;
   }
 
-  /** Lanterns catch from any wisp passing beside them, and their bridges are only there while they burn. */
+  /** Ticks each lantern has catch from any wisp passing beside them, and their bridges are only there while they burn. */
   private lanternTick() {
     const b = this.board;
     const W = b.width;
@@ -2519,7 +2613,7 @@ export class Game {
     if (nooks.length && this.rng.next() < this.shrine.alcoveShare) farField = nooks;
     // And some on pools, where the tide or the stream will take them.
     const pool = !far && this.shrine.poolField?.length > 0 && this.rng.next() < this.shrine.poolShare;
-    const spawns = rush ? this.rushField : far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
+    const spawns = rush ? this.rushField : far ? farField : pool ? (this.sluice ? this.shrine.poolField.filter((s) => this.board.tile(s) === Tile.Water) : this.shrine.poolField) : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
     // A capped court takes wisps only as its own share, never from the wider field.
     const outside = !far && this.shrine.farCap > 0 ? this.courts() : null;
     const free = spawns.filter((s) => !taken.has(key(s)) && !outside?.has(key(s)));
@@ -2619,6 +2713,26 @@ export class Game {
           else cv.boarding.delete(p.id);
         }
     }
+    // Riding a sluice wave: the water has you, but an order given on the way is carried out once you're ashore.
+    const ride = this.rides.get(p.id);
+    if (ride) {
+      if (cmd?.toggleRun) p.run = !p.run;
+      if (cmd?.toggleMode) p.mode = p.mode === "pull" ? "push" : "pull";
+      if (cmd?.action) p.action = cmd.action;
+      p.prev = p.pos;
+      const over = ride.splice(0, this.shrine.gimmicks.sluice!.wave);
+      const to = over[over.length - 1]!;
+      p.facing = pt(sign(to.x - p.pos.x), sign(to.y - p.pos.y));
+      p.pos = to;
+      p.moved = true;
+      p.slid = true;
+      p.beam = null;
+      p.beam2 = null;
+      p.path = [];
+      p.pathGoal = null;
+      if (!ride.length) this.rides.delete(p.id);
+      return;
+    }
     p.prev = p.pos;
     p.moved = false;
     p.slid = false;
@@ -2676,7 +2790,7 @@ export class Game {
       case "walk": {
         const to = p.action.to;
         if (!p.pathGoal || !samePt(p.pathGoal, to)) {
-          p.path = this.board.walkPath(p.pos, to);
+          p.path = this.sluice ? this.sluiceWay(p.pos, to) : this.board.walkPath(p.pos, to);
           p.pathGoal = to;
         }
         this.walk(p);
@@ -2738,14 +2852,18 @@ export class Game {
     const steps = p.run && p.mudUntil <= this.tick ? quick : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       // In the maze a hedge may have grown across the way since the path was found: find another.
-      if (this.hedges.length && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
-        p.path = p.pathGoal ? this.board.walkPath(p.pos, p.pathGoal) : [];
+      // (Or the water may have come down a channel.)
+      if ((this.hedges.length || this.sluice) && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
+        p.path = !p.pathGoal ? [] : this.sluice ? this.sluiceWay(p.pos, p.pathGoal) : this.board.walkPath(p.pos, p.pathGoal);
         if (p.path.length === 0) break;
+        // The way lies down a channel that is still draining: wait on its edge.
+        if (this.sluice && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) break;
       }
       const next = p.path.shift()!;
       p.facing = pt(sign(next.x - p.pos.x), sign(next.y - p.pos.y));
       p.pos = next;
       p.moved = true;
+      if (this.sluice && this.tryWheel(next) && p.pathGoal) p.path = this.sluiceWay(next, p.pathGoal);
       if (this.opts.powerups) this.takeToken(p, next);
       // Stepping onto ice ends the step: the slide takes over next tick.
       if (this.board.tile(next) === Tile.Ice) break;
@@ -5740,6 +5858,7 @@ export class Game {
       circle: this.shrine.gimmicks.circle ? { lit: this.stonesLit, rush: Math.max(0, this.rushUntil - this.tick) } : undefined,
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
+      sluice: this.sluice ? this.sluiceEnds.map((e) => [e.open, e.turned, Math.max(0, e.free - this.tick)] as [number, number, number]) : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
       night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,
       posts: this.posts.length ? this.posts.map((l) => [l.owner, l.taking, l.held] as [number, number, number]) : undefined,

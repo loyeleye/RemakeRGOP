@@ -25,6 +25,7 @@ export const MUSIC = {
 };
 
 const MUTE_KEY = "lanternfall.music.muted";
+
 let ctx: AudioContext | null = null;
 let bus: GainNode | null = null;
 let lowpass: BiquadFilterNode | null = null;

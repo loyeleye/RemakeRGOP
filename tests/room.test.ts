@@ -835,7 +835,8 @@ describe("the bot banks wisps on every shrine", () => {
       // (On the islands a lone guild holds every island it banks on, so the Ferry pays it each time: 89 to 205 over 36 rounds,
       // measured 22 Dec with island values of 4 to 20 and three wisps a guild on every island.)
       // (Later on 22 Dec: island values of 5 to 30 with the Ferry calling half as often, a 180 second lap. Six rounds then scored 119 to 151; the ceiling stays.)
-      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : 30);
+      // (Cascade Falls' rivers float loose wisps into the fire by themselves, on purpose: a lone bot scored 22 to 46 over 20 rounds on 23 Dec, 31 on average.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : shrine.gimmicks.sluice ? 50 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.
     it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {
