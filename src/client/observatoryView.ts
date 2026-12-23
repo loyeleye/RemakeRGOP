@@ -178,6 +178,13 @@ export class ObservatoryView {
       const walk = starts.some(([a, c]) => Math.hypot(x - a, y - c) <= 2.9 || (c === 0 ? Math.abs(y) <= 1 && x * a > 0 && Math.abs(x) < Math.abs(a) : Math.abs(x) <= 1 && y * c > 0 && Math.abs(y) < Math.abs(c)));
       if (d <= 2.3 || walk) fill();
     });
+    // A tile of lawn with flags most of the way round it is flagged too, so no odd tufts are left between walks.
+    const was = data.slice();
+    this.each((x, y) => {
+      let n = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (was[((y + j + at.y + 2) * W + x + i + at.x + 2) * 4]) n++;
+      if (n >= 5) data.fill(255, ((y + at.y + 2) * W + x + at.x + 2) * 4, ((y + at.y + 2) * W + x + at.x + 2) * 4 + 4);
+    });
     const t = new THREE.DataTexture(data, W, W);
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
@@ -436,13 +443,13 @@ export class ObservatoryView {
         const block = [0, 1, 2].flatMap((j) => [0, 1, 2].map((i) => [x + i, z + j] as const));
         if (block.every(([i, j]) => this.tile(i, j) === Tile.Wall)) {
           for (const [i, j] of block) done.add(`${i},${j}`);
-          // Its door faces the court.
-          const cx = x + 1, cz = z + 1, yaw = Math.abs(cx) > Math.abs(cz) ? (cx < 0 ? Math.PI / 2 : -Math.PI / 2) : cz < 0 ? 0 : Math.PI;
-          houses.push({ x: cx, y, z: cz, yaw, sx: 3.05, sy: 3.7, sz: 3.05 });
+          const cx = x + 1, cz = z + 1;
+          // Its door faces the player's camera, which always looks north.
+          houses.push({ x: cx, y, z: cz, yaw: 0, sx: 3.05, sy: 3.7, sz: 3.05 });
         } else tall.push({ x, y, z, yaw: 0, sx: 1.12, sy: 1.8, sz: 1.12 });
       } else if (t === Tile.Rock) {
         const yaw = Math.atan2(-x, -z);
-        if (y > 0) urns.push({ x, y, z, yaw: hash(x, z) * 6.28, sx: 1.05, sy: 1.3, sz: 1.05 });
+        if (y > 0) urns.push({ x, y, z, yaw: (hash(x, z) - 0.5) * 0.4, sx: 1.05, sy: 1.3, sz: 1.05 });
         else if (r < 12.5) {
           // Two in a row make one bench.
           const mate = ([[1, 0], [0, 1]] as const).find(([i, j]) => this.tile(x + i, z + j) === Tile.Rock);

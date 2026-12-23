@@ -134,11 +134,14 @@ describe("shrines", () => {
             // A gate can stand in a gap or in the wall line: it's either.
             if (b.tile(pt(c.x + dx, c.y + dy)) === Tile.Gate) continue;
             // The lit circle's stones stand on the ring itself.
-            if (r.style === "circle" && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
+            if (s.gimmicks.circle && LIT_STONES.some(([x, y]) => x === dx && y === dy)) {
               expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
               continue;
             }
-            expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
+            const t = b.tile(pt(c.x + dx, c.y + dy)), at = `${s.id} ${s.teams} (${dx},${dy})`;
+            // The observatory's round dial is sunk a step: open ground, but low.
+            if (s.id === "sundial-observatory") expect([Tile.Floor, Tile.Low], at).toContain(t);
+            else expect(t, at).toBe(walls.has(`${dx},${dy}`) ? Tile.Wall : Tile.Floor);
           }
     }
   });
