@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { DIRS, Mover, Tile, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand, simulatePull } from "../src/engine/bot.js";
 import { Game } from "../src/engine/game.js";
-import { shrineById } from "../src/engine/maps.js";
+import { shrineById, shrineFor } from "../src/engine/maps.js";
 
-const shrine = shrineById("cascade-sluice");
+const shrine = shrineById("cascade-falls");
 const c = shrine.board.center;
 const plan = shrine.gimmicks.sluice!;
 const round = (wisps = 0) => new Game(shrine, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 5, wisps);
@@ -26,6 +26,14 @@ const turnNorth = (g: Game) => {
 };
 
 describe("sluice gates", () => {
+  it("are Cascade Falls for two guilds; three and four keep the island cut by two streams, with its own look", () => {
+    expect([shrine.name, shrine.look, shrine.maxGuilds]).toEqual(["Cascade Falls", "cascade-falls", 4]);
+    for (const teams of [3, 4]) {
+      const s = shrineFor("cascade-falls", teams);
+      expect([s.id, s.look, s.teams, s.starts.length, s.gimmicks.current, s.gimmicks.sluice]).toEqual(["cascade-falls", "cascade-falls-wide", teams, teams, "swirl", undefined]);
+    }
+  });
+
   it("lays out even ends whose channels all reach the pool before a wheel comes free", () => {
     const lay = round().sluice!;
     for (const t of lay.tiles.values()) {

@@ -4,11 +4,12 @@
 
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { makeTor } from "./litCircle.js";
 import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn" | "tor";
 
 export interface Theme {
   name: string;
@@ -30,6 +31,8 @@ export interface Theme {
   particles: Particles;
   /** False when no water pours off the island's rims. */
   rimFalls?: boolean;
+  /** A stone quarry: sandy ledges over cut faces, with cranes, sawn blocks and half-carved posts from its own kit (models/ember-quarry). */
+  quarry?: boolean;
   /** Pools are lava (glowing, crusted) instead of water. */
   lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
@@ -120,26 +123,50 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
-  "ember-quarry": {
-    name: "Volcano",
-    floor: "volcano",
-    grass: "#5b4e48",
-    soil: "#8f4f2c",
-    rock: "#6e3b28",
-    sky: { zenith: "#2e5aa8", sky: "#7d9ed6", haze: "#e0b8a0", below: "#5a78b8", stars: 0 },
-    fog: "#c8b0a8",
-    clouds: "#f2e4dc",
-    hemi: ["#ffe2cc", "#4a3028", 1.0],
-    sun: ["#ffd8b0", 2.8],
+  "tidepool-tide": {
+    name: "Lagoon",
+    floor: "tidepool-steps",
+    grass: "#dcc788",
+    soil: "#9a6d42",
+    rock: "#7d5a3c",
+    sky: { ...DAY_SKY, zenith: "#0f6bc4", sky: "#3fa6e8", haze: "#a8dcf4", below: "#63b4e6" },
+    fog: "#a6d2f0",
+    clouds: "#e6f3fb",
+    hemi: ["#d8f0ff", "#8a7a50", 1.2],
+    sun: ["#fff4dc", 3.1],
     exposure: 1,
     wall: "monolith",
     boulder: "boulder",
-    tint: "#6a5a5a",
-    particles: "embers",
-    scatter: (size, seed) => makeCrystals(size * 0.6, "#5a4a48", seed),
+    particles: null,
+    scatter: (size, seed) => makePalm(size * 1.5, seed),
     decorate(d) {
-      d.tiers.forEach((t, i) => lavaPool(t.group, t.r * 0.45, d.time, i));
+      // Its beach is dressed from the board itself (addBeach in view3d.ts).
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, makePalm(2 + k * 0.5, i * 4 + k), Math.cos(k * 2.6 + i) * t.r * 0.45, 0, Math.sin(k * 2.6 + i) * t.r * 0.4);
+        bushes(t.group, t.r, "#4fa83a", i);
+      });
     },
+  },
+  // Rust-red stone in warm daylight. The only glow is in the vents.
+  "ember-quarry": {
+    name: "Quarry",
+    floor: "ember-quarry-pit",
+    grass: "#a8794e",
+    soil: "#a0552f",
+    rock: "#7d4630",
+    sky: { zenith: "#2e5aa8", sky: "#7d9ed6", haze: "#e0b8a0", below: "#5a78b8", stars: 0 },
+    fog: "#c8b0a8",
+    clouds: "#f2e4dc",
+    hemi: ["#ffe2cc", "#5a3a2c", 1.1],
+    sun: ["#ffd8b0", 2.9],
+    exposure: 1,
+    wall: "monolith",
+    boulder: "boulder",
+    tint: "#b5805e",
+    quarry: true,
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate() {},
   },
   "crystal-spire": {
     name: "Crystal",
@@ -167,7 +194,8 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => add(t.group, makeCrystals(2.5 + i, "#e07aff", i * 11), 0, 0, 0));
     },
   },
-  "cascade-falls": {
+  // Three and four guilds: the island cut by two streams.
+  "cascade-falls-wide": {
     name: "Cascade",
     floor: "cascade-falls",
     grass: "#6cbf47",
@@ -231,6 +259,36 @@ export const THEMES: Record<string, Theme> = {
       }
     },
   },
+  "misty-moor": {
+    name: "Misty",
+    floor: "misty-moor",
+    grass: "#75806a",
+    soil: "#5f5a58",
+    rock: "#7a7c84",
+    sky: { zenith: "#2c4a86", sky: "#7890c0", haze: "#c6cede", below: "#5a70a4", stars: 0 },
+    fog: "#a9b6cf",
+    clouds: "#e8eef8",
+    hemi: ["#d6e0f8", "#565648", 1.1],
+    sun: ["#f4f0e4", 2.5],
+    exposure: 1.05,
+    wall: "tor",
+    boulder: "tor",
+    particles: "mist",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      // Thin mist lies off the coast only: nothing on the moor is hidden by it.
+      for (let i = 0; i < (d.low ? 6 : 12); i++) {
+        const p = d.ring((i / 12) * Math.PI * 2, 3.5 + (i % 3));
+        const c = makeCloud(6 + (i % 3) * 2, "#c4d2ee", 0.24);
+        c.position.set(p.x, 0.4 + (i % 2) * 0.6, p.z);
+        d.group.add(c);
+      }
+      d.tiers.forEach((t, i) => {
+        pond(t.group, t.r * 0.5, "#5d7fa8");
+        for (let k = 0; k < 3; k++) add(t.group, makeStoneBlock(0.8 + k * 0.3, i * 3 + k), Math.cos(k * 2.1) * t.r * 0.3, 0, Math.sin(k * 2.1) * t.r * 0.3);
+      });
+    },
+  },
   "blossom-garden": {
     name: "Blossom",
     floor: "blossom-garden",
@@ -257,6 +315,30 @@ export const THEMES: Record<string, Theme> = {
       d.tiers.forEach((t, i) => {
         add(t.group, makeFlower(4.5 + i * 0.8, colours[(i + 1) % 4]!, i * 7), 0, 0, 0);
         bushes(t.group, t.r, "#3f9a3a", i);
+      });
+    },
+  },
+  // The new Blossom Garden. Its wall, hedges, beds, trees and petals are drawn by garden.ts.
+  "blossom-lawn": {
+    name: "Blossom",
+    floor: "blossom-lawn",
+    grass: "#7cb14a",
+    soil: "#8a5a36",
+    rock: "#8f8478",
+    sky: DAY_SKY,
+    fog: "#a8c8ee",
+    clouds: "#ffffff",
+    hemi: ["#fff4ec", "#5a7048", 1.2],
+    sun: ["#fff0dc", 2.9],
+    exposure: 1,
+    wall: "hedge",
+    boulder: "flowerbed",
+    particles: "petals",
+    scatter: (size, seed) => makeBlossomTree(size * 1.1, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, gardenTree(3.6 + k, i * 5 + k, d.low), (k - 0.4) * t.r * 0.6, 0, (k ? -0.2 : 0.2) * t.r);
+        bushes(t.group, t.r, "#4f9a3c", i);
       });
     },
   },
@@ -373,6 +455,28 @@ export const THEMES: Record<string, Theme> = {
         pond(t.group, t.r * 0.45, "#8a7aff", true);
         add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3);
       });
+    },
+  },
+  // The new Night Glade. Its grass, thickets, track, great tree and stags are drawn by stagWood.ts.
+  "night-wood": {
+    name: "Night Glade",
+    floor: "night-glade",
+    grass: "#2f6a5c",
+    soil: "#4a3a48",
+    rock: "#5a5080",
+    sky: { zenith: "#050a24", sky: "#142a5c", haze: "#2a3e78", below: "#0c1840", stars: 1 },
+    fog: "#1a2a52",
+    clouds: "#3a4a7a",
+    hemi: ["#7d98e0", "#26303c", 0.75],
+    sun: ["#b9ccff", 1.5],
+    exposure: 1.35,
+    wall: "glowtree",
+    boulder: "boulder",
+    tint: "#b4b8dc",
+    particles: "fireflies",
+    scatter: (size, seed) => makeGlowTree(size, seed),
+    decorate(d) {
+      d.tiers.forEach((t, i) => add(t.group, makeGlowTree(2, i + 20), t.r * 0.4, 0, -t.r * 0.3));
     },
   },
   glacier: {
@@ -704,8 +808,8 @@ export const THEMES: Record<string, Theme> = {
 
 // The redrawn Cascade Falls wears today's colours. Its shore stands farther in than the round island's, so rocks
 // set out past the shore, or water off a rim, would hang in the air.
-THEMES["cascade-sluice"] = {
-  ...THEMES["cascade-falls"]!,
+THEMES["cascade-falls"] = {
+  ...THEMES["cascade-falls-wide"]!,
   rimFalls: false,
   decorate(d) {
     d.tiers.forEach((t, i) => {
@@ -752,6 +856,8 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeHedge(seed);
     case "corn":
       return makeCorn(seed);
+    case "tor":
+      return makeTor(height * 0.7, seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {
@@ -1329,6 +1435,14 @@ function makeColumn(h: number, seed: number) {
 
 const blossomMats = ["#ffb6d2", "#ffc8e0", "#f8a0c8"].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.18, roughness: 0.7 }));
 
+/** A blossom tree that the garden's own tree model takes the place of once it has loaded (view3d looks for the mark). */
+function gardenTree(size: number, seed: number, low = false) {
+  const g = makeBlossomTree(size, seed, low);
+  g.userData.gardenTree = size;
+  g.rotation.y = rnd(seed, 3) * Math.PI * 2;
+  return g;
+}
+
 /** A pink blossom tree with a twinkling cloud of glitter in its crown. */
 function makeBlossomTree(size: number, seed: number, low = false) {
   const g = new THREE.Group();
@@ -1533,18 +1647,6 @@ export function makeVolcano(r: number, h: number, time: (u: { value: number }) =
   const u = { value: 0 };
   time(u);
   return shadows(g);
-}
-
-/** A pool of glowing lava, a little sunken, for the volcano's tiers. */
-function lavaPool(g: THREE.Object3D, r: number, _time: (u: { value: number }) => void, seed: number) {
-  const shape = blob(r, seed);
-  const m = new THREE.Mesh(
-    new THREE.ShapeGeometry(shape, 1),
-    new THREE.MeshStandardMaterial({ color: "#ff7a2a", emissive: "#ff4a10", emissiveIntensity: 1.3, roughness: 0.5 }),
-  );
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = 0.03;
-  g.add(m);
 }
 
 /** A soft irregular blob outline, for ponds and pools. */

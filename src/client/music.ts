@@ -25,8 +25,6 @@ export const MUSIC = {
 };
 
 const MUTE_KEY = "lanternfall.music.muted";
-/** Shrines that play another one's track. */
-const SAME_TRACK: Record<string, string> = { "cascade-sluice": "cascade-falls" };
 
 let ctx: AudioContext | null = null;
 let bus: GainNode | null = null;
@@ -39,7 +37,14 @@ let intense = false;
 const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
-const STAND_IN: Record<string, string> = {};
+const STAND_IN: Record<string, string> = {
+  // The redesign keeps the old map's track, which was written for a moonlit forest.
+  "night-wood": "night-glade",
+  // The new small maps keep the old ones' tracks.
+  "blossom-lawn": "blossom-garden",
+  "misty-moor": "misty-stones",
+  "tidepool-tide": "tidepool-steps",
+};
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {
   // Harvest Cross: Midnight Lantern Chase (Noiz), its first 66 s, then a 69 s loop.
@@ -59,7 +64,7 @@ function buffer(id: string) {
   id = STAND_IN[id] ?? id;
   let p = cache.get(id);
   if (!p) {
-    p = fetch(`audio/music-${SAME_TRACK[id] ?? id}.mp3`)
+    p = fetch(`audio/music-${id}.mp3`)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((b) => ctx!.decodeAudioData(b));
     p.catch(() => cache.delete(id));
