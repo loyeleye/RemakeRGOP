@@ -81,17 +81,18 @@ describe("shared-page multiplayer", () => {
 import { Room } from "../src/server/room.js";
 describe("shrine vote", () => {
   it("plays the shrine with the most votes; a tie goes to the host's vote", () => {
+    // (Castle Rise, not the old Night Glade: a vote for a map that is off the lobby list no longer counts.)
     const r = new Room("VOTE", { every: () => () => {} });
     const got: ServerMsg[][] = [[], [], []];
     const conns = got.map((box) => r.connect((m) => box.push(m)));
     conns.forEach((c, i) => c.message(JSON.stringify({ t: "hello", name: "P" + i })));
     const shrine = () => ([...got[0]!].reverse().find((m) => m.t === "room") as Extract<ServerMsg, { t: "room" }>).room.shrine;
     conns[0]!.message(JSON.stringify({ t: "vote", shrine: "glacier" }));
-    conns[1]!.message(JSON.stringify({ t: "vote", shrine: "night-glade" }));
+    conns[1]!.message(JSON.stringify({ t: "vote", shrine: "castle-rise" }));
     expect(shrine()).toBe("glacier");
-    conns[2]!.message(JSON.stringify({ t: "vote", shrine: "night-glade" }));
-    expect(shrine()).toBe("night-glade");
+    conns[2]!.message(JSON.stringify({ t: "vote", shrine: "castle-rise" }));
+    expect(shrine()).toBe("castle-rise");
     conns[2]!.message(JSON.stringify({ t: "vote", shrine: "not-a-shrine" }));
-    expect(shrine()).toBe("night-glade");
+    expect(shrine()).toBe("castle-rise");
   });
 });
