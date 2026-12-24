@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Cuts the Story Mode menu's two films from the shots tools/story-menu-capture.cjs took.
+"""Cuts the Story Mode menu's Kindling film from the shots tools/story-menu-capture.cjs took.
 
-    python3 tools/story-menu-cut.py <shots folder> [kindling|blaze ...] [--still out.jpg]
+    python3 tools/story-menu-cut.py <shots folder> [kindling|ash ...] [--still out.jpg]
 
 Every shot gets the same night grade (indigo shadows, ember light), runs into the next, and a character's face comes up out
 of the dark across each cut and goes again. The last shot runs into the first, so the film loops without a seam. Writes
-public/menu/story-<part>.mp4 and its first frame as a .webp, and for Ash, which has no film yet, one cold picture. --still writes a contact sheet instead, to judge the look.
+public/menu/story-<part>.mp4 and its first frame as a .webp, and for Ash, which has no film yet, one cold picture.
+tools/story-menu-cut-blaze.py cuts Blaze. --still writes a contact sheet instead, to judge the look.
 """
 import glob, os, subprocess, sys
 import numpy as np
@@ -21,8 +22,6 @@ EYE = 0.41  # how far down the picture a face's middle is: clear of the lanterns
 FILMS = {
     "kindling": [("dock", 0.8, 0.8, ("gt-2-lumi-dark", 560, 372, 600, 0.62, 0.31, 0.36)), ("village", 0.95, 0.8, ("gt-6-hesta", 905, 480, 1000, 0.8, 0.46)),
                  ("brazier", 0.85, 0.5, ("gt-5-rook-proud", 960, 470, 1000, 0.5, 0.46)), ("shipwide", 1.0, 0.15, None)],
-    "blaze": [("wreck", 1.35, 0.1, ("dw-sign-face", 705, 262, 540, 0.52, 0.66)), ("gate", 1.1, 0.1, ("p2-arrival-a-v1", 985, 230, 520, 0.68, 0.46)),
-              ("road", 0.9, 0.7, ("dw-sign-boy", 660, 235, 520, 0.66, 0.46)), ("street", 1.3, 0.05, None)],
 }
 
 yy, xx = np.mgrid[0:H, 0:W].astype("f4")
@@ -113,18 +112,24 @@ def film(part, src, still):
     ff.stdin.close()
     if ff.wait():
         sys.exit("ffmpeg failed")
-    if part == "blaze":  # Ash: the road, with the fire gone out of it
-        a = grade(Image.open(files[2][60]).convert("RGB"), 0.9, 0.2)
-        a = (a @ np.array([0.3, 0.59, 0.11], "f4"))[..., None] * np.array([0.47, 0.47, 0.56], "f4") + a * 0.12
-        Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1")).save(os.path.join(HERE, "public/menu/story-ash.webp"), quality=80, method=6)
     print(part, f"{total / FPS:.1f} s", os.path.getsize(out + ".mp4") // 1024, "KB")
+
+
+def ash(src):
+    """The road, with the fire gone out of it."""
+    a = grade(Image.open(os.path.join(src, "road-0060.jpg")).convert("RGB"), 0.9, 0.2)
+    a = (a @ np.array([0.3, 0.59, 0.11], "f4"))[..., None] * np.array([0.47, 0.47, 0.56], "f4") + a * 0.12
+    Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1")).save(os.path.join(HERE, "public/menu/story-ash.webp"), quality=80, method=6)
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     sheet = args.pop(args.index("--still") + 1) if "--still" in args else None
     args = [a for a in args if a != "--still"]
-    for part in args[1:] or FILMS:
+    for part in args[1:] or [*FILMS, "ash"]:
+        if part == "ash":
+            ash(args[0])
+            continue
         ims = film(part, args[0], sheet)
         if sheet:
             c = Image.new("RGB", (640 * 2, 360 * (len(ims) // 2)))
