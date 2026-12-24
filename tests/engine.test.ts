@@ -1,4 +1,4 @@
-import { CART_HALF, POINT_WISPS, POINT_GOLD, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, ROAD, SWEEP, FERRY, SHADES, ferryAt, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, POINT_WISPS, POINT_GOLD, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, ISLE0, oppositeIsle, inSweep, ROAD, roadDone, SWEEP, FERRY, SHADES, ferryAt, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -7007,6 +7007,12 @@ describe("Lighthouse Point", () => {
         expect(Math.hypot(dock.x - road.x, dock.y - road.y)).toBeGreaterThanOrEqual(20);
       });
     }
+  });
+
+  it("takes a diver, its bubbles and its view the whole of the drowned road in the time it is under", () => {
+    const at = Array.from({ length: ROAD.dive + 1 }, (_, i) => roadDone(ROAD.dive - i));
+    expect([at[0], at[ROAD.dive / 2], at[ROAD.dive]]).toEqual([0, 0.5, 1]);
+    for (let i = 1; i < at.length; i++) expect(at[i]!).toBeGreaterThan(at[i - 1]!);
   });
 
   it("sets every end of the drowned road on dry ground, so its whole ring of stones shows, on every island set", () => {
