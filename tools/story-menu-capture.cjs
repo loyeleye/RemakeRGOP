@@ -6,6 +6,7 @@
 // Each shot opens a story piece as a player would, takes over the camera (low, slow, the subject right of centre so the menu's
 // words have the left), hides the play markers, then steps the page's clock one film frame at a time, so a slow machine
 // records the same film. --still takes the first and last frame only, small, to judge the framing.
+const { buildSync } = require("esbuild");
 const { chromium } = require("playwright");
 const { mkdirSync } = require("node:fs");
 const { join } = require("node:path");
@@ -27,7 +28,7 @@ const SHOTS = {
   // The same places closer in, for a figure who can stand it (--rook).
   wreckhd: { part: 2, piece: "1", sec: 5, from: { x: 15.5, y: 14.5, h: 1.05, d: 6.4, pitch: 4, yaw: 24, right: 0.16 }, to: { d: 4.9, yaw: 12 } },
   gatehd: { part: 2, piece: "border", sec: 5, from: { x: 26.5, y: 5.5, h: 1.05, d: 7, pitch: 4, yaw: 30, right: 0.14 }, to: { d: 5.6, yaw: 21 } },
-  streethd: { part: 2, piece: "8", sec: 5, from: { x: 74.5, y: 49.5, h: 1.0, d: 7, pitch: 5, yaw: 40, right: 0.14 }, to: { d: 5.6, yaw: 28 } },
+  streethd: { part: 2, piece: "8", sec: 7.8, from: { x: 74.5, y: 49.5, h: 1.15, d: 8.4, pitch: 7, yaw: 40, right: 0.14 }, to: { d: 7.4, yaw: 36 } },
   yard: { part: 2, piece: "3", sec: 5, from: { x: 8.5, y: 13.5, h: 1.6, d: 15, pitch: 9, yaw: -58, right: 0.12 }, to: { d: 12, yaw: -50 } },
 };
 
@@ -44,20 +45,35 @@ const ACTS = {
   ],
 };
 ACTS.wreckhd = ACTS.wreck;
-// Walking up to armed men: chin down, shoulders round, a look to one side and back.
+// Seen from behind, his face left to the close-up: he stands before the gate and looks along the wall and back.
 ACTS.gatehd = [
-  [0, { spine: [6, 0, 0], chest: [8, 0, 0], neck: [6, 0, 0], head: [4, 6, 0] }],
-  [0.35, { spine: [6, 0, 0], chest: [9, 4, 0], neck: [4, 10, 0], head: [2, 26, 3] }],
-  [0.6, { spine: [6, 0, 0], chest: [9, 2, 0], neck: [4, 8, 0], head: [3, 20, 3] }],
-  [1, { spine: [4, 0, 0], chest: [6, 0, 0], neck: [6, -4, 0], head: [6, -12, 0] }],
+  [0, { hips: [0, 176, 0], spine: [5, 0, 0], chest: [7, 0, 0], neck: [4, 4, 0], head: [2, 10, 0] }],
+  [0.4, { hips: [0, 176, 0], spine: [5, 0, 0], chest: [8, 5, 0], neck: [2, 10, 0], head: [0, 22, 0] }],
+  [0.6, { hips: [0, 176, 0], spine: [5, 0, 0], chest: [7, 4, 0], neck: [2, 8, 0], head: [-1, 18, 0] }],
+  [1, { hips: [0, 176, 0], spine: [2, 0, 0], chest: [2, -2, 0], neck: [2, -6, 0], head: [0, 2, 0] }],
 ];
-// Alone in the city: he turns to look behind him, then sets his shoulders.
+// Alone in the city, his back to us: he stands with his small light, hears something, and goes still.
 ACTS.streethd = [
-  [0, { spine: [8, 0, 0], chest: [10, 0, 0], neck: [10, 0, 0], head: [12, 4, 3] }],
-  [0.35, { spine: [6, -4, 0], chest: [7, -10, 0], neck: [4, -14, 0], head: [2, -30, 0] }],
-  [0.6, { spine: [5, -4, 0], chest: [6, -9, 0], neck: [4, -12, 0], head: [2, -26, 0] }],
-  [1, { spine: [0, 0, 0], chest: [-3, 0, 0], neck: [0, 0, 0], head: [-2, 4, 0] }],
+  [0, { hips: [0, -104, 0], spine: [5, 0, 0], chest: [8, 0, 0], neck: [4, 0, 0], head: [6, 0, 0] }],
+  [0.4, { hips: [0, -104, 0], spine: [5, 0, 0], chest: [8, 0, 0], neck: [4, 0, 0], head: [6, 0, 0] }],
+  [0.62, { hips: [0, -104, 0], spine: [2, 0, 0], chest: [3, 0, 0], neck: [0, 6, 0], head: [0, 16, 0] }],
+  [1, { hips: [0, -104, 0], spine: [2, 0, 0], chest: [3, 0, 0], neck: [0, 8, 0], head: [0, 20, 0] }],
 ];
+// What closes in on him. A street lamp beside him is running dry; his own light is covered. A nightshade never walks (Ladi,
+// 8 Dec: "they teleport"): the lamp dips, and when it is back they are nearer, always outside its light. `lamp` and each
+// stand are [how far behind him, how far to his right] and, for a nightshade, how tall; a stand holds from its second on.
+const HAUNT = {
+  streethd: {
+    lamp: [-0.5, 1.15],
+    dips: [[2.9, 0.4], [4.3, 0.45], [5.7, 0.6]],
+    stands: [
+      [0, []],
+      [2.9, [[4.7, -0.85, 2.0], [5.1, 0.72, 2.15]]],
+      [4.3, [[3.6, -1.05, 2.0], [3.9, 0.95, 2.15], [5.2, -0.8, 2.05]]],
+      [5.7, [[2.6, -1.0, 2.0], [2.9, 1.0, 2.15], [4.1, -1.35, 2.05], [4.7, 0.95, 1.95]]],
+    ],
+  },
+};
 
 const args = process.argv.slice(2), still = args.includes("--still");
 // --rook file.glb: another model on Rook's rig in his place, for the film only.
@@ -91,7 +107,9 @@ function act() {
       const face = body.getWorldQuaternion(new Q());
       const turn = (n, axis, deg) => {
         const up = bones[n].parent.getWorldQuaternion(new Q());
-        const a = axis.clone().applyQuaternion(face).applyQuaternion(up.invert());
+        const a = axis.clone().applyQuaternion(face);
+        if (n !== "hips") a.applyAxisAngle(new V(0, 1, 0), ((window.pose.hips?.[1] ?? 0) * Math.PI) / 180);
+        a.applyQuaternion(up.invert());
         bones[n].quaternion.premultiply(new Q().setFromAxisAngle(a, (deg * Math.PI) / 180));
       };
       for (const [n, [fwd, left, lean]] of Object.entries(window.pose)) {
@@ -124,7 +142,69 @@ function act() {
         o.userData.film = o.intensity *= 0.2;
       });
     }
+    if (bones && window.dim !== undefined) {
+      const h = bones.head.getWorldPosition(new V()), p = new V();
+      scene.traverse((o) => {
+        const glow = o.isSprite || o.geometry?.type === "SphereGeometry";
+        if ((!o.isPointLight && !glow) || o === window.ownLamp || o.getWorldPosition(p).distanceTo(h) > 2.6) return;
+        const held = glow ? o.material : o, key = glow ? "opacity" : "intensity", was = held.userData;
+        // The game may have set it again since: only then is what it holds a new full strength.
+        if (held[key] !== was.dimmed) was.full = held[key];
+        held[key] = was.dimmed = was.full * window.dim;
+        if (glow) held.transparent = true;
+      });
+    }
     return own.call(this, force);
+  };
+}
+
+/** In the page: the game's own nightshades behind the figure, all facing it, and a lamp beside him running dry. */
+async function haunt() {
+  const { T, GLTFLoader, MeshoptDecoder, clone } = window.film3, scene = window.lanternfall.scene(), load = (n) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/models/${n}.glb`), [g, post] = await Promise.all([load("nightshade"), load("six-hearths/lamp-post")]);
+  const box = new T.Box3().setFromObject(g.scene), tall = box.max.y - box.min.y, clip = g.animations.find((a) => a.name === "reach");
+  const all = Array.from({ length: 4 }, (_, i) => {
+    const root = clone(g.scene), mixer = new T.AnimationMixer(root), a = mixer.clipAction(clip);
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = new T.MeshBasicMaterial({ map: o.material.map, color: 0, transparent: true, alphaTest: 0.02, side: T.DoubleSide, depthWrite: false, fog: false });
+      o.frustumCulled = false;
+    });
+    a.play();
+    scene.add(root);
+    return { root, mixer, a, at: i * 0.37 };
+  });
+  const size = new T.Box3().setFromObject(post.scene), lamp = new T.Group(), fire = new T.PointLight(0xffa050, 1, 7.6, 1.35);
+  post.scene.scale.setScalar(2.6 / (size.max.y - size.min.y));
+  post.scene.position.y = (-size.min.y * 2.6) / (size.max.y - size.min.y);
+  fire.position.y = 2.2;
+  lamp.add(post.scene, fire);
+  scene.add(lamp);
+  window.ownLamp = fire;
+  window.stepHaunt = ({ t, dips, stands, lamp: [lb, lr] }) => {
+    const b = window.lanternfall.cam().board, s = window.shot, yaw = (s.yaw * Math.PI) / 180, x = s.x - b.width / 2, z = s.y - b.height / 2;
+    const now = stands.filter(([from]) => (from && from + 0.12) <= t).pop()[1];
+    let light = 1 - 0.07 * (Math.sin(t * 23) * Math.sin(t * 7.3) + 0.5);
+    for (const [from, long] of dips) if (t >= from && t < from + long) light = [0.05, 0.05, 0.45, 0.08, 0.6][Math.min(4, Math.floor(((t - from) / long) * 5))];
+    window.dim = 0;
+    const put = (o, back, right) => o.position.set(x + Math.sin(yaw) * back + Math.cos(yaw) * right, 0, z + Math.cos(yaw) * back - Math.sin(yaw) * right);
+    put(lamp, lb, lr);
+    fire.intensity = 21 * light;
+    post.scene.traverse((o) => {
+      if (!o.material?.emissive) return;
+      o.material.userData.full ??= [o.material.emissiveIntensity, o.material.color.clone()];
+      const [glow, color] = o.material.userData.full;
+      o.material.emissiveIntensity = glow * light;
+      if (o.material.emissiveMap || o.material.emissive.getHex()) o.material.color.copy(color).multiplyScalar(0.25 + 0.75 * light);
+    });
+    all.forEach((n, i) => {
+      n.root.visible = !!now[i];
+      if (!now[i]) return;
+      const [back, right, high] = now[i];
+      put(n.root, back, right);
+      n.root.rotation.y = Math.atan2(x - n.root.position.x, z - n.root.position.z);
+      n.root.scale.setScalar(high / tall);
+      n.mixer.setTime(((n.at + t * 0.1) % 1) * clip.duration);
+    });
   };
 }
 
@@ -178,9 +258,18 @@ function takeOver() {
     await page.addStyleTag({ content: "body * { visibility: hidden !important; } #board { visibility: visible !important; } #play::after { display: none !important; }" });
     await page.evaluate(takeOver);
     if (ACTS[name]) await page.waitForFunction(() => window.lanternfall.scene());
-    if (ACTS[name]) await page.evaluate((n) => ([window.lit, window.alone, window.clear] = n), [name.endsWith("hd") ? 1 : 0, name === "wreckhd", name === "wreckhd" || name === "gatehd"]);
+    if (ACTS[name]) await page.evaluate((n) => ([window.lit, window.alone, window.clear] = n), [{ wreckhd: 1, gatehd: 0.6, streethd: 0.4 }[name] ?? 0, name === "wreckhd", name === "wreckhd" || name === "gatehd"]);
     if (ACTS[name]) await page.evaluate(act);
-    const at = (k) => page.evaluate(([a, b, k, pose]) => (window.pose = pose, window.shot = Object.fromEntries(Object.entries({ right: 0, ...a }).map(([n, v]) => [n, v + ((b[n] ?? v) - v) * k]))), [from, to, k, ACTS[name] && poseAt(ACTS[name], k)]);
+    if (HAUNT[name]) {
+      const js = buildSync({ stdin: { contents: 'import * as T from "three"; import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"; import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"; import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"; window.film3 = { T, GLTFLoader, MeshoptDecoder, clone };', resolveDir: __dirname }, bundle: true, write: false, format: "iife" }).outputFiles[0].text;
+      await page.addScriptTag({ content: js });
+      await page.evaluate(haunt);
+    }
+    const at = (k) => page.evaluate(([a, b, k, pose, haunt]) => {
+      window.pose = pose;
+      window.shot = Object.fromEntries(Object.entries({ right: 0, ...a }).map(([n, v]) => [n, v + ((b[n] ?? v) - v) * k]));
+      if (haunt) window.stepHaunt(haunt);
+    }, [from, to, k, ACTS[name] && poseAt(ACTS[name], k), HAUNT[name] && { ...HAUNT[name], t: k * sec }]);
     await at(0);
     // The last models and textures: until nothing has been on its way for a while.
     for (let quiet = 0, tries = 0; quiet < 8 && tries < 80; tries++) {
@@ -189,14 +278,14 @@ function takeOver() {
     }
     await page.waitForTimeout(7000);
     if (still) {
-      for (const k of ACTS[name] ? [0, 0.42, 1] : [0, 1]) {
+      for (const k of HAUNT[name] ? [0.2, 0.47, 0.67, 0.9] : ACTS[name] ? [0, 0.42, 1] : [0, 1]) {
         await at(k);
         await page.waitForTimeout(1200);
         await page.screenshot({ path: join(out, `${name}-${k}.png`) });
       }
     } else {
       await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 4000)); // (ahead of a slow frame)
-      const n = FPS * sec;
+      const n = Math.round(FPS * sec);
       for (let f = 0; f < n; f++) {
         await at(f / (n - 1));
         await page.clock.runFor(f % 3 === 2 ? 41 : 42);

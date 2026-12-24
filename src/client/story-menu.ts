@@ -106,7 +106,8 @@ function draw() {
     if (left) $(".sm-more").textContent = `${left} more ${left === 1 ? "opens" : "open"} as you play`;
   }
   // The new picture comes up over the old one, so the screen never dips dark between them.
-  const want = open ? sel : 2, scenes = all(".sm-scene");
+  // Blaze's film shows him below the cloud, so until Kindling is done it stays dark, as its line does.
+  const want = open && !(sel === 1 && !now.parts[0].done) ? sel : 2, scenes = all(".sm-scene");
   if (!scenes[want]!.classList.contains("on")) {
     for (const s of scenes) (s.classList.toggle("was", s.classList.contains("on")), s.classList.remove("on"));
     void scenes[want]!.offsetWidth;

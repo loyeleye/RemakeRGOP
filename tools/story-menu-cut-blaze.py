@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Cuts the Story Mode menu's Blaze film: Rook's body in each place, then his face coming up over the cut to the next.
+"""Cuts the Story Mode menu's Blaze film: Rook's body in each place, with his face coming up over the first two cuts.
+The last place, where the nightshades close in on him, has none: more than two close-ups looks like a trick (Ladi, 24 Dec).
 
     python3 tools/story-menu-cut-blaze.py <takes folder> [--still out.jpg]
 
-The takes folder holds numbered .jpg frames: rise/, wreck/, gate/ and street/ (the HD film shots, 24 a second) and
+The takes folder holds numbered .jpg frames: rise/, wreck/ and gate/ (the HD film shots, 24 a second) and
 gatehd-0001.jpg... and streethd-0001.jpg... (tools/story-menu-capture.cjs with --rook, the HD model in the game's own maps).
 Writes public/menu/story-blaze.mp4 and its first frame as a .webp. --still writes a contact sheet instead, to judge the look.
 """
@@ -20,10 +21,10 @@ C = util.module_from_spec(spec)
 spec.loader.exec_module(C)
 W, H, FPS = C.W, C.H, C.FPS
 
-TOTAL = 17.0  # seconds; the film loops, so times before 0 and after TOTAL wrap round
+TOTAL = 19.6  # seconds; the film loops, so times before 0 and after TOTAL wrap round
 START = 2.0  # where the loop begins, so the poster is Rook getting up with no face over him
-PLACES = [("rise/*", 1.12, -0.6, 5.6), ("gatehd-[0-9]*", 0.95, 5.2, 11.0), ("streethd-[0-9]*", 1.35, 10.4, 17.2)]  # frames, light, from, to
-FACES = [("wreck/*", 4.6, 8.8), ("gate/*", 9.3, 13.4), ("street/*", 14.0, 18.4)]
+PLACES = [("rise/*", 1.12, -0.6, 5.6), ("gatehd-[0-9]*", 0.95, 5.2, 12.3), ("streethd-[0-9]*", 1.05, 11.9, 19.7)]  # frames, light, from, to
+FACES = [("wreck/*", 4.6, 8.4), ("gate/*", 10.8, 14.4)]
 SLIDE = 230  # his face sits left of the menu's middle in the takes
 
 r = np.hypot((C.xx - W * 0.66) / (W * 0.42), (C.yy - H * 0.46) / (H * 0.86))
@@ -59,6 +60,17 @@ def cloud(im, i, first):
     return Image.composite(clean, im, ImageChops.multiply(speck, Image.fromarray(((C.yy < H * 0.3) * (C.xx > W * 0.63) * 255).astype("u1"))))
 
 
+# The street, moved up clear of the menu's rope and lanterns and opened up, so the nightshades' outlines read against it.
+UP = 92
+OPEN = [round(255 * min(1, (v / 255) ** 0.72 * 1.12)) for v in range(256)] * 3
+FOOT = Image.fromarray((np.clip((H - UP - C.yy) / 90, 0, 1) * 255).astype("u1"))
+
+
+def street(im):
+    im = im.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, UP), Image.BILINEAR).point(OPEN)
+    return Image.composite(im, Image.new("RGB", (W, H)), FOOT)
+
+
 def at(t, a, b):
     """t as a time between a and b on the loop, or None."""
     return next((u for u in (t, t + TOTAL, t - TOTAL) if a <= u < b), None)
@@ -78,6 +90,8 @@ def frame(t, places, faces):
             im = load(f[i])
             if name == "rise/*":
                 im = cloud(im, i, load(f[0]))
+            if name.startswith("street"):
+                im = street(im)
             out += C.grade(im, light, 0.08) * ramp(u, a, b, 0.4)
     for f, (_, a, b) in zip(faces, FACES):
         u = at(t, a, b)
