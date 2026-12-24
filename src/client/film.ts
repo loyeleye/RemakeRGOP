@@ -92,12 +92,21 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   let over = false, said = 0, marked = 0, frame = 0, endedAt = 0, read = 0, covers = false;
   /** A line is still being said, or read (with the sound off). */
   const busy = () => performance.now() < read || !!o.talking?.();
-  const wait = window.setTimeout(() => end(true), FILM.wait * 1000);
+  // Only time in which the page could answer counts: a page frozen while the scene loads would use up the whole wait and lose
+  // a clip that is already here. Never more than three waits by the clock.
+  const put = performance.now();
+  let waited = 0, ticked = put;
+  const wait = window.setInterval(() => {
+    const t = performance.now();
+    waited += Math.min(t - ticked, 250);
+    ticked = t;
+    if (waited > FILM.wait * 1000 || t - put > FILM.wait * 3000) end(true);
+  }, 100);
   const down = () => {
     if (over) return;
     over = true;
     if (covers) covering--;
-    window.clearTimeout(wait);
+    window.clearInterval(wait);
     cancelAnimationFrame(frame);
     window.removeEventListener("keydown", key, true);
     v.pause();
@@ -149,7 +158,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   el.onclick = () => el.classList.add("ask");
   v.addEventListener("playing", () => {
     if (over) return;
-    window.clearTimeout(wait);
+    window.clearInterval(wait);
     el.classList.add("playing");
     if (!o.into) (covers = true), covering++, (drawn = 0);
     o.start?.();
