@@ -95,6 +95,8 @@ export const EVENING = {
 export interface Held {
   /** The tag in the corner: what Ladi has not seen. Empty once everything in the scene is locked: no tag and no draft mark. */
   tag: string;
+  /** The mark beside the tag; "Draft" unless set. The Offering's is "Pictures": only they still wait on Ladi. */
+  mark?: string;
   /** "four3": 4:3 pictures (the default is square); "full": the picture fills the screen. */
   shape?: "four3" | "full";
   /**
@@ -234,7 +236,9 @@ export const HELD: Record<string, Held> = {
   // lines are the peak of Part 1). The one exception is Hesta's at 17, which Ladi wrote and asked to
   // be voiced on Gemini. Picture 24 is 23 with the light gone. The end of Part 1.
   "11": {
-    tag: "Redrawn set, the art thread's picks. Pictures and story not seen by Ladi",
+    // Ladi approved the lines on 24 Dec (film plan thread); the pictures are not approved yet.
+    mark: "Pictures",
+    tag: "Not yet approved by Ladi. Lines approved 24 Dec",
     shape: "four3",
     // Ladi, 25 Nov: "Yes a falls sound should play under the pictures scene".
     bed: "falls",
@@ -254,7 +258,7 @@ export const HELD: Record<string, Held> = {
       { slot: "offering-09", hold: 3 },
       { slot: "offering-10", hold: 0.7, lines: [{ who: ["Rook"], text: "Granny. That's Lumi out there.", quiet: true }] },
       { slot: "offering-11", hold: 1.2, lines: [{ who: ["Hesta"], text: "You were meant to come round with the boats.", quiet: true }] },
-      { slot: "offering-12", hold: 1.2, lines: [{ who: ["Rook"], text: "They'll listen to you. Stop it. Granny, she's eight.", quiet: true }] },
+      { slot: "offering-12", hold: 1.2, lines: [{ who: ["Rook"], text: "They'll listen to you. Stop it. Granny, she's nine.", quiet: true }] },
       { slot: "offering-13", hold: 1.4, lines: [{ who: ["Hesta"], text: "I sent you the long way so you'd be spared this. I spared your life, Rook. Run along.", quiet: true }] },
       { slot: "offering-14", hold: 0.7, lines: [{ who: ["Rook"], text: "Then me. Put me out there.", quiet: true }] },
       { slot: "offering-15", hold: 1.2, lines: [{ who: ["Hesta"], text: "You? There's no light in you to give.", quiet: true }] },
