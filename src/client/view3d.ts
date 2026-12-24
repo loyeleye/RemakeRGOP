@@ -386,7 +386,7 @@ function loadFigure(n: string) {
       clips[n] = g.animations;
       if (n === "lantern-bug") setBugClips(g.animations);
       if (n === "dawn" || n === "dusk") modelClips[n] = g.animations;
-      models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
+      models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith", LEANS[n]);
       modelWaiters.forEach((f) => f());
     },
     undefined,
@@ -402,7 +402,7 @@ function loadFigure(n: string) {
             clips[n] = g.animations;
             if (n === "lantern-bug") setBugClips(g.animations);
             if (n === "dawn" || n === "dusk") modelClips[n] = g.animations;
-            models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
+            models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith", LEANS[n]);
             modelWaiters.forEach((f) => f());
           });
           standInDone(second, true);
@@ -891,10 +891,18 @@ function straighten(o: THREE.Object3D) {
   o.updateMatrixWorld(true);
 }
 
+/**
+ * Models that were made leaning, and the way their own "up" points. The brazier's bowl and foot lean 17.6 degrees
+ * together, so it stood on the edge of its foot and looked as if it floated (Ladi, 24 Dec).
+ */
+const LEANS: Record<string, THREE.Vector3> = { brazier: new THREE.Vector3(-0.004, 1, 0.3175).normalize() };
+
 /** Centre a model on x/z, stand it on y=0 and scale it to 1 unit tall. */
-function normalize(o: THREE.Object3D, upright = false) {
+function normalize(o: THREE.Object3D, upright = false, lean?: THREE.Vector3) {
   if (upright) straighten(o);
-  const box = new THREE.Box3().setFromObject(o);
+  if (lean) o.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(lean, new THREE.Vector3(0, 1, 0)));
+  // (Turned, a model's own box no longer fits it: measured point by point, or it would hang above the ground.)
+  const box = new THREE.Box3().setFromObject(o, !!lean);
   const size = box.getSize(new THREE.Vector3());
   const c = box.getCenter(new THREE.Vector3());
   const wrap = new THREE.Group();
@@ -3291,6 +3299,7 @@ export class World {
     if (shot.fog !== undefined) (this.scene.fog as THREE.FogExp2).density = shot.fog;
     // The markings that help a player aim mean nothing in a picture.
     this.reach.visible = this.walkMark.visible = false;
+    if (this.rim) this.rim.visible = false;
     for (const r of this.players.values()) r.root.visible = r.beam.visible = false;
     for (const w of this.wisps.values()) w.root.visible = false;
     if (shot.fire !== undefined) this.brazierLight.intensity = shot.fire;
