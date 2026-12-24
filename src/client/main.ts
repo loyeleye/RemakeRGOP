@@ -103,7 +103,7 @@ import { armOffspringSfx, circleSounds, beamSound, blowholeSounds, offspringSoun
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { islePicked, isleShape } from "./islePick.js";
-import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
+import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, roadDone, SWEEP, type MaskKind } from "../engine/harvest.js";
 import { filmRound, ReelLife, type FilmRound, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { othersWaited, startLabel, waitingLine } from "./muster.js";
@@ -4721,6 +4721,8 @@ let portSeen = -1;
 const FAR_CUT = 40;
 let camCut = -1;
 let followAt = 0;
+/** My dive on the drowned road that the view is going along: the tick it surfaces on, how far off the diver the view was as it began, and how far along it has got (it never slips back, however the ticks land). */
+let diveCam: { at: number; x: number; y: number; done: number } | null = null;
 let wasRiding = false;
 $("ride-cam").onclick = () => {
   cam.follow = !cam.follow;
@@ -6640,6 +6642,13 @@ function draw(now: number) {
   if (mine && cam.follow && ((mine.port && portSeen !== snap.tick) || leapt) && Math.hypot(mine.x + 0.5 - cam.cx, mine.y + 0.5 - cam.cy) > FAR_CUT) (cam.cx = mine.x + 0.5), (cam.cy = mine.y + 0.5), (camCut = snap.tick);
   if (mine?.port) portSeen = snap.tick;
   if (mine && jumpAt?.tick !== snap.tick) jumpAt = { x: mine.x, y: mine.y, tick: snap.tick };
+  // Down on the drowned road, the view goes with you, even if you had moved it away: it gets to the far end as you surface.
+  const dive = mine?.hv?.dive, surfaces = dive ? snap.tick + dive[4] : -1;
+  const sunk = dive ? Math.max(diveCam?.at === surfaces ? diveCam.done : 0, roadDone(dive[4] - Math.max(0, t))) : 0;
+  const under = dive ? { x: dive[0] + (dive[2] - dive[0]) * sunk + 0.5, y: dive[1] + (dive[3] - dive[1]) * sunk + 0.5 } : null;
+  if (!dive) diveCam = null;
+  else if (diveCam?.at !== surfaces) (diveCam = { at: surfaces, x: cam.cx - under!.x, y: cam.cy - under!.y, done: sunk }), (cam.follow = true);
+  else diveCam.done = sunk;
   if (ride && !wasRiding) cam.follow = true;
   if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
   wasRiding = !!ride;
@@ -6692,6 +6701,11 @@ function draw(now: number) {
       // Runs 6 and 7: a little north, so Hesta's terrace and the village on it are in the picture.
       cam.cy = (fr ? fr.y + fr.h / 2 : shrine.board.height / 2) + 0.5 + stills.shove.y - (room.story?.dying ? DYING.terrace.viewNorth : 0);
     }
+  }
+  if (under && diveCam && cam.follow && (cam.compact || cam.zoomedIn)) {
+    // However far off you the view was, it has closed in by halfway.
+    const off = Math.max(0, 1 - sunk * 2);
+    (cam.cx = under.x + diveCam.x * off), (cam.cy = under.y + diveCam.y * off);
   }
   // The wreck city's end: the picture leaves him for the shut gate.
   if (room.story?.city) cityCam(cam, room.story.city);
