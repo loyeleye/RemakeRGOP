@@ -7431,7 +7431,7 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
     if (!world) (world = new World(canvas, cam)), applyPerf();
     cam.board = filmed.shrine.board;
     if (!cam.scale) cam.fitBoard(filmed.shrine.board);
-    world.render({ shrine: filmed.shrine, prev: filmed.snaps[i - 1] ?? null, snap: filmed.snaps[i]!, t: at - Math.floor(at), me: -1, flames: new Map(), hoverWisp: null, now: ms });
+    world.render({ shrine: filmed.shrine, prev: filmed.snaps[i - 1] ?? null, snap: filmed.snaps[i]!, t: at - Math.floor(at), me: -1, flames: filmed.flames, hoverWisp: null, now: ms });
   },
   /** ?reelcapture only: the same frame seen from any point, in any light (tools/menu-capture.cjs). */
   film: (shot: Parameters<World["film"]>[0]) => !!(reelCapture && world?.film(shot)),

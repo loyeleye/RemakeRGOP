@@ -1,5 +1,5 @@
 // Films the main menu's three backdrops (public/menu/*.mp4 and *.webp) from the game's own maps and characters, at night.
-//   npm run build && node tools/menu-capture.cjs [story|mp|shop ...] [--still [0 to 1]] [--keep] [--out DIR]
+//   npm run build && node tools/menu-capture.cjs [story|mp|shop ...] [--still [0 to 1]] [--frames DIR] [--out DIR]
 // Every frame is drawn on its own clock, so a slow machine films the same loop as a fast one. Needs Playwright and ffmpeg.
 const { chromium } = require("playwright");
 const { spawnSync } = require("node:child_process");
@@ -10,6 +10,8 @@ const args = process.argv.slice(2), still = args.includes("--still");
 // --still 0.25 draws the frame a quarter of the way through.
 const stillAt = still ? Number(args[args.indexOf("--still") + 1]) || 0 : 0;
 const out = args.includes("--out") ? path.resolve(args[args.indexOf("--out") + 1]) : path.join(root, "public/menu");
+// --frames DIR keeps each take's frames there, and films only the takes whose frames are not there yet.
+const kept = args.includes("--frames") ? path.resolve(args[args.indexOf("--frames") + 1]) : null;
 const FPS = 24, SECONDS = 9, FADE = 1, JOIN = 0.75, TICK = 0.6, W = 1920, H = 1080;
 
 const NIGHT = {
@@ -99,9 +101,12 @@ const SHOTS = {
       };
     } },
     // Then a shot of real play for each type of match (Ladi, 24 Dec), out of rounds between bots.
-    // Timed, Score and Last Light look alike on the island: wisps pulled home to the brazier, a golden one among them.
-    { round: { shrine: "tidepool-tide", seed: 1, each: 2, ticks: 90, opts: { golden: true } }, from: 49, seconds: 4.5, light: { ...PLAY, exposure: 0.8 }, frame: (_, t) => (
-      { live: [17, 14], pos: [2.5 - 0.3 * t, 7.2, 10.8], look: [-3 + 0.1 * t, 0.2, 0], fov: 42 }) },
+    // Timed, Score and Last Light look alike on the island: wisps pulled home to the brazier. This stretch keeps all four
+    // lamplighters clear of the brazier and of each other, so that every pull has someone at the end of it (Ladi, 24 Dec).
+    { round: { shrine: "tidepool-tide", seed: 27, each: 2, ticks: 115, opts: { golden: true }, flames: ["amber", "frost"] }, from: 103, seconds: 4.5, light: { ...PLAY, exposure: 0.8 }, frame: (_, t) => {
+      const a = (7 * Math.PI) / 6 + 0.012 * t, s = Math.sin(a), c = Math.cos(a), far = 11 - 0.12 * t;
+      return { live: [17, 14], pos: [far * s + 0.5 * c, 7.4, far * c - 0.5 * s], look: [-2.6 * c, 0.3, 2.6 * s], fov: 42 };
+    } },
     // Bonfire: wisps are pulled into the ring of fire, and it scores the ones it holds.
     { round: { shrine: "misty-moor", seed: 2, each: 2, ticks: 60, opts: { bonfire: true } }, from: 9, seconds: 4.5, light: PLAY, frame: (_, t) => (
       { live: [23, 23], pos: [-2 + 0.25 * t, 6, 12.5 - 0.15 * t], look: [-3.4 + 0.1 * t, 1.6, 0], fov: 42 }) },
@@ -183,10 +188,16 @@ const SHOTS = {
   await Promise.all(names.map(async (name) => {
     const ff = (...a) => { const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", ...a], { stdio: "inherit" }); if (r.status) throw new Error(`${name}: ffmpeg failed`); };
     const film = SHOTS[name], takes = film.takes ?? [{ seconds: SECONDS, ...film }];
-    const dirs = takes.map(() => fs.mkdtempSync(path.join(require("node:os").tmpdir(), `menu-${name}-`)));
+    const dirs = takes.map((_, n) => {
+      if (!kept) return fs.mkdtempSync(path.join(require("node:os").tmpdir(), `menu-${name}-`));
+      const dir = path.join(kept, `${name}-${n + 1}`);
+      fs.mkdirSync(dir, { recursive: true });
+      return dir;
+    });
     await Promise.all(takes.flatMap((take, n) => {
       // A film of one take runs on past its end, to be faded into its own start.
       const count = still ? 1 : FPS * (take.seconds + (film.takes ? 0 : FADE));
+      if (fs.readdirSync(dirs[n]).length === count) return [];
       // A round in play is filmed in one go: its lamplighters, sparks and light carry on from frame to frame.
       const parts = still || take.round ? 1 : Math.max(1, Math.floor(3 / names.length));
       return Array.from({ length: parts }, (_, k) => inTurn(() => shoot(name, take, dirs[n], count, parts, k)));
@@ -207,8 +218,7 @@ const SHOTS = {
       ff(...ins, "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-preset", "slow", "-crf", String(film.crf ?? 25), "-movflags", "+faststart", mp4);
       ff("-i", path.join(dirs[0], `${String(FPS * FADE).padStart(4, "0")}.jpg`), "-c:v", "libwebp", "-quality", "84", path.join(out, `${name}.webp`));
     }
-    if (!args.includes("--keep")) dirs.forEach((dir) => fs.rmSync(dir, { recursive: true }));
-    else console.log(name, "frames:", ...dirs);
+    if (!kept) dirs.forEach((dir) => fs.rmSync(dir, { recursive: true }));
     console.log(name, "done");
   }));
   server.close();
