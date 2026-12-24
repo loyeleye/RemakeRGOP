@@ -104,6 +104,34 @@ bot gets about 30.
   squares and fetching instead. A Hard bot teamed with a person never lapses out of teamwork,
   and it never goes after a wisp a teammate is pulling.
 
+**In Dark Harvest** the levels differ by their habits (`src/engine/bot-habits.ts`; Ladi, 23 and 24 Dec), since the
+shoving and teamwork above aren't used there. As gatherers, Easy and Medium follow only the wisps, guild-mates and
+cart near them and look the whole map over now and then; keep to one quarter (or island); undervalue the
+richer braziers and islands; notice a mask late, later still with a staff on a wisp; and sometimes pull from
+the wrong spot or from too close. Medium knows some of the angles, Easy none. As masks they see less far, use the
+drowned road less, stay longer on ground with nobody to hunt, and sometimes rest after a gaze, a dash, a meal or a
+dive. Hard looks the map over often, but it too has to look.
+
+- **Behind:** every level takes more risks once it sees it is behind: Hard at 5 points, Medium at 15, Easy at 30
+  (three times that on Lighthouse Point).
+- **Panic:** a mask close by makes Easy freeze or run the wrong way four times in ten, and Medium run for the light,
+  whatever is nearer, about one time in three. Hard keeps its head.
+- **Learning:** Medium and Hard keep off the places where they were caught (for two minutes). Hard counts the masks its
+  rivals wear, and keeps farther off a landing when they favour a quick or a hidden one.
+- **The last minute:** Easy carries on as ever. Medium stops pausing and slips twice as often. Hard, ahead, takes no new
+  mask and keeps farther from others; not ahead, it takes risks for what is worth most.
+- **Personalities** (`TEMPERS`): each bot of a guild gets a different one: steady, banker, hunter, rover, homebody or
+  daredevil, and for Easy and Medium the bulldog, which won't let go of a wisp or a chase. Each gives with one hand and
+  takes with the other. A guild of one kind against a guild of the plain level scored within about a quarter either way
+  in 12 to 18 rounds a map, and on both maps together within about a sixth.
+
+Two guilds of four, 24 nine-minute rounds a pairing, with the maps' own number of wisps:
+
+| Map | Easy v Medium | Medium v Hard | Medium v Hard before |
+|---|---|---|---|
+| Harvest Cross | 18 v 59 | 42 v 82 | 69 v 74 |
+| Lighthouse Point | 72 v 224 | 155 v 302 | 250 v 267 |
+
 Alone over a round, Easy banks about 2 to 5 on the regular islands, Medium 7 to 12, Hard 9 to
 16. On Old Bastion and Sunwell Terrace, Easy banks about 1 and the others 2 to 5. A human who
 taps can beat Hard.
