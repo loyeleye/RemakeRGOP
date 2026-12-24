@@ -2879,6 +2879,8 @@ export interface FilmShot {
   fog?: number;
   /** How strongly the shrine's own brazier lights what stands round it. */
   fire?: number;
+  /** The colour of the light on a lagoon's water, which the film's own lights don't reach. */
+  water?: string;
   /** A round in play: its lamplighters and wisps stay in the picture, and the camera's places are counted from this tile. */
   live?: [number, number];
   /** Pulls of light, staff to wisp. A place given as an actor's number is the lantern on that actor's staff, wherever the clip has it. */
@@ -3334,6 +3336,7 @@ export class World {
       for (const w of this.wisps.values()) w.root.visible = false;
     }
     if (shot.fire !== undefined) this.brazierLight.intensity = shot.fire;
+    if (shot.water) this.lagoon?.light.set(shot.water);
     let ready = true;
     const seen = new Set<string>();
     shot.actors?.forEach((a, i) => {

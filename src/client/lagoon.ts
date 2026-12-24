@@ -142,6 +142,8 @@ export interface Lagoon {
   /** The height of the ground at a spot in the world. */
   height(x: number, z: number): number;
   update(tick: number, time: number): void;
+  /** The colour of the light on the water, which no lamp reaches: white by day. */
+  light: THREE.Color;
 }
 
 /**
@@ -380,6 +382,9 @@ export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: 
   curtain.setIndex(fallFace);
   const falls = new THREE.Mesh(curtain, new THREE.ShaderMaterial({ vertexShader: FALL_VS, fragmentShader: FALL_FS, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   falls.frustumCulled = false;
+  // The water is one sheet, which sorts by its middle: drawn in turn, it painted over every flame, wisp and beam on its far
+  // side. So it goes first of all that is see-through, and lights show over it wherever they are.
+  water.renderOrder = falls.renderOrder = -1;
   water.add(falls);
 
   // Each stone is its own worn, rounded lump, one to a tile, in a few shapes and never quite square to its neighbours.
@@ -402,6 +407,7 @@ export function makeLagoon(b: Board, tide: { low: number; high: number }, sand: 
   }
 
   return {
+    light: uniforms.uLight.value,
     group, lie, height,
     update(tick, time) {
       uniforms.uTime.value = time;
