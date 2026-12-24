@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOT_EASY, BOT_HARD, BOT_MEDIUM, botCommand, botTraces, type BotStyle } from "../src/engine/bot.js";
-import { HABITS_EASY, HABITS_HARD, HABITS_MEDIUM, type HarvestHabits } from "../src/engine/bot-habits.js";
+import { BURNT, HABITS_EASY, HABITS_HARD, HABITS_MEDIUM, LATE, TEMPERS, type HarvestHabits } from "../src/engine/bot-habits.js";
 import { Mover, cheb, pt, type Pt } from "../src/engine/board.js";
 import { Game } from "../src/engine/game.js";
 import { inGrass, quarterOf } from "../src/engine/harvest.js";
@@ -8,7 +8,7 @@ import { shrineFor } from "../src/engine/maps.js";
 
 const mid = () => 0.5;
 /** A style with only the habits given: the rest as a Hard bot has them, and it never dawdles. */
-const only = (h: Partial<HarvestHabits>): BotStyle => ({ ...BOT_HARD, sloppiness: 0, habits: { ...HABITS_HARD, ...h } });
+const only = (h: Partial<HarvestHabits>): BotStyle => ({ ...BOT_HARD, sloppiness: 0, habits: { ...HABITS_HARD, tempers: [], ...h } });
 const intent = (g: Game, id = 1) => botTraces(g).get(id)?.intent ?? "";
 
 /** Harvest Cross with one of each guild, everyone and every wisp out of the way but what a test puts back. */
@@ -121,5 +121,74 @@ describe("Dark Harvest bots' habits", () => {
     };
     expect(goes(10, 9)).toBe(false);
     expect(goes(10, 10)).toBe(true);
+  });
+
+  it("only Easy and Medium have the personality that won't let go, and a guild's bots each get one of their own", () => {
+    expect([HABITS_EASY, HABITS_MEDIUM, HABITS_HARD].map((h) => h.tempers.includes("bulldog"))).toEqual([true, true, false]);
+    // None makes a bot better at everything: each gives something up. (The bulldog lets go too late.)
+    expect(TEMPERS.bulldog(HABITS_MEDIUM).stubborn).toBeGreaterThan(1);
+    expect(TEMPERS.steady(HABITS_MEDIUM)).toEqual(HABITS_MEDIUM);
+  });
+
+  /** A gatherer with a mask of the other guild's `gap` tiles east of it, in the same quarter. */
+  function fright(gap = 5) {
+    const f = field(), { g, at, rival } = f;
+    for (const w of g.wisps) w.guild = 1;
+    rival.pos = rival.prev = pt(at.x + gap, at.y);
+    Object.assign(rival.hv!, { role: "mask", kind: "standard", quarter: quarterOf(g.shrine.gimmicks.harvest!, at.x - g.board.center.x, at.y - g.board.center.y) });
+    return f;
+  }
+
+  it("panics at a mask: Easy freezes or runs at it, Medium runs for the light, and Hard keeps its head", () => {
+    const act = (h: Partial<HarvestHabits>, roll: number) => {
+      const { g, at } = fright();
+      const cmd = botCommand(g, 1, only(h), () => roll);
+      return { cmd, why: intent(g), at };
+    };
+    expect(act({ panic: 1, panics: "blind" }, 0.9).why).toContain("frozen with fright");
+    const wrong = act({ panic: 1, panics: "blind" }, 0.1);
+    expect(wrong.why).toContain("running the wrong way");
+    expect(wrong.cmd?.action?.kind === "walk" && wrong.cmd.action.to.x > wrong.at.x).toBe(true);
+    expect(act({ panic: 1, panics: "light" }, 0.1).why).not.toMatch(/long grass|panicking|frozen/);
+    expect(HABITS_HARD.panic).toBe(0);
+  });
+
+  it("keeps off the place where it was caught, unless there is nothing else", () => {
+    const goes = (learns: boolean) => {
+      const { g, at, me } = field();
+      for (const w of g.wisps) w.guild = 1;
+      const back = pt(at.x + 30, at.y);
+      const [a, b2] = g.wisps as [Game["wisps"][number], Game["wisps"][number]];
+      const style = only({ learns, aware: 999 });
+      botCommand(g, 1, style, mid);
+      // Caught, and sent off some way; one wisp lies where it was, and one a little farther the other way.
+      me.pos = me.prev = back;
+      me.hurtAt = g.tick;
+      me.hurtBy = "eye";
+      a.guild = b2.guild = 0;
+      a.pos = a.prev = pt(at.x + 2, at.y);
+      b2.pos = b2.prev = pt(back.x + (back.x - at.x) + 3, at.y);
+      g.tick++;
+      botCommand(g, 1, style, mid);
+      return new RegExp(`wisp ${a.id}\\b`).test(intent(g));
+    };
+    expect(goes(false)).toBe(true);
+    expect(goes(true)).toBe(false);
+    expect(BURNT.cost).toBeGreaterThan(0);
+  });
+
+  it("in the last minute a Hard bot with a lead takes no new mask, and without one it does", () => {
+    const goes = (mine: number) => {
+      const { g, me } = field();
+      g.scores[0] = mine;
+      g.scores[1] = 10;
+      botCommand(g, 1, only({ behind: 9999 }), mid);
+      g.tick = g.roundTicks - LATE.ticks + 1;
+      me.action = { kind: "idle" };
+      botCommand(g, 1, only({ behind: 9999 }), () => 0.4);
+      return intent(g).includes("arch");
+    };
+    expect(goes(20)).toBe(false);
+    expect(goes(5)).toBe(true);
   });
 });

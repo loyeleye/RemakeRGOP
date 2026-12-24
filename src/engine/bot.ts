@@ -12,7 +12,7 @@ import type { Gimmicks } from "./maps.js";
 import { BLOW_FLIGHT, BONFIRE, FOE_ENERGY, blowIn, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, quarterOf as plateQuarter, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
 import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
 import { BOT_CHILD } from "./bot-child.js";
-import { BOLD, HABITS_EASY, HABITS_HARD, HABITS_MEDIUM, POINT_SCALE, type HarvestHabits } from "./bot-habits.js";
+import { BOLD, BURNT, EXPECT, HABITS_EASY, HABITS_HARD, HABITS_MEDIUM, LATE, POINT_SCALE, TEMPERS, hurried, type HarvestHabits, type Temper } from "./bot-habits.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 /** The pull's reach the bot is planning with: the game's own, set each time it is asked for a command (run 10 sets its own). */
@@ -326,7 +326,7 @@ function decide(game: Game, id: number, style: BotStyle, rand: () => number = Ma
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
   // (A mask with habits doesn't stop to think before every move: it rests now and then after what it does, see harvestCommand.)
   if (style.habits && me.hv?.role === "mask") thinking.get(game)?.delete(id);
-  else if (style.wait || (game.opts.harvest && style.habits?.wait)) return waited(game, id, style, rand);
+  else if (style.wait || (game.opts.harvest && style.habits?.wait && !(style.habits.late === "hurry" && game.roundTicks - game.tick <= LATE.ticks))) return waited(game, id, style, rand);
   if (game.opts.harvest && me.hv && me.hv.role !== "gatherer") return harvestCommand(game, me, style, rand);
   {
     const pc = powerCommand(game, me, style, rand);
@@ -912,6 +912,17 @@ interface HarvestMem {
   /** The quarter it likes best this round (Harvest Cross), and whether it heeds its guild's word on this hunt. */
   favourite: number;
   heeds: boolean;
+  /** Its personality this round, and its level's habits as that has them. */
+  temper: Temper;
+  habits: HarvestHabits | undefined;
+  /** Where it last was as a gatherer, the last hurt it took, and the places where it was caught. */
+  last: { at: Pt; hurt: number } | null;
+  burnt: { at: Pt; tick: number }[];
+  /** The masks it has seen rivals wear, newest last, and when it last saw each rival's. */
+  worn: MaskKind[];
+  wornAt: Map<number, number>;
+  /** A fright it is panicking at: until when, and to where (or on the spot, or for the light). */
+  fright: { until: number; to: Pt | null; light: boolean } | null;
   /** A mask: what it was in the middle of a tick ago, and the tick until which it rests. */
   doing: string;
   restUntil: number;
@@ -1136,22 +1147,43 @@ export function botMask(game: Game, me: Me, rand: () => number): MaskKind {
   return from[Math.min(from.length - 1, Math.floor(rand() * from.length))]!;
 }
 
+/** A bot's personality for the round: one that no guild-mate has while there is one, if its level has them. */
+function temperOf(style: BotStyle, rand: () => number, mates: Temper[]): { temper: Temper; habits: HarvestHabits | undefined } {
+  if (!style.habits?.tempers.length) return { temper: "steady", habits: style.habits };
+  const all = style.habits.tempers, free = all.filter((t) => !mates.includes(t)), from = free.length ? free : all;
+  const temper = from[Math.min(from.length - 1, Math.floor(rand() * from.length))]!;
+  return { temper, habits: TEMPERS[temper](style.habits) };
+}
+
+/** Is a mask close by now news to it: none was, these last few ticks? */
+const startled = (my: HarvestMem, tick: number) => !my.scare || tick - my.scare.tick > HV_BOT.lie;
+
 function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, hint: { onto: Pt | null }): Command | null {
   const h = me.hv!, b = game.board, c = b.center, plan = game.shrine.gimmicks.harvest!;
   let mem = harvestPlans.get(game);
   if (!mem) harvestPlans.set(game, (mem = new Map()));
   let my = mem.get(me.id);
   // Each bot's first mask comes at its own time, so a guild's bots don't all go at once.
-  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], cagesSeen: [], offsets: [], reads: null, reacts: [], watching: new Map(), stalk: null, ambush: -1, cageHold: 0, meet: null, leg: null, stuck: new Map(), known: new Map(), glanceAt: 0, cartSeen: -9999, spotted: new Map(), favourite: -1, heeds: true, doing: "", restUntil: 0, road: null, manner: null }));
+  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], cagesSeen: [], offsets: [], reads: null, reacts: [], watching: new Map(), stalk: null, ambush: -1, cageHold: 0, meet: null, leg: null, stuck: new Map(), known: new Map(), glanceAt: 0, cartSeen: -9999, spotted: new Map(), favourite: -1, heeds: true, doing: "", restUntil: 0, road: null, manner: null, ...temperOf(style, rand, [...mem].filter(([id]) => game.players.find((p) => p.id === id)?.guild === me.guild).map(([, m]) => m.temper)), last: null, burnt: [], worn: [], wornAt: new Map(), fright: null }));
   let teams = harvestTeams.get(game);
   if (!teams) harvestTeams.set(game, (teams = new Map()));
   let team = teams.get(me.guild);
   if (!team) teams.set(me.guild, (team = { tips: new Map(), cart: null, claims: new Map() }));
   const quarter = (p: Pt) => quarterOf(plan, p.x - c.x, p.y - c.y);
   const near = (p: Pt) => cheb(p, me.pos);
-  const hab = style.habits;
+  // The last minute: a Medium bot hurries; a Hard one protects a lead, and without one it gambles.
+  const late = game.roundTicks - game.tick <= LATE.ticks ? my.habits?.late ?? "same" : "same";
+  const hab = my.habits && late === "hurry" ? hurried(my.habits) : my.habits;
+  const lead = game.scores[me.guild]! - Math.max(...game.scores.filter((_, i) => i !== me.guild), 0);
+  const safe = late === "play" && lead > 0;
   // Behind by enough for this bot to see it: it takes more risks, and looks harder for what is worth more.
-  const bold = !!hab && Math.max(...game.scores) - game.scores[me.guild]! >= hab.behind * (plan.isles ? POINT_SCALE : 1);
+  const bold = !!hab && (-lead >= hab.behind * (plan.isles ? POINT_SCALE : 1) || (late === "play" && lead <= 0));
+  if (hab?.learns) {
+    // Caught: hurt since it last looked, and back at home. It remembers where that was.
+    my.burnt = my.burnt.filter((k) => game.tick - k.tick <= BURNT.ticks);
+    if (my.last && me.hurtBy === "eye" && me.hurtAt !== my.last.hurt && cheb(my.last.at, me.pos) > BURNT.near) my.burnt = [...my.burnt, { at: my.last.at, tick: game.tick }].slice(-BURNT.most);
+    my.last = h.role === "gatherer" ? { at: me.pos, hurt: me.hurtAt } : null;
+  }
   const walk = (to: Pt, why: string): Command | null => {
     note(game, me.id, { intent: why });
     if (me.action.kind === "walk" && samePt(me.action.to, to)) return null;
@@ -1170,6 +1202,13 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const rails = railLoop(b, plan);
   if (game.cart && game.harvestSees(me, rails[game.cart.i]!)) team.cart = { i: game.cart.i, tick: game.tick, speed: game.cartSpeed() };
 
+  if (hab?.expects)
+    for (const p of rivals)
+      if (p.hv?.role === "mask") {
+        // (Out of sight for a good while, it is counted as another go with the mask.)
+        if (game.tick - (my.wornAt.get(p.id) ?? -9999) > 60) my.worn = [...my.worn, p.hv.kind].slice(-6);
+        my.wornAt.set(p.id, game.tick);
+      }
   // A cagey bot watches every cage it can see, its own too, and who each is after (whoever not of the cage's guild
   // is nearest it when it first sees it charge), and keeps how they moved while it could see them.
   if (style.cagey) {
@@ -1534,11 +1573,17 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       if (by) return walk(by, `harvest mask: to wisp ${food.id}`);
     }
     // They were in sight a moment ago: to where it last saw them.
-    if (my.lost && (game.tick - my.lost.tick > HV_BOT.lost || near(my.lost.at) <= 1)) my.lost = null;
+    // (A stubborn one casts about there for a while yet.)
+    const stubborn = hab?.stubborn ?? 1;
+    if (my.lost && game.tick - my.lost.tick > HV_BOT.lost * stubborn) my.lost = null;
+    else if (my.lost && near(my.lost.at) <= 1) {
+      const at = my.lost.at, next = stubborn > 1 ? nearestWalkable(game, pt(at.x + Math.floor(rand() * 13) - 6, at.y + Math.floor(rand() * 13) - 6), me.pos) : null;
+      my.lost = next && inQ(next) && near(next) > 1 ? { at: next, tick: my.lost.tick } : null;
+    }
     if (my.lost) return walk(my.lost.at, `harvest mask: to where it last saw someone, ${off(game, my.lost.at)}`);
     // Nothing in sight. When that has gone on too long, or its time is up, the mask comes off.
     if (++my.idle >= HV_BOT.bored * linger || game.tick - my.asked >= HV_BOT.maskFor * linger) {
-      my.maskAt = game.tick + HV_BOT.maskEvery + Math.floor(rand() * HV_BOT.maskEvery);
+      my.maskAt = game.tick + Math.floor((HV_BOT.maskEvery + Math.floor(rand() * HV_BOT.maskEvery)) * (hab?.maskGap ?? 1));
       my.idle = 0;
       my.lost = null;
       my.beat = null;
@@ -1591,7 +1636,10 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return game.tick >= s.from;
   };
   const masks = rivals.filter((p) => p.hv?.role === "mask" && noticed(p.id));
-  const flee = Math.max(4, (hab?.flee ?? HV_BOT.flee) - (bold ? BOLD.flee : 0));
+  const flee = Math.max(4, (hab?.flee ?? HV_BOT.flee) - (bold ? BOLD.flee : 0) + (safe ? LATE.shy : 0));
+  // A landing doesn't say which mask is coming (nor whose): a bot that has seen rivals keep to one expects that one.
+  const often = MASK_KINDS.find((k) => my!.worn.length >= 2 && my!.worn.filter((x) => x === k).length > my!.worn.length / 2);
+  const fleeMark = often ? EXPECT[often] : flee;
   const hunter = masks.filter((p) => near(p.pos) <= HV_BOT.fight).sort((x, y) => near(x.pos) - near(y.pos))[0];
   const dark = quarter(me.pos) >= 0;
   const grassy = (p: Pt) => inGrass(plan, p.x - c.x, p.y - c.y);
@@ -1706,20 +1754,33 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   };
   const heardAt = heard ? guess() : null;
   note(game, me.id, { heard: heardAt ?? undefined });
-  const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= flee), ...(heardAt ? [heardAt] : [])].sort((x, y) => near(x) - near(y))[0];
+  const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= fleeMark), ...(heardAt ? [heardAt] : [])].sort((x, y) => near(x) - near(y))[0];
+  const fresh = !!danger && startled(my, game.tick);
   if (danger) my.scare = { at: danger, tick: game.tick };
   const scared = my.scare ? game.tick - my.scare.tick : 9999;
+  if (danger && dark && fresh && hab && hab.panic > 0 && rand() < hab.panic) {
+    // It panics. Easy: it stands there, or runs just the way it shouldn't. Medium: for the light, whatever is nearer.
+    const wrong = hab.panics === "blind" && rand() < 0.5 ? nearestWalkable(game, pt(me.pos.x + 2 * Math.sign(danger.x - me.pos.x) * 3, me.pos.y + 2 * Math.sign(danger.y - me.pos.y) * 3), me.pos) : null;
+    my.fright = { until: game.tick + 4 + Math.floor(rand() * 4), to: wrong, light: hab.panics === "light" };
+  }
+  if (my.fright && (game.tick >= my.fright.until || !dark)) my.fright = null;
+  if (my.fright && !my.fright.light) {
+    if (my.fright.to && near(my.fright.to) > 0) return walk(my.fright.to, `harvest: a mask is close, panicking, running the wrong way`);
+    note(game, me.id, { intent: "harvest: a mask is close, frozen with fright" });
+    return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+  }
+  const forLight = !!my.fright;
   if (danger && dark) {
     my.refuge = null;
     // (Not for a cage that is only heard: it is somewhere close, and the bot gets out from under it.)
-    const fuel = danger !== heardAt && (style.pushy > 0 || rand() < 0.35) ? game.wisps.find((w) => w.guild === me.guild && !w.golden && near(w.pos) <= HARVEST.burnReach && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+    const fuel = !forLight && danger !== heardAt && (style.pushy > 0 || rand() < 0.35) ? game.wisps.find((w) => w.guild === me.guild && !w.golden && near(w.pos) <= HARVEST.burnReach && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
     if (fuel) {
       note(game, me.id, { intent: `harvest: burning wisp ${fuel.id} to stand and fight` });
       return { hv: { k: "burn", wisp: fuel.id } };
     }
     // In long grass, and too far off for it to see in: it doesn't know we are here. Stay down.
     // (Grass hides nobody from a cage: it takes everyone under it.)
-    if (danger !== heardAt && grassy(me.pos) && cheb(me.pos, danger) > HARVEST.grassSeeMask) {
+    if (!forLight && danger !== heardAt && grassy(me.pos) && cheb(me.pos, danger) > HARVEST.grassSeeMask) {
       note(game, me.id, { intent: "harvest: hiding in the long grass, a mask is close" });
       return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
     }
@@ -1734,7 +1795,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
         const p = pt(me.pos.x + dx, me.pos.y + dy), d = Math.max(Math.abs(dx), Math.abs(dy)), from = cheb(p, danger);
         if (d === 0 || !b.inside(p) || !b.passable(p, Mover.Walker)) continue;
         if (quarter(p) < 0) offer(p, d - from * 0.25, "running for the light");
-        else if (grassy(p) && !isHop(p) && from >= HARVEST.grassSeeMask + 2 && from >= cheb(me.pos, danger)) offer(p, d - from * 0.25 + 1.5, "hiding in the long grass");
+        else if (!forLight && grassy(p) && !isHop(p) && from >= HARVEST.grassSeeMask + 2 && from >= cheb(me.pos, danger)) offer(p, d - from * 0.25 + 1.5, "hiding in the long grass");
       }
     for (const hop of hops) {
       const d = near(hop.from);
@@ -1766,7 +1827,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const arch = game.arches[me.guild];
   const out = game.players.filter((p) => p.guild === me.guild && p.hv && p.hv.role !== "gatherer").length;
   const mates = game.players.filter((p) => p.guild === me.guild).length;
-  if (arch && !defender && game.tick >= my.maskAt - (bold ? BOLD.sooner : 0) && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
+  if (arch && !defender && !safe && game.tick >= my.maskAt - (bold ? BOLD.sooner : 0) && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
     my.asked = -2;
     if (near(arch) <= 2) {
       my.asked = game.tick;
@@ -1805,7 +1866,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     const w = game.wisps[me.action.wisp];
     // (Looked at again every so often, in case it has stopped coming: see the pull's watch below.)
     const pull = pullsFor.get(game)?.get(me.id);
-    if (w && me.beam === w.id && w.target && near(w.pos) > 1 && (!pull || game.tick - pull.tick <= 25)) return null;
+    if (w && me.beam === w.id && w.target && near(w.pos) > 1 && (!pull || game.tick - pull.tick <= 25 * (hab?.stubborn ?? 1))) return null;
   }
   // Where the cart should be by now, going by the guild's last sight of it. (Not when that is old, or it was running then: the guess would be too far out.)
   const N = rails.length;
@@ -1825,7 +1886,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       my.favourite = beside[Math.floor(rand() * beside.length)] ?? -1;
     }
   }
-  const sense = !hab ? 1 : hab.sense + (bold ? (1 - hab.sense) * BOLD.sense : 0);
+  const sense = !hab ? 1 : (hab.sense + (bold ? (1 - hab.sense) * BOLD.sense : 0)) * (late === "play" && bold ? 1.5 : 1);
   const settled = !hab || bold ? 0 : hab.settled, base = plan.isles ? quarter(me.pos) : my.favourite;
   const follows = (p: Pt) => !hab || near(p) <= hab.aware;
   const cartAt = game.cart && team.cart && (!hab || game.tick - my.cartSeen <= HV_BOT.cartNews) && game.tick - team.cart.tick <= HV_BOT.cartNews && team.cart.speed === 1 ? (team.cart.i + (game.tick - team.cart.tick)) % N : -1;
@@ -1849,7 +1910,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     if (w.guild !== me.guild || (hab && !my.known.has(w.id)) || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
     // Where a mask was a little while ago is no place to stand pulling.
     if (my.scare && scared <= HV_BOT.wary * (bold ? 0.5 : 1) && cheb(my.scare.at, w.pos) <= HV_BOT.wide) continue;
-    const reach = (settled && quarter(w.pos) !== base ? settled : 0) + 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks + (plan.isles && quarter(w.pos) === PLAZA ? 14 + 10 * game.standers.filter((sh) => !sh.out && Math.hypot(sh.pos.x - w.pos.x, sh.pos.y - w.pos.y) <= 10).length : 0);
+    // Where it was caught this round, it would sooner not go again; and what a stubborn one has begun on, it keeps at.
+    const past = (my.burnt.some((k) => cheb(k.at, w.pos) <= BURNT.near) ? BURNT.cost : 0) - (hab && hab.stubborn > 1 && my.manner?.wisp === w.id ? 4 * hab.stubborn : 0);
+    const reach = past + (settled && quarter(w.pos) !== base ? settled : 0) + 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks + (plan.isles && quarter(w.pos) === PLAZA ? 14 + 10 * game.standers.filter((sh) => !sh.out && Math.hypot(sh.pos.x - w.pos.x, sh.pos.y - w.pos.y) <= 10).length : 0);
     if (cartAt >= 0) {
       // Lying by the rails with the cart on its way: it is as good as banked. Leave it there.
       let waits = false;
@@ -2003,10 +2066,10 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     // (Lighthouse Point only: on Harvest Cross nothing lies between a wisp and the brazier it is drawn to.)
     if (!plan.isles) pulls.delete(me.id);
     else if (!pull || pull.tag !== tag || d < pull.best - 0.5) pulls.set(me.id, { tag, best: d, tick: game.tick });
-    else if (!forCart && game.tick - pull.tick > 25 && pull.close === undefined && d <= 4 && besideFire(game, z, w.pos)) {
+    else if (!forCart && game.tick - pull.tick > 25 * (hab?.stubborn ?? 1) && pull.close === undefined && d <= 4 && besideFire(game, z, w.pos)) {
       // It lies just short of the brazier: stood right behind the brazier, the staff draws it the last step in.
       pull.close = game.tick;
-    } else if (!forCart && game.tick - pull.tick > 25 && (pull.close === undefined || game.tick - pull.close > 20)) {
+    } else if (!forCart && game.tick - pull.tick > 25 * (hab?.stubborn ?? 1) && (pull.close === undefined || game.tick - pull.close > 20)) {
       pulls.delete(me.id);
       my.stuck.set(tag, { at: w.pos, tick: game.tick });
       note(game, me.id, { intent: `harvest: wisp ${w.id} comes no nearer the brazier at ${off(game, z)}` });
