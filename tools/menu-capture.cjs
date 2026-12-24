@@ -84,7 +84,6 @@ const SHOTS = {
   });
   await new Promise((ok) => server.listen(0, ok));
   const url = `http://localhost:${server.address().port}/?reelcapture`;
-  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   fs.mkdirSync(out, { recursive: true });
   await Promise.all(names.map(async (name) => {
     const { shrine, frame } = SHOTS[name];
@@ -93,6 +92,8 @@ const SHOTS = {
     // About one page for each processor to spare: a film shot alone is shared out between them.
     const pages = still ? 1 : Math.max(1, Math.floor(3 / names.length));
     await Promise.all(Array.from({ length: pages }, async (_, k) => {
+      // (A browser each: the pages of one browser take turns at a single drawing thread.)
+      const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
       const page = await browser.newPage({ viewport: { width: W, height: H } });
       page.setDefaultTimeout(120_000);
       page.on("pageerror", (e) => console.error(name, e.message));
@@ -112,7 +113,7 @@ const SHOTS = {
         if (i < from) continue; // (a few to settle in)
         await page.screenshot({ path: path.join(dir, `${String(i).padStart(4, "0")}.jpg`), type: "jpeg", quality: 95 });
       }
-      await page.close();
+      await browser.close();
     }));
     const ff = (...a) => { const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", ...a], { stdio: "inherit" }); if (r.status) throw new Error(`${name}: ffmpeg failed`); };
     ff("-i", path.join(dir, "0000.jpg"), "-c:v", "libwebp", "-quality", "84", path.join(out, `${name}.webp`));
@@ -123,6 +124,5 @@ const SHOTS = {
     fs.rmSync(dir, { recursive: true });
     console.log(name, "done");
   }));
-  await browser.close();
   server.close();
 })().catch((e) => (console.error(e), process.exit(1)));
