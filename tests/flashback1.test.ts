@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { FB1, PASTS } from "../src/client/part2.js";
 
@@ -29,5 +30,13 @@ describe("the first flashback's lines", () => {
     expect(all.length).toBe(45);
     expect(all[0]!.text).toBe("She's not going to.");
     expect(all.some((l) => l.text === "Answer when you're called.")).toBe(true);
+  });
+});
+
+describe("the first flashback's glow", () => {
+  it("is asked for on exactly the pictures that have a glow mask", () => {
+    const pics = ["f1", "f1b"].flatMap((id) => PASTS[id]!.pictures).filter((m) => m.slot);
+    expect(pics.filter((m) => m.glow).map((m) => m.slot)).toEqual(["fb1-f3", "fb1-f7"]);
+    for (const m of pics) expect(existsSync(`public/story/${m.slot}-glow.webp`), m.slot).toBe(!!m.glow);
   });
 });

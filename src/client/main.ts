@@ -5574,6 +5574,7 @@ function pastScene(p: Piece) {
       img.onload = () => {
         pic.querySelector<HTMLElement>(".art")!.style.backgroundImage = `url(story/${m.slot}.webp)`;
         pic.classList.add("real");
+        if (!m.glow) return;
         const glow = new Image();
         glow.onload = () => {
           const k = pic.querySelector<HTMLElement>(".keep")!;

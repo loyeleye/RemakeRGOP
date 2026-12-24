@@ -358,8 +358,9 @@ export const HELD2: Record<string, Held> = {
 
 /**
  * A flashback (Piece scene "past"): timed pictures that drift slowly, never tapped, in the one past look every flashback
- * shares (main.ts pastScene: aged paper, a soft dark edge, colours drained, only glow kept in colour from the picture's
- * `<slot>-glow` mask). Until a picture exists its card shows `words`, the brief's description of it.
+ * shares (main.ts pastScene: aged paper, a soft dark edge, colours drained, only glow kept in colour from the `<slot>-glow`
+ * mask of a picture marked `glow`; the rest are daylight, with nothing lit in them). Until a picture exists its card shows
+ * `words`, the brief's description of it.
  */
 export interface Past {
   tag: string;
@@ -377,6 +378,8 @@ export interface Past {
    */
   pictures: {
     slot: string;
+    /** Lamplight in it, kept in colour: `story/<slot>-glow.webp` exists. */
+    glow?: true;
     words: string;
     hold: number;
     lead?: number;
@@ -488,6 +491,7 @@ export const PASTS: Record<string, Past> = {
       },
       {
         slot: "fb1-f3",
+        glow: true,
         lines: [
           // No humming anywhere in this flashback (Ladi, 30 Nov and 1 Dec). The burnt finger is heard, not shown: the picture is locked.
           e("The girl", "If they call it this year, I'm going below."),
@@ -597,6 +601,7 @@ export const PASTS: Record<string, Past> = {
       { slot: "fb1-f6", lines: [e("The girl", "You're not allowed!", { len: 1.6 }), e("The sister", "I know.", { len: 1.8 })], lead: 0.6, hold: 1.8, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up.", old: [d("The girl", "Did you see?", { len: 1.4 }), d("The sister", "I saw.", { len: 1.8 })] },
       {
         slot: "fb1-f7",
+        glow: true,
         lines: [
           d("The sister", "Down there nothing gives you a second pull."),
           e("The girl", "I'll be fine."),

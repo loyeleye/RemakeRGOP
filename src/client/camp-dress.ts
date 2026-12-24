@@ -7,6 +7,7 @@
 // never walk). World units are tiles, the origin at the brazier, x east and z south.
 
 import * as THREE from "three";
+import { standInDone, tryStandIn } from "./loading.js";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CAMP_LIGHTS, CAMP_PIECES } from "../engine/camp.js";
@@ -151,12 +152,20 @@ export function loadShade() {
     return { name: "plain_textures" };
   });
   shadeModel ??= new Promise<GLTF | null>((ok) =>
-    new GLTFLoader().load("models/nightshade.glb", ok, undefined, () =>
-      fetch("models/nightshade.glb.txt")
+    new GLTFLoader().load("models/nightshade.glb", ok, undefined, () => {
+      const second = "models/nightshade.glb.txt";
+      tryStandIn("models/nightshade.glb", second);
+      fetch(second)
         .then((r) => (r.ok ? r.text() : Promise.reject()))
-        .then((b64) => plain.parse(Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0)).buffer, "", ok, () => ok(null)))
-        .catch(() => ok(null)),
-    ),
+        .then((b64) => {
+          plain.parse(Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0)).buffer, "", ok, () => ok(null));
+          standInDone(second, true);
+        })
+        .catch(() => {
+          standInDone(second, false);
+          ok(null);
+        });
+    }),
   );
   return shadeModel;
 }
