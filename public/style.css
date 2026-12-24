@@ -1558,3 +1558,11 @@ canvas#board.picking { cursor: pointer; }
   .ms-guild { flex: none; width: 100%; max-width: 420px; }
 }
 @media (prefers-reduced-motion: reduce) { .muster { transition: none; } .ms-guild .loading .state::before { animation-duration: 3s; } }
+
+/* Home menu views (client/menus.ts): a menu item outside the open view is hidden. */
+.reel .menu .v-off { display: none !important; }
+.reel .menu .hub { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: stretch; }
+.reel .menu .hub .big { width: 100%; }
+.reel .menu .shop-panel { text-align: center; padding: 8px 0; }
+.reel .menu .shop-panel h3 { margin: 0 0 6px; }
+.reel .menu .hub-back { align-self: center; margin-top: 6px; }
