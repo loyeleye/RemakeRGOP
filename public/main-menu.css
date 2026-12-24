@@ -55,6 +55,8 @@
 /* Upright phones and tablets: the picture above, the choices at the bottom, under the thumb. */
 @media (max-aspect-ratio: 1 / 1) {
   .mm-scene { --h: max(min(105vw, 62vh), 100vw / var(--r)); width: calc(var(--h) * var(--r)); height: var(--h); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent); top: 32px; }
+  /* Both lamplighters have to fit. */
+  .mm-scene[data-scene="mp"] { --h: max(min(86vw, 62vh), 100vw / var(--r)); top: 64px; }
   .mm-shade { background: linear-gradient(180deg, #0a071899 0%, transparent 20%, transparent 40%, #0a0718e0 54%, #0a0718 62%); }
   .mm h1 { left: 22px; top: max(16px, env(safe-area-inset-top)); font-size: min(9.7vw, 56px); letter-spacing: 0.05em; }
   .mm nav { --name: clamp(28px, 8.2vw, 44px); --line: clamp(18px, 5.1vw, 25px); --rowh: 54px; left: 22px; right: 22px; width: auto; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); gap: 2px; }
