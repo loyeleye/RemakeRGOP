@@ -46,7 +46,8 @@ const SHOTS = {
       ],
     };
   } },
-  // Two takes, one leading to the other (Ladi, 24 Dec): the walk, for awe and wonder, then the pull.
+  // The walk, for awe and wonder, then a shot of each type of match. (A staged pull at the golden wisp stood between them until
+  // Ladi took it out, 24 Dec.)
   mp: { crf: 30, takes: [
     // Dawn and dusk walk up to the brazier with their staffs, among wisps of both their colours. A golden one rises from the fire.
     { shrine: "sundial-observatory", seconds: 7, frame: (u, t) => {
@@ -72,31 +73,6 @@ const SHOTS = {
               color: (i >> 1) % 2 ? DUSK : DAWN, size: 0.75, core: 0.075, haze: 0.28, power: i < 6 ? 1.6 : 0, reach: 3.5,
             };
           }),
-        ],
-      };
-    } },
-    // They pull at the golden wisp over the brazier, under the great ring of Sundial Court.
-    { shrine: "sundial-observatory", seconds: 8, frame: (_, t) => {
-      const u = t / 9, z = 7, gap = 1.8, ox = 0.42 * wave(u) + 0.1 * wave(u, 5), oy = 1.95 + 0.06 * wave(u, 3);
-      return {
-        pos: [0.25 * wave(u, 1, 0.2), 0.5, z + 6.2], look: [-1.3, 2.4, z], fov: 43, fire: 60 + 10 * wave(u, 8),
-        actors: [
-          { model: "dawn", at: [-gap, 0, z], yaw: 1.45, clip: "pull", u },
-          { model: "dusk", at: [gap, 0, z], yaw: -1.45, clip: "pull", u: u + 0.3 },
-        ],
-        glows: [
-          { at: [ox, oy, z], ...GOLDEN, power: 8 + 2 * wave(u, 9) },
-          // Each staff's own flame, in its lantern, where its beam starts.
-          { at: 0, ...FLAME, color: DAWN, haze: 0.2, power: 1.2 + 0.2 * wave(u, 13) },
-          { at: 1, ...FLAME, color: DUSK, haze: 0.3, power: 1.2 + 0.2 * wave(u, 11) },
-          { at: [gap + 1, 2.4, z - 1.6], color: "#7a4dff", power: 22, reach: 6 },
-          { at: [-gap - 1, 2.4, z - 1.6], color: "#ff8a3c", power: 14, reach: 6 },
-          { at: [gap + 0.3, 1.8, z + 2.2], color: DUSK, power: 6, reach: 4 },
-          { at: [-gap + 0.7, 1.6, z + 1.5], color: "#ffb070", power: 1.6, reach: 2.4 },
-        ],
-        beams: [
-          { from: 0, to: [ox, oy, z], color: DAWN, wide: 0.045 + 0.008 * wave(u, 13) },
-          { from: 1, to: [ox, oy, z], color: DUSK, wide: 0.045 + 0.008 * wave(u, 11) },
         ],
       };
     } },
