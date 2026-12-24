@@ -14,7 +14,7 @@ import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
 import type { FilmId } from "../engine/film.js";
 import { panelFace } from "./face-panels.js";
-import { filmAhead, filmCovers, filmWatch, filmsOn } from "./film.js";
+import { filmAhead, filmCovers, filmPlay, filmWatch, filmsOn } from "./film.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, type StoryLine, type StoryView, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { LessonRoom } from "../server/lesson.js";
@@ -5690,11 +5690,44 @@ function pastScene(p: Piece) {
 }
 
 /**
+ * Before run 1, the dream as a film (FILMS.dream in engine/film.ts), its sound bed started on the film's first frame and held
+ * whenever the film has to wait. Where the film can't be shown, the eight pictures play instead.
+ */
+function dreamScene(p: Piece) {
+  if (!filmsOn()) return dreamStills(p);
+  const el = document.createElement("div");
+  el.id = "gap-scene";
+  el.innerHTML = `<button class="ghost small out" aria-label="Leave">✕</button>`;
+  document.body.appendChild(el);
+  const here = () => chainAt === chainIdx(p.id);
+  const off = filmPlay("dream", {
+    into: el,
+    start: () => sound.playBed(DREAM.bed),
+    speak: (who, text) => sound.speak(who, text),
+    hush: () => sound.dropVoices(),
+    talking: () => sound.voiceTalking(),
+    name: nameNow,
+    done: (live) => {
+      if (!here()) return el.remove();
+      sound.stopMusic(DREAM.fade + 0.3);
+      if (live) return el.remove(), dreamStills(p);
+      chainOn();
+      window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
+    },
+  });
+  const v = el.querySelector("video")!;
+  v.addEventListener("waiting", () => sound.holdBed(true));
+  v.addEventListener("playing", () => sound.holdBed(false));
+  requestAnimationFrame(() => el.classList.add("on"));
+  el.querySelector<HTMLButtonElement>(".out")!.onclick = () => (off(), sound.dropVoices(), sound.stopMusic(0.3), el.remove(), leave());
+}
+
+/**
  * Before run 1, the dream (DREAM in client/part1.ts): seven pictures cross-fading, the last going to
  * white, then a cut to Lumi over him with the game's first line, then run 1. All eight pictures locked
  * by Ladi (26 Nov), so no draft tag.
  */
-function dreamScene(p: Piece) {
+function dreamStills(p: Piece) {
   const D = DREAM, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = "morning four3";

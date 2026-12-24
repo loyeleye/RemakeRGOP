@@ -845,6 +845,12 @@ export function playBed(name: string) {
   void a.play().catch(() => {});
 }
 
+/** A scene's bed held, and let go again, while its film waits for more of itself to arrive. */
+export function holdBed(on: boolean) {
+  if (on) music?.pause();
+  else if (music?.paused && !music.ended) void music.play().catch(() => {});
+}
+
 /**
  * A dry voice under a scene (music/<name>.mp3), once, beside the music: Lumi's hum over her unlit lantern in Part 1's
  * kitchen (Ladi, 5 Dec). `gain` is a share of the spoken lines' level. Returns its fade-out.

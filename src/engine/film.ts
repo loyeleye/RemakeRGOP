@@ -39,6 +39,11 @@ export const FILMS = {
       { at: 8.6, who: rook!.who, text: rook!.text, panel: true, mood: "warm" },
     ],
   },
+  /**
+   * Part 1's opening, Rook's dream (Ladi, 24 Dec: "HD film, like the menu films"), cut to the marks of its sound bed (DREAM in
+   * client/part1.ts). The white and the cut to Lumi are in the clip, and her line is the only one. tools/dream-cut.py makes it.
+   */
+  dream: { src: "dream", sec: 33, lines: [{ at: 29.9, who: "Lumi", text: "You're late." }] },
 } satisfies Record<string, Film>;
 
 export type FilmId = keyof typeof FILMS;
