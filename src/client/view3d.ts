@@ -2879,10 +2879,37 @@ export interface FilmShot {
   fog?: number;
   /** How strongly the shrine's own brazier lights what stands round it. */
   fire?: number;
-  /** Pulls of light, staff to wisp. */
-  beams?: { from: Vec3; to: Vec3; color: string; wide: number }[];
+  /** Pulls of light, staff to wisp. A place given as an actor's number is the lantern on that actor's staff, wherever the clip has it. */
+  beams?: { from: Vec3 | number; to: Vec3; color: string; wide: number }[];
   actors?: { model: string; at: Vec3; yaw: number; clip?: string; /** How far through the film (0 to 1): the clip plays a whole number of times in it. */ u: number; size?: number }[];
-  glows?: { at: Vec3; color: string; size?: number; core?: number; haze?: number; power: number; reach?: number }[];
+  glows?: { at: Vec3 | number; color: string; size?: number; core?: number; haze?: number; /** Seen through what is in front of it, like a flame through its lantern's glass. */ through?: boolean; power: number; reach?: number }[];
+}
+/** The middle of the lantern on a lamplighter's staff, in the staff bone's own space: it stays put there while the staff moves. */
+function staffLantern(root: THREE.Object3D): { bone: THREE.Bone; at: THREE.Vector3 } | null {
+  let found: { bone: THREE.Bone; at: THREE.Vector3 } | null = null;
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (found || !m.isSkinnedMesh) return;
+    const k = m.skeleton.bones.findIndex((b) => b.name === "staff");
+    if (k < 0) return;
+    const { position, skinIndex, skinWeight } = m.geometry.attributes as Record<string, THREE.BufferAttribute>;
+    const own = new THREE.Matrix4().multiplyMatrices(m.skeleton.boneInverses[k]!, m.bindMatrix), pts: THREE.Vector3[] = [];
+    for (let i = 0; i < position!.count; i++) {
+      let w = 0;
+      for (let c = 0; c < 4; c++) if (skinIndex!.getComponent(i, c) === k) w += skinWeight!.getComponent(i, c);
+      if (w > 0.6) pts.push(new THREE.Vector3().fromBufferAttribute(position!, i).applyMatrix4(own));
+    }
+    if (pts.length < 10) return;
+    // Along the staff's long side, the lantern is the thicker end.
+    const size = new THREE.Box3().setFromPoints(pts).getSize(new THREE.Vector3());
+    const ax = size.x > size.y && size.x > size.z ? "x" : size.y > size.z ? "y" : "z";
+    pts.sort((a, b) => a[ax] - b[ax]);
+    const lo = pts[0]![ax], hi = pts.at(-1)![ax], len = hi - lo;
+    const ends = [pts.filter((q) => q[ax] < lo + len * 0.2), pts.filter((q) => q[ax] > hi - len * 0.2)].map((e) => new THREE.Box3().setFromPoints(e));
+    const girth = (b: THREE.Box3) => { const d = b.getSize(new THREE.Vector3()); d[ax] = 0; return d.length(); };
+    found = { bone: m.skeleton.bones[k]!, at: (girth(ends[0]!) > girth(ends[1]!) ? ends[0]! : ends[1]!).getCenter(new THREE.Vector3()) };
+  });
+  return found;
 }
 /** Models a film has asked for (they load once). */
 const filmAsked = new Set<string>();
@@ -3333,6 +3360,13 @@ export class World {
         on.mixer.setTime(((a.u * Math.max(1, Math.round(FILM_SECONDS / clip.duration))) % 1) * clip.duration);
       }
     });
+    const place = (at: Vec3 | number): THREE.Vector3 => {
+      if (typeof at !== "number") return new THREE.Vector3(...at);
+      const root = this.filmSet.get(`actor${at}:${shot.actors?.[at]?.model}`)?.root, lamp = root && (root.userData.lantern ??= staffLantern(root)) as ReturnType<typeof staffLantern>;
+      if (!root || !lamp) return new THREE.Vector3();
+      root.updateMatrixWorld(true);
+      return lamp.bone.localToWorld(lamp.at.clone());
+    };
     shot.glows?.forEach((g, i) => {
       const key = `glow${i}:${g.color}:${g.size}:${g.core}:${g.haze}:${g.reach}`;
       seen.add(key);
@@ -3340,13 +3374,17 @@ export class World {
       if (!on) {
         const root = new THREE.Group();
         if (g.size) root.add(glowSprite(g.color, g.size, g.haze ?? 0.4));
-        if (g.core) root.add(new THREE.Mesh(new THREE.SphereGeometry(g.core, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(g.color).lerp(new THREE.Color("#fff"), 0.5).multiplyScalar(2.2) })));
+        if (g.core) {
+          const core = new THREE.Mesh(new THREE.SphereGeometry(g.core, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(g.color).lerp(new THREE.Color("#fff"), 0.5).multiplyScalar(2.2), depthTest: !g.through, transparent: !!g.through }));
+          if (g.through) core.renderOrder = 5;
+          root.add(core);
+        }
         root.add(new THREE.PointLight(g.color, 1, g.reach ?? 14, 1.7));
         on = { root, mixer: null, clip: "" };
         this.scene.add(root);
         this.filmSet.set(key, on);
       }
-      on.root.position.set(...g.at);
+      on.root.position.copy(place(g.at));
       (on.root.children.at(-1) as THREE.PointLight).intensity = g.power;
     });
     shot.beams?.forEach((g, i) => {
@@ -3362,7 +3400,7 @@ export class World {
         this.scene.add(root);
         this.filmSet.set(key, on);
       }
-      const from = new THREE.Vector3(...g.from), to = new THREE.Vector3(...g.to);
+      const from = place(g.from), to = new THREE.Vector3(...g.to);
       on.root.position.copy(from);
       on.root.lookAt(to);
       on.root.scale.set(g.wide, g.wide, from.distanceTo(to));

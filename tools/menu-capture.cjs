@@ -7,6 +7,8 @@ const fs = require("node:fs"), http = require("node:http"), path = require("node
 
 const root = path.join(__dirname, ".."), dist = path.join(root, "dist");
 const args = process.argv.slice(2), still = args.includes("--still");
+// --still 0.25 draws the frame a quarter of the way through.
+const stillAt = still ? Number(args[args.indexOf("--still") + 1]) || 0 : 0;
 const out = args.includes("--out") ? path.resolve(args[args.indexOf("--out") + 1]) : path.join(root, "public/menu");
 const FPS = 24, SECONDS = 9, FADE = 1, W = 1920, H = 1080;
 
@@ -44,14 +46,43 @@ const SHOTS = {
       ],
       glows: [
         { at: [ox, oy, z], color: "#ffb347", size: 1.7, core: 0.17, haze: 0.22, power: 9 + 2 * wave(u, 9) },
+        // Each staff's own flame, in its lantern, where its beam starts.
+        { at: 0, color: "#ffb347", size: 0.8, core: 0.05, haze: 0.2, through: true, power: 1.2 + 0.2 * wave(u, 13), reach: 2.5 },
+        { at: 1, color: "#8f6bff", size: 0.8, core: 0.05, haze: 0.3, through: true, power: 1.2 + 0.2 * wave(u, 11), reach: 2.5 },
         { at: [gap + 1, 2.4, z - 1.6], color: "#7a4dff", power: 22, reach: 6 },
         { at: [-gap - 1, 2.4, z - 1.6], color: "#ff8a3c", power: 14, reach: 6 },
         { at: [gap + 0.3, 1.8, z + 2.2], color: "#8f6bff", power: 6, reach: 4 },
         { at: [-gap + 0.7, 1.6, z + 1.5], color: "#ffb070", power: 1.6, reach: 2.4 },
       ],
       beams: [
-        { from: [-gap + 0.3, 1.72, z], to: [ox, oy, z], color: "#ffb347", wide: 0.045 + 0.008 * wave(u, 13) },
-        { from: [gap - 0.5, 1.72, z], to: [ox, oy, z], color: "#8f6bff", wide: 0.045 + 0.008 * wave(u, 11) },
+        { from: 0, to: [ox, oy, z], color: "#ffb347", wide: 0.045 + 0.008 * wave(u, 13) },
+        { from: 1, to: [ox, oy, z], color: "#8f6bff", wide: 0.045 + 0.008 * wave(u, 11) },
+      ],
+    };
+  } },
+  // Ladi's fallback for Multiplayer, filmed only when it is named: the two walk up to the brazier among wisps of both colours.
+  walk: { extra: true, shrine: "sundial-observatory", frame: (u) => {
+    const z = 8.6 - 2.4 * u;
+    const wisps = Array.from({ length: 14 }, (_, i) => {
+      const a = i * 2.4, r = 1.7 + (i % 5) * 0.75;
+      return {
+        at: [Math.sin(a + 0.5 * wave(u, 1, i / 14)) * r * 1.25, 0.7 + ((i * 7) % 10) * 0.3 + 0.18 * wave(u, 2, i / 14), 6.6 + Math.cos(a) * r],
+        color: i % 2 ? "#8f6bff" : "#ffb347", size: 0.75, core: 0.075, haze: 0.28, power: i < 6 ? 1.6 : 0, reach: 3.5,
+      };
+    });
+    return {
+      pos: [0.2 * wave(u), 1.1, 16.5 - 1.2 * u], look: [-2.1, 3.3, 5], fov: 47, fire: 85 + 10 * wave(u, 8),
+      actors: [
+        { model: "dawn", at: [-1.05, 0, z], yaw: Math.PI + 0.06, clip: "walk", u },
+        { model: "dusk", at: [1.05, 0, z + 0.25], yaw: Math.PI - 0.06, clip: "walk", u: u + 0.5 },
+      ],
+      glows: [
+        { at: 0, color: "#ffb347", size: 0.8, core: 0.05, haze: 0.2, through: true, power: 1.2, reach: 2.5 },
+        { at: 1, color: "#8f6bff", size: 0.8, core: 0.05, haze: 0.3, through: true, power: 1.2, reach: 2.5 },
+        { at: [-2.6, 2.6, z - 1.2], color: "#ff8a3c", power: 9, reach: 5 },
+        { at: [2.6, 2.6, z - 1.2], color: "#7a4dff", power: 16, reach: 5 },
+        { at: [0, 2.4, z + 3], color: "#5f78ff", power: 5, reach: 6 },
+        ...wisps,
       ],
     };
   } },
@@ -76,7 +107,7 @@ const SHOTS = {
 };
 
 (async () => {
-  const names = Object.keys(SHOTS).filter((n) => !args.some((a) => SHOTS[a]) || args.includes(n));
+  const names = Object.keys(SHOTS).filter((n) => (args.some((a) => SHOTS[a]) ? args.includes(n) : !SHOTS[n].extra));
   const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
   const server = http.createServer((q, r) => {
     const file = path.join(dist, path.normalize(decodeURIComponent(q.url.split("?")[0])).replace(/\/$/, "/index.html"));
@@ -100,7 +131,7 @@ const SHOTS = {
       await page.goto(url);
       await page.addStyleTag({ content: "body>*:not(:has(#board)):not(#board){display:none!important}#home,#lobby,.music-toggle{display:none!important}#play::after{content:none!important}" });
       await page.waitForFunction(() => window.lanternfall);
-      const draw = (i) => page.evaluate(([ms, shrine, shot]) => (window.lanternfall.reelFrame(0, ms, shrine), window.lanternfall.film(shot)), [200_000 + (i * 1000) / FPS, shrine, { light: NIGHT, ...frame((i / (FPS * SECONDS)) % 1) }]);
+      const draw = (i) => page.evaluate(([ms, shrine, shot]) => (window.lanternfall.reelFrame(0, ms, shrine), window.lanternfall.film(shot)), [200_000 + (i * 1000) / FPS, shrine, { light: NIGHT, ...frame((stillAt + i / (FPS * SECONDS)) % 1) }]);
       for (let n = 0; ; n++) {
         const ok = (await draw(0)) && !(await page.evaluate(() => window.lanternfall.loading?.()));
         if (ok && n > 6) break;
