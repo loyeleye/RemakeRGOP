@@ -7437,6 +7437,8 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   /** ?reelcapture only: every shrine's id, and whether the 3D view still has files on the way (tools/previews.cjs). */
   shrines: () => allShrines().map((s) => s.id),
   loading: () => loadState().busy,
+  /** The 3D scene, for hiding the play markers in a recording (tools/story-menu-capture.cjs). */
+  scene: () => world?.scene ?? null,
   /** What the last 3D frame cost: triangles, draw calls, point lights. */
   drawStats: () => world?.drawStats() ?? null,
 };

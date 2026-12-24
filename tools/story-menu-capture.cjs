@@ -1,0 +1,101 @@
+// Films the Story Mode menu's shots from the story's own places (src/client/story-menu.ts plays them, cut together by
+// tools/story-menu-cut.py): run the server (npm start), then
+//
+//   node tools/story-menu-capture.cjs <out folder> [--still] [shot ...]        (no shots: all of them)
+//
+// Each shot opens a story piece as a player would, takes over the camera (low, slow, the subject right of centre so the menu's
+// words have the left), hides the play markers, then steps the page's clock one film frame at a time, so a slow machine
+// records the same film. --still takes the first and last frame only, small, to judge the framing.
+const { chromium } = require("playwright");
+const { mkdirSync } = require("node:fs");
+const { join } = require("node:path");
+
+const BASE = process.env.LANTERNFALL_URL ?? "http://localhost:8787";
+const FPS = 24;
+// x, y: the tile looked at; h: how high over it; d: how far off; pitch and yaw in degrees; right: how far the subject stands
+// right of centre (share of the width). `to` is where the move ends.
+const SHOTS = {
+  dock: { part: 1, piece: "8-9", sec: 5, from: { x: 51.5, y: 103.5, h: 1.6, d: 11, pitch: 6, yaw: 46, right: 0.16 }, to: { d: 8.5, yaw: 34 } },
+  village: { part: 1, piece: "8-9", sec: 5, from: { x: 62, y: 84, h: 1.6, d: 34, pitch: 13, yaw: 28, right: 0.1 }, to: { d: 28, yaw: 18 } },
+  brazier: { part: 1, piece: "6", sec: 5, from: { x: 18.5, y: 18.5, h: 2.2, d: 13, pitch: 8, yaw: 34, right: 0.14 }, to: { d: 10, yaw: 46 } },
+  ship: { part: 1, piece: "10", sec: 5, from: { x: 37.5, y: 33, h: 1.8, d: 12, pitch: 7, yaw: 38, right: 0.14 }, to: { d: 9.5, yaw: 26 } },
+  shipwide: { part: 1, piece: "10", sec: 5, from: { x: 37.5, y: 30, h: 1.5, d: 40, pitch: 13, yaw: 34, right: 0.12 }, to: { d: 33, yaw: 24 } },
+  wreck: { part: 2, piece: "1", sec: 5, from: { x: 15.5, y: 14.5, h: 1.6, d: 11, pitch: 8, yaw: 20, right: 0.16 }, to: { d: 8.5, yaw: 8 } },
+  gate: { part: 2, piece: "border", sec: 5, from: { x: 26.5, y: 5.5, h: 1.5, d: 11, pitch: 7, yaw: 12, right: 0.14 }, to: { d: 8.5, yaw: 0 } },
+  street: { part: 2, piece: "8", sec: 5, from: { x: 74.5, y: 49.5, h: 1.2, d: 11, pitch: 10, yaw: 36, right: 0.14 }, to: { d: 8.5, yaw: 24 } },
+  road: { part: 2, piece: "dw4", sec: 5, from: { x: 3.5, y: 26.5, h: 1.4, d: 12, pitch: 5, yaw: 44, right: 0.16 }, to: { d: 9, yaw: 30 } },
+  yard: { part: 2, piece: "3", sec: 5, from: { x: 8.5, y: 13.5, h: 1.6, d: 15, pitch: 9, yaw: -58, right: 0.12 }, to: { d: 12, yaw: -50 } },
+};
+
+const args = process.argv.slice(2), still = args.includes("--still");
+const [out, ...names] = args.filter((a) => a !== "--still");
+
+/** In the page: the game's camera goes where window.shot says, and the markers a player needs are gone. */
+function takeOver() {
+  const lf = window.lanternfall, cam = lf.cam(), own = cam.update.bind(cam);
+  cam.update = () => {
+    own();
+    lf.scene()?.traverse((o) => {
+      if (o.isLine || o.geometry?.type === "RingGeometry") o.layers.set(31);
+    });
+    const s = window.shot, b = cam.board, t = cam.three;
+    if (!s || !b) return;
+    const x = s.x - b.width / 2, z = s.y - b.height / 2, up = (s.pitch * Math.PI) / 180, round = (s.yaw * Math.PI) / 180;
+    t.fov = s.fov ?? 35;
+    t.position.set(x + Math.sin(round) * Math.cos(up) * s.d, s.h + Math.sin(up) * s.d, z + Math.cos(round) * Math.cos(up) * s.d);
+    t.lookAt(x, s.h, z);
+    t.setViewOffset(cam.w, cam.h, -s.right * cam.w, 0, cam.w, cam.h);
+    t.updateProjectionMatrix();
+    t.updateMatrixWorld();
+  };
+}
+
+(async () => {
+  mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio"] });
+  for (const name of names.length ? names : Object.keys(SHOTS)) {
+    const { part, piece, sec, from, to } = SHOTS[name];
+    const context = await browser.newContext({ viewport: still ? { width: 800, height: 450 } : { width: 1280, height: 720 } });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => console.error(name, "page error:", e.message));
+    await page.clock.install();
+    await page.addInitScript(([part, piece]) => {
+      if (part === 2) localStorage.setItem("lanternfall.part1", JSON.stringify({ far: "11", done: true }));
+      localStorage.setItem(`lanternfall.part${part}`, JSON.stringify({ at: piece, far: piece }));
+      localStorage.setItem("lanternfall.lastPart", String(part));
+    }, [part, piece]);
+    await page.goto(`${BASE}/full?nostills&noalarm`);
+    await page.click("#hub-story");
+    await page.waitForTimeout(900);
+    await page.click(".sm-play");
+    await page.waitForFunction(() => window.lanternfall.room()?.phase === "playing", null, { timeout: 60000 });
+    await page.addStyleTag({ content: "body * { visibility: hidden !important; } #board { visibility: visible !important; } #play::after { display: none !important; }" });
+    await page.evaluate(takeOver);
+    const at = (k) => page.evaluate(([a, b, k]) => (window.shot = Object.fromEntries(Object.entries({ right: 0, ...a }).map(([n, v]) => [n, v + ((b[n] ?? v) - v) * k]))), [from, to, k]);
+    await at(0);
+    // The last models and textures: until nothing has been on its way for a while.
+    for (let quiet = 0, tries = 0; quiet < 8 && tries < 80; tries++) {
+      quiet = (await page.evaluate(() => window.lanternfall.loading())) ? 0 : quiet + 1;
+      await page.waitForTimeout(500);
+    }
+    await page.waitForTimeout(3000);
+    if (still) {
+      for (const k of [0, 1]) {
+        await at(k);
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: join(out, `${name}-${k}.png`) });
+      }
+    } else {
+      await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 4000)); // (ahead of a slow frame)
+      const n = FPS * sec;
+      for (let f = 0; f < n; f++) {
+        await at(f / (n - 1));
+        await page.clock.runFor(f % 3 === 2 ? 41 : 42);
+        await page.screenshot({ path: join(out, `${name}-${String(f).padStart(4, "0")}.jpg`), type: "jpeg", quality: 95 });
+      }
+    }
+    console.log("filmed", name);
+    await context.close();
+  }
+  await browser.close();
+})();

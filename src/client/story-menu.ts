@@ -31,14 +31,10 @@ const FADE_MS = 380;
 export type Lamp = "ready" | "way" | "done" | "off";
 export const lampOf = (s: PartSave | null): Lamp => (!s ? "off" : s.done ? "done" : s.at >= 0 ? "way" : "ready");
 
-// The three lanterns burn as their parts are named: sticks just catching, a full blaze, and ash with its last embers.
-const FIRES = [
-  `<path class="stick" d="M20 60 40 54M20 54 40 60"/><path class="fire" d="M30 56C23 52 26 45 31 38 34 45 38 51 30 56Z"/>`,
-  `<path class="fire" d="M30 63C16 63 14 50 20 41 21 45 23 47 25 46 22 38 28 34 28 27 35 32 35 39 37 43 39 42 40 39 40 37 46 46 45 63 30 63Z"/><path class="core" d="M30 62C22 60 25 52 30 45 35 52 38 60 30 62Z"/>`,
-  `<path class="ash" d="M15 60Q20 52 26 53 31 48 36 53 41 53 45 60Q30 68 15 60Z"/><path class="smoke" d="M30 48C26 43 34 40 30 34"/><path class="fire" d="M23 59a2 2 0 1 0 4 0a2 2 0 1 0-4 0M32 57a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0"/>`,
-];
-const lamp = (n: number) => `<svg viewBox="0 0 60 84" aria-hidden="true"><g stroke="#120b1a" stroke-width="2.5" stroke-linejoin="round"><circle class="wire" cx="30" cy="8" r="6"/><path class="brass" d="M16 26 30 13 44 26Z"/><circle class="glass" cx="30" cy="46" r="20"/><g class="burn" stroke="none">${FIRES[n]}</g><path class="wire thin" d="M22 46a8 20 0 1 0 16 0a8 20 0 1 0-16 0"/><circle class="wire" cx="30" cy="46" r="20"/><path class="brass" d="M18 65H42L46 74H14Z"/></g></svg>`;
-const ROPE = `<svg class="sm-rope" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 40 100 0"/><path d="M0 0Q50 40 100 0"/></svg>`;
+// A lantern from the story's own props for each part, pictured from its 3D model: Lumi's for Kindling, the ship's lamp for Blaze
+// and the shuttered one for Ash. Each is there twice, cold and burning; the style sheet brings the light up.
+const lamp = (n: number) => ["", "-lit"].map((lit) => `<img class="${lit ? "lit" : "cold"}" src="menu/lamp-${PART_NAMES[n]!.toLowerCase()}${lit}.webp" alt="" draggable="false">`).join("");
+const ROPE = `<svg class="sm-rope" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${`<path d="M0 0Q50 40 100 0"/>`.repeat(3)}</svg>`;
 
 let start: ((part: Part, piece: number) => void) | null = null;
 let busy = () => false;
@@ -85,7 +81,7 @@ function draw() {
   all(".sm-tick").forEach((t, i) => (t.dataset.s = lamps[i] ?? "off"));
   all(".sm-arc").forEach((b, i) => (b.classList.toggle("on", i === arc), b.setAttribute("aria-pressed", String(i === arc))));
   $(".sm-head").textContent = ARC_NAMES[arc]!;
-  $(".sm-where").textContent = mode === "sure" ? "" : `Part ${(sel % 3) + 1}`;
+  $(".sm-where").textContent = mode === "sure" ? "" : `Part ${["One", "Two", "Three"][sel % 3]}`;
   $(".sm-title").textContent = mode === "sure" ? "Start Anew?" : PART_NAMES[sel % 3]!;
   $(".sm-line").textContent =
     mode === "sure" ? `You'll leave your place in ${PART_NAMES[go!.part - 1]}, ${place}. The chapters you've reached stay open.` : !open ? "Still to come. This part is still being made." : sel === 1 && !now.parts[0].done ? UNTOLD : LINES[sel]!;
@@ -116,6 +112,16 @@ function draw() {
     void scenes[want]!.offsetWidth;
     scenes[want]!.classList.add("on");
   }
+  roll();
+}
+
+/** Only the film on show runs, and only while the screen is up. With less motion asked for, its first picture stands. */
+function roll() {
+  const up = storyMenuOpen() && !still() && !document.hidden;
+  root.querySelectorAll("video").forEach((v) => {
+    if (up && v.parentElement!.classList.contains("on")) v.paused && v.play().catch(() => {});
+    else if (!v.paused) v.pause();
+  });
 }
 
 /** The buttons under the part's name, as the arrow keys go through them. */
@@ -156,6 +162,7 @@ function play(part: Part, piece: number, anew = false) {
       start!(part, piece);
     } finally {
       starting = false;
+      roll();
       black.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, delay: ms / 3, easing: "ease-out", fill: "both" }).onfinish = () => black.remove();
     }
   }, ms);
@@ -252,9 +259,8 @@ export function initStoryMenu(startAt: (part: Part, piece: number) => void, play
   root.classList.toggle("one", !many);
   root.style.setProperty("--arcs", String(ARCS.length));
   root.innerHTML = `
-    <div class="sm-scene s1"><img src="story/sendoff-01.webp" alt=""></div>
-    <div class="sm-scene s2"><img src="story/part2-den-e2-v1.webp" alt=""></div>
-    <div class="sm-scene s3"><img src="story/kindling-cloud-2.webp" alt=""></div>
+    ${["kindling", "blaze"].map((n) => `<div class="sm-scene"><video src="menu/story-${n}.mp4" poster="menu/story-${n}.webp" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div>`).join("")}
+    <div class="sm-scene"><img src="menu/story-ash.webp" alt=""></div>
     <div class="sm-shade"></div><div class="sm-dim"></div>
     <button class="sm-text sm-back">← Back</button>
     <h1 class="sm-head"></h1>
@@ -279,13 +285,14 @@ export function initStoryMenu(startAt: (part: Part, piece: number) => void, play
   $(".sm-over").onclick = () => play(1, 0, true);
   $(".sm-back").onclick = goBack;
   // The runs and the testing panel are the old menu's list, still under this screen.
-  if (toolsOn()) $(".sm-tools").onclick = () => ((toolsUp = true), root.classList.add("v-off"));
+  if (toolsOn()) $(".sm-tools").onclick = () => ((toolsUp = true), root.classList.add("v-off"), roll());
   swipes();
+  document.addEventListener("visibilitychange", roll);
   window.addEventListener("keydown", keys);
   window.addEventListener("popstate", () => storyMenuOpen() && back());
   onMenu((v) => {
     toolsUp = false;
-    if (v !== "story") return;
+    if (v !== "story") return roll();
     step("front");
     syncStoryMenu();
   });
