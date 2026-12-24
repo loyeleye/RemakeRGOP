@@ -33,10 +33,10 @@ export const FILMS = {
   /** Rook comes in at the crew's gate (Ladi, 24 Dec: film for the big moments, face panels elsewhere). */
   "camp-welcome": {
     src: "camp-welcome",
-    sec: 8,
+    sec: 11.3,
     lines: [
       { at: 0.3, who: outrider!.who, text: outrider!.text },
-      { at: 8.6, who: rook!.who, text: rook!.text, panel: true, mood: "warm" },
+      { at: 8.2, who: rook!.who, text: rook!.text, panel: true, mood: "warm" },
     ],
   },
   /**
