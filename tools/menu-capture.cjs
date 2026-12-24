@@ -101,11 +101,12 @@ const SHOTS = {
       };
     } },
     // Then a shot of real play for each type of match (Ladi, 24 Dec), out of rounds between bots.
-    // Timed, Score and Last Light look alike on the island: wisps pulled home to the brazier. This stretch keeps all four
-    // lamplighters clear of the brazier and of each other, so that every pull has someone at the end of it (Ladi, 24 Dec).
-    { round: { shrine: "tidepool-tide", seed: 27, each: 2, ticks: 115, opts: { golden: true }, flames: ["amber", "frost"] }, from: 103, seconds: 4.5, light: { ...PLAY, exposure: 0.8 }, frame: (_, t) => {
-      const a = (7 * Math.PI) / 6 + 0.012 * t, s = Math.sin(a), c = Math.cos(a), far = 11 - 0.12 * t;
-      return { live: [17, 14], pos: [far * s + 0.5 * c, 7.4, far * c - 0.5 * s], look: [-2.6 * c, 0.3, 2.6 * s], fov: 42 };
+    // Timed, Score and Last Light look alike on the island: wisps pulled home to the brazier. In this stretch the four stand
+    // square round it, two near and two on the far side, and the camera is high enough to see them all (Ladi, 24 Dec).
+    // The water is dark, as at night: by day it is so bright that the far flames can hardly be seen against it (Ladi, 24 Dec).
+    { round: { shrine: "tidepool-tide", seed: 24, each: 2, ticks: 57, opts: { golden: true }, flames: ["amber", "frost"] }, from: 45, seconds: 4.5, light: { ...PLAY, exposure: 0.8 }, frame: (_, t) => {
+      const a = (50 * Math.PI) / 180 + 0.012 * (t - 2.2), s = Math.sin(a), c = Math.cos(a), far = 9.6 - 0.1 * t;
+      return { water: "#5a68a4", live: [17, 14], pos: [far * s, 9.4 - 0.08 * t, far * c], look: [-2.5 * c, 0.3, 2.5 * s], fov: 40 };
     } },
     // Bonfire: wisps are pulled into the ring of fire, and it scores the ones it holds.
     { round: { shrine: "misty-moor", seed: 2, each: 2, ticks: 60, opts: { bonfire: true } }, from: 9, seconds: 4.5, light: PLAY, frame: (_, t) => (
