@@ -27,8 +27,71 @@ const SHOTS = {
   yard: { part: 2, piece: "3", sec: 5, from: { x: 8.5, y: 13.5, h: 1.6, d: 15, pitch: 9, yaw: -58, right: 0.12 }, to: { d: 12, yaw: -50 } },
 };
 
+// How the figure nearest the tile looked at holds itself, on top of its own clip: degrees each bone is turned, as
+// [forward, turned to its left, leaning to its left], at each moment of the shot (0 to 1).
+const ACTS = {
+  // Rook where he landed: bowed over his staff with a breath going through him, then his head comes up to the sky he fell from.
+  wreck: [
+    [0, { spine: [13, 0, 3], chest: [16, 0, 3], neck: [18, 0, 0], head: [22, 8, 5], upperArm_L: [-14, 0, 0] }],
+    [0.2, { spine: [10, 0, 3], chest: [11, 0, 2], neck: [18, 0, 0], head: [21, 8, 5], upperArm_L: [-12, 0, 0] }],
+    [0.42, { spine: [14, 0, 3], chest: [17, 0, 3], neck: [18, 0, 0], head: [22, 6, 4], upperArm_L: [-14, 0, 0] }],
+    [0.78, { spine: [2, 0, 0], chest: [-4, 0, 0], neck: [-14, -4, 0], head: [-20, -10, -4], upperArm_L: [2, 0, 0] }],
+    [1, { spine: [1, 0, 0], chest: [-6, 0, 0], neck: [-15, -4, 0], head: [-22, -12, -4], upperArm_L: [2, 0, 0] }],
+  ],
+};
+
 const args = process.argv.slice(2), still = args.includes("--still");
 const [out, ...names] = args.filter((a) => a !== "--still");
+
+/** In the page: turns the bones of the figure nearest the shot's tile by window.pose, after its own clip has moved them. */
+function act() {
+  const scene = window.lanternfall.scene(), board = window.lanternfall.cam().board, own = scene.updateMatrixWorld;
+  const V = scene.position.constructor, Q = scene.quaternion.constructor, set = new Map();
+  let bones = null, body = null;
+  const find = () => {
+    const x = window.shot.x - board.width / 2, z = window.shot.y - board.height / 2, p = new V();
+    let near = 3;
+    scene.traverse((o) => {
+      if (o.name !== "hips") return;
+      o.getWorldPosition(p);
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (d >= near) return;
+      near = d;
+      body = o.parent;
+      bones = {};
+      body.traverse((b) => (bones[b.name] = b));
+    });
+  };
+  scene.updateMatrixWorld = function (force) {
+    if (!bones) find();
+    if (bones && window.pose) {
+      // The clip may leave a bone alone: start from where it was before last time, not from last time's turn.
+      for (const [b, { was, got }] of set) if (b.quaternion.equals(got)) b.quaternion.copy(was);
+      const face = body.getWorldQuaternion(new Q());
+      const turn = (n, axis, deg) => {
+        const up = bones[n].parent.getWorldQuaternion(new Q());
+        const a = axis.clone().applyQuaternion(face).applyQuaternion(up.invert());
+        bones[n].quaternion.premultiply(new Q().setFromAxisAngle(a, (deg * Math.PI) / 180));
+      };
+      for (const [n, [fwd, left, lean]] of Object.entries(window.pose)) {
+        if (!bones[n]) continue;
+        const was = bones[n].quaternion.clone();
+        turn(n, new V(0, 0, 1), -lean);
+        turn(n, new V(0, 1, 0), left);
+        turn(n, new V(1, 0, 0), fwd);
+        set.set(bones[n], { was, got: bones[n].quaternion.clone() });
+      }
+    }
+    return own.call(this, force);
+  };
+}
+
+/** The pose k of the way through an act, eased from one moment to the next. */
+function poseAt(keys, k) {
+  const i = Math.max(1, keys.findIndex(([t]) => t >= k)), [t0, a] = keys[i - 1], [t1, b] = keys[i];
+  const u = Math.min(1, Math.max(0, (k - t0) / (t1 - t0))), e = u * u * (3 - 2 * u);
+  return Object.fromEntries(Object.keys(a).map((n) => [n, a[n].map((v, j) => v + (b[n][j] - v) * e)]));
+}
 
 /** In the page: the game's camera goes where window.shot says, and the markers a player needs are gone. */
 function takeOver() {
@@ -71,7 +134,8 @@ function takeOver() {
     await page.waitForFunction(() => window.lanternfall.room()?.phase === "playing", null, { timeout: 60000 });
     await page.addStyleTag({ content: "body * { visibility: hidden !important; } #board { visibility: visible !important; } #play::after { display: none !important; }" });
     await page.evaluate(takeOver);
-    const at = (k) => page.evaluate(([a, b, k]) => (window.shot = Object.fromEntries(Object.entries({ right: 0, ...a }).map(([n, v]) => [n, v + ((b[n] ?? v) - v) * k]))), [from, to, k]);
+    if (ACTS[name]) await page.evaluate(act);
+    const at = (k) => page.evaluate(([a, b, k, pose]) => (window.pose = pose, window.shot = Object.fromEntries(Object.entries({ right: 0, ...a }).map(([n, v]) => [n, v + ((b[n] ?? v) - v) * k]))), [from, to, k, ACTS[name] && poseAt(ACTS[name], k)]);
     await at(0);
     // The last models and textures: until nothing has been on its way for a while.
     for (let quiet = 0, tries = 0; quiet < 8 && tries < 80; tries++) {
@@ -80,7 +144,7 @@ function takeOver() {
     }
     await page.waitForTimeout(3000);
     if (still) {
-      for (const k of [0, 1]) {
+      for (const k of ACTS[name] ? [0, 0.42, 1] : [0, 1]) {
         await at(k);
         await page.waitForTimeout(1200);
         await page.screenshot({ path: join(out, `${name}-${k}.png`) });
