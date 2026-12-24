@@ -21,6 +21,10 @@ export default {
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
     }
     if (url.pathname.startsWith("/reel/") && url.pathname.endsWith(".mp4")) return reelClip(req, env);
+    // The full game's link (client/menus.ts): the same page, opened at /full. /full/ would load the page's
+    // files from /full/…, so it redirects to /full.
+    if (url.pathname === "/full/") return Response.redirect(new URL(`/full${url.search}`, url).toString(), 301);
+    if (url.pathname === "/full") return env.ASSETS.fetch(new Request(new URL(`/${url.search}`, url), req));
     return env.ASSETS.fetch(req);
   },
 };

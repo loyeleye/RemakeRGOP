@@ -19,35 +19,45 @@
       <div class="pips" id="pips" aria-hidden="true"></div>
     </div>
     <div class="menu">
-      <input id="name" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
-      <button id="create" class="big">Create a room</button>
-      <form id="join-form" class="joinrow">
+      <!-- The full game (/full, or ?full) opens on these three; the multiplayer link (/) never shows them. See client/menus.ts. -->
+      <div class="hub" data-v="hub">
+        <button id="hub-story" class="big">Story Mode</button>
+        <button id="hub-mp" class="big">Multiplayer</button>
+        <button id="hub-shop" class="big">Shop</button>
+      </div>
+      <div class="shop-panel" data-v="shop">
+        <h3>Shop</h3>
+        <p class="hint">Coming soon.</p>
+      </div>
+      <input id="name" data-v="mp story" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
+      <button id="create" data-v="mp" class="big">Create a room</button>
+      <form id="join-form" data-v="mp" class="joinrow">
         <span class="lead">or join room</span>
         <input id="code" class="codefield" maxlength="4" placeholder="····" autocapitalize="characters" autocomplete="off" aria-label="Room code" />
         <button type="submit" class="ghost">Join</button>
       </form>
-      <button id="practice" class="ghost">Practice alone</button>
-      <div class="chain-row"><button id="part1" class="big">Play Part 1</button><button id="part1-again" class="ghost" hidden>Start again</button></div>
-      <div class="chain-row"><button id="part2" class="big">Play Part 2</button><button id="part2-again" class="ghost" hidden>Start again</button></div>
-      <button id="story" class="ghost">Story: the Grand Kindling <span class="soon">prototype</span></button>
-      <button id="story2" class="ghost">Story: Lumi's lesson <span class="soon">prototype</span></button>
-      <button id="story3" class="ghost">Story: Granny's game <span class="soon">prototype</span></button>
-      <button id="story4" class="ghost">Story: A job <span class="soon">prototype</span></button>
-      <button id="story5" class="ghost">Story: The race <span class="soon">prototype</span></button>
-      <button id="story6" class="ghost">Story: The dying brazier <span class="soon">prototype</span></button>
-      <button id="story8" class="ghost">Story: A harder job <span class="soon">prototype</span></button>
-      <button id="story9" class="ghost">Story: The rescue <span class="soon">prototype</span></button>
-      <button id="story10" class="ghost">Story: The ship home <span class="soon">prototype</span></button>
-      <button id="story-o1" class="ghost">Optional: Granny's rematch <span class="soon">prototype</span></button>
-      <button id="story-o2" class="ghost">Optional: Lumi's lesson with Kes <span class="soon">prototype</span></button>
-      <button id="story-o3a" class="ghost">Optional: Moss Hollow <span class="soon">prototype</span></button>
-      <button id="story-o3b" class="ghost">Optional: Tidepool Steps <span class="soon">prototype</span></button>
-      <button id="story-o3c" class="ghost">Optional: Kes's rematch on the Fell <span class="soon">prototype</span></button>
-      <button id="story-p2fight" class="ghost">Part 2: the offspring fight, runs 3 and 4 <span class="soon">prototype</span></button>
-      <button id="story-continue" class="ghost">Story: start</button>
-      <button id="story-pond" class="ghost">Story: the pond, between runs <span class="soon">test</span></button>
+      <button id="practice" data-v="mp" class="ghost">Practice alone</button>
+      <div class="chain-row" data-v="story"><button id="part1" class="big">Play Part 1</button><button id="part1-again" class="ghost" hidden>Start again</button></div>
+      <div class="chain-row" data-v="story"><button id="part2" class="big">Play Part 2</button><button id="part2-again" class="ghost" hidden>Start again</button></div>
+      <button id="story" data-v="story" class="ghost">Story: the Grand Kindling <span class="soon">prototype</span></button>
+      <button id="story2" data-v="story" class="ghost">Story: Lumi's lesson <span class="soon">prototype</span></button>
+      <button id="story3" data-v="story" class="ghost">Story: Granny's game <span class="soon">prototype</span></button>
+      <button id="story4" data-v="story" class="ghost">Story: A job <span class="soon">prototype</span></button>
+      <button id="story5" data-v="story" class="ghost">Story: The race <span class="soon">prototype</span></button>
+      <button id="story6" data-v="story" class="ghost">Story: The dying brazier <span class="soon">prototype</span></button>
+      <button id="story8" data-v="story" class="ghost">Story: A harder job <span class="soon">prototype</span></button>
+      <button id="story9" data-v="story" class="ghost">Story: The rescue <span class="soon">prototype</span></button>
+      <button id="story10" data-v="story" class="ghost">Story: The ship home <span class="soon">prototype</span></button>
+      <button id="story-o1" data-v="story" class="ghost">Optional: Granny's rematch <span class="soon">prototype</span></button>
+      <button id="story-o2" data-v="story" class="ghost">Optional: Lumi's lesson with Kes <span class="soon">prototype</span></button>
+      <button id="story-o3a" data-v="story" class="ghost">Optional: Moss Hollow <span class="soon">prototype</span></button>
+      <button id="story-o3b" data-v="story" class="ghost">Optional: Tidepool Steps <span class="soon">prototype</span></button>
+      <button id="story-o3c" data-v="story" class="ghost">Optional: Kes's rematch on the Fell <span class="soon">prototype</span></button>
+      <button id="story-p2fight" data-v="story" class="ghost">Part 2: the offspring fight, runs 3 and 4 <span class="soon">prototype</span></button>
+      <button id="story-continue" data-v="story" class="ghost">Story: start</button>
+      <button id="story-pond" data-v="story" class="ghost">Story: the pond, between runs <span class="soon">test</span></button>
       <!-- Testing: built from OPTIONS in src/client/testing.ts, which adds the run sections into #t-runs. -->
-      <details class="how testing" id="progress">
+      <details class="how testing" id="progress" data-v="story">
         <summary>Testing <span class="soon">for testers</span></summary>
         <div class="t-body">
           <p class="t-intro">Every option the page can be opened with. Set them here, then press Apply to reload with them, or copy the link.</p>
@@ -77,7 +87,8 @@
           </div>
         </div>
       </details>
-      <details class="how">
+      <button id="hub-back" class="ghost small hub-back" data-v="story mp shop" data-full-only>← Back</button>
+      <details class="how" data-v="mp">
         <summary>How to play</summary>
         <ul>
           <li>The shrine runs on a clock: every 0.6 s is one <b>tick</b>. A round is 200 ticks.</li>
