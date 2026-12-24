@@ -3870,3 +3870,5 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 
 **23 Dec, by 6:11 PM: Kindling teaser ruled [L, decision card in the Story Mode menu thread]:** "Rook pulls the light that keeps the islands warm. Tonight his daughter wants to learn how." It is in the menu (PR 97). Still [D], in the menu as drafts: the Blaze line "No ferry runs below the cloud. Rook walks, and keeps his light small." and my chapter titles.
 
+**23 Dec, 6:11 PM: Kindling teaser trimmed [L]:** "Remove the \"how\"". The ruled line is now "Rook pulls the light that keeps the islands warm. Tonight his daughter wants to learn." PR 97 has it.
+
