@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Cuts the Story Mode menu's Blaze film: Rook's body in each place, with his face coming up over the first two cuts.
-The last place, where the nightshades close in on him, has none: more than two close-ups looks like a trick (Ladi, 24 Dec).
+"""Cuts the Story Mode menu's Blaze film: the wreck, the crew's camp gate and the city street, with Rook's face coming up
+over the two cuts between them. More than two close-ups looks like a trick (Ladi, 24 Dec).
 
     python3 tools/story-menu-cut-blaze.py <takes folder> [--still out.jpg]
 
-The takes folder holds numbered .jpg frames: rise/, wreck/ and gate/ (the HD film shots, 24 a second) and
-gatehd-0001.jpg... and streethd-0001.jpg... (tools/story-menu-capture.cjs with --rook, the HD model in the game's own maps).
+The takes folder holds numbered .jpg frames: rise/, crew/, wreck/ and gate/ (the HD film shots, 24 a second) and
+streethd-0001.jpg... (tools/story-menu-capture.cjs with --rook, the HD model in the game's own map).
 Writes public/menu/story-blaze.mp4 and its first frame as a .webp. --still writes a contact sheet instead, to judge the look.
 """
 import glob, os, subprocess, sys
+from functools import partial
 from importlib import util
+from multiprocessing import Pool
 
 import numpy as np
 from PIL import Image, ImageChops, ImageFilter
@@ -21,10 +23,10 @@ C = util.module_from_spec(spec)
 spec.loader.exec_module(C)
 W, H, FPS = C.W, C.H, C.FPS
 
-TOTAL = 19.6  # seconds; the film loops, so times before 0 and after TOTAL wrap round
+TOTAL = 21.7  # seconds; the film loops, so times before 0 and after TOTAL wrap round
 START = 2.0  # where the loop begins, so the poster is Rook getting up with no face over him
-PLACES = [("rise/*", 1.12, -0.6, 5.6), ("gatehd-[0-9]*", 0.95, 5.2, 12.3), ("streethd-[0-9]*", 1.05, 11.9, 19.7)]  # frames, light, from, to
-FACES = [("wreck/*", 4.6, 8.4), ("gate/*", 10.8, 14.4)]
+PLACES = [("rise/*", 1.12, -0.6, 6.0), ("crew/*", 1.4, 5.6, 13.0), ("streethd-[0-9]*", 1.05, 12.6, 21.8)]  # frames, light, from, to
+FACES = [("wreck/*", 3.3, 6.7), ("gate/*", 11.7, 14.9)]
 SLIDE = 230  # his face sits left of the menu's middle in the takes
 
 r = np.hypot((C.xx - W * 0.66) / (W * 0.42), (C.yy - H * 0.46) / (H * 0.86))
@@ -66,9 +68,25 @@ OPEN = [round(255 * min(1, (v / 255) ** 0.72 * 1.12)) for v in range(256)] * 3
 FOOT = Image.fromarray((np.clip((H - UP - C.yy) / 90, 0, 1) * 255).astype("u1"))
 
 
+LOW = Image.fromarray((((C.yy > 540) & (C.xx > W * 0.35)) * 255).astype("u1"))
+
+
 def street(im):
+    # Crumbs of the nightshades' ragged edges, by their legs: dark specks on the lit ground.
+    im = Image.composite(im.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(11)), im, LOW)
     im = im.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, UP), Image.BILINEAR).point(OPEN)
     return Image.composite(im, Image.new("RGB", (W, H)), FOOT)
+
+
+def crew(im, k, first):
+    """The camp gate, moved right so Outrider stays clear of the menu's words. The gap is the wall and sky of the first
+    frame, before anyone reaches over them, mirrored on and soft."""
+    by = round(120 + 130 * float(soft(np.float32(k), 0.35, 0.8)))
+    out = Image.new("RGB", (W, H))
+    out.paste(first.crop((0, 0, by + 40, H)).transpose(Image.FLIP_LEFT_RIGHT).filter(ImageFilter.GaussianBlur(5)), (0, 0))
+    seam = Image.fromarray(np.repeat((soft(np.arange(W, dtype="f4"), 0, 40) * 255).astype("u1")[None], H, 0))
+    out.paste(im, (by, 0), seam)
+    return out
 
 
 def at(t, a, b):
@@ -90,6 +108,8 @@ def frame(t, places, faces):
             im = load(f[i])
             if name == "rise/*":
                 im = cloud(im, i, load(f[0]))
+            if name == "crew/*":
+                im = crew(im, i / len(f), load(f[0]))
             if name.startswith("street"):
                 im = street(im)
             out += C.grade(im, light, 0.08) * ramp(u, a, b, 0.4)
@@ -110,17 +130,17 @@ if __name__ == "__main__":
     if "--still" in sys.argv:
         c = Image.new("RGB", (1920, 1080))
         for k in range(9):
-            c.paste(frame(k * TOTAL / 9, *takes).resize((636, 357)), (k % 3 * 640, k // 3 * 360))
+            c.paste(frame([1.5, 5.2, 7.4, 9, 11, 13.2, 15.9, 17.4, 21][k], *takes).resize((636, 357)), (k % 3 * 640, k // 3 * 360))
         c.save(sys.argv[sys.argv.index("--still") + 1], quality=88)
         sys.exit()
     out = os.path.join(HERE, "../public/menu/story-blaze")
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "noise=alls=4:allf=t",
                            "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out + ".mp4"], stdin=subprocess.PIPE)
-    for i in range(int(TOTAL * FPS)):
-        im = frame((START + i / FPS) % TOTAL, *takes)
-        if i == 0:
-            im.save(out + ".webp", quality=80, method=6)
-        ff.stdin.write(im.tobytes())
+    with Pool() as pool:
+        for i, im in enumerate(pool.imap(partial(frame, places=takes[0], faces=takes[1]), [(START + i / FPS) % TOTAL for i in range(int(TOTAL * FPS))])):
+            if i == 0:
+                im.save(out + ".webp", quality=80, method=6)
+            ff.stdin.write(im.tobytes())
     ff.stdin.close()
     if ff.wait():
         sys.exit("ffmpeg failed")

@@ -155,4 +155,6 @@ body.backdrop[data-menu="story"] .menu-music { top: max(14px, env(safe-area-inse
   .sm-arcs { bottom: max(0px, calc(env(safe-area-inset-bottom) - 12px)); } #story-menu .sm-arc { font-size: 17px; }
 }
 @media (max-height: 560px) and (orientation: landscape) { #story-menu.one { --lamp: 38px; --sag: 9px; --row: 126px; } .listing.one .sm-words { bottom: 132px; } }
+/* Lower still (a small phone held sideways with its browser bars): "Part Two" goes, the lantern already says which. */
+@media (max-height: 389px) and (orientation: landscape) { .sm-words { top: 42px; gap: 0; } .sm-where { display: none; } .sm-title { font-size: 28px; line-height: 1; } }
 @media (prefers-reduced-motion: reduce) { #story-menu, #story-menu * { transition: none !important; animation: none !important; } }

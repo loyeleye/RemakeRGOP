@@ -28,7 +28,7 @@ const SHOTS = {
   // The same places closer in, for a figure who can stand it (--rook).
   wreckhd: { part: 2, piece: "1", sec: 5, from: { x: 15.5, y: 14.5, h: 1.05, d: 6.4, pitch: 4, yaw: 24, right: 0.16 }, to: { d: 4.9, yaw: 12 } },
   gatehd: { part: 2, piece: "border", sec: 5, from: { x: 26.5, y: 5.5, h: 1.05, d: 7, pitch: 4, yaw: 30, right: 0.14 }, to: { d: 5.6, yaw: 21 } },
-  streethd: { part: 2, piece: "8", sec: 7.8, from: { x: 74.5, y: 49.5, h: 1.15, d: 8.4, pitch: 7, yaw: 40, right: 0.14 }, to: { d: 7.4, yaw: 36 } },
+  streethd: { part: 2, piece: "8", sec: 9.2, from: { x: 74.8, y: 49.6, h: 1.3, d: 9.4, pitch: 9, yaw: 9, right: 0.13, near: 3.6 }, to: { y: 49, d: 8.8, yaw: 7 } },
   yard: { part: 2, piece: "3", sec: 5, from: { x: 8.5, y: 13.5, h: 1.6, d: 15, pitch: 9, yaw: -58, right: 0.12 }, to: { d: 12, yaw: -50 } },
 };
 
@@ -52,26 +52,17 @@ ACTS.gatehd = [
   [0.6, { hips: [0, 176, 0], spine: [5, 0, 0], chest: [7, 4, 0], neck: [2, 8, 0], head: [-1, 18, 0] }],
   [1, { hips: [0, 176, 0], spine: [2, 0, 0], chest: [2, -2, 0], neck: [2, -6, 0], head: [0, 2, 0] }],
 ];
-// Alone in the city, his back to us: he stands with his small light, hears something, and goes still.
-ACTS.streethd = [
-  [0, { hips: [0, -104, 0], spine: [5, 0, 0], chest: [8, 0, 0], neck: [4, 0, 0], head: [6, 0, 0] }],
-  [0.4, { hips: [0, -104, 0], spine: [5, 0, 0], chest: [8, 0, 0], neck: [4, 0, 0], head: [6, 0, 0] }],
-  [0.62, { hips: [0, -104, 0], spine: [2, 0, 0], chest: [3, 0, 0], neck: [0, 6, 0], head: [0, 16, 0] }],
-  [1, { hips: [0, -104, 0], spine: [2, 0, 0], chest: [3, 0, 0], neck: [0, 8, 0], head: [0, 20, 0] }],
-];
-// What closes in on him. A street lamp beside him is running dry; his own light is covered. A nightshade never walks (Ladi,
-// 8 Dec: "they teleport"): the lamp dips, and when it is back they are nearer, always outside its light. `lamp` and each
-// stand are [how far behind him, how far to his right] and, for a nightshade, how tall; a stand holds from its second on.
+// The city street, staged by Ladi (24 Dec): his back to us, Rook walks from one street lamp towards the next, which stays lit.
+// The near lamp gutters and goes completely dark; only then are the nightshades there, beside it, their backs to us as well.
+// They never walk (Ladi, 8 Dec: "they teleport"): each fades in where it stands, nearer him than the last, short of the far
+// lamp's light. Places are tiles; `dark` is when the near lamp starts to fail and when it is out.
 const HAUNT = {
   streethd: {
-    lamp: [-0.5, 1.15],
-    dips: [[2.9, 0.4], [4.3, 0.45], [5.7, 0.6]],
-    stands: [
-      [0, []],
-      [2.9, [[4.7, -0.85, 2.0], [5.1, 0.72, 2.15]]],
-      [4.3, [[3.6, -1.05, 2.0], [3.9, 0.95, 2.15], [5.2, -0.8, 2.05]]],
-      [5.7, [[2.6, -1.0, 2.0], [2.9, 1.0, 2.15], [4.1, -1.35, 2.05], [4.7, 0.95, 1.95]]],
-    ],
+    walk: [[74.9, 52.4], [74.4, 47]],
+    lamp: [75.9, 52.4],
+    far: [73.6, 41.6],
+    dark: [2.8, 4.1],
+    stands: [[4.9, 76.7, 52.9, 2.1], [5.7, 74.7, 53.1, 2.0], [6.5, 73.5, 51.3, 2.05]],
   },
 };
 
@@ -142,68 +133,123 @@ function act() {
         o.userData.film = o.intensity *= 0.2;
       });
     }
-    if (bones && window.dim !== undefined) {
-      const h = bones.head.getWorldPosition(new V()), p = new V();
-      scene.traverse((o) => {
-        const glow = o.isSprite || o.geometry?.type === "SphereGeometry";
-        if ((!o.isPointLight && !glow) || o === window.ownLamp || o.getWorldPosition(p).distanceTo(h) > 2.6) return;
-        const held = glow ? o.material : o, key = glow ? "opacity" : "intensity", was = held.userData;
-        // The game may have set it again since: only then is what it holds a new full strength.
-        if (held[key] !== was.dimmed) was.full = held[key];
-        held[key] = was.dimmed = was.full * window.dim;
-        if (glow) held.transparent = true;
-      });
-    }
     return own.call(this, force);
   };
 }
 
-/** In the page: the game's own nightshades behind the figure, all facing it, and a lamp beside him running dry. */
+/** In the page: Rook on his walk, the lamp that fails, the lamp that holds, and the nightshades by the dark one. */
 async function haunt() {
-  const { T, GLTFLoader, MeshoptDecoder, clone } = window.film3, scene = window.lanternfall.scene(), load = (n) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/models/${n}.glb`), [g, post] = await Promise.all([load("nightshade"), load("six-hearths/lamp-post")]);
-  const box = new T.Box3().setFromObject(g.scene), tall = box.max.y - box.min.y, clip = g.animations.find((a) => a.name === "reach");
-  const all = Array.from({ length: 4 }, (_, i) => {
-    const root = clone(g.scene), mixer = new T.AnimationMixer(root), a = mixer.clipAction(clip);
+  const { T, GLTFLoader, MeshoptDecoder, clone } = window.film3, scene = window.lanternfall.scene(), board = window.lanternfall.cam().board;
+  const load = (n) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/models/${n}.glb`);
+  const [g, post, man] = await Promise.all([load("nightshade"), load("six-hearths/lamp-post"), load("rook")]);
+  const put = (o, x, y) => o.position.set(x - board.width / 2, 0, y - board.height / 2);
+  const size = (o) => new T.Box3().setFromObject(o), clip = (m, n) => m.animations.find((a) => a.name === n);
+
+  // The game's Rook makes way for one who walks; its own nightshades and passers-by are not in this story.
+  let own = null;
+  scene.traverse((o) => o.name === "hips" && o.parent.parent?.getObjectByName("rook") && (own = o));
+  while (own.parent !== scene && !own.getObjectByProperty("isSkinnedMesh", true)) own = own.parent;
+  const heads = [];
+  scene.traverse((o) => o.children.filter((c) => c.geometry?.type === "SphereGeometry").length > 2 && o !== scene && heads.push(o));
+  for (const o of heads) {
+    let body = o, n = 0;
+    o.parent.traverse((c) => c.isMesh && n++);
+    if (o.parent !== scene && n < 16) body = o.parent;
+    body.traverse((c) => c.layers.set(31));
+  }
+  const tall = own.getObjectByProperty("isSkinnedMesh", true), was = scene.updateMatrixWorld, p = new T.Vector3(), mine = new Set(), at = own.getWorldPosition(new T.Vector3());
+  scene.updateMatrixWorld = function (force) {
+    scene.traverse((o) => {
+      if (mine.has(o)) return;
+      if (o.isSkinnedMesh) o.visible = false;
+      else if (o.isPointLight || o.isSprite || o.geometry?.type === "SphereGeometry") {
+        if (o.getWorldPosition(p).setY(0).distanceTo(at) > 1.6) return;
+        if (o.isPointLight) o.intensity = 0;
+        else o.visible = false;
+      }
+    });
+    return was.call(this, force);
+  };
+  // How far a figure's lowest point, as it stands in its clip, is under its own origin (at scale 1).
+  const sunk = (o) => (o.updateMatrixWorld(true), new T.Box3().setFromObject(o, true).min.y / o.scale.y);
+  const add = (o) => (scene.add(o), o.traverse((c) => mine.add(c)), o);
+
+  const rook = clone(man.scene), step = new T.AnimationMixer(rook);
+  rook.scale.setScalar(size(tall).getSize(p).y / size(man.scene).getSize(new T.Vector3()).y);
+  rook.traverse((o) => o.isMesh && ((o.frustumCulled = false), (o.castShadow = true)));
+  step.clipAction(clip(man, "walk")).play();
+  // The edge of him, so he is still Rook when the lamp has gone.
+  const rim = new T.PointLight(0x7f9bff, 5, 5, 1.7);
+  add(rook);
+  add(rim);
+
+  const box = size(post.scene), k = 2.6 / (box.max.y - box.min.y);
+  const lamp = (color, reach) => {
+    const o = new T.Group(), body = post.scene.clone(), fire = new T.PointLight(color, 1, reach, 1.35), parts = [];
+    body.scale.setScalar(k);
+    body.position.y = -box.min.y * k;
+    body.traverse((m) => {
+      if (!m.isMesh) return;
+      m.material = m.material.clone();
+      parts.push([m.material, m.material.emissiveIntensity, m.material.color.clone()]);
+    });
+    fire.position.y = 2.2;
+    o.add(body, fire);
+    add(o);
+    return { o, light: (v, power) => {
+      fire.intensity = power * v;
+      for (const [m, glow, c] of parts) {
+        m.emissiveIntensity = glow * v;
+        if (m.emissiveMap || m.emissive?.getHex()) m.color.copy(c).multiplyScalar(0.12 + 0.88 * v);
+      }
+    } };
+  };
+  const near = lamp(0xffa050, 7.6), far = lamp(0xffcf5a, 13);
+
+  const high = size(g.scene).getSize(p).y;
+  const all = Array.from({ length: 3 }, () => {
+    const root = clone(g.scene), mixer = new T.AnimationMixer(root), mat = [];
     root.traverse((o) => {
       if (!o.isMesh) return;
-      o.material = new T.MeshBasicMaterial({ map: o.material.map, color: 0, transparent: true, alphaTest: 0.02, side: T.DoubleSide, depthWrite: false, fog: false });
+      o.material = new T.MeshBasicMaterial({ map: o.material.map, color: 0, transparent: true, alphaTest: 0.4, side: T.DoubleSide, depthWrite: false, fog: false });
       o.frustumCulled = false;
+      mat.push(o.material);
     });
-    a.play();
-    scene.add(root);
-    return { root, mixer, a, at: i * 0.37 };
+    mixer.clipAction(clip(g, "reach")).play();
+    return { root: add(root), mixer, mat };
   });
-  const size = new T.Box3().setFromObject(post.scene), lamp = new T.Group(), fire = new T.PointLight(0xffa050, 1, 7.6, 1.35);
-  post.scene.scale.setScalar(2.6 / (size.max.y - size.min.y));
-  post.scene.position.y = (-size.min.y * 2.6) / (size.max.y - size.min.y);
-  fire.position.y = 2.2;
-  lamp.add(post.scene, fire);
-  scene.add(lamp);
-  window.ownLamp = fire;
-  window.stepHaunt = ({ t, dips, stands, lamp: [lb, lr] }) => {
-    const b = window.lanternfall.cam().board, s = window.shot, yaw = (s.yaw * Math.PI) / 180, x = s.x - b.width / 2, z = s.y - b.height / 2;
-    const now = stands.filter(([from]) => (from && from + 0.12) <= t).pop()[1];
-    let light = 1 - 0.07 * (Math.sin(t * 23) * Math.sin(t * 7.3) + 0.5);
-    for (const [from, long] of dips) if (t >= from && t < from + long) light = [0.05, 0.05, 0.45, 0.08, 0.6][Math.min(4, Math.floor(((t - from) / long) * 5))];
-    window.dim = 0;
-    const put = (o, back, right) => o.position.set(x + Math.sin(yaw) * back + Math.cos(yaw) * right, 0, z + Math.cos(yaw) * back - Math.sin(yaw) * right);
-    put(lamp, lb, lr);
-    fire.intensity = 21 * light;
-    post.scene.traverse((o) => {
-      if (!o.material?.emissive) return;
-      o.material.userData.full ??= [o.material.emissiveIntensity, o.material.color.clone()];
-      const [glow, color] = o.material.userData.full;
-      o.material.emissiveIntensity = glow * light;
-      if (o.material.emissiveMap || o.material.emissive.getHex()) o.material.color.copy(color).multiplyScalar(0.25 + 0.75 * light);
-    });
+
+  let rookLow;
+  // Whoever else is walking about is found by moving between two frames, and hidden.
+  const were = new Map(), still = () => scene.traverse((o) => {
+    if (!o.isGroup || mine.has(o) || o === scene) return;
+    const q = o.getWorldPosition(new T.Vector3()), w = were.get(o);
+    if (w && w.distanceTo(q) > 0.001) o.traverse((c) => c.layers.set(31));
+    were.set(o, q);
+  });
+  window.stepHaunt = ({ t, sec, walk: [a, b], lamp: l, far: f, dark: [from, out], stands }) => {
+    still();
+    const u = t / sec, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
+    put(rook, x, y);
+    rim.position.set(rook.position.x + 0.9, 2.3, rook.position.z + 1.4);
+    rook.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    step.setTime((t * 0.85) % clip(man, "walk").duration);
+    rook.position.y = -(rookLow ??= sunk(rook)) * rook.scale.y;
+    put(near.o, ...l);
+    put(far.o, ...f);
+    // Failing: it dips, catches, dips lower, catches weakly, and is gone for good.
+    const steady = 1 - 0.07 * (Math.sin(t * 23) * Math.sin(t * 7.3) + 0.5), q = (t - from) / (out - from);
+    near.light(q < 0 ? steady : q >= 1 ? 0 : [0.25, 0.9, 0.8, 0.1, 0.05, 0.6, 0.45, 0.08, 0.3, 0.12][Math.floor(q * 10)], 21);
+    far.light(1 - 0.03 * (Math.sin(t * 17) + 1), 60);
     all.forEach((n, i) => {
-      n.root.visible = !!now[i];
-      if (!now[i]) return;
-      const [back, right, high] = now[i];
-      put(n.root, back, right);
-      n.root.rotation.y = Math.atan2(x - n.root.position.x, z - n.root.position.z);
-      n.root.scale.setScalar(high / tall);
-      n.mixer.setTime(((n.at + t * 0.1) % 1) * clip.duration);
+      const [since, nx, ny, h] = stands[i], on = Math.min(1, Math.max(0, (t - since) / 0.25));
+      n.root.visible = on > 0;
+      put(n.root, nx, ny);
+      n.root.rotation.y = Math.atan2(x - nx, y - ny);
+      n.root.scale.setScalar(h / high);
+      for (const m of n.mat) m.opacity = on;
+      n.mixer.setTime(((i * 0.37 + t * 0.1) % 1) * clip(g, "reach").duration);
+      n.root.position.y = -(n.low ??= sunk(n.root)) * n.root.scale.y;
     });
   };
 }
@@ -217,7 +263,7 @@ function poseAt(keys, k) {
 
 /** In the page: the game's camera goes where window.shot says, and the markers a player needs are gone. */
 function takeOver() {
-  const lf = window.lanternfall, cam = lf.cam(), own = cam.update.bind(cam);
+  const lf = window.lanternfall, cam = lf.cam(), own = Object.assign(cam.update.bind(cam), { near: cam.three.near });
   cam.update = () => {
     own();
     lf.scene()?.traverse((o) => {
@@ -227,6 +273,7 @@ function takeOver() {
     if (!s || !b) return;
     const x = s.x - b.width / 2, z = s.y - b.height / 2, up = (s.pitch * Math.PI) / 180, round = (s.yaw * Math.PI) / 180;
     t.fov = s.fov ?? 35;
+    t.near = s.near ?? own.near;
     t.position.set(x + Math.sin(round) * Math.cos(up) * s.d, s.h + Math.sin(up) * s.d, z + Math.cos(round) * Math.cos(up) * s.d);
     t.lookAt(x, s.h, z);
     t.setViewOffset(cam.w, cam.h, -s.right * cam.w, 0, cam.w, cam.h);
@@ -258,7 +305,7 @@ function takeOver() {
     await page.addStyleTag({ content: "body * { visibility: hidden !important; } #board { visibility: visible !important; } #play::after { display: none !important; }" });
     await page.evaluate(takeOver);
     if (ACTS[name]) await page.waitForFunction(() => window.lanternfall.scene());
-    if (ACTS[name]) await page.evaluate((n) => ([window.lit, window.alone, window.clear] = n), [{ wreckhd: 1, gatehd: 0.6, streethd: 0.4 }[name] ?? 0, name === "wreckhd", name === "wreckhd" || name === "gatehd"]);
+    if (ACTS[name]) await page.evaluate((n) => ([window.lit, window.alone, window.clear] = n), [{ wreckhd: 1, gatehd: 0.6 }[name] ?? 0, name === "wreckhd", name === "wreckhd" || name === "gatehd"]);
     if (ACTS[name]) await page.evaluate(act);
     if (HAUNT[name]) {
       const js = buildSync({ stdin: { contents: 'import * as T from "three"; import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"; import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"; import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"; window.film3 = { T, GLTFLoader, MeshoptDecoder, clone };', resolveDir: __dirname }, bundle: true, write: false, format: "iife" }).outputFiles[0].text;
@@ -269,7 +316,7 @@ function takeOver() {
       window.pose = pose;
       window.shot = Object.fromEntries(Object.entries({ right: 0, ...a }).map(([n, v]) => [n, v + ((b[n] ?? v) - v) * k]));
       if (haunt) window.stepHaunt(haunt);
-    }, [from, to, k, ACTS[name] && poseAt(ACTS[name], k), HAUNT[name] && { ...HAUNT[name], t: k * sec }]);
+    }, [from, to, k, ACTS[name] && poseAt(ACTS[name], k), HAUNT[name] && { ...HAUNT[name], sec, t: k * sec }]);
     await at(0);
     // The last models and textures: until nothing has been on its way for a while.
     for (let quiet = 0, tries = 0; quiet < 8 && tries < 80; tries++) {
@@ -278,7 +325,7 @@ function takeOver() {
     }
     await page.waitForTimeout(7000);
     if (still) {
-      for (const k of HAUNT[name] ? [0.2, 0.47, 0.67, 0.9] : ACTS[name] ? [0, 0.42, 1] : [0, 1]) {
+      for (const k of HAUNT[name] ? [0.1, 0.36, 0.5, 0.95] : ACTS[name] ? [0, 0.42, 1] : [0, 1]) {
         await at(k);
         await page.waitForTimeout(1200);
         await page.screenshot({ path: join(out, `${name}-${k}.png`) });
