@@ -4848,8 +4848,9 @@ function startChain(part: 1 | 2, i: number) {
   chain = part === 2 ? PART2 : PART1;
   chainPart = part;
   noDraftMarks();
-  // Part 2 from its beginning: the coin found, the posts lit and the questions asked in an earlier play are not this one's.
-  if (part === 2 && i === 0) borderKeep({ found: [], route: [] }), hubKeep({ asked: [], sign: false });
+  // Part 2 from its beginning: the posts lit and the questions asked in an earlier play are not this one's. The coin found is
+  // kept: coin is the player's, not the playthrough's (Ladi, 23 Dec), and it does not lie there to be found twice.
+  if (part === 2 && i === 0) borderKeep({ route: [] }), hubKeep({ asked: [], sign: false });
   playPiece(i);
 }
 /** An optional run opened from a walk or a walk's card: the piece to come back to. */
