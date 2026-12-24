@@ -2,7 +2,7 @@
 // before any release). The gameplay thread's build brief asks for one per run: restart, win, lose, see
 // through the dark, and the dials. Every number is RUN5's or RUN6's, changed at once (the room reads them each
 // tick); a few are read only when a round starts and say so. It opens from the Debug button in the top
-// corner, or the \ key, and the run stands still while it is open. ?nodebug hides it.
+// corner, or the \ key, and the run stands still while it is open. It is there only with ?debug in the address (client/menus.ts); ?nodebug hides it even then.
 
 import { BORDER } from "../engine/border.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
