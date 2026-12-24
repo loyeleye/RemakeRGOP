@@ -12,6 +12,9 @@ import { initStoryMenu, storyMenuOpen, syncStoryMenu } from "./story-menu.js";
 import { allShrines, inLobby, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
+import type { FilmId } from "../engine/film.js";
+import { panelFace } from "./face-panels.js";
+import { filmAhead, filmCovers, filmWatch, filmsOn } from "./film.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, type StoryLine, type StoryView, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { LessonRoom } from "../server/lesson.js";
@@ -271,6 +274,7 @@ let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRo
 function campRoom() {
   const r = new CampRoom();
   r.chain = chainAt >= 0 && chainBack === null;
+  r.film = filmsOn();
   // For the screenshot scripts, as the fight's room is (window.lfFightRoom).
   (window as unknown as { lfCampRoom: CampRoom }).lfCampRoom = r;
   return r;
@@ -1042,7 +1046,10 @@ function nextTalk() {
   const face = $<HTMLImageElement>("dialog-face");
   const src = faceOf(l);
   face.hidden = !src;
-  if (src) face.src = src;
+  // The first night at the camp: a face panel in place of the small portrait.
+  const c = room?.story?.camp, panel = c && !c.day && !c.night2 && !c.teaser ? panelFace(l.who, l.text, l.mood) : null;
+  el.classList.toggle("paneled", !!panel);
+  if (panel ?? src) face.src = panel ?? src;
   const name = $("dialog-name");
   name.textContent = nameNow(l.who);
   name.className = l.who.toLowerCase();
@@ -2250,7 +2257,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.ship) shipSound(st.ship);
   else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"), slipWatch(st.fight));
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
-  else if (st.camp) campSfx(hush ? undefined : st.camp), st.camp.day || st.camp.night2 || st.camp.teaser ? void 0 : campMusic(st.camp), campStill(st.camp.still), night2Watch(st.camp.night2);
+  else if (st.camp) campSfx(hush ? undefined : st.camp), st.camp.day || st.camp.night2 || st.camp.teaser ? void 0 : campMusic(st.camp), campStill(st.camp.still), campFilm(st.camp.film), night2Watch(st.camp.night2);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
@@ -2694,6 +2701,7 @@ function stopStorySound() {
   if (!walkCarry) runMusic(null), sound.walkWind(null);
   wideOff();
   campMusic(undefined);
+  campFilm(undefined);
   run2Music(undefined);
   musicFor = -1;
 }
@@ -4905,6 +4913,8 @@ function playPiece(i: number) {
   // A scene's tune fades unless this piece takes it over at once.
   sceneRelease();
   if (!p) return leave();
+  // The camp's filmed welcome is fetched during the piece before it.
+  if (chain[i + 1]?.camp === true) filmAhead("camp-welcome");
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
   if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
   // The camps play on their runs' own boards now (CAMPS), and the road's lines moved to the day walk: their words cards are passed over.
@@ -5384,6 +5394,9 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
     window.setTimeout(() => el.remove(), STILL_FADE * 1000);
   }, s.hold * 1000);
 }
+
+/** The camp's filmed welcome (engine/film.ts), while the room waits for it. */
+const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), name: nameNow });
 
 /** The fight's own sounds played once outside a fight (offspring-sfx.ts, loaded when first asked for). */
 const fightSounds = (names: string[]) => void import("./offspring-sfx.js").then((m) => names.forEach((n) => m.playFightSound(n))).catch(() => {});
@@ -6516,6 +6529,8 @@ function devFrameDone(ok: boolean) {
 
 function frame(now: number) {
   requestAnimationFrame(frame);
+  // A filmed scene over the whole page: the board is not drawn behind it.
+  if (room?.phase === "playing" && filmCovers()) return;
   draw(now);
   // A frame that drew a round has answered already; any other (home, lobby, loading) has nothing to show.
   if (__DEV_NOTES__) devFrameDone(false);

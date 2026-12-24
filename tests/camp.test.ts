@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Mover, pt } from "../src/engine/board.js";
 import { CAMP } from "../src/engine/camp.js";
+import { FILMS } from "../src/engine/film.js";
+import { VOICE_SECONDS } from "../src/engine/voice-durations.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { CampRoom } from "../src/server/camp.js";
 import { PART2_SFX } from "../src/client/part2-sfx.js";
@@ -413,5 +415,44 @@ describe("Part 2, the camp walk", () => {
     w.tick(Math.ceil((CAMP.end.holdSec * 1000) / w.room.beatMs) + 1);
     expect(w.at(1)).toEqual(seat);
     expect(w.room.storyView().camp!.done).toBe(true);
+  });
+});
+
+describe("Part 2, the camp's filmed welcome", () => {
+  function filmed() {
+    const room = new CampRoom({ every: () => () => {} }, () => 12345);
+    room.film = true;
+    const lines: StoryLine[] = [];
+    let view: Extract<ServerMsg, { t: "room" }> | null = null;
+    const conn = room.connect((m: ServerMsg) => (m.t === "say" ? lines.push(...m.lines) : m.t === "room" && (view = m)));
+    conn.message(JSON.stringify({ t: "hello", name: "Rook" }));
+    const g = room.state.game, c = g.board.center;
+    const rook = () => { const p = g.players[0]!.pos; return [p.x - c.x, p.y - c.y]; };
+    return { room, conn, lines, g, rook, view: () => JSON.stringify(view) };
+  }
+
+  it("the room waits behind it, then he is inside the gate with the controls and the welcome is not said again", () => {
+    const w = filmed();
+    expect(w.view()).toContain('"film":"camp-welcome"');
+    w.conn.message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: w.g.board.center.x, y: w.g.board.center.y + 2 } } }));
+    expect(w.g.players[0]!.action.kind).not.toBe("walk");
+    w.conn.message(JSON.stringify({ t: "on" }));
+    expect(w.view()).not.toContain('"film"');
+    expect(w.rook()).toEqual([...CAMP.walkIn.to]);
+    for (let i = 0; i < 30; i++) w.room.onTick();
+    expect(w.lines.filter((l) => CAMP.welcome.some((q) => q.text === l.text))).toEqual([]);
+  });
+
+  it("where it can't be shown, they walk in and the welcome is said on the board", () => {
+    const w = filmed();
+    w.conn.message(JSON.stringify({ t: "on", live: true }));
+    for (let i = 0; i < 60; i++) w.room.onTick();
+    expect(w.lines.map((l) => l.text)).toEqual(expect.arrayContaining(CAMP.welcome.map((l) => l.text)));
+  });
+
+  it("its lines are the welcome's, in order, each after the one before has been said", () => {
+    const L = FILMS["camp-welcome"].lines;
+    expect(L.map((l) => l.text)).toEqual(CAMP.welcome.map((l) => l.text));
+    for (let i = 1; i < L.length; i++) expect(L[i]!.at).toBeGreaterThan(L[i - 1]!.at + VOICE_SECONDS[`${L[i - 1]!.who}|${L[i - 1]!.text}`]!);
   });
 });
