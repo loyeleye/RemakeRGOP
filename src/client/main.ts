@@ -5,7 +5,7 @@ import { shownName } from "../engine/camp.js";
 import { Tile, type Board, type Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, sandbarsFlooded, tideIn, tideTurnsIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
-import { initMenus } from "./menus.js";
+import { initMenus, keptQuery, toolsOn } from "./menus.js";
 import { allShrines, inLobby, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
@@ -83,7 +83,7 @@ import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
-import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
+import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, finishPlace, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
@@ -725,7 +725,7 @@ function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "p
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   panelsFresh();
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
-  const hello = () => link?.send({ t: "hello", name: name || "Rook" });
+  const hello = () => link?.send({ t: "hello", name: (toolsOn() && name) || "Rook" });
   // Run 2 opens on Lumi's unlit lantern, where the eye was, before play.
   if (run === 2 && lanternShown) {
     // Reached through Part 1's kitchen scene, which has just shown the lantern: no second showing.
@@ -1146,7 +1146,7 @@ function leave(keepUrl = false) {
     chainCoverLift();
     chainBack = null;
     try {
-      history.replaceState(null, "", location.pathname);
+      history.replaceState(null, "", location.pathname + keptQuery());
     } catch {
       /* sandboxed page */
     }
@@ -1352,7 +1352,8 @@ function render() {
   document.body.classList.toggle("backdrop", !room || phase === "lobby");
   $("results").hidden = phase !== "results";
   // Music: the home theme on the splash, the lobby's between rounds, the shrine's own in a round.
-  setMusic(!room ? (storyRoom ? null : "home") : room.story ? null : phase === "loading" || phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
+  // The home theme goes as soon as a game is on its way in (a story's opening pictures have no room yet), and is back with the menu.
+  setMusic(!room ? (link || chainAt >= 0 ? null : "home") : room.story ? null : phase === "loading" || phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
   if (phase !== "playing") (setMuffle(false), setIntense(false), (intenseUntil = -1));
   if (!room) return renderMuster();
   // Run 2 won goes straight on to the free walk, with no results panel in between.
@@ -4487,7 +4488,7 @@ window.addEventListener("keydown", (e) => {
   endLook();
   if (room?.phase !== "playing" || (e.target as HTMLElement).tagName === "INPUT") return;
   const k = e.key.toLowerCase();
-  if (k === "`") return void (toggleDebug(), e.preventDefault());
+  if (k === "`" && (toolsOn() || !room.story)) return void (toggleDebug(), e.preventDefault());
   if (pickOpen()) {
     // Inside the arch the keys are the picker's: 1 to 4 or the arrows take a mask in hand, Enter wears it, Escape steps out.
     const at = ["1", "2", "3", "4"].indexOf(k), way = ["arrowup", "arrowright", "arrowdown", "arrowleft"].indexOf(k);
@@ -4847,6 +4848,8 @@ function startChain(part: 1 | 2, i: number) {
   chain = part === 2 ? PART2 : PART1;
   chainPart = part;
   noDraftMarks();
+  // Part 2 from its beginning: the coin found, the posts lit and the questions asked in an earlier play are not this one's.
+  if (part === 2 && i === 0) borderKeep({ found: [], route: [] }), hubKeep({ asked: [], sign: false });
   playPiece(i);
 }
 /** An optional run opened from a walk or a walk's card: the piece to come back to. */
@@ -4909,6 +4912,7 @@ function playPiece(i: number) {
   chainDone = false;
   chainOptN = 0;
   chainSave(i);
+  setMusic(null);
   renderPart1();
   $("chain-card").hidden = true;
   if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 && PASTS[p.id] ? pastScene(p) : chainCard(p);
@@ -4939,6 +4943,12 @@ function playPiece(i: number) {
   if (p.wayside) return connectStory(playerName(), p.wayside === 6 ? "run6c" : "run5c");
   if (p.city) return connectStory(playerName(), `run${p.city}c`);
   connectStory(playerName(), p.run!);
+}
+
+/** The part is finished: its saved place goes, so the menu offers it from the beginning again. */
+function chainFinish() {
+  if (chainPart === 2) savePlace2(-1);
+  else finishPlace();
 }
 
 /** On to the next piece. */
@@ -5150,11 +5160,14 @@ function chainCard(p: Piece) {
   const opts = c.optional
     ? `<div class="opts"><b>Offered here (until Maudie's tap):</b>${OPTIONAL_RUNS.map((o) => `<button class="ghost opt" data-id="${o.id}">${esc(o.label)} <span class="soon">${esc(o.who)}</span></button>`).join("")}</div>`
     : "";
-  el.innerHTML = `<div class="card"><div class="tags"><span class="nb">Not built yet</span><span>Draft</span><span>Part ${chainPart}, ${esc(p.id)}</span></div><h2>${esc(c.heading)}</h2><p>${esc(c.summary)}</p><p class="ruled">${esc(c.ruled)}</p>${opts}<div class="btns"><button class="big go">${c.end ? (chainPart === 2 ? "Back to the menu" : "End of Part 1") : "Continue"}</button><button class="ghost out">Leave</button></div></div>`;
+  // What the card is for and how much of it is ruled are notes for testers.
+  if (!toolsOn()) el.innerHTML = `<div class="card"><h2>${esc(c.heading)}</h2>${c.end ? "" : `<p>${esc(c.summary)}</p>`}${opts}<div class="btns"><button class="big go">${c.end ? "Back to the menu" : "Continue"}</button><button class="ghost out"${c.end ? " hidden" : ""}>Leave</button></div></div>`;
+  else el.innerHTML = `<div class="card"><div class="tags"><span class="nb">Not built yet</span><span>Draft</span><span>Part ${chainPart}, ${esc(p.id)}</span></div><h2>${esc(c.heading)}</h2><p>${esc(c.summary)}</p><p class="ruled">${esc(c.ruled)}</p>${opts}<div class="btns"><button class="big go">${c.end ? (chainPart === 2 ? "Back to the menu" : "End of Part 1") : "Continue"}</button><button class="ghost out">Leave</button></div></div>`;
   el.hidden = false;
   el.querySelector<HTMLButtonElement>(".go")!.onclick = () => {
     if (!c.end) return chainOn();
     el.hidden = true;
+    chainFinish();
     leave();
   };
   el.querySelector<HTMLButtonElement>(".out")!.onclick = () => {
@@ -5534,7 +5547,7 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
       caption.innerHTML = `<span>End of Part 1</span>`;
       caption.classList.add("on", "fin");
       at(3.5, () => caption.classList.remove("on"));
-      at(4.3, () => (el.remove(), leave()));
+      at(4.3, () => (el.remove(), chainFinish(), leave()));
       return;
     }
     // A night going by after it (7-8b): the next piece opens under the night.
@@ -5856,10 +5869,10 @@ renderPart1();
 // The testing panel: every option the address can carry, as controls (client/testing.ts).
 buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : startChain(1, pieceIndex(v))));
 // The fight's debug menu (prototype only): its button shows while the Part 2 fight is on.
-initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
+if (toolsOn()) initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
 // The wayside fires' debug menu (runs 5 and 6, prototype only), the same way.
 // Any run whose room has the debug page's hooks and is registered on it (registerDebugRun): runs 5 and 6, and the later ones.
-initWaysideDebug(() => {
+if (toolsOn()) initWaysideDebug(() => {
   const r = storyRoom as unknown as Partial<DebugRoom> | null;
   return r && r.dbg && r.run !== undefined && hasDebugRun(r.run) && room?.story ? (r as DebugRoom) : null;
 });

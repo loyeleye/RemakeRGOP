@@ -431,6 +431,15 @@ export function loadPlace(): number {
   }
 }
 
+/** Part 1 played to its end: the next Play starts from the beginning. How far he got is kept. */
+export function finishPlace() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ far: PART1[PART1.length - 1]!.id }));
+  } catch {
+    /* storage blocked: the place lasts this page only */
+  }
+}
+
 /** The furthest piece he has reached (its index), kept through "Start again", or -1. */
 export function loadFar(): number {
   try {
