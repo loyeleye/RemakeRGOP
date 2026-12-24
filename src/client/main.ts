@@ -5,7 +5,8 @@ import { shownName } from "../engine/camp.js";
 import { Tile, type Board, type Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, sandbarsFlooded, tideIn, tideTurnsIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
-import { initMenus, keptQuery, toolsOn } from "./menus.js";
+import { initMainMenu } from "./main-menu.js";
+import { initMenus, isFullGame, keptQuery, toolsOn } from "./menus.js";
 import { allShrines, inLobby, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
@@ -103,13 +104,14 @@ import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { islePicked, isleShape } from "./islePick.js";
 import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, roadDone, SWEEP, type MaskKind } from "../engine/harvest.js";
-import { ReelLife, type ReelLifeKind } from "./reelLife.js";
+import { filmRound, ReelLife, type FilmRound, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { othersWaited, startLabel, waitingLine } from "./muster.js";
 import { dump, installDevNotes } from "./devnotes.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 // Which home menu this link opens: multiplayer only (/) or the full game (/full). See client/menus.ts.
+if (isFullGame()) initMainMenu();
 initMenus();
 
 // ------------------------------------------------------------------ connection
@@ -6482,6 +6484,7 @@ function drawBackdrop(now: number) {
 const reelCapture = new URLSearchParams(location.search).has("reelcapture");
 /** ?reelcapture: record this beat on another shrine (the mock game's other maps). */
 let captureShrine: string | null = null;
+let filmed: ReturnType<typeof filmRound> | null = null;
 let captureClose: { x: number; y: number; zoom: number } | null = null;
 let modelsAsked = false;
 function askModels() {
@@ -7433,6 +7436,19 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
     captureClose = close ?? null;
     drawBackdrop(ms);
   },
+  /** ?reelcapture only: play out a round to film, and draw it `at` ticks in (tools/menu-capture.cjs). */
+  playRound: (r: FilmRound) => void (reelCapture && (filmed = filmRound(r))),
+  playFrame: (at: number, ms: number) => {
+    if (!reelCapture || !filmed) return;
+    captureShrine = filmed.shrine.id;
+    const i = Math.min(filmed.snaps.length - 1, Math.floor(at) + 1);
+    if (!world) (world = new World(canvas, cam)), applyPerf();
+    cam.board = filmed.shrine.board;
+    if (!cam.scale) cam.fitBoard(filmed.shrine.board);
+    world.render({ shrine: filmed.shrine, prev: filmed.snaps[i - 1] ?? null, snap: filmed.snaps[i]!, t: at - Math.floor(at), me: -1, flames: filmed.flames, hoverWisp: null, now: ms });
+  },
+  /** ?reelcapture only: the same frame seen from any point, in any light (tools/menu-capture.cjs). */
+  film: (shot: Parameters<World["film"]>[0]) => !!(reelCapture && world?.film(shot)),
   snap: () => snap,
   room: () => room,
   me: () => me,
