@@ -2860,6 +2860,26 @@ function castBody(cast: string): THREE.Object3D | null {
 const CARAVAN_SEATS = 4;
 type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; canopy: THREE.MeshStandardMaterial | null; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number; wheels: { node: THREE.Object3D; r: number }[]; at: THREE.Vector3 | null };
 
+type Vec3 = [number, number, number];
+/** One frame of a menu film: where the camera stands, and what is put in front of it. */
+export interface FilmShot {
+  pos: Vec3;
+  look: Vec3;
+  fov: number;
+  light?: Pick<Theme, "sky" | "fog" | "clouds" | "hemi" | "sun" | "exposure" | "sunAt">;
+  bloom?: number;
+  fog?: number;
+  /** How strongly the shrine's own brazier lights what stands round it. */
+  fire?: number;
+  /** Pulls of light, staff to wisp. */
+  beams?: { from: Vec3; to: Vec3; color: string; wide: number }[];
+  actors?: { model: string; at: Vec3; yaw: number; clip?: string; /** How far through the film (0 to 1): the clip plays a whole number of times in it. */ u: number; size?: number }[];
+  glows?: { at: Vec3; color: string; size?: number; core?: number; haze?: number; power: number; reach?: number }[];
+}
+/** Models a film has asked for (they load once). */
+const filmAsked = new Set<string>();
+const FILM_SECONDS = 9;
+
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -3260,6 +3280,94 @@ export class World {
     this.renderer.toneMappingExposure = th.exposure;
     this.dayLight = { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure };
     if (puffs) for (const o of this.distant.children) if ((o as THREE.Sprite).isSprite) ((o as THREE.Sprite).material as THREE.SpriteMaterial).color.set(th.clouds);
+  }
+
+  private filmSet = new Map<string, { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; clip: string }>();
+
+  /** Film a shot for the menus (tools/menu-capture.cjs): the scene as last drawn, with its own actors and lights, seen from any point and in another light. */
+  film(shot: FilmShot): boolean {
+    if (shot.light) this.applyLight(shot.light, true);
+    this.bloom.strength = shot.bloom ?? 0.55;
+    if (shot.fog !== undefined) (this.scene.fog as THREE.FogExp2).density = shot.fog;
+    // The markings that help a player aim mean nothing in a picture.
+    this.reach.visible = this.walkMark.visible = false;
+    for (const r of this.players.values()) r.root.visible = r.beam.visible = false;
+    for (const w of this.wisps.values()) w.root.visible = false;
+    if (shot.fire !== undefined) this.brazierLight.intensity = shot.fire;
+    let ready = true;
+    const seen = new Set<string>();
+    shot.actors?.forEach((a, i) => {
+      const key = `actor${i}:${a.model}`;
+      seen.add(key);
+      let on = this.filmSet.get(key);
+      if (!on) {
+        if (!models[a.model]) {
+          if (!filmAsked.has(a.model)) filmAsked.add(a.model), loadFigure(a.model);
+          ready = false;
+          return;
+        }
+        const root = cloneSkinned(models[a.model]!);
+        root.scale.multiplyScalar(1.8 * (a.size ?? CAST_SCALE[a.model] ?? 1));
+        root.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.isMesh) (m.frustumCulled = false), (m.castShadow = m.receiveShadow = true);
+        });
+        on = { root, mixer: clips[a.model]?.length ? new THREE.AnimationMixer(root) : null, clip: "" };
+        this.scene.add(root);
+        this.filmSet.set(key, on);
+      }
+      on.root.position.set(...a.at);
+      on.root.rotation.y = a.yaw;
+      const clip = clips[a.model]?.find((c) => c.name === a.clip);
+      if (on.mixer && clip) {
+        if (on.clip !== clip.name) on.mixer.stopAllAction(), on.mixer.clipAction(clip).play(), (on.clip = clip.name);
+        on.mixer.setTime(((a.u * Math.max(1, Math.round(FILM_SECONDS / clip.duration))) % 1) * clip.duration);
+      }
+    });
+    shot.glows?.forEach((g, i) => {
+      const key = `glow${i}:${g.color}:${g.size}:${g.core}:${g.haze}:${g.reach}`;
+      seen.add(key);
+      let on = this.filmSet.get(key);
+      if (!on) {
+        const root = new THREE.Group();
+        if (g.size) root.add(glowSprite(g.color, g.size, g.haze ?? 0.4));
+        if (g.core) root.add(new THREE.Mesh(new THREE.SphereGeometry(g.core, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(g.color).lerp(new THREE.Color("#fff"), 0.5).multiplyScalar(2.2) })));
+        root.add(new THREE.PointLight(g.color, 1, g.reach ?? 14, 1.7));
+        on = { root, mixer: null, clip: "" };
+        this.scene.add(root);
+        this.filmSet.set(key, on);
+      }
+      on.root.position.set(...g.at);
+      (on.root.children.at(-1) as THREE.PointLight).intensity = g.power;
+    });
+    shot.beams?.forEach((g, i) => {
+      const key = `beam${i}:${g.color}`;
+      seen.add(key);
+      let on = this.filmSet.get(key);
+      if (!on) {
+        const mat = (k: number, o: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(g.color).multiplyScalar(k), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+        const rod = (r: number) => new THREE.CylinderGeometry(r, r * 0.5, 1, 12, 1, true).translate(0, 0.5, 0).rotateX(Math.PI / 2);
+        const root = new THREE.Group();
+        root.add(new THREE.Mesh(rod(1), mat(1, 0.25)), new THREE.Mesh(rod(0.35), mat(3, 1)));
+        on = { root, mixer: null, clip: "" };
+        this.scene.add(root);
+        this.filmSet.set(key, on);
+      }
+      const from = new THREE.Vector3(...g.from), to = new THREE.Vector3(...g.to);
+      on.root.position.copy(from);
+      on.root.lookAt(to);
+      on.root.scale.set(g.wide, g.wide, from.distanceTo(to));
+    });
+    for (const [k, v] of this.filmSet) v.root.visible = seen.has(k);
+    const three = this.cam.three;
+    three.fov = shot.fov;
+    three.position.set(...shot.pos);
+    three.up.set(0, 1, 0);
+    three.lookAt(...shot.look);
+    three.updateProjectionMatrix();
+    three.updateMatrixWorld();
+    this.composer.render();
+    return ready;
   }
 
   private buildDistantIslands(th: Theme) {

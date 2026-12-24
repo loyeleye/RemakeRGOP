@@ -1,6 +1,7 @@
 // The full game's main menu (Ladi, 24 Dec: "a splash screen that changes when you tab through the different options",
-// option 1, "Changing splash"). Story Mode, Multiplayer and Shop each have a picture that fills the screen; lighting
-// a choice changes the picture. Only the full game's link shows it: the multiplayer link never loads the pictures.
+// option 1, "Changing splash"). Story Mode, Multiplayer and Shop each have a film that fills the screen, shot at night on
+// the game's own maps (tools/menu-capture.cjs); lighting a choice changes the film. Only the full game's link shows it:
+// the multiplayer link never loads them.
 //
 //   Mouse: pointing lights a choice, a click opens it.   Touch: the first tap lights it, the second opens it.
 //   Keys:  the arrows move from anywhere on the menu, and take the focus with them, so Enter opens what is lit.
@@ -40,11 +41,27 @@ export function initMainMenu() {
   let at = 0;
   let hoverT = 0, noteT = 0, flareT = 0;
 
+  // Only the lit film runs, and only while this menu is up. Its first frame stands behind it as a picture, which is all
+  // that shows until the film is in, where a browser won't play it, and for anyone who asks for less motion.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const play = () => {
+    scenes.forEach((s, n) => {
+      const film = s.querySelector("video")!;
+      if (n !== at || root.inert || document.hidden || calm.matches) return film.pause();
+      if (!s.classList.contains("ready")) return;
+      if (!film.src) film.src = film.dataset.src!;
+      film.play().then(() => film.classList.add("on"), () => undefined);
+    });
+  };
+  document.addEventListener("visibilitychange", play);
+  calm.addEventListener("change", () => (scenes.forEach((s) => calm.matches && s.querySelector("video")!.classList.remove("on")), play()));
+
   const light = (i: number) => {
     clearTimeout(hoverT);
     at = i;
     rows.forEach((r, n) => (r.classList.toggle("lit", n === i), n === i ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current")));
     scenes.forEach((s, n) => s.classList.toggle("lit", n === i));
+    play();
   };
   const open = (i: number) => {
     if (flareT) return;
@@ -91,13 +108,14 @@ export function initMainMenu() {
     const here = view === "hub";
     root.inert = !here;
     if (here) root.classList.remove("leaving");
+    play();
   });
 
   // The lit picture first, then the others, so the first change never shows an empty scene.
   const load = (s: HTMLElement) => {
     const img = s.querySelector("img")!;
     img.src = img.dataset.src!;
-    return img.decode().then(() => s.classList.add("ready"), () => undefined);
+    return img.decode().then(() => (s.classList.add("ready"), play()), () => undefined);
   };
   light(0);
   void load(scenes[0]!).then(() => scenes.slice(1).forEach(load));
