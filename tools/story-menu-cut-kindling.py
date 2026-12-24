@@ -26,8 +26,8 @@ W, H, FPS, C = B.W, B.H, B.FPS, B.C
 B.TOTAL = TOTAL = 26.0  # seconds; the film loops
 START = 1.0  # where the loop begins: Rook at the brazier, no face over him
 # frames, light, from, to, first frame used, and how far it is moved right and up to stand clear of the words and the rope
-PLACES = [("pull/*", 1.1, -0.6, 6.4, 0, 60, 40), ("lesson/*", 1.12, 5.8, 12.6, 28, 210, 0),
-          ("terrace/*", 1.25, 12.0, 19.0, 20, 40, 40), ("wisp/*", 1.12, 18.4, 25.8, 0, 90, 0)]
+PLACES = [("pull/*", 1.1, -0.6, 6.4, 0, 60, 40), ("lesson/*", 1.12, 5.8, 12.6, 0, 210, 0),
+          ("terrace/*", 1.25, 12.0, 19.0, 20, 40, 40), ("wisp/*", 1.12, 18.4, 25.8, 0, 50, 0)]
 FACES = [("lumi/*", 10.6, 14.2, 26, 0), ("rook/*", 17.0, 20.2, 0, 70)]  # frames, from, to, first frame used, moved right
 
 
