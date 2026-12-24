@@ -25,7 +25,7 @@ import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { Blowholes, flyLift } from "./blowholes.js";
 import { blowholesOf, TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { DIAL_Y, ObservatoryView, TERRACE_Y } from "./observatoryView.js";
@@ -372,14 +372,8 @@ export function loadModels() {
       models[n] = g.scene;
       modelWaiters.forEach((f) => f());
     };
-    loader.load(`models/${n}.glb`, done, undefined, () => {
-      fetch(`models/${n}.glb.txt`)
-        .then((r) => (r.ok ? r.text() : Promise.reject()))
-        .then((b64) => plainLoader.parse(Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0)).buffer, "", done))
-        .catch(() => {
-          /* missing: the block-out stays */
-        });
-    });
+    // Missing in both copies: the block-out stays.
+    loadGlb(`models/${n}.glb`, done);
   }
   for (const n of ["dawn", "dusk", "brazier", "monolith", "boulder", "lantern-bug", ...CAST_MODELS] as string[]) loadFigure(n);
 }
@@ -392,7 +386,7 @@ function loadFigure(n: string) {
       clips[n] = g.animations;
       if (n === "lantern-bug") setBugClips(g.animations);
       if (n === "dawn" || n === "dusk") modelClips[n] = g.animations;
-      models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
+      models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith", LEANS[n]);
       modelWaiters.forEach((f) => f());
     },
     undefined,
@@ -408,7 +402,7 @@ function loadFigure(n: string) {
             clips[n] = g.animations;
             if (n === "lantern-bug") setBugClips(g.animations);
             if (n === "dawn" || n === "dusk") modelClips[n] = g.animations;
-            models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
+            models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith", LEANS[n]);
             modelWaiters.forEach((f) => f());
           });
           standInDone(second, true);
@@ -627,7 +621,7 @@ function loadGlb(path: string, done: (g: GLTF) => void) {
         standInDone(second, true);
       })
       .catch(() => {
-        /* missing model: the overlay's stand-in stays */
+        /* missing model: whatever stands in for it stays */
         standInDone(second, false);
       });
   });
@@ -897,10 +891,18 @@ function straighten(o: THREE.Object3D) {
   o.updateMatrixWorld(true);
 }
 
+/**
+ * Models that were made leaning, and the way their own "up" points. The brazier's bowl and foot lean 17.6 degrees
+ * together, so it stood on the edge of its foot and looked as if it floated (Ladi, 24 Dec).
+ */
+const LEANS: Record<string, THREE.Vector3> = { brazier: new THREE.Vector3(-0.004, 1, 0.3175).normalize() };
+
 /** Centre a model on x/z, stand it on y=0 and scale it to 1 unit tall. */
-function normalize(o: THREE.Object3D, upright = false) {
+function normalize(o: THREE.Object3D, upright = false, lean?: THREE.Vector3) {
   if (upright) straighten(o);
-  const box = new THREE.Box3().setFromObject(o);
+  if (lean) o.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(lean, new THREE.Vector3(0, 1, 0)));
+  // (Turned, a model's own box no longer fits it: measured point by point, or it would hang above the ground.)
+  const box = new THREE.Box3().setFromObject(o, !!lean);
   const size = box.getSize(new THREE.Vector3());
   const c = box.getCenter(new THREE.Vector3());
   const wrap = new THREE.Group();
@@ -2866,6 +2868,57 @@ function castBody(cast: string): THREE.Object3D | null {
 const CARAVAN_SEATS = 4;
 type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; canopy: THREE.MeshStandardMaterial | null; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number; wheels: { node: THREE.Object3D; r: number }[]; at: THREE.Vector3 | null };
 
+type Vec3 = [number, number, number];
+/** One frame of a menu film: where the camera stands, and what is put in front of it. */
+export interface FilmShot {
+  pos: Vec3;
+  look: Vec3;
+  fov: number;
+  light?: Pick<Theme, "sky" | "fog" | "clouds" | "hemi" | "sun" | "exposure" | "sunAt">;
+  bloom?: number;
+  fog?: number;
+  /** How strongly the shrine's own brazier lights what stands round it. */
+  fire?: number;
+  /** The colour of the light on a lagoon's water, which the film's own lights don't reach. */
+  water?: string;
+  /** A round in play: its lamplighters and wisps stay in the picture, and the camera's places are counted from this tile. */
+  live?: [number, number];
+  /** Pulls of light, staff to wisp. A place given as an actor's number is the lantern on that actor's staff, wherever the clip has it. */
+  beams?: { from: Vec3 | number; to: Vec3; color: string; wide: number }[];
+  actors?: { model: string; at: Vec3; yaw: number; clip?: string; /** How far through the film (0 to 1): the clip plays a whole number of times in it. */ u: number; size?: number }[];
+  glows?: { at: Vec3 | number; color: string; size?: number; core?: number; haze?: number; /** Seen through what is in front of it, like a flame through its lantern's glass. */ through?: boolean; scale?: number; power: number; reach?: number }[];
+}
+/** The middle of the lantern on a lamplighter's staff, in the staff bone's own space: it stays put there while the staff moves. */
+function staffLantern(root: THREE.Object3D): { bone: THREE.Bone; at: THREE.Vector3 } | null {
+  let found: { bone: THREE.Bone; at: THREE.Vector3 } | null = null;
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (found || !m.isSkinnedMesh) return;
+    const k = m.skeleton.bones.findIndex((b) => b.name === "staff");
+    if (k < 0) return;
+    const { position, skinIndex, skinWeight } = m.geometry.attributes as Record<string, THREE.BufferAttribute>;
+    const own = new THREE.Matrix4().multiplyMatrices(m.skeleton.boneInverses[k]!, m.bindMatrix), pts: THREE.Vector3[] = [];
+    for (let i = 0; i < position!.count; i++) {
+      let w = 0;
+      for (let c = 0; c < 4; c++) if (skinIndex!.getComponent(i, c) === k) w += skinWeight!.getComponent(i, c);
+      if (w > 0.6) pts.push(new THREE.Vector3().fromBufferAttribute(position!, i).applyMatrix4(own));
+    }
+    if (pts.length < 10) return;
+    // Along the staff's long side, the lantern is the thicker end.
+    const size = new THREE.Box3().setFromPoints(pts).getSize(new THREE.Vector3());
+    const ax = size.x > size.y && size.x > size.z ? "x" : size.y > size.z ? "y" : "z";
+    pts.sort((a, b) => a[ax] - b[ax]);
+    const lo = pts[0]![ax], hi = pts.at(-1)![ax], len = hi - lo;
+    const ends = [pts.filter((q) => q[ax] < lo + len * 0.2), pts.filter((q) => q[ax] > hi - len * 0.2)].map((e) => new THREE.Box3().setFromPoints(e));
+    const girth = (b: THREE.Box3) => { const d = b.getSize(new THREE.Vector3()); d[ax] = 0; return d.length(); };
+    found = { bone: m.skeleton.bones[k]!, at: (girth(ends[0]!) > girth(ends[1]!) ? ends[0]! : ends[1]!).getCenter(new THREE.Vector3()) };
+  });
+  return found;
+}
+/** Models a film has asked for (they load once). */
+const filmAsked = new Set<string>();
+const FILM_SECONDS = 9;
+
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -3266,6 +3319,111 @@ export class World {
     this.renderer.toneMappingExposure = th.exposure;
     this.dayLight = { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure };
     if (puffs) for (const o of this.distant.children) if ((o as THREE.Sprite).isSprite) ((o as THREE.Sprite).material as THREE.SpriteMaterial).color.set(th.clouds);
+  }
+
+  private filmSet = new Map<string, { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; clip: string }>();
+
+  /** Film a shot for the menus (tools/menu-capture.cjs): the scene as last drawn, with its own actors and lights, seen from any point and in another light. */
+  film(shot: FilmShot): boolean {
+    if (shot.light) this.applyLight(shot.light, true);
+    this.bloom.strength = shot.bloom ?? 0.55;
+    if (shot.fog !== undefined) (this.scene.fog as THREE.FogExp2).density = shot.fog;
+    // The markings that help a player aim mean nothing in a picture.
+    this.reach.visible = this.walkMark.visible = false;
+    if (this.rim) this.rim.visible = false;
+    if (!shot.live) {
+      for (const r of this.players.values()) r.root.visible = r.beam.visible = false;
+      for (const w of this.wisps.values()) w.root.visible = false;
+    }
+    if (shot.fire !== undefined) this.brazierLight.intensity = shot.fire;
+    if (shot.water) this.lagoon?.light.set(shot.water);
+    let ready = true;
+    const seen = new Set<string>();
+    shot.actors?.forEach((a, i) => {
+      const key = `actor${i}:${a.model}`;
+      seen.add(key);
+      let on = this.filmSet.get(key);
+      if (!on) {
+        if (!models[a.model]) {
+          if (!filmAsked.has(a.model)) filmAsked.add(a.model), loadFigure(a.model);
+          ready = false;
+          return;
+        }
+        const root = cloneSkinned(models[a.model]!);
+        root.scale.multiplyScalar(1.8 * (a.size ?? CAST_SCALE[a.model] ?? 1));
+        root.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.isMesh) (m.frustumCulled = false), (m.castShadow = m.receiveShadow = true);
+        });
+        on = { root, mixer: clips[a.model]?.length ? new THREE.AnimationMixer(root) : null, clip: "" };
+        this.scene.add(root);
+        this.filmSet.set(key, on);
+      }
+      on.root.position.set(...a.at);
+      on.root.rotation.y = a.yaw;
+      const clip = clips[a.model]?.find((c) => c.name === a.clip);
+      if (on.mixer && clip) {
+        if (on.clip !== clip.name) on.mixer.stopAllAction(), on.mixer.clipAction(clip).play(), (on.clip = clip.name);
+        on.mixer.setTime(((a.u * Math.max(1, Math.round(FILM_SECONDS / clip.duration))) % 1) * clip.duration);
+      }
+    });
+    const place = (at: Vec3 | number): THREE.Vector3 => {
+      if (typeof at !== "number") return new THREE.Vector3(...at);
+      const root = this.filmSet.get(`actor${at}:${shot.actors?.[at]?.model}`)?.root, lamp = root && (root.userData.lantern ??= staffLantern(root)) as ReturnType<typeof staffLantern>;
+      if (!root || !lamp) return new THREE.Vector3();
+      root.updateMatrixWorld(true);
+      return lamp.bone.localToWorld(lamp.at.clone());
+    };
+    shot.glows?.forEach((g, i) => {
+      const key = `glow${i}:${g.color}:${g.size}:${g.core}:${g.haze}:${g.reach}`;
+      seen.add(key);
+      let on = this.filmSet.get(key);
+      if (!on) {
+        const root = new THREE.Group();
+        if (g.size) root.add(glowSprite(g.color, g.size, g.haze ?? 0.4));
+        if (g.core) {
+          const core = new THREE.Mesh(new THREE.SphereGeometry(g.core, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(g.color).lerp(new THREE.Color("#fff"), 0.5).multiplyScalar(2.2), depthTest: !g.through, transparent: !!g.through }));
+          if (g.through) core.renderOrder = 5;
+          root.add(core);
+        }
+        root.add(new THREE.PointLight(g.color, 1, g.reach ?? 14, 1.7));
+        on = { root, mixer: null, clip: "" };
+        this.scene.add(root);
+        this.filmSet.set(key, on);
+      }
+      on.root.position.copy(place(g.at));
+      on.root.scale.setScalar(g.scale ?? 1);
+      (on.root.children.at(-1) as THREE.PointLight).intensity = g.power;
+    });
+    shot.beams?.forEach((g, i) => {
+      const key = `beam${i}:${g.color}`;
+      seen.add(key);
+      let on = this.filmSet.get(key);
+      if (!on) {
+        const mat = (k: number, o: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(g.color).multiplyScalar(k), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+        const rod = (r: number) => new THREE.CylinderGeometry(r, r * 0.5, 1, 12, 1, true).translate(0, 0.5, 0).rotateX(Math.PI / 2);
+        const root = new THREE.Group();
+        root.add(new THREE.Mesh(rod(1), mat(1, 0.25)), new THREE.Mesh(rod(0.35), mat(3, 1)));
+        on = { root, mixer: null, clip: "" };
+        this.scene.add(root);
+        this.filmSet.set(key, on);
+      }
+      const from = place(g.from), to = new THREE.Vector3(...g.to);
+      on.root.position.copy(from);
+      on.root.lookAt(to);
+      on.root.scale.set(g.wide, g.wide, from.distanceTo(to));
+    });
+    for (const [k, v] of this.filmSet) v.root.visible = seen.has(k);
+    const three = this.cam.three;
+    three.fov = shot.fov;
+    const b = this.cam.board, from = shot.live && b ? new THREE.Vector3(this.worldX(b, shot.live[0]), 0, this.worldZ(b, shot.live[1])) : new THREE.Vector3();
+    three.position.set(...shot.pos).add(from);
+    three.up.set(0, 1, 0);
+    three.lookAt(from.add(new THREE.Vector3(...shot.look)));
+    three.updateProjectionMatrix();
+    three.updateMatrixWorld();
+    this.composer.render();
+    return ready;
   }
 
   private buildDistantIslands(th: Theme) {
@@ -5856,6 +6014,8 @@ export class World {
         96,
       );
       bubbles.count = 0;
+      // After the sea, which is see-through too and would otherwise be laid over them.
+      bubbles.renderOrder = 3;
       bubbles.frustumCulled = false;
       this.sweep = { ground: make(false), glare: make(true), roads, bubbles };
       this.scene.add(this.sweep.ground, roads, bubbles);
@@ -5878,11 +6038,13 @@ export class World {
     for (const p of st.snap.players) {
       const d = p.hv?.dive;
       if (!d) continue;
-      const done = Math.min(1, Math.max(0, 1 - (d[4] - Math.min(1, st.t)) / ROAD.dive));
+      const done = roadDone(d[4] - Math.min(1, Math.max(0, st.t)));
       for (let i = 0; i < 12 && n < 96; i++) {
         const f = done - i * 0.012;
         if (f < 0) break;
         const x = d[0] + (d[2] - d[0]) * f, y = d[1] + (d[3] - d[1]) * f, bob = (time * 1.7 + i * 0.37) % 1;
+        // (The straight line can cross dry land: nothing bubbles up through that.)
+        if (b.tiles[Math.round(y) * b.width + Math.round(x)] !== Tile.Water) continue;
         const w = 0.5 + 0.5 * Math.sin(i * 12.9 + p.id);
         m4.makeScale(1 - bob * 0.6, 1 - bob * 0.6, 1 - bob * 0.6).setPosition(this.worldX(b, x) + (w - 0.5) * 0.8, 0.05 + bob * 0.35, this.worldZ(b, y) + Math.cos(i * 7.1) * 0.4);
         bub.setMatrixAt(n++, m4);

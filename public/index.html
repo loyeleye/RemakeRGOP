@@ -9,45 +9,60 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya:ital@1&family=Alegreya+Sans:wght@400;700;800&display=swap" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="main-menu.css" />
+  <link rel="stylesheet" href="story-menu.css" />
 </head>
 <body>
   <button id="music-menu" class="ghost small music-toggle menu-music" aria-label="Music on" aria-pressed="true">♪</button>
   <main id="home" class="reel">
+    <!-- The full game (/full, or ?full) opens on this; the multiplayer link (/) never shows it. See client/main-menu.ts. -->
+    <div id="main-menu" class="mm" data-v="hub" data-full-only>
+      <div class="mm-scene" data-scene="story" aria-hidden="true"><img alt="" data-src="menu/story.webp" /><video data-src="menu/story.mp4" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>
+      <div class="mm-scene" data-scene="mp" aria-hidden="true"><img alt="" data-src="menu/mp.webp" /><video data-src="menu/mp.mp4" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>
+      <div class="mm-scene" data-scene="shop" aria-hidden="true"><img alt="" data-src="menu/shop.webp" /><video data-src="menu/shop.mp4" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>
+      <div class="mm-shade"></div>
+      <h1>LANTERNFALL</h1>
+      <nav aria-label="Main menu">
+        <button id="hub-story" class="mm-row"><span class="mm-head"><span class="mm-name">Story Mode</span><span class="mm-play" aria-hidden="true">Play</span></span><span class="mm-line">Rook and his daughter Lumi live on an island kept up by light.</span></button>
+        <button id="hub-mp" class="mm-row"><span class="mm-head"><span class="mm-name">Multiplayer</span><span class="mm-play" aria-hidden="true">Play</span></span><span class="mm-line">Gather your guild. Pull your wisps in, and push theirs away.</span></button>
+        <button id="hub-shop" class="mm-row"><span class="mm-head"><span class="mm-name">Shop</span><span class="mm-soon">Coming soon</span></span><span class="mm-line">Unlocks for Multiplayer, and more.</span></button>
+      </nav>
+      <p class="mm-note" role="status"></p>
+    </div>
     <div class="mark">LANTERNFALL</div>
     <div class="mid">
       <p id="caption" class="caption"></p>
       <div class="pips" id="pips" aria-hidden="true"></div>
     </div>
     <div class="menu">
-      <input id="name" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
-      <button id="create" class="big">Create a room</button>
-      <form id="join-form" class="joinrow">
+      <input id="name" data-v="mp" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
+      <button id="create" data-v="mp" class="big">Create a room</button>
+      <form id="join-form" data-v="mp" class="joinrow">
         <span class="lead">or join room</span>
         <input id="code" class="codefield" maxlength="4" placeholder="····" autocapitalize="characters" autocomplete="off" aria-label="Room code" />
         <button type="submit" class="ghost">Join</button>
       </form>
-      <button id="practice" class="ghost">Practice alone</button>
-      <div class="chain-row"><button id="part1" class="big">Play Part 1</button><button id="part1-again" class="ghost" hidden>Start again</button></div>
-      <div class="chain-row"><button id="part2" class="big">Play Part 2</button><button id="part2-again" class="ghost" hidden>Start again</button></div>
-      <button id="story" class="ghost">Story: the Grand Kindling <span class="soon">prototype</span></button>
-      <button id="story2" class="ghost">Story: Lumi's lesson <span class="soon">prototype</span></button>
-      <button id="story3" class="ghost">Story: Granny's game <span class="soon">prototype</span></button>
-      <button id="story4" class="ghost">Story: A job <span class="soon">prototype</span></button>
-      <button id="story5" class="ghost">Story: The race <span class="soon">prototype</span></button>
-      <button id="story6" class="ghost">Story: The dying brazier <span class="soon">prototype</span></button>
-      <button id="story8" class="ghost">Story: A harder job <span class="soon">prototype</span></button>
-      <button id="story9" class="ghost">Story: The rescue <span class="soon">prototype</span></button>
-      <button id="story10" class="ghost">Story: The ship home <span class="soon">prototype</span></button>
-      <button id="story-o1" class="ghost">Optional: Granny's rematch <span class="soon">prototype</span></button>
-      <button id="story-o2" class="ghost">Optional: Lumi's lesson with Kes <span class="soon">prototype</span></button>
-      <button id="story-o3a" class="ghost">Optional: Moss Hollow <span class="soon">prototype</span></button>
-      <button id="story-o3b" class="ghost">Optional: Tidepool Steps <span class="soon">prototype</span></button>
-      <button id="story-o3c" class="ghost">Optional: Kes's rematch on the Fell <span class="soon">prototype</span></button>
-      <button id="story-p2fight" class="ghost">Part 2: the offspring fight, runs 3 and 4 <span class="soon">prototype</span></button>
-      <button id="story-continue" class="ghost">Story: start</button>
-      <button id="story-pond" class="ghost">Story: the pond, between runs <span class="soon">test</span></button>
+      <button id="practice" data-v="mp" class="ghost">Practice alone</button>
+      <!-- data-tools: only with ?debug in the address (client/menus.ts). -->
+      <button id="story" data-tools data-v="story" class="ghost">Story: the Grand Kindling <span class="soon">prototype</span></button>
+      <button id="story2" data-tools data-v="story" class="ghost">Story: Lumi's lesson <span class="soon">prototype</span></button>
+      <button id="story3" data-tools data-v="story" class="ghost">Story: Granny's game <span class="soon">prototype</span></button>
+      <button id="story4" data-tools data-v="story" class="ghost">Story: A job <span class="soon">prototype</span></button>
+      <button id="story5" data-tools data-v="story" class="ghost">Story: The race <span class="soon">prototype</span></button>
+      <button id="story6" data-tools data-v="story" class="ghost">Story: The dying brazier <span class="soon">prototype</span></button>
+      <button id="story8" data-tools data-v="story" class="ghost">Story: A harder job <span class="soon">prototype</span></button>
+      <button id="story9" data-tools data-v="story" class="ghost">Story: The rescue <span class="soon">prototype</span></button>
+      <button id="story10" data-tools data-v="story" class="ghost">Story: The ship home <span class="soon">prototype</span></button>
+      <button id="story-o1" data-tools data-v="story" class="ghost">Optional: Granny's rematch <span class="soon">prototype</span></button>
+      <button id="story-o2" data-tools data-v="story" class="ghost">Optional: Lumi's lesson with Kes <span class="soon">prototype</span></button>
+      <button id="story-o3a" data-tools data-v="story" class="ghost">Optional: Moss Hollow <span class="soon">prototype</span></button>
+      <button id="story-o3b" data-tools data-v="story" class="ghost">Optional: Tidepool Steps <span class="soon">prototype</span></button>
+      <button id="story-o3c" data-tools data-v="story" class="ghost">Optional: Kes's rematch on the Fell <span class="soon">prototype</span></button>
+      <button id="story-p2fight" data-tools data-v="story" class="ghost">Part 2: the offspring fight, runs 3 and 4 <span class="soon">prototype</span></button>
+      <button id="story-continue" data-tools data-v="story" class="ghost">Story: start</button>
+      <button id="story-pond" data-tools data-v="story" class="ghost">Story: the pond, between runs <span class="soon">test</span></button>
       <!-- Testing: built from OPTIONS in src/client/testing.ts, which adds the run sections into #t-runs. -->
-      <details class="how testing" id="progress">
+      <details class="how testing" id="progress" data-tools data-v="story">
         <summary>Testing <span class="soon">for testers</span></summary>
         <div class="t-body">
           <p class="t-intro">Every option the page can be opened with. Set them here, then press Apply to reload with them, or copy the link.</p>
@@ -77,7 +92,8 @@
           </div>
         </div>
       </details>
-      <details class="how">
+      <button id="hub-back" class="ghost small hub-back" data-v="story mp" data-full-only>← Back</button>
+      <details class="how" data-v="mp">
         <summary>How to play</summary>
         <ul>
           <li>The shrine runs on a clock: every 0.6 s is one <b>tick</b>. A round is 200 ticks.</li>
@@ -90,6 +106,8 @@
         </ul>
       </details>
     </div>
+    <!-- Story Mode, the lantern line: built by src/client/story-menu.ts. -->
+    <div id="story-menu" class="v-off" data-v="story"></div>
   </main>
 
   <main id="lobby" class="lineup-lobby" hidden>

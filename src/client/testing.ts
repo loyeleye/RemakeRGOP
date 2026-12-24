@@ -353,7 +353,8 @@ export function buildTesting(play: (key: string, value: string) => void) {
   };
   apply.onclick = () => location.assign(base + query());
   document.getElementById("t-clear")!.onclick = () => {
-    extra = [];
+    // Clears the options, not the link itself: ?full and ?debug are what show this panel.
+    extra = extra.filter(([k]) => k === "full" || k === "debug");
     for (const c of controls) {
       c.show(c.opt.saved ? c.opt.saved.def : null);
       if (c.opt.saved) c.opt.saved.set(c.opt.saved.def);

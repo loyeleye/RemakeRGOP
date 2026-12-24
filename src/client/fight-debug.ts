@@ -4,7 +4,7 @@
 // thread drew up what goes in it. Every change lands in OFFSPRING at once, which the room in this
 // page reads each tick; the few numbers read only when a fight is built say so, and take a reload.
 // It opens from the Debug button in the fight's top corner, or the \ key, and the fight stands
-// still while it is open (the pause box). ?nodebug hides it.
+// still while it is open (the pause box). It is there only with ?debug in the address (client/menus.ts); ?nodebug hides it even then.
 
 import { OFFSPRING } from "../engine/offspring.js";
 import type { FightRoom } from "../server/offspring.js";

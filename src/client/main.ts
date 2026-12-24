@@ -5,6 +5,10 @@ import { shownName } from "../engine/camp.js";
 import { Tile, type Board, type Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, blowholesOf, dockOf, dockWay, roadEnd, roadGoes, sandbarsFlooded, tideIn, tideTurnsIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
+import { initMainMenu } from "./main-menu.js";
+import { initMenus, isFullGame, keptQuery, toolsOn } from "./menus.js";
+import { markPlayed } from "./saves.js";
+import { initStoryMenu, storyMenuOpen, syncStoryMenu } from "./story-menu.js";
 import { allShrines, inLobby, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
@@ -82,8 +86,8 @@ import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
-import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
-import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, finishPlace, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
+import { HELD2, PASTS, PART2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
@@ -101,13 +105,16 @@ import { armOffspringSfx, circleSounds, beamSound, blowholeSounds, offspringSoun
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { islePicked, isleShape } from "./islePick.js";
-import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, SWEEP, type MaskKind } from "../engine/harvest.js";
-import { ReelLife, type ReelLifeKind } from "./reelLife.js";
+import { FERRY, ferryBerth, ferryRound, SHADES, HARVEST, inSweep, ISLE0, MASK, MASK_KINDS, MASK_TIME, oppositeIsle, PLAZA, quarterFacing, quarterOf, ROAD, roadDone, SWEEP, type MaskKind } from "../engine/harvest.js";
+import { filmRound, ReelLife, type FilmRound, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { othersWaited, startLabel, waitingLine } from "./muster.js";
 import { dump, installDevNotes } from "./devnotes.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+// Which home menu this link opens: multiplayer only (/) or the full game (/full). See client/menus.ts.
+if (isFullGame()) initMainMenu();
+initMenus();
 
 // ------------------------------------------------------------------ connection
 
@@ -722,7 +729,7 @@ function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "p
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   panelsFresh();
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
-  const hello = () => link?.send({ t: "hello", name: name || "Rook" });
+  const hello = () => link?.send({ t: "hello", name: (toolsOn() && name) || "Rook" });
   // Run 2 opens on Lumi's unlit lantern, where the eye was, before play.
   if (run === 2 && lanternShown) {
     // Reached through Part 1's kitchen scene, which has just shown the lantern: no second showing.
@@ -1143,7 +1150,7 @@ function leave(keepUrl = false) {
     chainCoverLift();
     chainBack = null;
     try {
-      history.replaceState(null, "", location.pathname);
+      history.replaceState(null, "", location.pathname + keptQuery());
     } catch {
       /* sandboxed page */
     }
@@ -1349,7 +1356,8 @@ function render() {
   document.body.classList.toggle("backdrop", !room || phase === "lobby");
   $("results").hidden = phase !== "results";
   // Music: the home theme on the splash, the lobby's between rounds, the shrine's own in a round.
-  setMusic(!room ? (storyRoom ? null : "home") : room.story ? null : phase === "loading" || phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
+  // The home theme goes as soon as a game is on its way in (a story's opening pictures have no room yet), and is back with the menu.
+  setMusic(!room ? (link || chainAt >= 0 ? null : "home") : room.story ? null : phase === "loading" || phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
   if (phase !== "playing") (setMuffle(false), setIntense(false), (intenseUntil = -1));
   if (!room) return renderMuster();
   // Run 2 won goes straight on to the free walk, with no results panel in between.
@@ -4484,7 +4492,7 @@ window.addEventListener("keydown", (e) => {
   endLook();
   if (room?.phase !== "playing" || (e.target as HTMLElement).tagName === "INPUT") return;
   const k = e.key.toLowerCase();
-  if (k === "`") return void (toggleDebug(), e.preventDefault());
+  if (k === "`" && (toolsOn() || !room.story)) return void (toggleDebug(), e.preventDefault());
   if (pickOpen()) {
     // Inside the arch the keys are the picker's: 1 to 4 or the arrows take a mask in hand, Enter wears it, Escape steps out.
     const at = ["1", "2", "3", "4"].indexOf(k), way = ["arrowup", "arrowright", "arrowdown", "arrowleft"].indexOf(k);
@@ -4715,6 +4723,8 @@ let portSeen = -1;
 const FAR_CUT = 40;
 let camCut = -1;
 let followAt = 0;
+/** My dive on the drowned road that the view is going along: the tick it surfaces on, how far off the diver the view was as it began, and how far along it has got (it never slips back, however the ticks land). */
+let diveCam: { at: number; x: number; y: number; done: number } | null = null;
 let wasRiding = false;
 $("ride-cam").onclick = () => {
   cam.follow = !cam.follow;
@@ -4826,7 +4836,7 @@ let chainAt = -1;
 let chain: Piece[] = PART1;
 let chainPart: 1 | 2 = 1;
 const chainIdx = (id: string) => chain.findIndex((p) => p.id === id);
-const chainSave = (i: number) => (chainPart === 2 ? savePlace2(i) : savePlace(i));
+const chainSave = (i: number) => (markPlayed(chainPart), chainPart === 2 ? savePlace2(i) : savePlace(i));
 /** A piece's held pictures, in its own part. */
 /**
  * Part 2 shows no draft marks (Ladi, 17 Dec: "Take off all draft lines for Part 2"): every line in it counts as final. The
@@ -4843,7 +4853,11 @@ const heldFor = (p: Piece): Held | undefined => (chainPart === 2 ? HELD2[p.id] :
 function startChain(part: 1 | 2, i: number) {
   chain = part === 2 ? PART2 : PART1;
   chainPart = part;
+  hubAskedN = -1;
   noDraftMarks();
+  // Part 2 from its beginning: the posts lit and the questions asked in an earlier play are not this one's. The coin found is
+  // kept: coin is the player's, not the playthrough's (Ladi, 23 Dec), and it does not lie there to be found twice.
+  if (part === 2 && i === 0) borderKeep({ route: [] }), hubKeep({ asked: [], sign: false });
   playPiece(i);
 }
 /** An optional run opened from a walk or a walk's card: the piece to come back to. */
@@ -4906,6 +4920,7 @@ function playPiece(i: number) {
   chainDone = false;
   chainOptN = 0;
   chainSave(i);
+  setMusic(null);
   renderPart1();
   $("chain-card").hidden = true;
   if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 && PASTS[p.id] ? pastScene(p) : chainCard(p);
@@ -4936,6 +4951,12 @@ function playPiece(i: number) {
   if (p.wayside) return connectStory(playerName(), p.wayside === 6 ? "run6c" : "run5c");
   if (p.city) return connectStory(playerName(), `run${p.city}c`);
   connectStory(playerName(), p.run!);
+}
+
+/** The part is finished: its saved place goes, so the menu offers it from the beginning again. */
+function chainFinish() {
+  if (chainPart === 2) finishPlace2();
+  else finishPlace();
 }
 
 /** On to the next piece. */
@@ -5147,11 +5168,14 @@ function chainCard(p: Piece) {
   const opts = c.optional
     ? `<div class="opts"><b>Offered here (until Maudie's tap):</b>${OPTIONAL_RUNS.map((o) => `<button class="ghost opt" data-id="${o.id}">${esc(o.label)} <span class="soon">${esc(o.who)}</span></button>`).join("")}</div>`
     : "";
-  el.innerHTML = `<div class="card"><div class="tags"><span class="nb">Not built yet</span><span>Draft</span><span>Part ${chainPart}, ${esc(p.id)}</span></div><h2>${esc(c.heading)}</h2><p>${esc(c.summary)}</p><p class="ruled">${esc(c.ruled)}</p>${opts}<div class="btns"><button class="big go">${c.end ? (chainPart === 2 ? "Back to the menu" : "End of Part 1") : "Continue"}</button><button class="ghost out">Leave</button></div></div>`;
+  // What the card is for and how much of it is ruled are notes for testers.
+  if (!toolsOn()) el.innerHTML = `<div class="card"><h2>${esc(c.heading)}</h2>${c.end ? "" : `<p>${esc(c.summary)}</p>`}${opts}<div class="btns"><button class="big go">${c.end ? "Back to the menu" : "Continue"}</button><button class="ghost out"${c.end ? " hidden" : ""}>Leave</button></div></div>`;
+  else el.innerHTML = `<div class="card"><div class="tags"><span class="nb">Not built yet</span><span>Draft</span><span>Part ${chainPart}, ${esc(p.id)}</span></div><h2>${esc(c.heading)}</h2><p>${esc(c.summary)}</p><p class="ruled">${esc(c.ruled)}</p>${opts}<div class="btns"><button class="big go">${c.end ? (chainPart === 2 ? "Back to the menu" : "End of Part 1") : "Continue"}</button><button class="ghost out">Leave</button></div></div>`;
   el.hidden = false;
   el.querySelector<HTMLButtonElement>(".go")!.onclick = () => {
     if (!c.end) return chainOn();
     el.hidden = true;
+    chainFinish();
     leave();
   };
   el.querySelector<HTMLButtonElement>(".out")!.onclick = () => {
@@ -5531,7 +5555,7 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
       caption.innerHTML = `<span>End of Part 1</span>`;
       caption.classList.add("on", "fin");
       at(3.5, () => caption.classList.remove("on"));
-      at(4.3, () => (el.remove(), leave()));
+      at(4.3, () => (el.remove(), chainFinish(), leave()));
       return;
     }
     // A night going by after it (7-8b): the next piece opens under the night.
@@ -5574,6 +5598,7 @@ function pastScene(p: Piece) {
       img.onload = () => {
         pic.querySelector<HTMLElement>(".art")!.style.backgroundImage = `url(story/${m.slot}.webp)`;
         pic.classList.add("real");
+        if (!m.glow) return;
         const glow = new Image();
         glow.onload = () => {
           const k = pic.querySelector<HTMLElement>(".keep")!;
@@ -5820,12 +5845,7 @@ function supperScene(p: Piece) {
 
 /** The menu's Part 1 buttons: Play, or Continue with the piece's name, and Start again. */
 function renderPart1() {
-  const at = loadPlace();
-  $("part1").textContent = at < 0 ? "Play Part 1" : `Continue Part 1: ${PART1[at]!.name}`;
-  $("part1-again").hidden = at < 0;
-  const at2 = loadPlace2();
-  $("part2").textContent = at2 < 0 ? "Play Part 2" : `Continue Part 2: ${PART2[at2]!.name}`;
-  $("part2-again").hidden = at2 < 0;
+  syncStoryMenu();
   // Once Part 1 is under way, a run's own button waits until the story has reached it (the testing
   // panel's box shows them all).
   const far = loadFar(), all = $<HTMLInputElement>("show-runs").checked;
@@ -5844,18 +5864,16 @@ function renderPart1() {
     renderPart1();
   };
 }
-$("part1").onclick = () => startChain(1, Math.max(0, loadPlace()));
-$("part1-again").onclick = () => startChain(1, 0);
-$("part2").onclick = () => startChain(2, Math.max(0, loadPlace2()));
-$("part2-again").onclick = () => startChain(2, 0);
+// Story Mode's own screen (client/story-menu.ts).
+initStoryMenu(startChain, () => chainAt >= 0 || !!link);
 renderPart1();
 // The testing panel: every option the address can carry, as controls (client/testing.ts).
 buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : startChain(1, pieceIndex(v))));
 // The fight's debug menu (prototype only): its button shows while the Part 2 fight is on.
-initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
+if (toolsOn()) initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
 // The wayside fires' debug menu (runs 5 and 6, prototype only), the same way.
 // Any run whose room has the debug page's hooks and is registered on it (registerDebugRun): runs 5 and 6, and the later ones.
-initWaysideDebug(() => {
+if (toolsOn()) initWaysideDebug(() => {
   const r = storyRoom as unknown as Partial<DebugRoom> | null;
   return r && r.dbg && r.run !== undefined && hasDebugRun(r.run) && room?.story ? (r as DebugRoom) : null;
 });
@@ -6462,6 +6480,7 @@ function drawBackdrop(now: number) {
 const reelCapture = new URLSearchParams(location.search).has("reelcapture");
 /** ?reelcapture: record this beat on another shrine (the mock game's other maps). */
 let captureShrine: string | null = null;
+let filmed: ReturnType<typeof filmRound> | null = null;
 let captureClose: { x: number; y: number; zoom: number } | null = null;
 let modelsAsked = false;
 function askModels() {
@@ -6509,7 +6528,8 @@ function draw(now: number) {
   if (!room) {
     showPreview(null);
     showLoad(null);
-    return reel.start();
+    // The Story Mode screen covers the clips: no use playing them under it.
+    return storyMenuOpen() ? reel.stop() : reel.start();
   }
   reel.stop();
   // The Performance slider's frame cap: skip this refresh if the last drawn frame is too recent.
@@ -6619,6 +6639,13 @@ function draw(now: number) {
   if (mine && cam.follow && ((mine.port && portSeen !== snap.tick) || leapt) && Math.hypot(mine.x + 0.5 - cam.cx, mine.y + 0.5 - cam.cy) > FAR_CUT) (cam.cx = mine.x + 0.5), (cam.cy = mine.y + 0.5), (camCut = snap.tick);
   if (mine?.port) portSeen = snap.tick;
   if (mine && jumpAt?.tick !== snap.tick) jumpAt = { x: mine.x, y: mine.y, tick: snap.tick };
+  // Down on the drowned road, the view goes with you, even if you had moved it away: it gets to the far end as you surface.
+  const dive = mine?.hv?.dive, surfaces = dive ? snap.tick + dive[4] : -1;
+  const sunk = dive ? Math.max(diveCam?.at === surfaces ? diveCam.done : 0, roadDone(dive[4] - Math.max(0, t))) : 0;
+  const under = dive ? { x: dive[0] + (dive[2] - dive[0]) * sunk + 0.5, y: dive[1] + (dive[3] - dive[1]) * sunk + 0.5 } : null;
+  if (!dive) diveCam = null;
+  else if (diveCam?.at !== surfaces) (diveCam = { at: surfaces, x: cam.cx - under!.x, y: cam.cy - under!.y, done: sunk }), (cam.follow = true);
+  else diveCam.done = sunk;
   if (ride && !wasRiding) cam.follow = true;
   if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
   wasRiding = !!ride;
@@ -6671,6 +6698,11 @@ function draw(now: number) {
       // Runs 6 and 7: a little north, so Hesta's terrace and the village on it are in the picture.
       cam.cy = (fr ? fr.y + fr.h / 2 : shrine.board.height / 2) + 0.5 + stills.shove.y - (room.story?.dying ? DYING.terrace.viewNorth : 0);
     }
+  }
+  if (under && diveCam && cam.follow && (cam.compact || cam.zoomedIn)) {
+    // However far off you the view was, it has closed in by halfway.
+    const off = Math.max(0, 1 - sunk * 2);
+    (cam.cx = under.x + diveCam.x * off), (cam.cy = under.y + diveCam.y * off);
   }
   // The wreck city's end: the picture leaves him for the shut gate.
   if (room.story?.city) cityCam(cam, room.story.city);
@@ -7401,6 +7433,19 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
     captureClose = close ?? null;
     drawBackdrop(ms);
   },
+  /** ?reelcapture only: play out a round to film, and draw it `at` ticks in (tools/menu-capture.cjs). */
+  playRound: (r: FilmRound) => void (reelCapture && (filmed = filmRound(r))),
+  playFrame: (at: number, ms: number) => {
+    if (!reelCapture || !filmed) return;
+    captureShrine = filmed.shrine.id;
+    const i = Math.min(filmed.snaps.length - 1, Math.floor(at) + 1);
+    if (!world) (world = new World(canvas, cam)), applyPerf();
+    cam.board = filmed.shrine.board;
+    if (!cam.scale) cam.fitBoard(filmed.shrine.board);
+    world.render({ shrine: filmed.shrine, prev: filmed.snaps[i - 1] ?? null, snap: filmed.snaps[i]!, t: at - Math.floor(at), me: -1, flames: filmed.flames, hoverWisp: null, now: ms });
+  },
+  /** ?reelcapture only: the same frame seen from any point, in any light (tools/menu-capture.cjs). */
+  film: (shot: Parameters<World["film"]>[0]) => !!(reelCapture && world?.film(shot)),
   snap: () => snap,
   room: () => room,
   me: () => me,
@@ -7420,6 +7465,8 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   /** ?reelcapture only: every shrine's id, and whether the 3D view still has files on the way (tools/previews.cjs). */
   shrines: () => allShrines().map((s) => s.id),
   loading: () => loadState().busy,
+  /** The 3D scene, for hiding the play markers in a recording (tools/story-menu-capture.cjs). */
+  scene: () => world?.scene ?? null,
   /** What the last 3D frame cost: triangles, draw calls, point lights. */
   drawStats: () => world?.drawStats() ?? null,
 };
