@@ -60,6 +60,12 @@ const flowerStandIn = (color: string) => () => {
   for (let i = 0; i < 12; i++) parts.push(dyed(new THREE.ConeGeometry(0.11, 0.16, 7).translate(0.16, 0, 0).rotateY(i * 2.4).translate(0, 0.35 + i * 0.05, 0), color));
   return new THREE.Mesh(mergeGeometries(parts)!, plain("#ffffff", { vertexColors: true }));
 };
+/** What stands in for a peony: a leafy bush with three round flowers. */
+const bush = () => {
+  const parts = [dyed(new THREE.DodecahedronGeometry(0.5, 1).scale(1, 0.62, 1).translate(0, 0.3, 0), "#3c7a52")];
+  for (let i = 0; i < 3; i++) parts.push(dyed(new THREE.IcosahedronGeometry(0.21, 1).translate(0.27, 0.66, 0).rotateY(i * 2.09), i ? "#ef7fb2" : "#ffb0d2"));
+  return new THREE.Mesh(mergeGeometries(parts)!, plain("#ffffff", { vertexColors: true }));
+};
 /** What stands in for a tree: a trunk and a round head. */
 const treeStandIn = (trunk: string, head: string) => () =>
   new THREE.Mesh(mergeGeometries([dyed(new THREE.CylinderGeometry(0.05, 0.09, 0.6, 7).translate(0, 0.3, 0), trunk), dyed(new THREE.DodecahedronGeometry(0.36, 1).translate(0, 0.66, 0), head)])!, plain("#ffffff", { vertexColors: true }));
@@ -95,7 +101,7 @@ export class GladeView {
     }
     plantMany(this.root, stumps, "fairy-ring/stump", lump("#7a5a44"), load, { shadow: true });
     plantMany(this.root, stones, "fairy-ring/mossrock", lump("#7b8a80"), load, { shadow: true });
-    plantMany(this.root, peonies, "fairy-ring/peony", lump("#d8699a"), load, { shadow: true, plant: true });
+    plantMany(this.root, peonies, "fairy-ring/peony", bush, load, { shadow: true, plant: true });
     plantMany(this.root, gloves, "fairy-ring/foxglove", flowerStandIn("#e673ad"), load, { shadow: true, plant: true });
     plantMany(this.root, posts, "fairy-ring/willow-post", () => new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 1, 8), plain("#7a5236")), load, { shadow: true, plant: true });
     plantMany(this.root, [{ x: toX(c.x), z: toZ(c.y), yaw: 0.4, sx: 4.7, sy: 0.38, sz: 4.7 }], "fairy-ring/firebase", () => new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.5, 1, 40), plain("#8f86a0")), load, { shadow: true });

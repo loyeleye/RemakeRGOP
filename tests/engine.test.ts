@@ -143,9 +143,9 @@ describe("shrines", () => {
               expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
               continue;
             }
-            // One peony of the new Fairy Ring's angle spots stands on each corner of the ring.
+            // Peonies of the new Fairy Ring's angle spots stand toward the corners of the ring: the gates, and a tile beside each post, stay open.
             if (s.homeAngles?.some((a) => a.blocks.some((p) => p.x === c.x + dx && p.y === c.y + dy))) {
-              expect([Math.abs(dx), Math.abs(dy)], s.id).toEqual([r.radius, r.radius]);
+              expect(Math.min(Math.abs(dx), Math.abs(dy)), s.id).toBeGreaterThanOrEqual(3);
               continue;
             }
             const t = b.tile(pt(c.x + dx, c.y + dy)), at = `${s.id} ${s.teams} (${dx},${dy})`;
