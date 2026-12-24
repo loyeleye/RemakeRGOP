@@ -320,6 +320,15 @@ export const SWEEP = { lap: 300, near: 2, far: 8, edge: 140, warn: 8 } as const;
 export const ROAD = { reach: 2, dive: 8 } as const;
 
 /**
+ * How far along the drowned road a diver is, 0 to 1, `left` ticks before it surfaces: slow away, slow in. Its bubbles
+ * and its own player's view both go by this, so the view keeps the trail in sight (Ladi, 23 Dec).
+ */
+export function roadDone(left: number): number {
+  const k = Math.min(1, Math.max(0, 1 - left / ROAD.dive));
+  return k * k * (3 - 2 * k);
+}
+
+/**
  * Lighthouse Point's Ferry (Ladi, 21 Dec). It goes round with the beam and calls at every dark island's dock once a
  * lap, in the order the beam reaches them: it waits `wait` ticks at a dock (less where the next island is close
  * behind, but never under 2), with calls at least `gap` ticks apart. A gatherer within `reach` tiles of the dock
