@@ -2381,6 +2381,9 @@ describe("Dark Harvest: what the bots go by", () => {
 describe("Dark Harvest bots know the map, and no more than they see", () => {
   // Never sloppy, never in two minds: every decision is the bot's best.
   const sure = () => 0.99;
+  // The plain bot of each level: personalities have their own tests (botHabits.test.ts).
+  const plain = (s: BotStyle): BotStyle => ({ ...s, habits: { ...s.habits!, tempers: [] } });
+  const HARD = plain(BOT_HARD), MEDIUM = plain(BOT_MEDIUM);
   const two: JoinSpec[] = [
     { id: 1, guild: 0, name: "Bot" },
     { id: 2, guild: 1, name: "Rival" },
@@ -2401,7 +2404,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     w.pos = w.prev = at;
     return w;
   };
-  const think = (g: Game, id: number) => botCommand(g, id, BOT_HARD, sure);
+  const think = (g: Game, id: number) => botCommand(g, id, HARD, sure);
   const play = (g: Game, ids: number[], ticks: number, each?: () => void) => {
     for (let t = 0; t < ticks; t++) {
       for (const id of ids) {
@@ -3026,7 +3029,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     wispOf(g, 1, pt(c.x + 70, c.y + 70));
     g.command(1, { hv: { k: "arch" } });
     g.step();
-    const blind = () => botCommand(g, 1, { ...BOT_HARD, looks: BOT_EASY.looks }, sure);
+    const blind = () => botCommand(g, 1, { ...HARD, looks: BOT_EASY.looks }, sure);
     expect(BOT_EASY.looks).toBe(0);
     const first = blind()!;
     const q = (first.hv as { q: number }).q, home = g.braziers.find((z) => z.home === 1)!.pos;
@@ -3096,7 +3099,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
   });
 
   it("a slow bot that is carried off while it makes up its mind thinks again: it doesn't act on a plan for where it stood", () => {
-    const slow = { ...BOT_HARD, wait: [3, 3] as [number, number] };
+    const slow = { ...HARD, wait: [3, 3] as [number, number] };
     const plan = (carried: boolean) => {
       const g = start(), at = find(g, (q) => around(q, 4).every((o) => dark(g, o)) && cheb(q, g.board.center) > 30);
       put(g, 1, at);
@@ -3540,7 +3543,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     };
     // Medium goes straight at them.
     const m = setup();
-    expect(botCommand(m.g, 1, BOT_MEDIUM, sure)).toEqual({ action: { kind: "walk", to: m.at } });
+    expect(botCommand(m.g, 1, MEDIUM, sure)).toEqual({ action: { kind: "walk", to: m.at } });
     // Hard (with no cages seen yet) goes to where they and the light they would run to are both under it, and comes
     // down there.
     const h = setup();
@@ -3639,7 +3642,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
   const show = (g: Game, cage: ReturnType<typeof asKind>) => {
     cage.hv!.charge = { to: cage.pos, at: g.tick + MASK.cage.charge, burned: [], reach: 4 };
   };
-  const by = (g: Game, hum: BotStyle["hum"]) => botCommand(g, 1, { ...BOT_HARD, hum }, sure);
+  const by = (g: Game, hum: BotStyle["hum"]) => botCommand(g, 1, { ...HARD, hum }, sure);
   const heard = (g: Game) => botTraces(g).get(1)?.heard;
 
   it("a hidden cage heard charging: Easy pays it no mind, Medium runs from where it stood, Hard from where the last cages it saw came down", () => {
@@ -3725,14 +3728,14 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     const pick = (roll: number) => {
       const r = humming();
       going(r.g, 1, pt(r.at.x, r.at.y + 1), r.at);
-      botCommand(r.g, 1, BOT_HARD, () => roll);
+      botCommand(r.g, 1, HARD, () => roll);
       show(r.g, r.cage);
-      botCommand(r.g, 1, BOT_HARD, () => roll);
+      botCommand(r.g, 1, HARD, () => roll);
       r.cage.hv!.charge = null;
-      botCommand(r.g, 1, BOT_HARD, () => roll);
+      botCommand(r.g, 1, HARD, () => roll);
       going(r.g, 1, pt(r.at.x - 1, r.at.y), r.at);
       r.cage.hv!.charge = { to: r.cage.pos, at: null, burned: [], held: r.g.tick };
-      botCommand(r.g, 1, BOT_HARD, () => roll);
+      botCommand(r.g, 1, HARD, () => roll);
       return { at: r.at, heard: heard(r.g) };
     };
     // (The bot was walking north, and the cage came down four tiles to its left.)
@@ -3742,15 +3745,15 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     // Medium never learns: it runs from where it stood, whatever it has seen.
     const m = humming();
     for (let i = 0; i < 2; i++) {
-      botCommand(m.g, 1, BOT_MEDIUM, sure);
+      botCommand(m.g, 1, MEDIUM, sure);
       show(m.g, m.cage);
-      botCommand(m.g, 1, BOT_MEDIUM, sure);
+      botCommand(m.g, 1, MEDIUM, sure);
       m.cage.hv!.charge = null;
-      botCommand(m.g, 1, BOT_MEDIUM, sure);
+      botCommand(m.g, 1, MEDIUM, sure);
       put(m.g, 1, m.at);
       m.cage.hv!.charge = { to: m.cage.pos, at: null, burned: [], held: m.g.tick };
     }
-    botCommand(m.g, 1, BOT_MEDIUM, sure);
+    botCommand(m.g, 1, MEDIUM, sure);
     expect(heard(m.g)).toEqual(m.at);
   });
 
