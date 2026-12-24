@@ -7,6 +7,8 @@ import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK
 import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { initMainMenu } from "./main-menu.js";
 import { initMenus, isFullGame, keptQuery, toolsOn } from "./menus.js";
+import { markPlayed } from "./saves.js";
+import { initStoryMenu, storyMenuOpen, syncStoryMenu } from "./story-menu.js";
 import { allShrines, inLobby, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
@@ -85,7 +87,7 @@ import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, finishPlace, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
-import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { HELD2, PASTS, PART2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
@@ -4834,7 +4836,7 @@ let chainAt = -1;
 let chain: Piece[] = PART1;
 let chainPart: 1 | 2 = 1;
 const chainIdx = (id: string) => chain.findIndex((p) => p.id === id);
-const chainSave = (i: number) => (chainPart === 2 ? savePlace2(i) : savePlace(i));
+const chainSave = (i: number) => (markPlayed(chainPart), chainPart === 2 ? savePlace2(i) : savePlace(i));
 /** A piece's held pictures, in its own part. */
 /**
  * Part 2 shows no draft marks (Ladi, 17 Dec: "Take off all draft lines for Part 2"): every line in it counts as final. The
@@ -4851,6 +4853,7 @@ const heldFor = (p: Piece): Held | undefined => (chainPart === 2 ? HELD2[p.id] :
 function startChain(part: 1 | 2, i: number) {
   chain = part === 2 ? PART2 : PART1;
   chainPart = part;
+  hubAskedN = -1;
   noDraftMarks();
   // Part 2 from its beginning: the posts lit and the questions asked in an earlier play are not this one's. The coin found is
   // kept: coin is the player's, not the playthrough's (Ladi, 23 Dec), and it does not lie there to be found twice.
@@ -4952,7 +4955,7 @@ function playPiece(i: number) {
 
 /** The part is finished: its saved place goes, so the menu offers it from the beginning again. */
 function chainFinish() {
-  if (chainPart === 2) savePlace2(-1);
+  if (chainPart === 2) finishPlace2();
   else finishPlace();
 }
 
@@ -5842,12 +5845,7 @@ function supperScene(p: Piece) {
 
 /** The menu's Part 1 buttons: Play, or Continue with the piece's name, and Start again. */
 function renderPart1() {
-  const at = loadPlace();
-  $("part1").textContent = at < 0 ? "Play Part 1" : `Continue Part 1: ${PART1[at]!.name}`;
-  $("part1-again").hidden = at < 0;
-  const at2 = loadPlace2();
-  $("part2").textContent = at2 < 0 ? "Play Part 2" : `Continue Part 2: ${PART2[at2]!.name}`;
-  $("part2-again").hidden = at2 < 0;
+  syncStoryMenu();
   // Once Part 1 is under way, a run's own button waits until the story has reached it (the testing
   // panel's box shows them all).
   const far = loadFar(), all = $<HTMLInputElement>("show-runs").checked;
@@ -5866,10 +5864,8 @@ function renderPart1() {
     renderPart1();
   };
 }
-$("part1").onclick = () => startChain(1, Math.max(0, loadPlace()));
-$("part1-again").onclick = () => startChain(1, 0);
-$("part2").onclick = () => startChain(2, Math.max(0, loadPlace2()));
-$("part2-again").onclick = () => startChain(2, 0);
+// Story Mode's own screen (client/story-menu.ts).
+initStoryMenu(startChain, () => chainAt >= 0 || !!link);
 renderPart1();
 // The testing panel: every option the address can carry, as controls (client/testing.ts).
 buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : startChain(1, pieceIndex(v))));
@@ -6532,7 +6528,8 @@ function draw(now: number) {
   if (!room) {
     showPreview(null);
     showLoad(null);
-    return reel.start();
+    // The Story Mode screen covers the clips: no use playing them under it.
+    return storyMenuOpen() ? reel.stop() : reel.start();
   }
   reel.stop();
   // The Performance slider's frame cap: skip this refresh if the last drawn frame is too recent.
@@ -7468,6 +7465,8 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   /** ?reelcapture only: every shrine's id, and whether the 3D view still has files on the way (tools/previews.cjs). */
   shrines: () => allShrines().map((s) => s.id),
   loading: () => loadState().busy,
+  /** The 3D scene, for hiding the play markers in a recording (tools/story-menu-capture.cjs). */
+  scene: () => world?.scene ?? null,
   /** What the last 3D frame cost: triangles, draw calls, point lights. */
   drawStats: () => world?.drawStats() ?? null,
 };

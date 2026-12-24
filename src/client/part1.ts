@@ -431,10 +431,19 @@ export function loadPlace(): number {
   }
 }
 
-/** Part 1 played to its end: the next Play starts from the beginning. How far he got is kept. */
+/** Has Part 1 ever been played to its end here? */
+export function donePart1(): boolean {
+  try {
+    return (JSON.parse(localStorage.getItem(KEY) ?? "null") as { done?: boolean } | null)?.done === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Part 1 played to its end: the next Play starts from the beginning. That it was finished, and how far he got, are kept. */
 export function finishPlace() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ far: PART1[PART1.length - 1]!.id }));
+    localStorage.setItem(KEY, JSON.stringify({ far: PART1[PART1.length - 1]!.id, done: true }));
   } catch {
     /* storage blocked: the place lasts this page only */
   }
@@ -453,7 +462,7 @@ export function loadFar(): number {
 export function savePlace(i: number) {
   try {
     if (i < 0) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, JSON.stringify({ at: PART1[i]!.id, far: PART1[Math.max(i, loadFar())]!.id }));
+    else localStorage.setItem(KEY, JSON.stringify({ at: PART1[i]!.id, far: PART1[Math.max(i, loadFar())]!.id, ...(donePart1() && { done: true }) }));
   } catch {
     /* storage blocked: the place lasts this page only */
   }

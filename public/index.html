@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya:ital@1&family=Alegreya+Sans:wght@400;700;800&display=swap" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="main-menu.css" />
+  <link rel="stylesheet" href="story-menu.css" />
 </head>
 <body>
   <button id="music-menu" class="ghost small music-toggle menu-music" aria-label="Music on" aria-pressed="true">♪</button>
@@ -42,8 +43,6 @@
         <button type="submit" class="ghost">Join</button>
       </form>
       <button id="practice" data-v="mp" class="ghost">Practice alone</button>
-      <div class="chain-row" data-v="story"><button id="part1" class="big">Play Part 1</button><button id="part1-again" class="ghost" hidden>Start again</button></div>
-      <div class="chain-row" data-v="story"><button id="part2" class="big">Play Part 2</button><button id="part2-again" class="ghost" hidden>Start again</button></div>
       <!-- data-tools: only with ?debug in the address (client/menus.ts). -->
       <button id="story" data-tools data-v="story" class="ghost">Story: the Grand Kindling <span class="soon">prototype</span></button>
       <button id="story2" data-tools data-v="story" class="ghost">Story: Lumi's lesson <span class="soon">prototype</span></button>
@@ -107,6 +106,8 @@
         </ul>
       </details>
     </div>
+    <!-- Story Mode, the lantern line: built by src/client/story-menu.ts. -->
+    <div id="story-menu" class="v-off" data-v="story"></div>
   </main>
 
   <main id="lobby" class="lineup-lobby" hidden>
