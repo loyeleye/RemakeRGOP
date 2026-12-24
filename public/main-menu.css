@@ -1,33 +1,22 @@
-/* The full game's main menu (src/client/main-menu.ts): three pictures, one for each choice, and the choices over them.
-   --k is one pixel of the 1440 by 810 drawing it was designed on. Each scene box keeps its picture's shape and covers
-   the screen, so the glow over a light source is placed in % of the picture and stays on it at any size. */
+/* The full game's main menu (src/client/main-menu.ts): three night films, one for each choice, and the choices over them.
+   --k is one pixel of the 1440 by 810 drawing it was designed on. */
 .mm { display: none; }
 .full-game .mm {
   --k: clamp(0.5px, min(100vw / 1440, 100vh / 810), 1.7px);
-  display: block; position: fixed; inset: 0; z-index: 3; overflow: hidden; background: #2b2150; color: #f6e7c8; font-family: var(--f-ui);
+  display: block; position: fixed; inset: 0; z-index: 3; overflow: hidden; background: #0a0718; color: #f6e7c8; font-family: var(--f-ui);
   transition: opacity 0.4s ease, visibility 0s;
 }
 .full-game .mm.v-off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s ease, visibility 0s 0.4s; }
 
-/* The pictures. The old one is gone before the new one is up, so two scenes never show through each other. */
-.mm-scene { position: absolute; width: var(--w); height: calc(var(--w) / var(--r)); opacity: 0; transition: opacity 0.14s ease; }
+/* The films, each over its first frame. The old one is gone before the new one is up, so two scenes never show through each other.
+   They are staged with their left side empty, for the words, so all of them hang from the right edge. */
+.mm-scene { --r: 1.7778; --w: max(100vw, 100vh * var(--r)); position: absolute; right: 0; top: calc((100vh - var(--w) / var(--r)) / 2); width: var(--w); height: calc(var(--w) / var(--r)); opacity: 0; transition: opacity 0.14s ease; }
 .mm-scene.lit.ready { opacity: 1; transition: opacity 0.32s ease 0.12s; }
-.mm-scene img { display: block; width: 100%; height: 100%; }
-.mm-scene { --r: 1.7778; --w: max(100vw, 100vh * var(--r)); }
-.mm-scene[data-scene="story"] { --r: 1.6203; right: 0; top: calc((100vh - var(--w) / var(--r)) * 0.6); }
-.mm-scene[data-scene="mp"] { left: 15.3vw; top: calc((100vh - var(--w) / var(--r)) / 2); -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); }
-.mm-scene[data-scene="shop"] { right: 0; top: calc((100vh - var(--w) / var(--r)) / 2); }
+.mm-scene :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mm-scene video { opacity: 0; transition: opacity 0.3s ease; }
+.mm-scene video.on { opacity: 1; }
 
-/* The lights breathe, and a few embers rise from them. */
-.mm-glow { position: absolute; left: var(--x); top: var(--y); width: var(--d); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle, #ffb34766, transparent 66%); }
-.mm-ember { position: absolute; left: var(--x); top: var(--y); width: 5px; height: 5px; border-radius: 50%; opacity: 0; background: #ffcf7a; box-shadow: 0 0 10px 3px #ff9a3a; }
-.mm-scene.lit .mm-glow { animation: mm-breathe 3.4s ease-in-out infinite; }
-.mm-scene.lit .mm-ember { animation: mm-rise 5s linear var(--t, 0s) infinite; }
-.mm:is(.leaving, .v-off) :is(.mm-glow, .mm-ember) { animation-play-state: paused; }
-@keyframes mm-breathe { 50% { opacity: 0.55; } }
-@keyframes mm-rise { 0% { transform: none; opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translate(26px, -190px); opacity: 0; } }
-
-.mm-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #14102af2 0%, #1a1433dd 28%, #1a14338c 38%, transparent 48%), linear-gradient(0deg, #14102a80, transparent 26%); }
+.mm-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0a0718f2 0%, #0c081cdd 28%, #0c081c8c 38%, transparent 48%), linear-gradient(0deg, #0a071880, transparent 26%); }
 
 .mm h1 {
   position: absolute; margin: 0; left: max(80 * var(--k), env(safe-area-inset-left) + 16px); top: calc(66 * var(--k)); font: 400 calc(66 * var(--k)) / 1 var(--f-display); letter-spacing: 0.13em; text-align: left;
@@ -65,11 +54,8 @@
 
 /* Upright phones and tablets: the picture above, the choices at the bottom, under the thumb. */
 @media (max-aspect-ratio: 1 / 1) {
-  .mm-scene { --h: max(min(105vw, 62vh), 100vw / var(--r)); width: calc(var(--h) * var(--r)); height: var(--h); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent) !important; mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent) !important; }
-  .mm-scene[data-scene] { top: 32px; }
-  .mm-scene[data-scene="story"], .mm-scene[data-scene="shop"] { right: -2.5vw; }
-  .mm-scene[data-scene="mp"] { left: 50%; translate: -50% 0; }
-  .mm-shade { background: linear-gradient(180deg, #14102a99 0%, transparent 20%, transparent 40%, #14102ae0 54%, #14102a 62%); }
+  .mm-scene { --h: max(min(105vw, 62vh), 100vw / var(--r)); width: calc(var(--h) * var(--r)); height: var(--h); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent); top: 32px; }
+  .mm-shade { background: linear-gradient(180deg, #0a071899 0%, transparent 20%, transparent 40%, #0a0718e0 54%, #0a0718 62%); }
   .mm h1 { left: 22px; top: max(16px, env(safe-area-inset-top)); font-size: min(9.7vw, 56px); letter-spacing: 0.05em; }
   .mm nav { --name: clamp(28px, 8.2vw, 44px); --line: clamp(18px, 5.1vw, 25px); --rowh: 54px; left: 22px; right: 22px; width: auto; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); gap: 2px; }
   .mm-play { margin-left: auto; padding: 0 16px; }
@@ -80,11 +66,9 @@
   .mm h1 { top: 16px; font-size: min(38px, 10.5vh); }
   .mm nav { --name: 30px; --line: 17px; --rowh: 46px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); gap: 2px; width: min(360px, 48vw); }
 }
-/* Squarer windows and very small sideways phones: the picture comes further under the words, so the shade reaches further and the picture moves over. */
+/* Squarer windows and very small sideways phones: the picture comes further under the words, so the shade reaches further. */
 @media (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 3 / 2), (min-aspect-ratio: 1 / 1) and (max-width: 640px) {
-  .mm-shade { background: linear-gradient(90deg, #14102af2 0%, #1a1433dd 32%, #1a14337a 41%, transparent 53%), linear-gradient(0deg, #14102a80, transparent 26%); }
-  .mm-scene[data-scene="story"] { right: -8vw; }
-  .mm-scene[data-scene="mp"] { left: 24vw; }
+  .mm-shade { background: linear-gradient(90deg, #0a0718f2 0%, #0c081cdd 32%, #0c081c7a 41%, transparent 53%), linear-gradient(0deg, #0a071880, transparent 26%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .mm, .mm *, .full-game .mm.v-off { transition: none !important; animation: none !important; }

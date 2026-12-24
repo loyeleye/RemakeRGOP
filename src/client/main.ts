@@ -7420,6 +7420,8 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
     captureClose = close ?? null;
     drawBackdrop(ms);
   },
+  /** ?reelcapture only: the same frame seen from any point, in any light (tools/menu-capture.cjs). */
+  film: (shot: Parameters<World["film"]>[0]) => !!(reelCapture && world?.film(shot)),
   snap: () => snap,
   room: () => room,
   me: () => me,
