@@ -1,5 +1,5 @@
 // Films the main menu's three backdrops (public/menu/*.mp4 and *.webp) from the game's own maps and characters, at night.
-//   npm run build && node tools/menu-capture.cjs [story|mp|shop ...] [--still] [--out DIR]
+//   npm run build && node tools/menu-capture.cjs [story|mp|shop ...] [--still [0 to 1]] [--keep] [--out DIR]
 // Every frame is drawn on its own clock, so a slow machine films the same loop as a fast one. Needs Playwright and ffmpeg.
 const { chromium } = require("playwright");
 const { spawnSync } = require("node:child_process");
@@ -10,7 +10,7 @@ const args = process.argv.slice(2), still = args.includes("--still");
 // --still 0.25 draws the frame a quarter of the way through.
 const stillAt = still ? Number(args[args.indexOf("--still") + 1]) || 0 : 0;
 const out = args.includes("--out") ? path.resolve(args[args.indexOf("--out") + 1]) : path.join(root, "public/menu");
-const FPS = 24, SECONDS = 9, FADE = 1, W = 1920, H = 1080;
+const FPS = 24, SECONDS = 9, FADE = 1, JOIN = 0.75, TICK = 0.6, W = 1920, H = 1080;
 
 const NIGHT = {
   sky: { zenith: "#04030c", sky: "#0b0820", haze: "#2a1636", below: "#05040d", stars: 0, disc: 0 },
@@ -19,6 +19,15 @@ const NIGHT = {
 const TAU = Math.PI * 2;
 /** `u` runs 0 to 1 over the loop: whatever moves with it ends where it began. */
 const wave = (u, n = 1, at = 0) => Math.sin(TAU * (u * n + at));
+
+const DAWN = "#ffb347", DUSK = "#8f6bff";
+/** The flame inside a staff's lantern. */
+const FLAME = { size: 0.8, core: 0.05, through: true, reach: 2.5 };
+/** A golden wisp, which the game draws pure white (view3d.ts, WISP_GOLD). */
+const GOLDEN = { color: "#ffffff", size: 1.5, core: 0.17, haze: 0.13, reach: 14 };
+
+/** Play by night, light enough to follow. */
+const PLAY = { ...NIGHT, hemi: ["#5a5fa8", "#1c1430", 0.55], sun: ["#8fa0ff", 1.2], exposure: 1 };
 
 // All three stand on maps from the redesign, which have the better models (Ladi, 24 Dec).
 const SHOTS = {
@@ -35,57 +44,71 @@ const SHOTS = {
       ],
     };
   } },
-  // Dawn and dusk pull at one wisp over the brazier, under the great ring of Sundial Court.
-  mp: { shrine: "sundial-observatory", frame: (u) => {
-    const z = 7, gap = 1.8, ox = 0.42 * wave(u) + 0.1 * wave(u, 5), oy = 1.95 + 0.06 * wave(u, 3);
-    return {
-      pos: [0.25 * wave(u, 1, 0.2), 0.5, z + 6.2], look: [-1.3, 2.4, z], fov: 43, fire: 60 + 10 * wave(u, 8),
-      actors: [
-        { model: "dawn", at: [-gap, 0, z], yaw: 1.45, clip: "pull", u },
-        { model: "dusk", at: [gap, 0, z], yaw: -1.45, clip: "pull", u: u + 0.3 },
-      ],
-      glows: [
-        { at: [ox, oy, z], color: "#ffb347", size: 1.7, core: 0.17, haze: 0.22, power: 9 + 2 * wave(u, 9) },
-        // Each staff's own flame, in its lantern, where its beam starts.
-        { at: 0, color: "#ffb347", size: 0.8, core: 0.05, haze: 0.2, through: true, power: 1.2 + 0.2 * wave(u, 13), reach: 2.5 },
-        { at: 1, color: "#8f6bff", size: 0.8, core: 0.05, haze: 0.3, through: true, power: 1.2 + 0.2 * wave(u, 11), reach: 2.5 },
-        { at: [gap + 1, 2.4, z - 1.6], color: "#7a4dff", power: 22, reach: 6 },
-        { at: [-gap - 1, 2.4, z - 1.6], color: "#ff8a3c", power: 14, reach: 6 },
-        { at: [gap + 0.3, 1.8, z + 2.2], color: "#8f6bff", power: 6, reach: 4 },
-        { at: [-gap + 0.7, 1.6, z + 1.5], color: "#ffb070", power: 1.6, reach: 2.4 },
-      ],
-      beams: [
-        { from: 0, to: [ox, oy, z], color: "#ffb347", wide: 0.045 + 0.008 * wave(u, 13) },
-        { from: 1, to: [ox, oy, z], color: "#8f6bff", wide: 0.045 + 0.008 * wave(u, 11) },
-      ],
-    };
-  } },
-  // Ladi's fallback for Multiplayer, filmed only when it is named: the two walk up to the brazier among wisps of both colours.
-  walk: { extra: true, shrine: "sundial-observatory", frame: (u) => {
-    const z = 8.6 - 2.4 * u;
-    const wisps = Array.from({ length: 14 }, (_, i) => {
-      const a = i * 2.4, r = 1.7 + (i % 5) * 0.75;
+  // Two takes, one leading to the other (Ladi, 24 Dec): the walk, for awe and wonder, then the pull.
+  mp: { crf: 30, takes: [
+    // Dawn and dusk walk up to the brazier with their staffs, among wisps of both their colours. A golden one rises from the fire.
+    { shrine: "sundial-observatory", seconds: 7, frame: (u, t) => {
+      const z = 10.6 - 0.75 * t, rise = Math.min(1, Math.max(0, (t - 4) / 2.6)), ease = rise * rise * (3 - 2 * rise);
       return {
-        at: [Math.sin(a + 0.5 * wave(u, 1, i / 14)) * r * 1.25, 0.7 + ((i * 7) % 10) * 0.3 + 0.18 * wave(u, 2, i / 14), 6.6 + Math.cos(a) * r],
-        color: i % 2 ? "#8f6bff" : "#ffb347", size: 0.75, core: 0.075, haze: 0.28, power: i < 6 ? 1.6 : 0, reach: 3.5,
+        pos: [0.15 * wave(t / 9), 1.1 + 0.05 * t, 15.4 - 0.3 * t], look: [-2.2 + 0.05 * t, 3.4 - 0.1 * t, 4], fov: 45, fire: 85 + 10 * wave(t / 9, 8) + 30 * ease,
+        actors: [
+          { model: "dawn", at: [-1.05, 0, z], yaw: Math.PI + 0.05, clip: "walk", u: t / 9 },
+          { model: "dusk", at: [1.05, 0, z + 0.25], yaw: Math.PI - 0.05, clip: "walk", u: t / 9 + 0.05 },
+        ],
+        glows: [
+          { at: 0, ...FLAME, color: DAWN, haze: 0.2, power: 1.2 },
+          { at: 1, ...FLAME, color: DUSK, haze: 0.3, power: 1.2 },
+          { at: [-2.4, 2.6, z - 1.2], color: "#ff8a3c", power: 9, reach: 5 },
+          { at: [2.4, 2.6, z - 1.2], color: "#7a4dff", power: 16, reach: 5 },
+          { at: [0, 2.4, z + 3], color: "#5f78ff", power: 5, reach: 6 },
+          { at: [0, 2.2 + 1.5 * ease, 0], ...GOLDEN, scale: 0.01 + ease, power: 14 * ease },
+          // They drift along with the two, and keep to either side of them.
+          ...Array.from({ length: 16 }, (_, i) => {
+            const side = i % 2 ? 1 : -1, r = 0.35 + (((i * 5) % 8) / 8) * 3.1;
+            return {
+              at: [side * (1.5 + r + 0.3 * wave(t / 9, 1, i / 16)), 0.6 + ((i * 7) % 10) * 0.33 + 0.16 * wave(t / 9, 2, i / 7), z + 1 - ((i * 3) % 8) * 1.1 + 0.3 * wave(t / 9, 1, i / 5)],
+              color: (i >> 1) % 2 ? DUSK : DAWN, size: 0.75, core: 0.075, haze: 0.28, power: i < 6 ? 1.6 : 0, reach: 3.5,
+            };
+          }),
+        ],
       };
-    });
-    return {
-      pos: [0.2 * wave(u), 1.1, 16.5 - 1.2 * u], look: [-2.1, 3.3, 5], fov: 47, fire: 85 + 10 * wave(u, 8),
-      actors: [
-        { model: "dawn", at: [-1.05, 0, z], yaw: Math.PI + 0.06, clip: "walk", u },
-        { model: "dusk", at: [1.05, 0, z + 0.25], yaw: Math.PI - 0.06, clip: "walk", u: u + 0.5 },
-      ],
-      glows: [
-        { at: 0, color: "#ffb347", size: 0.8, core: 0.05, haze: 0.2, through: true, power: 1.2, reach: 2.5 },
-        { at: 1, color: "#8f6bff", size: 0.8, core: 0.05, haze: 0.3, through: true, power: 1.2, reach: 2.5 },
-        { at: [-2.6, 2.6, z - 1.2], color: "#ff8a3c", power: 9, reach: 5 },
-        { at: [2.6, 2.6, z - 1.2], color: "#7a4dff", power: 16, reach: 5 },
-        { at: [0, 2.4, z + 3], color: "#5f78ff", power: 5, reach: 6 },
-        ...wisps,
-      ],
-    };
-  } },
+    } },
+    // They pull at the golden wisp over the brazier, under the great ring of Sundial Court.
+    { shrine: "sundial-observatory", seconds: 8, frame: (_, t) => {
+      const u = t / 9, z = 7, gap = 1.8, ox = 0.42 * wave(u) + 0.1 * wave(u, 5), oy = 1.95 + 0.06 * wave(u, 3);
+      return {
+        pos: [0.25 * wave(u, 1, 0.2), 0.5, z + 6.2], look: [-1.3, 2.4, z], fov: 43, fire: 60 + 10 * wave(u, 8),
+        actors: [
+          { model: "dawn", at: [-gap, 0, z], yaw: 1.45, clip: "pull", u },
+          { model: "dusk", at: [gap, 0, z], yaw: -1.45, clip: "pull", u: u + 0.3 },
+        ],
+        glows: [
+          { at: [ox, oy, z], ...GOLDEN, power: 8 + 2 * wave(u, 9) },
+          // Each staff's own flame, in its lantern, where its beam starts.
+          { at: 0, ...FLAME, color: DAWN, haze: 0.2, power: 1.2 + 0.2 * wave(u, 13) },
+          { at: 1, ...FLAME, color: DUSK, haze: 0.3, power: 1.2 + 0.2 * wave(u, 11) },
+          { at: [gap + 1, 2.4, z - 1.6], color: "#7a4dff", power: 22, reach: 6 },
+          { at: [-gap - 1, 2.4, z - 1.6], color: "#ff8a3c", power: 14, reach: 6 },
+          { at: [gap + 0.3, 1.8, z + 2.2], color: DUSK, power: 6, reach: 4 },
+          { at: [-gap + 0.7, 1.6, z + 1.5], color: "#ffb070", power: 1.6, reach: 2.4 },
+        ],
+        beams: [
+          { from: 0, to: [ox, oy, z], color: DAWN, wide: 0.045 + 0.008 * wave(u, 13) },
+          { from: 1, to: [ox, oy, z], color: DUSK, wide: 0.045 + 0.008 * wave(u, 11) },
+        ],
+      };
+    } },
+    // Then a shot of real play for each type of match (Ladi, 24 Dec), out of rounds between bots.
+    // Timed, Score and Last Light look alike on the island: wisps pulled home to the brazier, a golden one among them.
+    { round: { shrine: "tidepool-tide", seed: 1, each: 2, ticks: 90, opts: { golden: true } }, from: 49, seconds: 4.5, light: { ...PLAY, exposure: 0.8 }, frame: (_, t) => (
+      { live: [17, 14], pos: [2.5 - 0.3 * t, 7.2, 10.8], look: [-3 + 0.1 * t, 0.2, 0], fov: 42 }) },
+    // Bonfire: wisps are pulled into the ring of fire, and it scores the ones it holds.
+    { round: { shrine: "misty-moor", seed: 2, each: 2, ticks: 60, opts: { bonfire: true } }, from: 9, seconds: 4.5, light: PLAY, frame: (_, t) => (
+      { live: [23, 23], pos: [-2 + 0.25 * t, 6, 12.5 - 0.15 * t], look: [-3.4 + 0.1 * t, 1.6, 0], fov: 42 }) },
+    // Dark Harvest: the Fist lunges at a lamplighter carrying flames, who puts it out.
+    { round: { shrine: "dark-harvest", seed: 1, each: 6, ticks: 170, opts: { harvest: true, golden: true } }, from: 150.2, seconds: 4.5, light: PLAY, frame: (_, t) => (
+      { live: [121, 69], pos: [1 + 0.15 * t, 4.7, 8.8 - 0.1 * t], look: [-2 + 0.15 * t, 1.4, 0], fov: 42 }) },
+  ] },
   // A hooded seller in the snowy square of Aqueduct Courts, with wisps for sale and the town behind.
   shop: { shrine: "aqueduct-courts", frame: (u) => {
     // Set out as if the stall faced south, then turned about its spot in the square.
@@ -107,7 +130,7 @@ const SHOTS = {
 };
 
 (async () => {
-  const names = Object.keys(SHOTS).filter((n) => (args.some((a) => SHOTS[a]) ? args.includes(n) : !SHOTS[n].extra));
+  const names = Object.keys(SHOTS).filter((n) => !args.some((a) => SHOTS[a]) || args.includes(n));
   const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
   const server = http.createServer((q, r) => {
     const file = path.join(dist, path.normalize(decodeURIComponent(q.url.split("?")[0])).replace(/\/$/, "/index.html"));
@@ -116,43 +139,76 @@ const SHOTS = {
   await new Promise((ok) => server.listen(0, ok));
   const url = `http://localhost:${server.address().port}/?reelcapture`;
   fs.mkdirSync(out, { recursive: true });
+
+  /** Draws part `k` of the `pages` equal parts of a take, in a browser of its own, into `dir`. */
+  async function shoot(name, take, dir, count, pages, k) {
+    // (A browser each: the pages of one browser take turns at a single drawing thread.)
+    const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+    const page = await browser.newPage({ viewport: { width: W, height: H } });
+    page.setDefaultTimeout(120_000);
+    page.on("pageerror", (e) => console.error(name, e.message));
+    await page.goto(url);
+    await page.addStyleTag({ content: "body>*:not(:has(#board)):not(#board){display:none!important}#home,#lobby,.music-toggle{display:none!important}#play::after{content:none!important}" });
+    await page.waitForFunction(() => window.lanternfall);
+    if (take.round) await page.evaluate((r) => window.lanternfall.playRound(r), take.round);
+    const draw = (i) => {
+      const t = stillAt * take.seconds + i / FPS;
+      if (take.round) return page.evaluate(([at, ms, shot]) => (window.lanternfall.playFrame(at, ms), window.lanternfall.film(shot)), [take.from + t / TICK, 200_000 + t * 1000, { light: take.light, ...take.frame(t / take.seconds, t) }]);
+      return page.evaluate(([ms, shrine, shot]) => (window.lanternfall.reelFrame(0, ms, shrine), window.lanternfall.film(shot)), [200_000 + t * 1000, take.shrine, { light: NIGHT, ...take.frame((t / take.seconds) % 1, t) }]);
+    };
+    for (let n = 0; ; n++) {
+      const ok = (await draw(0)) && !(await page.evaluate(() => window.lanternfall.loading?.()));
+      if (ok && n > 6) break;
+      if (n > 200) throw new Error(`${name}: its models never loaded`);
+      await page.waitForTimeout(400);
+    }
+    const from = Math.floor((count * k) / pages), to = Math.floor((count * (k + 1)) / pages);
+    // (A few frames to settle in; a round in play gets a second and a half, so that what is already under way has begun.)
+    for (let i = take.round ? -FPS * 1.5 : Math.max(0, from - 3); i < to; i++) {
+      await draw(i);
+      if (i < from) continue;
+      await page.screenshot({ path: path.join(dir, `${String(i).padStart(4, "0")}.jpg`), type: "jpeg", quality: 95 });
+    }
+    await browser.close();
+  }
+
+  // About one browser for each processor to spare. The parts of a film wait their turn for one.
+  let spare = 3;
+  const queue = [];
+  const inTurn = async (job) => {
+    if (spare) spare--;
+    else await new Promise((ok) => queue.push(ok));
+    try { return await job(); } finally { queue.length ? queue.shift()() : spare++; }
+  };
   await Promise.all(names.map(async (name) => {
-    const { shrine, frame } = SHOTS[name];
-    const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), `menu-${name}-`));
-    const count = still ? 1 : FPS * (SECONDS + FADE);
-    // About one page for each processor to spare: a film shot alone is shared out between them.
-    const pages = still ? 1 : Math.max(1, Math.floor(3 / names.length));
-    await Promise.all(Array.from({ length: pages }, async (_, k) => {
-      // (A browser each: the pages of one browser take turns at a single drawing thread.)
-      const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-      const page = await browser.newPage({ viewport: { width: W, height: H } });
-      page.setDefaultTimeout(120_000);
-      page.on("pageerror", (e) => console.error(name, e.message));
-      await page.goto(url);
-      await page.addStyleTag({ content: "body>*:not(:has(#board)):not(#board){display:none!important}#home,#lobby,.music-toggle{display:none!important}#play::after{content:none!important}" });
-      await page.waitForFunction(() => window.lanternfall);
-      const draw = (i) => page.evaluate(([ms, shrine, shot]) => (window.lanternfall.reelFrame(0, ms, shrine), window.lanternfall.film(shot)), [200_000 + (i * 1000) / FPS, shrine, { light: NIGHT, ...frame((stillAt + i / (FPS * SECONDS)) % 1) }]);
-      for (let n = 0; ; n++) {
-        const ok = (await draw(0)) && !(await page.evaluate(() => window.lanternfall.loading?.()));
-        if (ok && n > 6) break;
-        if (n > 200) throw new Error(`${name}: its models never loaded`);
-        await page.waitForTimeout(400);
-      }
-      const from = Math.floor((count * k) / pages), to = Math.floor((count * (k + 1)) / pages);
-      for (let i = Math.max(0, from - 3); i < to; i++) {
-        await draw(i);
-        if (i < from) continue; // (a few to settle in)
-        await page.screenshot({ path: path.join(dir, `${String(i).padStart(4, "0")}.jpg`), type: "jpeg", quality: 95 });
-      }
-      await browser.close();
-    }));
     const ff = (...a) => { const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", ...a], { stdio: "inherit" }); if (r.status) throw new Error(`${name}: ffmpeg failed`); };
-    ff("-i", path.join(dir, "0000.jpg"), "-c:v", "libwebp", "-quality", "84", path.join(out, `${name}.webp`));
-    // The sparks do not repeat, so the second after the loop is faded into its first.
-    if (!still) ff("-framerate", String(FPS), "-i", path.join(dir, "%04d.jpg"), "-filter_complex",
-      `[0]split[a][b];[a]trim=start_frame=${FPS * SECONDS},setpts=PTS-STARTPTS[t];[b]trim=end_frame=${FPS * SECONDS},setpts=PTS-STARTPTS[m];[t][m]xfade=transition=fade:duration=${FADE - 1 / FPS}:offset=0,format=yuv420p[v]`,
-      "-map", "[v]", "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-movflags", "+faststart", path.join(out, `${name}.mp4`));
-    fs.rmSync(dir, { recursive: true });
+    const film = SHOTS[name], takes = film.takes ?? [{ seconds: SECONDS, ...film }];
+    const dirs = takes.map(() => fs.mkdtempSync(path.join(require("node:os").tmpdir(), `menu-${name}-`)));
+    await Promise.all(takes.flatMap((take, n) => {
+      // A film of one take runs on past its end, to be faded into its own start.
+      const count = still ? 1 : FPS * (take.seconds + (film.takes ? 0 : FADE));
+      // A round in play is filmed in one go: its lamplighters, sparks and light carry on from frame to frame.
+      const parts = still || take.round ? 1 : Math.max(1, Math.floor(3 / names.length));
+      return Array.from({ length: parts }, (_, k) => inTurn(() => shoot(name, take, dirs[n], count, parts, k)));
+    }));
+    if (still) dirs.forEach((dir, k) => ff("-i", path.join(dir, "0000.jpg"), "-c:v", "libwebp", "-quality", "84", path.join(out, film.takes ? `${name}-${k + 1}.webp` : `${name}.webp`)));
+    else {
+      // Each take fades into the next, and the last into the first second of the first, which is where the loop comes round:
+      // so the film itself opens a second in. (The sparks do not repeat, so even a film of one take needs its fade.)
+      const ins = dirs.flatMap((dir) => ["-framerate", String(FPS), "-i", path.join(dir, "%04d.jpg")]);
+      let graph = `[0]split[a][b];[a]trim=end_frame=${FPS * FADE},setpts=PTS-STARTPTS[head];[b]trim=start_frame=${FPS * FADE},setpts=PTS-STARTPTS[v0];`, last = "v0", len = takes[0].seconds - (film.takes ? FADE : 0);
+      for (let k = 1; k < takes.length; k++) {
+        graph += `[${last}][${k}]xfade=transition=fade:duration=${JOIN}:offset=${len - JOIN}[v${k}];`;
+        last = `v${k}`;
+        len += takes[k].seconds - JOIN;
+      }
+      graph += `[${last}][head]xfade=transition=fade:duration=${FADE}:offset=${len - FADE},format=yuv420p[v]`;
+      const mp4 = path.join(out, `${name}.mp4`);
+      ff(...ins, "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-preset", "slow", "-crf", String(film.crf ?? 25), "-movflags", "+faststart", mp4);
+      ff("-i", path.join(dirs[0], `${String(FPS * FADE).padStart(4, "0")}.jpg`), "-c:v", "libwebp", "-quality", "84", path.join(out, `${name}.webp`));
+    }
+    if (!args.includes("--keep")) dirs.forEach((dir) => fs.rmSync(dir, { recursive: true }));
+    else console.log(name, "frames:", ...dirs);
     console.log(name, "done");
   }));
   server.close();

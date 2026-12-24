@@ -6,8 +6,8 @@
 
 import { Mover, Tile, pt, type Pt } from "../engine/board.js";
 import { BOT_HARD, botCommand, type BotStyle } from "../engine/bot.js";
-import { Game, TICK_MS, type GameSnapshot } from "../engine/game.js";
-import type { Shrine } from "../engine/maps.js";
+import { Game, TICK_MS, type GameOptions, type GameSnapshot } from "../engine/game.js";
+import { shrineFor, type Shrine } from "../engine/maps.js";
 import type { PowerSnapshot } from "../engine/powerups.js";
 
 export type ReelLifeKind = "offspring" | "bugs" | "play";
@@ -225,4 +225,41 @@ export class ReelLife {
       : { x: c.x + 0.5, y: c.y + 0.5 };
     return { prev, snap, t, focus, zoom: 2.5 };
   }
+}
+
+export interface FilmRound {
+  shrine: string;
+  seed: number;
+  /** Bots on each side. */
+  each: number;
+  ticks: number;
+  opts?: GameOptions;
+}
+
+/**
+ * A real round of any match type between Hard bots, for filming (tools/menu-capture.cjs). The same
+ * request always plays the same round, so a stretch of it can be picked first and filmed later.
+ */
+export function filmRound(r: FilmRound): { shrine: Shrine; snaps: GameSnapshot[] } {
+  const shrine = shrineFor(r.shrine, 2, r.seed);
+  const seats = Array.from({ length: r.each * 2 }, (_, i) => ({ id: i + 1, guild: (i % 2) as 0 | 1, name: "" }));
+  const g = new Game(shrine, seats, r.seed, undefined, { roundTicks: 2000, ...r.opts });
+  let n = r.seed >>> 0;
+  const rand = () => {
+    // mulberry32
+    n = (n + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(n ^ (n >>> 15), 1 | n);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const snaps = [g.snapshot()];
+  while (!g.finished && snaps.length < r.ticks) {
+    for (const p of g.players) {
+      const cmd = botCommand(g, p.id, { ...BOT_HARD, lapse: 0, coopLapse: 0 }, rand);
+      if (cmd) g.command(p.id, cmd);
+    }
+    g.step();
+    snaps.push(g.snapshot());
+  }
+  return { shrine, snaps };
 }

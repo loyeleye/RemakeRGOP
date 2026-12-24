@@ -2879,10 +2879,12 @@ export interface FilmShot {
   fog?: number;
   /** How strongly the shrine's own brazier lights what stands round it. */
   fire?: number;
+  /** A round in play: its lamplighters and wisps stay in the picture, and the camera's places are counted from this tile. */
+  live?: [number, number];
   /** Pulls of light, staff to wisp. A place given as an actor's number is the lantern on that actor's staff, wherever the clip has it. */
   beams?: { from: Vec3 | number; to: Vec3; color: string; wide: number }[];
   actors?: { model: string; at: Vec3; yaw: number; clip?: string; /** How far through the film (0 to 1): the clip plays a whole number of times in it. */ u: number; size?: number }[];
-  glows?: { at: Vec3 | number; color: string; size?: number; core?: number; haze?: number; /** Seen through what is in front of it, like a flame through its lantern's glass. */ through?: boolean; power: number; reach?: number }[];
+  glows?: { at: Vec3 | number; color: string; size?: number; core?: number; haze?: number; /** Seen through what is in front of it, like a flame through its lantern's glass. */ through?: boolean; scale?: number; power: number; reach?: number }[];
 }
 /** The middle of the lantern on a lamplighter's staff, in the staff bone's own space: it stays put there while the staff moves. */
 function staffLantern(root: THREE.Object3D): { bone: THREE.Bone; at: THREE.Vector3 } | null {
@@ -3327,8 +3329,10 @@ export class World {
     // The markings that help a player aim mean nothing in a picture.
     this.reach.visible = this.walkMark.visible = false;
     if (this.rim) this.rim.visible = false;
-    for (const r of this.players.values()) r.root.visible = r.beam.visible = false;
-    for (const w of this.wisps.values()) w.root.visible = false;
+    if (!shot.live) {
+      for (const r of this.players.values()) r.root.visible = r.beam.visible = false;
+      for (const w of this.wisps.values()) w.root.visible = false;
+    }
     if (shot.fire !== undefined) this.brazierLight.intensity = shot.fire;
     let ready = true;
     const seen = new Set<string>();
@@ -3385,6 +3389,7 @@ export class World {
         this.filmSet.set(key, on);
       }
       on.root.position.copy(place(g.at));
+      on.root.scale.setScalar(g.scale ?? 1);
       (on.root.children.at(-1) as THREE.PointLight).intensity = g.power;
     });
     shot.beams?.forEach((g, i) => {
@@ -3408,9 +3413,10 @@ export class World {
     for (const [k, v] of this.filmSet) v.root.visible = seen.has(k);
     const three = this.cam.three;
     three.fov = shot.fov;
-    three.position.set(...shot.pos);
+    const b = this.cam.board, from = shot.live && b ? new THREE.Vector3(this.worldX(b, shot.live[0]), 0, this.worldZ(b, shot.live[1])) : new THREE.Vector3();
+    three.position.set(...shot.pos).add(from);
     three.up.set(0, 1, 0);
-    three.lookAt(...shot.look);
+    three.lookAt(from.add(new THREE.Vector3(...shot.look)));
     three.updateProjectionMatrix();
     three.updateMatrixWorld();
     this.composer.render();
