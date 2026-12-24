@@ -14,11 +14,12 @@ from PIL import Image, ImageFilter
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 W, H, FPS, OVER = 1280, 720, 24, 22  # OVER: frames two shots share at a cut
 FACE = 66  # frames a face takes to come and go
+EYE = 0.41  # how far down the picture a face's middle is: clear of the lanterns
 # shot, how much of its light is kept, how far it is pushed to night,
 # and the face over the cut after it: picture, the head's middle and height (x, y, height in its own pixels), how light its
-# lightest part may be (so nobody's skin comes out lighter than it is), and how wide the light on it falls.
+# lightest part may be (so nobody's skin comes out lighter than it is), and how wide (and tall) the light on it falls.
 FILMS = {
-    "kindling": [("dock", 0.8, 0.8, ("gt-2-lumi-dark", 545, 385, 600, 0.62, 0.29)), ("village", 0.95, 0.8, ("gt-6-hesta", 905, 480, 1000, 0.8, 0.46)),
+    "kindling": [("dock", 0.8, 0.8, ("gt-2-lumi-dark", 560, 372, 600, 0.62, 0.31, 0.36)), ("village", 0.95, 0.8, ("gt-6-hesta", 905, 480, 1000, 0.8, 0.46)),
                  ("brazier", 0.85, 0.5, ("gt-5-rook-proud", 960, 470, 1000, 0.5, 0.46)), ("shipwide", 1.0, 0.15, None)],
     "blaze": [("wreck", 1.35, 0.1, ("dw-sign-face", 705, 262, 540, 0.52, 0.66)), ("gate", 1.1, 0.1, ("p2-arrival-a-v1", 985, 230, 520, 0.68, 0.46)),
               ("road", 0.9, 0.7, ("dw-sign-boy", 660, 235, 520, 0.66, 0.46)), ("street", 1.3, 0.05, None)],
@@ -41,20 +42,20 @@ def grade(im, light, night):
     return a * SHADE + np.array([0.02, 0.014, 0.045], "f4") * (1 - np.clip(y, 0, 1))[..., None]
 
 
-def load_face(name, cx, cy, size, top, wide):
+def load_face(name, cx, cy, size, top, wide, tall=0.5):
     im = Image.open(os.path.join(HERE, "public/story", name + ".webp")).convert("RGB")
-    s = H * 1.06 / size
+    s = H * 0.9 / size
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     # Room for the slow push in, the head's middle at the canvas's.
     out = Image.new("RGB", (W, H), (0, 0, 0))
-    out.paste(im, (round(W * 0.5 - cx * s), round(H * 0.5 - cy * s)))
+    out.paste(im, (round(W * 0.5 - cx * s), round(H * EYE - cy * s)))
     a = np.asarray(out, "f4") / 255
     y = a @ np.array([0.3, 0.59, 0.11], "f4")
     y = np.clip((y - 0.04) / max(0.3, np.percentile(y[H // 5: -H // 5, W // 3: -W // 3], 97) - 0.04), 0, 1) ** 1.2 * top
     ramp = np.array([[0.015, 0.01, 0.04], [0.2, 0.075, 0.08], [0.72, 0.33, 0.14], [1.0, 0.8, 0.52]], "f4")
     duo = np.stack([np.interp(y, [0, 0.3, 0.68, 1], ramp[:, c]) for c in range(3)], -1)
     # Lit from one side, gone to nothing well inside the picture's own edges.
-    r = np.hypot((xx - W * 0.5) / (H * wide), (yy - H * 0.5) / (H * 0.56))
+    r = np.hypot((xx - W * 0.5) / (H * wide), (yy - H * EYE) / (H * tall))
     m = np.clip(1.12 - r, 0, 0.55) / 0.55
     m = m * m * (3 - 2 * m)
     side = np.clip(0.42 + (xx - W * 0.36) / (H * 0.62), 0.3, 1)
