@@ -689,6 +689,8 @@ body.teaser-black #board, body.teaser-black #overlay, body.teaser-black .hud { o
 
 /* Part 2: no draft marks (Ladi, 17 Dec). */
 .no-draft .draft-mark { display: none !important; }
+/* The notes on what is still a draft show only with the testing tools (?debug, client/menus.ts). */
+.no-tools .draft-mark, .no-tools #gap-scene .tags { display: none !important; }
 
 /* Power-ups (demo). */
 .field.check { display: flex; gap: 8px; align-items: center; }
