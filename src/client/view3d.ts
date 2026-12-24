@@ -25,7 +25,7 @@ import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { Blowholes, flyLift } from "./blowholes.js";
 import { blowholesOf, TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
 import { DIAL_Y, ObservatoryView, TERRACE_Y } from "./observatoryView.js";
@@ -6011,6 +6011,8 @@ export class World {
         96,
       );
       bubbles.count = 0;
+      // After the sea, which is see-through too and would otherwise be laid over them.
+      bubbles.renderOrder = 3;
       bubbles.frustumCulled = false;
       this.sweep = { ground: make(false), glare: make(true), roads, bubbles };
       this.scene.add(this.sweep.ground, roads, bubbles);
@@ -6033,11 +6035,13 @@ export class World {
     for (const p of st.snap.players) {
       const d = p.hv?.dive;
       if (!d) continue;
-      const done = Math.min(1, Math.max(0, 1 - (d[4] - Math.min(1, st.t)) / ROAD.dive));
+      const done = roadDone(d[4] - Math.min(1, Math.max(0, st.t)));
       for (let i = 0; i < 12 && n < 96; i++) {
         const f = done - i * 0.012;
         if (f < 0) break;
         const x = d[0] + (d[2] - d[0]) * f, y = d[1] + (d[3] - d[1]) * f, bob = (time * 1.7 + i * 0.37) % 1;
+        // (The straight line can cross dry land: nothing bubbles up through that.)
+        if (b.tiles[Math.round(y) * b.width + Math.round(x)] !== Tile.Water) continue;
         const w = 0.5 + 0.5 * Math.sin(i * 12.9 + p.id);
         m4.makeScale(1 - bob * 0.6, 1 - bob * 0.6, 1 - bob * 0.6).setPosition(this.worldX(b, x) + (w - 0.5) * 0.8, 0.05 + bob * 0.35, this.worldZ(b, y) + Math.cos(i * 7.1) * 0.4);
         bub.setMatrixAt(n++, m4);

@@ -8,6 +8,7 @@ import { Mover, Tile, pt, type Pt } from "../engine/board.js";
 import { BOT_HARD, botCommand, type BotStyle } from "../engine/bot.js";
 import { Game, TICK_MS, type GameOptions, type GameSnapshot } from "../engine/game.js";
 import { shrineFor, type Shrine } from "../engine/maps.js";
+import type { Flame } from "../engine/protocol.js";
 import type { PowerSnapshot } from "../engine/powerups.js";
 
 export type ReelLifeKind = "offspring" | "bugs" | "play";
@@ -234,13 +235,15 @@ export interface FilmRound {
   each: number;
   ticks: number;
   opts?: GameOptions;
+  /** The flame on each side's staffs (amber if not given). */
+  flames?: [Flame, Flame];
 }
 
 /**
  * A real round of any match type between Hard bots, for filming (tools/menu-capture.cjs). The same
  * request always plays the same round, so a stretch of it can be picked first and filmed later.
  */
-export function filmRound(r: FilmRound): { shrine: Shrine; snaps: GameSnapshot[] } {
+export function filmRound(r: FilmRound): { shrine: Shrine; snaps: GameSnapshot[]; flames: Map<number, Flame> } {
   const shrine = shrineFor(r.shrine, 2, r.seed);
   const seats = Array.from({ length: r.each * 2 }, (_, i) => ({ id: i + 1, guild: (i % 2) as 0 | 1, name: "" }));
   const g = new Game(shrine, seats, r.seed, undefined, { roundTicks: 2000, ...r.opts });
@@ -261,5 +264,5 @@ export function filmRound(r: FilmRound): { shrine: Shrine; snaps: GameSnapshot[]
     g.step();
     snaps.push(g.snapshot());
   }
-  return { shrine, snaps };
+  return { shrine, snaps, flames: new Map(r.flames ? seats.map((p) => [p.id, r.flames![p.guild]]) : []) };
 }
