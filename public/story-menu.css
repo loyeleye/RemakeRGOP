@@ -1,0 +1,168 @@
+/* The Story Mode screen, the lantern line (src/client/story-menu.ts). --u is one mockup pixel (1440 x 810), grown or shrunk to the window. */
+#story-menu { --u: clamp(0.8px, min(100vw / 1440, 100vh / 810), 1.7px); --lamp: calc(58 * var(--u)); --sag: calc(20 * var(--u)); --row: calc(244 * var(--u));
+  position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #0b0912; color: #f3eee2; font: 17px/1.35 var(--f-ui); animation: sm-in 0.35s ease-out; user-select: none; -webkit-user-select: none; }
+#story-menu.v-off { display: none; }
+@keyframes sm-in { from { opacity: 0; } }
+#story-menu p, #story-menu h1, #story-menu h2 { margin: 0; font-weight: 400; }
+#story-menu button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: 0; margin: 0; min-width: 0; min-height: 44px; box-shadow: none; cursor: pointer; transform: none; -webkit-tap-highlight-color: transparent; }
+#story-menu button:focus-visible { outline: 2px solid #ffcf5a; outline-offset: 3px; }
+#story-menu [hidden] { display: none; }
+
+.sm-scene, .sm-shade { position: absolute; inset: 0; pointer-events: none; }
+.sm-scene { opacity: 0; background: var(--bg); }
+.sm-scene.was { opacity: 1; }
+.sm-scene.on { opacity: 1; z-index: 1; transition: opacity 0.55s ease; }
+.sm-scene img { position: absolute; right: 0; top: 0; width: 66.7%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%); mask-image: linear-gradient(90deg, transparent, #000 14%); }
+.sm-scene.s1 { --bg: linear-gradient(180deg, #1b1240 10%, #38205f 42%, #7a3f5e 66%, #2a1730); } .sm-scene.s1 img { object-position: 50% 78%; }
+.sm-scene.s2 { --bg: linear-gradient(180deg, #101a28 40%, #2a2140 66%, #17111f); } .sm-scene.s2 img { object-position: 50% 6%; }
+.sm-scene.s3 { --bg: linear-gradient(180deg, #140f2c 10%, #2c1c4c 45%, #5c3350 68%, #1b1222); }
+.sm-scene.s3 img { width: 100%; top: 12%; height: 88%; object-position: 50% 0; opacity: 0.5; -webkit-mask-image: linear-gradient(transparent, #000 25%); mask-image: linear-gradient(transparent, #000 25%); }
+.sm-shade { z-index: 2; background: linear-gradient(180deg, rgba(8, 6, 14, 0.5), rgba(8, 6, 14, 0) 16%, rgba(8, 6, 14, 0) 64%, rgba(8, 6, 14, 0.9) 90%); }
+#story-menu > :not(.sm-scene, .sm-shade, .sm-dim) { position: absolute; z-index: 3; }
+
+.sm-text { color: #cfc8da !important; letter-spacing: 0.04em; padding: 0 12px !important; }
+.sm-text:hover { color: #ffe2b0 !important; }
+.sm-back { left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); z-index: 4 !important; }
+#story-menu .sm-head { left: 0; right: 0; top: max(14px, env(safe-area-inset-top)); text-align: center; font: 400 max(30px, calc(46 * var(--u)))/1.1 var(--f-display); letter-spacing: 0.22em; text-indent: 0.22em; color: #ffd9a8; background: linear-gradient(180deg, #f3e6ff 12%, #ffc98a 58%, #ff8a4a 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 5px rgba(8, 6, 14, 0.85)) drop-shadow(0 0 16px rgba(255, 140, 70, 0.4)); pointer-events: none; }
+.sm-tools { right: 74px; top: 14px; }
+body.backdrop[data-menu="story"] .menu-music { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); bottom: auto; }
+
+.sm-words { left: calc(72 * var(--u)); top: calc(128 * var(--u)); width: min(calc(540 * var(--u)), 46vw); display: flex; flex-direction: column; align-items: flex-start; gap: calc(10 * var(--u)); }
+.sm-where { font-size: max(17px, calc(20 * var(--u))); letter-spacing: 0.04em; color: #ffcf5a; }
+.sm-title { font: 400 calc(58 * var(--u))/1.05 var(--f-display); color: #fff3dc; text-shadow: 0 3px 16px #000; margin: calc(6 * var(--u)) 0 calc(8 * var(--u)) !important; }
+.locked .sm-title { color: #cfc8da; }
+.sm-line { font: italic 400 max(20px, calc(25 * var(--u)))/1.3 var(--f-story); color: #fbf3e2; max-width: 17.5em; min-height: 2.6em; text-shadow: 0 2px 10px #000; }
+/* The choices. The one under the pointer or the keys glows; at rest it is the first. */
+.sm-acts { display: flex; flex-direction: column; align-items: flex-start; }
+#story-menu .sm-acts button { min-height: max(46px, calc(52 * var(--u))); padding: 6px 30px; margin-left: -30px; font: 400 max(23px, calc(28 * var(--u)))/1.15 var(--f-display); letter-spacing: 0.05em; white-space: nowrap; color: #e6dcc9; text-shadow: 0 2px 8px #000; }
+#story-menu .sm-acts button[hidden] { display: none; }
+.sm-acts i { display: inline-block; font-style: normal; font-size: 0.55em; color: #ff9a3a; vertical-align: 0.3em; margin: 0 0.7em; opacity: 0; transition: transform 0.18s ease, opacity 0.18s; }
+#story-menu .sm-acts:not(:has(button:is(:hover, :focus-visible))) button:not([hidden], button:not([hidden]) ~ *), #story-menu .sm-acts button:hover, #story-menu .sm-acts:not(:has(button:hover)) button:focus-visible { color: #fff3dc; background: radial-gradient(ellipse 55% 65% at center, rgba(255, 150, 50, 0.72), transparent 74%); text-shadow: 0 0 18px rgba(255, 160, 60, 0.95), 0 2px 8px #000; }
+.sm-acts:not(:has(button:is(:hover, :focus-visible))) button:not([hidden], button:not([hidden]) ~ *) i, .sm-acts button:hover i, .sm-acts:not(:has(button:hover)) button:focus-visible i { opacity: 1; }
+.sm-acts button:is(:hover, :focus-visible) i:first-child { transform: translateX(-6px); }
+.sm-acts button:is(:hover, :focus-visible) i:last-child { transform: translateX(6px); }
+.sm-note { color: #ffcf5a; text-shadow: 0 1px 6px #000; padding: 0 0 6px 6px; }
+.sm-note:empty { display: none; }
+
+/* The chapters, in place of the two choices. */
+.sm-dim { position: absolute; inset: 0; z-index: 2 !important; pointer-events: none; opacity: 0; transition: opacity 0.35s; background: linear-gradient(90deg, rgba(8, 6, 14, 0.86) 36%, rgba(8, 6, 14, 0) 66%); }
+.listing:not(.locked) .sm-dim, [data-mode="sure"] .sm-dim { opacity: 1; }
+#story-menu:not([data-mode="front"]) .sm-acts:not(.sm-ask), #story-menu:not([data-mode="sure"]) .sm-ask, #story-menu:not(.listing) .sm-chapters, #story-menu.listing:not(.locked) .sm-line { display: none; }
+.sm-line:empty { display: none; }
+[data-mode="sure"] .sm-line { text-wrap: balance; }
+.sm-chapters { width: 100%; min-height: 0; display: flex; flex-direction: column; }
+.sm-list { display: grid; grid-template: repeat(5, auto) / repeat(2, max-content); grid-auto-flow: column; column-gap: 12px; margin-left: -10px; }
+#story-menu .sm-ch { display: flex; align-items: center; gap: 12px; min-height: max(44px, calc(48 * var(--u))); padding: 4px 10px; text-align: left; font: 400 max(19px, calc(22 * var(--u)))/1.15 var(--f-display); letter-spacing: 0.02em; color: #e6dcc9; text-shadow: 0 2px 6px #000; }
+.sm-ch span { flex: none; width: 1.3em; text-align: right; color: #a99fbd; }
+#story-menu .sm-ch.now, .sm-ch.now span { color: #ffcf5a; }
+#story-menu .sm-ch:is(:hover, :focus-visible) { color: #fff; background: radial-gradient(ellipse 55% 75% at 45% 50%, rgba(255, 150, 50, 0.5), transparent 76%); }
+.sm-more { color: #cfc8da; padding-top: 6px !important; }
+.sm-more:empty { display: none; }
+
+/* The rope: a swag to each arc, a post between arcs, three lanterns to a swag. A lantern's top follows the curve (4x(1-x) of its depth). */
+.sm-line-row { left: 0; right: 0; bottom: 0; height: var(--row); pointer-events: none; }
+.sm-track { height: 100%; display: grid; grid-template-columns: repeat(var(--arcs), minmax(0, 1fr)); }
+.sm-swag { position: relative; }
+.sm-swag + .sm-swag::before { content: ""; position: absolute; z-index: 1; left: calc(-9 * var(--u)); top: calc(-12 * var(--u)); bottom: -4px; width: calc(18 * var(--u)); box-sizing: border-box; background: linear-gradient(#85593c calc(9 * var(--u)), #120b1a 0 calc(11 * var(--u)), #6b4630 0); border: solid #120b1a; border-width: 1.5px; }
+.sm-rope { position: absolute; left: 0; top: 0; width: 100%; height: calc(4 * var(--sag)); overflow: visible; }
+.sm-rope path { fill: none; stroke: #b48d62; stroke-width: calc(4 * var(--u)); vector-effect: non-scaling-stroke; }
+.sm-rope path:first-child { stroke: #120b1a; stroke-width: calc(8 * var(--u)); }
+#story-menu .sm-lamp { --x: calc(0.22 + var(--n) * 0.28); position: absolute; pointer-events: auto; left: calc(var(--x) * 100% - 14%); width: 28%; top: calc(8 * var(--x) * (1 - var(--x)) * var(--sag) - 5 * var(--u)); min-height: calc(var(--lamp) * 1.4 + 34px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.sm-hang { position: relative; width: min(var(--lamp), 90%); transform-origin: 50% 0; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sm-hang svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.sm-hang::before { content: ""; position: absolute; left: 50%; top: 55%; width: 190%; aspect-ratio: 1; margin: -95% 0 0 -95%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 170, 70, 0.75), rgba(255, 150, 50, 0.25) 45%, transparent 70%); opacity: 0; transition: opacity 0.35s; }
+.sm-lamp.on .sm-hang { transform: scale(1.3); }
+.sm-n { margin-top: 3px; font-size: max(15px, calc(17 * var(--u))); line-height: 1.2; white-space: nowrap; color: #b9b0c8; text-shadow: 0 1px 5px #000, 0 0 2px #000; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sm-lamp:not([data-s="off"]) .sm-n { color: #ffcf5a; }
+.sm-lamp.on .sm-n { color: #fff3dc !important; transform: translateY(calc(var(--lamp) * 0.42)); }
+/* The ring goes round the name: the lit lantern hangs lower than its button. */
+#story-menu .sm-lamp:focus-visible { outline: none; }
+.sm-lamp:focus-visible .sm-n { outline: 2px solid #ffcf5a; outline-offset: 3px; border-radius: 4px; }
+/* How far the part has come is how brightly it burns: ready is low in dark glass, under way glows, finished is full of light. */
+.sm-lamp { --metal: #d8952f; --glass: #2a1c22; --fire: #ff9a3a; --core: #ffcf5a; --ash: #8b8398; }
+.sm-lamp[data-s="off"] { --metal: #8d86a3; --glass: #1b1728; --fire: #6d6584; --core: #857d9c; --ash: #6d6584; }
+.sm-lamp[data-s="way"] { --glass: #7a3517; --fire: #ffb03d; --core: #fff0b8; --ash: #b9aebb; }
+.sm-lamp[data-s="done"] { --glass: #e07f28; --fire: #ffe28a; --core: #fffbe6; --ash: #efe4e0; }
+.sm-lamp .wire { fill: none; stroke: var(--metal); }
+.sm-lamp .thin { stroke-width: 1.6; opacity: 0.6; }
+.sm-lamp .brass { fill: var(--metal); }
+.sm-lamp .glass { fill: var(--glass); }
+.sm-lamp .fire { fill: var(--fire); }
+.sm-lamp .core { fill: var(--core); }
+.sm-lamp .ash { fill: var(--ash); }
+.sm-lamp :is(.stick, .smoke) { fill: none; stroke: var(--ash); stroke-width: 3; stroke-linecap: round; }
+.sm-lamp .smoke { stroke-width: 2; opacity: 0.7; }
+.sm-lamp:not([data-s="off"]) .stick { stroke: #c08a5a; }
+.sm-lamp[data-s="done"] .stick { stroke: #6e2f12; }
+.sm-lamp[data-s="done"] .sm-hang::before { opacity: 0.45; }
+.sm-lamp.on:not([data-s="off"]) .sm-hang::before { opacity: 1; }
+.sm-lamp:hover svg { filter: brightness(1.2); }
+.sm-lamp.on[data-s="off"] svg { filter: brightness(1.4); }
+
+.sm-arcs { left: 0; right: 0; bottom: calc(12 * var(--u)); display: grid; grid-template-columns: repeat(var(--arcs), minmax(0, 1fr)); }
+#story-menu .sm-arc { justify-self: center; min-width: min(120px, 100%); font: 400 max(18px, calc(23 * var(--u)))/1.2 var(--f-display); letter-spacing: 0.06em; white-space: nowrap; color: #b9b0c8; text-shadow: 0 2px 8px #000; }
+#story-menu .sm-arc:is(.on, :hover) { color: #fff3dc; }
+.sm-arc b { font: 400 max(15px, calc(16 * var(--u)))/1.2 var(--f-ui); letter-spacing: 0.04em; margin-right: 0.6em; }
+.sm-arc span { display: none; }
+
+/* One arc: the rope runs right across, with bigger lanterns, deeper in the middle. */
+#story-menu.one { --lamp: calc(74 * var(--u)); --sag: calc(32 * var(--u)); --row: calc(222 * var(--u)); }
+.one .sm-lamp { width: 20%; left: calc(var(--x) * 100% - 10%); }
+
+.sm-black { position: fixed; inset: 0; z-index: 9999; background: #000; pointer-events: none; }
+
+/* A phone held upright: one arc at a time, the rope sliding along, and every arc's three parts as ticks under its name. */
+@media (max-width: 699px) and (orientation: portrait) {
+  #story-menu { --u: 1px; --lamp: 54px; --sag: 13px; --row: 148px; --foot: calc(60px + max(12px, env(safe-area-inset-bottom))); }
+  .sm-scene { bottom: auto; height: 100%; }
+  .sm-scene img { width: 100%; height: 60%; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .sm-scene.s1 img { object-position: 8% 0; } .sm-scene.s2 img { object-position: 36% 0; }
+  .sm-scene.s3 img { height: 60%; }
+  .sm-shade { background: linear-gradient(180deg, rgba(8, 6, 14, 0.7), rgba(8, 6, 14, 0) 110px, rgba(8, 6, 14, 0) calc(100% - var(--foot) - 440px), rgba(11, 9, 18, 0.88) calc(100% - var(--foot) - 330px), #0b0912 calc(100% - var(--foot) - 200px)); }
+  .sm-back { left: 6px; }
+  .sm-tools { top: 58px; right: 6px; }
+  .sm-words { left: 16px; right: 16px; width: auto; top: auto; bottom: calc(var(--foot) + var(--row) + 14px); align-items: center; text-align: center; gap: 4px; }
+  .sm-title { font-size: 36px; margin: 2px 0 4px !important; }
+  .sm-where { font-size: 17px; } .sm-line { font-size: 19px; max-width: 17em; margin: 0 auto !important; }
+  .sm-acts { align-items: center; }
+  #story-menu .sm-acts button { margin-left: 0; }
+  .sm-note { padding: 0 0 4px; }
+  .sm-dim { background: rgba(8, 6, 14, 0.72); }
+  .listing .sm-words { top: calc(max(14px, env(safe-area-inset-top)) + 54px); justify-content: flex-end; }
+  .sm-chapters { max-width: 330px; }
+  .sm-list { display: block; margin: 0; overflow-y: auto; min-height: 0; }
+  #story-menu .sm-ch { width: 100%; }
+  .sm-line-row { bottom: var(--foot); overflow: hidden; padding-top: 12px; box-sizing: border-box; }
+  .sm-track { width: calc(var(--arcs) * 100%); transform: translateX(calc(var(--arc, 0) * -100% / var(--arcs))); transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sm-lamp.on .sm-hang { transform: scale(1.2); } .sm-lamp.on .sm-n { transform: translateY(15px); }
+  .sm-arcs { left: 8px; right: 8px; bottom: max(12px, env(safe-area-inset-bottom)); gap: 4px; }
+  #story-menu .sm-arc { min-width: 0; width: 100%; min-height: 54px; font-size: clamp(14px, 4.1vw, 16px); letter-spacing: 0.02em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+  .sm-arc b { display: none; }
+  .sm-arc span { display: flex; gap: 4px; }
+  .sm-tick { width: 21px; height: 8px; box-sizing: border-box; transform: skewX(-14deg); background: #4a4362; border: 1.5px solid transparent; }
+  .sm-tick[data-s="ready"] { background: none; border-color: #f6e7c8; }
+  .sm-tick[data-s="way"] { background: linear-gradient(90deg, #ffcf5a 50%, transparent 50%); border-color: #ffcf5a; }
+  .sm-tick[data-s="done"] { background: #ffcf5a; border-color: #ffcf5a; }
+}
+@media (max-width: 699px) and (orientation: portrait) { #story-menu.one { --lamp: 58px; --sag: 15px; --row: 156px; --foot: max(14px, env(safe-area-inset-bottom)); } .one .sm-lamp { width: 28%; left: calc(var(--x) * 100% - 14%); } }
+/* A short phone: the line about the part gives way first. */
+@media (max-width: 699px) and (orientation: portrait) and (max-height: 590px) { .sm-line { display: none; } }
+
+/* A phone held sideways, or a very short window. */
+@media (max-height: 560px) and (orientation: landscape) {
+  #story-menu { --u: 1px; --lamp: 40px; --sag: 11px; --row: 150px; }
+  #story-menu .sm-head { font-size: 26px; top: 10px; }
+  .sm-back { top: 6px; }
+  .sm-words { left: max(28px, env(safe-area-inset-left)); top: 54px; width: 60vw; gap: 2px; }
+  .sm-where { font-size: 16px; } .sm-title { font-size: 32px; margin: 0 !important; }
+  .sm-line { display: none; } .locked .sm-line { display: block; font-size: 18px; min-height: 0; }
+  #story-menu .sm-acts button { min-height: 44px; padding-block: 0; font-size: 21px; } [data-mode="sure"] .sm-line { display: block; min-height: 0; font-size: 18px; max-width: none; } .sm-note { padding-bottom: 0; }
+  .listing .sm-words { right: 28px; width: auto; bottom: 146px; } .listing:not(.locked) .sm-where { display: none; } .listing:not(.locked) .sm-title { font-size: 24px; margin-bottom: 6px !important; }
+  .sm-dim { background: rgba(8, 6, 14, 0.78); }
+  .sm-list { flex: 0 1 auto; grid-template: none / repeat(3, minmax(0, 1fr)); grid-auto-flow: row; overflow-y: auto; min-height: 0; } #story-menu .sm-ch { font-size: 17px; gap: 8px; }
+  .sm-swag + .sm-swag::before { left: -6px; width: 12px; }
+  #story-menu .sm-lamp { min-height: 96px; } .sm-n { font-size: 15px; }
+  .sm-arcs { bottom: max(0px, calc(env(safe-area-inset-bottom) - 12px)); } #story-menu .sm-arc { font-size: 17px; }
+}
+@media (max-height: 560px) and (orientation: landscape) { #story-menu.one { --lamp: 44px; --sag: 13px; --row: 128px; } .listing.one .sm-words { bottom: 132px; } }
+@media (prefers-reduced-motion: reduce) { #story-menu, #story-menu * { transition: none !important; animation: none !important; } }

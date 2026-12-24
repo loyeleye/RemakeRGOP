@@ -674,10 +674,48 @@ export function loadPlace2(): number {
   }
 }
 
+/** The furthest piece of Part 2 he has reached (its index), kept when an earlier chapter is played again, or -1. The two pieces kept past the end don't count. */
+export function loadFar2(): number {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as { at?: string; far?: string } | null;
+    return Math.max(-1, ...[v?.far, v?.at].map((id) => (id ? piece2Index(id) : -1)).filter((i) => i <= piece2Index("end")));
+  } catch {
+    return -1;
+  }
+}
+
+/** Has Part 2 ever been played to its end here? */
+export function donePart2(): boolean {
+  try {
+    return (JSON.parse(localStorage.getItem(KEY) ?? "null") as { done?: boolean } | null)?.done === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Part 2 played to its end: the next Play starts from the beginning, and that it was finished is kept. */
+export function finishPlace2() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ far: "end", done: true }));
+  } catch {
+    /* storage blocked: the place lasts this page only */
+  }
+}
+
+/** The place in Part 2 goes, for a story started anew. How far he got, and that it was finished, are kept. */
+export function dropPlace2() {
+  try {
+    const far = loadFar2();
+    if (far >= 0) localStorage.setItem(KEY, JSON.stringify({ far: PART2[far]!.id, ...(donePart2() && { done: true }) }));
+  } catch {
+    /* storage blocked: there is no place */
+  }
+}
+
 export function savePlace2(i: number) {
   try {
     if (i < 0) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, JSON.stringify({ at: PART2[i]!.id }));
+    else localStorage.setItem(KEY, JSON.stringify({ at: PART2[i]!.id, far: PART2[Math.max(i > piece2Index("end") ? -1 : i, loadFar2(), 0)]!.id, ...(donePart2() && { done: true }) }));
   } catch {
     /* storage blocked: the place lasts this page only */
   }

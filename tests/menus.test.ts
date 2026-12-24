@@ -23,11 +23,11 @@ describe("home menu links", () => {
     expect(keptQuery("?debug=1&full&room=ABCD")).toBe("?full&debug");
   });
 
-  it("has nothing in Story Mode but the two parts and Back, without the testing tools", () => {
+  it("has nothing in Story Mode but its own screen and Back, without the testing tools", () => {
     const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
     const story = [...html.matchAll(/<(\w+)([^>]*data-v="[^"]*\bstory\b[^"]*"[^>]*)>/g)].map((m) => m[0]).filter((t) => !t.includes("data-tools"));
-    expect(story).toHaveLength(3);
-    expect(story.filter((t) => t.includes("chain-row"))).toHaveLength(2);
+    expect(story).toHaveLength(2);
+    expect(story.some((t) => t.includes('id="story-menu"'))).toBe(true);
     expect(story.some((t) => t.includes("hub-back"))).toBe(true);
   });
 });
