@@ -5,7 +5,7 @@ over the two cuts between them. More than two close-ups looks like a trick (Ladi
     python3 tools/story-menu-cut-blaze.py <takes folder> [--still out.jpg]
 
 The takes folder holds numbered .jpg frames: rise/, crew/, wreck/ and gate/ (the HD film shots, 24 a second) and
-streethd-0001.jpg... (tools/story-menu-capture.cjs with --rook, the HD model in the game's own map).
+street/ (from tools/story-menu-street.py).
 Writes public/menu/story-blaze.mp4 and its first frame as a .webp. --still writes a contact sheet instead, to judge the look.
 """
 import glob, os, subprocess, sys
@@ -23,9 +23,9 @@ C = util.module_from_spec(spec)
 spec.loader.exec_module(C)
 W, H, FPS = C.W, C.H, C.FPS
 
-TOTAL = 21.7  # seconds; the film loops, so times before 0 and after TOTAL wrap round
+TOTAL = 22.5  # seconds; the film loops, so times before 0 and after TOTAL wrap round
 START = 2.0  # where the loop begins, so the poster is Rook getting up with no face over him
-PLACES = [("rise/*", 1.12, -0.6, 6.0), ("crew/*", 1.4, 5.6, 13.0), ("streethd-[0-9]*", 1.05, 12.6, 21.8)]  # frames, light, from, to
+PLACES = [("rise/*", 1.12, -0.6, 6.0), ("crew/*", 1.4, 5.6, 13.0), ("street/*", 1.5, 12.6, 22.6)]  # frames, light, from, to
 FACES = [("wreck/*", 3.3, 6.7), ("gate/*", 11.7, 14.9)]
 SLIDE = 230  # his face sits left of the menu's middle in the takes
 
@@ -62,19 +62,13 @@ def cloud(im, i, first):
     return Image.composite(clean, im, ImageChops.multiply(speck, Image.fromarray(((C.yy < H * 0.3) * (C.xx > W * 0.63) * 255).astype("u1"))))
 
 
-# The street, moved up clear of the menu's rope and lanterns and opened up, so the nightshades' outlines read against it.
-UP = 92
-OPEN = [round(255 * min(1, (v / 255) ** 0.72 * 1.12)) for v in range(256)] * 3
+# The street, moved up a little, clear of the menu's rope and lanterns.
+UP = 64
 FOOT = Image.fromarray((np.clip((H - UP - C.yy) / 90, 0, 1) * 255).astype("u1"))
 
 
-LOW = Image.fromarray((((C.yy > 540) & (C.xx > W * 0.35)) * 255).astype("u1"))
-
-
 def street(im):
-    # Crumbs of the nightshades' ragged edges, by their legs: dark specks on the lit ground.
-    im = Image.composite(im.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(11)), im, LOW)
-    im = im.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, UP), Image.BILINEAR).point(OPEN)
+    im = im.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, UP), Image.BILINEAR)
     return Image.composite(im, Image.new("RGB", (W, H)), FOOT)
 
 
@@ -110,7 +104,7 @@ def frame(t, places, faces):
                 im = cloud(im, i, load(f[0]))
             if name == "crew/*":
                 im = crew(im, i / len(f), load(f[0]))
-            if name.startswith("street"):
+            if name == "street/*":
                 im = street(im)
             out += C.grade(im, light, 0.08) * ramp(u, a, b, 0.4)
     for f, (_, a, b) in zip(faces, FACES):
@@ -130,7 +124,7 @@ if __name__ == "__main__":
     if "--still" in sys.argv:
         c = Image.new("RGB", (1920, 1080))
         for k in range(9):
-            c.paste(frame([1.5, 5.2, 7.4, 9, 11, 13.2, 15.9, 17.4, 21][k], *takes).resize((636, 357)), (k % 3 * 640, k // 3 * 360))
+            c.paste(frame([1.5, 5.2, 8, 13.2, 15.2, 17.1, 18.7, 20.2, 21.4][k], *takes).resize((636, 357)), (k % 3 * 640, k // 3 * 360))
         c.save(sys.argv[sys.argv.index("--still") + 1], quality=88)
         sys.exit()
     out = os.path.join(HERE, "../public/menu/story-blaze")

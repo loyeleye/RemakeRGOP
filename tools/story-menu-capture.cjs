@@ -52,6 +52,7 @@ ACTS.gatehd = [
   [0.6, { hips: [0, 176, 0], spine: [5, 0, 0], chest: [7, 4, 0], neck: [2, 8, 0], head: [-1, 18, 0] }],
   [1, { hips: [0, 176, 0], spine: [2, 0, 0], chest: [2, -2, 0], neck: [2, -6, 0], head: [0, 2, 0] }],
 ];
+// Staging only: the film's street was repainted from this set-up, and tools/story-menu-street.py finishes it.
 // The city street, staged by Ladi (24 Dec): his back to us, Rook walks from one street lamp towards the next, which stays lit.
 // The near lamp gutters and goes completely dark; only then are the nightshades there, beside it, their backs to us as well.
 // They never walk (Ladi, 8 Dec: "they teleport"): each fades in where it stands, nearer him than the last, short of the far
