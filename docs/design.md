@@ -104,6 +104,17 @@ bot gets about 30.
   squares and fetching instead. A Hard bot teamed with a person never lapses out of teamwork,
   and it never goes after a wisp a teammate is pulling.
 
+**In Dark Harvest** the levels differ by their habits (`src/engine/bot-habits.ts`; Ladi, 23 Dec), since the
+shoving and teamwork above aren't used there. As gatherers, Easy and Medium follow only the wisps, guild-mates and
+cart near them and look the whole map over now and then; keep to one quarter (or island); undervalue the
+richer braziers and islands; notice a mask late, later still with a staff on a wisp; and sometimes pull from
+the wrong spot or from too close. Medium knows some of the angles, Easy none. Every level takes more risks once it sees it is behind: Hard at 5
+points, Medium at 15, Easy at 30 (three times that on Lighthouse Point). As masks they see less far, use the
+drowned road less, stay longer on ground with nobody to hunt, and sometimes rest after a gaze, a dash, a meal or a
+dive. Hard looks the map over often, but it too has to look. Four a guild and two guilds, over 24 nine-minute
+rounds a pairing: Medium scores about half of what Hard does (51 to 108 on Harvest Cross, 161 to 283 on Lighthouse Point), and
+Easy about a quarter to a third of what Medium does (19 to 76, and 73 to 246).
+
 Alone over a round, Easy banks about 2 to 5 on the regular islands, Medium 7 to 12, Hard 9 to
 16. On Old Bastion and Sunwell Terrace, Easy banks about 1 and the others 2 to 5. A human who
 taps can beat Hard.
