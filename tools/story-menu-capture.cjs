@@ -1,7 +1,7 @@
 // Films the Story Mode menu's shots from the story's own places (src/client/story-menu.ts plays them, cut together by
 // tools/story-menu-cut.py): run the server (npm start), then
 //
-//   node tools/story-menu-capture.cjs <out folder> [--still] [shot ...]        (no shots: all of them)
+//   node tools/story-menu-capture.cjs <out folder> [--still] [--rook file.glb] [shot ...]        (no shots: all of them)
 //
 // Each shot opens a story piece as a player would, takes over the camera (low, slow, the subject right of centre so the menu's
 // words have the left), hides the play markers, then steps the page's clock one film frame at a time, so a slow machine
@@ -24,6 +24,10 @@ const SHOTS = {
   gate: { part: 2, piece: "border", sec: 5, from: { x: 26.5, y: 5.5, h: 1.5, d: 11, pitch: 7, yaw: 12, right: 0.14 }, to: { d: 8.5, yaw: 0 } },
   street: { part: 2, piece: "8", sec: 5, from: { x: 74.5, y: 49.5, h: 1.2, d: 11, pitch: 10, yaw: 36, right: 0.14 }, to: { d: 8.5, yaw: 24 } },
   road: { part: 2, piece: "dw4", sec: 5, from: { x: 3.5, y: 26.5, h: 1.4, d: 12, pitch: 5, yaw: 44, right: 0.16 }, to: { d: 9, yaw: 30 } },
+  // The same places closer in, for a figure who can stand it (--rook).
+  wreckhd: { part: 2, piece: "1", sec: 5, from: { x: 15.5, y: 14.5, h: 1.05, d: 6.4, pitch: 4, yaw: 24, right: 0.16 }, to: { d: 4.9, yaw: 12 } },
+  gatehd: { part: 2, piece: "border", sec: 5, from: { x: 26.5, y: 5.5, h: 1.05, d: 7, pitch: 4, yaw: 30, right: 0.14 }, to: { d: 5.6, yaw: 21 } },
+  streethd: { part: 2, piece: "8", sec: 5, from: { x: 74.5, y: 49.5, h: 1.0, d: 7, pitch: 5, yaw: 40, right: 0.14 }, to: { d: 5.6, yaw: 28 } },
   yard: { part: 2, piece: "3", sec: 5, from: { x: 8.5, y: 13.5, h: 1.6, d: 15, pitch: 9, yaw: -58, right: 0.12 }, to: { d: 12, yaw: -50 } },
 };
 
@@ -35,24 +39,41 @@ const ACTS = {
     [0, { spine: [13, 0, 3], chest: [16, 0, 3], neck: [18, 0, 0], head: [22, 8, 5], upperArm_L: [-14, 0, 0] }],
     [0.2, { spine: [10, 0, 3], chest: [11, 0, 2], neck: [18, 0, 0], head: [21, 8, 5], upperArm_L: [-12, 0, 0] }],
     [0.42, { spine: [14, 0, 3], chest: [17, 0, 3], neck: [18, 0, 0], head: [22, 6, 4], upperArm_L: [-14, 0, 0] }],
-    [0.78, { spine: [2, 0, 0], chest: [-4, 0, 0], neck: [-14, -4, 0], head: [-20, -10, -4], upperArm_L: [2, 0, 0] }],
-    [1, { spine: [1, 0, 0], chest: [-6, 0, 0], neck: [-15, -4, 0], head: [-22, -12, -4], upperArm_L: [2, 0, 0] }],
+    [0.78, { spine: [2, 0, 0], chest: [-4, 0, 0], neck: [-14, -4, 0], head: [-14, -10, -4], upperArm_L: [2, 0, 0] }],
+    [1, { spine: [1, 0, 0], chest: [-6, 0, 0], neck: [-15, -4, 0], head: [-16, -12, -4], upperArm_L: [2, 0, 0] }],
   ],
 };
+ACTS.wreckhd = ACTS.wreck;
+// Walking up to armed men: chin down, shoulders round, a look to one side and back.
+ACTS.gatehd = [
+  [0, { spine: [6, 0, 0], chest: [8, 0, 0], neck: [6, 0, 0], head: [4, 6, 0] }],
+  [0.35, { spine: [6, 0, 0], chest: [9, 4, 0], neck: [4, 10, 0], head: [2, 26, 3] }],
+  [0.6, { spine: [6, 0, 0], chest: [9, 2, 0], neck: [4, 8, 0], head: [3, 20, 3] }],
+  [1, { spine: [4, 0, 0], chest: [6, 0, 0], neck: [6, -4, 0], head: [6, -12, 0] }],
+];
+// Alone in the city: he turns to look behind him, then sets his shoulders.
+ACTS.streethd = [
+  [0, { spine: [8, 0, 0], chest: [10, 0, 0], neck: [10, 0, 0], head: [12, 4, 3] }],
+  [0.35, { spine: [6, -4, 0], chest: [7, -10, 0], neck: [4, -14, 0], head: [2, -30, 0] }],
+  [0.6, { spine: [5, -4, 0], chest: [6, -9, 0], neck: [4, -12, 0], head: [2, -26, 0] }],
+  [1, { spine: [0, 0, 0], chest: [-3, 0, 0], neck: [0, 0, 0], head: [-2, 4, 0] }],
+];
 
 const args = process.argv.slice(2), still = args.includes("--still");
+// --rook file.glb: another model on Rook's rig in his place, for the film only.
+const rook = args.includes("--rook") ? args.splice(args.indexOf("--rook"), 2)[1] : null;
 const [out, ...names] = args.filter((a) => a !== "--still");
 
 /** In the page: turns the bones of the figure nearest the shot's tile by window.pose, after its own clip has moved them. */
 function act() {
   const scene = window.lanternfall.scene(), board = window.lanternfall.cam().board, own = scene.updateMatrixWorld;
   const V = scene.position.constructor, Q = scene.quaternion.constructor, set = new Map();
-  let bones = null, body = null;
+  let bones = null, body = null, lit = null;
   const find = () => {
     const x = window.shot.x - board.width / 2, z = window.shot.y - board.height / 2, p = new V();
     let near = 3;
     scene.traverse((o) => {
-      if (o.name !== "hips") return;
+      if (o.name !== "hips" || (window.lit && !o.parent.parent?.getObjectByName("rook"))) return;
       o.getWorldPosition(p);
       const d = Math.hypot(p.x - x, p.z - z);
       if (d >= near) return;
@@ -81,6 +102,27 @@ function act() {
         turn(n, new V(1, 0, 0), fwd);
         set.set(bones[n], { was, got: bones[n].quaternion.clone() });
       }
+    }
+    if (bones && !lit && scene.getObjectByProperty("isPointLight", true)) {
+      // A film light of his own: lantern warmth from low in front, a cold edge from behind.
+      const P = scene.getObjectByProperty("isPointLight", true).constructor, at = body.getWorldPosition(new V());
+      lit = [[0xffc08a, 3, 0.9, 0.75, 1.5], [0x6f8fff, 9, -1.1, 2.1, -1.2]].map(([c, i, x, y, z]) => {
+        const l = new P(c, i * window.lit, 6, 1.7);
+        l.position.set(at.x + x, y, at.z + z);
+        scene.add(l);
+        return l;
+      });
+    }
+    if (bones && window.lit) {
+      // Nobody else near him at the wreck, and his own lamp not burning out his face.
+      const h = bones.head.getWorldPosition(new V()), p = new V();
+      scene.traverse((o) => {
+        if (window.alone && o.isSkinnedMesh && o.skeleton.bones.every((b) => b !== bones.hips)) o.visible = false;
+        const glow = o.isSprite || o.geometry?.type === "SphereGeometry";
+        if (window.clear && glow && o.getWorldPosition(p).distanceTo(h) < 4) o.visible = false;
+        if (!o.isPointLight || lit?.includes(o) || o.intensity === o.userData.film || o.getWorldPosition(p).distanceTo(h) > 0.8) return;
+        o.userData.film = o.intensity *= 0.2;
+      });
     }
     return own.call(this, force);
   };
@@ -121,6 +163,7 @@ function takeOver() {
     const context = await browser.newContext({ viewport: still ? { width: 800, height: 450 } : { width: 1280, height: 720 } });
     const page = await context.newPage();
     page.on("pageerror", (e) => console.error(name, "page error:", e.message));
+    if (rook) await page.route(/\/models\/rook\.glb/, (r) => r.fulfill({ path: rook, contentType: "model/gltf-binary" }));
     await page.clock.install();
     await page.addInitScript(([part, piece]) => {
       if (part === 2) localStorage.setItem("lanternfall.part1", JSON.stringify({ far: "11", done: true }));
@@ -134,6 +177,8 @@ function takeOver() {
     await page.waitForFunction(() => window.lanternfall.room()?.phase === "playing", null, { timeout: 60000 });
     await page.addStyleTag({ content: "body * { visibility: hidden !important; } #board { visibility: visible !important; } #play::after { display: none !important; }" });
     await page.evaluate(takeOver);
+    if (ACTS[name]) await page.waitForFunction(() => window.lanternfall.scene());
+    if (ACTS[name]) await page.evaluate((n) => ([window.lit, window.alone, window.clear] = n), [name.endsWith("hd") ? 1 : 0, name === "wreckhd", name === "wreckhd" || name === "gatehd"]);
     if (ACTS[name]) await page.evaluate(act);
     const at = (k) => page.evaluate(([a, b, k, pose]) => (window.pose = pose, window.shot = Object.fromEntries(Object.entries({ right: 0, ...a }).map(([n, v]) => [n, v + ((b[n] ?? v) - v) * k]))), [from, to, k, ACTS[name] && poseAt(ACTS[name], k)]);
     await at(0);
@@ -142,7 +187,7 @@ function takeOver() {
       quiet = (await page.evaluate(() => window.lanternfall.loading())) ? 0 : quiet + 1;
       await page.waitForTimeout(500);
     }
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(7000);
     if (still) {
       for (const k of ACTS[name] ? [0, 0.42, 1] : [0, 1]) {
         await at(k);
