@@ -6911,30 +6911,33 @@ describe("Lighthouse Point", () => {
   });
 
   it("has mask bots take the drowned road ahead of the beam, so few are caught", () => {
-    const s = shrineFor("lighthouse-point", 4, 2), ps = ([0, 1, 2, 3] as const).flatMap((gd) => [1, 2].map((k) => ({ id: gd * 10 + k, guild: gd, name: `B${gd}${k}` })));
-    const g = new Game(s, ps, 4, undefined, harvest);
+    const ps = ([0, 1, 2, 3] as const).flatMap((gd) => [1, 2].map((k) => ({ id: gd * 10 + k, guild: gd, name: `B${gd}${k}` })));
     // The bots' own dice are seeded here: left to chance, a round had anywhere from 2 to 13 dives and this test failed
     // about one run in three (measured over 8 rounds, 23 Dec).
     let dice = 12345;
     const rand = () => (dice = (dice * 1664525 + 1013904223) >>> 0) / 4294967296;
     let dives = 0, swept = 0, stints = 0;
-    const was = new Map<number, string>(), under = new Map<number, boolean>();
-    for (let t = 0; t < 900; t++) {
-      for (const p of ps) {
-        const cmd = botCommand(g, p.id, BOT_HARD, rand);
-        if (cmd) g.command(p.id, cmd);
-      }
-      g.step();
-      for (const p of g.players) {
-        const r = p.hv?.role ?? "";
-        if (r === "mask" && was.get(p.id) !== "mask") stints++;
-        if (r === "down" && was.get(p.id) === "mask" && p.hv!.swept) swept++;
-        if (p.hv?.dive && !under.get(p.id)) dives++;
-        was.set(p.id, r);
-        under.set(p.id, !!p.hv?.dive);
+    // Three rounds, since even with the dice seeded one round is a small sample.
+    for (const seed of [2, 3, 4]) {
+      const g = new Game(shrineFor("lighthouse-point", 4, seed), ps, 4, seed, harvest);
+      const was = new Map<number, string>(), under = new Map<number, boolean>();
+      for (let t = 0; t < 900; t++) {
+        for (const p of ps) {
+          const cmd = botCommand(g, p.id, BOT_HARD, rand);
+          if (cmd) g.command(p.id, cmd);
+        }
+        g.step();
+        for (const p of g.players) {
+          const r = p.hv?.role ?? "";
+          if (r === "mask" && was.get(p.id) !== "mask") stints++;
+          if (r === "down" && was.get(p.id) === "mask" && p.hv!.swept) swept++;
+          if (p.hv?.dive && !under.get(p.id)) dives++;
+          was.set(p.id, r);
+          under.set(p.id, !!p.hv?.dive);
+        }
       }
     }
-    expect(dives).toBeGreaterThan(4);
+    expect(dives).toBeGreaterThan(3 * 4);
     expect(swept).toBeLessThan(stints / 3);
   }, 60000);
 
