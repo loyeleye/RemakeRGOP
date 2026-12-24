@@ -577,12 +577,12 @@ export const THEMES: Record<string, Theme> = {
   get "fairy-glade"() {
     const base = THEMES["fairy-ring"]!;
     return {
-      ...base, floor: "fairy-glade", wall: "toadstool" as const, boulder: "toadstool" as const,
-      hemi: ["#c4b4f4", "#2e2a48", 1.0] as [string, string, number], sun: ["#dcd2ff", 1.7] as [string, number],
+      ...base, floor: "fairy-glade", wall: "column" as const, boulder: "boulder" as const, particles: "petals" as const,
+      sky: { zenith: "#1c1046", sky: "#4d2f86", haze: "#d47cbc", below: "#4a2a6e", stars: 1 }, fog: "#5a3478", clouds: "#c07cbc",
+      hemi: ["#dcb4ee", "#34264a", 1.0] as [string, string, number], sun: ["#ffd6ec", 1.8] as [string, number],
       decorate(d: DecorContext) {
         d.tiers.forEach((t, i) => {
           add(t.group, gardenTree(4 + i * 0.5, i * 5 + 1, d.low), t.r * 0.3, 0, -t.r * 0.25);
-          add(t.group, makeMushroom(1.9, i + 11), -t.r * 0.35, 0, t.r * 0.1);
           add(t.group, makeHyacinths(0.9, i + 4), -t.r * 0.1, 0, -t.r * 0.35);
         });
         moonAndStars(d);

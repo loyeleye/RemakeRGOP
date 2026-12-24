@@ -1174,6 +1174,17 @@ void main() {
   float body = smoothstep(0.46, 0.52, m);
   if (shore < 0.01) discard;
   vec3 col;
+  if (uIce > 6.5) {
+    // The glade's still pools at night: dusk violet, with the rose of the trees and the moon's silver lying on them.
+    float lie = noise(vec2(t.x * 0.55 + uTime * 0.03, t.y * 1.5 - uTime * 0.02));
+    float silver = smoothstep(0.62, 0.9, noise(vec2(t.x * 0.7 - uTime * 0.05, t.y * 3.2 + uTime * 0.04)));
+    col = mix(vec3(0.055, 0.05, 0.17), vec3(0.34, 0.13, 0.30), smoothstep(0.3, 0.8, lie) * 0.8);
+    col = mix(col, vec3(0.62, 0.58, 0.86), silver * 0.5);
+    float brim = body * (1.0 - smoothstep(0.52, 0.60, m));
+    col = mix(col, vec3(1.0, 0.86, 0.95), brim * 0.55);
+    gl_FragColor = vec4(mix(vec3(0.07, 0.08, 0.09), col, body), mix(0.35, 0.96, body) * shore);
+    return;
+  }
   if (uIce > 5.5) {
     // The comet's glass: dark, with an ember glow moving slowly under it.
     float vein = noise(t * 1.4 + vec2(uTime * 0.05, -uTime * 0.04));
@@ -8563,7 +8574,7 @@ export class World {
         new THREE.ShaderMaterial({
           vertexShader: UV_VS,
           fragmentShader: WATER_FS,
-          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice && shrine.glass ? 6 : ice }, uDull: WATER_DULL, uShift: this.poolShift, uSrc: { value: src } },
+          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: this.glade ? 7 : ice && shrine.glass ? 6 : ice }, uDull: WATER_DULL, uShift: this.poolShift, uSrc: { value: src } },
           transparent: true,
           depthWrite: false,
           // On a big board the camera stands far back and the pool, a hair above the floor, can lose the depth test to it.
@@ -8577,7 +8588,7 @@ export class World {
       g.add(m);
     }
 
-    // (The glade's gateposts are toadstools: gladeView.ts.)
+    // (The glade's gateposts are woven willow: gladeView.ts.)
     for (const r of this.glade ? [] : shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
     if (th.quarry) {
       // The fire's pillar: a column of rock standing up out of the chasm.

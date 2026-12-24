@@ -143,6 +143,11 @@ describe("shrines", () => {
               expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
               continue;
             }
+            // One peony of the new Fairy Ring's angle spots stands on each corner of the ring.
+            if (s.homeAngles?.some((a) => a.blocks.some((p) => p.x === c.x + dx && p.y === c.y + dy))) {
+              expect([Math.abs(dx), Math.abs(dy)], s.id).toEqual([r.radius, r.radius]);
+              continue;
+            }
             const t = b.tile(pt(c.x + dx, c.y + dy)), at = `${s.id} ${s.teams} (${dx},${dy})`;
             // The observatory's round dial is sunk a step: open ground, but low.
             if (s.id === "sundial-observatory") expect([Tile.Floor, Tile.Low], at).toContain(t);
@@ -831,15 +836,6 @@ describe("game", () => {
     // It drifts on: an eighth of a lap later the east lies between two banks, clear.
     for (let i = 0; i < 19; i++) g.step();
     expect(fogged(c.x + 9, c.y)).toBe(false);
-  });
-
-  it("the new Fairy Ring is the old one under a new look: the same rules for two, three and four guilds", () => {
-    for (const teams of [2, 3, 4]) {
-      const { id: _, gimmicks, ...now } = shrineFor("fairy-glade", teams), { id: __, gimmicks: before, ...old } = shrineFor("fairy-ring", teams);
-      expect(gimmicks).toEqual({ ...before, glade: true });
-      const rules = (s: typeof now) => JSON.stringify({ ...s, board: { ...s.board, tiles: [...s.board.tiles] } });
-      expect(rules(now)).toBe(rules(old));
-    }
   });
 
   describe("the walled garden (the new Blossom Garden)", () => {

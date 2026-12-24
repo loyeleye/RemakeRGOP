@@ -1,7 +1,8 @@
-// The new Fairy Ring: a night glade inside a ring of giant toadstools. Its lawn and trodden paths, the ring of little
-// toadstools in the grass, the lantern toadstools that stand as gateposts, the stumps, and the toadstool cottages on an
-// island of their own to the north. The board is the old map's, tile for tile. Models come from models/fairy-ring; until
-// one is in (or if it can't be had) a plain shape stands there. Nothing here changes play.
+// The new Fairy Ring: a clearing in an old pink wood at night. Its lawn and trodden paths, the ring of small pale
+// mushrooms in the grass, the willow gates, the pools along the rim, and the blossom trees, birches, foxgloves and
+// bluebells round them. What stands round an angle spot says which kind it is: peonies for a hedge, mossy stones for a
+// shoal, foxgloves for posts. Models come from models/fairy-ring; until one is in (or if it can't be had) a plain shape
+// stands there. Nothing here changes play.
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -29,7 +30,7 @@ const smooth = (a: number, b: number, v: number) => {
 type Ring = (a: number, out: number) => { x: number; z: number };
 type LoadTexture = (path: string, repeat: number) => THREE.Texture;
 const NORTH = -Math.PI / 2;
-/** How far from the fire the ring of little toadstools runs: past where wisps appear, inside the stumps' corners. */
+/** How far from the fire the ring of mushrooms runs: past where wisps appear, inside the stumps' corners. */
 const RING_AT = 9.6;
 /** How long a banked wisp's shimmer takes to run round the ring, in seconds. */
 const SHIMMER_FOR = 1.3;
@@ -44,20 +45,24 @@ function dyed(g: THREE.BufferGeometry, color: string): THREE.BufferGeometry {
   return out;
 }
 
-/** A toadstool one tile high: the little ones in the grass, and what stands in for the big ones. */
-function toadstool(cap: string, spot: string, wide = 0.45): THREE.BufferGeometry {
-  const v = (x: number, y: number) => new THREE.Vector2(x, y), parts: THREE.BufferGeometry[] = [];
-  parts.push(dyed(new THREE.LatheGeometry([v(0.17, 0), v(0.12, 0.2), v(0.1, 0.66)], 9), "#efe2cf"));
-  parts.push(dyed(new THREE.LatheGeometry([v(0.08, 0.62), v(wide, 0.56), v(wide * 0.94, 0.7), v(wide * 0.62, 0.9), v(0.001, 1)], 12), cap));
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.05 + 0.3, r = wide * (i % 2 ? 0.42 : 0.76), s = new THREE.SphereGeometry(wide * 0.15, 6, 4);
-    s.scale(1, 0.5, 1);
-    s.translate(Math.cos(a) * r, i % 2 ? 0.95 : 0.82, Math.sin(a) * r);
-    parts.push(dyed(s, spot));
-  }
-  return mergeGeometries(parts)!;
+/** A mushroom one tile high, of the plain sort that grows in real fairy rings: a thin stalk and a small smooth bell. */
+function mushroom(cap: string, rim: string): THREE.BufferGeometry {
+  const v = (x: number, y: number) => new THREE.Vector2(x, y);
+  return mergeGeometries([
+    dyed(new THREE.LatheGeometry([v(0.075, 0), v(0.05, 0.35), v(0.055, 0.7)], 7), "#efe4d2"),
+    dyed(new THREE.LatheGeometry([v(0.05, 0.66), v(0.29, 0.6), v(0.31, 0.64)], 10), rim),
+    dyed(new THREE.LatheGeometry([v(0.31, 0.64), v(0.25, 0.8), v(0.13, 0.94), v(0.001, 1)], 10), cap),
+  ])!;
 }
-const standIn = (cap: string, spot: string) => () => new THREE.Mesh(toadstool(cap, spot), plain("#ffffff", { vertexColors: true }));
+/** What stands in for a tall flower: a stalk with bells down it. */
+const flowerStandIn = (color: string) => () => {
+  const parts = [dyed(new THREE.CylinderGeometry(0.04, 0.07, 1, 6).translate(0, 0.5, 0), "#4f8a4a")];
+  for (let i = 0; i < 12; i++) parts.push(dyed(new THREE.ConeGeometry(0.11, 0.16, 7).translate(0.16, 0, 0).rotateY(i * 2.4).translate(0, 0.35 + i * 0.05, 0), color));
+  return new THREE.Mesh(mergeGeometries(parts)!, plain("#ffffff", { vertexColors: true }));
+};
+/** What stands in for a tree: a trunk and a round head. */
+const treeStandIn = (trunk: string, head: string) => () =>
+  new THREE.Mesh(mergeGeometries([dyed(new THREE.CylinderGeometry(0.05, 0.09, 0.6, 7).translate(0, 0.3, 0), trunk), dyed(new THREE.DodecahedronGeometry(0.36, 1).translate(0, 0.66, 0), head)])!, plain("#ffffff", { vertexColors: true }));
 const lump = (color: string) => () => new THREE.Mesh(new THREE.DodecahedronGeometry(0.5, 1), plain(color));
 
 export class GladeView {
@@ -69,31 +74,41 @@ export class GladeView {
   private began = -1;
   private from = 0;
   private tint = new THREE.Color();
+  private mist: { m: THREE.Mesh; x: number; z: number; k: number }[] = [];
 
   constructor(private shrine: Shrine, private low: boolean, private toX: (x: number) => number, private toZ: (y: number) => number, ring: Ring, private load: LoadModel, private tex: LoadTexture) {
-    const b = shrine.board, c = b.center, stumps: Spot[] = [], stones: Spot[] = [], posts: Spot[] = [];
+    const b = shrine.board, c = b.center, stumps: Spot[] = [], posts: Spot[] = [];
+    const peonies: Spot[] = [], stones: Spot[] = [], gloves: Spot[] = [];
+    const kindAt = new Map((shrine.homeAngles ?? []).flatMap((a) => a.blocks.map((p) => [p.y * b.width + p.x, a.kind] as const)));
     b.tiles.forEach((t, i) => {
       if (t !== Tile.Rock) return;
-      const x = i % b.width, y = (i - x) / b.width, near = Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) <= 4, at = { x: toX(x), z: toZ(y), yaw: hash(x, y) * 6.28 };
-      if (near) stones.push({ ...at, sx: 1.25, sy: 1.05, sz: 1.25 });
-      else stumps.push({ ...at, sx: 1.7, sy: 0.9, sz: 1.6 });
+      const x = i % b.width, y = (i - x) / b.width, h = hash(x, y, 2), at = { x: toX(x), z: toZ(y), yaw: hash(x, y) * 6.28 }, kind = kindAt.get(i);
+      if (kind === "hedge") peonies.push({ ...at, sx: 1.3, sy: 1 + h * 0.2, sz: 1.3 });
+      else if (kind === "posts") gloves.push({ ...at, sx: 1.05, sy: 2.5 + h * 0.4, sz: 1.05 });
+      else if (kind) stones.push({ ...at, sx: 1.25, sy: 0.9 + h * 0.2, sz: 1.2 });
+      else stumps.push({ ...at, sx: 1.3, sy: 0.75, sz: 1.25 });
     });
     for (const p of shrine.rings.flatMap(ringWalls)) {
       // The lantern hangs on the far side of each post from the way through (the model's own is at its left).
       const across = Math.abs(p.x) > Math.abs(p.y), dx = across ? 0 : Math.sign(p.x), dz = across ? Math.sign(p.y) : 0;
-      posts.push({ x: toX(c.x + p.x), z: toZ(c.y + p.y), yaw: Math.atan2(dz, -dx), sx: 1.3, sy: 2.15, sz: 1.3 });
+      posts.push({ x: toX(c.x + p.x), z: toZ(c.y + p.y), yaw: Math.atan2(dz, -dx), sx: 0.72, sy: 2.3, sz: 0.55 });
     }
     plantMany(this.root, stumps, "fairy-ring/stump", lump("#7a5a44"), load, { shadow: true });
-    plantMany(this.root, stones, "fairy-ring/toadstool-wide", standIn("#6d2f78", "#d8c4ee"), load, { shadow: true });
-    plantMany(this.root, posts, "fairy-ring/gate-toadstool", standIn("#d9607a", "#fbeed8"), load, { shadow: true, plant: true });
+    plantMany(this.root, stones, "fairy-ring/mossrock", lump("#7b8a80"), load, { shadow: true });
+    plantMany(this.root, peonies, "fairy-ring/peony", lump("#d8699a"), load, { shadow: true, plant: true });
+    plantMany(this.root, gloves, "fairy-ring/foxglove", flowerStandIn("#e673ad"), load, { shadow: true, plant: true });
+    plantMany(this.root, posts, "fairy-ring/willow-post", () => new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 1, 8), plain("#7a5236")), load, { shadow: true, plant: true });
     plantMany(this.root, [{ x: toX(c.x), z: toZ(c.y), yaw: 0.4, sx: 4.7, sy: 0.38, sz: 4.7 }], "fairy-ring/firebase", () => new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.5, 1, 40), plain("#8f86a0")), load, { shadow: true });
     this.hangGarlands();
     this.plantRim(ring);
     this.plantLawn(ring);
-    this.raiseHamlet(ring);
+    this.fillPools();
+    this.strewPetals(ring);
+    this.raiseOldTree(ring);
+    this.layMist(ring);
   }
 
-  /** The lawn, with the trodden ring round the fire and four paths out through the gates, and a band of richer grass under the little toadstools. */
+  /** The lawn, with the trodden ring round the fire and four paths out through the gates, and a band of richer grass under the ring of mushrooms. */
   groundMaterial(repeat: number): THREE.MeshStandardMaterial {
     const S = Math.max(this.shrine.board.width, this.shrine.board.height) + 4, N = this.low ? 256 : 512, d = new Uint8Array(N * N * 4);
     for (let j = 0; j < N; j++)
@@ -142,7 +157,7 @@ export class GladeView {
     return im;
   }
 
-  /** A vine hung with leaves and pink blossom between the two toadstools of each gate. */
+  /** A vine hung with leaves and pink blossom between the two posts of each gate. */
   private hangGarlands() {
     const { x: cx, y: cy } = this.shrine.board.center, vines: THREE.BufferGeometry[] = [], leaves: Parameters<GladeView["many"]>[2] = [], blooms: typeof leaves = [];
     for (const R of this.shrine.rings.map((r) => r.radius))
@@ -153,7 +168,7 @@ export class GladeView {
         for (let i = 0; i < 22; i++) {
           const p = at(-0.95 + (i / 21) * 1.9), h = (n: number) => hash(i, k, n) - 0.5;
           leaves.push({ p: [p.x + h(1) * 0.2, p.y + h(2) * 0.16, p.z + h(3) * 0.2], r: [h(4) * 3, h(5) * 6, h(6) * 3], s: [0.13, 0.035, 0.08], c: i % 3 ? "#4f8f5e" : "#6fae6a" });
-          if (i % 3 === 1) blooms.push({ p: [p.x + h(7) * 0.22, p.y + 0.05 + h(8) * 0.14, p.z + h(9) * 0.22], s: [0.085, 0.07, 0.085], c: i % 2 ? "#ffc3dc" : "#fff1f6" });
+          if (i % 3) blooms.push({ p: [p.x + h(7) * 0.22, p.y + 0.05 + h(8) * 0.14, p.z + h(9) * 0.22], s: [0.11, 0.09, 0.11], c: i % 2 ? "#ff8fc0" : "#ffc3dc" });
         }
       }
     if (!vines.length) return;
@@ -164,31 +179,32 @@ export class GladeView {
     this.many(new THREE.SphereGeometry(1, 7, 5), plain("#ffffff", { emissive: "#ff9cc4", emissiveIntensity: 0.18 }), blooms);
   }
 
-  /** The great toadstools that ring the glade, on the verge past the edge of play, with ferns, mossy stones and blossom trees between. */
+  /** The wood round the clearing, on the verge past the edge of play: blossom trees, birches and tall flowers, with ferns, mossy roots and moonflowers between. */
   private plantRim(ring: Ring) {
-    const tall: Spot[] = [], wide: Spot[] = [], trees: Spot[] = [], rocks: Spot[] = [], ferns: Spot[] = [], kerb: Parameters<GladeView["many"]>[2] = [];
-    const n = 26;
+    const blossom: Spot[] = [], birches: Spot[] = [], gloves: Spot[] = [], bells: Spot[] = [], ferns: Spot[] = [], moons: Spot[] = [], roots: Spot[] = [], kerb: Parameters<GladeView["many"]>[2] = [];
+    const n = 32;
     for (let i = 0; i < n; i++) {
-      const a = ((i + 0.5 + (hash(i, 1) - 0.5) * 0.4) / n) * Math.PI * 2, south = Math.sin(a) > 0.35, big = 0.8 + hash(i, 2) * 0.45, yaw = hash(i, 3) * 6.28;
-      // They stand lower on the near side, so as not to hide the edge of play.
-      const h = (i % 3 === 0 ? 2.3 : 3.5) * big * (south ? 0.68 : 1), p = ring(a, 1.35 + hash(i, 4) * 0.5);
-      // The bridge to the hamlet needs its way clear.
-      if (p.z < 0 && Math.abs(p.x) < 2.2) continue;
-      if (i % 3 === 0) wide.push({ ...p, yaw, sx: h * 1.3, sy: h, sz: h * 1.3 });
-      else tall.push({ ...p, yaw, sx: h * 0.74, sy: h, sz: h * 0.74 });
-      const q = ring(a + Math.PI / n, 1.15 + hash(i, 5) * 0.6), s = 0.8 + hash(i, 6) * 0.5;
-      if (i % 4 === 1) rocks.push({ ...q, yaw, sx: s * 1.3, sy: s * 0.85, sz: s * 1.15 });
-      else ferns.push({ ...q, yaw, sx: s * 1.6, sy: s * 0.95, sz: s * 1.6 });
+      const a = ((i + 0.5 + (hash(i, 1) - 0.5) * 0.4) / n) * Math.PI * 2, south = Math.sin(a) > 0.3, big = 0.85 + hash(i, 2) * 0.4, yaw = hash(i, 3) * 6.28, p = ring(a, 1.4 + hash(i, 4) * 0.5);
+      // Only flowers grow on the near side, so that nothing hides the edge of play.
+      const k = i % 4;
+      if (k === 0 && !south) blossom.push({ ...ring(a, 2.2), yaw, sx: 5.6 * big, sy: 5.4 * big, sz: 4.8 * big });
+      else if (k === 2 && !south) birches.push({ ...p, yaw, sx: 2.5 * big, sy: 5.6 * big, sz: 2.5 * big });
+      else if (k % 2) gloves.push({ ...p, yaw, sx: 1.25 * big, sy: (south ? 2.4 : 3.8) * big, sz: 1.25 * big });
+      else bells.push({ ...p, yaw, sx: 1.9 * big, sy: 1.9 * big, sz: 1.5 * big });
+      const q = ring(a + Math.PI / n, 1.1 + hash(i, 5) * 0.6), s = 0.85 + hash(i, 6) * 0.5;
+      if (i % 5 === 1) roots.push({ ...q, yaw: -a + Math.PI / 2, sx: 3.2 * s, sy: 1.35 * s, sz: 1.5 * s });
+      else if (i % 5 === 3) moons.push({ ...q, yaw, sx: 1.5 * s, sy: 1.1 * s, sz: 1.5 * s });
+      else if (i % 5 === 4) bells.push({ ...q, yaw, sx: 1.7 * s, sy: 1.8 * s, sz: 1.3 * s });
+      else ferns.push({ ...q, yaw, sx: s * 1.7, sy: s, sz: s * 1.7 });
     }
-    for (const [i, a] of [1.13, 1.32, 1.68, 1.87].entries()) {
-      const p = ring(a * Math.PI, 2.1), s = 0.95 + hash(i, 8) * 0.25;
-      trees.push({ ...p, yaw: hash(i, 7) * 6.28, sx: 4.6 * s, sy: 5 * s, sz: 4.3 * s });
-    }
-    plantMany(this.root, tall, "fairy-ring/toadstool-tall", standIn("#d9503f", "#fff1dc"), this.load, { shadow: true, plant: true });
-    plantMany(this.root, wide, "fairy-ring/toadstool-wide", standIn("#6d2f78", "#d8c4ee"), this.load, { shadow: true, plant: true });
-    plantMany(this.root, trees, "blossom-lawn/tree-blossom", lump("#f2a9c8"), this.load, { shadow: true, plant: true });
-    plantMany(this.root, rocks, "fairy-ring/mossrock", lump("#6f7a78"), this.load, { shadow: true });
-    plantMany(this.root, ferns, "fairy-ring/fern", fern, this.load, { shadow: true, plant: true });
+    const o = { shadow: true, plant: true };
+    plantMany(this.root, blossom, "fairy-ring/pink-tree", treeStandIn("#6a4636", "#ef86b4"), this.load, o);
+    plantMany(this.root, birches, "fairy-ring/birch", treeStandIn("#e6e0dc", "#f0b4b8"), this.load, o);
+    plantMany(this.root, gloves, "fairy-ring/foxglove", flowerStandIn("#e673ad"), this.load, o);
+    plantMany(this.root, bells, "fairy-ring/bellflower", flowerStandIn("#7f86ea"), this.load, o);
+    plantMany(this.root, moons, "fairy-ring/moonflower", lump("#e8eefc"), this.load, o);
+    plantMany(this.root, roots, "fairy-ring/root", lump("#5f6a40"), this.load, { shadow: true });
+    plantMany(this.root, ferns, "fairy-ring/fern", fern, this.load, o);
     // A kerb of half-sunk field stones marks the edge of play.
     const at = Array.from({ length: 721 }, (_, i) => ring((i / 720) * Math.PI * 2, 0.45));
     for (let i = 0, gone = 0, next = 0; i < 720; i++) {
@@ -202,29 +218,29 @@ export class GladeView {
     this.many(new THREE.DodecahedronGeometry(1, 1), plain("#ffffff", { flatShading: true }), kerb, true);
   }
 
-  /** What grows in the grass: the ring of little toadstools, tufts, and small night flowers. All of it is walked through. */
+  /** What grows in the grass: the ring of mushrooms, tufts, and small night flowers. All of it is walked through. */
   private plantLawn(ring: Ring) {
     const b = this.shrine.board, { x: cx, y: cy } = b.center, ox = this.toX(cx), oz = this.toZ(cy);
     const open = (x: number, z: number) => b.tile({ x: Math.round(x - this.toX(0)), y: Math.round(z - this.toZ(0)) }) === Tile.Floor;
     const edge = (x: number, z: number) => { const a = Math.atan2(z, x), p = ring(a, 0); return Math.hypot(p.x, p.z) - Math.hypot(x, z); };
     /** Is this on a path, which nothing grows on? */
     const worn = (x: number, z: number) => Math.hypot(x, z) < 4.8 || (Math.min(Math.abs(x), Math.abs(z)) < 1.5 && Math.hypot(x, z) < 11);
-    const red: Parameters<GladeView["many"]>[2] = [], pale: typeof red = [];
-    const count = 84;
+    const tan: Parameters<GladeView["many"]>[2] = [], pale: typeof tan = [];
+    const count = 100;
     for (let i = 0; i < count; i++) {
       const a = ((i + (hash(i, 20) - 0.5) * 0.9) / count) * Math.PI * 2, r = RING_AT + (hash(i, 21) - 0.5) * 0.7, x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (worn(x, z) || !open(ox + x, oz + z)) continue;
-      const s = 0.32 + hash(i, 22) * 0.24;
-      (hash(i, 23) < 0.6 ? red : pale).push({ p: [ox + x, 0, oz + z], r: [(hash(i, 24) - 0.5) * 0.3, a * 5, (hash(i, 25) - 0.5) * 0.3], s: [s, s, s] });
+      const s = 0.55 + hash(i, 22) * 0.35;
+      (hash(i, 23) < 0.6 ? tan : pale).push({ p: [ox + x, 0, oz + z], r: [(hash(i, 24) - 0.5) * 0.3, a * 5, (hash(i, 25) - 0.5) * 0.3], s: [s, s, s] });
       if (hash(i, 26) < 0.6) pale.push({ p: [ox + x + 0.26, 0, oz + z + 0.12], r: [0, a, 0.15], s: [s * 0.55, s * 0.55, s * 0.55] });
       this.lit.push({ a, x: ox + x, z: oz + z });
     }
     const soft = plain("#ffffff", { vertexColors: true });
-    this.many(toadstool("#e0604e", "#fff3e0"), soft, red, true);
-    this.many(toadstool("#f3d9e6", "#ffffff", 0.38), soft, pale, true);
+    this.many(mushroom("#d9b48a", "#b98f6a"), soft, tan, true);
+    this.many(mushroom("#f4e6d2", "#d9c0a8"), soft, pale, true);
 
     const blade = new THREE.ConeGeometry(0.035, 1, 3), tuft = mergeGeometries([-0.35, 0, 0.35, 0.2].map((lean, i) => blade.clone().translate(0, 0.45, 0).rotateZ(lean).rotateY(i * 1.7)))!;
-    const tufts: typeof red = [], flowers: typeof red = [];
+    const tufts: typeof tan = [], flowers: typeof tan = [];
     for (let i = 0; i < (this.low ? 700 : 2000); i++) {
       const x = (hash(i, 30) - 0.5) * b.width, z = (hash(i, 31) - 0.5) * b.height;
       // They gather in drifts, and thicken toward the edge.
@@ -232,7 +248,7 @@ export class GladeView {
       const s = 0.24 + hash(i, 32) * 0.18;
       tufts.push({ p: [ox + x, 0, oz + z], r: [0, i, 0], s: [1, s, 1], c: i % 3 ? "#3f8f78" : "#5fae8a" });
       // Night flowers come up in clumps of one colour.
-      if (hash(i, 33) < 0.16) for (let k = 0; k < 6; k++) flowers.push({ p: [ox + x + (hash(i, k, 34) - 0.5) * 0.9, 0.1 + hash(i, k, 36) * 0.1, oz + z + (hash(i, k, 35) - 0.5) * 0.9], s: [0.11, 0.07, 0.11], c: ["#fff4fb", "#ffb3d4", "#b9a6ff"][i % 3] });
+      if (hash(i, 33) < 0.16) for (let k = 0; k < 6; k++) flowers.push({ p: [ox + x + (hash(i, k, 34) - 0.5) * 0.9, 0.1 + hash(i, k, 36) * 0.1, oz + z + (hash(i, k, 35) - 0.5) * 0.9], s: [0.11, 0.07, 0.11], c: ["#ffd3e6", "#ff9cc8", "#b9a6ff"][i % 3] });
     }
     this.many(tuft, plain("#ffffff"), tufts);
     this.many(new THREE.IcosahedronGeometry(1, 0), plain("#ffffff", { emissive: "#8a78b0", emissiveIntensity: 0.35 }), flowers);
@@ -245,29 +261,75 @@ export class GladeView {
     this.root.add(this.glints);
   }
 
-  /** The hamlet: toadstool cottages with lit windows on an island to the north, and a plank bridge to it. */
-  private raiseHamlet(ring: Ring) {
-    const lip = ring(NORTH, 0.8), z = lip.z - 12.5, y = -0.6;
-    const isle = makeIsland({ rx: 11, rz: 6.6, depth: 17, squareness: 2.3, seed: 37, lobes: 0.3, spires: this.low ? 2 : 4, grass: "#3f9c78", soil: "#5a4060", rock: "#6a5a80", segments: this.low ? 64 : 110, rings: 30 });
-    isle.position.set(0, y, z);
-    this.root.add(isle);
-    const home = (x: number, dz: number, h: number, yaw: number): Spot => ({ x, y: y - 0.05, z: z + dz, yaw, sx: h * 0.94, sy: h, sz: h * 0.94 });
-    plantMany(this.root, [home(0.6, -1.8, 5.6, 0), home(-5.6, 0.3, 4.2, 0.5), home(5.9, 0.6, 3.7, -0.5)], "fairy-ring/cottage", standIn("#e0533f", "#fff1dc"), this.load, { shadow: true });
-    plantMany(this.root, [[-8.2, -2.2, 5.4], [8.4, -2, 5.8], [-3, -4.2, 5]].map(([x, dz, s], i) => ({ x: x!, y, z: z + dz!, yaw: i * 2, sx: s! * 0.95, sy: s!, sz: s! * 0.9 })), "blossom-lawn/tree-blossom", lump("#f2a9c8"), this.load, { shadow: true });
-    plantMany(this.root, [[-2.9, 2.6, 1.7], [3.2, 3.4, 1.4], [8, 2.6, 2]].map(([x, dz, h], i) => ({ x: x!, y, z: z + dz!, yaw: i * 2, sx: h! * 1.3, sy: h!, sz: h! * 1.3 })), "fairy-ring/toadstool-wide", standIn("#6d2f78", "#d8c4ee"), this.load, { shadow: true });
-    const from = lip.z - 0.9, to = z + 5.9, n = Math.max(1, Math.floor((from - to) / 0.42)), planks: Parameters<GladeView["many"]>[2] = [], rails: typeof planks = [];
-    for (let i = 0; i < n; i++) {
-      const f = (i + 0.5) / n, sag = Math.sin(f * Math.PI) * 0.5, pz = from + (to - from) * f, py = 0.04 + (y - 0.04) * f - sag;
-      planks.push({ p: [0, py, pz], r: [0, (hash(i, 40) - 0.5) * 0.08, 0], s: [1.7, 0.1, 0.34], c: i % 2 ? "#8a6248" : "#775340" });
-      if (i % 4 === 0 || i === n - 1) for (const s of [-1, 1]) rails.push({ p: [s * 0.86, py + 0.4, pz], s: [0.09, 0.85, 0.09], c: "#6a4a3a" });
-    }
-    const cube = new THREE.BoxGeometry(1, 1, 1), wood = plain("#ffffff");
-    this.many(cube, wood, planks, true);
-    this.many(cube, wood, rails, true);
+  /** The pools: round stones here and there where water meets grass, and lily pads, some with a pink flower. */
+  private fillPools() {
+    const b = this.shrine.board, W = b.width, stones: Parameters<GladeView["many"]>[2] = [], pads: typeof stones = [], lilies: typeof stones = [];
+    b.tiles.forEach((t, i) => {
+      if (t !== Tile.Water) return;
+      const x = i % W, y = (i - x) / W, wx = this.toX(x), wz = this.toZ(y);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        if (b.tiles[(y + dy) * W + x + dx] === Tile.Water) continue;
+        for (const k of [-0.33, 0, 0.33]) {
+          const n = hash(x + dx * 0.3, y + dy * 0.3, 10 + k * 3), s = 0.14 + n * 0.2;
+          if (hash(x + dx * 0.3, y + dy * 0.3, 20 + k * 3) < 0.55) continue;
+          stones.push({ p: [wx + dx * (0.36 + n * 0.2) + dy * k, 0.05, wz + dy * (0.36 + n * 0.2) + dx * k], r: [n * 3, n * 6, 0], s: [s, s * 0.75, s], c: ["#8d86a4", "#76808a", "#6b8f74"][Math.floor(n * 3)] });
+        }
+      }
+      if (hash(x, y, 11) > 0.42) return;
+      const px = wx + hash(x, y, 12) * 0.4 - 0.2, pz = wz + hash(x, y, 13) * 0.4 - 0.2, s = 0.3 + hash(x, y, 14) * 0.16;
+      pads.push({ p: [px, 0.1, pz], r: [-Math.PI / 2, 0, hash(x, y, 15) * 6.28], s: [s, s, s] });
+      if (hash(x, y, 16) < 0.6) for (let k = 0; k < 12; k++) {
+        const inner = k >= 6, r = inner ? 0.05 : 0.12, a = k * 1.047 + (inner ? 0.5 : 0);
+        lilies.push({ p: [px + Math.cos(a) * r, inner ? 0.21 : 0.16, pz + Math.sin(a) * r], r: [0, -a, inner ? 1.1 : 0.55], s: [0.13, 0.035, 0.07], c: inner ? "#ffc9e0" : "#ff7fb6" });
+      }
+    });
+    this.many(new THREE.DodecahedronGeometry(1, 0), plain("#ffffff", { flatShading: true }), stones, true);
+    this.many(new THREE.CircleGeometry(1, 18, 0.25, Math.PI * 2 - 0.5), plain("#4f9a62"), pads);
+    this.many(new THREE.SphereGeometry(1, 8, 6), plain("#ffffff", { emissive: "#ff6fb0", emissiveIntensity: 0.15 }), lilies);
   }
 
-  /** A banked wisp sends a shimmer both ways round the little toadstools, in its guild's colour. */
+  /** Fallen petals, in drifts that thicken toward the trees, on the grass and on the water. */
+  private strewPetals(ring: Ring) {
+    const b = this.shrine.board, ox = this.toX(b.center.x), oz = this.toZ(b.center.y), petals: Parameters<GladeView["many"]>[2] = [];
+    for (let i = 0; i < (this.low ? 1100 : 3200); i++) {
+      const x = (hash(i, 50) - 0.5) * b.width, z = (hash(i, 51) - 0.5) * b.height, r = Math.hypot(x, z), e = ring(Math.atan2(z, x), 0), out = Math.hypot(e.x, e.z) - r;
+      if (out < -1 || r < 3 || drift(x * 0.45 + 90, z * 0.45) < 0.72 - smooth(6, 15, r) * 0.42) continue;
+      const s = 0.07 + hash(i, 52) * 0.06;
+      petals.push({ p: [ox + x, 0.115 + hash(i, 53) * 0.02, oz + z], r: [(hash(i, 54) - 0.5) * 0.5, i, 0], s: [s * 1.5, 1, s], c: ["#ff9cc8", "#ffc3dc", "#f277ae"][i % 3] });
+    }
+    this.many(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2), plain("#ffffff", { side: THREE.DoubleSide }), petals);
+  }
+
+  /** One very old blossom tree, on an island of its own to the north. */
+  private raiseOldTree(ring: Ring) {
+    const z = ring(NORTH, 0.8).z - 10.5, y = -1.2;
+    const isle = makeIsland({ rx: 9, rz: 6, depth: 17, squareness: 2.3, seed: 37, lobes: 0.3, spires: this.low ? 2 : 4, grass: "#3f9c78", soil: "#5a4060", rock: "#6a5a80", segments: this.low ? 64 : 110, rings: 30 });
+    isle.position.set(0, y, z);
+    this.root.add(isle);
+    const o = { shadow: true };
+    plantMany(this.root, [{ x: 0, y: y - 0.1, z: z - 0.5, yaw: 0.2, sx: 13, sy: 12, sz: 10.5 }], "fairy-ring/pink-tree", treeStandIn("#6a4636", "#ef86b4"), this.load, o);
+    plantMany(this.root, [[-6.6, 1, 6], [6.4, -0.6, 6.6], [5, 2.6, 4.6]].map(([x, dz, h], i) => ({ x: x!, y, z: z + dz!, yaw: i * 2, sx: h! * 0.45, sy: h!, sz: h! * 0.45 })), "fairy-ring/birch", treeStandIn("#e6e0dc", "#f0b4b8"), this.load, o);
+    plantMany(this.root, [[-3.6, 3.4, 2.6], [2.4, 4, 2.2], [-5.4, 2.8, 2.1]].map(([x, dz, h], i) => ({ x: x!, y, z: z + dz!, yaw: i * 2, sx: h! * 0.35, sy: h!, sz: h! * 0.35 })), "fairy-ring/foxglove", flowerStandIn("#e673ad"), this.load, o);
+  }
+
+  /** Low rose mist over the pools and the rim, never over the ground where wisps lie. */
+  private layMist(ring: Ring) {
+    const map = glow();
+    for (let i = 0; i < (this.low ? 12 : 26); i++) {
+      const a = ((i + hash(i, 60) * 0.6) / (this.low ? 12 : 26)) * Math.PI * 2, wide = 6 + hash(i, 61) * 3.5;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(wide, wide * 0.62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 3 ? "#ff9fd0" : "#d9a8ff", alphaMap: map, transparent: true, opacity: 0.42, depthWrite: false }));
+      const at = ring(a, 0.6 + hash(i, 62) * 1.6);
+      m.position.set(at.x, 0.5 + hash(i, 63) * 0.7, at.z);
+      m.rotation.y = -a + Math.PI / 2;
+      m.renderOrder = 2;
+      this.mist.push({ m, x: at.x, z: at.z, k: hash(i, 64) * 6.28 });
+      this.root.add(m);
+    }
+  }
+
+  /** A banked wisp sends a shimmer both ways round the mushrooms, in its guild's colour. */
   update(snap: GameSnapshot, time: number, colors: readonly string[]) {
+    for (const { m, x, z, k } of this.mist) m.position.x = x + Math.sin(time * 0.13 + k) * 0.8, (m.position.z = z + Math.cos(time * 0.1 + k) * 0.5);
     // A new round starts the count again.
     if (this.seen !== null && snap.tick < this.seen) (this.seen = null), (this.began = -1);
     const last = snap.banks.at(-1);
