@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { opensOnPress, stepOf } from "../src/client/main-menu.js";
 import { isFullGame, keptQuery, wantsTools } from "../src/client/menus.js";
 
 describe("home menu links", () => {
@@ -28,5 +29,32 @@ describe("home menu links", () => {
     expect(story).toHaveLength(3);
     expect(story.filter((t) => t.includes("chain-row"))).toHaveLength(2);
     expect(story.some((t) => t.includes("hub-back"))).toBe(true);
+  });
+});
+
+describe("the full game's main menu", () => {
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const menu = html.slice(html.indexOf('id="main-menu"'), html.indexOf('class="mark"'));
+
+  it("moves with the arrows, round the ends, and leaves other keys alone", () => {
+    expect(["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "a", "Enter"].map((k) => stepOf(k, 0))).toEqual([1, 1, 2, 2, 0, 0]);
+    expect(stepOf("ArrowDown", 2)).toBe(0);
+  });
+
+  it("shows the picture on a finger's first tap and opens on the second; a mouse or the keys open at once", () => {
+    expect(opensOnPress("touch", false)).toBe(false);
+    expect(opensOnPress("touch", true)).toBe(true);
+    expect(opensOnPress("mouse", false)).toBe(true);
+    expect(opensOnPress("", false)).toBe(true);
+  });
+
+  it("has a picture for each choice, and none loads until the full game asks for it", () => {
+    expect([...menu.matchAll(/id="hub-(\w+)"/g)].map((m) => m[1])).toEqual(["story", "mp", "shop"]);
+    expect([...menu.matchAll(/data-scene="(\w+)"/g)].map((m) => m[1])).toEqual(["story", "mp", "shop"]);
+    expect(menu).not.toMatch(/\ssrc=/);
+  });
+
+  it("doesn't give away how many arcs the story has", () => {
+    expect(menu).not.toMatch(/\barcs?\b/i);
   });
 });
