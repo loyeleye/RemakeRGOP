@@ -372,14 +372,8 @@ export function loadModels() {
       models[n] = g.scene;
       modelWaiters.forEach((f) => f());
     };
-    loader.load(`models/${n}.glb`, done, undefined, () => {
-      fetch(`models/${n}.glb.txt`)
-        .then((r) => (r.ok ? r.text() : Promise.reject()))
-        .then((b64) => plainLoader.parse(Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0)).buffer, "", done))
-        .catch(() => {
-          /* missing: the block-out stays */
-        });
-    });
+    // Missing in both copies: the block-out stays.
+    loadGlb(`models/${n}.glb`, done);
   }
   for (const n of ["dawn", "dusk", "brazier", "monolith", "boulder", "lantern-bug", ...CAST_MODELS] as string[]) loadFigure(n);
 }
@@ -627,7 +621,7 @@ function loadGlb(path: string, done: (g: GLTF) => void) {
         standInDone(second, true);
       })
       .catch(() => {
-        /* missing model: the overlay's stand-in stays */
+        /* missing model: whatever stands in for it stays */
         standInDone(second, false);
       });
   });
