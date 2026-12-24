@@ -126,7 +126,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
       if (src) face.src = src;
       face.classList.toggle("on", !!src);
       o.speak?.(next.who, next.text);
-      read = performance.now() + Math.max(VOICE_SECONDS[`${next.who}|${next.text}`] ?? 0, 1.2 + next.text.length * 0.045) * 1000;
+      read = performance.now() + (VOICE_SECONDS[`${next.who}|${next.text}`] ?? 1.2 + next.text.length * 0.045) * 1000;
     }
     // The last frame holds until the last line has been said.
     if (!v.ended || said < F.lines.length || busy()) return;
