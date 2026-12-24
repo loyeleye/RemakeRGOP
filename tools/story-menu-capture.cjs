@@ -1,5 +1,5 @@
-// Films the Story Mode menu's shots from the story's own places (src/client/story-menu.ts plays them, cut together by
-// tools/story-menu-cut.py): run the server (npm start), then
+// Films shots of the story's own places, to stage the Story Mode menu's films from and for Ash's picture
+// (tools/story-menu-cut.py): run the server (npm start), then
 //
 //   node tools/story-menu-capture.cjs <out folder> [--still] [--rook file.glb] [shot ...]        (no shots: all of them)
 //
