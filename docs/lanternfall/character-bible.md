@@ -3,7 +3,7 @@
 
 **All Part 2 lines are final [L, 17 Dec 4:52 PM, build thread: "Take off all draft lines for Part 2"].** Every Part 2 line marked [D] or DRAFT in these pages now counts as ruled, with no words changed. The build shows no draft mark in Part 2 from preview 452. Marks below are kept as a record of who wrote each line.
 
-**Arc names [L, 10 Dec 10:50 PM]:** Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Part names stay Kindling (1), Blaze (2), Ash (3).
+**Arc names [L, 10 Dec 10:50 PM]:** Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Part names stay Kindling (1), Blaze (2), Ash (3). **Arc count is hidden [L, 23 Dec 5:28 PM]:** "I don't want the player to know how many arcs there are to the story until the 3rd or 2nd arc earliest. Ideally you would discover that there is a new arc at the start of the new arc. Only the 4th arc declares that it is the end." No menu, teaser, line or store text may list all four arc names or say "of 4" before Eclipse.
 
 Ladi, 1 Dec 4:57 PM: "we should have our own character bible: Store core traits, motivations, secrets, speech
 quirks, and character arcs in a structured reference file so the AI doesn't blend voices together." The five
