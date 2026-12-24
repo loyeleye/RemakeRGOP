@@ -21,7 +21,7 @@ const ARCS = ["One", "Two", "Three", "Four"].slice(0, ARC_NAMES.length);
 const PARTS = ARCS.length * 3;
 const many = ARCS.length > 1;
 // The story thread's drafts (24 Dec): Ladi hasn't picked yet. Any line for Blaze tells how Kindling ends, so it waits until Kindling is finished.
-const LINES = ["Rook pulls the light that keeps the islands warm. Tonight his daughter wants to learn how.", "No ferry runs below the cloud. Rook walks, and keeps his light small."];
+const LINES = ["Rook pulls the light that keeps the islands warm. Tonight his daughter wants to learn.", "No ferry runs below the cloud. Rook walks, and keeps his light small."];
 const UNTOLD = "Follows Kindling.";
 /** How long a press is ignored after the screen changes under it, so a double tap can't start a chapter (ms). */
 const GUARD_MS = 400;
