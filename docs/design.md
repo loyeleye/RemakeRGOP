@@ -233,7 +233,8 @@ drifting particles.
 | Night Glade (new) | Night | trees round the rim | low bushes, boulders | a great old tree whose roots stand round the brazier (its top is hidden in play), a track, a lantern stag for each guild | fireflies |
 | Glacier (old) | Glacier | ice spires | ice rocks | ice peaks, ice patches you slide on | snow |
 | Glacier (`glacier-floe`) | Glacier | stacks of cut ice, tall ice | ice blocks, lumps, sledges | all drawn by `floeView.ts`: the floe, its slides and cliffs, and the glacier with the cutters' lodge | snow |
-| Fairy Ring | Fairy (moonlit) | pink columns with star lanterns | glowing hydrangeas | glittering blossom trees, mushroom lamps, hyacinths, the moon, shooting stars; star lanterns crown the archways | sparkles |
+| Fairy Ring (old, story mode only) | Fairy (moonlit) | pink columns with star lanterns | glowing hydrangeas | glittering blossom trees, mushroom lamps, hyacinths, the moon, shooting stars; star lanterns crown the archways | sparkles |
+| Fairy Ring (`fairy-glade`) | Fairy (moonlit) | toadstool gateposts with lanterns, hung with garlands | mossy stumps; violet toadstools inside the gates | drawn by `gladeView.ts`: a lawn with worn paths, a ring of little toadstools that shimmers in a guild's colour as it banks, giant toadstools and blossom trees round the rim, and a hamlet of toadstool cottages to the north. The board is the old map's, tile for tile | sparkles |
 | Old Bastion | Bastion (big) | ramparts | boulders | towers and broken ramparts, sunset | pollen |
 | Old Bastion (new) | Bastion | broken brick walls | fallen brickwork | all drawn by `bastion.ts`: paved yard, dry ditch, pointed bastions with turrets, arches, sinking corners | pollen |
 | Sunwell Terrace | Sunwell (big) | monoliths | boulders | palms, stone blocks, golden sky | sparkles |

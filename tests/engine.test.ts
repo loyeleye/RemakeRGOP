@@ -833,6 +833,15 @@ describe("game", () => {
     expect(fogged(c.x + 9, c.y)).toBe(false);
   });
 
+  it("the new Fairy Ring is the old one under a new look: the same rules for two, three and four guilds", () => {
+    for (const teams of [2, 3, 4]) {
+      const { id: _, gimmicks, ...now } = shrineFor("fairy-glade", teams), { id: __, gimmicks: before, ...old } = shrineFor("fairy-ring", teams);
+      expect(gimmicks).toEqual({ ...before, glade: true });
+      const rules = (s: typeof now) => JSON.stringify({ ...s, board: { ...s.board, tiles: [...s.board.tiles] } });
+      expect(rules(now)).toBe(rules(old));
+    }
+  });
+
   describe("the walled garden (the new Blossom Garden)", () => {
     const lawn = () => shrineFor("blossom-lawn", 2);
 

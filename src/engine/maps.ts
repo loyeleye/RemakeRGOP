@@ -227,6 +227,8 @@ export interface Gimmicks {
   garden?: boolean;
   /** The inside of a split-open geode, drawn by geodeView.ts. Looks only: the mirrors play as they do anywhere. */
   geode?: boolean;
+  /** The glade in the toadstool ring (the new Fairy Ring), drawn by gladeView.ts. Looks only. */
+  glade?: boolean;
   /**
    * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
    * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
@@ -828,6 +830,29 @@ const MOOR_ALCOVES: [number, number][] = [[12, 6], [13, 6], [14, 6], [-12, -6], 
 /** On the four-guild island the corner stacks make them: behind one, a pull works from 4 or 5 tiles only. */
 const MOOR_ALCOVES_FOUR = ([[-11, -11], [-12, -12], [-10, -12], [-11, -13]] as const).flatMap(([x, y]): [number, number][] => [[x, y], [-y, x], [-x, -y], [y, -x]]);
 
+/** Fairy Ring's glade: the old map and the new one are the same board. */
+const FAIRY_RING_ROWS = [
+  "                                     ",
+  "                                     ",
+  "                                     ",
+  "                                     ",
+  "                                     ",
+  "                  .                  ",
+  "             ...........             ",
+  "            .............            ",
+  "          .................          ",
+  "         ..o.............o..         ",
+  "        ..........a..........        ",
+  "        ..........b..........        ",
+  "       .......................       ",
+  "      .........................      ",
+  "      .......o.........o.......      ",
+  "      .........................      ",
+  "      .........................      ",
+  "      ....1...............2....      ",
+  "     ..............",
+];
+
 export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "moss-hollow",
@@ -1222,27 +1247,18 @@ export const SHRINE_DEFS: ShrineDef[] = [
     isle: { radius: 12, squareness: 2, coves: 0.04, heads: 0.04, seed: 21 },
     rings: [{ radius: 5, style: "posts", stones: 3 }],
     spawnBand: [6, 8],
-    rows: [
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                  .                  ",
-      "             ...........             ",
-      "            .............            ",
-      "          .................          ",
-      "         ..o.............o..         ",
-      "        ..........a..........        ",
-      "        ..........b..........        ",
-      "       .......................       ",
-      "      .........................      ",
-      "      .......o.........o.......      ",
-      "      .........................      ",
-      "      .........................      ",
-      "      ....1...............2....      ",
-      "     ..............",
-    ],
+    rows: FAIRY_RING_ROWS,
+  },
+  {
+    // The redesign of Fairy Ring: the same board under a new look (gladeView.ts). Story mode stays on the old one.
+    id: "fairy-glade",
+    name: "Fairy Ring",
+    blurb: "A small glade inside a ring of giant toadstools. Wisps appear close and the gates line up: the place to learn your angles and chase records.",
+    isle: { radius: 12, squareness: 2, coves: 0.04, heads: 0.04, seed: 21 },
+    rings: [{ radius: 5, style: "posts", stones: 3 }],
+    spawnBand: [6, 8],
+    gimmicks: { glade: true },
+    rows: FAIRY_RING_ROWS,
   },
   {
     id: "castle-rise",
@@ -3406,6 +3422,7 @@ export const REPLACED_BY: Record<string, string> = {
   "tidepool-steps": "tidepool-tide",
   "misty-stones": "misty-moor",
   "blossom-garden": "blossom-lawn",
+  "fairy-ring": "fairy-glade",
   "night-glade": "night-wood",
   "castle-rise": "castle-keep",
   glacier: "glacier-floe",
