@@ -89,7 +89,8 @@ export class GladeView {
     b.tiles.forEach((t, i) => {
       if (t !== Tile.Rock) return;
       const x = i % b.width, y = (i - x) / b.width, h = hash(x, y, 2), at = { x: toX(x), z: toZ(y), yaw: hash(x, y) * 6.28 }, kind = kindAt.get(i);
-      if (kind === "hedge") peonies.push({ ...at, sx: 1.3, sy: 1 + h * 0.2, sz: 1.3 });
+      // Two plants to a tile, so a hedge reads as one thick bank of flowers.
+      if (kind === "hedge") for (const k of [0, 1]) peonies.push({ x: at.x + (k ? 0.16 : -0.16), z: at.z + (k ? 0.14 : -0.14), yaw: at.yaw + k * 2.2, sx: 1.55, sy: 1.15 + h * 0.2 - k * 0.2, sz: 1.55 });
       else if (kind === "posts") gloves.push({ ...at, sx: 1.05, sy: 2.5 + h * 0.4, sz: 1.05 });
       else if (kind) stones.push({ ...at, sx: 1.25, sy: 0.9 + h * 0.2, sz: 1.2 });
       else stumps.push({ ...at, sx: 1.3, sy: 0.75, sz: 1.25 });
