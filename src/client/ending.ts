@@ -321,6 +321,8 @@ export class KindlingEnding {
       op("faces1", t >= F.one && t < skyFull ? 1 : 0);
       op("sky", t < F.two ? ramp(t, E.sky.in, skyFull) : 0);
       op("faces2", t >= F.two && t < E.ring.in ? 1 : 0);
+      // On a phone held sideways the line sits left of the staff, clear of Lumi's face.
+      this.caption.classList.toggle("aside", t >= F.two && t < E.ring.in);
       op("ring", t >= E.ring.in && t < overRim + 0.1 ? 1 : 0);
       // Fairy Ring pulls away: it starts close and eases back to the whole ring.
       e.ring!.style.transform = `scale(${E.ring.pull - (E.ring.pull - 1) * ease(ramp(t, E.ring.in, E.underside.in))})`;
