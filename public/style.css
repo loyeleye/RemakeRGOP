@@ -1610,7 +1610,7 @@ canvas#board.picking { cursor: pointer; }
 @media (pointer: fine) and (min-height: 560px) { #dialog.paneled { top: auto; bottom: 5vh; width: min(94vw, 860px); } }
 @media (orientation: portrait) { .film:not(.bare) video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } #gap-scene .film video { top: 50%; height: auto; aspect-ratio: 4 / 3; transform: translateY(-50%); } .film .film-face { bottom: 34vh; width: 46vw; } }
 /* Coming up to the Kindling: Rook's head and both feet of the walk on a wide screen; on an upright phone, Rook, Lumi and the fire. */
-.film[data-film="kindling-open"] video { object-position: 38% 8%; }
+.film[data-film="kindling-open"] video { object-position: 31% 80%; }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-14%); } }
 @media (max-width: 560px) { #dialog.paneled { gap: 8px; padding-right: 10px; } #dialog.paneled img { width: 112px; } #dialog.paneled p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #dialog.paneled img { animation: none; } .film .film-face { transform: none; } }
