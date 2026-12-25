@@ -654,7 +654,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   the places are the build's draft for the maps thread. They go as Rook's thought shows. The build also
   corrected itself: in the ending as built the boy was already by the wagons from the end of the cheer; what
   was added is the walk in and the run.
-- **Offspring size and eye [L, 24 Dec, as passed on by the yard film thread; I have not seen Ladi's message]:** no eyelid; three times a person's height; 1.5 times the height of a wagon.
+- **Offspring size and eye [L, 24 Dec, as passed on by the yard film thread; I have not seen Ladi's message]:** no eyelid; three times a person's height; 1.5 times the height of a wagon. The film is bigger than the fight [L, 24 Dec 10:14 PM]: "I don't think Rook would logically be able to \"strike its back\" from the ground. Though we could embellish that fact a little... I think keeping the discrepancy is fine for now. We can even say it got a little smaller after Solenne's energy blast." The size difference between the yard film and runs 3 and 4 stays for now. The "smaller after the blast" reason is an idea, not a ruling, and no line changes.
 - **Nightshades [L, 2 Dec 2:53 PM].** What is left of a person whose light was taken: a blurred human outline.
   They want a body with no light in it, and the cold Rook feels is one trying to get in. Light snuffs them, which
   removes what is left of that person; "they are already dead" [L]. They never snuff light, they stop at a light's
