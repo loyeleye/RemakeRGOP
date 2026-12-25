@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { Mover, pt } from "../src/engine/board.js";
 import { CAMP } from "../src/engine/camp.js";
 import { FILMS } from "../src/engine/film.js";
+import { loadedTalk, mouthAt, patches } from "../src/engine/talking.js";
 import { VOICE_SECONDS } from "../src/engine/voice-durations.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { CampRoom } from "../src/server/camp.js";
@@ -454,5 +456,34 @@ describe("Part 2, the camp's filmed welcome", () => {
     const L = FILMS["camp-welcome"].lines;
     expect(L.map((l) => l.text)).toEqual(CAMP.welcome.map((l) => l.text));
     for (let i = 1; i < L.length; i++) expect(L[i]!.at).toBeGreaterThan(L[i - 1]!.at + VOICE_SECONDS[`${L[i - 1]!.who}|${L[i - 1]!.text}`]!);
+  });
+
+  it("each panel in it has a face that talks, for as long as its voice", () => {
+    const talk = loadedTalk(JSON.parse(readFileSync("public/faces/talk/talk.json", "utf8")));
+    for (const l of FILMS["camp-welcome"].lines) {
+      const k = `${l.who}|${l.text}`, t = talk.lines[k]!;
+      expect(t.track.length / 2 / talk.fps).toBeCloseTo(VOICE_SECONDS[k]!, 0);
+      for (const f of [t.face, `${t.face}-mouth`]) expect(existsSync(`public/faces/talk/${f}.webp`)).toBe(true);
+      expect(mouthAt(talk, t, -1).open).toBe(0);
+      expect(mouthAt(talk, t, 60).open).toBe(0);
+      // No jump: between two frames of the page the mouth goes at most a fifth of its way.
+      let last = 0;
+      for (let s = 0; s < 9; s += 1 / 60) {
+        const { open } = mouthAt(talk, t, s);
+        expect(Math.abs(open - last)).toBeLessThanOrEqual((talk.levels - 1) / 5 + 0.01);
+        last = open;
+      }
+    }
+  });
+
+  it("a mouth between the drawn ones is made of the nearest, each by its share", () => {
+    const t = { levels: 10, widths: 3 }, m = { open: 3.25, wide: 0.6 };
+    const share = new Map<string, number>();
+    for (const p of patches(t, m)) {
+      for (const [k, v] of share) share.set(k, v * (1 - p.alpha));
+      share.set(`${p.open},${p.wide}`, p.alpha);
+    }
+    for (const [k, v] of [["3,0", 0.3], ["3,1", 0.45], ["4,0", 0.1], ["4,1", 0.15]] as const) expect(share.get(k)).toBeCloseTo(v, 5);
+    expect(patches(t, { open: 9, wide: 2 })).toEqual([{ open: 9, wide: 2, alpha: 1 }]);
   });
 });
