@@ -14,7 +14,7 @@ FPS, W, H, END = 24, 1280, 720, 33.0
 MIX = 0.7  # seconds one shot takes to dissolve into the next
 START = [0, 3.7, 7.4, 11.6, 14.1, 19.2, 23.2, 29.4]
 # The first second used of each take.
-SKIP = [0, 0, 0, 0, 0, 0, 0, 0.4]  # Lumi starts to speak 0.9 s into her take, and her line is at 29.9
+SKIP = [0, 0, 0, 0, 0, 0, 0, 0]
 WHITE_AT, WHITE_FOR, WHITE = 26.4, 1.5, "0xfffaf0"
 
 src, out = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "../public/film/dream.mp4")
