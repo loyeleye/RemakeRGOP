@@ -36,6 +36,7 @@ import { BASTION_Y, BastionView } from "./bastion.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
+import { GladeView } from "./gladeView.js";
 import { GeodeView, geodeSlopes } from "./geodeView.js";
 import { FloeView } from "./floeView.js";
 import { CastleView, castleStairs } from "./castleView.js";
@@ -1173,6 +1174,17 @@ void main() {
   float body = smoothstep(0.46, 0.52, m);
   if (shore < 0.01) discard;
   vec3 col;
+  if (uIce > 6.5) {
+    // The glade's still pools at night: dusk violet, with the rose of the trees and the moon's silver lying on them.
+    float lie = noise(vec2(t.x * 0.55 + uTime * 0.03, t.y * 1.5 - uTime * 0.02));
+    float silver = smoothstep(0.62, 0.9, noise(vec2(t.x * 0.7 - uTime * 0.05, t.y * 3.2 + uTime * 0.04)));
+    col = mix(vec3(0.055, 0.05, 0.17), vec3(0.34, 0.13, 0.30), smoothstep(0.3, 0.8, lie) * 0.8);
+    col = mix(col, vec3(0.62, 0.58, 0.86), silver * 0.5);
+    float brim = body * (1.0 - smoothstep(0.52, 0.60, m));
+    col = mix(col, vec3(1.0, 0.86, 0.95), brim * 0.55);
+    gl_FragColor = vec4(mix(vec3(0.07, 0.08, 0.09), col, body), mix(0.35, 0.96, body) * shore);
+    return;
+  }
   if (uIce > 5.5) {
     // The comet's glass: dark, with an ember glow moving slowly under it.
     float vein = noise(t * 1.4 + vec2(uTime * 0.05, -uTime * 0.04));
@@ -3046,6 +3058,7 @@ export class World {
   /** The lit circle: its stones and the ground of its rush. */
   private circle: LitCircleView | null = null;
   private garden: GardenView | null = null;
+  private glade: GladeView | null = null;
   private castle: CastleView | null = null;
   private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
   /** Lighthouse Point: the lighthouse, the Ferry and its docks, each island's value over its brazier, and the nightshades. */
@@ -7392,6 +7405,7 @@ export class World {
     this.fortOpen.clear();
     this.castle = null;
     this.garden = null;
+    this.glade = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
     // The staff beams hang off the scene, not the rig: without this, a beam held at the end of one
@@ -7576,6 +7590,11 @@ export class World {
       floor.material.map = geode.ground;
       floor.material.roughness = 0.45;
       for (const [i, y] of geodeSlopes(shrine, HIGH_Y)) this.slideY.set(i, y);
+    }
+    if (shrine.gimmicks.glade) {
+      this.glade = new GladeView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), ring, withModel, tex);
+      g.add(this.glade.root);
+      floor.material = this.glade.groundMaterial(1 / 8);
     }
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
@@ -7947,7 +7966,7 @@ export class World {
     // The island's own set pieces, mostly on the far (north) verge where they frame the view
     // without hiding anyone, and its drifting particles.
     th.decorate({ group: g, ring, tiers: tierList, time: (u) => this.timeUniforms.push(u), low: this.low });
-    if (shrine.gimmicks.garden) g.traverse((spot) => {
+    if (shrine.gimmicks.garden || shrine.gimmicks.glade) g.traverse((spot) => {
       const tall = spot.userData.gardenTree as number | undefined;
       if (tall) withModel("blossom-lawn/tree-blossom", (tree) => {
         spot.clear();
@@ -8034,7 +8053,7 @@ export class World {
           curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
         }
       // (The stags' wood grows right out to the cliff, with no kerb; the garden has its own brick wall, and the geode its shell.)
-      if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden && !floe && !shrine.gimmicks.geode && !this.fort) {
+      if (!drawnSky && !bars && !this.stagWood && !shrine.gimmicks.garden && !this.glade && !floe && !shrine.gimmicks.geode && !this.fort) {
         const curb = new THREE.Mesh(
           new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
           shrine.gimmicks.castle ? new THREE.MeshStandardMaterial({ color: "#d9c69c", roughness: 0.9 }) : curbMat,
@@ -8043,7 +8062,7 @@ export class World {
         g.add(curb);
       }
       // Four tall monoliths stand on the verge for scale.
-      for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden || shrine.gimmicks.castle || shrine.gimmicks.geode || floe || this.fort ? 0 : 4); k++) {
+      for (let k = 0; k < (drawnSky || bars || this.stagWood || shrine.gimmicks.circle || shrine.gimmicks.garden || this.glade || shrine.gimmicks.castle || shrine.gimmicks.geode || floe || this.fort ? 0 : 4); k++) {
         const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
         this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
       }
@@ -8334,7 +8353,7 @@ export class World {
         // The geode grows its own crystals, and has its own slopes and mirrors (geodeView.ts).
         if (shrine.gimmicks.geode && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.CrystalA || t === Tile.CrystalB)) continue;
         // The garden plants its own hedges, beds and trees (garden.ts).
-        if (t === Tile.Rock && shrine.gimmicks.garden) continue;
+        if (t === Tile.Rock && (shrine.gimmicks.garden || this.glade)) continue; // (and the glade its stumps: gladeView.ts)
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
         if (t === Tile.Wall && fieldSet.size) continue;
@@ -8555,7 +8574,7 @@ export class World {
         new THREE.ShaderMaterial({
           vertexShader: UV_VS,
           fragmentShader: WATER_FS,
-          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice && shrine.glass ? 6 : ice }, uDull: WATER_DULL, uShift: this.poolShift, uSrc: { value: src } },
+          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: this.glade ? 7 : ice && shrine.glass ? 6 : ice }, uDull: WATER_DULL, uShift: this.poolShift, uSrc: { value: src } },
           transparent: true,
           depthWrite: false,
           // On a big board the camera stands far back and the pool, a hair above the floor, can lose the depth test to it.
@@ -8569,7 +8588,8 @@ export class World {
       g.add(m);
     }
 
-    for (const r of shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
+    // (The glade's gateposts are woven willow: gladeView.ts.)
+    for (const r of this.glade ? [] : shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
     if (th.quarry) {
       // The fire's pillar: a column of rock standing up out of the chasm.
       const column = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.1, 16, 9, 6), new THREE.MeshStandardMaterial({ map: tex("textures/ember-quarry-cut.webp", 1), color: "#d8b8a4", roughness: 1, flatShading: true }));
@@ -8646,7 +8666,7 @@ export class World {
     // A landing's slip (run 9) has no brazier: none of this is seen there.
     const hearth: THREE.Object3D[] = [];
     // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest. The geode has its own.)
-    for (const [r, h] of shrine.gimmicks.harvest || shrine.gimmicks.geode || th.observatory ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
+    for (const [r, h] of shrine.gimmicks.harvest || shrine.gimmicks.geode || this.glade || th.observatory ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.1, h, 72), daisMat);
       d.position.set(cx, h / 2, cz);
       d.receiveShadow = d.castShadow = true;
@@ -12768,6 +12788,7 @@ export class World {
     if (this.observatory) this.observatory.update(st.snap.tick, dt, time);
     else if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     this.garden?.update(st.snap, time, GUILD_COLORS);
+    this.glade?.update(st.snap, time, GUILD_COLORS);
     if (this.circle) this.circle.update(st.snap.circle ?? { lit: 0, rush: 0 }, this.gimmicks.circle!.rush, st.t, time, dt);
     const steam = this.gimmicks.steam;
     if (steam) {

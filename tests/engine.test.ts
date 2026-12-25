@@ -143,6 +143,11 @@ describe("shrines", () => {
               expect(b.tile(pt(c.x + dx, c.y + dy)), `${s.id} ${s.teams} (${dx},${dy})`).toBe(Tile.Rock);
               continue;
             }
+            // Peonies of the new Fairy Ring's angle spots stand toward the corners of the ring: the gates, and a tile beside each post, stay open.
+            if (s.homeAngles?.some((a) => a.blocks.some((p) => p.x === c.x + dx && p.y === c.y + dy))) {
+              expect(Math.min(Math.abs(dx), Math.abs(dy)), s.id).toBeGreaterThanOrEqual(3);
+              continue;
+            }
             const t = b.tile(pt(c.x + dx, c.y + dy)), at = `${s.id} ${s.teams} (${dx},${dy})`;
             // The observatory's round dial is sunk a step: open ground, but low.
             if (s.id === "sundial-observatory") expect([Tile.Floor, Tile.Low], at).toContain(t);
