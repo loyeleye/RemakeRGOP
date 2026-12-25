@@ -1,6 +1,6 @@
 // Filmed story moments: a clip that plays over the board in place of a scene (client/film.ts), with the scene's own lines as
-// captions, said in their own voices. Nobody's mouth moves in a clip (it would not match the voice): the speaker gets a face panel (`panel`), and
-// that talks (client/talking-face.ts). The clip is
+// captions, said in their own voices. Nobody's mouth moves in a clip (it would not match the voice): the speaker gets a face panel (`panel`). One person's
+// panel in a scene may talk (client/talking-face.ts); the others' are still. The clip is
 // silent: the voices, the music and the place's sounds are the game's, so the volume settings hold. A room that has one waits
 // for the page's `on`: with `live` the film could not be shown, and the room plays the scene on the board instead.
 

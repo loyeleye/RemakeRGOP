@@ -55,8 +55,8 @@ def cut(path, more=()):
     return im, mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
 
 
-def panel(path, colours, size, top):
-    return framed(*cut(path), colours, size, top)
+def panel(path, colours, size, top, more=()):
+    return framed(*cut(path, more), colours, size, top)
 
 
 def framed(face, mask, colours, size, top):
@@ -80,8 +80,11 @@ def framed(face, mask, colours, size, top):
     return out.resize((W + 2 * EDGE, H + 2 * EDGE), Image.LANCZOS)
 
 
+# A gap between the locks of hair that the ground does not reach from outside.
+GROUND = {"rook-warm": [(430, 440)]}
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for who, (folder, name, colours, size, top, moods) in WHO.items():
         for mood in moods:
-            panel(SRC / folder / name.format(mood), colours, size, top).save(OUT / f"{who}-{mood}.webp", quality=84, method=6)
+            panel(SRC / folder / name.format(mood), colours, size, top, GROUND.get(f"{who}-{mood}", ())).save(OUT / f"{who}-{mood}.webp", quality=84, method=6)

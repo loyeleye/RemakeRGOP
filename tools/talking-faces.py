@@ -3,6 +3,7 @@
 One drawing holds still and only the mouth and jaw move. The closed mouth of a face panel (tools/face-panels.py) is parted along
 its own lip line: the lower lip and the jaw drop, the upper lip lifts a little, and the gap is filled in ink with teeth. That is
 drawn at LEVELS openings and WIDTHS widths, and only the patch round the mouth is kept, so nothing else in the picture can jump.
+Only one person in a scene talks like this (Ladi, 25 Dec: "1 person moving is enough"); the others keep their still panels.
 Each line's mouth track (how open and how wide, FPS times a second) comes from its own voice clip.
 
   python3 tools/talking-faces.py <production folder>     e.g. /mnt/project-files/sogni/lanternfall/production
@@ -30,12 +31,10 @@ LEVELS, WIDTHS, FPS = 10, (0.84, 1.0, 1.07), 30
 # the foot of the shadow under it, and how far the corners lift.
 FACES = {
     "outrider-neutral": {"who": "outrider", "line": [(316, 484), (389, 487), (464, 483)], "open": 27, "nose": 447, "chin": 589, "neck": 622, "smile": 3.5},
-    "rook-warm": {"who": "rook", "line": [(251, 398), (330, 405), (397, 392)], "open": 17, "nose": 366, "chin": 500, "neck": 532, "smile": 0, "ground": [(430, 440)]},
 }
 # Each line that talks: its face, its words as the game has them, and its voice clip (or a pack and the clip's name in it).
 LINES = [
     ("outrider-neutral", "Outrider|Come in, friend, come on in. It isn't much of a camp, I'll tell you that now, but the fire's real and the cook's better than we deserve. Go and get a bowl from her.", ("music/p2-outrider-voice.pack.json", "outrider-come-in-friend-come-on")),
-    ("rook-warm", "Rook|Thank you. I wouldn't have made it till morning.", "voice/p2/night1/rook-thank-you-i-wouldnt-have.mp3"),
 ]
 INK, TOOTH, TONGUE = np.array([20, 11, 13.0]), np.array([238, 231, 219.0]), np.array([134, 58, 56.0])
 Z = 2  # the mouth is worked at twice the drawing's size
@@ -157,7 +156,7 @@ def face(name):
     flat = Image.open(path).convert("RGB")
     a = np.asarray(flat.resize((flat.width * Z, flat.height * Z), Image.LANCZOS), "f4")
     line = lip(a, f)
-    mask = P.cut(path, f.get("ground", ()))[1]
+    mask = P.cut(path)[1]
 
     def drawn(o, width):
         im = Image.fromarray(np.clip(mouth(a, f, line, o, width), 0, 255).astype("u1")).resize(flat.size, Image.LANCZOS)

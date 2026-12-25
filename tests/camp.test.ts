@@ -458,9 +458,12 @@ describe("Part 2, the camp's filmed welcome", () => {
     for (let i = 1; i < L.length; i++) expect(L[i]!.at).toBeGreaterThan(L[i - 1]!.at + VOICE_SECONDS[`${L[i - 1]!.who}|${L[i - 1]!.text}`]!);
   });
 
-  it("each panel in it has a face that talks, for as long as its voice", () => {
+  it("only the Outrider's panel talks, for as long as his voice; Rook's is still (Ladi, 25 Dec)", () => {
     const talk = loadedTalk(JSON.parse(readFileSync("public/faces/talk/talk.json", "utf8")));
-    for (const l of FILMS["camp-welcome"].lines) {
+    const [outrider, rook] = FILMS["camp-welcome"].lines;
+    expect(rook!.panel).toBe(true);
+    expect(talk.lines[`${rook!.who}|${rook!.text}`]).toBeUndefined();
+    for (const l of [outrider!]) {
       const k = `${l.who}|${l.text}`, t = talk.lines[k]!;
       expect(t.track.length / 2 / talk.fps).toBeCloseTo(VOICE_SECONDS[k]!, 0);
       for (const f of [t.face, `${t.face}-mouth`]) expect(existsSync(`public/faces/talk/${f}.webp`)).toBe(true);
