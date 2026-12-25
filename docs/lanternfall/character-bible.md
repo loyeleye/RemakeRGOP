@@ -3,7 +3,7 @@
 
 **All Part 2 lines are final [L, 17 Dec 4:52 PM, build thread: "Take off all draft lines for Part 2"].** Every Part 2 line marked [D] or DRAFT in these pages now counts as ruled, with no words changed. The build shows no draft mark in Part 2 from preview 452. Marks below are kept as a record of who wrote each line.
 
-**Arc names [L, 10 Dec 10:50 PM]:** Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Part names stay Kindling (1), Blaze (2), Ash (3). **Arc count is hidden [L, 23 Dec 5:28 PM]:** "I don't want the player to know how many arcs there are to the story until the 3rd or 2nd arc earliest. Ideally you would discover that there is a new arc at the start of the new arc. Only the 4th arc declares that it is the end." No menu, teaser, line or store text may list all four arc names or say "of 4" before Eclipse. **Menu teaser, Kindling [L, 23 Dec card, then 6:11 PM "Remove the \"how\""]:** "Rook pulls the light that keeps the islands warm. Tonight his daughter wants to learn."
+**Arc names [L, 10 Dec 10:50 PM]:** Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Part names stay Kindling (1), Blaze (2), Ash (3). **Arc count is hidden [L, 23 Dec 5:28 PM]:** "I don't want the player to know how many arcs there are to the story until the 3rd or 2nd arc earliest. Ideally you would discover that there is a new arc at the start of the new arc. Only the 4th arc declares that it is the end." No menu, teaser, line or store text may list all four arc names or say "of 4" before Eclipse. **The Offering's lines approved [L, 24 Dec 3:24 PM: "I approve the lines. You can remove the \"draft\" from them as well in the game"]:** every line and caption of the 25 pictures (`story/part1-offering.md`), with "Granny, she's nine." The pictures are not covered. **Menu teaser, Kindling [L, 23 Dec card, then 6:11 PM "Remove the \"how\""]:** "Rook pulls the light that keeps the islands warm. Tonight his daughter wants to learn."
 
 Ladi, 1 Dec 4:57 PM: "we should have our own character bible: Store core traits, motivations, secrets, speech
 quirks, and character arcs in a structured reference file so the AI doesn't blend voices together." The five
@@ -161,6 +161,8 @@ fondness or grief unless the scene is meant to show that.
   locked (per the cutscene thread, 6 Dec: g-r10-2, b-lesson-lantern, p2-c6-v4 of 27 Nov; I checked camp still
   c6-b): a small round brass cage lantern with a ring on top and a foot, clear panes and blue. So "plain" means
   ordinary and without power, not unadorned [my reading]. The art is the reference for its look.
+
+- Older Lumi, for the epilogue [L, 24 Dec 5:26 PM, of the Kindling film 2 and 3 pictures: "she's a bit too old looking right? This is good for her older face though in the epilogue"]: those two takes (stills site, Runs 1 to 5, from the "Film the Kindling's faces" thread, 24 Dec) are the reference for her older face. They are too old for Lumi at 9 and are not used for her in Arc 1. Nothing is rendered for this yet.
 
 **3. Voice and dialogue rules**
 - Sentences: short, flat statements of what she sees. Vocabulary: a child's plain words.

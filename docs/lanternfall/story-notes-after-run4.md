@@ -3872,3 +3872,7 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 
 **23 Dec, 6:11 PM: Kindling teaser trimmed [L]:** "Remove the \"how\"". The ruled line is now "Rook pulls the light that keeps the islands warm. Tonight his daughter wants to learn." PR 97 has it.
 
+**24 Dec, 3:24 PM: the Offering's lines approved [L].** "I approve the lines. You can remove the \"draft\" from them as well in the game". Recorded in `story/part1-offering.md` and the bible. The pictures stay unapproved. The game's caption "she's eight" must read "she's nine". Asked the build thread to take the draft label off the lines in the game.
+
+**24 Dec, 5:26 PM: older Lumi's look [L].** Of the newest Kindling film 2 and 3 pictures: "Films 2 & 3 she's a bit too old looking right? This is good for her older face though in the epilogue". Recorded in the bible under Lumi: those takes are the reference for her face in the epilogue, not for Arc 1.
+
