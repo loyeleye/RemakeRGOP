@@ -1589,12 +1589,13 @@ canvas#board.picking { cursor: pointer; }
 .film.bare::after { display: none; }
 /* The clip and the picture behind it are framed the same, on both faces and clear of the caption; on a phone held upright, a band of it. */
 #ending .faces { --x: 50%; --y: 12%; background-position: var(--x) var(--y); }
-#ending .faces.two { --y: 85%; }
 .film.bare video { object-position: var(--x) var(--y); }
 @media (orientation: portrait) {
   #ending .faces { --x: 87%; background-size: auto 46vh; background-position: var(--x) 20vh; background-repeat: no-repeat; background-color: #07050a; }
-  #ending .faces.two { --x: 54%; }
   .film.bare video { top: 20vh; height: 46vh; bottom: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #ending .caption.aside { margin-left: 0; max-width: 34vw; }
 }
 .film.ask .film-skip, .film .film-skip:focus-visible { opacity: 1; pointer-events: auto; }
 /* A film inside a picture scene (the dream): under the scene's own ✕, framed on the middle, and 4:3 on a phone held upright, as its pictures are. */
