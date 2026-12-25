@@ -162,6 +162,8 @@ fondness or grief unless the scene is meant to show that.
   c6-b): a small round brass cage lantern with a ring on top and a foot, clear panes and blue. So "plain" means
   ordinary and without power, not unadorned [my reading]. The art is the reference for its look.
 
+- Older Lumi, for the epilogue [L, 24 Dec 5:26 PM, of the Kindling film 2 and 3 pictures: "she's a bit too old looking right? This is good for her older face though in the epilogue"]: those two takes (stills site, Runs 1 to 5, from the "Film the Kindling's faces" thread, 24 Dec) are the reference for her older face. They are too old for Lumi at 9 and are not used for her in Arc 1. Nothing is rendered for this yet.
+
 **3. Voice and dialogue rules**
 - Sentences: short, flat statements of what she sees. Vocabulary: a child's plain words.
 - Tics: counts things aloud ("You packed one bag."). Counting aloud is hers alone. Corrects people.
