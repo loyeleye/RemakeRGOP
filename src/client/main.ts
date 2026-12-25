@@ -6339,12 +6339,12 @@ resize();
  */
 const BEATS: { line: string; shrine: string; life?: ReelLifeKind; also?: string[] }[] = [
   { line: "Tap a wisp and your staff reels it home. Every spark you bank lights the brazier.", shrine: "sunwell-terrace" },
-  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play", also: ["crystal-spire", "blossom-garden"] },
+  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play", also: ["crystal-geode", "blossom-lawn"] },
   { line: "Hold a wisp on the glowing rim for two heartbeats, and it's yours for good.", shrine: "moss-hollow" },
   { line: "Run to cut them off. A wisp in flight belongs to whoever flung it.", shrine: "cascade-falls" },
-  { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade", life: "offspring" },
-  { line: "Light a Fetcher, and lantern bugs fly your orbs home. One pull or push scatters them.", shrine: "fairy-ring", life: "bugs" },
-  { line: "Race the clock, chase a score, or be the last flame burning. Gather your guild.", shrine: "glacier" },
+  { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-wood", life: "offspring" },
+  { line: "Light a Fetcher, and lantern bugs fly your orbs home. One pull or push scatters them.", shrine: "fairy-glade", life: "bugs" },
+  { line: "Race the clock, chase a score, or be the last flame burning. Gather your guild.", shrine: "glacier-floe" },
 ];
 const BEAT_MS = 7000;
 let beat = -1;
