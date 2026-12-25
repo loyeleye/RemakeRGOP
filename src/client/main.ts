@@ -6541,8 +6541,6 @@ function frame(now: number) {
 setInterval(() => document.hidden && room?.phase === "loading" && draw(performance.now()), 500);
 
 function draw(now: number) {
-  // Read the canvases once this frame is drawn (still before it is shown, so WebGL's buffer is there).
-  if (__DEV_NOTES__ && devFrame) queueMicrotask(() => devFrameDone(true));
   if (reelCapture) return;
   if (!room) {
     showPreview(null);
