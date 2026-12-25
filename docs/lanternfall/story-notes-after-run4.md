@@ -3878,3 +3878,5 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 
 **24 Dec, 8:35 PM: the yard film was missing Solenne's walk.** Ladi: "There are some scenes missing where Solenne walks past the crew and Rook. They should be between Film 8 and 9 - re: Story thread - Why was this not included?" My fault: I checked the film's 14 shots against rulings, not against the beat list in `part2-offspring-arrival.md` (beats 8 to 14). Sent the walk as written (crew flatten against the walls, Outrider's whisper, her not looking at Rook, the push with the furrows, the wall coming down). Also recorded the offspring's size (no eyelid, three times a person, 1.5 times a wagon), passed on as Ladi's ruling.
 
+**24 Dec, 10:14 PM: the offspring's size in the film versus the fight [L].** "I don't think Rook would logically be able to \"strike its back\" from the ground. Though we could embellish that fact a little... I think keeping the discrepancy is fine for now. We can even say it got a little smaller after Solenne's energy blast." The difference is kept. The story reason is Ladi's idea, not a ruling, and the lines stay locked.
+
