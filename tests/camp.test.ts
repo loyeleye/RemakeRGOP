@@ -7,6 +7,7 @@ import { loadedTalk, mouthAt, patches } from "../src/engine/talking.js";
 import { VOICE_SECONDS } from "../src/engine/voice-durations.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { CampRoom } from "../src/server/camp.js";
+import { panelFace } from "../src/client/face-panels.js";
 import { PART2_SFX } from "../src/client/part2-sfx.js";
 
 const DIALS = { walkIn: CAMP.walkIn.on, seat: CAMP.end.seat, still: CAMP.still.on };
@@ -462,6 +463,10 @@ describe("Part 2, the camp's filmed welcome", () => {
     const talk = loadedTalk(JSON.parse(readFileSync("public/faces/talk/talk.json", "utf8")));
     const [outrider, rook] = FILMS["camp-welcome"].lines;
     expect(rook!.panel).toBe(true);
+    // His face goes from neutral to the smile while he says it, and both drawings are there.
+    expect([rook!.mood, rook!.turn!.mood]).toEqual(["neutral", "warm"]);
+    expect(rook!.turn!.after + 0.5).toBeLessThan(VOICE_SECONDS[`${rook!.who}|${rook!.text}`]!);
+    for (const m of ["neutral", "warm"]) expect(existsSync(`public/${panelFace(rook!.who, rook!.text, m)}`)).toBe(true);
     expect(talk.lines[`${rook!.who}|${rook!.text}`]).toBeUndefined();
     for (const l of [outrider!]) {
       const k = `${l.who}|${l.text}`, t = talk.lines[k]!;

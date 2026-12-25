@@ -1580,6 +1580,9 @@ canvas#board.picking { cursor: pointer; }
 /* One speaker's panel is gone before the next one's comes in the same place. */
 .film .film-face.off { opacity: 0; transition: opacity 0.12s; }
 .film .film-face.next { transition-delay: 0.14s; }
+.film .film-face img { display: block; width: 100%; }
+.film .film-face .turn { position: absolute; inset: 0; opacity: 0; animation: face-turn 0.5s ease-in-out forwards; }
+@keyframes face-turn { to { opacity: 1; } }
 .film .film-skip { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); padding: 10px 18px; border-radius: 999px; border: 1px solid #ffffff50; background: #000000a0; color: #f3e6d0; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s; cursor: pointer; }
 .film.ask .film-skip, .film .film-skip:focus-visible { opacity: 1; pointer-events: auto; }
 
