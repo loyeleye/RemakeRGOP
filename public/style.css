@@ -217,7 +217,7 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #ending > *, #opening { position: absolute; inset: 0; opacity: 0; }
 #ending .card, #opening { background-size: cover; background-position: center; }
 #ending .card .ph, #opening .ph { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #ffffff80; font-style: normal; letter-spacing: 0.05em; }
-.card.real > :not(.ph), .card.real .ph { display: none; }
+.card.real > :not(.ph, .film), .card.real .ph { display: none; }
 /* While its picture loads, a card shows no placeholder label (client/ending.ts card): only if the picture never comes. */
 .card.wait .ph { visibility: hidden; }
 /* Placeholders, drawn so the timing reads: Fairy Ring from above, its brazier lit. */
@@ -1587,8 +1587,15 @@ canvas#board.picking { cursor: pointer; }
 /* A clip inside a scene's own picture (run 1's ending): the picture shows until the clip's first frame, and the scene has its own words and skip. */
 .film.bare { position: absolute; z-index: auto; background: none; }
 .film.bare::after { display: none; }
-.film.bare video { object-position: 50% 12%; }
-@media (orientation: portrait) { .film.bare.playing { background: #07050a; } .film.bare video { top: 20vh; height: 46vh; bottom: auto; object-position: 80% 50%; } }
+/* The clip and the picture behind it are framed the same, on both faces and clear of the caption; on a phone held upright, a band of it. */
+#ending .faces { --x: 50%; --y: 12%; background-position: var(--x) var(--y); }
+#ending .faces.two { --y: 85%; }
+.film.bare video { object-position: var(--x) var(--y); }
+@media (orientation: portrait) {
+  #ending .faces { --x: 87%; background-size: auto 46vh; background-position: var(--x) 20vh; background-repeat: no-repeat; background-color: #07050a; }
+  #ending .faces.two { --x: 54%; }
+  .film.bare video { top: 20vh; height: 46vh; bottom: auto; }
+}
 .film.ask .film-skip, .film .film-skip:focus-visible { opacity: 1; pointer-events: auto; }
 /* A film inside a picture scene (the dream): under the scene's own ✕, framed on the middle, and 4:3 on a phone held upright, as its pictures are. */
 #gap-scene .film { position: absolute; z-index: 1; }
