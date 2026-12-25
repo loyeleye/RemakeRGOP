@@ -122,6 +122,15 @@ export function torchGround(board: Board, fires: readonly Pt[], fire: Pt, reach:
   return { board, fire, reach, torches, stands };
 }
 
+/** The same for a small map's own fire, a block of nine tiles: a wisp banks anywhere in the square two tiles about its middle. */
+export function brazierGround(board: Board): TorchGround {
+  const fire = board.center, stands: Pt[] = [];
+  for (let y = -ANGLE.near; y <= ANGLE.near; y++)
+    for (let x = -ANGLE.near; x <= ANGLE.near; x++) if (board.passable(pt(fire.x + x, fire.y + y), Mover.Walker)) stands.push(pt(fire.x + x, fire.y + y));
+  // (The square's corners are 2.83 tiles out and the next tiles past its sides 3, so this reach is that square.)
+  return { board, fire, reach: 2.9, torches: new Set(), stands };
+}
+
 /** Steps on foot from the nearest of `from` to every tile within `max` of one, by tile index; it stops at the first in `until`. */
 export function stepsFrom(board: Board, torches: ReadonlySet<number>, from: readonly Pt[], max: number, until?: ReadonlySet<number>): Map<number, number> {
   const W = board.width, d = new Map(from.map((p) => [p.y * W + p.x, 0])), q = [...from];
@@ -227,6 +236,17 @@ export function layMarks(board: Board, fires: readonly Pt[], marks: readonly Ang
     return spot;
   });
   return stillGood(board, fires, spots, reach);
+}
+
+/** The same round a small map's own fire. */
+export function layHomeMarks(board: Board, marks: readonly AngleMark[], stone: Tile): AngleSpot[] {
+  const g = brazierGround(board), spots = marks.flatMap((m) => layAngle(g, m, stone) ?? []);
+  const good = spots.flatMap((s) => {
+    const how = judgeAngle(g, s.at, s.kind);
+    return how ? [{ ...s, ...how }] : [];
+  });
+  if (good.length < marks.length) throw new Error("an angle spot by the fire doesn't work here");
+  return good;
 }
 
 /** The spots as they are once all the stones are down: one laid later may have changed or spoiled an earlier one. */

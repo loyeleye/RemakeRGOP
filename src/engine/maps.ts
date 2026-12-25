@@ -52,7 +52,7 @@ import { mazeLayout } from "./maze.js";
 import { CART_CLEAR, HARVEST, POINT_WISPS, inBand, quarterOf, railLine, railLoop, type HarvestPlan } from "./harvest.js";
 /** The Dark Harvest plan counts from the centre of its square. */
 const HV_C = (DARK_HARVEST.size - 1) / 2;
-import { judgeAngle, layMarks, mazeAngles, scatterAngle, stepsFrom, torchGround, type AngleSpot } from "./angles.js";
+import { judgeAngle, layHomeMarks, layMarks, markCopies, mazeAngles, scatterAngle, stepsFrom, torchGround, type AngleMark, type AngleSpot } from "./angles.js";
 import { ANGLE_MARKS } from "./angleMarks.js";
 import { BONFIRE, mazePlan } from "./game.js";
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
@@ -122,6 +122,8 @@ export interface ShrineDef {
   farSpawns?: { band: [number, number]; share: number; from?: number };
   /** A share of wisps (0..1) appear on these exact tiles instead (from the centre), never two on one tile at once. */
   nookSpawns?: { at: [number, number][]; share: number };
+  /** Angle spots round the map's own fire (see angles.ts), one side's, turned by quarters for the rest, and the share of wisps (0..1) that come up in them. */
+  homeAngles?: { marks: readonly AngleMark[]; share: number };
   /**
    * Hard-to-reach places behind walls, as offsets from the centre, that a wisp can be pulled out of from a few tiles
    * near the fire if you know them. `share` of all wisps (0..1) appear there, out of the `farSpawns` share.
@@ -227,6 +229,8 @@ export interface Gimmicks {
   garden?: boolean;
   /** The inside of a split-open geode, drawn by geodeView.ts. Looks only: the mirrors play as they do anywhere. */
   geode?: boolean;
+  /** The glade in the toadstool ring (the new Fairy Ring), drawn by gladeView.ts. Looks only. */
+  glade?: boolean;
   /**
    * The lit circle: each wisp banked, by any guild, lights one of the ring's standing stones (LIT_STONES). When
    * all are lit there is a rush for `rush` ticks: every new wisp appears in `band` (tiles from the centre). Then the
@@ -631,6 +635,8 @@ export const GROUND_CHARS: Record<string, "path" | "planks" | "terrace"> = { ","
 export interface Shrine {
   /** Angle spots: places a share of wisps come up in that the right place by a torch can pull from (see angles.ts). */
   angles?: AngleSpot[];
+  /** Angle spots round a small map's own fire. They are its far field, in every mode. */
+  homeAngles?: AngleSpot[];
   id: string;
   /** A maze redrawn from a seed (`shrineFor` with a seed) carries it; the map as first drawn has none. */
   seed?: number;
@@ -827,6 +833,29 @@ const MOOR_ROWS = [
 const MOOR_ALCOVES: [number, number][] = [[12, 6], [13, 6], [14, 6], [-12, -6], [-13, -6], [-14, -6]];
 /** On the four-guild island the corner stacks make them: behind one, a pull works from 4 or 5 tiles only. */
 const MOOR_ALCOVES_FOUR = ([[-11, -11], [-12, -12], [-10, -12], [-11, -13]] as const).flatMap(([x, y]): [number, number][] => [[x, y], [-y, x], [-x, -y], [y, -x]]);
+
+/** Fairy Ring's glade. The new map is the same ground without the two boulders on each side. */
+const FAIRY_RING_ROWS = [
+  "                                     ",
+  "                                     ",
+  "                                     ",
+  "                                     ",
+  "                                     ",
+  "                  .                  ",
+  "             ...........             ",
+  "            .............            ",
+  "          .................          ",
+  "         ..o.............o..         ",
+  "        ..........a..........        ",
+  "        ..........b..........        ",
+  "       .......................       ",
+  "      .........................      ",
+  "      .......o.........o.......      ",
+  "      .........................      ",
+  "      .........................      ",
+  "      ....1...............2....      ",
+  "     ..............",
+];
 
 export const SHRINE_DEFS: ShrineDef[] = [
   {
@@ -1222,27 +1251,20 @@ export const SHRINE_DEFS: ShrineDef[] = [
     isle: { radius: 12, squareness: 2, coves: 0.04, heads: 0.04, seed: 21 },
     rings: [{ radius: 5, style: "posts", stones: 3 }],
     spawnBand: [6, 8],
-    rows: [
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                  .                  ",
-      "             ...........             ",
-      "            .............            ",
-      "          .................          ",
-      "         ..o.............o..         ",
-      "        ..........a..........        ",
-      "        ..........b..........        ",
-      "       .......................       ",
-      "      .........................      ",
-      "      .......o.........o.......      ",
-      "      .........................      ",
-      "      .........................      ",
-      "      ....1...............2....      ",
-      "     ..............",
-    ],
+    rows: FAIRY_RING_ROWS,
+  },
+  {
+    // The redesign of Fairy Ring (Ladi, 24 Dec): the old glade with angle spots all round it. Story mode stays on the old one.
+    id: "fairy-glade",
+    name: "Fairy Ring",
+    blurb: "A round glade among blossom trees, foxgloves and still pools. About one wisp in three lies behind roots or flowers, where a pull catches from almost anywhere. Find the one or two tiles by the fire that bring it straight in.",
+    isle: { radius: 12, squareness: 2, coves: 0.04, heads: 0.04, seed: 21 },
+    rings: [{ radius: 5, style: "posts", stones: 3 }],
+    spawnBand: [6, 8],
+    gimmicks: { glade: true },
+    // Each brings its wisp in with one pull from two or three tiles by the fire, and saves a walk of ten steps or so.
+    homeAngles: { marks: [["hedge", 4, -6, -7], ["shoal", 2, -8, -3], ["posts", 2, -3, -8]], share: 0.3 },
+    rows: FAIRY_RING_ROWS.map((r) => r.replaceAll("o", ".")),
   },
   {
     id: "castle-rise",
@@ -2609,6 +2631,22 @@ function traceCoast(rows: string[]): (a: number) => number {
 const SPAWN_TEAM: Record<string, number> = { a: 0, b: 1, c: 2, d: 3 };
 const START_TEAM: Record<string, number> = { "1": 0, "2": 1, "3": 2, "4": 3 };
 
+/** The new Fairy Ring's four pools: a crescent of water along the rim on each diagonal, clear of every start, with a tile of grass kept between it and the brink or any stone. */
+function gladePools(board: Board) {
+  const { width: W, tiles } = board, c = board.center, land = tiles.slice();
+  tiles.forEach((t, i) => {
+    const x = (i % W) - c.x, y = Math.floor(i / W) - c.y, r = Math.hypot(x, y);
+    const off = Math.abs((((Math.atan2(y, x) / (Math.PI / 2)) % 1) + 1) % 1 - 0.5) * 90;
+    if (t !== Tile.Floor || r < 11.6 + (off / 27) ** 2 * 1.4 || off > 27) return;
+    if (DIRS.every((d) => land[i + d.y * W + d.x] === Tile.Floor)) tiles[i] = Tile.Water;
+  });
+  // Only broad water: a tile that is part of no two-by-two block of it is grass again.
+  const wet = tiles.map((t) => t === Tile.Water);
+  wet.forEach((w, i) => {
+    if (w && ![[1, W], [-1, W], [1, -W], [-1, -W]].some(([a, b]) => wet[i + a!] && wet[i + b!] && wet[i + a! + b!])) tiles[i] = Tile.Floor;
+  });
+}
+
 function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: number) => number) | null, isle?: IsleShape): Shrine {
   const height = rows.length;
   const width = rows[0]!.length;
@@ -2706,6 +2744,9 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   // The angle spots of a Bonfire map that is drawn whole: their stones go down before the field of wisps is worked out.
   const marks = ANGLE_MARKS[`${def.id}~${teams > 2 ? 4 : 2}`];
   const angles = marks ? layMarks(board, clusterCentres(hearthTiles), marks, Tile.Rock, BONFIRE.radius) : undefined;
+  const homeAngles = def.homeAngles && layHomeMarks(board, def.homeAngles.marks.flatMap((m) => markCopies(m, "quarter")), Tile.Rock);
+  if (homeAngles) def = { ...def, nookSpawns: { at: homeAngles.map((a) => [a.at.x - board.center.x, a.at.y - board.center.y]), share: def.homeAngles!.share } };
+  if (def.gimmicks?.glade) gladePools(board);
   // Ground the harvest cart passes over or close by: no wisp comes up there.
   const byRails = new Set<number>();
   for (const r of def.gimmicks?.harvest ? railLoop(board, def.gimmicks.harvest) : [])
@@ -2713,7 +2754,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
       for (let x = Math.floor(r.x - CART_CLEAR); x <= r.x + CART_CLEAR; x++) if (Math.hypot(r.x - x, r.y - y) <= CART_CLEAR) byRails.add(y * width + x);
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, ...(houseBox ? { house: houseBox } : {}), ...(props.length ? { props } : {}), ...(paths.length ? { paths } : {}), ...(ground.length ? { ground } : {}), teams, ...(angles && { angles }), wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !byRails.has(p.y * width + p.x))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), ...(def.farSpawns?.from !== undefined ? { farFrom: def.farSpawns.from } : {}), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, ...(houseBox ? { house: houseBox } : {}), ...(props.length ? { props } : {}), ...(paths.length ? { paths } : {}), ...(ground.length ? { ground } : {}), teams, ...(angles && { angles }), ...(homeAngles && { homeAngles }), wispSpawns, spawnField: [Tile.Floor, ...(def.spawnWet ? [Tile.Water, Tile.Sandbar] : []), ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.spawnBand ?? SPAWN_BAND, kind)).filter(offHearth).filter((p) => !def.gimmicks?.harvest || (!inBand(def.gimmicks.harvest, p.x - board.center.x, p.y - board.center.y) && !byRails.has(p.y * width + p.x))), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.nookSpawns ? def.nookSpawns.at.map(([x, y]) => pt(board.center.x + x, board.center.y + y)) : def.farSpawns ? [Tile.Floor, ...(def.highSpawns ? [Tile.High] : [])].flatMap((kind) => spawnField(board, def.farSpawns!.band, kind)) : market, farShare: def.nookSpawns?.share ?? def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), ...(def.farSpawns?.from !== undefined ? { farFrom: def.farSpawns.from } : {}), alcoves: ((teams > 2 ? def.alcoves?.four : def.alcoves?.spots) ?? []).map(([x, y]) => pt(board.center.x + x, board.center.y + y)), alcoveShare: def.alcoves && def.farSpawns ? def.alcoves.share / def.farSpawns.share : 0, farCap: def.nookSpawns ? 1 : def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns && def.gimmicks?.sluice ? sluiceField(board, def.gimmicks.sluice, def.poolSpawns.band) : def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? MATCH_MODES.filter((m) => m !== "harvest"), bonfireSeconds: def.bonfireSeconds === undefined ? undefined : Math.max(def.bonfireSeconds, Math.ceil((hearthTiles.length * (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600)) / 1000 / 30) * 30), bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows && !def.many ? 2 : 4 };
 }
 
 /** Every channel tile in the band, wet or dry: a wisp over one stays put, whichever way the water runs. */
@@ -3406,6 +3447,7 @@ export const REPLACED_BY: Record<string, string> = {
   "tidepool-steps": "tidepool-tide",
   "misty-stones": "misty-moor",
   "blossom-garden": "blossom-lawn",
+  "fairy-ring": "fairy-glade",
   "night-glade": "night-wood",
   "castle-rise": "castle-keep",
   glacier: "glacier-floe",

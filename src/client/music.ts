@@ -43,6 +43,7 @@ const STAND_IN: Record<string, string> = {
   "bastion-star": "old-bastion",
   // The new small maps keep the old ones' tracks.
   "blossom-lawn": "blossom-garden",
+  "fairy-glade": "fairy-ring",
   "misty-moor": "misty-stones",
   "tidepool-tide": "tidepool-steps",
   "sundial-observatory": "sundial-court",
