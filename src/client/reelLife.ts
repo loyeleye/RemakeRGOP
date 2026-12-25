@@ -1,5 +1,5 @@
 // Life on the Myth Reel: the home splash flies over empty shrines, so a few of its shots get
-// something happening in them. Offspring prowl Night Wood, lantern bugs drift over Fairy
+// something happening in them. Offspring prowl Night Glade, lantern bugs drift over Fairy
 // Glade, and on one shot a dawn and a dusk lamplighter (a Hard bot and a perfect one) play a real round,
 // pulling their orbs in to the brazier. Everything here only feeds the renderer: nothing is sent
 // anywhere, and it stops the moment a room opens.
@@ -151,7 +151,7 @@ export class ReelLife {
       });
     }
     const snap = { ...this.base, power };
-    // Night Wood: the camera stays on the first offspring (they keep to open ground, off the canopies).
+    // Night Glade: the camera stays on the first offspring (they keep to open ground, off any canopies).
     // Fairy Glade: in close on the brazier, where the bugs circle.
     const lead = this.prowlers[0];
     const c = this.shrine.board.center;
