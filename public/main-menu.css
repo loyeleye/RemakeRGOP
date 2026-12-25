@@ -1,0 +1,77 @@
+/* The full game's main menu (src/client/main-menu.ts): three night films, one for each choice, and the choices over them.
+   --k is one pixel of the 1440 by 810 drawing it was designed on. */
+.mm { display: none; }
+.full-game .mm {
+  --k: clamp(0.5px, min(100vw / 1440, 100vh / 810), 1.7px);
+  display: block; position: fixed; inset: 0; z-index: 3; overflow: hidden; background: #0a0718; color: #f6e7c8; font-family: var(--f-ui);
+  transition: opacity 0.4s ease, visibility 0s;
+}
+.full-game .mm.v-off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s ease, visibility 0s 0.4s; }
+
+/* The films, each over its first frame. The old one is gone before the new one is up, so two scenes never show through each other.
+   They are staged with their left side empty, for the words, so all of them hang from the right edge. */
+.mm-scene { --r: 1.7778; --w: max(100vw, 100vh * var(--r)); position: absolute; right: 0; top: calc((100vh - var(--w) / var(--r)) / 2); width: var(--w); height: calc(var(--w) / var(--r)); opacity: 0; transition: opacity 0.14s ease; }
+.mm-scene.lit.ready { opacity: 1; transition: opacity 0.32s ease 0.12s; }
+.mm-scene :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mm-scene video { opacity: 0; transition: opacity 0.3s ease; }
+.mm-scene video.on { opacity: 1; }
+
+.mm-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0a0718f2 0%, #0c081cdd 28%, #0c081c8c 38%, transparent 48%), linear-gradient(0deg, #0a071880, transparent 26%); }
+
+.mm h1 {
+  position: absolute; margin: 0; left: max(80 * var(--k), env(safe-area-inset-left) + 16px); top: calc(66 * var(--k)); font: 400 calc(66 * var(--k)) / 1 var(--f-display); letter-spacing: 0.13em; text-align: left;
+  background: none; color: #f6e7c8; text-shadow: 0 0 30px rgba(255, 170, 70, 0.65), 0 2px 10px #000;
+}
+.mm nav {
+  --name: calc(46 * var(--k)); --line: max(17px, 24 * var(--k)); --rowh: max(44px, 56 * var(--k));
+  position: absolute; left: max(80 * var(--k), env(safe-area-inset-left) + 16px); top: calc(306 * var(--k)); width: max(480 * var(--k), 340px); display: flex; flex-direction: column; gap: calc(10 * var(--k));
+  transition: opacity 0.22s ease;
+}
+/* A choice: the whole row is one button. The name is set at its lit size and scaled down, so nothing is laid out again as it grows. */
+.mm .mm-row { display: block; width: 100%; min-height: 0; padding: 2px 0; text-align: left; letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent; }
+.mm-head { display: flex; align-items: center; min-height: var(--rowh); }
+.mm-name { font-size: var(--name); line-height: 1.1; white-space: nowrap; color: #d6cde6; text-shadow: 0 2px 8px #000; border-bottom: 3px solid transparent; transform-origin: 0 50%; transform: scale(0.72); transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.25, 1), color 0.2s; }
+.lit .mm-name { transform: none; color: #fff3dc; text-shadow: 0 0 22px rgba(255, 160, 60, 0.9), 0 2px 8px #000; }
+.mm-row:focus-visible .mm-name { border-color: #ffcf5a; }
+.mm-play { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--rowh); margin-left: calc(20 * var(--k)); padding: 0 calc(8px + 14 * var(--k)); font-size: calc(var(--line) + 2px); color: #fff3dc; opacity: 0; text-shadow: 0 0 18px rgba(255, 160, 60, 0.95), 0 2px 8px #000; background: radial-gradient(ellipse 55% 65% at center, rgba(255, 150, 50, 0.62), transparent 72%); }
+.mm-play::before, .mm-play::after { content: "✦"; font-size: 0.55em; color: var(--accent); }
+.lit .mm-play { opacity: 1; transition: opacity 0.2s ease 0.1s; }
+.mm-soon { margin-left: 18px; font: 400 max(16px, var(--line) - 2px) / 1.2 var(--f-ui); letter-spacing: 0; white-space: nowrap; color: #ddd3ee; text-shadow: 0 1px 6px #000; transform: translateX(calc(var(--name) * -0.72)); transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.25, 1); }
+.lit .mm-soon { transform: none; }
+.mm-line { display: none; max-width: calc(var(--line) * 16.7); margin-top: 2px; font: italic 400 var(--line) / 1.3 var(--f-story); letter-spacing: 0; color: #fbf3e2; text-shadow: 0 2px 8px #000; }
+.lit .mm-line { display: block; animation: mm-in 0.3s ease; }
+@keyframes mm-in { from { opacity: 0; } }
+
+/* Opening one: its flame flares, then the menu fades over the next. */
+.mm.leaving nav { opacity: 0; transition-delay: 0.06s; }
+.mm.leaving .lit .mm-play { animation: mm-flare 0.22s ease-out both; }
+@keyframes mm-flare { to { transform: scale(1.25); filter: brightness(1.6); } }
+
+.mm-note { position: absolute; left: 50%; top: 24px; translate: -50% 0; padding: 10px 20px; border-radius: 999px; background: #14121ce6; color: #ffe2b0; font-size: 17px; white-space: nowrap; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.mm-note.on { opacity: 1; }
+/* On this menu the music button goes to the top, clear of the choices. */
+.full-game[data-menu="hub"] .menu-music { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); bottom: auto; min-height: 44px; min-width: 44px; }
+
+/* Upright phones and tablets: the picture above, the choices at the bottom, under the thumb. */
+@media (max-aspect-ratio: 1 / 1) {
+  .mm-scene { --h: max(min(105vw, 62vh), 100vw / var(--r)); width: calc(var(--h) * var(--r)); height: var(--h); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent); top: 32px; }
+  /* Both lamplighters have to fit. */
+  .mm-scene[data-scene="mp"] { --h: max(min(86vw, 62vh), 100vw / var(--r)); top: 64px; }
+  .mm-shade { background: linear-gradient(180deg, #0a071899 0%, transparent 20%, transparent 40%, #0a0718e0 54%, #0a0718 62%); }
+  .mm h1 { left: 22px; top: max(16px, env(safe-area-inset-top)); font-size: min(9.7vw, 56px); letter-spacing: 0.05em; }
+  .mm nav { --name: clamp(28px, 8.2vw, 44px); --line: clamp(18px, 5.1vw, 25px); --rowh: 54px; left: 22px; right: 22px; width: auto; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); gap: 2px; }
+  .mm-play { margin-left: auto; padding: 0 16px; }
+  .mm-note { top: 76px; }
+}
+/* A phone on its side: everything has to fit in about 330 pixels. */
+@media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
+  .mm h1 { top: 16px; font-size: min(38px, 10.5vh); }
+  .mm nav { --name: 30px; --line: 17px; --rowh: 46px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); gap: 2px; width: min(360px, 48vw); }
+}
+/* Squarer windows and very small sideways phones: the picture comes further under the words, so the shade reaches further. */
+@media (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 3 / 2), (min-aspect-ratio: 1 / 1) and (max-width: 640px) {
+  .mm-shade { background: linear-gradient(90deg, #0a0718f2 0%, #0c081cdd 32%, #0c081c7a 41%, transparent 53%), linear-gradient(0deg, #0a071880, transparent 26%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm, .mm *, .full-game .mm.v-off { transition: none !important; animation: none !important; }
+}

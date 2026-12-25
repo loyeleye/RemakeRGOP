@@ -20,15 +20,19 @@ export default {
       if (!code) return new Response("bad room code", { status: 400 });
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
     }
-    if (url.pathname.startsWith("/reel/") && url.pathname.endsWith(".mp4")) return reelClip(req, env);
+    if (/^\/(reel|menu)\/[^/]+\.mp4$/.test(url.pathname)) return reelClip(req, env);
+    // The full game's link (client/menus.ts): the same page, opened at /full. /full/ would load the page's
+    // files from /full/…, so it redirects to /full.
+    if (url.pathname === "/full/") return Response.redirect(new URL(`/full${url.search}`, url).toString(), 301);
+    if (url.pathname === "/full") return env.ASSETS.fetch(new Request(new URL(`/${url.search}`, url), req));
     return env.ASSETS.fetch(req);
   },
 };
 
 /**
- * The splash's video clips, with byte ranges: Safari only plays a <video> whose server answers
+ * The splash's and the main menu's video clips, with byte ranges: Safari only plays a <video> whose server answers
  * a Range request with 206 Partial Content, and the assets binding isn't documented to. The
- * clips are about a megabyte, so the whole file is read and sliced here.
+ * clips are a megabyte or two, so the whole file is read and sliced here.
  */
 async function reelClip(req: Request, env: Env): Promise<Response> {
   const plain = new Request(req.url, { method: "GET" });

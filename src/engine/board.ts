@@ -72,6 +72,10 @@ export enum Tile {
   Low = 29,
   /** The top of a hill: open floor two levels up, reached only by stairs from high ground (Lighthouse Point's top tier). */
   Peak = 30,
+  /** Sandbar: open ground at low tide. At high tide the round turns it to water, and back (see Gimmicks.sandbars). */
+  Sandbar = 31,
+  /** A well: a shaft open to the sky below. Nobody walks on it; wisps float over it, and sight and reach carry across. It is not water. */
+  Well = 32,
 }
 
 /** The way a slide tile runs downhill, or null for any other tile. */
@@ -104,7 +108,8 @@ export const DIRS: readonly Pt[] = [
 ];
 
 export class Board {
-  readonly center: Pt;
+  /** The board's middle, where the brazier is and the bank zone round it. Fixed, but for a story round on its own copy of the board, whose bank moves (Game.moveBank: the border run's newest lamp post). */
+  center: Pt;
 
   constructor(
     readonly width: number,
@@ -114,10 +119,32 @@ export class Board {
     this.center = pt(Math.floor(width / 2), Math.floor(height / 2));
   }
 
+  /** Deep water: pool tiles (by index) where a plain pull slips. The rest of the water is shallow. */
+  deep: Set<number> | null = null;
+  isDeep(p: Pt) {
+    return !!this.deep && this.tile(p) === Tile.Water && this.deep.has(p.y * this.width + p.x);
+  }
+
+  /** Story boards whose centre is not their middle (the low one): the part worth looking at, in tiles. The camera fits and centres on it. */
+  frame: { x: number; y: number; w: number; h: number } | null = null;
+  /** On a phone, how many tiles the short side of the screen shows when the camera follows the player (12 when not set). */
+  phoneSpan: number | null = null;
+
   /** Bumped whenever the tiles change during a round (portcullises), so caches know. */
   version = 0;
   /** Rolling land: every slope is walked up and down anywhere, and height only changes how fast a wisp travels. */
   gentle = false;
+  /** Tiles someone slides in a tick on ice (see the `floe` gimmick). A run is two. */
+  glide = 1;
+  /** Dry channel beds (Cascade Falls): you can drop into one off a ledge, but not climb back up out of it. Set before the board is walked. */
+  beds: ReadonlySet<number> | null = null;
+
+  /**
+   * One-tile torches: the hearths of the Bonfire maps and the fire baskets of the Dark Harvest maps. Nobody can walk
+   * onto one, but wisps, reach and sight cross it as they do open floor. (From on top of one, a pull from any side
+   * scored.) Set before the board is walked.
+   */
+  torches: ReadonlySet<number> | null = null;
 
   private deckHigh: Set<number> | null = null;
   /**
@@ -199,6 +226,7 @@ export class Board {
     const t = this.tile(p);
     if (who === Mover.Sight && this.fog && this.inside(p) && this.fog[p.y * this.width + p.x]) return false;
     if (who === Mover.Wisp && this.shade && this.inside(p) && this.shade[p.y * this.width + p.x]) return false;
+    if (who === Mover.Walker && this.torches && this.inside(p) && this.torches.has(p.y * this.width + p.x)) return false;
     switch (t) {
       case Tile.Wall:
       case Tile.Hedge:
@@ -210,6 +238,7 @@ export class Board {
         return who === Mover.Sight;
       case Tile.Water:
       case Tile.Rift:
+      case Tile.Well:
       case Tile.Brazier:
         return who !== Mover.Walker;
       case Tile.Moss:
@@ -236,6 +265,7 @@ export class Board {
       const joins = (t: Tile) => t === Tile.Stair || t === Tile.Stone;
       // (A hollow's sides are gentle: you walk down into one and up out of it anywhere.)
       if (!this.gentle && this.level(p) !== this.level(to) && Math.max(this.level(p), this.level(to)) > 0 && !joins(a) && !joins(z) && !sa && !sz) return false;
+      if (this.beds?.has(p.y * this.width + p.x) && this.level(to) > 0) return false;
       // A slide only goes down: you step onto it and along it the way it runs, never against it or across it.
       if (sz && dx * sz[0] + dy * sz[1] <= 0) return false;
       if (sa && dx * sa[0] + dy * sa[1] <= 0) return false;
@@ -400,7 +430,9 @@ export class Board {
         let c = 1;
         if (tiles[nk] === Tile.Ice && !done(cx + d.x, cy + d.y)) {
           const nx = pt(cx + d.x, cy + d.y), end = this.slideEnd(nx, d);
-          c += cheb(nx, end);
+          // A step costs half a tick. (Slow ice counts its tiles as steps, which is how those maps have always played.)
+          const far = cheb(nx, end);
+          c += this.glide > 1 ? Math.ceil(far / this.glide) * 2 : far;
           k = end.y * W + end.x;
         }
         const nc = cost[ck]! + c;

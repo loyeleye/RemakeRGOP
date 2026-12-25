@@ -63,7 +63,7 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   mud: "For 8 s, rival lamplighters can't run.",
   flare: "Pick a spot: after 5 s, any rival wisp that moves through it vanishes.",
   solar: "Wisps you touch get a solar charge: each is worth 2, and nothing can stop it.",
-  fetch: "Two lantern bugs each carry one of your wisps home. A pull or push on the wisp knocks the bug off.",
+  fetch: "Two lantern bugs each carry one of your wisps home, flying over water and walls. A pull or push on the wisp knocks the bug off. In Bonfire and Dark Harvest, you pick where they bring them.",
   reach: "For 5 s, your pulls and pushes reach twice as far.",
   speed: "For 10 s, you run 50% faster.",
 };
@@ -351,9 +351,9 @@ export const WALL_GROUND: readonly Tile[] = [Tile.Floor, Tile.Bloom, Tile.Glyph]
  * Can this item go on this spot, as far as the ground goes? The engine also checks nothing is
  * standing there; the client uses this to show a bad spot before you click.
  */
-/** How an item is aimed. In Bonfire the Fetcher needs a tile to bring your orbs to; elsewhere it flies them to the brazier. */
-export function powerTarget(kind: PowerKind, bonfire: boolean): "spot" | "player" | null {
-  return kind === "fetch" && bonfire ? "spot" : POWER_TARGET[kind];
+/** How an item is aimed. In Bonfire and Dark Harvest the Fetcher needs a tile to bring your orbs to; elsewhere it flies them to the brazier. */
+export function powerTarget(kind: PowerKind, chooseDrop: boolean): "spot" | "player" | null {
+  return kind === "fetch" && chooseDrop ? "spot" : POWER_TARGET[kind];
 }
 
 export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean {
@@ -371,7 +371,8 @@ export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean
       // It rolls away from you, so not on your own tile.
       return cheb(from, at) <= POWER.placeReach && !(from.x === at.x && from.y === at.y);
     case "fetch":
-      return cheb(from, at) <= POWER.fetchReach && board.passable(at, Mover.Walker);
+      // (A brazier or a torch itself counts, though nobody can stand on one: the orb is set down on it.)
+      return cheb(from, at) <= POWER.fetchReach && (board.passable(at, Mover.Walker) || board.tile(at) === Tile.Brazier || !!board.torches?.has(at.y * board.width + at.x));
     default:
       return true;
   }

@@ -9,8 +9,11 @@
 // So a staff touch shows up as wisp movement on the *next* tick, and a lamplighter who walks
 // into reach on one tick only touches the wisp on the tick after.
 
+import { type SluiceEnd, type SluiceLayout, newSluice, sluiceLayout, sluiceTile, sluiceWet } from "./sluice.js";
+import { ANGLE, pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
-import type { Shrine } from "./maps.js";
+import { linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
+import { LIT_STONES, spawnField, type Shrine } from "./maps.js";
 import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, inSweep, isBehind, ISLE0, FERRY, SHADES, POINT_WISPS, POINT_GOLD, ferryAt, ferryRound, type FerryCall, oppositeIsle, quarterOf as harvestQuarter, maskMay, ROAD, SWEEP, PLAZA, railLoop, railRound, regionLanding, regionsOf, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
@@ -77,6 +80,31 @@ export function sundialTiles(board: Board, k: number): Pt[] {
   return out;
 }
 
+/** How long a blowhole's throw takes, in ticks. In the air nobody can use a staff, and no staff can touch a wisp. */
+export const BLOW_FLIGHT = 2;
+
+export interface Blowhole {
+  /** The middle of its 3x3 mouth, and of where it sets you down. */
+  pos: Pt;
+  to: Pt;
+  phase: number;
+}
+
+/** A map's blowholes, in board tiles. */
+export function blowholesOf(shrine: Shrine): Blowhole[] {
+  const c = shrine.board.center;
+  return (shrine.gimmicks.blowholes?.at ?? []).map(([x, y, lx, ly, phase]) => ({ pos: pt(c.x + x, c.y + y), to: pt(c.x + lx, c.y + ly), phase }));
+}
+
+/** Ticks until a blowhole next blows, counted from `tick`: 0 on the tick it does. */
+export const blowIn = (tick: number, every: number, phase: number) => (((phase - tick) % every) + every) % every;
+
+/** Something thrown by a blowhole: where from, and the tick it left the ground. (Its `pos` is already where it lands.) */
+interface Flight {
+  from: Pt;
+  at: number;
+}
+
 /** Does a vent erupt on this tick? */
 export function ventErupts(tick: number, period: number) {
   return tick % period === 0;
@@ -101,6 +129,17 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
   const out = new Set<string>();
   for (const p of players) if (board.tile(p.pos) === Tile.Plate) out.add(quarterOf(p.pos.x - c.x, p.pos.y - c.y));
   return out;
+}
+
+/** The ways into the ring that slabs shut (Gimmicks.plateShuts): each tile, from the centre, and the two quarters beside it. */
+export function plateArches({ ring, half }: { ring: number; half: number }): { dx: number; dy: number; beside: [string, string] }[] {
+  return [[0, -1], [1, 0], [0, 1], [-1, 0]].flatMap(([x, y]) =>
+    Array.from({ length: 2 * half + 1 }, (_, k) => ({
+      dx: x! * ring + y! * (k - half),
+      dy: y! * ring + x! * (k - half),
+      beside: (x ? [quarterOf(x, -1), quarterOf(x, 1)] : [quarterOf(-1, y!), quarterOf(1, y!)]) as [string, string],
+    })),
+  );
 }
 
 /** Thin ice: steps an ice tile takes before it breaks, and how many ticks broken ice stays water. */
@@ -417,7 +456,8 @@ const ROAD_ENDS = new WeakMap<Board, Map<string, Pt | null>>();
 /**
  * Lighthouse Point: the drowned road's end on hunting ground `on`, for the way to `toward`. On a dark island it's
  * the one end, on the shore farthest from the lighthouse (the Ferry's dock is on the near shore: see dockOf, and the
- * two are kept well apart); on the lighthouse island, the end on its shore facing that island.
+ * two are kept well apart); on the lighthouse island, the end on its shore facing that island. Every end has dry ground
+ * all round it, so its whole ring of stones shows (Ladi, 23 Dec: at the very tip of a shore most of it lay in the sea).
  */
 export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
   const plan = shrine.gimmicks.harvest, isles = plan?.isles, b = shrine.board;
@@ -432,8 +472,8 @@ export function roadEnd(shrine: Shrine, on: number, toward: number): Pt | null {
     const isle = isles.dark[toward - ISLE0];
     if (!isle) return null;
     const r = Math.hypot(isle[0], isle[1]);
-    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false);
-  } else best = shoreSpot(shrine, on, c, true);
+    best = shoreSpot(shrine, on, pt(Math.round(c.x + (isle[0] / r) * (isles.light - 2)), Math.round(c.y + (isle[1] / r) * (isles.light - 2))), false, true);
+  } else best = shoreSpot(shrine, on, c, true, true);
   ends.set(key, best);
   return best;
 }
@@ -469,17 +509,20 @@ export function dockWay(shrine: Shrine, isle: number): Pt | null {
   return { x: lx / l, y: ly / l };
 }
 
-/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. */
-function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean): Pt | null {
+/** The ground-level tile of hunting ground `on` nearest to `aim`, or (`far`) farthest from it. `dry`: only one with open ground all round it. */
+function shoreSpot(shrine: Shrine, on: number, aim: Pt, far: boolean, dry = false): Pt | null {
   const plan = shrine.gimmicks.harvest!, b = shrine.board, c = b.center;
+  const open = (q: Pt) => b.passable(q, Mover.Walker) && b.level(q) === 0 && b.tile(q) !== Tile.Stair;
   let best: Pt | null = null, bestD = Infinity;
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
       const q = pt(x, y);
-      if (!b.passable(q, Mover.Walker) || b.level(q) > 0 || b.tile(q) === Tile.Stair) continue;
+      if (!open(q)) continue;
       if (harvestQuarter(plan, x - c.x, y - c.y) !== on) continue;
       const d = Math.hypot(x - aim.x, y - aim.y) * (far ? -1 : 1);
-      if (d < bestD) (bestD = d), (best = q);
+      if (d >= bestD) continue;
+      if (dry && ![-1, 0, 1].every((ey) => [-1, 0, 1].every((ex) => open(pt(x + ex, y + ey))))) continue;
+      (bestD = d), (best = q);
     }
   return best;
 }
@@ -612,6 +655,28 @@ export function bridgeLayout(board: Board): BridgeLayout {
   return { spans, spokes };
 }
 
+/**
+ * For every sandbar tile, the nearest ground that stays dry. Ties go to the one nearer the brazier, then to
+ * the one further clockwise, so the answer is the same for both guilds on a board turned half round.
+ */
+export function floatSpots(board: Board): Map<number, Pt> {
+  const W = board.width, c = board.center, out = new Map<number, Pt>();
+  const dry: Pt[] = [];
+  board.tiles.forEach((t, i) => t === Tile.Floor && dry.push(pt(i % W, Math.floor(i / W))));
+  board.tiles.forEach((t, i) => {
+    if (t !== Tile.Sandbar) return;
+    const x = i % W, y = Math.floor(i / W);
+    const rank = (p: Pt) => [Math.hypot(p.x - x, p.y - y), Math.hypot(p.x - c.x, p.y - c.y), -((x - c.x) * (p.y - c.y) - (y - c.y) * (p.x - c.x))];
+    let best: Pt | null = null, bestRank: number[] = [];
+    for (const p of dry) {
+      const r = rank(p), k = r.findIndex((v, n) => Math.abs(v - (bestRank[n] ?? Infinity)) > 1e-9);
+      if (!best || (k >= 0 && r[k]! < bestRank[k]!)) (best = p), (bestRank = r);
+    }
+    if (best) out.set(i, best);
+  });
+  return out;
+}
+
 /** How many eighths of a turn the Great Wheel has made by this tick. Its four spokes lie on the even points, then the odd. */
 export function turntableStep(tick: number, period: number) {
   return Math.floor(tick / period) % 8;
@@ -653,6 +718,15 @@ export function bridgesDown(layout: BridgeLayout, width: number, tick: number, p
 export function tideIn(tick: number, period: number) {
   return Math.floor(tick / period) % 2 === 0;
 }
+/** Are the sandbars under water after this tick? They start dry. */
+export function sandbarsFlooded(tick: number, s: { low: number; high: number }) {
+  return tick % (s.low + s.high) >= s.low;
+}
+/** How many ticks from now the sandbars next flood or dry out. */
+export function tideTurnsIn(tick: number, s: { low: number; high: number }) {
+  const at = tick % (s.low + s.high);
+  return (at < s.low ? s.low : s.low + s.high) - at;
+}
 /** Mist banks: how far out they drift, how big they are, and how many ticks a lap takes. */
 export const MIST_ORBIT = 9;
 export const MIST_RADIUS = 2.2;
@@ -661,8 +735,15 @@ export const MIST_LAP = 150;
 export const MOSS_HP = 2;
 export const MOSS_GROW = 6;
 export const MOSS_MAX = 64;
+/**
+ * The tide puller against the clocked tide: drawn the way the tide runs, a wisp comes two tiles
+ * a tick; drawn against it, it only moves one tick in this many.
+ */
+export const TIDE_AGAINST = 3;
 /** Pushing reaches less far than pulling. */
 export const PUSH_REACH = 8;
+/** A light sent home by a push (pushHome) goes on this many ticks once nobody holds it, as far as a plain push carries it, then stops (Ladi, 11 Dec: "pushes should stop moving after 2 ticks if you aren't holding onto the orb"). */
+export const PUSH_FREE = 2;
 export const WISPS_PER_GUILD = 3;
 /** On a shrine with gate wisps, how far from a guild's start still counts as its gate. */
 export const GATE_REACH = 7;
@@ -756,7 +837,6 @@ export enum Grip {
   Loose = 3,
 }
 
-/** A Fetcher lantern bug: it flies at walk speed to its orb, then carries it straight to the brazier. */
 /** A wave from the Tide token: its front's middle tile, the way it rolls, and the orbs it carries. */
 export interface Wave {
   id: number;
@@ -767,6 +847,7 @@ export interface Wave {
   carry: number[];
 }
 
+/** A Fetcher lantern bug: it flies at walk speed to its orb, over anything in the way, then carries it straight to the brazier. */
 export interface Bug {
   id: number;
   guild: Guild;
@@ -778,7 +859,7 @@ export interface Bug {
   seen: Pt;
   /** It fades at this tick. */
   until: number;
-  /** Bonfire: the tile its player chose; it sets its orb down there. */
+  /** Bonfire and Dark Harvest: the tile its player chose; it sets its orb down there. */
   to?: Pt;
 }
 
@@ -787,6 +868,8 @@ export interface Wisp {
   ported?: number;
   /** Halfway up a ledge to this tile: it spent last tick on the climb and steps up on this one. */
   climb?: Pt | null;
+  /** Thrown by a blowhole. */
+  flight?: Flight | null;
   id: number;
   guild: Guild;
   pos: Pt;
@@ -809,6 +892,8 @@ export interface Wisp {
   glide: number;
   /** Teammates pulling it together this tick (the midpoint of all of them is what it heads for). */
   pullers: number[];
+  /** Lantern stags: the last tick a staff was on it. A stag leaves it be for a few ticks after. */
+  staffAt?: number;
   /** Tiles left of a sun glyph's relay toward the brazier (0 when it isn't being relayed). */
   relay: number;
   /** Power-ups: frozen until this tick (0 when not frozen). */
@@ -836,6 +921,8 @@ export interface Wisp {
 export interface Lamplighter {
   /** Dark Harvest: which role they are playing (set only in a harvest round). */
   hv?: HarvestRole;
+  /** Thrown by a blowhole. */
+  flight?: Flight | null;
   id: number;
   /** Energy for touching rival orbs (see FOE_ENERGY), and whether the staff was on one this tick. */
   energy: number;
@@ -865,6 +952,8 @@ export interface Lamplighter {
   beam: number | null;
   /** Lost a tie for the current wisp: the staff does nothing until a fresh click. */
   slipped: boolean;
+  /** The slip is the water's (laws of water), checked again each tick. */
+  wetSlip?: boolean;
   /** Power-ups: the items in this lamplighter's inventory, in slot order (at most Game.slots). */
   items: (HeldItem | null)[];
   /** Power-ups: with two slots, no item can be used before this tick (a short gap after each use). */
@@ -872,7 +961,7 @@ export interface Lamplighter {
   /** Power-ups: Double pull lasts until this tick; the second wisp the staff holds. */
   doubleUntil: number;
   second: number | null;
-  /** The second wisp's beam this tick, for drawing. */
+  /** The second wisp's beam this tick, for drawing (Double pull, or the trial's twin hold, Game.twin). */
   beam2: number | null;
   /** Power-ups: muddied by a rival, so can't run, until this tick. */
   mudUntil: number;
@@ -927,8 +1016,14 @@ export interface GameSnapshot {
   tick: number;
   /** Moss tufts as flat [tile index, taps left] pairs, on shrines that have moss. */
   moss?: number[];
+  /** Lantern stags: each one's place on the track, and the wisps in its line by id, front first. */
+  stags?: { i: number; line: number[] }[];
+  /** The lit circle: how many of its stones are lit, and the ticks left of the rush (0: no rush on). */
+  circle?: { lit: number; rush: number };
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
+  /** Sluice gates, clockwise from the north: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
+  sluice?: [number, number, number][];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
   lamps?: number[];
   /** Nightfall: is it night, and how many ticks until that changes. */
@@ -955,7 +1050,7 @@ export interface GameSnapshot {
   fists?: { id: number; x: number; y: number; face: number; state: Fist["state"]; left: number; fired: boolean }[];
   /** One score per team in the round. */
   scores: number[];
-  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Golden and claimed by its guild: the ticks left before it goes free if they stay off it (GOLDEN.loose while they hold it). */ kept?: number; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
+  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Golden and claimed by its guild: the ticks left before it goes free if they stay off it (GOLDEN.loose while they hold it). */ kept?: number; /** Halfway up a ledge to this tile. */ up?: [number, number]; /** Thrown by a blowhole: ticks in the air so far, and how many the throw takes. */ fly?: [number, number]; rooted?: number; away?: boolean; /** How far gone a wisp outside the light is: 0 just out of it, 1 about to go out. */ dim?: number; /** Height under the falling law, 0 (down) to 1 (full). */ h?: number }[];
   /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
   /**
    * Bonfire: where it burns (or, while moving, where it's going), its radius, and its state.
@@ -1021,6 +1116,8 @@ export interface GameSnapshot {
     slid: boolean;
     /** Went through a teleport stone on this tick (so it isn't drawn as a walk). */
     port?: [number, number];
+    /** Thrown by a blowhole: ticks in the air so far, and how many the throw takes. */
+    fly?: [number, number];
     walkTo: Pt | null;
     /** Energy for rival orbs, 0 to FOE_ENERGY.full (left out when full). */
     energy?: number;
@@ -1048,6 +1145,22 @@ export interface GameSnapshot {
     held?: number;
   }[];
   banks: BankEvent[];
+  /** The storm light's string of wisps, head first (story run 5), and whether it is being pulled. */
+  string?: number[];
+  stringLive?: boolean;
+  /** Who carries the storm light, so the view can run its sparks from their lantern. */
+  stormLight?: number;
+  /** The light law (story runs 6 and 7): the flame's level (0 to 100), how far its light reaches in tiles, wisps that went out this tick, and whether wisps held in the ground stay lit. */
+  flame?: number;
+  lit?: number;
+  /** Where the cloud's edge is, tiles from the brazier, when the cloud and not the dark takes wisps. */
+  cloud?: number;
+  outs?: { tick: number; wisp: number }[];
+  /** The falling law: wisps that fell away this tick, where, and whether over a well. */
+  falls?: { tick: number; wisp: number; x: number; y: number; well: boolean }[];
+  rootLit?: boolean;
+  /** Pulls stopped at the bank this tick (the laws of water): who, which wisp, and the water tile it met. */
+  stops?: { player: number; wisp: number; x: number; y: number }[];
   /** Power-ups on the field, when they're on. */
   power?: PowerSnapshot;
 }
@@ -1142,7 +1255,9 @@ export interface JoinSpec {
 export class Game {
   readonly board: Board;
   /** The portcullis tiles, if any, as offsets from the centre too. */
-  private gates: { p: Pt; dx: number; dy: number }[] = [];
+  readonly gates: { p: Pt; dx: number; dy: number }[] = [];
+  /** Slabs that shut the arches beside their corner: every arch tile, and whether stone stands on it now. */
+  readonly waysIn: { p: Pt; beside: [string, string]; shut: boolean }[] = [];
   private bridges: BridgeLayout | null = null;
   /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
   private iceSteps = new Map<number, number>();
@@ -1169,15 +1284,215 @@ export class Game {
   private gusted = -1;
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
+  /** The lantern stags: each one's place on the track, and the wisps in its line by id, front first. */
+  stags: { i: number; line: number[] }[] = [];
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
   private flow: Int32Array | null = null;
   tick = 0;
   scores: number[];
   wisps: Wisp[] = [];
   players: Lamplighter[] = [];
+  /** The map's blowholes, if it has any. */
+  readonly blowholes: Blowhole[];
   banks: BankEvent[] = [];
   private rng: Rng;
   private queued = new Map<number, Command>();
+  /**
+   * Story runs: jammed wisps. One staff holds a jammed wisp but can't move it; it only moves
+   * when two pull together (toward the point between them).
+   */
+  heavy = new Set<number>();
+  /** Story: wisps held fast in the ground (run 3's earth hold), and by whom. Nothing moves them while they're here. */
+  rooted = new Map<number, number>();
+  /** Story: wisps that sit on the rim without banking for now (Hesta waiting on her match point). */
+  noBank = new Set<number>();
+  /**
+   * The storm law (story run 5, gameplay/run5-prototype-brief.md): a storm light strings wisps
+   * together, and a strung wisp follows the string.
+   * 1. When the storm light takes hold of one of her own wisps from within `stringReach` tiles, it
+   *    joins her string, at the end. A string holds up to `stringMax`.
+   * 2. While she pulls the wisp at the head, every wisp behind it steps toward the wisp in front
+   *    of it, a tile a tick, and stops beside it.
+   * 3. A wisp leaves the string when it is banked, or when the wisp in front is more than
+   *    `stringLink` tiles off or out of its sight; a broken link drops it and all behind it.
+   * Nobody else can string. `string` is head first.
+   */
+  stormLight: number | null = null;
+  string: number[] = [];
+  stringMax = 3;
+  stringReach = 2;
+  stringLink = 6;
+  /** How close a follower comes to the wisp in front before it stops (1: right beside it). */
+  stringGap = 1;
+  /** The head is being pulled this tick (or riding in on the rim), so the string is moving. */
+  stringLive = false;
+  /** This tick's joins and breaks, for the story's lines and the crackle. */
+  stringEvents: { kind: "join" | "break"; wisp: number }[] = [];
+  /**
+   * The light law (story runs 6 and 7, gameplay/runs6-7-prototype-brief.md): the brazier's flame
+   * has a level, the ground is lit as far as the flame reaches, and a wisp left outside the light
+   * dims and goes out.
+   * 1. `flame` runs 0 to 100. Every tick it loses `flameDrain` (never below `flameFloor`); every
+   *    bank adds `flameFeed`.
+   * 2. The lit ground is a circle round the brazier, `lightRadius(flame)` tiles across the middle.
+   * 3. A wisp outside the light that no staff is on counts a tick; one back in the light, or
+   *    under a staff, starts again from nothing. At `dimTicks` it goes
+   *    out: it leaves play (`outs`), and comes back like a banked wisp, without scoring.
+   * 4. A wisp held in the ground (`rooted`) while `rootedLit` is set stays lit and never counts.
+   * null: no flame, and none of this applies.
+   */
+  flame: number | null = null;
+  flameFeed = 0;
+  flameDrain = 0;
+  flameFloor = 0;
+  /** Ticks outside the light before a wisp goes out (0: wisps don't dim). */
+  dimTicks = 0;
+  /** Ticks each wisp has counted outside the light. */
+  dark = new Map<number, number>();
+  /** The cloud (runs 6 and 7 reworked): when set, wisps are lost beyond this many tiles from the brazier, in the cloud, and not beyond the flame's light. The room moves it, in steps. */
+  cloudAt: number | null = null;
+  /** This tick's wisps that went out. */
+  outs: { tick: number; wisp: number }[] = [];
+  /** Ticks a wisp that went out stays gone. */
+  outPause = 1;
+  /** Story run 7: wisps held in the ground stay lit lights, not stones (Hesta's helping hold). */
+  rootedLit = false;
+  /**
+   * Story run 7, the glass: a wisp on rime slides to the brazier by itself, out of every staff's
+   * grip, and banks.
+   */
+  slideHome = false;
+  /**
+   * The falling law (story run 8, gameplay/run8-prototype-brief.md): every wisp has a height, 0
+   * to 100. Untouched, it loses `fallRate` a tick. A staff on it lifts it: `liftTap` on the tick
+   * the staff first reaches it, `liftHold` for every tick the staff stays. At 0 it is gone
+   * (`falls`, with whether it was over a well), without scoring, and another comes in its place
+   * after `outPause`. A wisp on the brazier's rim no longer falls. Height changes nothing else:
+   * a low wisp pulls and taps exactly as a high one.
+   * `fallRate` 0: no heights, and none of this applies.
+   */
+  fallRate = 0;
+  liftTap = 0;
+  liftHold = 0;
+  /** Each wisp's height; one not listed is at full height. */
+  height = new Map<number, number>();
+  /** A wisp no staff can lift (run 8's first, which is not his to save), or null. */
+  pastSaving: number | null = null;
+  /** This tick's wisps that fell away. */
+  falls: { tick: number; wisp: number; x: number; y: number; well: boolean }[] = [];
+  /** Wisps a staff was on last tick, to tell a staff arriving from one staying. */
+  private lifted = new Set<number>();
+  /** Story: nobody can push another side's wisps (run 5: no shoving). */
+  noShove = false;
+  /** How far a pull reaches in this game (tiles), where a run sets its own (run 10). The stand-in bot still plans with the usual reach. */
+  pullReach = PULL_REACH;
+  /**
+   * Run 1, the dark run (Ladi, 1 Dec: "you should be able to push them to the brazier to score"): a push aimed
+   * within this many degrees of the brazier sends the light on into it, round anything in its way, held or let go.
+   * 0 (every other game): a push moves a light only along its line, as ever.
+   */
+  pushHome = 0;
+  /** A light sent home bends from the push's heading onto the brazier over about this many tiles, an arc, not a turn at a wall. */
+  homeBend = 3;
+  /** The lights a push has sent home (pushHome), on their way to the brazier: the push's heading, and tiles gone since. */
+  private homing = new Map<number, { h: Pt; n: number; flow?: true; free?: number }>();
+  /** The board's way to the rim from every tile (Board.bankFlow), worked out the first time a light pushed home needs it. */
+  private flowCache: Int32Array | null = null;
+  /**
+   * Story (the border run): the bank moves to another tile, the newest lamp's post. Only for a round on its own copy of
+   * the board (the room gives the Game a shrine with a fresh Board). Lights on their way to the old one are let go.
+   */
+  moveBank(to: Pt) {
+    this.board.center = pt(to.x, to.y);
+    this.board.version++;
+    this.flowCache = null;
+    if (this.flow) this.flow = this.board.bankFlow();
+    for (const w of this.wisps) if (this.homing.has(w.id)) w.target = null;
+    this.homing.clear();
+  }
+  /** A pull that can't move its light past a stone slips (grey beam) instead of holding it still forever. Off unless a room turns it on. */
+  blockTell = false;
+  /** This tick's stones a light sent home brushed past on its way (run 1 shows a spark there, so he learns they are there). */
+  brushes: { tick: number; wisp: number; x: number; y: number }[] = [];
+  /**
+   * Holding two at once (the flashback's trial, Ladi 30 Nov: "she can hold up to 2 pulls simultaneously"): a player id
+   * to a second wisp, touched on each tick she touches her staff's own, as a normal pull from where she stands. Set by
+   * the room; dropped when it goes out of reach, and moved up to her staff when the first one banks.
+   */
+  twin = new Map<number, number>();
+  /** A story run's own rule for what a pull reaches, in place of the square (run 10: from the rail, everything out over it). */
+  reachRule: ((p: Lamplighter, w: Wisp) => boolean) | null = null;
+  /** Ticks a banked wisp stays gone before it comes back (0: straight back, as in a match). */
+  respawnPause = 0;
+  /** Banked wisps that are gone for now, and the tick each comes back. They wait, unseen, on the rim. */
+  away = new Map<number, number>();
+  /**
+   * Story: a player whose pulls run faster, by this factor (1.5: an extra tile every other tick).
+   * Only a held wisp being pulled toward its target hurries.
+   */
+  pullBoost = new Map<number, number>();
+  /**
+   * The laws of water (gameplay thread's events doc, agreed by Ladi 23 Nov), in the story runs:
+   * 1. Only a water light can pull or push a wisp that is over water; anyone else slips (the grey beam).
+   * 2. A pull without a water light can't carry a wisp onto water: it stops at the bank, on land.
+   * 3. While the water light holds a wisp over water, her partner can pull it too (a team pull).
+   * 4. Story runs only (waterLawHere); practice keeps the old behaviour.
+   * Switch: "all" water, "deep" only (the ≈ tiles), or "off".
+   */
+  static waterLaw: "all" | "deep" | "off" = "all";
+  /** Extend the laws to every board, practice too. */
+  static waterLawEverywhere = false;
+  waterLawHere = false;
+  /** Who carries a water light (Lumi): she holds on any water. The tide puller always does too. */
+  waterLight: number | null = null;
+  private hasLight(id: number | null | undefined) {
+    return id != null && (id === this.waterLight || id === this.tidePuller);
+  }
+  private lawOn() {
+    return Game.waterLaw !== "off" && (this.waterLawHere || Game.waterLawEverywhere);
+  }
+  /** Whether water at `at` is the kind the law covers. */
+  lawWater(at: Pt) {
+    return this.lawOn() && this.board.tile(at) === Tile.Water && (Game.waterLaw === "all" || this.board.isDeep(at));
+  }
+  /** Whether this lamplighter's staff slips on a wisp at `at` (no water light, over water). */
+  slipsAt(id: number, at: Pt) {
+    return !this.hasLight(id) && this.lawWater(at);
+  }
+  /** Ticks on which a pull without a light was stopped at the bank (for the story runs' lines). */
+  bankStops: { tick: number; player: number; wisp: number; water: Pt }[] = [];
+  /** The laws of water, law 5: moving water (tide or current) carries a loose wisp about its pool but
+   *  never puts it ashore; it stops at the water's edge. On in the story runs that set it (run 4);
+   *  every board once the water laws are settled. */
+  tideStaysWet = false;
+  /** A walker whose stride is scaled (tiles a tick times this), for the walkable map's speed trial. */
+  stride = new Map<number, number>();
+  private strideOwed = new Map<number, number>();
+  /** Story: where a wisp comes back, if not the usual spawn (called after it's placed). */
+  onReturn: ((w: Wisp) => void) | null = null;
+  /**
+   * Story runs: the player whose pull is a tide pull (Lumi). When she takes hold of a wisp on
+   * water, every loose wisp on that pool drifts a tile a tick toward her for as long as she holds.
+   */
+  tidePuller: number | null = null;
+  /** Story (the Cove): her pull draws only the loose wisps within this many tiles of her; null draws the whole pool. */
+  tideDraw: number | null = null;
+  /** Story (the Cove): the tide comes in over the flats (Shrine.tidal), or goes out and leaves them wet stone. `only`: just these of them (Tidepool Steps, a step at a time). */
+  setTide(isIn: boolean, only?: Iterable<number>) {
+    for (const i of only ?? this.shrine.tidal ?? []) this.board.tiles[i] = isIn ? Tile.Water : Tile.Floor;
+    this.pools = null;
+    this.board.version++;
+  }
+  /** Each water tile's pool (its connected stretch of water), worked out when first needed. */
+  private pools: Int32Array | null = null;
+  /** The wisp the tide puller took hold of on water, and its pool, while she holds it. */
+  private tideHold: { wisp: number; pool: number } | null = null;
+  /** This tick's tide-pull steps, by wisp. */
+  private drift = new Map<number, Pt>();
+  /** How many wisps the tide puller's pull moved this tick (story: noticing it). */
+  get drifting() {
+    return this.drift.size;
+  }
   // Power-ups (only used when opts.powerups is on).
   tokens: Token[] = [];
   walls: PlacedWall[] = [];
@@ -1217,6 +1532,10 @@ export class Game {
   private goldOf: (number | null)[] = [null, null, null, null];
   private goldNext: number[] = [];
   fists: Fist[] = [];
+  /** Sluice gates: the channels, what each end's wheel is set to, and who is riding a wave (the tiles they have left to go). */
+  sluice: SluiceLayout | null = null;
+  sluiceEnds: SluiceEnd[] = [];
+  private rides = new Map<number, Pt[]>();
   /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
   darkAt = 0;
   darkUntil = 0;
@@ -1225,7 +1544,8 @@ export class Game {
     readonly shrine: Shrine,
     roster: JoinSpec[],
     seed: number,
-    wispsPerGuild = shrine.wisps || WISPS_PER_GUILD,
+    /** Wisps for every guild, or one count per guild (a story run can leave a guild with none). */
+    wispsPerGuild: number | readonly number[] = shrine.wisps || WISPS_PER_GUILD,
     readonly opts: GameOptions = {},
   ) {
     const gm = shrine.gimmicks ?? {};
@@ -1240,10 +1560,18 @@ export class Game {
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || gm.sluice || moss || gm.maze || this.opts.powerups || shrine.tidal ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
+    this.board.glide = shrine.board.glide;
+    this.board.beds = shrine.board.beds;
+    this.board.torches = shrine.board.torches;
+    if (shrine.tidal) (this.board.deep = shrine.board.deep), (this.board.frame = shrine.board.frame), (this.board.phoneSpan = shrine.board.phoneSpan);
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
+    if (gm.sluice) {
+      this.sluice = sluiceLayout(shrine.board, gm.sluice);
+      this.sluiceEnds = newSluice(gm.sluice);
+    }
     if (gm.lanterns) {
       // Every lantern starts lit, so the first crossing is there to be seen.
       this.lanterns = lanternLayout(shrine.board).map((l) => ({ ...l, until: LANTERN_BURN }));
@@ -1274,6 +1602,8 @@ export class Game {
       this.bridges = bridgeLayout(shrine.board);
       this.setBridges();
     }
+    if (gm.stags) this.stags = gm.stags.course.starts.map((i) => ({ i, line: [] }));
+    if (gm.sandbars) this.floats = floatSpots(shrine.board);
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gm.steam) {
@@ -1287,13 +1617,16 @@ export class Game {
         const p = pt(i % this.board.width, Math.floor(i / this.board.width));
         this.gates.push({ p, dx: p.x - c.x, dy: p.y - c.y });
       });
+      if (gm.plateShuts) for (const a of plateArches(gm.plateShuts)) this.waysIn.push({ p: pt(c.x + a.dx, c.y + a.dy), beside: a.beside, shut: false });
       this.setGates();
     }
+    this.blowholes = blowholesOf(shrine);
     this.rng = new Rng(seed);
     this.scores = Array<number>(this.teams).fill(0);
     const used = new Set<string>();
     for (let g = 0 as Guild; g < this.teams; g = (g + 1) as Guild) {
-      for (let i = 0; i < wispsPerGuild; i++) {
+      const n = typeof wispsPerGuild === "number" ? wispsPerGuild : (wispsPerGuild[g] ?? 0);
+      for (let i = 0; i < n; i++) {
         const w: Wisp = {
           id: this.wisps.length,
           guild: g,
@@ -1408,10 +1741,15 @@ export class Game {
     return this.shrine.teams;
   }
 
+  /** How many ticks this round lasts. */
+  get roundTicks() {
+    return this.opts.roundTicks ?? ROUND_TICKS;
+  }
+
   get finished() {
     if (this.opts.target && this.scores.some((s) => s >= this.opts.target!)) return true;
     if (this.opts.lastLight && this.teams > 1 && this.flames.filter((f) => f > 0).length <= 1) return true;
-    return this.tick >= (this.opts.roundTicks ?? ROUND_TICKS);
+    return this.tick >= this.roundTicks;
   }
 
   /** Queue a command for the next tick. A later command in the same tick replaces the action. */
@@ -1431,10 +1769,58 @@ export class Game {
     for (const w of this.wisps) if (w.holder === playerId) w.holder = null;
   }
 
+  /** Is this in the air, thrown by a blowhole? */
+  aloft(o: { flight?: Flight | null }) {
+    return !!o.flight && this.tick - o.flight.at < BLOW_FLIGHT;
+  }
+
+  /**
+   * The blowholes due on this tick throw everyone and every wisp on them, tile for tile, to their landing spots.
+   * A wisp leaves every staff's grip. A frozen one is stuck fast, and stays.
+   */
+  private blow() {
+    const { every } = this.shrine.gimmicks.blowholes!;
+    for (const h of this.blowholes) {
+      if (blowIn(this.tick, every, h.phase) !== 0) continue;
+      const land = (p: Pt) => pt(p.x + h.to.x - h.pos.x, p.y + h.to.y - h.pos.y);
+      for (const p of this.players) {
+        if (cheb(p.pos, h.pos) > 1 || this.aloft(p)) continue;
+        p.flight = { from: p.pos, at: this.tick };
+        p.pos = land(p.pos);
+        p.action = { kind: "idle" };
+        p.second = null;
+        p.path = [];
+        p.pathGoal = null;
+      }
+      for (const w of this.wisps) {
+        if (cheb(w.pos, h.pos) > 1 || w.frozen > this.tick || this.aloft(w)) continue;
+        w.flight = { from: w.pos, at: this.tick };
+        w.pos = land(w.pos);
+        w.target = null;
+        w.skate = null;
+        w.glide = 0;
+        w.climb = null;
+        w.touched = false;
+        this.letGo(w);
+      }
+    }
+  }
+
+  /** Where something in the air is drawn this tick: from, to, and how much of the throw is behind it. Null on the ground. */
+  private flightView(o: { pos: Pt; flight?: Flight | null }) {
+    if (!this.aloft(o)) return null;
+    const f = o.flight!, k = this.tick - f.at;
+    const on = (n: number) => pt(Math.round(f.from.x + ((o.pos.x - f.from.x) * n) / BLOW_FLIGHT), Math.round(f.from.y + ((o.pos.y - f.from.y) * n) / BLOW_FLIGHT));
+    const a = on(k), z = on(k + 1);
+    return { x: z.x, y: z.y, px: a.x, py: a.y, fly: [k, BLOW_FLIGHT] as [number, number] };
+  }
+
   step() {
     if (this.finished) return;
     this.tick++;
     this.banks = [];
+    this.bankStops = [];
+    this.brushes = [];
     this.harvestBanked = [];
     this.ferryPaid = [];
     this.harvestStolen = [];
@@ -1449,11 +1835,13 @@ export class Game {
     else if (this.opts.golden) (this.opts.harvest ? this.harvestGold() : this.goldTick());
     this.goldLoose();
     const g = this.shrine.gimmicks;
-    if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
+    // (The castle looks every tick, so a gate held up by someone standing in it drops as soon as they step out.)
+    if ((g?.portcullis && (g.castle || this.tick % g.portcullis === 0)) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
     if (g?.mist) this.setMist();
     if (this.bridges && g?.turntable && this.tick % g.turntable === 0) this.turnWheel();
     if (this.bridges) this.setBridges();
     if (g?.steam) this.setSteam();
+    if (this.sluice) this.runSluice();
     if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
@@ -1468,7 +1856,18 @@ export class Game {
         this.letGo(w);
       }
     }
+    this.drift.clear();
+    if (this.tidePuller !== null) this.tidePull();
+    this.stringEvents = [];
+    const head = this.string.length ? this.wisps[this.string[0]!] : undefined;
+    // Pulled last tick by the storm light, or already riding in on the rim behind such a pull.
+    this.stringLive = !!head && ((head.touched && head.holder === this.stormLight) || (this.stringLive && this.board.inBankZone(head.pos)));
+    if (this.blowholes.length) this.blow();
+    if (this.rushUntil && this.tick >= this.rushUntil) this.stonesLit = this.rushUntil = 0;
     for (const w of this.wisps) this.stepWisp(w);
+    if (this.string.length) this.stepString();
+    if (this.flame !== null) this.stepLight();
+    if (this.rushCalls) this.callWisps();
     if (this.opts.bonfire) this.bonfireTick();
     if (this.opts.lastLight) this.burnFlames();
     if (this.opts.powerups) {
@@ -1478,9 +1877,11 @@ export class Game {
     this.goldRace();
     for (const p of this.players) this.stepPlayer(p);
     for (const w of this.wisps) w.goldFirst = undefined;
+    if (g?.sandbars) this.tideTick(g.sandbars);
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
     for (const cv of this.caravans) this.caravanTick(cv);
+    if (g?.stags) this.stagTick(g.stags);
     if (g?.nightfall) this.nightTick();
     if (g?.thinIce) this.iceTick();
     if (this.stones.size || this.escapes.size) this.stoneTick();
@@ -1502,18 +1903,222 @@ export class Game {
       this.stepEyes();
       // An offspring that moved next to a lantern bug breaks it too.
       const awake = this.eyes.filter((e) => this.tick >= e.wakeAt);
-      if (awake.length) this.bugs = this.bugs.filter((b) => !awake.some((e) => cheb(e.pos, b.pos) <= 1));
+      const caught = this.bugs.filter((b) => awake.some((e) => cheb(e.pos, b.pos) <= 1));
+      if (caught.length) this.bugs = this.bugs.filter((b) => !caught.includes(b));
+      for (const b of caught) if (b.carrying) this.dropped(b);
       this.warmUp();
     }
+    if (this.fallRate > 0) this.stepFall();
   }
 
   // ---------------------------------------------------------------- wisps
+
+  /** The falling law: untouched wisps lose height, a staff lifts them, and one that reaches the ground is gone. */
+  private stepFall() {
+    this.falls = [];
+    const now = new Set<number>();
+    for (const w of this.wisps) {
+      if (this.away.has(w.id)) {
+        this.height.delete(w.id);
+        continue;
+      }
+      const h = this.height.get(w.id) ?? 100;
+      if (w.touched && w.id !== this.pastSaving) {
+        now.add(w.id);
+        this.height.set(w.id, Math.min(100, h + (this.lifted.has(w.id) ? this.liftHold : this.liftTap)));
+        continue;
+      }
+      // Riding in on the rim: as good as banked.
+      if (this.board.inBankZone(w.pos) && w.id !== this.pastSaving) continue;
+      const to = h - this.fallRate;
+      if (to > 0) {
+        this.height.set(w.id, to);
+        continue;
+      }
+      this.height.delete(w.id);
+      this.falls.push({ tick: this.tick, wisp: w.id, x: w.pos.x, y: w.pos.y, well: this.board.tile(w.pos) === Tile.Well });
+      this.letGo(w);
+      w.holder = null;
+      w.target = null;
+      w.skate = null;
+      this.away.set(w.id, this.tick + Math.max(1, this.outPause));
+    }
+    this.lifted = now;
+  }
+
+  /** The light law: the flame drains, and wisps left outside its light dim and go out. */
+  private stepLight() {
+    this.outs = [];
+    this.flame = Math.max(Math.min(this.flame!, this.flameFloor), this.flame! - this.flameDrain);
+    if (this.dimTicks <= 0) return void this.dark.clear();
+    const lit = this.cloudAt ?? lightRadius(this.flame), c = this.board.center;
+    for (const w of this.wisps) {
+      if (this.away.has(w.id) || (this.rootedLit && this.rooted.has(w.id)) || Math.hypot(w.pos.x - c.x, w.pos.y - c.y) <= lit) {
+        this.dark.delete(w.id);
+        continue;
+      }
+      // A staff on it brings its light back: it starts again from nothing when he lets go.
+      if (w.touched || this.players.some((p) => p.beam === w.id)) {
+        this.dark.delete(w.id);
+        continue;
+      }
+      const n = (this.dark.get(w.id) ?? 0) + 1;
+      if (n < this.dimTicks) {
+        this.dark.set(w.id, n);
+        continue;
+      }
+      // Out: a fade, and it is gone. It comes back as a new wisp would.
+      this.dark.delete(w.id);
+      this.outs.push({ tick: this.tick, wisp: w.id });
+      this.letGo(w);
+      w.holder = null;
+      w.target = null;
+      w.skate = null;
+      this.rooted.delete(w.id);
+      this.string = this.string.filter((id) => id !== w.id);
+      this.away.set(w.id, this.tick + Math.max(1, this.outPause));
+    }
+  }
+
+  /**
+   * The tide puller took hold of a wisp on water: for as long as she holds it, the loose wisps on
+   * that pool drift to her (even once the one she holds has left the water).
+   */
+  private tidePull() {
+    const p = this.players.find((q) => q.id === this.tidePuller);
+    const held = p?.beam != null ? this.wisps[p.beam] : undefined;
+    if (!p || !held || !held.touched) {
+      this.tideHold = null;
+      return;
+    }
+    if (this.tideHold?.wisp !== held.id) this.tideHold = this.board.tile(held.pos) === Tile.Water ? { wisp: held.id, pool: this.poolOf(held.pos) } : null;
+    if (!this.tideHold) return;
+    const pool = this.tideHold.pool;
+    for (const w of this.wisps) {
+      if (w === held || w.touched || w.target || w.skate || this.board.inBankZone(w.pos)) continue;
+      if (this.board.tile(w.pos) !== Tile.Water || this.poolOf(w.pos) !== pool) continue;
+      if (this.tideDraw !== null && cheb(w.pos, p.pos) > this.tideDraw) continue;
+      const to = this.tideStep(w.pos, p.pos);
+      if (!to) continue;
+      // Moving water and her pull add up (laws of water, 6): with the flow she draws them two tiles
+      // a tick; against it, they barely move; across it, as usual. The flow is the tide (toward the
+      // brazier while it comes in, away while it goes out) or the current (round the brazier).
+      const flow = this.flowAt(w.pos);
+      let at = to;
+      if (flow) {
+        const along = (to.x - w.pos.x) * flow.x + (to.y - w.pos.y) * flow.y;
+        if (along > 0) {
+          const more = this.tideStep(to, p.pos, w);
+          if (more && this.board.tile(more) === Tile.Water) at = more;
+        } else if (along < 0 && this.tick % TIDE_AGAINST !== 0) continue;
+      }
+      this.drift.set(w.id, at);
+    }
+  }
+
+  /** Which way the water runs at `at` this tick (a unit step), or null where it's still. The same
+   *  directions the loose-wisp drift uses. */
+  private flowAt(at: Pt): Pt | null {
+    const { tide, current } = this.shrine.gimmicks;
+    if (!tide && !current) return null;
+    const c = this.board.center;
+    if (tide) {
+      const dir = tideIn(this.tick, tide) ? 1 : -1;
+      return pt(dir * sign(c.x - at.x), dir * sign(c.y - at.y));
+    }
+    const ox = at.x - c.x, oy = at.y - c.y;
+    return Math.abs(oy) >= Math.abs(ox) ? pt(-sign(oy), 0) : pt(0, sign(ox));
+  }
+
+  /** One tile from `from` toward the tide puller at `to`, over open water or ground, or null. */
+  private tideStep(from: Pt, to: Pt, self?: Wisp): Pt | null {
+    const mv = wispMove(this.board, from, sign(to.x - from.x), sign(to.y - from.y), Math.abs(to.x - from.x), Math.abs(to.y - from.y));
+    if (!mv || mv.bounce) return null;
+    const at = pt(from.x + mv.step[0], from.y + mv.step[1]);
+    if (samePt(at, to) || this.wisps.some((o) => o !== self && !samePt(o.pos, from) && samePt(o.pos, at))) return null;
+    return at;
+  }
+
+  /** Story: moss laid by the run (a thicket), as if it had grown there. */
+  addMoss(at: Pt) {
+    const i = at.y * this.board.width + at.x;
+    if (this.board.tile(at) !== Tile.Floor) return;
+    this.board.tiles[i] = Tile.Moss;
+    this.mossHp.set(i, MOSS_HP);
+    this.board.version++;
+  }
+
+  /** Story: one tear at the tuft on this tile (a partner clearing the way), as a tap would. */
+  tearMoss(at: Pt) {
+    const i = at.y * this.board.width + at.x;
+    const hp = this.mossHp.get(i);
+    if (hp === undefined) return false;
+    if (hp > 1) this.mossHp.set(i, hp - 1);
+    else {
+      this.mossHp.delete(i);
+      this.board.tiles[i] = Tile.Floor;
+      this.board.version++;
+    }
+    return true;
+  }
+
+  private poolOf(at: Pt) {
+    if (!this.pools) {
+      const W = this.board.width, H = this.board.height;
+      const pools = new Int32Array(W * H).fill(-1);
+      let n = 0;
+      for (let i = 0; i < W * H; i++) {
+        if (pools[i] !== -1 || this.board.tiles[i] !== Tile.Water) continue;
+        const q = [i];
+        pools[i] = n;
+        for (let k = 0; k < q.length; k++) {
+          const x = q[k]! % W, y = Math.floor(q[k]! / W);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+            const j = ny * W + nx;
+            if (pools[j] === -1 && this.board.tiles[j] === Tile.Water) {
+              pools[j] = n;
+              q.push(j);
+            }
+          }
+        }
+        n++;
+      }
+      this.pools = pools;
+    }
+    return this.pools[at.y * this.board.width + at.x]!;
+  }
 
   private stepWisp(w: Wisp) {
     // Touched last tick: a staff is still on it, and a pull beats the ice.
     const held = w.touched;
     w.touched = false;
     w.prev = w.pos;
+    // Sent home by a push and let go: it goes on as far as a plain push would, then stops.
+    const hm = this.homing.get(w.id);
+    if (hm) {
+      hm.free = held ? 0 : (hm.free ?? 0) + 1;
+      if (hm.free >= PUSH_FREE) {
+        this.homing.delete(w.id);
+        if (w.target && samePt(w.target, this.board.center)) w.target = null;
+      }
+    }
+    if (this.rooted.has(w.id)) {
+      w.target = null;
+      return;
+    }
+    const back = this.away.get(w.id);
+    if (back !== undefined) {
+      w.target = null;
+      if (this.tick < back) return;
+      this.away.delete(w.id);
+      this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+      w.prev = w.pos;
+      this.onReturn?.(w);
+      return;
+    }
+    if (this.aloft(w)) return;
     if (this.opts.bonfire) {
       // A wisp parked and left alone drifts home, so nobody can stock every hearth ahead of the fire.
       if (held || w.holder !== null) {
@@ -1536,23 +2141,66 @@ export class Game {
       if (this.harvestBank(w)) return;
     } else if (this.board.inBankZone(w.pos) && !this.opts.bonfire) {
       w.target = null;
+      this.homing.delete(w.id);
+      if (this.noBank.has(w.id)) {
+        w.rimTicks = 0;
+        return;
+      }
       w.rimTicks++;
       // Nobody can keep tugging a wisp that's already on the rim.
       if (w.rimTicks >= 1) this.letGo(w);
       if (w.rimTicks >= BANK_TICKS) {
         this.bankWisp(w);
         if (this.opts.powerups) this.chainScored(w);
-        this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+        if (this.flame !== null) this.flame = Math.min(100, this.flame + this.flameFeed);
+        this.dark.delete(w.id);
+        // Banked: it leaves the string, and the one behind it moves up.
+        this.string = this.string.filter((id) => id !== w.id);
+        if (this.respawnPause > 0) {
+          w.rimTicks = 0;
+          this.away.set(w.id, this.tick + this.respawnPause);
+          return;
+        }
+        this.comeBack(w);
         w.prev = w.pos;
+        this.onReturn?.(w);
       }
+      return;
+    }
+    // Past saving: no staff moves it. It goes down where it hangs.
+    if (w.id === this.pastSaving) {
+      w.target = null;
+      w.skate = null;
+      return;
+    }
+    // Strung behind a moving head: it follows the wisp in front (stepString), whatever it was doing.
+    if (this.stringLive && this.string.indexOf(w.id) > 0) {
+      w.target = null;
+      w.skate = null;
+      return;
+    }
+    if (this.slideHome && this.board.tile(w.pos) === Tile.Rime) {
+      // On the glass: it knows the way. Whoever had it has let go.
+      this.letGo(w);
+      w.holder = null;
+      w.target = null;
+      const c = this.board.center;
+      w.skate = pt(sign(c.x - w.pos.x), sign(c.y - w.pos.y));
+      this.moveWisp(w, false);
       return;
     }
     if (held) {
       w.glide = 0;
       w.relay = 0;
     }
-    // Left resting on a sun glyph: it's relayed in, two tiles a tick, the short way round.
-    if (this.flow && !held && !w.relay && !w.target && !w.skate && this.board.tile(w.pos) === Tile.Glyph) w.relay = this.shrine.gimmicks.glyphs! - 2;
+    const tide = this.drift.get(w.id);
+    if (tide) {
+      w.pos = tide;
+      return;
+    }
+    const borne = !held && this.borne(w);
+    // Left resting on a sun glyph (a lantern bug flies its orb over them): it's relayed in, two tiles a tick, the short way round.
+    if (this.flow && !held && !borne && !w.relay && !w.target && !w.skate && this.board.tile(w.pos) === Tile.Glyph) w.relay = this.shrine.gimmicks.glyphs! - 2;
     if (w.relay > 0 && !held) {
       for (let k = 0; k < 2 && w.relay > 0; k++) {
         const from = w.pos;
@@ -1572,7 +2220,7 @@ export class Game {
       // Linked in a static chain: it moves with the wisp ahead (see chainPass).
       if (w.lead !== null && !held) return;
       // Carried by a lantern bug: it goes where the bug goes (see stepBugs).
-      if (!held && this.bugs.some((b) => b.carrying && b.wisp === w.id)) return;
+      if (borne) return;
       // A chain-mate scored: it drifts in a tile a tick.
       if (w.drift && !held && !w.target) {
         const next = this.drainStep(w);
@@ -1588,8 +2236,53 @@ export class Game {
       if (w.solar > this.tick) this.shatterAhead(w);
     }
     this.moveWisp(w, held);
+    const boost = held && w.holder !== null ? this.pullBoost.get(w.holder) : undefined;
+    if (boost && boost > 1 && w.target && !this.board.inBankZone(w.pos)) {
+      const f = boost - 1;
+      if (Math.floor(this.tick * f) > Math.floor((this.tick - 1) * f)) this.moveWisp(w, held);
+    }
     // Petal beds hurry a moving wisp: a second step this tick.
     if (this.board.tile(w.pos) === Tile.Bloom && !samePt(w.pos, w.prev) && (w.target || w.skate) && !this.board.inBankZone(w.pos)) this.moveWisp(w, held);
+  }
+
+  /**
+   * The string, after the wisps have moved: each follower steps toward the wisp in front of it
+   * while the head is pulled, then any link that is too long or can't see breaks.
+   */
+  private stepString() {
+    const at = (i: number) => this.wisps[this.string[i]!]!;
+    if (this.stringLive)
+      for (let i = 1; i < this.string.length; i++) {
+        const w = at(i), front = at(i - 1);
+        if (this.board.inBankZone(w.pos) || this.away.has(w.id) || this.rooted.has(w.id)) continue;
+        // They close right up behind a wisp that has reached the rim.
+        if (cheb(w.pos, front.pos) > (this.board.inBankZone(front.pos) ? 1 : this.stringGap)) this.stringStep(w, front.pos);
+      }
+    for (let i = 1; i < this.string.length; i++) {
+      const w = at(i), front = at(i - 1);
+      if (cheb(w.pos, front.pos) <= this.stringLink && this.board.canSee(w.pos, front.pos)) continue;
+      for (const id of this.string.slice(i)) this.stringEvents.push({ kind: "break", wisp: id });
+      this.string.length = i;
+      break;
+    }
+  }
+
+  /**
+   * One step of a strung follower toward the wisp in front. Today it steps like any wisp: walls
+   * and the sky's edge stop it, and so does water without a light. (Run 9 means to pull a string
+   * across gaps: the exemption would go here, by stepping with its own mover instead of
+   * Mover.Wisp, since nothing else moves a follower while the string is live.)
+   */
+  private stringStep(w: Wisp, to: Pt) {
+    const dx = to.x - w.pos.x, dy = to.y - w.pos.y;
+    const s = slideStep(this.board, w.pos, sign(dx), sign(dy), Math.abs(dx), Math.abs(dy), Mover.Wisp);
+    if (!s) return;
+    const next = pt(w.pos.x + s[0], w.pos.y + s[1]);
+    if (isCrystal(this.board.tile(next))) return;
+    if (this.lawWater(next) && !this.lawWater(w.pos) && !this.hasLight(this.stormLight)) return;
+    const from = w.pos;
+    w.pos = next;
+    this.afterStep(w, from);
   }
 
   /** One tile of a wisp's travel this tick: its pull, its skate or crystal flight, or the tide. */
@@ -1648,24 +2341,29 @@ export class Game {
     if (!w.target || samePt(w.target, w.pos)) {
       w.target = null;
       // Loose on a pool when the tide runs: it drifts a tile in or out.
-      const { tide, current } = this.shrine.gimmicks;
-      if ((tide || current) && !held && this.board.tile(w.pos) === Tile.Water) {
+      const { tide } = this.shrine.gimmicks;
+      if (tide && !held && this.board.tile(w.pos) === Tile.Water) {
         const c = this.board.center;
-        const dir = tide && tideIn(this.tick, tide) ? 1 : -1;
-        // The tide runs in or out; a stream runs clockwise round the brazier (y grows south).
-        // The stream steps along one axis, the tangent of whichever side of the brazier it is on.
-        const ox = w.pos.x - c.x, oy = w.pos.y - c.y;
-        const northSouth = Math.abs(oy) >= Math.abs(ox);
-        const tx = tide ? dir * sign(c.x - w.pos.x) : northSouth ? -sign(oy) : 0;
-        const ty = tide ? dir * sign(c.y - w.pos.y) : northSouth ? 0 : sign(ox);
+        const dir = tideIn(this.tick, tide) ? 1 : -1;
+        const tx = dir * sign(c.x - w.pos.x), ty = dir * sign(c.y - w.pos.y);
         const mv = (tx || ty) && wispMove(this.board, w.pos, tx, ty, Math.abs(c.x - w.pos.x), Math.abs(c.y - w.pos.y));
-        if (mv && !mv.bounce) w.pos = pt(w.pos.x + mv.step[0], w.pos.y + mv.step[1]);
+        const to = mv && !mv.bounce ? pt(w.pos.x + mv.step[0], w.pos.y + mv.step[1]) : null;
+        if (to && !(this.tideStaysWet && this.board.tile(to) !== Tile.Water)) w.pos = to;
       }
       return;
     }
     w.skate = null;
-    const mv = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
+    // Sent home by a push (run 1): it arcs in to the fire, round anything in its way.
+    const hm = samePt(w.target, this.board.center) ? this.homing.get(w.id) : undefined;
+    const home = hm && this.stepHome(w, hm);
+    const mv = hm ? (home ? { step: home, bounce: null } : null) : wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
     if (!mv) {
+      // A pull stopped dead by a stone's corner: with the tell on, his staff slips (the water law's grey beam) until he
+      // reaches again, rather than holding a light that never moves (the gameplay thread, run 6 bots, 1 Dec).
+      if (this.blockTell && w.holder !== null) {
+        const p = this.players.find((q) => q.id === w.holder);
+        if (p && p.mode === "pull" && p.action.kind === "staff" && p.action.wisp === w.id) p.slipped = true;
+      }
       w.target = null;
       return;
     }
@@ -1679,10 +2377,17 @@ export class Game {
       return;
     }
     const [dx, dy] = mv.step;
+    // Law 2: a pull or fling without a water light stops at the bank instead of going out on the water.
+    const next = pt(w.pos.x + dx, w.pos.y + dy);
+    if (this.lawWater(next) && !this.lawWater(w.pos) && !this.hasLight(w.holder) && !w.pullers.some((id) => this.hasLight(id))) {
+      w.target = null;
+      if (w.holder != null) this.bankStops.push({ tick: this.tick, player: w.holder, wisp: w.id, water: next });
+      return;
+    }
     // Gravity: the tile that climbs a ledge takes two ticks, and a wisp coming down one runs a tile further.
-    const rise = this.board.level(pt(w.pos.x + dx, w.pos.y + dy)) - this.board.level(w.pos);
+    const rise = this.board.level(next) - this.board.level(w.pos);
     if (rise > 0 && !(w.climb && w.climb.x === w.pos.x + dx && w.climb.y === w.pos.y + dy)) {
-      w.climb = pt(w.pos.x + dx, w.pos.y + dy);
+      w.climb = next;
       return;
     }
     w.climb = null;
@@ -1696,13 +2401,19 @@ export class Game {
     if (isSlick(this.board.tile(w.pos)) && !this.board.inBankZone(w.pos)) w.skate = pt(dx, dy);
   }
 
+  /** The last tick each quarter's gates stay open, where slabs hold them a while (see Gimmicks.plateHold). */
+  private plateUntil = new Map<string, number>();
+
   /**
    * Open and shut the gates for this tick: by the clock (portcullises) or by who stands on the
    * pressure plates. Shut, a gate is wall, but it never drops on a wisp or a lamplighter in it.
    */
   private setGates() {
     const { portcullis, plates, sideDoors, gateTurns } = this.shrine.gimmicks;
-    const held = plates ? platesHeld(this.board, this.players) : null;
+    const now = plates ? platesHeld(this.board, this.players) : null;
+    const hold = this.shrine.gimmicks.plateHold ?? 0;
+    if (now) for (const q of now) this.plateUntil.set(q, this.tick + hold);
+    const held = now && hold ? new Set([...this.plateUntil].filter(([, t]) => t >= this.tick).map(([q]) => q)) : now;
     let changed = false;
     for (const g of this.gates) {
       const i = g.p.y * this.board.width + g.p.x;
@@ -1714,7 +2425,82 @@ export class Game {
         changed = true;
       }
     }
+    for (const a of this.waysIn) {
+      const i = a.p.y * this.board.width + a.p.x, shut = a.beside.some((q) => held!.has(q));
+      if (shut === a.shut) continue;
+      if (shut && (this.board.tiles[i] !== Tile.Floor || this.wisps.some((w) => samePt(w.pos, a.p)) || this.players.some((p) => samePt(p.pos, a.p)))) continue;
+      a.shut = shut;
+      this.board.tiles[i] = shut ? Tile.Wall : Tile.Floor;
+      changed = true;
+    }
     if (changed) this.board.version++;
+  }
+
+  /** Move the water a tick on down the channels. Anyone its front reaches rides it to the pool. */
+  private runSluice() {
+    const lay = this.sluice!, b = this.board, W = b.width, { wave } = this.shrine.gimmicks.sluice!;
+    let changed = false;
+    for (const t of lay.tiles.values()) {
+      const tile = sluiceTile(sluiceWet(t, this.sluiceEnds, this.tick, wave));
+      if (b.tiles[t.i] === tile) continue;
+      b.tiles[t.i] = tile;
+      changed = true;
+    }
+    if (!changed) return;
+    b.version++;
+    for (const p of this.players) {
+      const t = lay.tiles.get(p.pos.y * W + p.pos.x);
+      if (!t || this.rides.has(p.id) || b.tile(p.pos) !== Tile.Water) continue;
+      const way: Pt[] = [];
+      for (let at = this.downstream(p.pos); at && lay.tiles.has(at.y * W + at.x); at = this.downstream(at)) way.push(at);
+      way.push(lay.banks[t.end]![t.side]!);
+      this.rides.set(p.id, way);
+    }
+  }
+
+  /** The next tile down a channel from p: one nearer the pool, straight on if it can be. Null off the channels. */
+  private downstream(p: Pt): Pt | null {
+    const lay = this.sluice!, W = this.board.width, t = lay.tiles.get(p.y * W + p.x);
+    if (!t) return null;
+    const c = this.board.center;
+    let best: Pt | null = null, score = Infinity;
+    for (const d of DIRS) {
+      const n = pt(p.x + d.x, p.y + d.y), q = lay.tiles.get(n.y * W + n.x);
+      const next = t.left === 0 ? this.board.inBankZone(n) : q && q.end === t.end && q.side === t.side && q.left < t.left;
+      if (!next || !this.board.canStep(p, d.x, d.y, Mover.Wisp)) continue;
+      const s = Math.hypot(n.x - c.x, n.y - c.y);
+      if (s < score) [score, best] = [s, n];
+    }
+    return best;
+  }
+
+  /**
+   * The way on foot from `from` to `to`, going by where the water will lie once any wave has run its course. By the
+   * water as it is this tick, someone crossing a footbridge would set off for a shore their own wheel is cutting off,
+   * turn back over the wheel, and so on for ever.
+   */
+  private sluiceWay(from: Pt, to: Pt): Pt[] {
+    const b = this.board, tiles = b.tiles.slice();
+    for (const t of this.sluice!.tiles.values()) tiles[t.i] = sluiceTile(this.sluiceEnds[t.end]!.open === t.side);
+    const settled = new Board(b.width, b.height, tiles);
+    settled.beds = b.beds;
+    settled.torches = b.torches;
+    const way = settled.walkPath(from, to), end = way.at(-1);
+    return end && samePt(end, to) ? way : b.walkPath(from, to);
+  }
+
+  /** Someone has run onto p: if it is a wheel that will turn, that end's water changes channels. Says whether one did. */
+  private tryWheel(p: Pt): boolean {
+    let turned = false;
+    this.sluice!.wheels.forEach((at, end) => {
+      const e = this.sluiceEnds[end]!;
+      if (!samePt(at, p) || this.tick < e.free) return;
+      e.open = 1 - e.open;
+      e.turned = this.tick;
+      e.free = this.tick + this.shrine.gimmicks.sluice!.lock;
+      turned = true;
+    });
+    return turned;
   }
 
   /**
@@ -1822,6 +2608,33 @@ export class Game {
       changed = true;
     }
     if (changed) b.version++;
+  }
+
+  /** Each sandbar tile, and the dry tile the water floats you to from it. */
+  private floats = new Map<number, Pt>();
+
+  /** The sandbars flood or dry out. It comes after everyone has moved, so whoever is still on one is caught and floats off. */
+  private tideTick(s: { low: number; high: number }) {
+    const high = sandbarsFlooded(this.tick, s);
+    if (high === sandbarsFlooded(this.tick - 1, s)) return;
+    const b = this.board, W = b.width, now = high ? Tile.Water : Tile.Sandbar;
+    for (const i of this.floats.keys()) {
+      // Under an Earth Wall the ground changes all the same.
+      const wall = this.walls.find((w) => w.y * W + w.x === i);
+      if (wall) wall.under = now;
+      else b.tiles[i] = now;
+    }
+    b.version++;
+    if (!high) return;
+    for (const p of this.players) {
+      const to = this.floats.get(p.pos.y * W + p.pos.x);
+      if (!to) continue;
+      p.pos = to;
+      // Its way on no longer starts under its feet: find it again from here.
+      p.path = [];
+      p.pathGoal = null;
+    }
+    for (const e of this.eyes) e.pos = this.floats.get(e.pos.y * W + e.pos.x) ?? e.pos;
   }
 
   private pairStones() {
@@ -2128,7 +2941,7 @@ export class Game {
     if (changed) this.board.version++;
   }
 
-  /** Lanterns catch from any wisp passing beside them, and their bridges are only there while they burn. */
+  /** Ticks each lantern has catch from any wisp passing beside them, and their bridges are only there while they burn. */
   private lanternTick() {
     const b = this.board;
     const W = b.width;
@@ -2234,9 +3047,13 @@ export class Game {
   /** Every staff on this wisp lets go. */
   private letGo(w: Wisp) {
     for (const p of this.players) {
+      if (this.twin.get(p.id) === w.id) this.twin.delete(p.id);
       if (p.action.kind === "staff" && p.action.wisp === w.id) {
         p.action = { kind: "idle" };
         p.beam = null;
+        // Holding two: the other one is now the staff's own.
+        const other = this.twin.get(p.id);
+        if (other !== undefined) (this.twin.delete(p.id), (p.action = { kind: "staff", wisp: other }));
       }
     }
   }
@@ -2310,6 +3127,11 @@ export class Game {
     }
     if (!short.length) return false;
     const k = short[this.rng.int(short.length)]!;
+    const angle = k < n ? this.angleSpot(taken, (at) => ground(at) === k) : null;
+    if (angle) {
+      this.setWisp(w, angle, taken);
+      return true;
+    }
     const spots = k < n ? this.pointFields[k]! : this.shrine.wispSpawns[w.guild] ?? [];
     const free = spots.filter((s) => !taken.has(key(s)));
     const from = free.length ? free : spots;
@@ -2322,6 +3144,38 @@ export class Game {
     w.grip = Grip.Free;
     taken.add(key(w.pos));
     return true;
+  }
+
+  /** Puts a wisp down, at rest and in nobody's hands. */
+  private setWisp(w: Wisp, at: Pt, taken: Set<string>) {
+    w.pos = at;
+    w.prev = at;
+    w.target = null;
+    w.rimTicks = 0;
+    w.holder = null;
+    w.grip = Grip.Free;
+    taken.add(key(at));
+  }
+
+  /**
+   * A free angle spot for a wisp now and then (ANGLE.share), or null for none this time. In Bonfire it is one by the
+   * hearth where the fire burns, or by the next one when it is about to leave or the first are full, so the spots are
+   * worth something when they fill. `among`: only these.
+   */
+  private angleSpot(taken: Set<string>, among?: (at: Pt) => boolean): Pt | null {
+    const all = this.shrine.angles;
+    // The spots lead to hearths and braziers, which only these two modes light.
+    if (!all?.length || !(this.opts.bonfire || this.opts.harvest) || this.rng.next() >= ANGLE.share) return null;
+    const reach = this.opts.harvest ? HARVEST.bank : BONFIRE.radius;
+    // (A gate, a hedge or a drawbridge may stand differently now: one stand at least has to work as things are.)
+    const free = all.filter((a) => !taken.has(key(a.at)) && (!among || among(a.at)) && a.stands.some((p) => pullsIn(this.board, p, a.at, a.fire, reach)));
+    let from = free;
+    if (this.opts.bonfire && this.bonfireNext) {
+      const by = (h: Pt | null) => (h ? free.filter((a) => samePt(a.fire, h)) : []);
+      const here = this.bonfireMoveIn() > ANGLE.late ? by(this.bonfireAt) : [];
+      from = here.length ? here : by(this.bonfireNext);
+    }
+    return from.length ? from[this.rng.int(from.length)]!.at : null;
   }
 
   private placeWisp(w: Wisp, taken: Set<string>) {
@@ -2345,8 +3199,12 @@ export class Game {
         return;
       }
     }
+    // One in ten comes up in an angle spot, on the maps that have them.
+    const angle = this.angleSpot(taken);
+    if (angle) return this.setWisp(w, angle, taken);
+    const rush = this.rushUntil > this.tick;
     // Some shrines send a share of wisps farther out.
-    let farField = this.shrine.farField ?? [];
+    let farField = rush ? [] : this.shrine.farField ?? [];
     if (farField.length > 0 && this.shrine.farCap > 0) {
       // Walk-in courts: leave out any court that already holds its fill of loose wisps.
       const court = this.courts();
@@ -2357,10 +3215,13 @@ export class Game {
       }
       farField = farField.filter((s) => (held.get(court.get(key(s))!) ?? 0) < this.shrine.farCap);
     }
-    const far = farField.length > 0 && this.rng.next() < this.shrine.farShare;
-    // And some on pools, where the tide or the stream will take them.
+    const far = farField.length > 0 && (this.shrine.farFrom !== undefined ? w.id >= this.shrine.farFrom : this.rng.next() < this.shrine.farShare);
+    // A few of those lie in the alcoves, if the shrine has any with room.
+    const nooks = far && this.shrine.alcoveShare ? this.shrine.alcoves.filter((s) => !taken.has(key(s))) : [];
+    if (nooks.length && this.rng.next() < this.shrine.alcoveShare) farField = nooks;
+    // And some on pools, where the tide will take them, or over a river's channels, where they stay put.
     const pool = !far && this.shrine.poolField?.length > 0 && this.rng.next() < this.shrine.poolShare;
-    const spawns = far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
+    const spawns = rush ? this.rushField : far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
     // A capped court takes wisps only as its own share, never from the wider field.
     const outside = !far && this.shrine.farCap > 0 ? this.courts() : null;
     const free = spawns.filter((s) => !taken.has(key(s)) && !outside?.has(key(s)));
@@ -2411,6 +3272,15 @@ export class Game {
       p.spentAt = this.tick;
     } else if (this.tick - p.spentAt >= FOE_ENERGY.rest) p.energy = Math.min(FOE_ENERGY.full, p.energy + FOE_ENERGY.refill);
     p.foeTouch = false;
+    // Thrown by a blowhole: they can do nothing in the air. An order given on the way is carried out on landing.
+    if (this.aloft(p)) {
+      if (cmd) this.queued.set(p.id, cmd);
+      p.prev = p.pos;
+      p.moved = false;
+      p.beam = null;
+      p.beam2 = null;
+      return;
+    }
     // Last light: a guild whose flame is out stands snuffed for the rest of the round.
     if (this.opts.lastLight && this.flames[p.guild] === 0) {
       p.prev = p.pos;
@@ -2451,6 +3321,26 @@ export class Game {
           else cv.boarding.delete(p.id);
         }
     }
+    // Riding a sluice wave: the water has you, but an order given on the way is carried out once you're ashore.
+    const ride = this.rides.get(p.id);
+    if (ride) {
+      if (cmd?.toggleRun) p.run = !p.run;
+      if (cmd?.toggleMode) p.mode = p.mode === "pull" ? "push" : "pull";
+      if (cmd?.action) p.action = cmd.action;
+      p.prev = p.pos;
+      const over = ride.splice(0, this.shrine.gimmicks.sluice!.wave);
+      const to = over[over.length - 1]!;
+      p.facing = pt(sign(to.x - p.pos.x), sign(to.y - p.pos.y));
+      p.pos = to;
+      p.moved = true;
+      p.slid = true;
+      p.beam = null;
+      p.beam2 = null;
+      p.path = [];
+      p.pathGoal = null;
+      if (!ride.length) this.rides.delete(p.id);
+      return;
+    }
     p.prev = p.pos;
     p.moved = false;
     p.slid = false;
@@ -2475,6 +3365,8 @@ export class Game {
     if (p.doubleUntil <= this.tick) p.second = null;
     p.beam = null;
     p.beam2 = null;
+    // Any order but her staff's own pull lets a second hold go.
+    if (p.action.kind !== "staff") this.twin.delete(p.id);
 
     // Ice: start a tick on it and you slide a tile the way you're going, and that's your tick:
     // you've lost your footing. Like a wisp, you glance off what you hit and slide on until
@@ -2484,12 +3376,13 @@ export class Game {
     if (slide) {
       p.facing = pt(slide[0], slide[1]);
       p.pos = pt(p.pos.x + slide[0], p.pos.y + slide[1]);
-      // Thin ice is fast: a glide covers THIN_ICE.glide tiles a tick while there is ice under you, and
-      // every tile you cross takes the wear of a step.
-      for (let k = 1; this.shrine.gimmicks.thinIce && k < THIN_ICE.glide && this.board.tile(p.pos) === Tile.Ice; k++) {
+      // Fast ice (thin ice, and the ice cutters' floe): a glide covers more tiles a tick while there is ice under you.
+      // On thin ice every tile you cross takes the wear of a step.
+      const far = this.shrine.gimmicks.thinIce ? THIN_ICE.glide : this.board.glide;
+      for (let k = 1; k < far && this.board.tile(p.pos) === Tile.Ice; k++) {
         const on = slideStep(this.board, p.pos, p.facing.x, p.facing.y, 1, 1, Mover.Walker);
         if (!on) break;
-        this.glided.push(p.pos.y * this.board.width + p.pos.x);
+        if (this.shrine.gimmicks.thinIce) this.glided.push(p.pos.y * this.board.width + p.pos.x);
         p.facing = pt(on[0], on[1]);
         p.pos = pt(p.pos.x + on[0], p.pos.y + on[1]);
       }
@@ -2508,7 +3401,7 @@ export class Game {
       case "walk": {
         const to = p.action.to;
         if (!p.pathGoal || !samePt(p.pathGoal, to)) {
-          p.path = this.board.walkPath(p.pos, to);
+          p.path = this.sluice ? this.sluiceWay(p.pos, to) : this.board.walkPath(p.pos, to);
           p.pathGoal = to;
         }
         this.walk(p);
@@ -2523,6 +3416,17 @@ export class Game {
         if (!w || !this.canAffect(p, w)) {
           p.action = { kind: "idle" };
           break;
+        }
+        // The laws of water: water is in the way of a pull like any obstacle. Without a water light
+        // you walk round to a spot where the pull won't cross it, then take hold.
+        const round = this.roundWater(p, w);
+        if (round) {
+          p.path = samePt(round, p.pos) ? [] : this.board.walkPath(p.pos, round);
+          p.pathGoal = null;
+          if (p.path.length) {
+            this.walk(p);
+            break;
+          }
         }
         if (this.inReach(p, w)) {
           // A free golden wisp two guilds reached for at once: this tick it goes to the winner of that race.
@@ -2540,12 +3444,13 @@ export class Game {
             // A fresh golden wisp's cost is paid when it's claimed (claimGold); a claimed one is pushed like any rival wisp.
             if (!w.golden || w.goldHeld) p.foeTouch = true;
           }
-          this.touch(p, w, fresh);
+          if (!this.touch(p, w, fresh)) break;
           if (w.golden && w.guild === p.guild) {
             w.goldHeld = true;
             w.goldTouch = this.tick;
           }
           this.touchSecond(p, w);
+          this.touchTwin(p, w);
         } else {
           // Out of reach or out of sight: walk toward the wisp, re-aiming as it drifts. The
           // staff can't be used on a tick spent walking, so it takes hold next tick.
@@ -2558,6 +3463,18 @@ export class Game {
     }
   }
 
+  /** Her second hold, touched as a normal pull from where she stands; out of reach or gone, it is let go. */
+  private touchTwin(p: Lamplighter, first: Wisp) {
+    const id = this.twin.get(p.id);
+    if (id === undefined) return;
+    const w = this.wisps[id];
+    if (!w || w === first || this.away.has(w.id) || !this.canAffect(p, w) || !this.inReach(p, w)) return void this.twin.delete(p.id);
+    const beam = p.beam;
+    this.touch(p, w, false);
+    p.beam2 = w.id;
+    p.beam = beam;
+  }
+
   /**
    * A tick of walking down `p.path`. `pace`, when given, is the most tiles it covers at a run, whatever else would
    * hurry it. A pace between whole tiles is kept on average: 1.5 is a tile one tick and two the next.
@@ -2567,26 +3484,76 @@ export class Game {
     const hw = this.harvesting && this.onBand(p.pos) ? HARVEST.bandRun : 2;
     const at = pace === undefined ? undefined : Math.floor((this.tick + 1) * pace) - Math.floor(this.tick * pace);
     const quick = at ?? (p.speedUntil > this.tick ? Math.max(POWER.speedSteps, hw) : hw);
-    const steps = p.run && p.mudUntil <= this.tick ? quick : 1;
+    let steps = p.run && p.mudUntil <= this.tick ? quick : 1;
+    // A trial on the walkable map: one walker's stride scaled, the part-tiles carried to the next tick.
+    const f = this.stride.get(p.id);
+    if (f !== undefined) {
+      const due = (this.strideOwed.get(p.id) ?? 0) + steps * f;
+      steps = Math.floor(due);
+      this.strideOwed.set(p.id, due - steps);
+    }
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       // In the maze a hedge may have grown across the way since the path was found: find another.
-      if (this.hedges.length && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
-        p.path = p.pathGoal ? this.board.walkPath(p.pos, p.pathGoal) : [];
+      // (Or the water may have come down a channel.)
+      if ((this.hedges.length || this.sluice) && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
+        p.path = !p.pathGoal ? [] : this.sluice ? this.sluiceWay(p.pos, p.pathGoal) : this.board.walkPath(p.pos, p.pathGoal);
         if (p.path.length === 0) break;
+        // The way lies down a channel that is still draining: wait on its edge.
+        if (this.sluice && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) break;
       }
       const next = p.path.shift()!;
       p.facing = pt(sign(next.x - p.pos.x), sign(next.y - p.pos.y));
       p.pos = next;
       p.moved = true;
+      if (this.sluice && this.tryWheel(next) && p.pathGoal) p.path = this.sluiceWay(next, p.pathGoal);
       if (this.opts.powerups) this.takeToken(p, next);
       // Stepping onto ice ends the step: the slide takes over next tick.
       if (this.board.tile(next) === Tile.Ice) break;
     }
   }
 
+  /**
+   * The laws of water, for a pull without a water light on a wisp on land: if the straight line
+   * from here to it crosses water, the nearest tile (by walking) where it doesn't, in reach and in
+   * sight, preferring the brazier's side of the wisp. Null when nothing is in the way.
+   */
+  roundWater(p: Lamplighter, w: Wisp): Pt | null {
+    if (p.mode !== "pull" || !this.lawOn() || this.hasLight(p.id) || this.lawWater(w.pos)) return null;
+    if (this.hasLight(w.holder) || w.pullers.some((id) => this.hasLight(id))) return null;
+    const wet = (q: Pt) => this.board.lineTiles(q, w.pos).some((t) => this.lawWater(t));
+    if (!wet(p.pos)) return null;
+    const b = this.board, W = b.width, c = b.center;
+    const seen = new Set<number>([p.pos.y * W + p.pos.x]);
+    let ring: Pt[] = [p.pos];
+    let best: Pt | null = null;
+    let bestCost = Infinity;
+    for (let d = 0; ring.length && d < bestCost; d++) {
+      const next: Pt[] = [];
+      for (const q of ring) {
+        if (cheb(q, w.pos) <= this.pullReach && !samePt(q, w.pos) && b.canSee(q, w.pos) && !wet(q)) {
+          const cost = d + (cheb(q, c) > cheb(w.pos, c) ? 6 : 0);
+          if (cost < bestCost) (bestCost = cost), (best = q);
+        }
+        for (const dir of DIRS) {
+          if (!b.canStep(q, dir.x, dir.y, Mover.Walker)) continue;
+          const n = pt(q.x + dir.x, q.y + dir.y);
+          const k = n.y * W + n.x;
+          if (seen.has(k)) continue;
+          seen.add(k);
+          next.push(n);
+        }
+      }
+      ring = next;
+    }
+    return best;
+  }
+
   /** Pull works on your own guild's wisps; push works on any wisp. A golden wisp on the rim is locked to its guild, and rivals can only push a claimed one. */
   canAffect(p: Lamplighter, w: Wisp) {
-    if (w.frozen > this.tick) return false;
+    if (this.noShove && w.guild !== p.guild) return false;
+    if (w.frozen > this.tick || this.aloft(w)) return false;
+    // Carried by a wave: no staff can take it back until the wave lets it go.
+    if (this.waves.length && this.waves.some((v) => v.carry.includes(w.id))) return false;
     // A golden wisp on the rim is its bringer's: no rival can knock it off and bank it themselves.
     if (w.golden && w.guild !== p.guild && !this.opts.bonfire && this.board.inBankZone(w.pos)) return false;
     return p.mode === "push" || w.guild === p.guild || (!!w.golden && !w.goldHeld);
@@ -2635,20 +3602,75 @@ export class Game {
 
   /** How far this lamplighter's staff reaches right now, in its current mode. */
   reachOf(p: Lamplighter) {
-    const base = p.mode === "pull" ? PULL_REACH : PUSH_REACH;
+    const base = p.mode === "pull" ? this.pullReach : PUSH_REACH;
     return this.opts.powerups && p.reachUntil > this.tick ? base * POWER.reachTimes : base;
+  }
+
+  /** A push this way from here heads within `deg` degrees of the brazier. */
+  private aimedHome(at: Pt, off: Pt, deg: number) {
+    const c = this.board.center, tx = c.x - at.x, ty = c.y - at.y;
+    if (!tx && !ty) return false;
+    const cos = (off.x * tx + off.y * ty) / (Math.hypot(off.x, off.y) * Math.hypot(tx, ty));
+    return cos >= Math.cos((deg * Math.PI) / 180) - 1e-9;
+  }
+
+  /**
+   * A light sent home: its step this tick. Its way bends from the push's heading onto the brazier over homeBend
+   * tiles; it takes the open step nearest that way that still brings it nearer the fire. Where the step it wanted
+   * is shut by a stone, it brushes past it (brushes). Null: nowhere nearer is open.
+   */
+  private stepHome(w: Wisp, hm: { h: Pt; n: number; flow?: true }): [number, number] | null {
+    const c = this.board.center, b = this.board, fx = c.x - w.pos.x, fy = c.y - w.pos.y, fl = Math.hypot(fx, fy);
+    const hl = Math.hypot(hm.h.x, hm.h.y) || 1, a = Math.min(1, (hm.n + 1) / Math.max(1, this.homeBend));
+    const vx = ((1 - a) * hm.h.x) / hl + (a * fx) / fl, vy = ((1 - a) * hm.h.y) / hl + (a * fy) / fl, vl = Math.hypot(vx, vy) || 1;
+    let best: [number, number] | null = null, bc = -2, want: Pt | null = null, wc = -2;
+    for (const d of DIRS) {
+      const cos = (d.x * vx + d.y * vy) / (Math.hypot(d.x, d.y) * vl);
+      if (cos > wc + 1e-9) (wc = cos), (want = d);
+      if (Math.hypot(fx - d.x, fy - d.y) >= fl - 1e-9 || !b.canStep(w.pos, d.x, d.y, Mover.Wisp)) continue;
+      if (cos > bc + 1e-9) (bc = cos), (best = [d.x, d.y]);
+    }
+    // Nothing nearer to be had (a pocket in the stones): from here it follows the ground's own way round to the rim instead.
+    if (!best || hm.flow) {
+      hm.flow = true;
+      best = null;
+      const flow = (this.flowCache ??= b.bankFlow()), at = flow[w.pos.y * b.width + w.pos.x] ?? -1;
+      let low = at;
+      for (const d of DIRS) {
+        if (!b.canStep(w.pos, d.x, d.y, Mover.Wisp)) continue;
+        const f = flow[(w.pos.y + d.y) * b.width + w.pos.x + d.x] ?? -1;
+        if (f >= 0 && (low < 0 || f < low)) (low = f), (best = [d.x, d.y]);
+      }
+      if (!best) return null;
+    }
+    hm.n++;
+    if (want && (want.x !== best[0] || want.y !== best[1]) && !b.canStep(w.pos, want.x, want.y, Mover.Wisp)) {
+      const stone = [pt(w.pos.x + want.x, w.pos.y + want.y), pt(w.pos.x + want.x, w.pos.y), pt(w.pos.x, w.pos.y + want.y)].find((q) => !b.passable(q, Mover.Wisp));
+      if (stone) this.brushes.push({ tick: this.tick, wisp: w.id, x: stone.x, y: stone.y });
+    }
+    return best;
   }
 
   inReach(p: Lamplighter, w: Wisp) {
     if (samePt(p.pos, w.pos)) return false;
+    if (p.mode === "pull" && this.reachRule) return this.reachRule(p, w) && this.board.canSee(p.pos, w.pos);
     if (cheb(p.pos, w.pos) > this.reachOf(p)) return false;
     // A solar charged orb can be pulled from behind an Earth Wall.
     if (this.opts.powerups && w.solar > this.tick && this.walls.length) return this.withoutWalls(() => this.board.canSee(p.pos, w.pos));
     return this.board.canSee(p.pos, w.pos);
   }
 
-  private touch(p: Lamplighter, w: Wisp, fresh: boolean) {
+  /** A staff on a wisp for this tick. False if the wisp is gone from there (see powerTouch). */
+  private touch(p: Lamplighter, w: Wisp, fresh: boolean): boolean {
     if (fresh) p.slipped = false;
+    // The laws of water: no light, no hold over water, pull or push; but a partner can join the
+    // light's own pull on a wisp she has hold of. Checked afresh each tick (not a sticky slip).
+    if (p.wetSlip) (p.slipped = false), (p.wetSlip = false);
+    if (this.slipsAt(p.id, w.pos) && !(p.mode === "pull" && this.hasLight(w.holder) && w.grip === Grip.Held)) {
+      p.slipped = p.wetSlip = true;
+      p.beam = w.id;
+      return true;
+    }
     if (fresh && this.mossHp.size) this.chipMoss(p, w);
     // Pulling together: a teammate already pulled this wisp this tick, so it heads for the
     // point between all of them instead.
@@ -2663,22 +3685,33 @@ export class Game {
       // Round the midpoint toward the wisp, so it never aims past where they meet.
       const mid = pt(base.x + Math.trunc(mx - base.x), base.y + Math.trunc(my - base.y));
       const off = samePt(mid, base) ? pt(0, 0) : flingOffset(mid, base, "pull");
-      w.target = off.x === 0 && off.y === 0 ? null : pt(base.x + off.x, base.y + off.y);
-      return;
+      w.target = (off.x === 0 && off.y === 0) || this.rooted.has(w.id) || this.away.has(w.id) ? null : pt(base.x + off.x, base.y + off.y);
+      return true;
     }
     // A rival got to it first while this guild had no staff on it: theirs for now. The staff stays on it and takes it back when that runs out.
     if (!p.slipped && this.yields(p, w)) {
       p.beam = w.id;
-      return;
+      return true;
     }
     if (!p.slipped && this.loses(p, w)) p.slipped = true;
     p.beam = w.id;
-    if (p.slipped) return;
+    if (p.slipped) return true;
     this.claimGold(p, w);
     const off = flingOffset(p.pos, w.pos, p.mode);
-    // Already right in front of the puller: the touch holds it but it doesn't move.
-    w.target = off.x === 0 && off.y === 0 ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
-    if (this.opts.powerups) this.powerTouch(p, w, off);
+    // Already right in front of the puller: the touch holds it but it doesn't move. A jammed
+    // wisp doesn't move for one staff either; a second puller joining moves it (above).
+    w.target = (off.x === 0 && off.y === 0) || (this.heavy.has(w.id) && p.mode === "pull") || this.rooted.has(w.id) || this.away.has(w.id) ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
+    // Once it is on its way home, a push that still has it going forward (not back) keeps it so as it goes round things.
+    const was = this.homing.get(w.id);
+    this.homing.delete(w.id);
+    if (w.target && p.mode === "push" && this.pushHome > 0 && this.aimedHome(w.pos, off, was ? 90 : this.pushHome)) {
+      w.target = { ...this.board.center };
+      this.homing.set(w.id, { h: off, n: was?.n ?? 0, ...(was?.flow ? { flow: true as const } : {}) });
+    }
+    if (this.opts.powerups && !this.powerTouch(p, w, off)) {
+      p.beam = null;
+      return false;
+    }
     // A rival taking hold of a wisp afresh: the tick is noted, for the head start it earns them.
     if (p.guild === w.guild) w.foeBy = w.foeAt = undefined;
     else if (w.foeBy !== p.id || w.holder !== p.id || w.grip !== Grip.Held) (w.foeBy = p.id), (w.foeAt = this.tick);
@@ -2686,6 +3719,12 @@ export class Game {
     w.grip = Grip.Held;
     w.touched = true;
     w.pullers = p.mode === "pull" ? [p.id] : [];
+    // The storm law: her touch from close by strings it, at the end.
+    if (p.id === this.stormLight && p.mode === "pull" && w.guild === p.guild && !this.string.includes(w.id) && this.string.length < this.stringMax && cheb(p.pos, w.pos) <= this.stringReach) {
+      this.string.push(w.id);
+      this.stringEvents.push({ kind: "join", wisp: w.id });
+    }
+    return true;
   }
 
   /**
@@ -2867,6 +3906,130 @@ export class Game {
     }
     this.scores[g]! += value;
     this.banks.push({ tick: this.tick, wisp: w.id, guild: g });
+    this.lightStone();
+  }
+
+  // ---------------------------------------------------------------- the lit circle
+
+  /** The lit circle: stones lit so far, the tick the rush ends (0: none on), and whether it has just begun. */
+  private stonesLit = 0;
+  private rushUntil = 0;
+  private rushCalls = false;
+  /** Where wisps appear during a rush. */
+  private rushField: Pt[] = [];
+
+  /** A wisp was banked: one more stone lights, and the last one starts the rush. Banks during a rush light nothing. */
+  private lightStone() {
+    const circle = this.shrine.gimmicks.circle;
+    if (!circle || this.rushUntil) return;
+    if (++this.stonesLit < LIT_STONES.length) return;
+    this.rushUntil = this.tick + circle.rush;
+    this.rushCalls = !!circle.call;
+    if (!this.rushField.length) this.rushField = spawnField(this.board, circle.band);
+  }
+
+  /** With `call`, as the rush begins: every wisp lying far out that nobody has hold of flies in. */
+  private callWisps() {
+    this.rushCalls = false;
+    const c = this.board.center, far = this.shrine.gimmicks.circle!.band[1];
+    for (const w of this.wisps) {
+      if (Math.hypot(w.pos.x - c.x, w.pos.y - c.y) <= far) continue;
+      if (w.pullers.length || w.holder !== null || w.target || w.skate || w.goldHeld || w.lead !== null || w.frozen > this.tick || this.borne(w)) continue;
+      const from = w.prev;
+      this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+      // It is seen to fly there, rather than vanish and turn up.
+      w.prev = from;
+    }
+  }
+
+  // ---------------------------------------------------------------- lantern stags
+
+  /** A banked wisp comes back: on a shrine with stags, some do at the end of a stag's line and some in an alcove. */
+  private comeBack(w: Wisp) {
+    const stags = this.shrine.gimmicks.stags;
+    const taken = new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos)));
+    const roll = stags ? this.rng.next() : 1;
+    if (!stags || roll >= stags.tail + stags.alcove) return this.placeWisp(w, taken);
+    if (roll < stags.tail) {
+      const s = this.stags[this.rng.int(this.stags.length)]!;
+      s.line.push(w.id);
+      w.pos = w.prev = trackTile(stags.course, this.board.center, linePlace(stags.course, s.i, s.line.length - 1));
+    } else {
+      const c = this.board.center, free = stags.course.alcoves.map(([x, y]) => pt(c.x + x, c.y + y)).filter((p) => !taken.has(key(p)));
+      w.pos = w.prev = free[this.rng.int(free.length)]!;
+    }
+    w.target = w.skate = null;
+    w.rimTicks = w.glide = 0;
+    w.holder = null;
+    w.grip = Grip.Free;
+    w.staffAt = undefined;
+  }
+
+  /** Is this wisp in a stag's line? */
+  onStag(id: number) {
+    return this.stags.some((s) => s.line.includes(id));
+  }
+
+  /** Nothing else has this wisp, so a stag can take it or keep it. */
+  private stagMay(w: Wisp) {
+    if (w.touched || w.frozen > this.tick || w.lead !== null || w.drift || w.coastBy !== null || this.board.inBankZone(w.pos)) return false;
+    if (this.opts.bonfire && this.inBonfire(w.pos)) return false;
+    return !this.wisps.some((o) => o.lead === w.id) && !this.borne(w) && !this.waves.some((v) => v.carry.includes(w.id));
+  }
+
+  /** The stags roll on. Loose wisps near one fall in behind it, each line follows, and anyone in the way is slid aside. */
+  private stagTick(cfg: Stags) {
+    const c = this.board.center;
+    for (const w of this.wisps) if (w.touched) w.staffAt = this.tick;
+    for (const s of this.stags) s.line = s.line.filter((id) => this.stagMay(this.wisps[id]!));
+    for (const s of this.stags) {
+      for (let k = 0; k < cfg.speed; k++) {
+        s.i = stagOn(cfg.course, s.i, 1);
+        const at = trackTile(cfg.course, c, s.i);
+        for (const w of this.wisps) {
+          if (cheb(w.pos, at) > cfg.reach || this.onStag(w.id) || !this.stagMay(w)) continue;
+          if (w.staffAt !== undefined && this.tick - w.staffAt < cfg.again) continue;
+          s.line.push(w.id);
+          w.target = w.skate = null;
+          w.glide = 0;
+          w.holder = null;
+          w.grip = Grip.Free;
+        }
+      }
+      s.line.forEach((id, k) => (this.wisps[id]!.pos = trackTile(cfg.course, c, linePlace(cfg.course, s.i, k))));
+    }
+    for (const p of this.players) if (this.underStag(p.pos)) this.stepAside(p);
+  }
+
+  /** Is this tile under a stag? Each covers 3x3. */
+  underStag(p: Pt) {
+    const course = this.shrine.gimmicks.stags?.course;
+    return !!course && this.stags.some((s) => cheb(p, trackTile(course, this.board.center, s.i)) <= 1);
+  }
+
+  /** Slides someone in a stag's way to the nearest open ground, the side they were heading for if there's a choice. They keep hold of their wisp. */
+  private stepAside(p: Lamplighter) {
+    const to = p.pathGoal ?? p.prev, seen = new Set([key(p.pos)]);
+    let ring = [p.pos];
+    for (let n = 1; ring.length; n++) {
+      const next: Pt[] = [];
+      for (const q of ring)
+        for (const d of DIRS) {
+          const at = pt(q.x + d.x, q.y + d.y);
+          if (seen.has(key(at)) || !this.board.canStep(q, d.x, d.y, Mover.Walker)) continue;
+          seen.add(key(at));
+          next.push(at);
+        }
+      const open = next.filter((q) => !this.underStag(q));
+      if (open.length) {
+        p.pos = open.reduce((a, q) => (Math.hypot(q.x - to.x, q.y - to.y) < Math.hypot(a.x - to.x, a.y - to.y) ? q : a));
+        p.moved = true;
+        p.path = [];
+        p.pathGoal = null;
+        return;
+      }
+      ring = next;
+    }
   }
 
   // ---------------------------------------------------------------- dark harvest
@@ -4177,7 +5340,7 @@ export class Game {
       if (this.tick < this.goldNext[q]!) continue;
       const taken = new Set(this.wisps.map((w) => key(w.pos)));
       const spots = this.shrine.spawnField.filter((s) => harvestQuarter(plan, s.x - c.x, s.y - c.y) === q && !taken.has(key(s)));
-      const pool = this.wisps.filter((w) => !w.golden && w.holder === null && !w.touched && w.frozen <= this.tick && w.lead === null);
+      const pool = this.wisps.filter((w) => !w.golden && w.holder === null && !w.touched && !this.borne(w) && w.frozen <= this.tick && w.lead === null);
       if (!spots.length || !pool.length) continue;
       const w = pool[this.rng.int(pool.length)]!;
       this.letGo(w);
@@ -4229,7 +5392,7 @@ export class Game {
       const out = new Array<number>(this.teams).fill(0);
       for (const w of this.wisps) if (w.golden) out[w.home ?? w.guild]!++;
       const least = Math.min(...out);
-      const pool = this.wisps.filter((w) => !w.golden && out[w.guild] === least && w.holder === null && !w.touched && w.frozen <= this.tick && w.lead === null);
+      const pool = this.wisps.filter((w) => !w.golden && out[w.guild] === least && w.holder === null && !w.touched && !this.borne(w) && w.frozen <= this.tick && w.lead === null);
       if (!spots.length || !pool.length) continue;
       const w = pool[this.rng.int(pool.length)]!;
       this.letGo(w);
@@ -4344,13 +5507,14 @@ export class Game {
         break;
       }
       case "fetch": {
-        // In Bonfire you choose where they bring your orbs: a tile within your pull's reach.
-        if (this.opts.bonfire && (!at || !spotOk("fetch", this.board, p.pos, at))) break;
-        // Two lantern bugs, each after a different one of your orbs, picked at random.
+        // In Bonfire and Dark Harvest you choose where they bring your orbs.
+        const choose = this.opts.bonfire || this.opts.harvest;
+        if (choose && (!at || !spotOk("fetch", this.board, p.pos, at))) break;
+        // Two lantern bugs, each after a different one of your orbs (see bugPick).
         for (let k = 0; k < POWER.fetchBugs; k++) {
-          const w = this.bugPick(p.guild);
+          const w = this.bugPick(p.guild, p.pos, (choose && at) || this.board.center);
           if (!w) break;
-          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false, seen: w.pos, until: this.tick + POWER.fetchLife, ...(this.opts.bonfire && at ? { to: at } : {}) });
+          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false, seen: w.pos, until: this.tick + POWER.fetchLife, ...(choose && at ? { to: at } : {}) });
           used = true;
         }
         break;
@@ -4450,14 +5614,21 @@ export class Game {
     if (p.items[slot] === item) p.items[slot] = null;
   }
 
-  /** A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way. */
-  private powerTouch(p: Lamplighter, w: Wisp, off: Pt) {
+  /**
+   * A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way.
+   * False if the touch cost the orb: knocked off its lantern bug out of reach, it has come back somewhere else.
+   */
+  private powerTouch(p: Lamplighter, w: Wisp, off: Pt): boolean {
     // Any staff on the orb a lantern bug carries breaks the bug (it drops the orb).
-    this.bugs = this.bugs.filter((b) => !(b.carrying && b.wisp === w.id));
+    const bug = this.bugs.find((b) => b.carrying && b.wisp === w.id);
+    if (bug) {
+      this.bugs = this.bugs.filter((b) => b.wisp !== w.id);
+      if (this.dropped(bug)) return false;
+    }
     this.unlink(w);
     w.drift = false;
     w.coastBy = null;
-    if (p.inertiaUntil <= this.tick || w.solar > this.tick || (off.x === 0 && off.y === 0)) return;
+    if (p.inertiaUntil <= this.tick || w.solar > this.tick || (off.x === 0 && off.y === 0)) return true;
     const sx = sign(off.x), sy = sign(off.y);
     if (p.mode === "pull") {
       // All the way in: to the tile in front of the puller on the wisp's side.
@@ -4470,6 +5641,7 @@ export class Game {
       if (!sx && !sy) w.target = null;
     }
     if (w.target) w.coastBy = p.id;
+    return true;
   }
 
   private endInertia(q: Lamplighter) {
@@ -4538,7 +5710,9 @@ export class Game {
     for (const w of this.wisps) {
       if (busy.has(w.id) || !front.some((q) => samePt(q, w.pos))) continue;
       if (w.frozen > this.tick || this.board.inBankZone(w.pos)) continue;
-      if (this.bugs.some((b) => b.carrying && b.wisp === w.id)) continue;
+      if (this.borne(w)) continue;
+      // A rival's solar charged orb: nothing stops it, a wave included.
+      if (w.solar > this.tick && w.guild !== v.guild) continue;
       this.unlink(w);
       this.letGo(w);
       w.target = null;
@@ -4966,7 +6140,7 @@ export class Game {
         const p = pt(x, y);
         if (this.board.tile(p) === Tile.Floor && !taken.has(key(p))) spots.push(p);
       }
-    const pool = this.wisps.filter((w) => w.holder === null && !w.touched && !(this.opts.bonfire && this.inBonfire(w.pos)) && w.frozen <= this.tick && w.lead === null);
+    const pool = this.wisps.filter((w) => w.holder === null && !w.touched && !this.borne(w) && !(this.opts.bonfire && this.inBonfire(w.pos)) && w.frozen <= this.tick && w.lead === null);
     if (!spots.length || !pool.length) return;
     const w = pool[this.rng.int(pool.length)]!;
     w.pos = w.prev = spots[this.rng.int(spots.length)]!;
@@ -5109,8 +6283,9 @@ export class Game {
   }
 
   /**
-   * Fetcher lantern bugs fly a tile a tick (diagonals too) straight at their orb, pick it up,
-   * then carry it straight to the brazier, where it scores as they vanish. They're fragile: a
+   * Fetcher lantern bugs fly a tile a tick (diagonals too) straight at their orb, over water, walls and
+   * anything else in the way, pick it up, then carry it straight to the brazier, where it scores as
+   * they vanish (in Bonfire and Dark Harvest, to the tile their player chose). They're fragile: a
    * staff on their orb (see powerTouch), an awake offspring next to them, or the dark (unless
    * they already carry their orb) breaks them, and they drop what they carry.
    */
@@ -5128,9 +6303,9 @@ export class Game {
         if (!samePt(w.pos, b.pos)) continue;
         // Frozen in its grip: the bug breaks.
         if (w.frozen > this.tick) continue;
-      } else if (w.frozen > this.tick || cheb(w.pos, b.seen) > 3 || (!this.opts.bonfire && this.board.inBankZone(w.pos))) {
+      } else if (w.frozen > this.tick || cheb(w.pos, b.seen) > 3 || (!this.opts.bonfire && !this.opts.harvest && this.board.inBankZone(w.pos))) {
         // Its orb was frozen, eaten, scored or burnt away: it picks another at random.
-        const next = this.bugPick(b.guild, b.wisp);
+        const next = this.bugPick(b.guild, b.pos, b.to ?? c, b.until - this.tick, b.wisp);
         if (!next) continue;
         b.wisp = next.id;
         w = next;
@@ -5138,14 +6313,10 @@ export class Game {
       // The dark breaks a bug out of the light, unless it carries its orb.
       if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
       if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
-      // In Bonfire there is nothing to bank: the bug carries its orb to the tile its player chose.
-      const goal = b.carrying ? (this.opts.bonfire ? b.to ?? this.bonfireAt : c) : w.pos;
+      // In Bonfire and Dark Harvest the bug carries its orb to the tile its player chose.
+      const goal = b.carrying ? b.to ?? (this.opts.bonfire ? this.bonfireAt : c) : w.pos;
       if (!samePt(b.pos, goal)) {
-        const straight = pt(b.pos.x + sign(goal.x - b.pos.x), b.pos.y + sign(goal.y - b.pos.y));
-        const ok = (q: Pt) => this.board.inside(q) && this.board.passable(q, Mover.Walker);
-        let next: Pt | null = ok(straight) ? straight : null;
-        if (!next) next = this.board.walkPath(b.pos, goal, true)[0] ?? null;
-        if (next) b.pos = next;
+        b.pos = pt(b.pos.x + sign(goal.x - b.pos.x), b.pos.y + sign(goal.y - b.pos.y));
       }
       if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
       if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
@@ -5171,11 +6342,14 @@ export class Game {
           w.stirred = true;
           w.idle = 0;
           if (samePt(w.pos, b.to ?? this.bonfireAt)) continue;
+        } else if (this.opts.harvest) {
+          // Set down: a brazier or the cart within reach takes it on the next tick, as it takes any orb.
+          if (samePt(w.pos, b.to ?? c)) continue;
         } else if (this.board.inBankZone(w.pos)) {
           // Home: it scores as the bug vanishes.
           this.bankWisp(w);
           this.chainScored(w);
-          this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+          this.comeBack(w);
           w.prev = w.pos;
           continue;
         }
@@ -5189,14 +6363,61 @@ export class Game {
       }
       keep.push(b);
     }
+    const lost = this.bugs.filter((b) => b.carrying && !keep.includes(b));
     this.bugs = keep;
+    for (const b of lost) this.dropped(b);
   }
 
-  /** A random orb of this guild for a lantern bug: not frozen, not on the rim, not another bug's. */
-  private bugPick(guild: Guild, not = -1): Wisp | null {
+  /** Is a lantern bug carrying this orb? */
+  private borne(w: Wisp) {
+    return this.bugs.some((b) => b.carrying && b.wisp === w.id);
+  }
+
+  /**
+   * A lantern bug has lost its orb, which stays where it dropped if a lamplighter can reach it there: on foot, or over
+   * water or a rift with a pull. Anywhere else (too far out, on a wall or a boulder, past the island's edge) it's gone,
+   * and comes back somewhere new as an eaten one does (Ladi, 23 Dec). True if so.
+   */
+  private dropped(bug: Bug): boolean {
+    const w = this.wisps[bug.wisp]!, b = this.board;
+    // Banked, eaten or burnt, it has already come back elsewhere (perhaps over a pool); in a static chain, it goes where the chain does.
+    if (!samePt(w.pos, bug.pos) || w.lead !== null) return false;
+    // (Nobody can stand on a brazier or a torch, but an orb is set down on one.)
+    if (b.passable(w.pos, Mover.Walker) || b.tile(w.pos) === Tile.Brazier || b.torches?.has(w.pos.y * b.width + w.pos.x)) return false;
+    if ((b.tile(w.pos) === Tile.Water || b.tile(w.pos) === Tile.Rift) && this.pullable(w.pos)) return false;
+    this.eatWisp(w);
+    return true;
+  }
+
+  /** Is there somewhere to stand and pull a wisp at `at` from? Mist doesn't count against it: it drifts off. */
+  private pullable(at: Pt): boolean {
+    const b = this.board, fog = b.fog;
+    b.fog = null;
+    try {
+      for (let dy = -PULL_REACH; dy <= PULL_REACH; dy++)
+        for (let dx = -PULL_REACH; dx <= PULL_REACH; dx++) {
+          const q = pt(at.x + dx, at.y + dy);
+          if (b.passable(q, Mover.Walker) && b.canSee(q, at)) return true;
+        }
+      return false;
+    } finally {
+      b.fog = fog;
+    }
+  }
+
+  /**
+   * An orb of this guild for a lantern bug to fetch from `from` to `to`: not frozen, not on the rim, not another
+   * bug's. A random one of those there's time to bring (in Dark Harvest, where they lie far and wide, the soonest
+   * brought), or if there's time for none, the soonest brought of
+   * those it can reach at all.
+   */
+  private bugPick(guild: Guild, from: Pt, to: Pt, left: number = POWER.fetchLife, not = -1): Wisp | null {
     const taken = new Set(this.bugs.map((b) => b.wisp));
-    const pool = this.wisps.filter((w) => w.guild === guild && w.id !== not && !taken.has(w.id) && (this.opts.bonfire ? !this.inBonfire(w.pos) : !this.board.inBankZone(w.pos)) && w.frozen <= this.tick);
-    return pool.length ? pool[this.rng.int(pool.length)]! : null;
+    const pool = this.wisps.filter((w) => w.guild === guild && w.id !== not && !taken.has(w.id) && (this.opts.bonfire ? !this.inBonfire(w.pos) : this.opts.harvest || !this.board.inBankZone(w.pos)) && w.frozen <= this.tick);
+    const trip = (w: Wisp) => cheb(from, w.pos) + cheb(w.pos, to);
+    const fits = pool.filter((w) => trip(w) < left);
+    if (fits.length && !this.opts.harvest) return fits[this.rng.int(fits.length)]!;
+    return (fits.length ? fits : pool.filter((w) => cheb(from, w.pos) < left)).sort((v, w) => trip(v) - trip(w))[0] ?? null;
   }
 
   /** Is this spot in an offspring's cone: within 6 tiles, within 35 degrees either side of where it faces, and in its sight? */
@@ -5249,8 +6470,9 @@ export class Game {
     if (!w || w === first || !this.canAffect(p, w) || !this.inReach(p, w)) return;
     const beam = p.beam, slipped = p.slipped;
     p.slipped = false;
-    this.touch(p, w, false);
-    p.beam2 = p.slipped ? null : w.id;
+    const kept = this.touch(p, w, false);
+    if (!kept) p.second = null;
+    p.beam2 = p.slipped || !kept ? null : w.id;
     p.beam = beam;
     p.slipped = slipped;
   }
@@ -5361,9 +6583,14 @@ export class Game {
         y: w.pos.y,
         px: w.prev.x,
         py: w.prev.y,
+        ...this.flightView(w),
         port: w.ported === this.tick || undefined,
         rim: w.rimTicks,
         holder: w.holder,
+        ...(this.rooted.has(w.id) ? { rooted: this.rooted.get(w.id)! } : {}),
+        ...(this.away.has(w.id) ? { away: true } : {}),
+        ...(this.dark.has(w.id) && this.dimTicks > 0 ? { dim: this.dark.get(w.id)! / this.dimTicks } : {}),
+        ...(this.fallRate > 0 && !this.away.has(w.id) ? { h: (this.height.get(w.id) ?? 100) / 100 } : {}),
         ...(w.golden ? { gold: true } : {}),
         ...(w.golden && w.goldHeld ? { kept: Math.max(0, GOLDEN.loose - (this.tick - (w.goldTouch ?? this.tick))) } : {}),
         ...(w.climb ? { up: [w.climb.x, w.climb.y] as [number, number] } : {}),
@@ -5377,6 +6604,7 @@ export class Game {
         y: p.pos.y,
         px: p.prev.x,
         py: p.prev.y,
+        ...this.flightView(p),
         run: p.run,
         mode: p.mode,
         beam: p.beam,
@@ -5411,6 +6639,11 @@ export class Game {
           : {}),
       })),
       banks: this.banks,
+      ...(this.string.length ? { string: [...this.string], stringLive: this.stringLive } : {}),
+      ...(this.stormLight != null ? { stormLight: this.stormLight } : {}),
+      ...(this.flame !== null ? { flame: this.flame, lit: lightRadius(this.flame), ...(this.cloudAt !== null ? { cloud: this.cloudAt } : {}), outs: this.outs.length ? this.outs : undefined, rootLit: this.rootedLit || undefined } : {}),
+      ...(this.falls.length ? { falls: this.falls } : {}),
+      stops: this.bankStops.length ? this.bankStops.map((b) => ({ player: b.player, wisp: b.wisp, x: b.water.x, y: b.water.y })) : undefined,
       ...(this.opts.bonfire
         ? {
             bonfire: {
@@ -5439,8 +6672,11 @@ export class Game {
         arches: this.arches.flatMap((a, g) => (a ? [{ x: a.x, y: a.y, guild: g as Guild }] : [])),
       } } : {}),
       ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
+      stags: this.stags.length ? this.stags.map((s) => ({ i: s.i, line: [...s.line] })) : undefined,
+      circle: this.shrine.gimmicks.circle ? { lit: this.stonesLit, rush: Math.max(0, this.rushUntil - this.tick) } : undefined,
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
+      sluice: this.sluice ? this.sluiceEnds.map((e) => [e.open, e.turned, Math.max(0, e.free - this.tick)] as [number, number, number]) : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
       night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,
       posts: this.posts.length ? this.posts.map((l) => [l.owner, l.taking, l.held] as [number, number, number]) : undefined,
@@ -5498,6 +6734,11 @@ export class Game {
 }
 
 const key = (p: Pt) => `${p.x},${p.y}`;
+
+/** How far the brazier's light reaches for a flame level: 14 tiles at 100, 4 at 10, and closing to nothing below that. */
+export function lightRadius(flame: number) {
+  return flame >= 10 ? 4 + ((Math.min(100, flame) - 10) / 90) * 10 : 0.4 * Math.max(0, flame);
+}
 
 /** The signed turn from angle a to angle b, in (-pi, pi]. */
 const angleTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));

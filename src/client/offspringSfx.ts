@@ -9,8 +9,9 @@
 // under a hum that swells into the blast, the blast, its catch, the drop to sleep when a wisp is in
 // the blast, the wake, and the lunge at a runner passing close (that one is the view's, not the engine's).
 
-import { inBlast, type GameSnapshot } from "../engine/game.js";
-import { pt } from "../engine/board.js";
+import { BLOW_FLIGHT, TICK_MS, blowIn, inBlast, type Blowhole, type GameSnapshot } from "../engine/game.js";
+import { blowSamples, type BlowSound } from "./blowholeSfx.js";
+import { pt, type Pt } from "../engine/board.js";
 
 const NAMES = ["step", "wake", "alert", "eye-turn", "gaze", "catch", "hop", "land"] as const;
 type Name = (typeof NAMES)[number];
@@ -296,6 +297,32 @@ function fistSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
   return caught;
 }
 
+const blowBuffers: Partial<Record<BlowSound, AudioBuffer>> = {};
+const BLOW_GAINS: Record<BlowSound, number> = { rumble: 0.5, blast: 0.8, land: 0.6 };
+
+function playBlow(n: BlowSound, warn: number, dx: number, dy: number, delay = 0) {
+  if (!ctx) return;
+  if (!blowBuffers[n]) {
+    const samples = blowSamples(n, ctx.sampleRate, (warn * TICK_MS) / 1000);
+    (blowBuffers[n] = ctx.createBuffer(1, samples.length, ctx.sampleRate)).copyToChannel(samples, 0);
+  }
+  playAt(blowBuffers[n], BLOW_GAINS[n], dx, dy, delay);
+}
+
+/** Each blowhole's rumble as it starts, its blast, and a landing where it set someone down, heard from (mx, my). */
+export function blowholeSounds(prev: GameSnapshot | null, snap: GameSnapshot, mx: number, my: number, holes: readonly Blowhole[], every: number, warn: number) {
+  if (!ctx || !prev || prev.tick === snap.tick) return;
+  for (const h of holes) {
+    const left = blowIn(snap.tick, every, h.phase), dx = h.pos.x - mx, dy = h.pos.y - my;
+    if (left === warn) playBlow("rumble", warn, dx, dy);
+    if (left !== 0) continue;
+    playBlow("blast", warn, dx, dy);
+    // Anyone who has just left the ground from this mouth comes down at the end of the flight.
+    const thrown = snap.players.some((p) => p.fly?.[0] === 0 && Math.max(Math.abs(p.px - h.pos.x), Math.abs(p.py - h.pos.y)) <= 1);
+    if (thrown) playBlow("land", warn, h.to.x - mx, h.to.y - my, (BLOW_FLIGHT * TICK_MS) / 1000);
+  }
+}
+
 /** Play what the offspring did between two ticks, heard from (mx, my), the player's tile. */
 export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, mx: number, my: number, me: number) {
   if (!ctx || !prev || prev.tick === snap.tick) return;
@@ -339,4 +366,61 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
   for (const pl of snap.players) {
     if (pl.hurt?.by === "eye" && pl.hurt.at === snap.tick && !byFist.has(pl.id)) play("catch", pl.x - mx, pl.y - my);
   }
+}
+
+// Cascade Falls' own sounds, in audio/sluice.pack.json (ElevenLabs sound effects made 2026-12-23, shipped inside the
+// pack as the terms ask): the wheel spun round and the door dropping, and the water coming down the other channel.
+const SLUICE_NAMES = ["wheel-turn", "water-rush"] as const;
+let sluiceBuffers: Partial<Record<(typeof SLUICE_NAMES)[number], AudioBuffer>> = {};
+let sluiceAsked = false;
+
+/**
+ * Sluice wheels turned since the last tick: the wheel is heard from where it stands (`wheels`), and the water from
+ * halfway down to the fire. The rush is never lost altogether, however far off, since it changes where you can walk.
+ */
+export function sluiceSounds(prev: GameSnapshot | null, snap: GameSnapshot, wheels: Pt[], fire: Pt, mx: number, my: number) {
+  if (!ctx || !snap.sluice) return;
+  if (!sluiceAsked) {
+    sluiceAsked = true;
+    loadPack("audio/sluice.pack.json", SLUICE_NAMES)
+      .then((b) => (sluiceBuffers = b))
+      .catch(() => {
+        /* missing: the gates stay silent */
+      });
+  }
+  if (!prev?.sluice) return;
+  snap.sluice.forEach(([open], end) => {
+    if (open === prev.sluice![end]?.[0]) return;
+    const w = wheels[end]!;
+    playAt(sluiceBuffers["wheel-turn"], 0.8, w.x - mx, w.y - my);
+    const dx = (w.x + fire.x) / 2 - mx, dy = (w.y + fire.y) / 2 - my, by = Math.min(1, 13 / (Math.hypot(dx, dy) || 1));
+    playAt(sluiceBuffers["water-rush"], 0.9, dx * by, dy * by, 0.15);
+  });
+}
+
+/** One struck stone: a soft low bell, two partials over the note. */
+function chime(freq: number, gain: number, delay: number, ring: number) {
+  if (!ctx || !bus) return;
+  const t = ctx.currentTime + delay;
+  for (const [mul, vol, len] of [[1, 1, 1], [2.76, 0.28, 0.45], [5.4, 0.1, 0.2]] as const) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = freq * mul;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain * vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ring * len);
+    o.connect(g).connect(bus);
+    o.start(t);
+    o.stop(t + ring * len + 0.05);
+  }
+}
+
+/** The lit circle's notes, one a stone, climbing (A minor pentatonic). Made in code: stand-ins until its own sounds are. */
+const STONE_NOTES = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
+
+/** The lit circle, between two ticks: a note as each stone lights, and a run of all eight as the rush begins. */
+export function circleSounds(prev: GameSnapshot | null, snap: GameSnapshot) {
+  const a = prev?.circle, b = snap.circle;
+  if (!a || !b) return;
+  if (b.rush && !a.rush) STONE_NOTES.forEach((f, i) => chime(f, 0.2, i * 0.055, 1.6));
+  else for (let k = a.lit; k < b.lit; k++) chime(STONE_NOTES[k]!, 0.22, (k - a.lit) * 0.12, 1.3);
 }

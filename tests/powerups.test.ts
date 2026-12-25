@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { Tile, pt } from "../src/engine/board.js";
-import { Game, type JoinSpec } from "../src/engine/game.js";
-import { buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { Mover, Tile, pt } from "../src/engine/board.js";
+import { Game, PULL_REACH, type JoinSpec } from "../src/engine/game.js";
+import { allShrines, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 import { ITEM_PRESETS, cleanItems, defaultItems, matchPreset, MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
 
 /** An empty 27x27 shrine: the brazier in the middle, Dawn starts west, Dusk east. */
@@ -271,6 +271,33 @@ describe("power-ups", () => {
     expect(b2.pos).toEqual(pt(13, 4));
   });
 
+  it("Wave: takes an orb out of a rival's staff and keeps it, but not a rival's solar charged orb", () => {
+    const g = game(2);
+    const me = player(g, 1), rival = player(g, 2);
+    me.pos = me.prev = pt(4, 5);
+    rival.pos = rival.prev = pt(2, 4);
+    const [theirs, charged] = g.wisps.filter((w) => w.guild === 1);
+    theirs!.pos = theirs!.prev = pt(10, 5);
+    charged!.pos = charged!.prev = pt(9, 6);
+    charged!.solar = g.tick + 100;
+    for (const w of g.wisps.filter((w) => w.guild === 0)) w.pos = w.prev = pt(20, 20 + w.id);
+    // The rival pulls the first one toward them, into the wave's path.
+    g.command(2, { action: { kind: "staff", wisp: theirs!.id } });
+    g.step();
+    give(g, 1, "tide");
+    g.command(1, { use: { at: pt(6, 5) } });
+    g.step();
+    g.step();
+    expect(g.waves[0]!.carry).toContain(theirs!.id);
+    expect(g.waves[0]!.carry).not.toContain(charged!.id);
+    expect(rival.action.kind).toBe("idle");
+    // Clicking it again does nothing while the wave has it.
+    g.command(2, { action: { kind: "staff", wisp: theirs!.id } });
+    g.step();
+    expect(rival.action.kind).toBe("idle");
+    expect(g.waves[0]!.carry).toContain(theirs!.id);
+  });
+
   it("Wave: an orb stops where something blocks it; the wave rolls on", () => {
     const shrine = openShrine();
     shrine.board.tiles[10 * shrine.board.width + 11] = Tile.Wall;
@@ -489,6 +516,113 @@ describe("power-ups", () => {
     expect(g.scores[0]).toBe(start + 2);
   });
 
+  it.each([2, 3, 4])("Fetcher: a bug flies straight over water, walls and ledges, there and back, on every map with %i guilds", (teams) => {
+    for (const { id, maxGuilds, gimmicks } of allShrines()) {
+      if (gimmicks.harvest || teams > maxGuilds) continue;
+      const s = shrineFor(id, teams), c = s.board.center, people = Array.from({ length: teams }, (_, k) => ({ id: k + 1, guild: k as 0 | 1, name: `${k}` }));
+      const far = (p: { x: number; y: number }) => Math.max(Math.abs(p.x - c.x), Math.abs(p.y - c.y));
+      const spots = s.spawnField.length ? s.spawnField : s.wispSpawns[0]!;
+      // From each guild's start to the wisp spot on the far side of the fire.
+      for (const p of people) {
+        const g = new Game(s, people, 3, 1, { powerups: true, roundTicks: 5000 }), me = player(g, p.id);
+        const w = g.wisps.find((x) => x.guild === p.guild)!, v = { x: c.x - me.pos.x, y: c.y - me.pos.y };
+        const spot = [...spots].sort((a, b) => (b.x - c.x) * v.x + (b.y - c.y) * v.y - ((a.x - c.x) * v.x + (a.y - c.y) * v.y))[0]!;
+        g.wisps.forEach((x) => x !== w && (x.frozen = 1e9));
+        // (Its night prize would whisk away the one wisp in play.)
+        (g as unknown as { nightPrize(): void }).nightPrize = () => {};
+        g.players.forEach((x) => (x.pos = x.prev = s.starts[x.guild]![0]!));
+        w.pos = w.prev = spot;
+        const way = Math.max(Math.abs(me.pos.x - spot.x), Math.abs(me.pos.y - spot.y)) + far(spot), start = g.scores[p.guild]!;
+        g.bugs.push({ id: 99, guild: p.guild, pos: me.pos, prev: me.pos, wisp: w.id, carrying: false, seen: spot, until: 1e9 });
+        let ticks = 0;
+        // (An offspring wandering its maze breaks a bug it meets, as it should, so there are none here.)
+        while (g.bugs.length && ticks < 400) ((g.eyes = []), g.step(), ticks++);
+        expect([id, teams, p.guild, g.scores[p.guild]! - start]).toEqual([id, teams, p.guild, 1]);
+        // (A map may move the wisp a little while the bug is on its way.)
+        expect(ticks, `${id} ${teams}`).toBeLessThanOrEqual(way + 8);
+      }
+    }
+    // (It plays every map in the game, so it runs longer with each one added.)
+  }, 20_000);
+
+  describe("Fetcher: an orb a bug loses", () => {
+    /** Two lamplighters, and a bug carrying a wisp of the first one's guild over a tile of this kind at (8, 8). */
+    const over = (tile: Tile, until = 1e9) => {
+      const g = game(2), w = g.wisps.find((o) => o.guild === 0)!, at = pt(8, 8);
+      g.board.tiles[at.y * g.board.width + at.x] = tile;
+      w.pos = w.prev = at;
+      const bug = { id: 9, guild: 0 as const, pos: at, prev: at, wisp: w.id, carrying: true, seen: at, until };
+      g.bugs.push(bug);
+      return { g, w, at, bug };
+    };
+    const back = (g: Game, w: Game["wisps"][number], at: ReturnType<typeof pt>) => {
+      expect(g.bugs).toEqual([]);
+      expect(g.shrine.spawnField.length ? g.shrine.spawnField : g.shrine.wispSpawns[0]).toContainEqual(w.pos);
+      expect(w.pos).not.toEqual(at);
+      // It vanishes and turns up, rather than flying there, and nobody has hold of it.
+      expect(w.prev).toEqual(w.pos);
+      expect([w.holder, w.target, w.touched]).toEqual([null, null, false]);
+    };
+
+    /** Walls a tile in, so nobody can see it to pull it. */
+    const wallIn = (g: Game, at: ReturnType<typeof pt>) => {
+      for (let y = at.y - 1; y <= at.y + 1; y++) for (let x = at.x - 1; x <= at.x + 1; x++) if (x !== at.x || y !== at.y) g.board.tiles[y * g.board.width + x] = Tile.Wall;
+    };
+
+    it.each([Tile.Water, Tile.Rift])("over tile %i, it stays if someone could pull it from where they can stand, and comes back somewhere new if not", (tile) => {
+      const near = over(tile, 0);
+      near.g.step();
+      expect(near.g.bugs).toEqual([]);
+      expect(near.w.pos).toEqual(near.at);
+      const shut = over(tile, 0);
+      wallIn(shut.g, shut.at);
+      shut.g.step();
+      back(shut.g, shut.w, shut.at);
+      // Open water all round, one tile farther out than a pull reaches.
+      const far = over(tile, 0), W = far.g.board.width;
+      for (let y = 0; y < far.g.board.height; y++) for (let x = 0; x < W; x++) if (Math.max(Math.abs(x - 8), Math.abs(y - 8)) <= PULL_REACH) far.g.board.tiles[y * W + x] = tile;
+      far.g.step();
+      expect(far.w.pos).not.toEqual(far.at);
+    });
+
+    it.each([Tile.Wall, Tile.Rock, Tile.Edge])("on tile %i, where a wisp can't lie, it comes back somewhere new", (tile) => {
+      const { g, w, at } = over(tile, 0);
+      g.step();
+      back(g, w, at);
+      expect(g.scores[0]).toBe(0);
+    });
+
+    it("on open ground, it stays where it dropped", () => {
+      const { g, w, at } = over(Tile.Floor, 0);
+      g.step();
+      expect(g.bugs).toEqual([]);
+      expect(w.pos).toEqual(at);
+    });
+
+    it.each([["pull", 1], ["push", 2]] as const)("a %s that knocks it off over a wall sends it back too, and the staff lets go", (mode, id) => {
+      const { g, w, bug } = over(Tile.Wall), p = player(g, id);
+      // The bug moves on after the staffs, so it is over the wall when the staff lands.
+      p.pos = p.prev = pt(4, 8);
+      p.mode = mode;
+      g.command(id, { action: { kind: "staff", wisp: w.id } });
+      g.step();
+      back(g, w, bug.pos);
+      expect(p.action.kind).toBe("idle");
+      expect(p.beam).toBeNull();
+    });
+
+    it("banked by its bug, it isn't sent back a second time from a pool it came back on", () => {
+      const { g, w } = over(Tile.Floor), c = g.board.center, pool = pt(3, 3);
+      g.board.tiles[pool.y * g.board.width + pool.x] = Tile.Water;
+      wallIn(g, pool);
+      g.bugs[0]!.pos = w.pos = w.prev = pt(c.x - 3, c.y);
+      (g as unknown as { comeBack(o: typeof w): void }).comeBack = (o) => void (o.pos = pool);
+      g.step();
+      expect(g.scores[0]).toBe(1);
+      expect(w.pos).toEqual(pool);
+    });
+  });
+
   it("Fetcher in Bonfire: you pick a tile within your pull's reach, and the bugs set your orbs down there; nothing is banked", () => {
     const g = new Game(openShrine(), duo, 7, 3, { powerups: true, bonfire: true, roundTicks: 1000 });
     g.step();
@@ -516,6 +650,35 @@ describe("power-ups", () => {
     expect(carried.every((w) => w.stirred)).toBe(true);
     // The drop is well away from the fire's four spots on the middle column, so nothing scored.
     expect(g.scores[0]).toBe(before);
+  });
+
+  it("Fetcher in Dark Harvest: you pick a tile, and the bugs bring your orbs there; at a brazier they score", () => {
+    for (const id of allShrines().filter((s) => s.gimmicks.harvest).map((s) => s.id)) {
+      const g = new Game(shrineFor(id, 2), duo, 7, 3, { powerups: true, harvest: true, roundTicks: 5000 });
+      const me = player(g, 1), z = g.braziers.find((b) => b.worth > 0 && (b.home === -1 || b.home === 0))!;
+      const near = (p: { x: number; y: number }, d: number) => {
+        for (let y = p.y - d; y <= p.y + d; y++) for (let x = p.x - d; x <= p.x + d; x++) if (Math.hypot(x - p.x, y - p.y) >= d && g.board.inside(pt(x, y)) && g.board.passable(pt(x, y), Mover.Walker)) return pt(x, y);
+        throw new Error("no ground");
+      };
+      me.pos = me.prev = near(z.pos, 5);
+      // Two orbs lie near enough; the third is across the board, and the bugs leave it be.
+      const mine = g.wisps.filter((w) => w.guild === 0), away = mine[2]!;
+      mine.slice(0, 2).forEach((w, i) => (w.pos = w.prev = near(z.pos, 9 + i * 3)));
+      away.pos = away.prev = z.pos.x < g.board.width / 2 ? pt(g.board.width - 12, g.board.height - 12) : pt(12, 12);
+      give(g, 1, "fetch");
+      g.command(1, { use: {} });
+      g.step();
+      expect(g.bugs, id).toEqual([]);
+      expect(me.items[0]?.kind).toBe("fetch");
+      const start = g.scores[0]! + g.isleTally.reduce((n, t) => n + t.tally, 0);
+      g.command(1, { use: { at: z.pos } });
+      g.step();
+      expect(g.bugs.map((b) => b.wisp).sort(), id).toEqual([mine[0]!.id, mine[1]!.id].sort());
+      for (let i = 0; i < 150 && g.bugs.length; i++) g.step();
+      g.step();
+      expect(g.bugs, id).toEqual([]);
+      expect(g.scores[0]! + g.isleTally.reduce((n, t) => n + t.tally, 0), id).toBeGreaterThan(start);
+    }
   });
 
   it("Fetcher: any pull or push breaks the bug and the orb drops where it is", () => {

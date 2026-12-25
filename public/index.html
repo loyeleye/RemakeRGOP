@@ -9,29 +9,95 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya:ital@1&family=Alegreya+Sans:wght@400;700;800&display=swap" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="main-menu.css" />
+  <link rel="stylesheet" href="story-menu.css" />
 </head>
 <body>
   <button id="music-menu" class="ghost small music-toggle menu-music" aria-label="Music on" aria-pressed="true">♪</button>
   <main id="home" class="reel">
+    <!-- The full game (/full, or ?full) opens on this; the multiplayer link (/) never shows it. See client/main-menu.ts. -->
+    <div id="main-menu" class="mm" data-v="hub" data-full-only>
+      <div class="mm-scene" data-scene="story" aria-hidden="true"><img alt="" data-src="menu/story.webp" /><video data-src="menu/story.mp4" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>
+      <div class="mm-scene" data-scene="mp" aria-hidden="true"><img alt="" data-src="menu/mp.webp" /><video data-src="menu/mp.mp4" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>
+      <div class="mm-scene" data-scene="shop" aria-hidden="true"><img alt="" data-src="menu/shop.webp" /><video data-src="menu/shop.mp4" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>
+      <div class="mm-shade"></div>
+      <h1>LANTERNFALL</h1>
+      <nav aria-label="Main menu">
+        <button id="hub-story" class="mm-row"><span class="mm-head"><span class="mm-name">Story Mode</span><span class="mm-play" aria-hidden="true">Play</span></span><span class="mm-line">Rook and his daughter Lumi live on an island kept up by light.</span></button>
+        <button id="hub-mp" class="mm-row"><span class="mm-head"><span class="mm-name">Multiplayer</span><span class="mm-play" aria-hidden="true">Play</span></span><span class="mm-line">Gather your guild. Pull your wisps in, and push theirs away.</span></button>
+        <button id="hub-shop" class="mm-row"><span class="mm-head"><span class="mm-name">Shop</span><span class="mm-soon">Coming soon</span></span><span class="mm-line">Unlocks for Multiplayer, and more.</span></button>
+      </nav>
+      <p class="mm-note" role="status"></p>
+    </div>
     <div class="mark">LANTERNFALL</div>
     <div class="mid">
       <p id="caption" class="caption"></p>
       <div class="pips" id="pips" aria-hidden="true"></div>
     </div>
     <div class="menu">
-      <input id="name" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
-      <button id="create" class="big">Create a room</button>
-      <form id="join-form" class="joinrow">
+      <input id="name" data-v="mp" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
+      <button id="create" data-v="mp" class="big">Create a room</button>
+      <form id="join-form" data-v="mp" class="joinrow">
         <span class="lead">or join room</span>
         <input id="code" class="codefield" maxlength="4" placeholder="····" autocapitalize="characters" autocomplete="off" aria-label="Room code" />
         <button type="submit" class="ghost">Join</button>
       </form>
-      <button id="practice" class="ghost">Practice alone</button>
-      <details class="how">
+      <button id="practice" data-v="mp" class="ghost">Practice alone</button>
+      <!-- data-tools: only with ?debug in the address (client/menus.ts). -->
+      <button id="story" data-tools data-v="story" class="ghost">Story: the Grand Kindling <span class="soon">prototype</span></button>
+      <button id="story2" data-tools data-v="story" class="ghost">Story: Lumi's lesson <span class="soon">prototype</span></button>
+      <button id="story3" data-tools data-v="story" class="ghost">Story: Granny's game <span class="soon">prototype</span></button>
+      <button id="story4" data-tools data-v="story" class="ghost">Story: A job <span class="soon">prototype</span></button>
+      <button id="story5" data-tools data-v="story" class="ghost">Story: The race <span class="soon">prototype</span></button>
+      <button id="story6" data-tools data-v="story" class="ghost">Story: The dying brazier <span class="soon">prototype</span></button>
+      <button id="story8" data-tools data-v="story" class="ghost">Story: A harder job <span class="soon">prototype</span></button>
+      <button id="story9" data-tools data-v="story" class="ghost">Story: The rescue <span class="soon">prototype</span></button>
+      <button id="story10" data-tools data-v="story" class="ghost">Story: The ship home <span class="soon">prototype</span></button>
+      <button id="story-o1" data-tools data-v="story" class="ghost">Optional: Granny's rematch <span class="soon">prototype</span></button>
+      <button id="story-o2" data-tools data-v="story" class="ghost">Optional: Lumi's lesson with Kes <span class="soon">prototype</span></button>
+      <button id="story-o3a" data-tools data-v="story" class="ghost">Optional: Moss Hollow <span class="soon">prototype</span></button>
+      <button id="story-o3b" data-tools data-v="story" class="ghost">Optional: Tidepool Steps <span class="soon">prototype</span></button>
+      <button id="story-o3c" data-tools data-v="story" class="ghost">Optional: Kes's rematch on the Fell <span class="soon">prototype</span></button>
+      <button id="story-p2fight" data-tools data-v="story" class="ghost">Part 2: the offspring fight, runs 3 and 4 <span class="soon">prototype</span></button>
+      <button id="story-continue" data-tools data-v="story" class="ghost">Story: start</button>
+      <button id="story-pond" data-tools data-v="story" class="ghost">Story: the pond, between runs <span class="soon">test</span></button>
+      <!-- Testing: built from OPTIONS in src/client/testing.ts, which adds the run sections into #t-runs. -->
+      <details class="how testing" id="progress" data-tools data-v="story">
+        <summary>Testing <span class="soon">for testers</span></summary>
+        <div class="t-body">
+          <p class="t-intro">Every option the page can be opened with. Set them here, then press Apply to reload with them, or copy the link.</p>
+          <section class="t-sec t-fixed" id="t-jump" aria-labelledby="t-jump-h">
+            <h3 id="t-jump-h">Jump to</h3>
+            <div class="t-row">
+              <label class="t-text" for="walk-pick">A walk on its own, outside Part 1</label>
+              <div class="t-pair"><select id="walk-pick"></select><button id="walk-go" type="button" class="small">Go</button></div>
+            </div>
+          </section>
+          <section class="t-sec t-fixed" aria-labelledby="t-progress-h">
+            <h3 id="t-progress-h">Story progress</h3>
+            <p id="progress-note" class="t-note"></p>
+            <div class="t-row t-flag"><input type="checkbox" id="show-runs" /><label class="t-text" for="show-runs">Show every run on the menu, even ones Part 1 has not reached</label></div>
+            <div><button id="progress-reset" type="button" class="ghost small">Reset progress</button></div>
+          </section>
+          <div id="t-runs"></div>
+          <div class="t-link">
+            <label class="t-text" for="t-url">Link with these options</label>
+            <textarea id="t-url" rows="2" readonly spellcheck="false"></textarea>
+            <div class="t-actions">
+              <button id="t-apply" type="button" class="small">Apply</button>
+              <button id="t-copy" type="button" class="ghost small">Copy link</button>
+              <button id="t-clear" type="button" class="ghost small">Clear</button>
+            </div>
+            <p id="t-status" class="t-status" aria-live="polite"></p>
+          </div>
+        </div>
+      </details>
+      <button id="hub-back" class="ghost small hub-back" data-v="story mp" data-full-only>← Back</button>
+      <details class="how" data-v="mp">
         <summary>How to play</summary>
         <ul>
           <li>The shrine runs on a clock: every 0.6 s is one <b>tick</b>. A round is 200 ticks.</li>
-          <li><b>Tap a wisp</b> to reach for it with your staff (10 tiles, in sight). Keep holding the action and it keeps drifting 2 tiles at a time. On a laptop, press <b>O</b> for big taps: every wisp gets a larger ringed target, so it is hard to miss. O again turns it off.</li>
+          <li><b>Tap a wisp</b> to reach for it with your staff (10 tiles, in sight). Keep holding the action and it keeps drifting 2 tiles at a time. If wisps are hard to hit, turn on <b>focus mode</b>: every wisp in view gets a larger ringed target. Press <b>O</b> on a laptop, or hold <b>Next</b> on a phone; the same again turns it off.</li>
           <li><b>Pull</b> works on your guild's wisps. <b>Push</b> (Q) works on any wisp, from 8 tiles.</li>
           <li>A wisp that sits on the glowing rim for 2 ticks is <b>banked</b> for its guild and respawns.</li>
           <li>Tap the ground to walk. <b>Run</b> (R) moves 2 tiles a tick. If you step into reach, you steady for one tick before your staff takes hold.</li>
@@ -40,6 +106,8 @@
         </ul>
       </details>
     </div>
+    <!-- Story Mode, the lantern line: built by src/client/story-menu.ts. -->
+    <div id="story-menu" class="v-off" data-v="story"></div>
   </main>
 
   <main id="lobby" class="lineup-lobby" hidden>
@@ -151,9 +219,19 @@
       <span id="ticks" class="ticks"></span>
       <span class="score grove" id="score-3" hidden>0</span>
       <span class="score dusk" id="score-1">0</span>
+      <button id="call" class="ghost small" aria-label="Call Rook to a spot" hidden>📣 Call</button>
+      <button id="mute" class="ghost small" aria-label="Sound off" hidden>🔊</button>
       <button id="music" class="ghost small music-toggle" aria-label="Music on" aria-pressed="true">♪</button>
       <button id="recenter" class="ghost small" aria-label="Centre on me">◎</button>
     </header>
+    <!-- A walk: who to talk to or what to do next, and the question before a tap starts a run. -->
+    <div id="walk-goal" hidden></div>
+    <div id="walk-ask" hidden><p></p><div class="btns"><button class="big yes"></button><button class="ghost no"></button></div></div>
+    <div id="dialog" hidden><img id="dialog-face" alt="" /><div class="say"><b id="dialog-name"></b><p id="dialog-text"></p></div></div>
+    <div id="hint" hidden></div>
+    <div id="tip" hidden></div>
+    <div id="bark" class="bark" hidden><img alt="" /><span></span></div>
+    <div id="chip" class="bark chip" hidden><img alt="" /><span></span></div>
     <p id="match-note" class="match-note" aria-live="polite" hidden></p>
     <button id="ride-cam" class="ride-cam" hidden></button>
     <div id="hv-top" class="hv-top" hidden>
@@ -181,12 +259,13 @@
     <p id="effects" class="effects" hidden></p>
     <div class="thumbs">
       <div id="stick" class="stick touch-only" aria-label="Walk"><div class="knob"></div></div>
-      <button id="run" class="thumb desk-only">Run</button>
+      <button id="run" class="thumb desk-only">🏃 Running</button>
       <div class="pad">
-        <button id="run2" class="thumb touch-only">Run</button>
+        <button id="run2" class="thumb touch-only">Running</button>
         <button id="use" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">E</kbd><span class="secs" aria-hidden="true"></span></button>
         <button id="use2" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">F</kbd><span class="secs" aria-hidden="true"></span></button>
         <button id="mode" class="thumb">Pull</button>
+        <button id="shard" class="thumb shard" hidden>Show shard</button>
         <button id="next" class="thumb touch-only" aria-label="Next wisp">Next</button>
         <button id="staff" class="thumb staff touch-only">Staff</button>
       </div>
@@ -211,12 +290,17 @@
       <div class="rite-flame" aria-hidden="true"><i></i><i></i><i></i></div>
       <h2 id="result-title"></h2>
       <p id="result-score" class="rite-score"></p>
+      <div id="story-end" hidden>
+        <div class="sky"><div id="sky-fill"></div></div>
+        <ol id="end-lines"></ol>
+      </div>
       <div class="rite-actions">
         <button id="again" class="big">Back to the lobby</button>
         <button id="leave3" class="ghost">Leave room</button>
       </div>
     </div>
   </div>
+  <div id="chain-card" hidden></div>
   <dialog id="items-dlg" class="items-dlg" aria-labelledby="items-title">
     <form method="dialog" class="items-in">
       <div class="items-head"><h3 id="items-title">Power-ups</h3><small id="items-host" class="host-note">Only the host can change these</small></div>
@@ -260,7 +344,10 @@
   </dialog>
   <div id="loadbar" role="status" aria-live="polite" hidden><span id="loadbar-text"></span><i><b id="loadbar-fill"></b></i></div>
   <div id="toast" hidden></div>
+  <div id="reward" hidden><b>Unlocked for multiplayer</b><span>coming later</span></div>
   <div id="debug" hidden><div class="debug-head">Debug <span>(press ` to close)</span></div><pre id="debug-state"></pre><pre id="debug-log"></pre></div>
   <script type="module" src="app.js"></script>
+  <div id="flash"></div>
+  <div id="still" hidden></div>
 </body>
 </html>

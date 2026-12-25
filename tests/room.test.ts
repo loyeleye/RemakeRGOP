@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { HARVEST } from "../src/engine/harvest.js";
 import { Mover } from "../src/engine/board.js";
-import { allShrines, shrineFor } from "../src/engine/maps.js";
+import { REPLACED_BY, allShrines, inLobby, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import { HARVEST_SECONDS, type ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
@@ -162,8 +162,8 @@ describe("room", () => {
     expect(view().match.mode).toBe("bonfire");
     expect(view().match.modeSetBy).toBe("ember-road");
     // The host's vote wins the tie, the lead moves to a general shrine, and Score is back.
-    a.send({ t: "vote", shrine: "glacier" });
-    expect(view().shrine).toBe("glacier");
+    a.send({ t: "vote", shrine: "glacier-floe" });
+    expect(view().shrine).toBe("glacier-floe");
     expect(view().match.mode).toBe("score");
     expect(view().match.modeSetBy).toBeUndefined();
     // Every shrine now seats three and four guilds, so a three-guild room can vote for any of them.
@@ -171,6 +171,32 @@ describe("room", () => {
     a.send({ t: "vote", shrine: "aqueduct-courts" });
     b.send({ t: "vote", shrine: "aqueduct-courts" });
     expect(view().shrine).toBe("aqueduct-courts");
+  });
+
+  it("keeps a redrawn map's old version off the lobby's list wherever the new one seats the room", () => {
+    // Every new version seats four guilds, so each old map is off the list everywhere.
+    for (const old of ["misty-stones", "blossom-garden", "tidepool-steps", "night-glade", "castle-rise", "glacier", "sundial-court", "crystal-spire"]) for (const teams of [2, 3, 4]) expect(inLobby(old, teams)).toBe(false);
+    for (const [old, next] of Object.entries(REPLACED_BY)) {
+      expect(allShrines().some((s) => s.id === old)).toBe(true);
+      // The new map has the old one's title, so the old one must be off the list wherever the new one is on it.
+      expect(shrineFor(next, 2).name).toBe(shrineFor(old, 2).name);
+      for (const teams of [2, 3, 4]) expect(inLobby(old, teams) && inLobby(next, teams)).toBe(false);
+      expect(inLobby(next, 2)).toBe(true);
+    }
+    expect(inLobby("cascade-falls", 2)).toBe(true);
+    // A vote for an old map doesn't count, however many guilds play.
+    const room = new Room("ABCD", manualClock(), () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    const view = () => a.last("room")!.room;
+    a.send({ t: "vote", shrine: "glacier-floe" });
+    b.send({ t: "vote", shrine: "tidepool-steps" });
+    a.send({ t: "vote", shrine: "tidepool-steps" });
+    expect(view().shrine).not.toBe("tidepool-steps");
+    a.send({ t: "teams", teams: 4 });
+    expect(view().shrine).not.toBe("tidepool-steps");
   });
 
   it("a round keeps its map, type and length when the players whose votes picked them drop out", () => {
@@ -214,24 +240,24 @@ describe("room", () => {
     b.send({ t: "hello", name: "Bo" });
     c.send({ t: "hello", name: "Cy" });
     const view = () => a.last("room")!.room;
-    b.send({ t: "vote", shrine: "glacier" });
-    c.send({ t: "vote", shrine: "old-bastion" });
-    expect(view().shrine).toBe("glacier");
+    b.send({ t: "vote", shrine: "glacier-floe" });
+    c.send({ t: "vote", shrine: "bastion-star" });
+    expect(view().shrine).toBe("glacier-floe");
     a.send({ t: "start" });
     for (let i = 0; i < COUNTDOWN_TICKS + 3; i++) clock.fire();
     b.conn.close();
-    expect([view().phase, view().shrine]).toEqual(["playing", "glacier"]);
+    expect([view().phase, view().shrine]).toEqual(["playing", "glacier-floe"]);
     // The host goes too, and the room passes to Cy, whose vote was for the other map.
     a.conn.close();
     const cv = () => c.last("room")!.room;
     expect(cv().host).toBe(c.last("welcome")!.you);
-    expect(cv().shrine).toBe("glacier");
+    expect(cv().shrine).toBe("glacier-floe");
     // To the end of the round, and on the results screen, it is still the map that was played.
     for (let i = 0; i < ROUND_TICKS; i++) clock.fire();
-    expect([cv().phase, cv().shrine, cv().match.seconds]).toEqual(["results", "glacier", 120]);
+    expect([cv().phase, cv().shrine, cv().match.seconds]).toEqual(["results", "glacier-floe", 120]);
     // Back in the lobby the votes of those still here count again.
     c.send({ t: "lobby" });
-    expect([cv().phase, cv().shrine]).toEqual(["lobby", "old-bastion"]);
+    expect([cv().phase, cv().shrine]).toEqual(["lobby", "bastion-star"]);
   });
 
   it("bonfire runs 3 to 20 minutes, and a big bonfire shrine sets its own length until the host picks", () => {
@@ -805,7 +831,8 @@ describe("the bot banks wisps on every shrine", () => {
       // (On the islands a lone guild holds every island it banks on, so the Ferry pays it each time: 89 to 205 over 36 rounds,
       // measured 22 Dec with island values of 4 to 20 and three wisps a guild on every island.)
       // (Later on 22 Dec: island values of 5 to 30 with the Ferry calling half as often, a 180 second lap. Six rounds then scored 119 to 151; the ceiling stays.)
-      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : 30);
+      // (Cascade Falls' rivers float loose wisps into the fire by themselves, on purpose: a lone bot scored 22 to 46 over 20 rounds on 23 Dec, 31 on average.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : shrine.gimmicks.sluice ? 50 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.
     it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {

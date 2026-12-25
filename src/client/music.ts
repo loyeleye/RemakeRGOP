@@ -25,6 +25,7 @@ export const MUSIC = {
 };
 
 const MUTE_KEY = "lanternfall.music.muted";
+
 let ctx: AudioContext | null = null;
 let bus: GainNode | null = null;
 let lowpass: BiquadFilterNode | null = null;
@@ -36,7 +37,19 @@ let intense = false;
 const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
-const STAND_IN: Record<string, string> = {};
+const STAND_IN: Record<string, string> = {
+  // The redesign keeps the old map's track, which was written for a moonlit forest.
+  "night-wood": "night-glade",
+  "bastion-star": "old-bastion",
+  // The new small maps keep the old ones' tracks.
+  "blossom-lawn": "blossom-garden",
+  "misty-moor": "misty-stones",
+  "tidepool-tide": "tidepool-steps",
+  "sundial-observatory": "sundial-court",
+  "glacier-floe": "glacier",
+  "castle-keep": "castle-rise",
+  "crystal-geode": "crystal-spire",
+};
 /** Tracks that play an opening once and then loop from this point (s) to their end. */
 const LOOP_FROM: Record<string, number> = {
   // Harvest Cross: Midnight Lantern Chase (Noiz), its first 66 s, then a 69 s loop.

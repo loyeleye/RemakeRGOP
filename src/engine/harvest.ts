@@ -313,11 +313,20 @@ export const SWEEP = { lap: 300, near: 2, far: 8, edge: 140, warn: 8 } as const;
 
 /**
  * Lighthouse Point's drowned road (Ladi, 22 Dec): an old causeway under the sea that only masks can take. Each
- * dark island has one end of it, on its shore nearest the lighthouse; the lighthouse island has an end facing each
+ * dark island has one end of it, on its shore farthest from the lighthouse; the lighthouse island has an end facing each
  * island. A mask within `reach` tiles of an end dives, and surfaces at the far end `dive` ticks later, out of the
  * beam's reach while it's under. It goes from its own island to the one across, or to the lighthouse island, and back.
  */
 export const ROAD = { reach: 2, dive: 8 } as const;
+
+/**
+ * How far along the drowned road a diver is, 0 to 1, `left` ticks before it surfaces: slow away, slow in. Its bubbles
+ * and its own player's view both go by this, so the view keeps the trail in sight (Ladi, 23 Dec).
+ */
+export function roadDone(left: number): number {
+  const k = Math.min(1, Math.max(0, 1 - left / ROAD.dive));
+  return k * k * (3 - 2 * k);
+}
 
 /**
  * Lighthouse Point's Ferry (Ladi, 21 Dec). It goes round with the beam and calls at every dark island's dock once a

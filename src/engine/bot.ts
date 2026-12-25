@@ -5,11 +5,18 @@
 // set it also shoves rival wisps that get close to the rim.
 // Used for practice rivals, tests and (later) story-mode opponents.
 
+import { pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
+import { linePlace, trackTile } from "./stagPlan.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
+import { BLOW_FLIGHT, BONFIRE, FOE_ENERGY, blowIn, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, quarterOf as plateQuarter, wispMove, type Command, type Game, type Lamplighter, type Wisp } from "./game.js";
 import { FERRY, HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, inSweep, isBehind, ISLE0, maskMay, oppositeIsle, PLAZA, ROAD, SWEEP, quarterFacing, quarterOf, railLoop, regionsBeside, regionsOf, type HarvestRole, type MaskKind } from "./harvest.js";
+import { BOT_CHILD } from "./bot-child.js";
+import { BOLD, BURNT, EXPECT, HABITS_EASY, HABITS_HARD, HABITS_MEDIUM, LATE, POINT_SCALE, TEMPERS, hurried, type HarvestHabits, type Temper } from "./bot-habits.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
+
+/** The pull's reach the bot is planning with: the game's own, set each time it is asked for a command (run 10 sets its own). */
+let REACH = PULL_REACH;
 
 export interface BotStyle {
   /** Push rival wisps within this many tiles of the brazier rim (0 = never). */
@@ -42,6 +49,16 @@ export interface BotStyle {
   coop?: boolean;
   /** Chance per decision to forget the team and play alone. */
   coopLapse?: number;
+  /**
+   * Beginner's mistakes (story children: weak but busy, never standing still to think).
+   * earlyRelease: chance per tick of a pull in flight that it lets go too soon, so the wisp
+   * stops short. poorSpot: chance per decision it walks to the second-best spot. wrongWisp:
+   * chance, each time it picks a wisp, that it goes for a random one of its own instead of
+   * the nearest, and sticks with it.
+   */
+  earlyRelease?: number;
+  poorSpot?: number;
+  wrongWisp?: number;
   /** Power-ups: token detours and item use (defaults by level). */
   items?: BotItems;
   /** Dark Harvest: how many places it looks at before it lands as a mask (8 if not given). */
@@ -60,7 +77,12 @@ export interface BotStyle {
    * (Otherwise it comes down only right on top of someone standing still.)
    */
   cagey?: boolean;
+  /** Dark Harvest: how much of the map it follows, and the slips a person makes (bot-habits.ts). Without, it follows everything and makes none. */
+  habits?: HarvestHabits;
 }
+
+/** Story children (run 3): Medium's straight pulls, never waiting, with beginner's mistakes mixed in. Tune per child. */
+export { BOT_CHILD };
 
 /** Power-ups by level: Easy rarely strays for a token and uses items late and loosely; Hard is sharp. */
 const ITEMS_EASY: BotItems = { reach: 3, use: 0.25, fumble: 0.4 };
@@ -70,16 +92,17 @@ const itemsFor = (style: BotStyle): BotItems => style.items ?? ITEMS_HARD;
 /** A fist bot dashes at someone only this near (tiles): see the fist in harvestCommand. */
 const FIST_GOES_AT = 5;
 
+// In Dark Harvest the levels differ by their habits, in bot-habits.ts; pushy, lapse, coop and straightOnly do next to nothing there.
 /** Easy: Medium's straight pulls, but it stops to think for 3 to 12 ticks before each new move. (Too slow to look round before a landing.) */
-export const BOT_EASY: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, wait: [3, 12], items: ITEMS_EASY, looks: 0, hum: "ignore" };
+export const BOT_EASY: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, wait: [3, 12], items: ITEMS_EASY, looks: 0, hum: "ignore", habits: HABITS_EASY };
 /** Medium: pulls only, along the 4 straight directions, and dawdles. Never pushes. */
-export const BOT_MEDIUM: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, items: ITEMS_MEDIUM, looks: 3, hum: "run" };
+export const BOT_MEDIUM: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, items: ITEMS_MEDIUM, looks: 3, hum: "run", habits: HABITS_MEDIUM };
 /**
  * Hard: walks to the best spot for its nearest wisp and holds it in, and pushes rivals about
  * to bank, but half its decisions are Medium ones. It never taps: juggling wisps with taps is
  * left as the trick a human can learn to beat it.
  */
-export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7, items: ITEMS_HARD, hum: "read", cagey: true };
+export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7, items: ITEMS_HARD, hum: "read", cagey: true, habits: HABITS_HARD };
 export const BOT_LEVELS = { easy: BOT_EASY, medium: BOT_MEDIUM, hard: BOT_HARD } as const;
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Kept for older callers: the old "sharper bot". */
@@ -135,10 +158,175 @@ function off(game: Game, p: Pt): string {
 }
 
 export function botCommand(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
+  REACH = game.pullReach;
+  const cmd = decide(game, id, style, rand);
+  if (game.blowholes.length) return dodgeBlowhole(game, id, rideBlowhole(game, id, cmd), style, rand);
+  return game.shrine.gimmicks.plateHold && !style.straightOnly ? useSlab(game, id, cmd) : cmd;
+}
+
+/** How many steps a slab has to save a bot before it goes by one, and how far off it looks for one. */
+const SLAB_WORTH = 3, SLAB_NEAR = 7;
+const sunkBoards = new WeakMap<Game, Map<string, { version: number; board: Board }>>();
+
+/** The board as it would be with somebody on this quarter's slab: its gates open, and the arches beside it shut. */
+function sunkBoard(game: Game, q: string): Board {
+  let all = sunkBoards.get(game);
+  if (!all) sunkBoards.set(game, (all = new Map()));
+  const b = game.board, had = all.get(q);
+  if (had?.version === b.version) return had.board;
+  const board = new Board(b.width, b.height, [...b.tiles]);
+  for (const g of game.gates) if (plateQuarter(g.dx, g.dy) === q) board.tiles[g.p.y * b.width + g.p.x] = Tile.Gate;
+  for (const a of game.waysIn) if (a.beside.includes(q)) board.tiles[a.p.y * b.width + a.p.x] = Tile.Wall;
+  all.set(q, { version: b.version, board });
+  return board;
+}
+
+/**
+ * Slabs that sink a corner of the ring for a while (Old Bastion): on its way somewhere, or going to fetch a wisp, a bot
+ * runs over a slab first when that is quicker, counting the walk to the slab. Easy bots don't.
+ */
+function useSlab(game: Game, id: number, cmd: Command | null): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me) return cmd;
+  const b = game.board, W = b.width, act = cmd?.action ?? me.action;
+  if (act.kind !== "walk" && act.kind !== "staff") return cmd;
+  // A wisp already coming in is seen home first.
+  if (act.kind === "staff" && game.wisps[act.wisp]?.target) return cmd;
+  const slabs: { q: string; at: Pt }[] = [];
+  for (const { q, at } of slabsOf(game)) {
+    if (cheb(at, me.pos) > SLAB_NEAR || game.gates.some((g) => plateQuarter(g.dx, g.dy) === q && b.tile(g.p) === Tile.Gate)) continue;
+    const had = slabs.find((s) => s.q === q);
+    if (!had) slabs.push({ q, at });
+    else if (cheb(at, me.pos) < cheb(had.at, me.pos)) had.at = at;
+  }
+  if (!slabs.length) return cmd;
+  const steps = (board: Board, from: Pt, to: Pt) => {
+    if (samePt(from, to)) return 0;
+    const way = board.walkPath(from, to);
+    return way.length && samePt(way.at(-1)!, to) ? way.length : Infinity;
+  };
+  // Where it is going to pull from, what it will pull, and what that costs as things stand.
+  const wisp = act.kind === "staff"
+    ? game.wisps[act.wisp]
+    : game.wisps.filter((w) => w.guild === me.guild && !b.inBankZone(w.pos) && cheb(w.pos, act.to) <= PULL_REACH).sort((p, q) => cheb(p.pos, act.to) - cheb(q.pos, act.to))[0];
+  const to = act.kind === "walk" ? act.to : me.pos;
+  const pull = (board: Board, from: Pt) => {
+    if (!wisp || wisp.guild !== me.guild || cheb(from, wisp.pos) > PULL_REACH || !board.canSee(from, wisp.pos)) return 0;
+    const { end, ticks } = simulatePull(board, from, wisp.pos, 30, game.shrine.gimmicks);
+    return ticks + bankDistances(board)[end.y * W + end.x]! * 2.5;
+  };
+  const now = steps(b, me.pos, to) + pull(b, to);
+  let best: { at: Pt; cost: number } | null = null;
+  for (const s of slabs) {
+    const there = steps(b, me.pos, s.at);
+    if (there > SLAB_NEAR) continue;
+    const open = sunkBoard(game, s.q);
+    let after = steps(open, s.at, to) + pull(open, to);
+    // Or straight through the sunk corner to the fire's near side, pulling the wisp in behind it.
+    if (wisp && wisp.guild === me.guild)
+      for (let r = 3; r <= 6; r++) {
+        const from = pt(b.center.x + Math.sign(s.at.x - b.center.x) * r, b.center.y + Math.sign(s.at.y - b.center.y) * r);
+        for (const f of [from, pt(2 * b.center.x - from.x, 2 * b.center.y - from.y)]) {
+          const p = pull(open, f);
+          if (p) after = Math.min(after, steps(open, s.at, f) + p);
+        }
+      }
+    if (there + after + SLAB_WORTH <= now && (!best || there + after < best.cost)) best = { at: s.at, cost: there + after };
+  }
+  if (!best) return cmd;
+  note(game, id, { intent: `sink the corner from the slab at ${off(game, best.at)}` });
+  return { ...cmd, action: { kind: "walk", to: best.at } };
+}
+
+const slabTiles = new WeakMap<Game, { q: string; at: Pt }[]>();
+/** Every slab tile, with the quarter whose gates it opens. */
+function slabsOf(game: Game): { q: string; at: Pt }[] {
+  let out = slabTiles.get(game);
+  if (out) return out;
+  const b = game.board, c = b.center;
+  out = b.tiles.flatMap((t, i) => {
+    const at = pt(i % b.width, Math.floor(i / b.width));
+    return t === Tile.Plate ? [{ q: plateQuarter(at.x - c.x, at.y - c.y), at }] : [];
+  });
+  slabTiles.set(game, out);
+  return out;
+}
+
+/** How many ticks sooner a blowhole has to get a bot there before it takes one instead of walking. */
+const RIDE_WORTH = 2;
+/** The tick each bot last chose to ride, so that it isn't sent off the vent it is waiting on. */
+const riding = new WeakMap<Game, Map<number, number>>();
+
+/**
+ * On a long walk, take a blowhole when that gets there sooner: walk to the nearest corner of its mouth, wait for it to
+ * blow, and go on from the landing. It is worked out afresh each tick, so a bot whose plans change just walks off again.
+ */
+function rideBlowhole(game: Game, id: number, cmd: Command | null): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me || game.aloft(me)) return cmd;
+  const act = cmd?.action ?? me.action;
+  if (act.kind !== "walk") return cmd;
+  const b = game.board, { every } = game.shrine.gimmicks.blowholes!;
+  const ticks = (from: Pt, to: Pt) => (samePt(from, to) ? 0 : Math.ceil(b.walkPath(from, to).length / 2));
+  const onFoot = ticks(me.pos, act.to);
+  if (onFoot < BLOW_FLIGHT + RIDE_WORTH + 2) return cmd;
+  let best: { to: Pt; cost: number } | null = null;
+  for (const h of game.blowholes) {
+    const step = pt(Math.max(-1, Math.min(1, me.pos.x - h.pos.x)), Math.max(-1, Math.min(1, me.pos.y - h.pos.y)));
+    const stand = pt(h.pos.x + step.x, h.pos.y + step.y), land = pt(h.to.x + step.x, h.to.y + step.y);
+    const there = ticks(me.pos, stand);
+    if (there + BLOW_FLIGHT + RIDE_WORTH > onFoot) continue;
+    // It has to be on the vent by the end of a tick, for the blow on the next one or a later one.
+    const blows = there + 1 + blowIn(game.tick + there + 1, every, h.phase);
+    const cost = blows + BLOW_FLIGHT + ticks(land, act.to);
+    if (cost + RIDE_WORTH <= onFoot && (!best || cost < best.cost)) best = { to: stand, cost };
+  }
+  if (!best) return cmd;
+  if (!riding.has(game)) riding.set(game, new Map());
+  riding.get(game)!.set(id, game.tick);
+  note(game, id, { intent: `ride the blowhole at ${off(game, best.to)}` });
+  if (samePt(me.pos, best.to)) return { ...cmd, action: { kind: "idle" } };
+  return { ...cmd, action: { kind: "walk", to: best.to } };
+}
+
+/**
+ * A vent about to blow under a bot that isn't there for the ride: step off it, or stop short of it. It has the next
+ * step to do it in, because the vent blows before anyone moves on the tick after. Bots miss some, the easy ones more.
+ */
+function dodgeBlowhole(game: Game, id: number, cmd: Command | null, style: BotStyle, rand: () => number): Command | null {
+  const me = game.players.find((p) => p.id === id);
+  if (!me || game.aloft(me) || riding.get(game)?.get(id) === game.tick) return cmd;
+  const { every } = game.shrine.gimmicks.blowholes!, b = game.board;
+  const h = game.blowholes.find((o) => blowIn(game.tick + 1, every, o.phase) === 1 && cheb(o.pos, me.pos) <= 3);
+  if (!h) return cmd;
+  const act = cmd?.action ?? me.action, on = (p: Pt) => cheb(p, h.pos) <= 1;
+  const path = act.kind === "walk" ? b.walkPath(me.pos, act.to).slice(0, 2) : [];
+  if (!on(path.at(-1) ?? me.pos)) return cmd;
+  if (rand() < style.sloppiness * (style.wait ? 2 : 1)) return cmd;
+  note(game, id, { intent: "keep off the blowhole" });
+  if (!on(me.pos)) return { ...cmd, action: { kind: "idle" } };
+  // The nearest way off, towards where it was going, or where it can still reach the wisp it was working.
+  const to = act.kind === "walk" ? act.to : null, wisp = act.kind === "staff" ? game.wisps[act.wisp]?.pos : null;
+  let best: { to: Pt; cost: number } | null = null;
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      const p = pt(h.pos.x + dx, h.pos.y + dy);
+      if (on(p) || !b.passable(p, Mover.Walker) || cheb(p, me.pos) > 2) continue;
+      const steps = b.walkPath(me.pos, p);
+      if (steps.length > 2 || !steps.length || !samePt(steps.at(-1)!, p)) continue;
+      const cost = steps.length + (to ? cheb(p, to) : wisp && !b.canSee(p, wisp) ? 5 : 0);
+      if (!best || cost < best.cost) best = { to: p, cost };
+    }
+  return best ? { ...cmd, action: { kind: "walk", to: best.to } } : cmd;
+}
+
+function decide(game: Game, id: number, style: BotStyle, rand: () => number = Math.random): Command | null {
   const me = game.players.find((p) => p.id === id);
   if (!me) return null;
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
-  if (style.wait) return waited(game, id, style, rand);
+  // (A mask with habits doesn't stop to think before every move: it rests now and then after what it does, see harvestCommand.)
+  if (style.habits && me.hv?.role === "mask") thinking.get(game)?.delete(id);
+  else if (style.wait || (game.opts.harvest && style.habits?.wait && !(style.habits.late === "hurry" && game.roundTicks - game.tick <= LATE.ticks))) return waited(game, id, style, rand);
   if (game.opts.harvest && me.hv && me.hv.role !== "gatherer") return harvestCommand(game, me, style, rand);
   {
     const pc = powerCommand(game, me, style, rand);
@@ -146,6 +334,14 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   }
   if (game.opts.harvest) return harvestCommand(game, me, style, rand);
   if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
+  if (game.sluice) {
+    const cmd = sluiceCommand(game, me) ?? nookCommand(game, me);
+    if (cmd) return cmd;
+  }
+  if (game.stags.length) {
+    const sc = stagCommand(game, me, style, rand);
+    if (sc !== undefined) return sc;
+  }
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
   // solo ones. With a person on the team it always plays along, so they can count on it.
   const team = style.coop ? coopTeam(game, me) : null;
@@ -158,10 +354,11 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (!team) note(game, id, { role: "solo", half: undefined, home: undefined, team: undefined });
   if (style.lapse && rand() < style.lapse) {
     if (!team) note(game, id, { intent: "lapse: a Medium move" });
-    return botCommand(game, id, BOT_MEDIUM, rand);
+    return decide(game, id, BOT_MEDIUM, rand);
   }
   const c = game.board.center;
-  const live = (w: Wisp) => !game.board.inBankZone(w.pos);
+  // Not one on the rim, waiting off the board, or (with dry hands, run 4) out on the water.
+  const live = (w: Wisp) => !game.board.inBankZone(w.pos) && !game.away.has(w.id) && !game.slipsAt(id, w.pos) && !ridingOff(game, me, w);
 
   // Shove a rival wisp that's about to be banked. In Last light every bank refuels a rival's
   // flame, and a golden wisp is worth 5, so those get shoved from further out.
@@ -187,6 +384,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
     if (r >= style.pick[0] + style.pick[1]) taps = false;
     else if (r >= style.pick[0]) rank = 1;
   }
+  if (style.poorSpot && rand() < style.poorSpot) rank = 1;
   if (taps && !me.moved && rand() >= style.sloppiness) {
     const tap = pickTap(game, me, rank);
     if (tap !== null) {
@@ -199,16 +397,24 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (me.action.kind === "staff" && !fixMode) {
     const w = game.wisps[me.action.wisp];
     const stuck = me.beam === w?.id && w && w.prev.x === w.pos.x && w.prev.y === w.pos.y;
-    if (w && w.guild === me.guild && live(w) && !me.slipped && !stuck && (w.target || me.beam !== w.id)) return null;
+    if (w && w.guild === me.guild && live(w) && !me.slipped && !stuck && (w.target || me.beam !== w.id)) {
+      if (style.earlyRelease && me.beam === w.id && w.target && rand() < style.earlyRelease) {
+        note(game, id, { intent: `let go of wisp ${w.id} too soon` });
+        return { action: { kind: "idle" } };
+      }
+      return null;
+    }
   }
   if (rand() < style.sloppiness) return fixMode ? { toggleMode: true } : null;
 
   const dist = bankDistances(game.board);
   const W = game.board.width;
-  const target = game.wisps
+  const mine = game.wisps
     .filter((w) => (w.guild === me.guild || (w.golden && !w.goldHeld && me.energy >= FOE_ENERGY.claim)) && live(w))
     // Nearest to banking first, but a golden wisp (worth 5) is worth a detour.
-    .sort((a, b) => (dist[a.pos.y * W + a.pos.x] ?? 0) - (a.golden ? 8 : 0) - ((dist[b.pos.y * W + b.pos.x] ?? 0) - (b.golden ? 8 : 0)))[0];
+    .sort((a, b) => (dist[a.pos.y * W + a.pos.x] ?? 0) - (a.golden ? 8 : 0) - ((dist[b.pos.y * W + b.pos.x] ?? 0) - (b.golden ? 8 : 0)));
+  let target = mine[0];
+  if (style.wrongWisp && target) target = stickyChoice(game, id, mine, target, style.wrongWisp, rand);
   if (!target) return fixMode ? { toggleMode: true, action: { kind: "idle" } } : null;
 
   const spot = planSpot(game, me.id, me.pos, target, rank, !!style.straightOnly);
@@ -220,6 +426,22 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
     return { action: { kind: "walk", to: spot }, toggleMode: fixMode || undefined };
   }
   return { action: { kind: "staff", wisp: target.id }, toggleMode: fixMode || undefined };
+}
+
+/** Per game, the wisp each mistake-prone bot has set its heart on (see wrongWisp). */
+const chosen = new WeakMap<Game, Map<number, { wisp: number; wrong: boolean; at: number }>>();
+
+function stickyChoice(game: Game, id: number, mine: Wisp[], best: Wisp, chance: number, rand: () => number): Wisp {
+  let m = chosen.get(game);
+  if (!m) chosen.set(game, (m = new Map()));
+  const had = m.get(id);
+  // A banked wisp comes back elsewhere under the same id: that's a fresh choice.
+  const still = had && !game.banks.some((b) => b.wisp === had.wisp) && mine.find((w) => w.id === had.wisp);
+  if (still) return had!.wrong ? still : best;
+  const wrong = mine.length > 1 && rand() < chance;
+  const pick = wrong ? mine.filter((w) => w !== best)[Math.floor(rand() * (mine.length - 1))]! : best;
+  m.set(id, { wisp: pick.id, wrong, at: game.tick });
+  return pick;
 }
 
 /**
@@ -239,6 +461,18 @@ function clearPull(game: Game, from: Pt, to: Pt): boolean {
   return true;
 }
 
+/**
+ * An angle spot (angles.ts) this wisp lies in, undisturbed, and the tile by the torch that a Hard bot pulls it from: the
+ * nearest that works as the board stands. The others don't know the angles and go round.
+ */
+function angleStand(game: Game, me: Game["players"][number], w: Wisp, style: BotStyle, reach: number): { fire: Pt; stand: Pt } | null {
+  if (style.straightOnly || w.holder !== null) return null;
+  const a = game.shrine.angles?.find((q) => samePt(q.at, w.pos));
+  if (!a) return null;
+  const stand = a.stands.filter((p) => pullsIn(game.board, p, a.at, a.fire, reach)).sort((p, q) => cheb(p, me.pos) - cheb(q, me.pos))[0];
+  return stand ? { fire: a.fire, stand } : null;
+}
+
 function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle, rand: () => number): Command | null {
   const soon = !game.bonfireMoving() && game.bonfireNext !== null && game.bonfireMoveIn() <= BONFIRE.warn;
   const ring = soon ? game.bonfireNext! : game.bonfireAt;
@@ -248,7 +482,7 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
   // Keep hold of a wisp already on its way.
   if (me.action.kind === "staff") {
     const w = game.wisps[me.action.wisp];
-    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && clearPull(game, w.pos, me.pos) : inRing(w.pos))) {
+    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && (clearPull(game, w.pos, me.pos) || pullsIn(game.board, me.pos, w.pos, ring, BONFIRE.radius)) : inRing(w.pos))) {
       // Unless it has stopped coming (snagged on a corner): then it is left for this ring.
       const tr = botTraces(game).get(me.id);
       const spot = `${w.id}:${w.pos.x},${w.pos.y}`;
@@ -344,6 +578,15 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
       return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
     }
   }
+  // Knowing the angles: a wisp in an angle spot by this ring comes in from the right tile, with one pull.
+  if (!game.bonfireMoving() || soon)
+    for (const w of mine) {
+      const a = cheb(me.pos, ring) <= 6 ? angleStand(game, me, w, style, BONFIRE.radius) : null;
+      if (!a || !samePt(a.fire, ring) || game.players.some((p) => p.id !== me.id && p.guild === me.guild && cheb(p.pos, a.stand) < cheb(me.pos, a.stand))) continue;
+      if (!samePt(me.pos, a.stand)) return walk(a.stand, `bonfire: to the angle at ${off(game, a.stand)} for wisp ${w.id}`);
+      note(game, me.id, { intent: `bonfire: pull wisp ${w.id} round its stones` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
   const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos)) : undefined;
   if (pull && cheb(pull.pos, me.pos) <= 1) {
     // It has come right up to me and is still outside: I'm on the ring's near edge. Step across the
@@ -558,8 +801,12 @@ const onLight = new WeakMap<Game, Map<number, number>>();
 /**
  * Lighthouse Point: a mask bot takes the drowned road ahead of the beam, to the island across or the lighthouse
  * island, whichever the beam reaches last; and off the lighthouse island again once there's nobody to hunt there.
+ *
+ * TODO (Ladi, 23 Dec): refine bot behaviour on Lighthouse Point. Mask bots use the drowned road unevenly: seeded bot
+ * rounds of 9 minutes had 2, 3, 7, 7 and 8 dives between eight bots, and unseeded ones 2 to 13. Bots also never plan
+ * round the Ferry's timetable or leave the lighthouse island as its nightshades build up.
  */
-function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly Lamplighter[], walk: (to: Pt, why: string) => Command | null): Command | null | undefined {
+function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly Lamplighter[], walk: (to: Pt, why: string) => Command | null, takes: () => boolean, linger: number): Command | null | undefined {
   const plan = game.shrine.gimmicks.harvest!, isles = plan.isles!, c = game.board.center;
   const here = quarterOf(plan, me.pos.x - c.x, me.pos.y - c.y);
   const ends = [h.quarter, oppositeIsle(isles, h.quarter), PLAZA].filter((e) => game.roadGoes(h.quarter, here, e) && game.roadEnd(here, e) && game.roadEnd(e, here));
@@ -584,15 +831,15 @@ function roadMove(game: Game, me: Lamplighter, h: HarvestRole, prey: readonly La
   if (here >= ISLE0) {
     const end = game.roadEnd(here, ends[0]!)!, walkFor = cheb(me.pos, end) + 4;
     // The beam is coming: to the road while there's time, and under.
-    if (until(me.pos) <= walkFor + 8 || until(end) <= walkFor + 4) return go(best(), "ahead of the beam");
+    if (until(me.pos) <= walkFor + 8 || until(end) <= walkFor + 4) return takes() ? go(best(), "ahead of the beam") : undefined;
     return undefined;
   }
   if (here === PLAZA) {
     if (!seen.has(me.id)) seen.set(me.id, game.tick);
     const quiet = !prey.some((p) => cheb(p.pos, me.pos) <= 14);
-    if (quiet && game.tick - seen.get(me.id)! > 25) {
+    if (quiet && game.tick - seen.get(me.id)! > 25 * linger) {
       const to = best();
-      if (until(game.roadEnd(to, here)!) > 45) return go(to, "back out to the islands");
+      if (until(game.roadEnd(to, here)!) > 45 && takes()) return go(to, "back out to the islands");
     }
   }
   return undefined;
@@ -655,6 +902,34 @@ interface HarvestMem {
   leg: { to: Pt; via: Pt } | null;
   /** Wisps it stood beside and found no way to pull toward a brazier (a thicket between): by wisp and brazier, where the wisp lay and when. */
   stuck: Map<string, { at: Pt; tick: number }>;
+  /** (With habits, from here on.) Its guild's wisps it knows of: where each was when it last kept track of it, and when. */
+  known: Map<number, { at: Pt; tick: number }>;
+  /** The tick it next looks the whole map over, and the tick it last knew where the cart was. */
+  glanceAt: number;
+  cartSeen: number;
+  /** Masks (and landings) in view: since when, when last, and the tick it notices each. */
+  spotted: Map<number, { last: number; from: number }>;
+  /** The quarter it likes best this round (Harvest Cross), and whether it heeds its guild's word on this hunt. */
+  favourite: number;
+  heeds: boolean;
+  /** Its personality this round, and its level's habits as that has them. */
+  temper: Temper;
+  habits: HarvestHabits | undefined;
+  /** Where it last was as a gatherer, the last hurt it took, and the places where it was caught. */
+  last: { at: Pt; hurt: number } | null;
+  burnt: { at: Pt; tick: number }[];
+  /** The masks it has seen rivals wear, newest last, and when it last saw each rival's. */
+  worn: MaskKind[];
+  wornAt: Map<number, number>;
+  /** A fright it is panicking at: until when, and to where (or on the spot, or for the light). */
+  fright: { until: number; to: Pt | null; light: boolean } | null;
+  /** A mask: what it was in the middle of a tick ago, and the tick until which it rests. */
+  doing: string;
+  restUntil: number;
+  /** A mask with the beam on its way: whether it thinks of the drowned road this time, and when it made up its mind. */
+  road: { tick: number; takes: boolean } | null;
+  /** How it goes about the wisp it is on: cleanly, clicked from where it stood, or from close up (first walking up to it, then by short pulls). */
+  manner: { wisp: number; at: Pt; tick: number; since: number; how: "clean" | "drag" | "close" | "short"; angle: boolean } | null;
 }
 
 /** The pull each bot has in hand: which wisp to which brazier, the nearest it has got the wisp, and when that was. */
@@ -872,19 +1147,43 @@ export function botMask(game: Game, me: Me, rand: () => number): MaskKind {
   return from[Math.min(from.length - 1, Math.floor(rand() * from.length))]!;
 }
 
+/** A bot's personality for the round: one that no guild-mate has while there is one, if its level has them. */
+function temperOf(style: BotStyle, rand: () => number, mates: Temper[]): { temper: Temper; habits: HarvestHabits | undefined } {
+  if (!style.habits?.tempers.length) return { temper: "steady", habits: style.habits };
+  const all = style.habits.tempers, free = all.filter((t) => !mates.includes(t)), from = free.length ? free : all;
+  const temper = from[Math.min(from.length - 1, Math.floor(rand() * from.length))]!;
+  return { temper, habits: TEMPERS[temper](style.habits) };
+}
+
+/** Is a mask close by now news to it: none was, these last few ticks? */
+const startled = (my: HarvestMem, tick: number) => !my.scare || tick - my.scare.tick > HV_BOT.lie;
+
 function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, hint: { onto: Pt | null }): Command | null {
   const h = me.hv!, b = game.board, c = b.center, plan = game.shrine.gimmicks.harvest!;
   let mem = harvestPlans.get(game);
   if (!mem) harvestPlans.set(game, (mem = new Map()));
   let my = mem.get(me.id);
   // Each bot's first mask comes at its own time, so a guild's bots don't all go at once.
-  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], cagesSeen: [], offsets: [], reads: null, reacts: [], watching: new Map(), stalk: null, ambush: -1, cageHold: 0, meet: null, leg: null, stuck: new Map() }));
+  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], cagesSeen: [], offsets: [], reads: null, reacts: [], watching: new Map(), stalk: null, ambush: -1, cageHold: 0, meet: null, leg: null, stuck: new Map(), known: new Map(), glanceAt: 0, cartSeen: -9999, spotted: new Map(), favourite: -1, heeds: true, doing: "", restUntil: 0, road: null, manner: null, ...temperOf(style, rand, [...mem].filter(([id]) => game.players.find((p) => p.id === id)?.guild === me.guild).map(([, m]) => m.temper)), last: null, burnt: [], worn: [], wornAt: new Map(), fright: null }));
   let teams = harvestTeams.get(game);
   if (!teams) harvestTeams.set(game, (teams = new Map()));
   let team = teams.get(me.guild);
   if (!team) teams.set(me.guild, (team = { tips: new Map(), cart: null, claims: new Map() }));
   const quarter = (p: Pt) => quarterOf(plan, p.x - c.x, p.y - c.y);
   const near = (p: Pt) => cheb(p, me.pos);
+  // The last minute: a Medium bot hurries; a Hard one protects a lead, and without one it gambles.
+  const late = game.roundTicks - game.tick <= LATE.ticks ? my.habits?.late ?? "same" : "same";
+  const hab = my.habits && late === "hurry" ? hurried(my.habits) : my.habits;
+  const lead = game.scores[me.guild]! - Math.max(...game.scores.filter((_, i) => i !== me.guild), 0);
+  const safe = late === "play" && lead > 0;
+  // Behind by enough for this bot to see it: it takes more risks, and looks harder for what is worth more.
+  const bold = !!hab && (-lead >= hab.behind * (plan.isles ? POINT_SCALE : 1) || (late === "play" && lead <= 0));
+  if (hab?.learns) {
+    // Caught: hurt since it last looked, and back at home. It remembers where that was.
+    my.burnt = my.burnt.filter((k) => game.tick - k.tick <= BURNT.ticks);
+    if (my.last && me.hurtBy === "eye" && me.hurtAt !== my.last.hurt && cheb(my.last.at, me.pos) > BURNT.near) my.burnt = [...my.burnt, { at: my.last.at, tick: game.tick }].slice(-BURNT.most);
+    my.last = h.role === "gatherer" ? { at: me.pos, hurt: me.hurtAt } : null;
+  }
   const walk = (to: Pt, why: string): Command | null => {
     note(game, me.id, { intent: why });
     if (me.action.kind === "walk" && samePt(me.action.to, to)) return null;
@@ -892,7 +1191,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   };
   // The rivals on this bot's screen: everything it does about a rival starts from these.
   const rivals = game.players.filter((p) => p.guild !== me.guild && game.harvestSeesPlayer(me, p));
-  const gatherers = rivals.filter((p) => p.hv?.role === "gatherer");
+  // (With habits, a mask makes out fewer of the rivals at the edge of its sight.)
+  const linger = hab?.linger ?? 1;
+  const gatherers = rivals.filter((p) => p.hv?.role === "gatherer" && (!hab || h.role !== "mask" || near(p.pos) <= hab.sight));
   // What it sees it tells its guild: where a rival is out in the dark (one seen back on a light band has left
   // wherever they were), and where the cart is on its rails.
   for (const p of gatherers)
@@ -901,6 +1202,13 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const rails = railLoop(b, plan);
   if (game.cart && game.harvestSees(me, rails[game.cart.i]!)) team.cart = { i: game.cart.i, tick: game.tick, speed: game.cartSpeed() };
 
+  if (hab?.expects)
+    for (const p of rivals)
+      if (p.hv?.role === "mask") {
+        // (Out of sight for a good while, it is counted as another go with the mask.)
+        if (game.tick - (my.wornAt.get(p.id) ?? -9999) > 60) my.worn = [...my.worn, p.hv.kind].slice(-6);
+        my.wornAt.set(p.id, game.tick);
+      }
   // A cagey bot watches every cage it can see, its own too, and who each is after (whoever not of the cage's guild
   // is nearest it when it first sees it charge), and keeps how they moved while it could see them.
   if (style.cagey) {
@@ -942,7 +1250,8 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   }
   if (h.role === "choosing") {
     const homes = game.braziers.filter((z) => z.home >= 0 && z.home !== me.guild).map((z) => z.pos);
-    const word = [...team.tips.values()].filter((t) => game.tick - t.tick <= HV_BOT.word).sort((x, y) => y.tick - x.tick)[0];
+    if (hab && h.quarter < 0) my.heeds = hab.word >= 1 || rand() < hab.word;
+    const word = !my.heeds ? undefined : [...team.tips.values()].filter((t) => game.tick - t.tick <= HV_BOT.word).sort((x, y) => y.tick - x.tick)[0];
     if (h.quarter < 0) {
       // First a quarter: the one the guild last saw a rival out in. With no word of one, a quarter beside a rival's home.
       my.looks = 0;
@@ -990,12 +1299,28 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   if (h.role === "mask") {
     if (h.back >= 0 || h.jump) return null;
     const kind = h.kind, k = MASK[kind];
+    if (hab?.rest) {
+      // What it was at has just ended (a gaze, a dash, a leap, a meal, a dive): now and then it takes a moment.
+      const doing = h.charge ? "gaze" : h.dash ? "dash" : h.eat ? "eat" : h.dive ? "dive" : "";
+      if (my.doing && !doing && rand() < hab.rest.chance) my.restUntil = game.tick + hab.rest.ticks[0] + Math.floor(rand() * (hab.rest.ticks[1] - hab.rest.ticks[0] + 1));
+      my.doing = doing;
+      if (game.tick < my.restUntil) {
+        note(game, me.id, { intent: `harvest mask: taking a moment` });
+        return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+      }
+    }
     // A fist that missed its dash lies where it stopped: nothing it asks for is heard.
     if (game.tick < h.stuck) return null;
     const q = h.quarter, inQ = (p: Pt) => maskMay(plan, p.x - c.x, p.y - c.y, q, game.tick);
     // Lighthouse Point: the drowned road, ahead of the beam.
     if (plan.isles && h.charge === null && h.eat === null) {
-      const road = roadMove(game, me, h, gatherers, walk);
+      // (Whether it thinks of the road at all it settles once for each time the beam comes round.)
+      const takes = () => {
+        if (!hab || hab.road >= 1) return true;
+        if (!my!.road || game.tick - my!.road.tick > SWEEP.lap / 4) my!.road = { tick: game.tick, takes: rand() < hab.road };
+        return my!.road.takes;
+      };
+      const road = roadMove(game, me, h, gatherers, walk, takes, linger);
       if (road !== undefined) return road;
     }
     const nearest = (x: { pos: Pt }, y: { pos: Pt }) => near(x.pos) - near(y.pos);
@@ -1248,11 +1573,17 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       if (by) return walk(by, `harvest mask: to wisp ${food.id}`);
     }
     // They were in sight a moment ago: to where it last saw them.
-    if (my.lost && (game.tick - my.lost.tick > HV_BOT.lost || near(my.lost.at) <= 1)) my.lost = null;
+    // (A stubborn one casts about there for a while yet.)
+    const stubborn = hab?.stubborn ?? 1;
+    if (my.lost && game.tick - my.lost.tick > HV_BOT.lost * stubborn) my.lost = null;
+    else if (my.lost && near(my.lost.at) <= 1) {
+      const at = my.lost.at, next = stubborn > 1 ? nearestWalkable(game, pt(at.x + Math.floor(rand() * 13) - 6, at.y + Math.floor(rand() * 13) - 6), me.pos) : null;
+      my.lost = next && inQ(next) && near(next) > 1 ? { at: next, tick: my.lost.tick } : null;
+    }
     if (my.lost) return walk(my.lost.at, `harvest mask: to where it last saw someone, ${off(game, my.lost.at)}`);
     // Nothing in sight. When that has gone on too long, or its time is up, the mask comes off.
-    if (++my.idle >= HV_BOT.bored || game.tick - my.asked >= HV_BOT.maskFor) {
-      my.maskAt = game.tick + HV_BOT.maskEvery + Math.floor(rand() * HV_BOT.maskEvery);
+    if (++my.idle >= HV_BOT.bored * linger || game.tick - my.asked >= HV_BOT.maskFor * linger) {
+      my.maskAt = game.tick + Math.floor((HV_BOT.maskEvery + Math.floor(rand() * HV_BOT.maskEvery)) * (hab?.maskGap ?? 1));
       my.idle = 0;
       my.lost = null;
       my.beat = null;
@@ -1296,7 +1627,19 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return null;
   }
   const defender = h.defUntil > game.tick;
-  const masks = rivals.filter((p) => p.hv?.role === "mask");
+  // A mask in view isn't one it has noticed yet: that takes a moment, and longer while its staff is on a wisp.
+  const noticed = (id: number) => {
+    if (!hab || (!hab.notice && !hab.busy)) return true;
+    let s = my!.spotted.get(id);
+    if (!s || game.tick - s.last > 5) my!.spotted.set(id, (s = { last: game.tick, from: game.tick + hab.notice + (me.action.kind === "staff" ? Math.floor(rand() * (hab.busy + 1)) : 0) }));
+    s.last = game.tick;
+    return game.tick >= s.from;
+  };
+  const masks = rivals.filter((p) => p.hv?.role === "mask" && noticed(p.id));
+  const flee = Math.max(4, (hab?.flee ?? HV_BOT.flee) - (bold ? BOLD.flee : 0) + (safe ? LATE.shy : 0));
+  // A landing doesn't say which mask is coming (nor whose): a bot that has seen rivals keep to one expects that one.
+  const often = MASK_KINDS.find((k) => my!.worn.length >= 2 && my!.worn.filter((x) => x === k).length > my!.worn.length / 2);
+  const fleeMark = often ? EXPECT[often] : flee;
   const hunter = masks.filter((p) => near(p.pos) <= HV_BOT.fight).sort((x, y) => near(x.pos) - near(y.pos))[0];
   const dark = quarter(me.pos) >= 0;
   const grassy = (p: Pt) => inGrass(plan, p.x - c.x, p.y - c.y);
@@ -1345,16 +1688,16 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   }
   // What it gets away from: the nearest mask it can see, or the mark on the ground where one is about to land.
   const marks = [
-    ...game.players.filter((p) => p.guild !== me.guild && p.hv?.role === "landing" && p.hv.land && game.harvestSees(me, p.hv.land)).map((p) => p.hv!.land!),
+    ...game.players.filter((p) => p.guild !== me.guild && p.hv?.role === "landing" && p.hv.land && game.harvestSees(me, p.hv.land) && noticed(p.id)).map((p) => p.hv!.land!),
     // ...or where one that is gathering to leap will come down: that is marked on the ground too.
     ...game.players.flatMap((p) => {
       const to = p.guild !== me.guild && p.hv?.role === "mask" && p.hv.jump ? game.maskLanding(p.pos, p.hv.jump.to, p.hv.quarter) : null;
-      return to && game.harvestSees(me, to) ? [to] : [];
+      return to && game.harvestSees(me, to) && noticed(p.id) ? [to] : [];
     }),
   ];
   // (How near is too near goes by the mask: a cage, once it shows, stands still, and reaches as far as it was held for.)
   const cageWide = (p: Me) => p.hv?.charge?.reach ?? MASK.cage.len;
-  const wary = (p: Me) => (p.hv!.kind === "cage" ? cageWide(p) + 2 : HV_BOT.flee);
+  const wary = (p: Me) => (p.hv!.kind === "cage" ? cageWide(p) + 2 : flee);
   // A hidden cage charging close by is heard, not seen. Easy bots pay it no mind; the others run for cover; a Hard
   // one runs from where it thinks the cage is, by where the last few it heard came down against it.
   const hum = style.hum ?? "read";
@@ -1411,20 +1754,33 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   };
   const heardAt = heard ? guess() : null;
   note(game, me.id, { heard: heardAt ?? undefined });
-  const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= HV_BOT.flee), ...(heardAt ? [heardAt] : [])].sort((x, y) => near(x) - near(y))[0];
+  const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= fleeMark), ...(heardAt ? [heardAt] : [])].sort((x, y) => near(x) - near(y))[0];
+  const fresh = !!danger && startled(my, game.tick);
   if (danger) my.scare = { at: danger, tick: game.tick };
   const scared = my.scare ? game.tick - my.scare.tick : 9999;
+  if (danger && dark && fresh && hab && hab.panic > 0 && rand() < hab.panic) {
+    // It panics. Easy: it stands there, or runs just the way it shouldn't. Medium: for the light, whatever is nearer.
+    const wrong = hab.panics === "blind" && rand() < 0.5 ? nearestWalkable(game, pt(me.pos.x + 2 * Math.sign(danger.x - me.pos.x) * 3, me.pos.y + 2 * Math.sign(danger.y - me.pos.y) * 3), me.pos) : null;
+    my.fright = { until: game.tick + 4 + Math.floor(rand() * 4), to: wrong, light: hab.panics === "light" };
+  }
+  if (my.fright && (game.tick >= my.fright.until || !dark)) my.fright = null;
+  if (my.fright && !my.fright.light) {
+    if (my.fright.to && near(my.fright.to) > 0) return walk(my.fright.to, `harvest: a mask is close, panicking, running the wrong way`);
+    note(game, me.id, { intent: "harvest: a mask is close, frozen with fright" });
+    return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+  }
+  const forLight = !!my.fright;
   if (danger && dark) {
     my.refuge = null;
     // (Not for a cage that is only heard: it is somewhere close, and the bot gets out from under it.)
-    const fuel = danger !== heardAt && (style.pushy > 0 || rand() < 0.35) ? game.wisps.find((w) => w.guild === me.guild && !w.golden && near(w.pos) <= HARVEST.burnReach && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+    const fuel = !forLight && danger !== heardAt && (style.pushy > 0 || rand() < 0.35) ? game.wisps.find((w) => w.guild === me.guild && !w.golden && near(w.pos) <= HARVEST.burnReach && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
     if (fuel) {
       note(game, me.id, { intent: `harvest: burning wisp ${fuel.id} to stand and fight` });
       return { hv: { k: "burn", wisp: fuel.id } };
     }
     // In long grass, and too far off for it to see in: it doesn't know we are here. Stay down.
     // (Grass hides nobody from a cage: it takes everyone under it.)
-    if (danger !== heardAt && grassy(me.pos) && cheb(me.pos, danger) > HARVEST.grassSeeMask) {
+    if (!forLight && danger !== heardAt && grassy(me.pos) && cheb(me.pos, danger) > HARVEST.grassSeeMask) {
       note(game, me.id, { intent: "harvest: hiding in the long grass, a mask is close" });
       return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
     }
@@ -1439,7 +1795,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
         const p = pt(me.pos.x + dx, me.pos.y + dy), d = Math.max(Math.abs(dx), Math.abs(dy)), from = cheb(p, danger);
         if (d === 0 || !b.inside(p) || !b.passable(p, Mover.Walker)) continue;
         if (quarter(p) < 0) offer(p, d - from * 0.25, "running for the light");
-        else if (grassy(p) && !isHop(p) && from >= HARVEST.grassSeeMask + 2 && from >= cheb(me.pos, danger)) offer(p, d - from * 0.25 + 1.5, "hiding in the long grass");
+        else if (!forLight && grassy(p) && !isHop(p) && from >= HARVEST.grassSeeMask + 2 && from >= cheb(me.pos, danger)) offer(p, d - from * 0.25 + 1.5, "hiding in the long grass");
       }
     for (const hop of hops) {
       const d = near(hop.from);
@@ -1471,7 +1827,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const arch = game.arches[me.guild];
   const out = game.players.filter((p) => p.guild === me.guild && p.hv && p.hv.role !== "gatherer").length;
   const mates = game.players.filter((p) => p.guild === me.guild).length;
-  if (arch && !defender && game.tick >= my.maskAt && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
+  if (arch && !defender && !safe && game.tick >= my.maskAt - (bold ? BOLD.sooner : 0) && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
     my.asked = -2;
     if (near(arch) <= 2) {
       my.asked = game.tick;
@@ -1510,11 +1866,30 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     const w = game.wisps[me.action.wisp];
     // (Looked at again every so often, in case it has stopped coming: see the pull's watch below.)
     const pull = pullsFor.get(game)?.get(me.id);
-    if (w && me.beam === w.id && w.target && near(w.pos) > 1 && (!pull || game.tick - pull.tick <= 25)) return null;
+    if (w && me.beam === w.id && w.target && near(w.pos) > 1 && (!pull || game.tick - pull.tick <= 25 * (hab?.stubborn ?? 1))) return null;
   }
   // Where the cart should be by now, going by the guild's last sight of it. (Not when that is old, or it was running then: the guess would be too far out.)
   const N = rails.length;
-  const cartAt = game.cart && team.cart && game.tick - team.cart.tick <= HV_BOT.cartNews && team.cart.speed === 1 ? (team.cart.i + (game.tick - team.cart.tick)) % N : -1;
+  // (With habits it goes by the guild's sight of it only while it is near enough to follow, or just after a look at the whole map.)
+  if (hab) {
+    const glance = game.tick >= my.glanceAt;
+    if (glance) my.glanceAt = game.tick + hab.glance[0] + Math.floor(rand() * (hab.glance[1] - hab.glance[0] + 1));
+    if (game.cart && (glance || near(rails[game.cart.i]!) <= hab.aware)) my.cartSeen = game.tick;
+    for (const w of game.wisps) {
+      const k = my.known.get(w.id);
+      if (w.guild === me.guild && (glance || near(w.pos) <= hab.aware)) my.known.set(w.id, { at: w.pos, tick: game.tick });
+      // (Banked, and up again elsewhere; or a rival's now.)
+      else if (k && (w.guild !== me.guild || cheb(k.at, w.pos) > 8 || game.tick - k.tick > hab.recall)) my.known.delete(w.id);
+    }
+    if (my.favourite < 0 && !plan.isles) {
+      const home = game.braziers.find((z) => z.home === me.guild)?.pos, beside = home ? regionsBeside(plan, home.x - c.x, home.y - c.y) : regionsOf(plan);
+      my.favourite = beside[Math.floor(rand() * beside.length)] ?? -1;
+    }
+  }
+  const sense = !hab ? 1 : (hab.sense + (bold ? (1 - hab.sense) * BOLD.sense : 0)) * (late === "play" && bold ? 1.5 : 1);
+  const settled = !hab || bold ? 0 : hab.settled, base = plan.isles ? quarter(me.pos) : my.favourite;
+  const follows = (p: Pt) => !hab || near(p) <= hab.aware;
+  const cartAt = game.cart && team.cart && (!hab || game.tick - my.cartSeen <= HV_BOT.cartNews) && game.tick - team.cart.tick <= HV_BOT.cartNews && team.cart.speed === 1 ? (team.cart.i + (game.tick - team.cart.tick)) % N : -1;
   /** For a wisp and a rail tile: how far the wisp lies from it, if the cart will come by in time for us to get the wisp there with `spare` ticks in hand. Else -1. */
   const meets = (w: Wisp, j: number, spare: number) => {
     const at = rails[j]!, lead = (j - cartAt + N) % N, d = Math.hypot(w.pos.x - at.x, w.pos.y - at.y);
@@ -1525,17 +1900,19 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   };
   // The trip that costs least: my way to the wisp, and its way to a brazier that pays us, or to the rails ahead of the cart.
   const pays = game.braziers.filter((z) => z.worth > 0 && (z.home === -1 || z.home === me.guild));
-  const taken = new Set(game.players.filter((p) => p.guild === me.guild && p.id !== me.id && p.action.kind === "staff").map((p) => (p.action as { wisp: number }).wisp));
+  const taken = new Set(game.players.filter((p) => p.guild === me.guild && p.id !== me.id && p.action.kind === "staff" && follows(p.pos)).map((p) => (p.action as { wisp: number }).wisp));
   const claimed = (w: Wisp) => {
     const k = team!.claims.get(w.id);
-    return !!k && k.by !== me.id && game.tick - k.tick <= 3;
+    return !!k && k.by !== me.id && game.tick - k.tick <= 3 && follows(game.players.find((p) => p.id === k.by)?.pos ?? w.pos);
   };
   let trip: { w: Wisp; z: Pt; cost: number; j: number } | null = null;
   for (const w of game.wisps) {
-    if (w.guild !== me.guild || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
+    if (w.guild !== me.guild || (hab && !my.known.has(w.id)) || taken.has(w.id) || claimed(w) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
     // Where a mask was a little while ago is no place to stand pulling.
-    if (my.scare && scared <= HV_BOT.wary && cheb(my.scare.at, w.pos) <= HV_BOT.wide) continue;
-    const reach = 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks + (plan.isles && quarter(w.pos) === PLAZA ? 14 + 10 * game.standers.filter((sh) => !sh.out && Math.hypot(sh.pos.x - w.pos.x, sh.pos.y - w.pos.y) <= 10).length : 0);
+    if (my.scare && scared <= HV_BOT.wary * (bold ? 0.5 : 1) && cheb(my.scare.at, w.pos) <= HV_BOT.wide) continue;
+    // Where it was caught this round, it would sooner not go again; and what a stubborn one has begun on, it keeps at.
+    const past = (my.burnt.some((k) => cheb(k.at, w.pos) <= BURNT.near) ? BURNT.cost : 0) - (hab && hab.stubborn > 1 && my.manner?.wisp === w.id ? 4 * hab.stubborn : 0);
+    const reach = past + (settled && quarter(w.pos) !== base ? settled : 0) + 2 * harvestWay(game, me.pos, w.pos, me.guild).ticks + (plan.isles && quarter(w.pos) === PLAZA ? 14 + 10 * game.standers.filter((sh) => !sh.out && Math.hypot(sh.pos.x - w.pos.x, sh.pos.y - w.pos.y) <= 10).length : 0);
     if (cartAt >= 0) {
       // Lying by the rails with the cart on its way: it is as good as banked. Leave it there.
       let waits = false;
@@ -1552,7 +1929,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
           if (d >= 0 && (j < 0 || d < meets(w, j, HV_BOT.cartSpare))) j = i;
         }
       if (j >= 0) {
-        const cost = reach + Math.hypot(w.pos.x - rails[j]!.x, w.pos.y - rails[j]!.y) * 1.2 - (HARVEST.cartWorth - 1) * 6;
+        const cost = reach + Math.hypot(w.pos.x - rails[j]!.x, w.pos.y - rails[j]!.y) * 1.2 - (HARVEST.cartWorth - 1) * 6 * sense;
         if (!trip || cost < trip.cost) trip = { w, z: rails[j]!, cost, j };
       }
     }
@@ -1562,21 +1939,21 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       // Not the brazier it has just found this wisp can't be pulled toward.
       const no = my.stuck.size ? my.stuck.get(`${w.id}>${z.pos.x},${z.pos.y}`) : undefined;
       if (no && cheb(no.at, w.pos) <= HV_BOT.stuckBy && game.tick - no.tick <= HV_BOT.stuck) continue;
-      let cost = reach + Math.hypot(w.pos.x - z.pos.x, w.pos.y - z.pos.y) * 1.2 - (z.worth - 1) * 6 - (w.golden ? 10 : 0);
+      let cost = reach + Math.hypot(w.pos.x - z.pos.x, w.pos.y - z.pos.y) * 1.2 - ((z.worth - 1) * 6 + (w.golden ? 10 : 0)) * sense;
       if (z.isle !== undefined) {
         // Lighthouse Point: an island is worth its value to whoever holds it when the Ferry calls. A rival's hold
         // has to be worn down first; one of our own that is well ahead needs no more.
         const t = game.isleTally[z.isle]!;
-        cost -= (t.value / FERRY.value[1]) * 8;
-        if (t.holder >= 0 && t.holder !== me.guild) cost += t.tally * 1.5;
-        else if (t.holder === me.guild && t.tally >= FERRY.claim * 3) cost += 6;
+        cost -= (t.value / FERRY.value[1]) * 8 * sense;
+        if (t.holder >= 0 && t.holder !== me.guild) cost += t.tally * 1.5 * sense;
+        else if (t.holder === me.guild && t.tally >= FERRY.claim * 3) cost += 6 * sense;
         // The Ferry is due there soon, and this wisp can be in before it: the payout is there for the taking
         // (or, of a rival's thin hold, for the spoiling), and no one has long to answer it.
         const call = game.ferryCalls.find((k) => k.isle === z.isle);
         if (call) {
           const due = (((call.at - game.tick) % SWEEP.lap) + SWEEP.lap) % SWEEP.lap, need = reach / 2 + Math.hypot(w.pos.x - z.pos.x, w.pos.y - z.pos.y) + 2;
           const thin = t.holder !== me.guild ? t.tally <= FERRY.claim * 2 : t.tally < FERRY.claim * 3;
-          if (thin && due <= 45 && need < due) cost -= 7;
+          if (thin && due <= 45 && need < due) cost -= 7 * sense;
         }
       } else if (plan.isles) cost += 3;
       if (!trip || cost < trip.cost) trip = { w, z: z.pos, cost, j: -1 };
@@ -1600,7 +1977,48 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       if (due <= 12 && there + 1 < due + (docked ? f.left : mine.wait)) return cheb(me.pos, mine.dock) <= 1 ? null : go(nearestWalkable(game, mine.dock, me.pos) ?? mine.dock, "harvest: to the dock, for the Ferry");
     }
   }
-  if (!trip) return null;
+  if (!trip) {
+    // Nothing it knows of to fetch: it looks the map over soon.
+    if (hab) my.glanceAt = Math.min(my.glanceAt, game.tick + 3);
+    return null;
+  }
+  if (hab) {
+    // A fresh wisp: how it goes about this one.
+    const { w } = trip, was = my.manner;
+    if (!was || was.wisp !== w.id || game.tick - was.tick > 20 || cheb(was.at, w.pos) > 8) {
+      const roll = hab.wrongSpot + hab.closeUp > 0 ? rand() : 1, slips = trip.j < 0 && near(w.pos) <= 20 && quarter(w.pos) === quarter(me.pos);
+      my.manner = { wisp: w.id, at: w.pos, tick: game.tick, since: game.tick, how: !slips ? "clean" : roll < hab.wrongSpot ? "drag" : roll < hab.wrongSpot + hab.closeUp ? "close" : "clean", angle: hab.angles >= 1 || rand() < hab.angles };
+    } else (was.at = w.pos), (was.tick = game.tick);
+    const m = my.manner!;
+    // Clicked from where it stood: its legs take it into reach, and the wisp comes to it there, wherever that is.
+    if (m.how === "drag") {
+      if (near(w.pos) > 2 && game.tick - m.since <= 15) {
+        team.claims.set(w.id, { by: me.id, tick: game.tick });
+        note(game, me.id, { intent: `harvest: pulling wisp ${w.id} from the wrong spot` });
+        return me.action.kind === "staff" && me.action.wisp === w.id && !fixMode ? null : { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+      }
+      m.how = "clean";
+    }
+    if (m.how === "close") {
+      const by = near(w.pos) > 2 && game.tick - m.since <= 25 ? nearestWalkable(game, w.pos, me.pos) : null;
+      if (by) {
+        team.claims.set(w.id, { by: me.id, tick: game.tick });
+        return { ...(go(by, `harvest: right up to wisp ${w.id}`) ?? {}), toggleMode: fixMode };
+      }
+      m.how = "short";
+    }
+  }
+  // Knowing the angles: a wisp in an angle spot goes to the brazier the spot is for, from the right tile by it.
+  const angle = trip.j < 0 && (!hab || my.manner!.angle) ? angleStand(game, me, trip.w, hab ? { ...style, straightOnly: false } : style, HARVEST.bank) : null;
+  if (angle && pays.some((q) => samePt(q.pos, angle.fire))) {
+    const { w } = trip;
+    team.claims.set(w.id, { by: me.id, tick: game.tick });
+    if (samePt(me.pos, angle.stand)) {
+      note(game, me.id, { intent: `harvest: pulling wisp ${w.id} round its stones` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
+    return { ...(go(angle.stand, `harvest: to the angle at ${off(game, angle.stand)} for wisp ${w.id}`) ?? {}), toggleMode: fixMode };
+  }
   const { w, z } = trip, forCart = trip.j >= 0;
   my.meet = forCart ? { wisp: w.id, j: trip.j } : null;
   team.claims.set(w.id, { by: me.id, tick: game.tick });
@@ -1611,7 +2029,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   // wisp, as far along as the staff reaches, so the pull carries the wisp in. (Not right beside the wisp: a pull
   // from there moves nothing.)
   let spot: Pt | null = forCart ? z : null;
-  for (let k = Math.min(PULL_REACH - 1, Math.ceil(d) + 2); k >= 2 && !spot; k--) {
+  for (let k = Math.min(hab && my.manner!.how === "short" ? 4 : PULL_REACH - 1, Math.ceil(d) + 2); k >= 2 && !spot; k--) {
     const want = pt(Math.round(w.pos.x + ux * k), Math.round(w.pos.y + uy * k));
     for (const q of [want, ...DIRS.map((o) => pt(want.x + o.x, want.y + o.y))])
       if (b.inside(q) && b.passable(q, Mover.Walker) && !isHop(q) && cheb(q, w.pos) >= 2 && game.inReach({ ...me, pos: q, mode: "pull" }, w) && clearPull(game, w.pos, q) && !overStone(game, q, w.pos)) {
@@ -1622,9 +2040,12 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   {
     const pull = pullsFor.get(game)?.get(me.id);
     if (pull?.close !== undefined && pull.tag === `${w.id}>${z.x},${z.y}` && game.tick - pull.close <= 20) {
-      if (!samePt(me.pos, z)) return { ...(go(z, `harvest: onto the brazier at ${off(game, z)}, to draw wisp ${w.id} in`) ?? {}), toggleMode: fixMode };
-      note(game, me.id, { intent: `harvest: drawing wisp ${w.id} in from on the brazier at ${off(game, z)}` });
-      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+      const by = besideFire(game, z, w.pos);
+      if (by && !samePt(me.pos, by)) return { ...(go(by, `harvest: beside the brazier at ${off(game, z)}, to draw wisp ${w.id} in`) ?? {}), toggleMode: fixMode };
+      if (by) {
+        note(game, me.id, { intent: `harvest: drawing wisp ${w.id} in from beside the brazier at ${off(game, z)}` });
+        return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+      }
     }
   }
   if (!spot) {
@@ -1645,10 +2066,10 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     // (Lighthouse Point only: on Harvest Cross nothing lies between a wisp and the brazier it is drawn to.)
     if (!plan.isles) pulls.delete(me.id);
     else if (!pull || pull.tag !== tag || d < pull.best - 0.5) pulls.set(me.id, { tag, best: d, tick: game.tick });
-    else if (!forCart && game.tick - pull.tick > 25 && pull.close === undefined && d <= 4 && b.passable(z, Mover.Walker)) {
-      // It lies just short of the brazier: stood on the brazier itself, the staff draws it the last step in.
+    else if (!forCart && game.tick - pull.tick > 25 * (hab?.stubborn ?? 1) && pull.close === undefined && d <= 4 && besideFire(game, z, w.pos)) {
+      // It lies just short of the brazier: stood right behind the brazier, the staff draws it the last step in.
       pull.close = game.tick;
-    } else if (!forCart && game.tick - pull.tick > 25 && (pull.close === undefined || game.tick - pull.close > 20)) {
+    } else if (!forCart && game.tick - pull.tick > 25 * (hab?.stubborn ?? 1) && (pull.close === undefined || game.tick - pull.close > 20)) {
       pulls.delete(me.id);
       my.stuck.set(tag, { at: w.pos, tick: game.tick });
       note(game, me.id, { intent: `harvest: wisp ${w.id} comes no nearer the brazier at ${off(game, z)}` });
@@ -1659,6 +2080,14 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
   }
   return { ...(go(spot, `harvest: fetching wisp ${w.id} from ${off(game, spot)}, for ${where}`) ?? {}), toggleMode: fixMode };
+}
+
+/** The tile beside a brazier, on the far side of it from a wisp, to draw the wisp in from. (Nobody can stand on the brazier.) */
+function besideFire(game: Game, fire: Pt, wisp: Pt): Pt | null {
+  const far = (p: Pt) => Math.hypot(p.x - wisp.x, p.y - wisp.y);
+  return DIRS.map((d) => pt(fire.x + d.x, fire.y + d.y))
+    .filter((p) => game.board.inside(p) && game.board.passable(p, Mover.Walker) && clearPull(game, wisp, p))
+    .sort((p, q) => far(q) - far(p))[0] ?? null;
 }
 
 /** Per game: steps on foot to the bonfire ring from every tile (-1 where you can't walk there), kept until the ring or the board changes. */
@@ -1699,7 +2128,7 @@ const CARRIED = 4;
 const thinking = new WeakMap<Game, Map<number, { until: number; cmd: Command | null; at: Pt; tick: number }>>();
 
 function waited(game: Game, id: number, style: BotStyle, rand: () => number): Command | null {
-  const [lo, hi] = style.wait!;
+  const [lo, hi] = (style.wait ?? style.habits?.wait)!;
   let all = thinking.get(game);
   if (!all) thinking.set(game, (all = new Map()));
   const t = all.get(id);
@@ -1712,7 +2141,7 @@ function waited(game: Game, id: number, style: BotStyle, rand: () => number): Co
     if (me && cheb(me.pos, t.at) > CARRIED * (game.tick - t.tick) + 2) return null;
     return t.cmd;
   }
-  const cmd = botCommand(game, id, { ...style, wait: undefined }, rand);
+  const cmd = botCommand(game, id, { ...style, wait: undefined, habits: style.habits && { ...style.habits, wait: undefined } }, rand);
   if (!cmd) return null;
   const me = game.players.find((p) => p.id === id);
   all.set(id, { until: game.tick + lo + Math.floor(rand() * (hi - lo + 1)), cmd, at: me?.pos ?? pt(0, 0), tick: game.tick });
@@ -1721,6 +2150,63 @@ function waited(game: Game, id: number, style: BotStyle, rand: () => number): Co
 
 const UNREACHABLE = 0x7fff;
 const bankCache = new WeakMap<Board, { version: number; d: Int16Array }>();
+
+/** In a stag's line and out of this lamplighter's reach: it goes as fast as they can run, so there's no use in chasing it. */
+const ridingOff = (game: Game, me: Me, w: Wisp) => game.stags.length > 0 && game.onStag(w.id) && !game.inReach({ ...me, mode: "pull" }, w);
+
+/** How many ticks ahead a bot looks along the stags' track, and how near the fire (in wisp steps) a wisp must pass to be worth waiting for. */
+const STAG_AHEAD = 10;
+const STAG_NEAR = 9;
+
+/**
+ * Lantern stags: wait by the fire for a wisp of its own guild that a stag is bringing past, and pull it out of the line
+ * where that banks it soonest. Undefined to play on as usual, when a loose wisp is the better bet.
+ */
+function stagCommand(game: Game, me: Me, style: BotStyle, rand: () => number): Command | null | undefined {
+  const b = game.board, W = b.width, bank = bankDistances(b), { speed, course } = game.shrine.gimmicks.stags!;
+  const steps = (p: Pt) => bank[p.y * W + p.x]!;
+  // Busy with a pull already.
+  if (me.action.kind === "staff" && me.mode === "pull" && game.wisps[me.action.wisp]?.target && !game.onStag(me.action.wisp)) return undefined;
+  const mates = game.players.filter((p) => p.id !== me.id && p.guild === me.guild);
+  let best: { w: Wisp; t: number; at: Pt; cost: number } | null = null;
+  for (const s of game.stags)
+    s.line.forEach((id, k) => {
+      const w = game.wisps[id]!;
+      if (w.guild !== me.guild || mates.some((m) => m.action.kind === "staff" && m.action.wisp === id)) return;
+      for (let t = 0; t <= STAG_AHEAD; t++) {
+        const at = trackTile(course, b.center, linePlace(course, s.i + speed * t, k)), d = steps(at);
+        if (d > STAG_NEAR) continue;
+        // Whoever is nearer to where it passes has it.
+        if (mates.some((m) => cheb(m.pos, at) < cheb(me.pos, at))) continue;
+        // Being there in time counts too, and a wisp in hand is worth more than one to come.
+        const late = Math.max(0, Math.ceil((cheb(me.pos, at) - PULL_REACH) / 2) - t);
+        const cost = t * 1.2 + d + late * 4;
+        if (!best || cost < best.cost) best = { w, t, at, cost };
+      }
+    });
+  if (!best) return undefined;
+  const { w, t, at, cost } = best as { w: Wisp; t: number; at: Pt; cost: number };
+  const loose = game.wisps.some((o) => o.guild === me.guild && !b.inBankZone(o.pos) && !game.onStag(o.id) && steps(o.pos) + Math.max(0, cheb(o.pos, me.pos) - PULL_REACH) <= cost);
+  if (loose) return undefined;
+  // Easy and Medium bots often don't think of it.
+  if (rand() < style.sloppiness * (style.straightOnly ? 2 : 1)) return undefined;
+  const toggleMode = me.mode !== "pull" || undefined;
+  const banks = game.inReach({ ...me, mode: "pull" }, w) && b.inBankZone(simulatePull(b, me.pos, w.pos, 30, game.shrine.gimmicks).end);
+  if (t === 0 && banks) {
+    note(game, me.id, { intent: `stag: pull wisp ${w.id} out of the line` });
+    return { action: { kind: "staff", wisp: w.id }, toggleMode };
+  }
+  const spot = planSpot(game, me.id, me.pos, { ...w, pos: at }, 0, false);
+  if (!spot) return undefined;
+  if (samePt(me.pos, spot)) {
+    if (t === 0) return { action: { kind: "staff", wisp: w.id }, toggleMode };
+    note(game, me.id, { intent: `stag: wait for wisp ${w.id} to come past` });
+    return me.action.kind === "idle" ? (toggleMode ? { toggleMode } : null) : { action: { kind: "idle" }, toggleMode };
+  }
+  note(game, me.id, { intent: `stag: meet wisp ${w.id} from ${off(game, spot)}` });
+  if (me.action.kind === "walk" && samePt(me.action.to, spot)) return toggleMode ? { toggleMode } : null;
+  return { action: { kind: "walk", to: spot }, toggleMode };
+}
 
 /** For each tile, how many wisp steps it is from the brazier rim (going round the archways). */
 export function bankDistances(board: Board): Int16Array {
@@ -1753,7 +2239,13 @@ export function bankDistances(board: Board): Int16Array {
 }
 
 /** Where the wisp ends up if pulled from `from` until it stops, and how many ticks it takes. */
-export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, gimmicks: Gimmicks = {}, reach = PULL_REACH): { end: Pt; ticks: number } {
+/** The shrine's gimmicks, plus the laws of water for this puller: where a pull of theirs stops at the bank. */
+export type PullRules = Gimmicks & { wet?: (p: Pt) => boolean };
+export function pullRules(game: Game, id: number): PullRules {
+  return { ...game.shrine.gimmicks, wet: (p) => game.slipsAt(id, p) };
+}
+
+export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, gimmicks: PullRules = {}, reach = REACH): { end: Pt; ticks: number } {
   let w = start;
   // Once it's turned by a crystal or out of a moon pond, the staff has let go: it just flies.
   let skate: Pt | null = null;
@@ -1785,7 +2277,10 @@ export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, g
         target = null;
       }
       const prev = w;
-      w = pt(w.x + mv.step[0], w.y + mv.step[1]);
+      const next = pt(w.x + mv.step[0], w.y + mv.step[1]);
+      // The laws of water: without a water light the pull stops at the bank.
+      if (!skate && gimmicks.wet && gimmicks.wet(next) && !gimmicks.wet(prev)) return { end: w, ticks: t };
+      w = next;
       if (gimmicks.ponds && board.tile(w) === Tile.Water && board.tile(prev) !== Tile.Water) {
         const twin = pt(2 * c.x - w.x, 2 * c.y - w.y);
         if (board.tile(twin) === Tile.Water) {
@@ -1808,6 +2303,8 @@ export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, g
 interface Plan {
   wisp: number;
   at: number;
+  /** The board's version, where slabs open and shut its corners. */
+  version: number;
   spot: Pt | null;
 }
 const plans = new WeakMap<Game, Map<number, Plan>>();
@@ -1816,14 +2313,16 @@ const plans = new WeakMap<Game, Map<number, Plan>>();
  * The tile to pull this wisp from: the one that gets it closest to banking soonest, counting
  * the walk there. Kept until the wisp moves.
  */
-function planSpot(game: Game, id: number, me: Pt, wisp: Wisp, rank = 0, straightOnly = false): Pt | null {
+export function planSpot(game: Game, id: number, me: Pt, wisp: Wisp, rank = 0, straightOnly = false): Pt | null {
+  REACH = game.pullReach;
   const board = game.board;
   const W = board.width;
   let mine = plans.get(game);
   if (!mine) plans.set(game, (mine = new Map()));
   const at = wisp.pos.y * W + wisp.pos.x;
   const old = mine.get(id);
-  if (old && old.wisp === wisp.id && old.at === at) return old.spot;
+  const version = game.shrine.gimmicks.plateHold ? board.version : 0;
+  if (old && old.wisp === wisp.id && old.at === at && old.version === version) return old.spot;
 
   const bank = bankDistances(board);
   // Walking distance from me to every tile.
@@ -1841,16 +2340,17 @@ function planSpot(game: Game, id: number, me: Pt, wisp: Wisp, rank = 0, straight
     }
   }
   const now = bank[at]!;
+  const rules = pullRules(game, id);
   const options: { s: Pt; cost: number; end: number }[] = [];
   const stuckOptions: { s: Pt; cost: number; end: number }[] = [];
-  for (let dy = -PULL_REACH; dy <= PULL_REACH; dy++)
-    for (let dx = -PULL_REACH; dx <= PULL_REACH; dx++) {
+  for (let dy = -REACH; dy <= REACH; dy++)
+    for (let dx = -REACH; dx <= REACH; dx++) {
       const s = pt(wisp.pos.x + dx, wisp.pos.y + dy);
       if (!board.inside(s) || (dx === 0 && dy === 0)) continue;
       const wk = walk[s.y * W + s.x]!;
       // Nobody can stand still on ice to pull from it.
       if (wk === UNREACHABLE || board.tile(s) === Tile.Ice || !board.canSee(s, wisp.pos)) continue;
-      const { end, ticks } = simulatePull(board, s, wisp.pos, 30, game.shrine.gimmicks);
+      const { end, ticks } = simulatePull(board, s, wisp.pos, 30, rules);
       const left = bank[end.y * W + end.x]!;
       if (left >= now) {
         // No better: but a wisp wedged where nothing brings it closer has to be moved out first.
@@ -1868,7 +2368,7 @@ function planSpot(game: Game, id: number, me: Pt, wisp: Wisp, rank = 0, straight
   const best = options[0];
   const pickd = rank > 0 && best ? options.find((o) => o.end !== best.end) ?? best : best;
   const spot = pickd ? pickd.s : null;
-  mine.set(id, { wisp: wisp.id, at, spot });
+  mine.set(id, { wisp: wisp.id, at, version, spot });
   return spot;
 }
 
@@ -1884,10 +2384,10 @@ function pickTap(game: Game, me: Game["players"][number], rank = 0): number | nu
   const ranked: { id: number; score: number }[] = [];
   let moving: number | null = null;
   for (const w of game.wisps) {
-    if (w.guild !== me.guild || board.inBankZone(w.pos)) continue;
+    if (w.guild !== me.guild || board.inBankZone(w.pos) || game.away.has(w.id)) continue;
     if (!game.inReach({ ...me, mode: "pull" }, w)) continue;
     const now = bank[w.pos.y * W + w.pos.x]!;
-    const { end, ticks } = simulatePull(board, me.pos, w.pos, 30, game.shrine.gimmicks);
+    const { end, ticks } = simulatePull(board, me.pos, w.pos, 30, pullRules(game, me.id));
     const left = bank[end.y * W + end.x]!;
     if (left >= now) continue;
     const stalled = w.prev.x === w.pos.x && w.prev.y === w.pos.y;
@@ -1972,7 +2472,7 @@ export function homeSquares(game: Game, n: number): Pt[] {
       if (d < 2 || !board.inside(s) || board.tile(s) !== Tile.Floor || board.inBankZone(s)) continue;
       let score = 0;
       for (const f of field) {
-        if (cheb(f, s) > PULL_REACH || !board.canSee(s, f)) continue;
+        if (cheb(f, s) > REACH || !board.canSee(s, f)) continue;
         if (board.inBankZone(simulatePull(board, s, f, 30, game.shrine.gimmicks).end)) score++;
       }
       if (score > 0) scored.push({ s, score });
@@ -2013,7 +2513,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
   if (mates.length === 1 && !bigShrine(game)) return halfCommand(game, me, mates[0]!, rand, style, team.people > 0);
   const board = game.board, W = board.width;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
   const slot = team.bots.indexOf(me.id);
   const home = team.homes[slot];
   const bank = bankDistances(board);
@@ -2033,7 +2533,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
       let pick: { id: number; score: number } | null = null;
       for (const w of game.wisps) {
         if (!live(w) || !game.inReach({ ...me, mode: "pull" }, w)) continue;
-        const { end, ticks } = simulatePull(board, me.pos, w.pos, 30, game.shrine.gimmicks);
+        const { end, ticks } = simulatePull(board, me.pos, w.pos, 30, pullRules(game, me.id));
         const left = bank[end.y * W + end.x]!;
         if (left >= bank[w.pos.y * W + w.pos.x]!) continue;
         const score = left * 4 + ticks;
@@ -2053,7 +2553,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
     // Off the square: finish the wisp I went for, then head back when there's work there.
     if (me.action.kind === "staff" && live(game.wisps[me.action.wisp]!)) return undefined;
     if (me.action.kind === "walk" && samePt(me.action.to, home)) return null;
-    if (game.wisps.some((w) => live(w) && cheb(w.pos, home) <= PULL_REACH && !claimed.has(w.id))) {
+    if (game.wisps.some((w) => live(w) && cheb(w.pos, home) <= REACH && !claimed.has(w.id))) {
       note(game, me.id, { intent: "back to home square: a wisp is in reach there" });
       return { action: { kind: "walk", to: home }, toggleMode: fixMode || undefined };
     }
@@ -2070,10 +2570,10 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
   // A wisp an anchor can already bank from its square is theirs.
   const homes = [...team.homes.filter((h) => team.bots.some((id, i) => i < team.homes.length && samePt(game.players.find((p) => p.id === id)?.pos ?? pt(-1, -1), h))), ...team.partners];
   const anchorHas = (w: Wisp) =>
-    homes.some((h) => cheb(h, w.pos) <= PULL_REACH && board.canSee(h, w.pos) && board.inBankZone(simulatePull(board, h, w.pos, 30, game.shrine.gimmicks).end)) ||
+    homes.some((h) => cheb(h, w.pos) <= REACH && board.canSee(h, w.pos) && board.inBankZone(simulatePull(board, h, w.pos, 30, game.shrine.gimmicks).end)) ||
     // A person holding a square gets anything in their reach that they're working: one left
     // sitting there for a few ticks is fair game.
-    (restingFor(game, w) < 6 && team.partners.some((h) => cheb(h, w.pos) <= PULL_REACH && board.canSee(h, w.pos)));
+    (restingFor(game, w) < 6 && team.partners.some((h) => cheb(h, w.pos) <= REACH && board.canSee(h, w.pos)));
   const targets = game.wisps.filter((w) => live(w) && !claimed.has(w.id) && !anchorHas(w));
   let mine = fetching.get(game);
   if (!mine) fetching.set(game, (mine = new Map()));
@@ -2136,8 +2636,8 @@ function findFeed(game: Game, me: Pt, wisp: Wisp, homes: Pt[], partners: Pt[]): 
   const board = game.board;
   const g = game.shrine.gimmicks;
   let best: { s: Pt; cost: number } | null = null;
-  for (let dy = -PULL_REACH; dy <= PULL_REACH; dy++)
-    for (let dx = -PULL_REACH; dx <= PULL_REACH; dx++) {
+  for (let dy = -REACH; dy <= REACH; dy++)
+    for (let dx = -REACH; dx <= REACH; dx++) {
       const s = pt(wisp.pos.x + dx, wisp.pos.y + dy);
       if (!board.inside(s) || (dx === 0 && dy === 0) || !board.passable(s, Mover.Walker) || board.tile(s) === Tile.Ice) continue;
       // Keep off a person's square: that's their spot.
@@ -2154,7 +2654,7 @@ function findFeed(game: Game, me: Pt, wisp: Wisp, homes: Pt[], partners: Pt[]): 
         continue;
       }
       for (const h of homes) {
-        if (cheb(h, end) > PULL_REACH || !board.canSee(h, end)) continue;
+        if (cheb(h, end) > REACH || !board.canSee(h, end)) continue;
         const fin = simulatePull(board, h, end, 30, g);
         if (!board.inBankZone(fin.end)) continue;
         const cost = walk + ticks + fin.ticks;
@@ -2182,7 +2682,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const board = game.board, c = board.center, W = board.width;
   const g = game.shrine.gimmicks;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
   // My half: opposite my partner, along whichever axis they're furthest out on.
   let all = halves.get(game);
   if (!all) halves.set(game, (all = new Map()));
@@ -2224,7 +2724,8 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const theirs = (p: Pt) => along(p) * half!.side <= -1;
 
   // The court tiles on my half, inside the archways and off the rim.
-  const inner = Math.min(...game.shrine.rings.map((r) => r.radius));
+  // (With no archways, the ground round the fire is the court: inside the great tree's roots, where there are stags.)
+  const inner = game.shrine.rings.length ? Math.min(...game.shrine.rings.map((r) => r.radius)) : g.stags ? 4 : 5;
   const court: Pt[] = [];
   // Inside the archways; if that's all ice (or too cramped), just outside them too.
   for (const reach of [inner - 1, inner + 2]) {
@@ -2237,7 +2738,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
       }
     if (court.length >= 6) break;
   }
-  const mateReach = (p: Pt) => cheb(mate.pos, p) <= PULL_REACH && board.canSee(mate.pos, p);
+  const mateReach = (p: Pt) => cheb(mate.pos, p) <= REACH && board.canSee(mate.pos, p);
   // Each of us stands just off the brazier on our own side, level with its middle (the
   // classic east-west coord; north-south is the same turned a quarter). From there the
   // shrine splits by who can bank a wisp without moving, not by a straight line.
@@ -2257,7 +2758,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   };
   const home = spotFor(half.side), mateHome = spotFor(-half.side);
   const bankable = (from: Pt, p: Pt) =>
-    cheb(from, p) <= PULL_REACH && !samePt(from, p) && board.canSee(from, p) && board.inBankZone(simulatePull(board, from, p, 30, g).end);
+    cheb(from, p) <= REACH && !samePt(from, p) && board.canSee(from, p) && board.inBankZone(simulatePull(board, from, p, 30, g).end);
   /** "me" if it's mine to bank from my spot, "mate" if theirs, "fetch" if neither spot can bank it. */
   const owner = (w: Wisp): "me" | "mate" | "fetch" => {
     const a = bankable(home, w.pos), b = bankable(mateHome, w.pos);
@@ -2290,7 +2791,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
     const own = owner(w);
     if (own === "fetch" && !(mine(w.pos) || (along(w.pos) === 0 && me.id < mate.id))) continue;
     for (const s of court) {
-      if (cheb(s, w.pos) > PULL_REACH || samePt(s, w.pos) || !board.canSee(s, w.pos)) continue;
+      if (cheb(s, w.pos) > REACH || samePt(s, w.pos) || !board.canSee(s, w.pos)) continue;
       const { end, ticks } = simulatePull(board, s, w.pos, 30, g);
       if (!board.inBankZone(end)) continue;
       const cost = cheb(me.pos, s) + ticks + cheb(s, home) * 0.5 + (own === "mate" ? (mateReach(w.pos) ? 30 : 8) : 0);
@@ -2309,8 +2810,8 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
     if (!live(w) || w.id === busy || owner(w) !== "fetch") continue;
     // On the middle line, the lower id goes for it.
     if (!(mine(w.pos) || (along(w.pos) === 0 && me.id < mate.id))) continue;
-    for (let dy = -PULL_REACH; dy <= PULL_REACH; dy++)
-      for (let dx = -PULL_REACH; dx <= PULL_REACH; dx++) {
+    for (let dy = -REACH; dy <= REACH; dy++)
+      for (let dx = -REACH; dx <= REACH; dx++) {
         const s = pt(w.pos.x + dx, w.pos.y + dy);
         if ((!dx && !dy) || !board.inside(s) || !board.passable(s, Mover.Walker) || board.tile(s) === Tile.Ice || !board.canSee(s, w.pos)) continue;
         const { end, ticks } = simulatePull(board, s, w.pos, 30, g);
@@ -2333,6 +2834,88 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   // 3. Nothing to do: back to my spot beside the brazier.
   if (!samePt(me.pos, home)) return go(home, -1);
   return fixMode ? { toggleMode: true } : me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+}
+
+/** Sluice gates: with a wheel close by, turn it when the wave would sweep rivals out of the dry channel, and none of its own guild. */
+function sluiceCommand(game: Game, me: Game["players"][number]): Command | null {
+  const lay = game.sluice!, W = game.board.width;
+  // Mid-pull on a wisp of its own, a bot sees it home first.
+  if (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild) return null;
+  for (const [end, at] of lay.wheels.entries()) {
+    const e = game.sluiceEnds[end]!;
+    if (samePt(me.pos, at) || cheb(me.pos, at) > 6 || e.free > game.tick + 3) continue;
+    const dry = game.players.filter((p) => { const t = lay.tiles.get(p.pos.y * W + p.pos.x); return t?.end === end && t.side !== e.open; });
+    if (!dry.length || dry.some((p) => p.guild === me.guild)) continue;
+    // By the steps, not as the crow flies: from the grass or a dry channel the ledge is a walk round.
+    const way = game.board.walkPath(me.pos, at);
+    if (!way.length || way.length > 6 || !samePt(way.at(-1)!, at)) continue;
+    note(game, me.id, { intent: `turn a wheel on ${dry.length} in the dry channel` });
+    return me.action.kind === "walk" && samePt(me.action.to, at) ? {} : { action: { kind: "walk", to: at }, ...(me.run ? {} : { toggleRun: true }) };
+  }
+  return null;
+}
+
+/** Steps on foot to the nearest of these tiles, for every tile within `max` of one. */
+function stepsTo(board: Game["board"], from: Pt[], max: number): Map<number, number> {
+  const out = new Map(from.map((p) => [p.y * board.width + p.x, 0])), q = [...from];
+  for (let i = 0; i < q.length; i++) {
+    const p = q[i]!, d = out.get(p.y * board.width + p.x)!;
+    if (d === max) continue;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const n = pt(p.x + dx, p.y + dy), k = n.y * board.width + n.x;
+        if (!board.inside(n) || out.has(k) || !board.canStep(n, -dx, -dy, Mover.Walker)) continue;
+        out.set(k, d + 1);
+        q.push(n);
+      }
+  }
+  return out;
+}
+
+const nookStands = new WeakMap<Game, Pt[][]>();
+/**
+ * Stone folds: for each one, the tiles beside the fire from which a single pull brings its wisp all the way over. (The
+ * channels are left out: they aren't always dry.)
+ */
+function standsFor(game: Game): Pt[][] {
+  let out = nookStands.get(game);
+  if (out) return out;
+  const b = game.board, c = b.center;
+  out = game.shrine.farField.map((spot) => {
+    const stands: Pt[] = [];
+    for (let y = -4; y <= 4; y++)
+      for (let x = -4; x <= 4; x++) {
+        const p = pt(c.x + x, c.y + y);
+        if (cheb(p, c) < 3 || cheb(p, spot) > PULL_REACH || b.tile(p) !== Tile.Floor || !b.canSee(p, spot)) continue;
+        if (cheb(simulatePull(b, p, spot, 30, game.shrine.gimmicks).end, c) <= 5) stands.push(p);
+      }
+    return stands;
+  });
+  nookStands.set(game, out);
+  return out;
+}
+
+/** A wisp of ours lying in a stone fold: pull it through the gap from beside the fire, not the long way round. */
+function nookCommand(game: Game, me: Game["players"][number]): Command | null {
+  if (me.slipped || (me.action.kind === "staff" && game.wisps[me.action.wisp]?.guild === me.guild && game.wisps[me.action.wisp]?.target)) return null;
+  for (const [i, spot] of game.shrine.farField.entries()) {
+    const w = game.wisps.find((q) => q.guild === me.guild && samePt(q.pos, spot)), stands = standsFor(game)[i]!;
+    if (!w || w.holder !== null || !stands.length) continue;
+    // Steps to the nearest stand as the water lies now: the river can make a near one a long way round.
+    const steps = stepsTo(game.board, stands, 6);
+    const far = (p: Pt) => steps.get(p.y * game.board.width + p.x) ?? 99;
+    const mine = far(me.pos);
+    // One of us goes: whoever is nearest, and only if it's close by.
+    if (mine === 99 || game.players.some((p) => p.guild === me.guild && p.id !== me.id && (far(p.pos) < mine || (far(p.pos) === mine && p.id < me.id)))) continue;
+    if (mine === 0) {
+      note(game, me.id, { intent: `wisp ${w.id}: pull it through the gap in the fold` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: me.mode !== "pull" || undefined };
+    }
+    const to = stands.reduce((a, s) => (cheb(s, me.pos) < cheb(a, me.pos) ? s : a));
+    note(game, me.id, { intent: `line up with the gap in the fold for wisp ${w.id}` });
+    return me.action.kind === "walk" && samePt(me.action.to, to) ? {} : { action: { kind: "walk", to } };
+  }
+  return null;
 }
 
 /** A shrine whose wisps appear well out past the court (Old Bastion, Sunwell Terrace). */
@@ -2500,6 +3083,12 @@ function itemUse(game: Game, me: Me, item: HeldItem, it: BotItems, rand: () => n
         // Bonfire: have them brought into the fire if it burns within reach; with the item about to go, to its own feet.
         const f = game.bonfireAt;
         if (mine.length >= 1 && !game.bonfireMoving() && spotOk("fetch", b, me.pos, f)) return { at: { x: f.x, y: f.y } };
+        return expiring ? { at: { x: me.pos.x, y: me.pos.y } } : null;
+      }
+      if (game.opts.harvest) {
+        // Dark Harvest: to the nearest brazier that pays its guild, if one is within reach; with the item about to go, to its own feet.
+        const z = game.braziers.filter((z) => z.worth > 0 && (z.home === -1 || z.home === me.guild) && spotOk("fetch", b, me.pos, z.pos)).sort((p, q) => cheb(me.pos, p.pos) - cheb(me.pos, q.pos))[0];
+        if (z && mine.length) return { at: { x: z.pos.x, y: z.pos.y } };
         return expiring ? { at: { x: me.pos.x, y: me.pos.y } } : null;
       }
     // falls through
