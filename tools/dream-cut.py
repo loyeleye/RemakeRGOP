@@ -12,9 +12,9 @@ import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS, W, H, END = 24, 1280, 720, 33.0
 MIX = 0.7  # seconds one shot takes to dissolve into the next
-START = [0, 3.7, 7.4, 11.6, 14.8, 18.5, 23.2, 29.4]
+START = [0, 3.7, 7.4, 11.6, 14.1, 19.2, 23.2, 29.4]
 # The first second used of each take.
-SKIP = [0, 0, 0, 0, 0, 0, 0, 0]
+SKIP = [0, 0, 0, 0, 0, 0, 0, 0.4]  # Lumi starts to speak 0.9 s into her take, and her line is at 29.9
 WHITE_AT, WHITE_FOR, WHITE = 26.4, 1.5, "0xfffaf0"
 
 src, out = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "../public/film/dream.mp4")
@@ -33,5 +33,5 @@ for i in range(1, 7):
 graph.append(f"[{last}][s7]concat=n=2:v=1:a=0[v]")
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args, "-filter_complex", ";".join(graph), "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "slow",
-                "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
+                "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
 print(out, os.path.getsize(out) // 1024, "KB")
