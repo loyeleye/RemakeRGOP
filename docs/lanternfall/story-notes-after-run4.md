@@ -3876,3 +3876,5 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 
 **24 Dec, 5:26 PM: older Lumi's look [L].** Of the newest Kindling film 2 and 3 pictures: "Films 2 & 3 she's a bit too old looking right? This is good for her older face though in the epilogue". Recorded in the bible under Lumi: those takes are the reference for her face in the epilogue, not for Arc 1.
 
+**24 Dec, 8:35 PM: the yard film was missing Solenne's walk.** Ladi: "There are some scenes missing where Solenne walks past the crew and Rook. They should be between Film 8 and 9 - re: Story thread - Why was this not included?" My fault: I checked the film's 14 shots against rulings, not against the beat list in `part2-offspring-arrival.md` (beats 8 to 14). Sent the walk as written (crew flatten against the walls, Outrider's whisper, her not looking at Rook, the push with the furrows, the wall coming down). Also recorded the offspring's size (no eyelid, three times a person, 1.5 times a wagon), passed on as Ladi's ruling.
+
