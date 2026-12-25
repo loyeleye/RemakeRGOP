@@ -20,7 +20,7 @@ const out = join(__dirname, "..", "public", "reel");
   await page.addStyleTag({ content: "#home, #lobby, .music-toggle, #play::after { display: none !important; } #play::after { content: none !important; }" });
   // Every model in, and a few seconds of frames so the textures arrive.
   await page.waitForTimeout(12000);
-  const names = ["sunwell-terrace", "ember-quarry", "moss-hollow", "cascade-falls", "night-wood", "fairy-glade", "glacier-floe"];
+  const names = ["sunwell-terrace", "ember-quarry", "moss-hollow", "cascade-falls", "night-glade", "fairy-glade", "glacier-floe"];
   const args = process.argv.slice(2);
   const jobs = (args.length ? args : names.map((_, i) => String(i))).map((a) => {
     const [b, shrine] = a.split(":");
