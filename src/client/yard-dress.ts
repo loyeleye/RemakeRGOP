@@ -24,11 +24,10 @@ export const YARD_PIECES: readonly { m: string; at: [number, number]; yaw?: numb
   { m: "yard-wagon", at: [13, 4], yaw: -90 },
   { m: "yard-wagon-overturned", at: [11, -4.5], yaw: -90 },
   { m: "yard-cage-cart-open", at: [-3, 8.6], yaw: 180 },
-  { m: "yard-hood-pile", at: [-5.6, 9.3] },
   // The gate: the west leaf shut, the east leaf swung in; its bar leaning on the wall east of it.
   { m: "yard-gate-open", at: [0, -11] },
   { m: "yard-gate-bar", at: [3.2, -9.4] },
-  { m: "yard-stake", at: [0, -15] },
+  // (No hood pile and no stake: both were the den's, which was cut; brazier-run.json's forRuns3and4, the maps thread, 25 Dec.)
   // A few ruin pieces past the walls, then dark (Ladi's pick).
   ...([[-15.8, -13.2, 25], [-8.5, -13.6, -10], [8.5, -13.8, 40], [15.6, -8, 80], [-15.8, 1, 95], [15.8, 7, -75], [-15, 13.4, 150], [6, 13.4, 175], [15, 13.2, -140]] as const).map(([x, y, yaw]) => ({ m: "yard-wall-stub", at: [x, y] as [number, number], yaw })),
   ...OY_YARD.crates.map(([x, y], i) => ({ m: i % 3 === 1 ? "yard-barrel" : "yard-crate", at: [x, y] as [number, number], yaw: (i * 37) % 90 - 45 })),
