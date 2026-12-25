@@ -15,6 +15,8 @@ export interface FilmLine {
   panel?: true;
   /** The panel's face, where the line's own is not the one (engine/moods.ts). */
   mood?: string;
+  /** The panel's face changes to this one, so long after the line starts (s): one drawing fades into the other. */
+  turn?: { mood: string; after: number };
 }
 
 export interface Film {
@@ -37,7 +39,8 @@ export const FILMS = {
     sec: 11.3,
     lines: [
       { at: 0.3, who: outrider!.who, text: outrider!.text, panel: true, mood: "neutral" },
-      { at: 8.2, who: rook!.who, text: rook!.text, panel: true, mood: "warm" },
+      // He smiles in the pause after "Thank you." (Ladi, 25 Dec: "starts with Rook's neutral face then transitions to the smile").
+      { at: 8.2, who: rook!.who, text: rook!.text, panel: true, mood: "neutral", turn: { mood: "warm", after: 0.9 } },
     ],
   },
   /**

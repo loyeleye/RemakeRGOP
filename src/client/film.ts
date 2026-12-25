@@ -67,6 +67,18 @@ let covering = 0, drawn = 0;
 /** Whether a film hides the whole board: it is not drawn meanwhile, but for its first frames. Asked once a frame. */
 export const filmCovers = () => covering > 0 && ++drawn > BEHIND;
 
+/** A panel that is a still picture; with `turn`, that one fades in over it after so many seconds. */
+function still(src: string, turn?: string | null, after = 0) {
+  const el = document.createElement("div");
+  el.append(Object.assign(new Image(), { src, alt: "" }));
+  if (turn) {
+    const to = Object.assign(new Image(), { src: turn, alt: "", className: "turn" });
+    to.style.animationDelay = `${after}s`;
+    el.append(to);
+  }
+  return el;
+}
+
 /** Plays a film; returns what takes it down early (nothing is called then). */
 export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const F: Film = FILMS[id];
@@ -84,12 +96,12 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   cap.setAttribute("aria-live", "polite");
   // Each speaker's panel is its own element, so one goes as the next comes.
   let face: HTMLElement | null = null, mouth: TalkingFace | null = null, by = "", saidAt = 0;
-  for (const l of panels(id)) new Image().src = panelFace(l.who, l.text, l.mood) ?? "";
+  for (const l of panels(id)) for (const m of [l.mood, l.turn?.mood ?? l.mood]) new Image().src = panelFace(l.who, l.text, m) ?? "";
   talkAhead(panels(id).map((l) => `${l.who}|${l.text}`));
   const show = (l: FilmLine) => {
     const old = face, plain = l.panel ? panelFace(l.who, l.text, l.mood) : null;
     mouth = l.panel ? talkingFace(l.who, l.text) : null;
-    face = mouth?.el ?? (plain ? Object.assign(new Image(), { src: plain, alt: "" }) : null);
+    face = mouth?.el ?? (plain ? still(plain, l.turn && panelFace(l.who, l.text, l.turn.mood), l.turn?.after) : null);
     by = l.who;
     saidAt = performance.now();
     old?.classList.replace("on", "off");

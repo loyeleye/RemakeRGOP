@@ -153,10 +153,9 @@ def face(name):
     f = FACES[name]
     folder, file, colours, size, top, _ = P.WHO[f["who"]]
     path = SRC / folder / file.format(name.split("-")[1])
-    flat = Image.open(path).convert("RGB")
+    flat, mask = P.cut(path, P.GROUND.get(name, ()))
     a = np.asarray(flat.resize((flat.width * Z, flat.height * Z), Image.LANCZOS), "f4")
     line = lip(a, f)
-    mask = P.cut(path)[1]
 
     def drawn(o, width):
         im = Image.fromarray(np.clip(mouth(a, f, line, o, width), 0, 255).astype("u1")).resize(flat.size, Image.LANCZOS)
