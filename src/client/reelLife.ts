@@ -1,6 +1,6 @@
 // Life on the Myth Reel: the home splash flies over empty shrines, so a few of its shots get
-// something happening in them. Offspring prowl the night glade, lantern bugs drift over the fairy
-// ring, and on one shot a dawn and a dusk lamplighter (a Hard bot and a perfect one) play a real round,
+// something happening in them. Offspring prowl Night Wood, lantern bugs drift over Fairy
+// Glade, and on one shot a dawn and a dusk lamplighter (a Hard bot and a perfect one) play a real round,
 // pulling their orbs in to the brazier. Everything here only feeds the renderer: nothing is sent
 // anywhere, and it stops the moment a room opens.
 
@@ -95,8 +95,13 @@ export class ReelLife {
       for (let y = 0; y < b.height; y++)
         for (let x = 0; x < b.width; x++) {
           const p = pt(x, y);
-          // Open ground a few tiles off the brazier, where an offspring has room to turn.
-          if (b.passable(p, Mover.Walker) && b.tile(p) !== Tile.Brazier && Math.hypot(x - c.x, y - c.y) > 3) this.walkable.push(p);
+          // Open ground in the clearing round the brazier, a few tiles off it, and clear of trees and
+          // boulders (Night Wood's canopies would hide an offspring under them).
+          const d = Math.hypot(x - c.x, y - c.y);
+          if (!b.passable(p, Mover.Walker) || b.tile(p) === Tile.Brazier || d <= 3 || d > 11) continue;
+          let clear = true;
+          for (let dy = -2; dy <= 2 && clear; dy++) for (let dx = -2; dx <= 2; dx++) if (b.tile(pt(x + dx, y + dy)) === Tile.Rock) (clear = false);
+          if (clear) this.walkable.push(p);
         }
       for (let i = 0; i < PROWLERS && this.walkable.length; i++) {
         const s = this.walkable[Math.floor(Math.random() * this.walkable.length)]!;
@@ -107,7 +112,7 @@ export class ReelLife {
       const reach = Math.min(b.width, b.height) / 2;
       for (let i = 0; i < BUG_COUNT; i++)
         this.bugSeeds.push({
-          r: reach * (0.18 + 0.4 * ((i * 0.618) % 1)),
+          r: reach * (0.12 + 0.24 * ((i * 0.618) % 1)),
           speed: (0.16 + 0.1 * ((i * 0.37) % 1)) * (i % 2 ? 1 : -1),
           phase: (i / BUG_COUNT) * Math.PI * 2,
           wobble: 0.6 + (i % 3) * 0.5,
@@ -146,12 +151,13 @@ export class ReelLife {
       });
     }
     const snap = { ...this.base, power };
-    // Night glade: the camera keeps to the first offspring. Fairy ring: in on the ring itself.
+    // Night Wood: the camera stays on the first offspring (they keep to open ground, off the canopies).
+    // Fairy Glade: in close on the brazier, where the bugs circle.
     const lead = this.prowlers[0];
     const c = this.shrine.board.center;
     const focus = lead ? { x: lead.x + 0.5, y: lead.y + 0.5 } : { x: c.x + 0.5, y: c.y + 0.5 };
     // t = 1 with prev set: the renderer draws each at (x, y) and reads its heading from (px, py).
-    return { prev: this.base, snap, t: 1, focus, zoom: lead ? 2.4 : 1.7 };
+    return { prev: this.base, snap, t: 1, focus, zoom: lead ? 2.8 : 2.6 };
   }
 
   private prowl(p: Prowler, now: number, dt: number) {

@@ -236,6 +236,14 @@ Thornwood Maze, Harvest Cross and Lighthouse Point draw theirs from the round's 
 every guild has the same spots, turned or mirrored. The rules are in `src/engine/angles.ts`. Hard
 bots know the angles; the others walk round.
 
+### Fairy Ring
+
+The new Fairy Ring (`fairy-glade`; Ladi, 24 Dec: "a decent amount of angle knowledge") has twelve of these spots round its
+own fire, the same three on each side for two, three and four guilds, and about 3 wisps in 10 come up in
+them. One pull from one to three tiles by the fire banks the wisp; from any other tile there it catches. What stands
+round a spot tells you its kind: peonies for a hedge, mossy stones for a shoal, foxgloves for posts. They
+are the map's `homeAngles` in `src/engine/maps.ts`. With Hard bots a round scores about as much as on the old map.
+
 ## Islands
 
 Thirteen shrines, each with its own arena shape (round glade, wide atoll, hourglass, six-point star,
@@ -261,7 +269,8 @@ drifting particles.
 | Night Glade (new) | Night | trees round the rim | low bushes, boulders | a great old tree whose roots stand round the brazier (its top is hidden in play), a track, a lantern stag for each guild | fireflies |
 | Glacier (old) | Glacier | ice spires | ice rocks | ice peaks, ice patches you slide on | snow |
 | Glacier (`glacier-floe`) | Glacier | stacks of cut ice, tall ice | ice blocks, lumps, sledges | all drawn by `floeView.ts`: the floe, its slides and cliffs, and the glacier with the cutters' lodge | snow |
-| Fairy Ring | Fairy (moonlit) | pink columns with star lanterns | glowing hydrangeas | glittering blossom trees, mushroom lamps, hyacinths, the moon, shooting stars; star lanterns crown the archways | sparkles |
+| Fairy Ring (old, story mode only) | Fairy (moonlit) | pink columns with star lanterns | glowing hydrangeas | glittering blossom trees, mushroom lamps, hyacinths, the moon, shooting stars; star lanterns crown the archways | sparkles |
+| Fairy Ring (`fairy-glade`) | Fairy (moonlit, pink) | woven willow gateposts with lanterns, hung with pink garlands | tree stumps by the fire; peonies, mossy stones and foxgloves round the angle spots | drawn by `gladeView.ts`: a lawn with worn paths, a ring of small pale mushrooms that shimmers in a guild's colour as it banks, still pools with water lilies, blossom trees, birches, tall foxgloves and bluebells round the rim, rose mist | petals |
 | Old Bastion | Bastion (big) | ramparts | boulders | towers and broken ramparts, sunset | pollen |
 | Old Bastion (new) | Bastion | broken brick walls | fallen brickwork | all drawn by `bastion.ts`: paved yard, dry ditch, pointed bastions with turrets, arches, sinking corners | pollen |
 | Sunwell Terrace | Sunwell (big) | monoliths | boulders | palms, stone blocks, golden sky | sparkles |
