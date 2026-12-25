@@ -39,13 +39,13 @@ def ground(w, h, light, dark):
     return Image.composite(Image.new("RGB", (w, h), light), im, glow)
 
 
-def cut(path):
-    """The face and its mask: the ground flooded in from the edges, and its islands between the locks of hair."""
+def cut(path, more=()):
+    """The face and its mask: the ground flooded in from the edges (and from `more`), and its islands between the locks of hair."""
     im = Image.open(path).convert("RGB")
     n = im.width
     key = (255, 0, 255)
     flood = im.copy()
-    for xy in [(3, 3), (n - 4, 3), (3, 200), (n - 4, 200)]:
+    for xy in [(3, 3), (n - 4, 3), (3, 200), (n - 4, 200), *more]:
         ImageDraw.floodfill(flood, xy, key, thresh=46)
     mask = ImageChops.difference(flood, Image.new("RGB", im.size, key)).convert("L").point(lambda v: 255 if v > 2 else 0)
     r, g, b = ImageChops.difference(im, Image.new("RGB", im.size, im.getpixel((5, 5)))).split()
@@ -55,10 +55,13 @@ def cut(path):
     return im, mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
 
 
-def panel(path, colours, size, top):
+def panel(path, colours, size, top, more=()):
+    return framed(*cut(path, more), colours, size, top)
+
+
+def framed(face, mask, colours, size, top):
     w, h, e, s = W * S, H * S, EDGE * S, SLANT * S
     art = ground(w, h, *colours)
-    face, mask = cut(path)
     n = int(w * size)
     face, mask = face.resize((n, n), Image.LANCZOS), mask.resize((n, n), Image.LANCZOS)
     art.paste(face, ((w - n) // 2, int(h * top)), mask)
@@ -77,7 +80,11 @@ def panel(path, colours, size, top):
     return out.resize((W + 2 * EDGE, H + 2 * EDGE), Image.LANCZOS)
 
 
-OUT.mkdir(parents=True, exist_ok=True)
-for who, (folder, name, colours, size, top, moods) in WHO.items():
-    for mood in moods:
-        panel(SRC / folder / name.format(mood), colours, size, top).save(OUT / f"{who}-{mood}.webp", quality=84, method=6)
+# A gap between the locks of hair that the ground does not reach from outside.
+GROUND = {"rook-warm": [(430, 440)]}
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    for who, (folder, name, colours, size, top, moods) in WHO.items():
+        for mood in moods:
+            panel(SRC / folder / name.format(mood), colours, size, top, GROUND.get(f"{who}-{mood}", ())).save(OUT / f"{who}-{mood}.webp", quality=84, method=6)
