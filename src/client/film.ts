@@ -86,6 +86,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const F: Film = FILMS[id];
   const el = document.createElement("div");
   el.className = o.bare ? "film bare" : "film";
+  el.dataset.film = id;
   el.style.setProperty("--fade", `${FILM.fade}s`);
   const v = document.createElement("video");
   v.muted = true;

@@ -4981,6 +4981,8 @@ function chainFinish() {
 function kindlingOpen(i: number) {
   chainAt = i;
   chainSave(i);
+  // The menu would show through while the dream fades into the film.
+  $("home").style.visibility = "hidden";
   filmPlay("kindling-open", { done: () => { if (chainAt === i && !link) playPiece(i); } });
 }
 
