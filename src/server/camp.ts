@@ -86,6 +86,9 @@ export class CampRoom {
   beatMs = TICK_MS / (POND_WALK_SPEED * CAMP.slow);
   /** Played as part of Part 2's chain: the last tap hands on to the page. */
   chain = false;
+  /** The welcome at the gate is a film on the page (engine/film.ts): nothing moves until the page says it is over. */
+  film = false;
+  private filming = false;
 
   constructor(
     private clock: Clock = realClock,
@@ -122,10 +125,15 @@ export class CampRoom {
         return this.act(msg);
       case "answer":
         return this.sitAnswer(!!msg.yes);
+      case "on":
+        // The film is over: they are in, and he has the controls. Or it could not be shown: the walk in, as it plays on the board.
+        if (!this.filming) return;
+        this.filming = false;
+        return msg.live ? this.begin(false) : this.run();
     }
   }
 
-  begin() {
+  begin(film = this.film) {
     const shrine = shrineById(CAMP.shrine);
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...CAMP.people.map((p) => ({ id: ID[p.key]!, guild: 0 as Guild, name: p.name }))];
     // No wisps and a clock that never runs out.
@@ -148,6 +156,14 @@ export class CampRoom {
     this.welcomeUntil = -1;
     this.boyAt = -1;
     this.satAt = -1;
+    this.later = [];
+    this.endClock();
+    this.filming = film;
+    if (film) {
+      // Behind the film they are already in their places, and he is at his spot inside the gate.
+      if (CAMP.walkIn.on) put(ROOK_ID, CAMP.walkIn.to);
+      return this.broadcast();
+    }
     if (CAMP.walkIn.on) {
       // Up the road and in at the gate: each starts on the road, bound for their place (or the tile beside their seat).
       this.controlAt = -1;
@@ -167,6 +183,10 @@ export class CampRoom {
     }
     let at = CAMP.outriderSays;
     for (const l of boxGroup(CAMP.welcome)) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
+    this.run();
+  }
+
+  private run() {
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -348,7 +368,7 @@ export class CampRoom {
   }
 
   private act(msg: Extract<ClientMsg, { t: "act" }>) {
-    if (this.done || this.controlAt < 0 || this.satAt >= 0) return;
+    if (this.done || this.filming || this.controlAt < 0 || this.satAt >= 0) return;
     // Mid talk, he stays for it.
     if (this.game.tick < this.talkUntil) return;
     // Walking off, or a tap on anything else, is a no.
@@ -662,7 +682,7 @@ export class CampRoom {
       kes: 0,
       rival: null,
       note: "",
-      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), acts: this.acts(), gateWide: true as const, ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}), ...(CAMP.toss.on ? { lantern: this.lantern() } : {}) },
+      camp: { ...(this.filming ? { film: "camp-welcome" as const } : {}), ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), acts: this.acts(), gateWide: true as const, ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}), ...(CAMP.toss.on ? { lantern: this.lantern() } : {}) },
     };
   }
 

@@ -1,5 +1,6 @@
 // Messages between the browser and a room. JSON over one WebSocket per player.
 
+import type { FilmId } from "./film.js";
 import type { StillCue } from "./stills.js";
 import type { HeavyView } from "./heavy.js";
 import type { Action, GameSnapshot, Guild } from "./game.js";
@@ -415,7 +416,7 @@ export interface StoryView {
   };
   /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): the stretch, the things to tap (`live` while a tap would still answer), the shapes standing (board tiles; `h` their height against a grown one), the cold at the sign (0 to 1), who faces where, `eye` while the view should hold him and the two coming to him at the sign (its middle and how many tiles it must show), `held` while the sign's scene has his controls, `after` once that scene is over and he has moved on, and done (hands on). */
   daywalk?: { n: 1 | 2 | 3 | 4; things: { id: string; kind: string; x: number; y: number; h: number; live?: true }[]; shapes: { x: number; y: number; h: number }[]; cold: number; looks: { id: number; x: number; y: number }[]; eye?: { x: number; y: number; span: number }; held?: true; after?: true; done?: true };
-  camp?: { goal?: string; /** His place by the fire, while the goal sends him there: the ground is marked. */ seat?: { x: number; y: number }; /** The question at his place, before he sits. */ ask?: { text: string; choices: string[]; no: string }; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
+  camp?: { /** A filmed scene is up, and the room waits for it (engine/film.ts). */ film?: FilmId; goal?: string; /** His place by the fire, while the goal sends him there: the ground is marked. */ seat?: { x: number; y: number }; /** The question at his place, before he sits. */ ask?: { text: string; choices: string[]; no: string }; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
     /** How far Rook stands from the cook's fire and the nearest nightshade (tiles), for the loops. */
     hear?: { fire: number; shade: number };
     /** The tick of the last tap that doesn't add up, for the music. */
@@ -508,8 +509,8 @@ export type ClientMsg =
   | { t: "start" }
   | { t: "act"; action?: Action; toggleRun?: boolean; toggleMode?: boolean; use?: UseItem; hv?: HarvestOrder }
   | { t: "lobby" }
-  /** Story run 9: go on from the full-screen still. */
-  | { t: "on" }
+  /** Story run 9: go on from the full-screen still. A filmed scene (engine/film.ts): it is over, or (`live`) it could not be shown. */
+  | { t: "on"; live?: true }
   /** Story panels shown (StoryView.panels.n), or skipped (`seen`: shown before in this sitting). */
   | { t: "panels"; done: number; seen?: boolean }
   /** Story run 2: call the partner to a tile. */

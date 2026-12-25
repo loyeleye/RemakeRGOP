@@ -1,8 +1,13 @@
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { Mover, pt } from "../src/engine/board.js";
 import { CAMP } from "../src/engine/camp.js";
+import { FILMS } from "../src/engine/film.js";
+import { loadedTalk, mouthAt, patches } from "../src/engine/talking.js";
+import { VOICE_SECONDS } from "../src/engine/voice-durations.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { CampRoom } from "../src/server/camp.js";
+import { panelFace } from "../src/client/face-panels.js";
 import { PART2_SFX } from "../src/client/part2-sfx.js";
 
 const DIALS = { walkIn: CAMP.walkIn.on, seat: CAMP.end.seat, still: CAMP.still.on };
@@ -413,5 +418,80 @@ describe("Part 2, the camp walk", () => {
     w.tick(Math.ceil((CAMP.end.holdSec * 1000) / w.room.beatMs) + 1);
     expect(w.at(1)).toEqual(seat);
     expect(w.room.storyView().camp!.done).toBe(true);
+  });
+});
+
+describe("Part 2, the camp's filmed welcome", () => {
+  function filmed() {
+    const room = new CampRoom({ every: () => () => {} }, () => 12345);
+    room.film = true;
+    const lines: StoryLine[] = [];
+    let view: Extract<ServerMsg, { t: "room" }> | null = null;
+    const conn = room.connect((m: ServerMsg) => (m.t === "say" ? lines.push(...m.lines) : m.t === "room" && (view = m)));
+    conn.message(JSON.stringify({ t: "hello", name: "Rook" }));
+    const g = room.state.game, c = g.board.center;
+    const rook = () => { const p = g.players[0]!.pos; return [p.x - c.x, p.y - c.y]; };
+    return { room, conn, lines, g, rook, view: () => JSON.stringify(view) };
+  }
+
+  it("the room waits behind it, then he is inside the gate with the controls and the welcome is not said again", () => {
+    const w = filmed();
+    expect(w.view()).toContain('"film":"camp-welcome"');
+    w.conn.message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: w.g.board.center.x, y: w.g.board.center.y + 2 } } }));
+    expect(w.g.players[0]!.action.kind).not.toBe("walk");
+    w.conn.message(JSON.stringify({ t: "on" }));
+    expect(w.view()).not.toContain('"film"');
+    expect(w.rook()).toEqual([...CAMP.walkIn.to]);
+    for (let i = 0; i < 30; i++) w.room.onTick();
+    expect(w.lines.filter((l) => CAMP.welcome.some((q) => q.text === l.text))).toEqual([]);
+  });
+
+  it("where it can't be shown, they walk in and the welcome is said on the board", () => {
+    const w = filmed();
+    w.conn.message(JSON.stringify({ t: "on", live: true }));
+    for (let i = 0; i < 60; i++) w.room.onTick();
+    expect(w.lines.map((l) => l.text)).toEqual(expect.arrayContaining(CAMP.welcome.map((l) => l.text)));
+  });
+
+  it("its lines are the welcome's, in order, each after the one before has been said", () => {
+    const L = FILMS["camp-welcome"].lines;
+    expect(L.map((l) => l.text)).toEqual(CAMP.welcome.map((l) => l.text));
+    for (let i = 1; i < L.length; i++) expect(L[i]!.at).toBeGreaterThan(L[i - 1]!.at + VOICE_SECONDS[`${L[i - 1]!.who}|${L[i - 1]!.text}`]!);
+  });
+
+  it("only the Outrider's panel talks, for as long as his voice; Rook's is still (Ladi, 25 Dec)", () => {
+    const talk = loadedTalk(JSON.parse(readFileSync("public/faces/talk/talk.json", "utf8")));
+    const [outrider, rook] = FILMS["camp-welcome"].lines;
+    expect(rook!.panel).toBe(true);
+    // His face goes from neutral to the smile while he says it, and both drawings are there.
+    expect([rook!.mood, rook!.turn!.mood]).toEqual(["neutral", "warm"]);
+    expect(rook!.turn!.after + 0.5).toBeLessThan(VOICE_SECONDS[`${rook!.who}|${rook!.text}`]!);
+    for (const m of ["neutral", "warm"]) expect(existsSync(`public/${panelFace(rook!.who, rook!.text, m)}`)).toBe(true);
+    expect(talk.lines[`${rook!.who}|${rook!.text}`]).toBeUndefined();
+    for (const l of [outrider!]) {
+      const k = `${l.who}|${l.text}`, t = talk.lines[k]!;
+      expect(t.track.length / 2 / talk.fps).toBeCloseTo(VOICE_SECONDS[k]!, 0);
+      for (const f of [t.face, `${t.face}-mouth`]) expect(existsSync(`public/faces/talk/${f}.webp`)).toBe(true);
+      expect(mouthAt(talk, t, -1).open).toBe(0);
+      expect(mouthAt(talk, t, 60).open).toBe(0);
+      // No jump: between two frames of the page the mouth goes at most a fifth of its way.
+      let last = 0;
+      for (let s = 0; s < 9; s += 1 / 60) {
+        const { open } = mouthAt(talk, t, s);
+        expect(Math.abs(open - last)).toBeLessThanOrEqual((talk.levels - 1) / 5 + 0.01);
+        last = open;
+      }
+    }
+  });
+
+  it("a mouth between the drawn ones is made of the nearest, each by its share", () => {
+    const t = { levels: 10, widths: 3 }, m = { open: 3.25, wide: 0.6 };
+    const share = new Map<string, number>();
+    for (const p of patches(t, m)) {
+      for (const [k, v] of share) share.set(k, v * (1 - p.alpha));
+      share.set(`${p.open},${p.wide}`, p.alpha);
+    }
+    for (const [k, v] of [["3,0", 0.3], ["3,1", 0.45], ["4,0", 0.1], ["4,1", 0.15]] as const) expect(share.get(k)).toBeCloseTo(v, 5);
+    expect(patches(t, { open: 9, wide: 2 })).toEqual([{ open: 9, wide: 2, alpha: 1 }]);
   });
 });
