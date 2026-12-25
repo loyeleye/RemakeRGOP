@@ -219,10 +219,15 @@ export class YardEnding {
   /** For tests: the scene tick each beat began on. */
   readonly began: Partial<Record<YardBeat, number>> = { over: 0 };
 
+  /** The film is up (engine/film.ts "yard"): the board waits behind it. */
+  private filming = false;
+
   constructor(
     private game: Game,
     private beatMs: number,
     private ids: Ids,
+    /** From its coming over the wall to the white, the scene is a film on the page. */
+    private film = false,
   ) {
     // Before it shows: what the fire was for.
     this.lines("lure");
@@ -273,8 +278,32 @@ export class YardEnding {
 
   // ------------------------------------------------------------------ the beats
 
+  /**
+   * The film is over: the board is where the film leaves it, and the white comes up as her light lands (`blinded`). With `live`
+   * it could not be shown, and the scene plays on the board from the same moment.
+   */
+  filmed(live: boolean) {
+    if (!this.filming) return;
+    this.filming = this.film = false;
+    if (live) return;
+    const Y = RUN2.end.yard, A = Y.gate.after, R3 = run3Starts(), g = this.game;
+    this.it = { x: A.corner[0], y: A.corner[1], face: 0 };
+    this.lantern = { at: R3.lantern };
+    this.fed = this.smash = g.tick;
+    this.her = new Walker(YARD_SOLENNE, g.board, [Y.gate.path.at(-1)!], 0);
+    this.boy = new Walker(YARD_BOY, g.board, [R3.boy], 0);
+    this.boyLit = true;
+    this.herLight = OFFSPRING.her.full;
+    this.gone = Object.values(this.ids);
+    this.m.run = this.k;
+    // `after`'s clock, past its own cues (the hood, the leap): the next tick is the first after her light has landed.
+    Object.assign(this.ent, { e: 100, back: 0, whispered: true });
+    Object.assign(this.aft, { hood: 0, jump: 0, land: 0, blast: 99 });
+    this.next("solenne");
+  }
+
   tick() {
-    if (this.done) return;
+    if (this.done || this.filming) return;
     // The next still of a run of them.
     if (!this.panel && this.panelQ.length) return void ((this.panel = this.panelQ.shift()!), this.people());
     // A line is being read: the scene holds (people already walking keep walking), then the next line, then on.
@@ -295,6 +324,7 @@ export class YardEnding {
     switch (this.beat) {
       case "over": {
         const O = Y.over, w = this.T(O.waitSec), l = this.T(O.leapSec), from = O.path[0]!, to = O.path.at(-1)!;
+        if (since === 0 && this.film) return void (this.filming = true);
         if (since === 0) {
           // It shows past the wall. He goes to his mark; the three who pulled run for its back; Outrider comes to his side.
           this.it = { x: from[0], y: from[1], face: rad(O.face) };
@@ -811,6 +841,7 @@ export class YardEnding {
     return {
       tick: this.game.tick,
       beat: this.beat,
+      ...(this.filming ? { film: "yard" as const } : {}),
       ...(Y.tags > 0 ? {} : { untagged: this.names().map((n) => n.id) }),
       ...(this.drinking() ? { drink: true as const } : {}),
       ...(this.gone.length ? { gone: this.gone } : {}),

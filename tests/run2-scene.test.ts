@@ -1,13 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { panelFace } from "../src/client/face-panels.js";
 import { HELD2 } from "../src/client/part2.js";
 import { Mover, cheb, pt, type Pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
+import { FILMS, type FilmLine } from "../src/engine/film.js";
 import { shrineById } from "../src/engine/maps.js";
 import { OFFSPRING } from "../src/engine/offspring.js";
 import { PANELS, panelSeconds } from "../src/engine/panels.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { RUN2 } from "../src/engine/run2.js";
 import { BOARD_NOTE, run3Starts } from "../src/engine/run2-scene.js";
+import { VOICE_SECONDS } from "../src/engine/voice-durations.js";
 import { Run2Room } from "../src/server/run2.js";
 import { YARD_BOY, YARD_SOLENNE, yardSteps, yardTile } from "../src/server/run2-scene.js";
 
@@ -462,5 +466,80 @@ describe("Run 2, the shapes and the boy (Ladi, 7 Dec)", () => {
     expect(go).toBeGreaterThan(said);
     expect(shown).toBeGreaterThan(0);
     expect(go).toBeLessThanOrEqual(shown);
+  });
+});
+
+describe("Run 2's ending as a film (engine/film.ts \"yard\")", () => {
+  const L: FilmLine[] = FILMS.yard.lines;
+  const end = (room: Run2Room) => room.storyView().run2!.scene!.end!;
+  /** Run 2 filled, with the page able to show films, up to the film (or to the end, if none comes). */
+  function toFilm(seed: number) {
+    const o = toFull(seed);
+    o.room.film = true;
+    for (let i = 0; i < 200 && !end(o.room).film; i++) o.room.onTick();
+    return o;
+  }
+
+  it("comes up after Rook's thought that the shadows have gone, and the board waits behind it", () => {
+    const o = toFilm(4);
+    expect(end(o.room).film).toBe("yard");
+    expect(o.lines.at(-1)!.text).toBe(Y.lines.lure.at(-1)!.text);
+    const said = o.lines.length;
+    for (let i = 0; i < 300; i++) o.room.onTick();
+    expect(end(o.room).film).toBe("yard");
+    expect(end(o.room).it).toBeUndefined();
+    expect(o.lines.length).toBe(said);
+  });
+
+  it("then goes on from the white: his eyes open on run 3's places, none of the film's lines or stills again, and no crew", () => {
+    const o = toFilm(4), said = o.lines.length, stills: string[] = [];
+    o.link.message(JSON.stringify({ t: "on" }));
+    expect(end(o.room).film).toBeUndefined();
+    let white = -1, lids = -1, n = 0;
+    for (; !o.room.state.end?.done && n < 100; n++) {
+      o.room.onTick();
+      const v = o.room.storyView(), s = v.run2!.scene!.end!;
+      if (v.panels && stills.at(-1) !== v.panels.id) stills.push(v.panels.id);
+      if (s.white !== undefined && white < 0) white = n;
+      if (s.lids !== undefined && lids < 0) lids = n;
+    }
+    expect(o.room.state.end?.done).toBe(true);
+    // Nothing of the board shows between the film's white and its own.
+    expect(white).toBe(0);
+    expect(lids).toBeGreaterThan(white);
+    expect(stills).toEqual(["run2-close"]);
+    expect(o.lines.slice(said).map((l) => l.text)).toEqual(Y.lines.help.map((l) => l.text));
+    const s = end(o.room), R3 = run3Starts();
+    expect(rel(s.her!)).toEqual(R3.solenne);
+    expect(rel(s.boy!)).toEqual(R3.boy);
+    expect(s.boy!.lit).toBeUndefined();
+    expect(rel(s.lantern!.at!)).toEqual(R3.lantern);
+    expect(rel(o.room.state.game.players[0]!.pos)).toEqual(R3.rook);
+    expect(s.gone).toHaveLength(RUN2.people.length);
+    expect(s.smash).toBeDefined();
+    expect(o.room.run2View().filled).toBe(0);
+  });
+
+  it("where it can't be shown, the scene plays on the board from the same moment", () => {
+    const o = toFilm(4);
+    o.link.message(JSON.stringify({ t: "on", live: true }));
+    let over = false;
+    for (let n = 0; n < 600 && !o.room.state.end?.done; n++) {
+      o.room.onTick();
+      expect(end(o.room).film).toBeUndefined();
+      over ||= o.room.storyView().panels?.id === "run2-over";
+    }
+    expect(over).toBe(true);
+    expect(o.room.state.end?.done).toBe(true);
+    expect(o.lines.map((l) => l.text)).toEqual(expect.arrayContaining(L.map((l) => l.text)));
+  });
+
+  it("says the scene's lines from its coming on, in order, each after the one before, and each speaker has a panel", () => {
+    const T = Y.lines;
+    expect(L.map((l) => l.text)).toEqual([...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper, ...T.hood].map((l) => l.text));
+    const sec = (l: FilmLine) => VOICE_SECONDS[`${l.who}|${l.text}`]!;
+    for (let i = 1; i < L.length; i++) expect(L[i]!.at, L[i]!.text).toBeGreaterThan(L[i - 1]!.at + sec(L[i - 1]!));
+    expect(L.at(-1)!.at + sec(L.at(-1)!)).toBeLessThan(FILMS.yard.sec);
+    for (const l of L) expect(existsSync(`public/${panelFace(l.who, l.text, l.mood)}`), l.text).toBe(true);
   });
 });

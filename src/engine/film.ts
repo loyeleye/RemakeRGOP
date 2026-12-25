@@ -5,6 +5,7 @@
 // for the page's `on`: with `live` the film could not be shown, and the room plays the scene on the board instead.
 
 import { CAMP } from "./camp.js";
+import { RUN2_YARD } from "./run2-scene.js";
 
 export interface FilmLine {
   /** Seconds into the clip. Past its end: said over the last frame, once the line before is done. */
@@ -31,6 +32,9 @@ export interface Film {
 export const FILM = { wait: 4, fade: 0.5, hold: 0.6 };
 
 const [outrider, rook] = CAMP.welcome;
+const yard = RUN2_YARD.lines;
+/** One of run 2's yard lines (engine/run2-scene.ts), with its speaker's panel. */
+const yardLine = (at: number, l: { who: string; text: string }, mood?: string): FilmLine => ({ at, who: l.who, text: l.text, panel: true, ...(mood ? { mood } : {}) });
 
 export const FILMS = {
   /** Part 1, after the dream's "You're late.": Rook and Lumi come up to the Kindling, just before run 1. No words. */
@@ -53,6 +57,29 @@ export const FILMS = {
    * client/part1.ts). The white and the cut to Lumi are in the clip, and her line is the only one. tools/dream-cut.py makes it.
    */
   dream: { src: "dream", sec: 33, lines: [{ at: 29.9, who: "Lumi", text: "You're late." }] },
+  /**
+   * Run 2's ending (server/run2-scene.ts), from the offspring's coming over the wall to Solenne's light: right after Rook's
+   * "The shadows have all disappeared...", and it ends on the white his eyes open from. tools/yard-cut.py makes it and prints
+   * where each shot starts.
+   */
+  yard: {
+    src: "yard",
+    sec: 114.2,
+    lines: [
+      yardLine(4.7, yard.seen[0]!, "scared"),
+      yardLine(11.1, yard.seen[1]!, "baffled"),
+      yardLine(13.4, yard.seen[2]!, "baffled"),
+      yardLine(17.5, yard.round[0]!),
+      yardLine(21.5, yard.fail[0]!, "scared"),
+      yardLine(25.5, yard.fail[1]!),
+      yardLine(29.7, yard.fail[2]!, "shouting"),
+      yardLine(33.5, yard.dark[0]!, "scared"),
+      yardLine(39.8, yard.grab[0]!, "shouting"),
+      yardLine(44.6, yard.grab[1]!, "baffled"),
+      yardLine(62.4, RUN2_YARD.gate.whisper, "neutral"),
+      yardLine(100.9, yard.hood[0]!, "scared"),
+    ],
+  },
 } satisfies Record<string, Film>;
 
 export type FilmId = keyof typeof FILMS;
