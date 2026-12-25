@@ -217,7 +217,7 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #ending > *, #opening { position: absolute; inset: 0; opacity: 0; }
 #ending .card, #opening { background-size: cover; background-position: center; }
 #ending .card .ph, #opening .ph { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #ffffff80; font-style: normal; letter-spacing: 0.05em; }
-.card.real > :not(.ph), .card.real .ph { display: none; }
+.card.real > :not(.ph, .film), .card.real .ph { display: none; }
 /* While its picture loads, a card shows no placeholder label (client/ending.ts card): only if the picture never comes. */
 .card.wait .ph { visibility: hidden; }
 /* Placeholders, drawn so the timing reads: Fairy Ring from above, its brazier lit. */
@@ -1584,6 +1584,18 @@ canvas#board.picking { cursor: pointer; }
 .film .film-face .turn { position: absolute; inset: 0; opacity: 0; animation: face-turn 0.5s ease-in-out forwards; }
 @keyframes face-turn { to { opacity: 1; } }
 .film .film-skip { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); padding: 10px 18px; border-radius: 999px; border: 1px solid #ffffff50; background: #000000a0; color: #f3e6d0; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s; cursor: pointer; }
+/* A clip inside a scene's own picture (run 1's ending): the picture shows until the clip's first frame, and the scene has its own words and skip. */
+.film.bare { position: absolute; z-index: auto; background: none; }
+.film.bare::after { display: none; }
+/* The clip and the picture behind it are framed the same, on both faces and clear of the caption; on a phone held upright, a band of it. */
+#ending .faces { --x: 50%; --y: 12%; background-position: var(--x) var(--y); }
+#ending .faces.two { --y: 85%; }
+.film.bare video { object-position: var(--x) var(--y); }
+@media (orientation: portrait) {
+  #ending .faces { --x: 87%; background-size: auto 46vh; background-position: var(--x) 20vh; background-repeat: no-repeat; background-color: #07050a; }
+  #ending .faces.two { --x: 54%; }
+  .film.bare video { top: 20vh; height: 46vh; bottom: auto; }
+}
 .film.ask .film-skip, .film .film-skip:focus-visible { opacity: 1; pointer-events: auto; }
 /* A film inside a picture scene (the dream): under the scene's own ✕, framed on the middle, and 4:3 on a phone held upright, as its pictures are. */
 #gap-scene .film { position: absolute; z-index: 1; }
@@ -1596,7 +1608,9 @@ canvas#board.picking { cursor: pointer; }
 #dialog.paneled b { color: #f2c66b; font-size: 13px; letter-spacing: 0.14em; }
 #dialog.paneled p { font: italic 19px/1.35 Georgia, "Times New Roman", serif; }
 @media (pointer: fine) and (min-height: 560px) { #dialog.paneled { top: auto; bottom: 5vh; width: min(94vw, 860px); } }
-@media (orientation: portrait) { .film video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } #gap-scene .film video { top: 50%; height: auto; aspect-ratio: 4 / 3; transform: translateY(-50%); } .film .film-face { bottom: 34vh; width: 46vw; } }
+@media (orientation: portrait) { .film:not(.bare) video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } #gap-scene .film video { top: 50%; height: auto; aspect-ratio: 4 / 3; transform: translateY(-50%); } .film .film-face { bottom: 34vh; width: 46vw; } }
+/* Coming up to the Kindling: Rook's head and both feet of the walk on a wide screen; on an upright phone, Rook, Lumi and the fire. */
+.film[data-film="kindling-open"] video { object-position: 31% 80%; }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-14%); } }
 @media (max-width: 560px) { #dialog.paneled { gap: 8px; padding-right: 10px; } #dialog.paneled img { width: 112px; } #dialog.paneled p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #dialog.paneled img { animation: none; } .film .film-face { transform: none; } }

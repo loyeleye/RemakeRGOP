@@ -5,6 +5,7 @@
 
 import type { StoryLine } from "../engine/protocol.js";
 import { EYE_CUT, EYE_FIX, loadEye, type Eye } from "./eye-rig.js";
+import { filmPlay, filmsOn } from "./film.js";
 import * as sound from "./sound.js";
 
 /** The ending as first built: the music fades slowly from the last bell, the sky holds about 6 s,
@@ -84,15 +85,14 @@ const ENDING_ORDER: typeof ENDING_OLD = {
 
 /** The three cuts, for the testing menu on the home screen. */
 export const ENDING_CUTS = [
+  { id: "order", name: "New order (faces, sky, count, ring)", cut: ENDING_ORDER },
   { id: "test", name: "Music test (old order, music held)", cut: ENDING_TEST },
-  { id: "order", name: "New order (faces, sky, count, ring; faces are placeholders)", cut: ENDING_ORDER },
   { id: "old", name: "As first built", cut: ENDING_OLD },
 ] as const;
 const CUT_KEY = "lanternfall.endingCut";
 
-/** Which ending plays: ?ending=old|test|order, else the one picked on the home screen, else the music
- *  test. The new order becomes the default once kindling-faces-1 and -2 are painted (two labelled
- *  placeholder cards mid-ending read worse than the original). */
+/** Which ending plays: ?ending=old|test|order, else the one picked on the home screen, else the new order,
+ *  now that its two faces moments are filmed. */
 export function endingCut(): (typeof ENDING_CUTS)[number]["id"] {
   let id: string | null = null;
   try {
@@ -100,7 +100,7 @@ export function endingCut(): (typeof ENDING_CUTS)[number]["id"] {
   } catch {
     /* private window */
   }
-  return ENDING_CUTS.find((c) => c.id === id)?.id ?? "test";
+  return ENDING_CUTS.find((c) => c.id === id)?.id ?? "order";
 }
 
 /** Seconds from the last bell. Change the timing here. */
@@ -170,6 +170,8 @@ export class KindlingEnding {
   private skipOffset = 0;
   private readonly skippable: boolean;
   private eye: Eye | null = null;
+  /** Takes down the clips in the two faces cards. */
+  private films: (() => void)[] = [];
   /** Fairy Ring's heart: one of the four tiers. */
   private heart = 1;
 
@@ -186,8 +188,8 @@ export class KindlingEnding {
     const add = (k: string, el: HTMLElement) => r.appendChild((this.els[k] = el));
     add("ring", card("kindling-ring", "ring", `<div class="lamp"></div>`));
     add("sky", card("kindling-sky", "sky"));
-    add("faces1", card("kindling-faces-1", "faces"));
-    add("faces2", card("kindling-faces-2", "faces"));
+    add("faces1", card("kindling-faces-1", "faces one"));
+    add("faces2", card("kindling-faces-2", "faces two"));
     add("underside", card("kindling-underside", "underside", `<div class="tip"></div>`));
     add("heartSmall", card("kindling-heart-small", "heart"));
     add("heartBig", card("kindling-heart-big", "heart", `<div class="spark"></div>`));
@@ -273,7 +275,7 @@ export class KindlingEnding {
     const now = performance.now();
     if (this.skippable && this.skipAt !== null && now - this.skipAt > 800 && this.time(now) < ENDING.title) {
       this.skipOffset += ENDING.title - this.time(now);
-      for (const k of ["wind", "eyeStart", "eye", "eyeCut"]) this.fired.add(k);
+      for (const k of ["wind", "eyeStart", "eye", "eyeCut", "film1", "film2"]) this.fired.add(k);
       sound.windOff(0.5);
       sound.eyeDroneOff(0.5);
       sound.stopMusic(0.5);
@@ -310,6 +312,11 @@ export class KindlingEnding {
       op("faces2", 0);
     } else {
       // The new order: hard cuts between pictures, except the sky, which cross-fades in.
+      // The faces move: each card's clip starts from the card's own picture, which stays if the clip can't play.
+      for (const n of [1, 2] as const)
+        this.once(`film${n}`, t, n === 1 ? F.one : F.two, () => {
+          if (filmsOn()) this.films.push(filmPlay(`kindling-faces-${n}`, { into: e[`faces${n}`]!, bare: true, done: () => {} }));
+        });
       const skyFull = E.sky.in + E.sky.inFor;
       op("faces1", t >= F.one && t < skyFull ? 1 : 0);
       op("sky", t < F.two ? ramp(t, E.sky.in, skyFull) : 0);
@@ -398,6 +405,7 @@ export class KindlingEnding {
 
   stop() {
     cancelAnimationFrame(this.raf);
+    for (const off of this.films) off();
     removeEventListener("keydown", this.onKey);
     sound.windOff(0.5);
     sound.eyeDroneOff(0.5);

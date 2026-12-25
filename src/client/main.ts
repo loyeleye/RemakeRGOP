@@ -4915,6 +4915,12 @@ function playPiece(i: number) {
   if (!p) return leave();
   // The camp's filmed welcome is fetched during the piece before it.
   if (chain[i + 1]?.camp === true) filmAhead("camp-welcome");
+  // The Kindling: its opening is fetched during the dream and plays between the two; the ending's faces are fetched during the run.
+  if (chainPart === 1 && chain[i + 1]?.run === 1) filmAhead("kindling-open");
+  if (chainPart === 1 && p.run === 1) {
+    filmAhead("kindling-faces-1"), filmAhead("kindling-faces-2");
+    if (chain[chainAt]?.scene === "dream" && filmsOn()) return kindlingOpen(i);
+  }
   // And its voices, so none starts late over its picture.
   if (p.camp === true || chain[i + 1]?.camp === true) for (const l of FILMS["camp-welcome"].lines) sound.preloadClip(l.who, l.text);
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
@@ -4969,6 +4975,15 @@ function playPiece(i: number) {
 function chainFinish() {
   if (chainPart === 2) finishPlace2();
   else finishPlace();
+}
+
+/** After the dream, Rook and Lumi come up to the Kindling (film, no words), then run 1. Without the clip: straight to the run. */
+function kindlingOpen(i: number) {
+  chainAt = i;
+  chainSave(i);
+  // The menu would show through while the dream fades into the film.
+  $("home").style.visibility = "hidden";
+  filmPlay("kindling-open", { done: () => { if (chainAt === i && !link) playPiece(i); } });
 }
 
 /** On to the next piece. */
