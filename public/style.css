@@ -1578,6 +1578,11 @@ canvas#board.picking { cursor: pointer; }
 .film .film-face { position: absolute; z-index: 1; right: max(3vw, env(safe-area-inset-right)); bottom: 24vh; width: min(34vw, 46vh, 420px); opacity: 0; transform: translateX(12%); transition: opacity 0.35s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .film .film-face.on { opacity: 1; transform: none; }
 .film .film-skip { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); padding: 10px 18px; border-radius: 999px; border: 1px solid #ffffff50; background: #000000a0; color: #f3e6d0; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s; cursor: pointer; }
+/* A clip inside a scene's own picture (run 1's ending): the picture shows until the clip's first frame, and the scene has its own words and skip. */
+.film.bare { position: absolute; z-index: auto; background: none; }
+.film.bare::after { display: none; }
+.film.bare video { object-position: 50% 12%; }
+@media (orientation: portrait) { .film.bare.playing { background: #07050a; } .film.bare video { top: 20vh; height: 46vh; bottom: auto; object-position: 80% 50%; } }
 .film.ask .film-skip, .film .film-skip:focus-visible { opacity: 1; pointer-events: auto; }
 
 /* Face panels (client/face-panels.ts): the talk box as a comic panel and a caption. */
@@ -1586,7 +1591,7 @@ canvas#board.picking { cursor: pointer; }
 #dialog.paneled b { color: #f2c66b; font-size: 13px; letter-spacing: 0.14em; }
 #dialog.paneled p { font: italic 19px/1.35 Georgia, "Times New Roman", serif; }
 @media (pointer: fine) and (min-height: 560px) { #dialog.paneled { top: auto; bottom: 5vh; width: min(94vw, 860px); } }
-@media (orientation: portrait) { .film video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } .film .film-face { bottom: 34vh; width: 46vw; } }
+@media (orientation: portrait) { .film:not(.bare) video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } .film .film-face { bottom: 34vh; width: 46vw; } }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-14%); } }
 @media (max-width: 560px) { #dialog.paneled { gap: 8px; padding-right: 10px; } #dialog.paneled img { width: 112px; } #dialog.paneled p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #dialog.paneled img { animation: none; } .film .film-face { transform: none; } }

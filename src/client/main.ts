@@ -14,7 +14,7 @@ import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
 import type { FilmId } from "../engine/film.js";
 import { panelFace } from "./face-panels.js";
-import { filmAhead, filmCovers, filmWatch, filmsOn } from "./film.js";
+import { filmAhead, filmCovers, filmPlay, filmWatch, filmsOn } from "./film.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, type StoryLine, type StoryView, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { LessonRoom } from "../server/lesson.js";
@@ -4915,6 +4915,12 @@ function playPiece(i: number) {
   if (!p) return leave();
   // The camp's filmed welcome is fetched during the piece before it.
   if (chain[i + 1]?.camp === true) filmAhead("camp-welcome");
+  // The Kindling: its opening is fetched during the dream and plays between the two; the ending's faces are fetched during the run.
+  if (chainPart === 1 && chain[i + 1]?.run === 1) filmAhead("kindling-open");
+  if (chainPart === 1 && p.run === 1) {
+    filmAhead("kindling-faces-1"), filmAhead("kindling-faces-2");
+    if (chain[chainAt]?.scene === "dream" && filmsOn()) return kindlingOpen(i);
+  }
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
   if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
   // The camps play on their runs' own boards now (CAMPS), and the road's lines moved to the day walk: their words cards are passed over.
@@ -4967,6 +4973,13 @@ function playPiece(i: number) {
 function chainFinish() {
   if (chainPart === 2) finishPlace2();
   else finishPlace();
+}
+
+/** After the dream, Rook and Lumi come up to the Kindling (film, no words), then run 1. Without the clip: straight to the run. */
+function kindlingOpen(i: number) {
+  chainAt = i;
+  chainSave(i);
+  filmPlay("kindling-open", { done: () => { if (chainAt === i && !link) playPiece(i); } });
 }
 
 /** On to the next piece. */

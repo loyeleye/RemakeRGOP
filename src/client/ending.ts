@@ -5,6 +5,7 @@
 
 import type { StoryLine } from "../engine/protocol.js";
 import { EYE_CUT, EYE_FIX, loadEye, type Eye } from "./eye-rig.js";
+import { filmPlay, filmsOn } from "./film.js";
 import * as sound from "./sound.js";
 
 /** The ending as first built: the music fades slowly from the last bell, the sky holds about 6 s,
@@ -170,6 +171,8 @@ export class KindlingEnding {
   private skipOffset = 0;
   private readonly skippable: boolean;
   private eye: Eye | null = null;
+  /** Takes down the clips in the two faces cards. */
+  private films: (() => void)[] = [];
   /** Fairy Ring's heart: one of the four tiers. */
   private heart = 1;
 
@@ -273,7 +276,7 @@ export class KindlingEnding {
     const now = performance.now();
     if (this.skippable && this.skipAt !== null && now - this.skipAt > 800 && this.time(now) < ENDING.title) {
       this.skipOffset += ENDING.title - this.time(now);
-      for (const k of ["wind", "eyeStart", "eye", "eyeCut"]) this.fired.add(k);
+      for (const k of ["wind", "eyeStart", "eye", "eyeCut", "film1", "film2"]) this.fired.add(k);
       sound.windOff(0.5);
       sound.eyeDroneOff(0.5);
       sound.stopMusic(0.5);
@@ -310,6 +313,11 @@ export class KindlingEnding {
       op("faces2", 0);
     } else {
       // The new order: hard cuts between pictures, except the sky, which cross-fades in.
+      // The faces move: each card's clip starts from the card's own picture, which stays if the clip can't play.
+      for (const n of [1, 2] as const)
+        this.once(`film${n}`, t, n === 1 ? F.one : F.two, () => {
+          if (filmsOn()) this.films.push(filmPlay(`kindling-faces-${n}`, { into: e[`faces${n}`]!, bare: true, done: () => {} }));
+        });
       const skyFull = E.sky.in + E.sky.inFor;
       op("faces1", t >= F.one && t < skyFull ? 1 : 0);
       op("sky", t < F.two ? ramp(t, E.sky.in, skyFull) : 0);
@@ -398,6 +406,7 @@ export class KindlingEnding {
 
   stop() {
     cancelAnimationFrame(this.raf);
+    for (const off of this.films) off();
     removeEventListener("keydown", this.onKey);
     sound.windOff(0.5);
     sound.eyeDroneOff(0.5);

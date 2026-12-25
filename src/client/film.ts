@@ -42,6 +42,8 @@ export interface FilmHooks {
   name?: (who: string) => string;
   /** Put it inside this element, under what the element already has, in place of over the page. */
   into?: HTMLElement;
+  /** One picture in a scene that keeps its own time and its own skip: no Skip button, no keys, and the last frame stays until it is taken down. */
+  bare?: true;
 }
 
 let up: { id: FilmId; off: () => void } | null = null;
@@ -65,7 +67,7 @@ export const filmCovers = () => covering > 0 && ++drawn > BEHIND;
 export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const F: Film = FILMS[id];
   const el = document.createElement("div");
-  el.className = "film";
+  el.className = o.bare ? "film bare" : "film";
   el.style.setProperty("--fade", `${FILM.fade}s`);
   const v = document.createElement("video");
   v.muted = true;
@@ -83,7 +85,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const skip = document.createElement("button");
   skip.className = "film-skip";
   skip.textContent = "Skip";
-  el.append(v, face, cap, skip);
+  el.append(v, face, cap, ...(o.bare ? [] : [skip]));
   if (o.into) o.into.prepend(el);
   else document.body.append(el);
   requestAnimationFrame(() => el.classList.add("on"));
@@ -130,6 +132,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     }
     // The last frame holds until the last line has been said.
     if (!v.ended || said < F.lines.length || busy()) return;
+    if (o.bare) return cancelAnimationFrame(frame);
     endedAt ||= performance.now();
     if (performance.now() - endedAt > FILM.hold * 1000) end(false);
   };
@@ -144,9 +147,9 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     e.stopPropagation();
     if (!e.repeat) skipAsk();
   };
-  window.addEventListener("keydown", key, true);
+  if (!o.bare) window.addEventListener("keydown", key, true);
   skip.onclick = (e) => (e.stopPropagation(), el.classList.add("ask"), skipAsk());
-  el.onclick = () => el.classList.add("ask");
+  if (!o.bare) el.onclick = () => el.classList.add("ask");
   v.addEventListener("playing", () => {
     if (over) return;
     window.clearTimeout(wait);

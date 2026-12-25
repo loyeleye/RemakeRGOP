@@ -30,6 +30,11 @@ export const FILM = { wait: 4, fade: 0.5, hold: 0.6 };
 const [outrider, rook] = CAMP.welcome;
 
 export const FILMS = {
+  /** Part 1, after the dream's "You're late.": Rook and Lumi come up to the Kindling, just before run 1. No words. */
+  "kindling-open": { src: "kindling-open", sec: 8, lines: [] },
+  /** Run 1's ending (client/ending.ts), inside its two faces cards and on its clock: they look up, then her count. The ending says the lines. */
+  "kindling-faces-1": { src: "kindling-faces-1", sec: 5, lines: [] },
+  "kindling-faces-2": { src: "kindling-faces-2", sec: 5, lines: [] },
   /** Rook comes in at the crew's gate (Ladi, 24 Dec: film for the big moments, face panels elsewhere). */
   "camp-welcome": {
     src: "camp-welcome",
