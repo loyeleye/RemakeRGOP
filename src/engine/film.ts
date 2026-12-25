@@ -26,6 +26,8 @@ export interface Film {
   /** Seconds the clip runs. Its last frame is held while a line is still being said. */
   sec: number;
   lines: FilmLine[];
+  /** A line's caption and panel go so long after it has been said (s). Left out: they stay until the next line, or the end. */
+  clear?: number;
 }
 
 /** How long the page waits for a clip that has not come before the scene plays live (s), and the fade in and out (s). */
@@ -65,6 +67,7 @@ export const FILMS = {
   yard: {
     src: "yard",
     sec: 114.2,
+    clear: 0.6,
     lines: [
       yardLine(4.7, yard.seen[0]!, "scared"),
       yardLine(11.1, yard.seen[1]!, "baffled"),
