@@ -1,0 +1,19 @@
+// The private dev demo (cloudflare/dev-worker.ts): `npm run cf:dev-deploy`. Every request goes through the
+// worker first, so the passcode covers the game's files as well as the page.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lanternfall-dev",
+  "main": "cloudflare/dev-worker.ts",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "RoomObject" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomObject"] }],
+  "kv_namespaces": [{ "binding": "DEVNOTES", "id": "418a9ce700bf41fd9cc363c748d43dd8" }],
+  "observability": { "enabled": true }
+}

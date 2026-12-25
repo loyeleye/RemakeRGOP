@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p cloudflare",
     "test": "vitest run",
     "cf:dev": "npm run build && wrangler dev",
-    "cf:deploy": "npm run build && wrangler deploy"
+    "cf:deploy": "npm run build && wrangler deploy",
+    "cf:dev-deploy": "tsx tools/build.ts --dev && wrangler deploy -c wrangler.dev.jsonc"
   },
   "dependencies": {
     "@types/three": "^0.170.0",
