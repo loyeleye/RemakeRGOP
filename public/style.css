@@ -1585,6 +1585,10 @@ canvas#board.picking { cursor: pointer; }
 @keyframes face-turn { to { opacity: 1; } }
 .film .film-skip { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); padding: 10px 18px; border-radius: 999px; border: 1px solid #ffffff50; background: #000000a0; color: #f3e6d0; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s; cursor: pointer; }
 .film.ask .film-skip, .film .film-skip:focus-visible { opacity: 1; pointer-events: auto; }
+/* A film inside a picture scene (the dream): under the scene's own ✕, framed on the middle, and 4:3 on a phone held upright, as its pictures are. */
+#gap-scene .film { position: absolute; z-index: 1; }
+#gap-scene .film video { object-position: 50% 50%; }
+#gap-scene .film .film-skip { right: max(64px, calc(env(safe-area-inset-right) + 64px)); }
 
 /* Face panels (client/face-panels.ts): the talk box as a comic panel and a caption. */
 #dialog.paneled { background: linear-gradient(90deg, #0b0a1000, #0b0a10d8 22%); border: 0; width: min(96vw, 720px); padding: 6px 18px 6px 0; gap: 14px; }
@@ -1592,7 +1596,7 @@ canvas#board.picking { cursor: pointer; }
 #dialog.paneled b { color: #f2c66b; font-size: 13px; letter-spacing: 0.14em; }
 #dialog.paneled p { font: italic 19px/1.35 Georgia, "Times New Roman", serif; }
 @media (pointer: fine) and (min-height: 560px) { #dialog.paneled { top: auto; bottom: 5vh; width: min(94vw, 860px); } }
-@media (orientation: portrait) { .film video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } .film .film-face { bottom: 34vh; width: 46vw; } }
+@media (orientation: portrait) { .film video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } #gap-scene .film video { top: 50%; height: auto; aspect-ratio: 4 / 3; transform: translateY(-50%); } .film .film-face { bottom: 34vh; width: 46vw; } }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-14%); } }
 @media (max-width: 560px) { #dialog.paneled { gap: 8px; padding-right: 10px; } #dialog.paneled img { width: 112px; } #dialog.paneled p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #dialog.paneled img { animation: none; } .film .film-face { transform: none; } }
