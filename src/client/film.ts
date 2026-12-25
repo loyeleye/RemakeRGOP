@@ -3,9 +3,10 @@
 // shows the Skip button, so a stray one loses nothing; the button, or a second key, skips. If the clip is not here in time,
 // or cannot play, the room is told to play the scene live.
 
-import { FILM, FILMS, type Film, type FilmId } from "../engine/film.js";
+import { FILM, FILMS, type Film, type FilmId, type FilmLine } from "../engine/film.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { panelFace } from "./face-panels.js";
+import { talkAhead, talkingFace, type TalkingFace } from "./talking-face.js";
 
 /** Clips fetched whole ahead of time, as page URLs. */
 const got = new Map<FilmId, string>();
@@ -18,10 +19,13 @@ export function filmsOn() {
   return !q.has("nofilm") && !q.has("nostills") && !net?.saveData && !/^(slow-)?2g$/.test(net?.effectiveType ?? "");
 }
 
+const panels = (id: FilmId) => (FILMS[id].lines as FilmLine[]).filter((l) => l.panel);
+
 /** Fetches a clip during the scene before it. */
 export function filmAhead(id: FilmId) {
   if (asked.has(id) || !filmsOn()) return;
   asked.add(id);
+  talkAhead(panels(id).map((l) => `${l.who}|${l.text}`));
   fetch(`film/${FILMS[id].src}.mp4`)
     .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
     .then((b) => got.set(id, URL.createObjectURL(b)))
@@ -39,6 +43,8 @@ export interface FilmHooks {
   hush?: () => void;
   /** Whether a voice is still talking: the last frame holds for it. */
   talking?: () => boolean;
+  /** How far into this speaker's voice it is (s), or null: their panel's mouth follows it. */
+  voiceAt?: (who: string) => number | null;
   name?: (who: string) => string;
   /** Put it inside this element, under what the element already has, in place of over the page. */
   into?: HTMLElement;
@@ -63,6 +69,18 @@ let covering = 0, drawn = 0;
 /** Whether a film hides the whole board: it is not drawn meanwhile, but for its first frames. Asked once a frame. */
 export const filmCovers = () => covering > 0 && ++drawn > BEHIND;
 
+/** A panel that is a still picture; with `turn`, that one fades in over it after so many seconds. */
+function still(src: string, turn?: string | null, after = 0) {
+  const el = document.createElement("div");
+  el.append(Object.assign(new Image(), { src, alt: "" }));
+  if (turn) {
+    const to = Object.assign(new Image(), { src: turn, alt: "", className: "turn" });
+    to.style.animationDelay = `${after}s`;
+    el.append(to);
+  }
+  return el;
+}
+
 /** Plays a film; returns what takes it down early (nothing is called then). */
 export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const F: Film = FILMS[id];
@@ -78,14 +96,29 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const cap = document.createElement("div");
   cap.className = "film-cap";
   cap.setAttribute("aria-live", "polite");
-  const face = document.createElement("img");
-  face.className = "film-face";
-  face.alt = "";
-  for (const l of F.lines) if (l.panel) new Image().src = panelFace(l.who, l.text, l.mood) ?? "";
+  // Each speaker's panel is its own element, so one goes as the next comes.
+  let face: HTMLElement | null = null, mouth: TalkingFace | null = null, by = "", saidAt = 0;
+  for (const l of panels(id)) for (const m of [l.mood, l.turn?.mood ?? l.mood]) new Image().src = panelFace(l.who, l.text, m) ?? "";
+  talkAhead(panels(id).map((l) => `${l.who}|${l.text}`));
+  const show = (l: FilmLine) => {
+    const old = face, plain = l.panel ? panelFace(l.who, l.text, l.mood) : null;
+    mouth = l.panel ? talkingFace(l.who, l.text) : null;
+    face = mouth?.el ?? (plain ? still(plain, l.turn && panelFace(l.who, l.text, l.turn.mood), l.turn?.after) : null);
+    by = l.who;
+    saidAt = performance.now();
+    old?.classList.replace("on", "off");
+    if (old) window.setTimeout(() => old.remove(), 400);
+    if (!face) return;
+    const f = face;
+    f.className = old ? "film-face next" : "film-face";
+    v.after(f);
+    void f.offsetWidth;
+    f.classList.add("on");
+  };
   const skip = document.createElement("button");
   skip.className = "film-skip";
   skip.textContent = "Skip";
-  el.append(v, face, cap, ...(o.bare ? [] : [skip]));
+  el.append(v, cap, ...(o.bare ? [] : [skip]));
   if (o.into) o.into.prepend(el);
   else document.body.append(el);
   requestAnimationFrame(() => el.classList.add("on"));
@@ -94,12 +127,21 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   let over = false, said = 0, marked = 0, frame = 0, endedAt = 0, read = 0, covers = false;
   /** A line is still being said, or read (with the sound off). */
   const busy = () => performance.now() < read || !!o.talking?.();
-  const wait = window.setTimeout(() => end(true), FILM.wait * 1000);
+  // Only time in which the page could answer counts: a page frozen while the scene loads would use up the whole wait and lose
+  // a clip that is already here. Never more than three waits by the clock.
+  const put = performance.now();
+  let waited = 0, ticked = put;
+  const wait = window.setInterval(() => {
+    const t = performance.now();
+    waited += Math.min(t - ticked, 250);
+    ticked = t;
+    if (waited > FILM.wait * 1000 || t - put > FILM.wait * 3000) end(true);
+  }, 100);
   const down = () => {
     if (over) return;
     over = true;
     if (covers) covering--;
-    window.clearTimeout(wait);
+    window.clearInterval(wait);
     cancelAnimationFrame(frame);
     window.removeEventListener("keydown", key, true);
     v.pause();
@@ -118,18 +160,19 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     while (marks[marked] && v.currentTime >= marks[marked]!.at) marks[marked++]!.f();
     const next = F.lines[said];
     // A clip shorter than its lines: the rest are said over its last frame, each when the one before it is done.
-    if (next && (v.ended ? !busy() : v.currentTime >= next.at)) {
+    // A voice that started late is let finish before the next line comes, too.
+    if (next && (v.ended ? !busy() : v.currentTime >= next.at && !o.talking?.())) {
       said++;
       cap.innerHTML = "<b></b><p></p>";
       cap.querySelector("b")!.textContent = o.name?.(next.who) ?? next.who;
       cap.querySelector("p")!.textContent = next.text;
       cap.classList.add("on");
-      const src = next.panel ? panelFace(next.who, next.text, next.mood) : null;
-      if (src) face.src = src;
-      face.classList.toggle("on", !!src);
+      show(next);
       o.speak?.(next.who, next.text);
       read = performance.now() + (VOICE_SECONDS[`${next.who}|${next.text}`] ?? 1.2 + next.text.length * 0.045) * 1000;
     }
+    // By the voice itself; with the sound off, by the clock. A voice still on its way keeps the mouth shut.
+    mouth?.draw(o.voiceAt?.(by) ?? (o.talking?.() ? -1 : (performance.now() - saidAt) / 1000));
     // The last frame holds until the last line has been said.
     if (!v.ended || said < F.lines.length || busy()) return;
     if (o.bare) return cancelAnimationFrame(frame);
@@ -152,7 +195,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   if (!o.bare) el.onclick = () => el.classList.add("ask");
   v.addEventListener("playing", () => {
     if (over) return;
-    window.clearTimeout(wait);
+    window.clearInterval(wait);
     el.classList.add("playing");
     if (!o.into) (covers = true), covering++, (drawn = 0);
     o.start?.();

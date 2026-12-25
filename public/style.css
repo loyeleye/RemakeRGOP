@@ -1577,6 +1577,12 @@ canvas#board.picking { cursor: pointer; }
 .film .film-cap p { margin: 4px 0 0; color: #fff; font: italic clamp(17px, 2.6vh, 26px)/1.35 Georgia, "Times New Roman", serif; text-shadow: 0 2px 5px #000, 0 0 14px #000; }
 .film .film-face { position: absolute; z-index: 1; right: max(3vw, env(safe-area-inset-right)); bottom: 24vh; width: min(34vw, 46vh, 420px); opacity: 0; transform: translateX(12%); transition: opacity 0.35s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .film .film-face.on { opacity: 1; transform: none; }
+/* One speaker's panel is gone before the next one's comes in the same place. */
+.film .film-face.off { opacity: 0; transition: opacity 0.12s; }
+.film .film-face.next { transition-delay: 0.14s; }
+.film .film-face img { display: block; width: 100%; }
+.film .film-face .turn { position: absolute; inset: 0; opacity: 0; animation: face-turn 0.5s ease-in-out forwards; }
+@keyframes face-turn { to { opacity: 1; } }
 .film .film-skip { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); padding: 10px 18px; border-radius: 999px; border: 1px solid #ffffff50; background: #000000a0; color: #f3e6d0; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s; cursor: pointer; }
 /* A clip inside a scene's own picture (run 1's ending): the picture shows until the clip's first frame, and the scene has its own words and skip. */
 .film.bare { position: absolute; z-index: auto; background: none; }
@@ -1584,6 +1590,10 @@ canvas#board.picking { cursor: pointer; }
 .film.bare video { object-position: 50% 12%; }
 @media (orientation: portrait) { .film.bare.playing { background: #07050a; } .film.bare video { top: 20vh; height: 46vh; bottom: auto; object-position: 80% 50%; } }
 .film.ask .film-skip, .film .film-skip:focus-visible { opacity: 1; pointer-events: auto; }
+/* A film inside a picture scene (the dream): under the scene's own ✕, framed on the middle, and 4:3 on a phone held upright, as its pictures are. */
+#gap-scene .film { position: absolute; z-index: 1; }
+#gap-scene .film video { object-position: 50% 50%; }
+#gap-scene .film .film-skip { right: max(64px, calc(env(safe-area-inset-right) + 64px)); }
 
 /* Face panels (client/face-panels.ts): the talk box as a comic panel and a caption. */
 #dialog.paneled { background: linear-gradient(90deg, #0b0a1000, #0b0a10d8 22%); border: 0; width: min(96vw, 720px); padding: 6px 18px 6px 0; gap: 14px; }
@@ -1591,7 +1601,7 @@ canvas#board.picking { cursor: pointer; }
 #dialog.paneled b { color: #f2c66b; font-size: 13px; letter-spacing: 0.14em; }
 #dialog.paneled p { font: italic 19px/1.35 Georgia, "Times New Roman", serif; }
 @media (pointer: fine) and (min-height: 560px) { #dialog.paneled { top: auto; bottom: 5vh; width: min(94vw, 860px); } }
-@media (orientation: portrait) { .film:not(.bare) video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } .film .film-face { bottom: 34vh; width: 46vw; } }
+@media (orientation: portrait) { .film:not(.bare) video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } #gap-scene .film video { top: 50%; height: auto; aspect-ratio: 4 / 3; transform: translateY(-50%); } .film .film-face { bottom: 34vh; width: 46vw; } }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-14%); } }
 @media (max-width: 560px) { #dialog.paneled { gap: 8px; padding-right: 10px; } #dialog.paneled img { width: 112px; } #dialog.paneled p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #dialog.paneled img { animation: none; } .film .film-face { transform: none; } }

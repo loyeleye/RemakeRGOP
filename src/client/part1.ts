@@ -278,6 +278,8 @@ export const HELD: Record<string, Held> = {
  * pictures, all that thread's picks; Ladi has seen only the rough storyboard. Wordless until the last:
  * picture 7 goes to white, then a cut to Lumi standing over him, "You're late." (Ladi, 25 Nov, 1:07 AM;
  * the first line in the game). Holds are the cutscene thread's.
+ *
+ * The game plays FILMS.dream over the same bed; these pictures show when the film can't.
  */
 export const DREAM = {
   fade: 0.7,
@@ -366,7 +368,7 @@ export const SUPPER = {
 const DRAFT = "Draft: not ruled by Ladi yet.";
 
 export const PART1: Piece[] = [
-  // Shown as its eight pictures (DREAM); take `scene` off and it is its card again.
+  // Shown as its film, or its eight pictures (DREAM) if that can't play; take `scene` off and it is its card again.
   { id: "0", name: "Before run 1", kind: "card", scene: "dream", card: { heading: "Before run 1: the dream", summary: "The dream. Then Rook wakes to Lumi standing over him with his staff: \"You're late.\" Cut to the Kindling ground at night.", ruled: "Part ruled: the dream is in the bible, and how he wakes is Ladi's. The dream's pictures are not painted yet." } },
   { id: "1", name: "Run 1, the Kindling", kind: "run", run: 1 },
   { id: "1-2", name: "The kitchen, morning", kind: "card", scene: "kitchen", card: { heading: "The kitchen, morning", summary: "Lumi's lantern on the table. Lumi counting what it still needs, Rook at the stove: \"Next Kindling. We light it together.\" \"If you're not late.\" Rosalind's cup. Lumi at the door with his staff.", ruled: "Ruled: pictures 2 to 4 and the two lines are Ladi's. Picture 1, the lantern, is still the early draft." } },

@@ -425,6 +425,8 @@ export const VOICE: { who: string; match: RegExp; src: string }[] = [
 let voicing: HTMLAudioElement | null = null;
 /** Who the clip is, and the last babble with its speaker: so one speaker can be cut off (run 9's static). */
 let voicingWho = "";
+/** Where the clip begins in the file it is played from (s). */
+let voicingFrom = 0;
 let babbling: { who: string; g: GainNode } | null = null;
 /** The speaker whose voice the shadow has cut off, while it has. */
 let cutWho: string | null = null;
@@ -434,6 +436,8 @@ let voicePending = false;
 export const voiceBusy = () => voicing != null && (voicePending || (!voicing.ended && (!voicing.paused || cutWho === voicingWho)));
 /** Someone's clip is being heard now (not one held silent under run 9's static). */
 export const voiceTalking = () => voicing != null && (voicePending || !voicing.ended) && cutWho !== voicingWho;
+/** How far into this speaker's clip the voice is (s), for a mouth that moves with it; null while it is not being heard. */
+export const voiceAt = (who: string) => (voicing && !voicePending && !voicing.ended && voicingWho === who && cutWho !== who ? voicing.currentTime - voicingFrom : null);
 
 /**
  * Lines that came while a clip played: each is said when the one before it ends, unless it has
@@ -603,6 +607,7 @@ export function speak(who: string, text: string, now = false, together = false, 
     a.muted = muted;
     voicing = a;
     voicingWho = who;
+    voicingFrom = Number(range?.[2] ?? 0);
     voicePending = true;
     if (own) logVoice(who, text, "say");
     const done = () => {
@@ -843,6 +848,12 @@ export function playBed(name: string) {
   a.volume = SOUND.bedGain;
   music = a;
   void a.play().catch(() => {});
+}
+
+/** A scene's bed held, and let go again, while its film waits for more of itself to arrive. */
+export function holdBed(on: boolean) {
+  if (on) music?.pause();
+  else if (music?.paused && !music.ended) void music.play().catch(() => {});
 }
 
 /**
