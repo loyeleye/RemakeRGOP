@@ -570,11 +570,24 @@ export const THEMES: Record<string, Theme> = {
           add(t.group, makeMushroom(0.35, i * 9 + k), Math.cos(a) * t.r * 0.16, 0, Math.sin(a) * t.r * 0.16);
         }
       });
-      const moon = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 16), new THREE.MeshBasicMaterial({ color: "#e6f4ff", fog: false }));
-      moon.position.set(-160, 200, -420);
-      d.group.add(moon);
-      d.group.add(makeShootingStars(d.low ? 2 : 4));
+      moonAndStars(d);
     },
+  },
+  // The new Fairy Ring. Its lawn, toadstools, gateposts and cottages are drawn by gladeView.ts.
+  get "fairy-glade"() {
+    const base = THEMES["fairy-ring"]!;
+    return {
+      ...base, floor: "fairy-glade", wall: "column" as const, boulder: "boulder" as const, particles: "petals" as const,
+      sky: { zenith: "#1c1046", sky: "#4d2f86", haze: "#d47cbc", below: "#4a2a6e", stars: 1 }, fog: "#5a3478", clouds: "#c07cbc",
+      hemi: ["#dcb4ee", "#34264a", 1.0] as [string, string, number], sun: ["#ffd6ec", 1.8] as [string, number],
+      decorate(d: DecorContext) {
+        d.tiers.forEach((t, i) => {
+          add(t.group, gardenTree(4 + i * 0.5, i * 5 + 1, d.low), t.r * 0.3, 0, -t.r * 0.25);
+          add(t.group, makeHyacinths(0.9, i + 4), -t.r * 0.1, 0, -t.r * 0.35);
+        });
+        moonAndStars(d);
+      },
+    };
   },
   // The new Castle Rise. Its ground, walls, gates and great keep are drawn by castleView.ts.
   "castle-keep": {
@@ -1654,6 +1667,13 @@ function makeShootingStars(count: number) {
     };
   }
   return g;
+}
+
+/** Fairy Ring's sky: a big pale moon and the shooting stars. */
+function moonAndStars(d: DecorContext) {
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 16), new THREE.MeshBasicMaterial({ color: "#e6f4ff", fog: false }));
+  moon.position.set(-160, 200, -420);
+  d.group.add(moon, makeShootingStars(d.low ? 2 : 4));
 }
 
 const STAR_COLOURS = ["#ffd27a", "#ff9ad0", "#b8a8ff", "#9ae0ff", "#fff4fa"];

@@ -5450,7 +5450,7 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
   el.id = "gap-scene";
   el.className = H.shape ? `morning ${H.shape}` : "morning";
   // A scene whose pictures and words Ladi has locked has no tag, and shows no draft mark.
-  el.innerHTML = `${H.tag ? `<div class="tags"><span class="nb">Draft</span><span>${esc(H.tag)}</span></div>` : ""}<p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
+  el.innerHTML = `${H.tag ? `<div class="tags"><span class="nb">${esc(H.mark ?? "Draft")}</span><span>${esc(H.tag)}</span></div>` : ""}<p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
   // An empty slot is a black frame (Part 2's wake, until its first pictures are locked).
   const pics = H.pictures.map((m) => (m.slot ? storyCard(m.slot, "pic") : Object.assign(document.createElement("div"), { className: "card pic black" })));
   // A picture not drawn yet says in words what it will show.
