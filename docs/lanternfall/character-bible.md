@@ -260,7 +260,7 @@ fondness or grief unless the scene is meant to show that.
   never a dressing on a wound (she never shows a limit [L]; bandages are Hesta's mark). In prompts call it a
   wrap, not a bandage. [D: my read of the sheet, 5 Dec; Ladi asked "the skin is showing on her arm. Is that
   allowed?" and has not ruled.]
-- Eyes: amber [L, 5 Dec 11:22 AM: "Amber", asked whether amber as on her sheet or red as said on 28 Nov]. Settled.
+- Eyes: amber [L, 5 Dec 11:22 AM: "Amber", asked whether amber as on her sheet or red as said on 28 Nov]. Settled. Shade [L, 26 Dec 1:47 PM, after-the-fight film: "bright orange"]: the vivid orange end of amber, as in part2-yard-31-v1 but brighter. Not glowing [D]: her light shows through bare skin, never her eyes.
 - Sitting: NOT a rule. Ladi, 1 Dec 11:57 AM, about run 6: "She's always standing. We don't have sitting model
   sprites. I guess we could create them but it wouldn't show up as a model much." That was a fact about the
   models then, and I wrongly wrote it here as a rule that she never sits (corrected 4 Dec, 7:05 AM, after Ladi

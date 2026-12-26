@@ -3892,3 +3892,6 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 
 ## 26 Dec 2026, 6:45 AM: Solenne's face after the fight is clear [L]
 Ladi (after-the-fight film thread, 6:36 AM): "Actually at this point the shadow is not required at all. In fact the stills of her in the game don't use the shadows here. The only "shadow" is a faint tint on her face as she looks down at Rook." 6:37 AM: "Can you refer to the stills currently in the game". My earlier recommendation (shadow to the nose until "How much?") is withdrawn. The hood shadow belongs to her entrance only. Films follow the game's pictures: Fen's hood goes up on "Move." (part2-yard-35-v2), and Rook lands with both feet toward her (28-v1, 29-v1). Added to the bible.
+
+## 26 Dec 2026, 1:50 PM: Solenne's eyes, bright orange [L]
+Ladi (after-the-fight film thread): "bright orange, consult story thread". It fits the 5 Dec "Amber" ruling as its brighter, orange end. My advice to the film [D]: vivid orange at film size, a normal catchlight, no glow, and no change after the kill. Added to the bible.
