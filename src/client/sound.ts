@@ -804,7 +804,7 @@ export function eyeNote() {
 
 // ------------------------------------------------------------------ music slot
 
-let music: HTMLAudioElement | null = null;
+let music: HTMLMediaElement | null = null;
 const MUSIC_TYPES = ["mp3", "ogg", "m4a", "wav"];
 
 /**
@@ -848,6 +848,16 @@ export function playBed(name: string) {
   a.volume = SOUND.bedGain;
   music = a;
   void a.play().catch(() => {});
+}
+
+/** A film that carries all its sound, voices with it, heard at the voices' level from the music slot: the mute button covers it. */
+export function playFilm(v: HTMLVideoElement) {
+  stopMusic(0.3);
+  endingPiece = false;
+  v.volume = SOUND.volume;
+  // A page nobody has touched yet may not sound: the browser would stop the picture too.
+  v.muted = muted || navigator.userActivation?.hasBeenActive === false;
+  music = v;
 }
 
 /** A scene's bed held, and let go again, while its film waits for more of itself to arrive. */
@@ -924,7 +934,7 @@ export function playEndingMusic(at = 0) {
   next();
 }
 
-function fadeTo(a: HTMLAudioElement, to: number, sec: number, done?: () => void) {
+function fadeTo(a: HTMLMediaElement, to: number, sec: number, done?: () => void) {
   const from = a.volume, t0 = performance.now();
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / (sec * 1000));

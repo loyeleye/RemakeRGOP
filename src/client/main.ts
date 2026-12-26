@@ -481,6 +481,7 @@ function run2Room() {
   const of = run2Lights(Number(new URLSearchParams(location.search).get("run2lights") ?? 16));
   PART2_MUSIC.run2.at = [0, Math.round((of * 5) / 16), Math.round((of * 11) / 16)];
   const r = new Run2Room();
+  r.film = filmsOn();
   // Its dials, the walk in's and the ending's with them (?p2=walkIn:0,end.scene:0,end.yard.<key>:<n>; auto:1 plays him).
   for (const [k, v] of applyP2("2", RUN2)) if (k === "auto") r.auto = v === "1";
   r.chain = chainAt >= 0 && chainBack === null;
@@ -2259,7 +2260,7 @@ function storyTickSound(s: GameSnapshot) {
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
   else if (st.camp) campSfx(hush ? undefined : st.camp), st.camp.day || st.camp.night2 || st.camp.teaser ? void 0 : campMusic(st.camp), campStill(st.camp.still), campFilm(st.camp.film), night2Watch(st.camp.night2);
   // Run 2: the crew's work song, and its last phrase with the cheer.
-  else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
+  else if (st.run2) run2Sfx(st.run2), run2Music(st.run2), campFilm(st.run2.scene?.end?.film);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // The wreck city (runs 7 to 9): run 1's dark and nightshades, and run 5's bell for the curfew.
@@ -4921,6 +4922,8 @@ function playPiece(i: number) {
     filmAhead("kindling-faces-1"), filmAhead("kindling-faces-2");
     if (chain[chainAt]?.scene === "dream" && filmsOn()) return kindlingOpen(i);
   }
+  // The yard's film is fetched during run 2, which it ends.
+  if (p.run2) filmAhead("yard");
   // And its voices, so none starts late over its picture.
   if (p.camp === true || chain[i + 1]?.camp === true) for (const l of FILMS["camp-welcome"].lines) sound.preloadClip(l.who, l.text);
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
@@ -5413,7 +5416,7 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
 }
 
 /** The camp's filmed welcome (engine/film.ts), while the room waits for it. */
-const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow });
+const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), sound: (clip) => sound.playFilm(clip), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow });
 
 /** The fight's own sounds played once outside a fight (offspring-sfx.ts, loaded when first asked for). */
 const fightSounds = (names: string[]) => void import("./offspring-sfx.js").then((m) => names.forEach((n) => m.playFightSound(n))).catch(() => {});

@@ -71,6 +71,8 @@ export class Run2Room {
 
   /** Played as part of Part 2's chain: the end hands on to the page. */
   chain = false;
+  /** The offspring's coming, to Solenne's light, is a film on the page (engine/film.ts "yard"). */
+  film = false;
   /** For the screenshot scripts: an average player's bot plays Rook. */
   auto = false;
   beatMs = TICK_MS;
@@ -109,6 +111,8 @@ export class Run2Room {
       case "panels":
         if (this.panels && msg.done === this.panels.n) this.panels = null;
         return;
+      case "on":
+        return this.yard?.filmed(!!msg.live);
       case "act": {
         // Once it is full he is not the player's any more.
         if (this.end || this.inn?.locked) return;
@@ -319,7 +323,7 @@ export class Run2Room {
       const cheered = (g.tick - e.at) * this.beatMs >= E.cheerSec * 1000;
       // The scene on the board (server/run2-scene.ts), from the end of the cheer; its stills pause the room.
       if (E.scene) {
-        if (cheered) this.yard ??= new YardEnding(g, this.beatMs, ID);
+        if (cheered) this.yard ??= new YardEnding(g, this.beatMs, ID, this.film && RUN2.end.yard.gate.on === 1 && !!RUN2.end.yard.gate.after.white.on);
         this.yard?.tick();
         // Its lines (drafts): Rook's thoughts are unvoiced bubbles.
         for (const l of this.yard?.said.splice(0) ?? []) {

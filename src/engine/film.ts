@@ -5,6 +5,7 @@
 // for the page's `on`: with `live` the film could not be shown, and the room plays the scene on the board instead.
 
 import { CAMP } from "./camp.js";
+import { RUN2_YARD } from "./run2-scene.js";
 
 export interface FilmLine {
   /** Seconds into the clip. Past its end: said over the last frame, once the line before is done. */
@@ -25,12 +26,19 @@ export interface Film {
   /** Seconds the clip runs. Its last frame is held while a line is still being said. */
   sec: number;
   lines: FilmLine[];
+  /** The clip carries all its sound, its voices with it: a line is only its caption. Left out: the clip is silent and the game says the lines. */
+  sound?: true;
+  /** A line's caption and panel go so long after it has been said (s). Left out: they stay until the next line, or the end. */
+  clear?: number;
 }
 
 /** How long the page waits for a clip that has not come before the scene plays live (s), and the fade in and out (s). */
 export const FILM = { wait: 4, fade: 0.5, hold: 0.6 };
 
 const [outrider, rook] = CAMP.welcome;
+const yard = RUN2_YARD.lines;
+/** One of run 2's yard lines (engine/run2-scene.ts). */
+const yardLine = (at: number, l: { who: string; text: string }): FilmLine => ({ at, who: l.who, text: l.text });
 
 export const FILMS = {
   /** Part 1, after the dream's "You're late.": Rook and Lumi come up to the Kindling, just before run 1. No words. */
@@ -53,6 +61,31 @@ export const FILMS = {
    * client/part1.ts). The white and the cut to Lumi are in the clip, and her line is the only one. tools/dream-cut.py makes it.
    */
   dream: { src: "dream", sec: 33, lines: [{ at: 29.9, who: "Lumi", text: "You're late." }] },
+  /**
+   * Run 2's ending (server/run2-scene.ts), from the offspring's coming over the wall to Solenne's light: right after Rook's
+   * "The shadows have all disappeared...", and it ends on the white his eyes open from. The clip as Ladi approved it (25 Dec),
+   * all its sound and voices in it. Rook's thought (`seen`'s last) is not in it. tools/yard-cut.py makes it and prints where
+   * each line starts.
+   */
+  yard: {
+    src: "yard",
+    sec: 144.2,
+    sound: true,
+    clear: 0.4,
+    lines: [
+      yardLine(2.2, yard.seen[0]!),
+      yardLine(10.62, yard.seen[1]!),
+      yardLine(16.12, yard.round[0]!),
+      yardLine(25.51, yard.fail[0]!),
+      yardLine(31.27, yard.fail[1]!),
+      yardLine(37.57, yard.fail[2]!),
+      yardLine(42.37, yard.dark[0]!),
+      yardLine(47.23, yard.grab[0]!),
+      yardLine(50.28, yard.grab[1]!),
+      yardLine(74.47, RUN2_YARD.gate.whisper),
+      yardLine(120.64, yard.hood[0]!),
+    ],
+  },
 } satisfies Record<string, Film>;
 
 export type FilmId = keyof typeof FILMS;
