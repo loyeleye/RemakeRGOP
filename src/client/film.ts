@@ -37,6 +37,8 @@ export interface FilmHooks {
   done: (live: boolean) => void;
   /** The first real frame is up: a sound bed that must keep step with it starts here. */
   start?: () => void;
+  /** The clip carries its own sound (Film.sound) and is up: whoever has the mute button lets it be heard. */
+  sound?: (clip: HTMLVideoElement) => void;
   /** Called once each as the film passes its second. */
   marks?: { at: number; f: () => void }[];
   speak?: (who: string, text: string) => void;
@@ -170,7 +172,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
       cap.classList.add("on");
       el.classList.remove("unsaid");
       show(next);
-      o.speak?.(next.who, next.text);
+      if (!F.sound) o.speak?.(next.who, next.text);
       read = performance.now() + (VOICE_SECONDS[`${next.who}|${next.text}`] ?? 1.2 + next.text.length * 0.045) * 1000;
     }
     // Said, and nothing follows it yet: its caption and its face go.
@@ -211,6 +213,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     el.classList.add("playing");
     if (!o.into) (covers = true), covering++, (drawn = 0);
     o.start?.();
+    if (F.sound) o.sound?.(v);
     frame = requestAnimationFrame(step);
   }, { once: true });
   v.addEventListener("error", () => end(true), { once: true });

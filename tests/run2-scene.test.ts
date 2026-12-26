@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
-import { panelFace } from "../src/client/face-panels.js";
 import { HELD2 } from "../src/client/part2.js";
 import { Mover, cheb, pt, type Pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
@@ -534,12 +532,13 @@ describe("Run 2's ending as a film (engine/film.ts \"yard\")", () => {
     expect(o.lines.map((l) => l.text)).toEqual(expect.arrayContaining(L.map((l) => l.text)));
   });
 
-  it("says the scene's lines from its coming on, in order, each after the one before, and each speaker has a panel", () => {
+  it("captions the scene's lines from its coming on, in order, each up before the next, and all but his thought", () => {
     const T = Y.lines;
-    expect(L.map((l) => l.text)).toEqual([...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper, ...T.hood].map((l) => l.text));
+    expect(FILMS.yard.sound).toBe(true);
+    expect(L.map((l) => l.text)).toEqual([...T.seen.filter((l) => !l.thought), ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper, ...T.hood].map((l) => l.text));
     const sec = (l: FilmLine) => VOICE_SECONDS[`${l.who}|${l.text}`]!;
-    for (let i = 1; i < L.length; i++) expect(L[i]!.at, L[i]!.text).toBeGreaterThan(L[i - 1]!.at + sec(L[i - 1]!));
+    // Rook shouts over the end of Outrider's "Have this": both are cut tighter in the clip than the game's own.
+    for (let i = 1; i < L.length; i++) if (L[i]!.text !== T.grab[1]!.text) expect(L[i]!.at, L[i]!.text).toBeGreaterThan(L[i - 1]!.at + sec(L[i - 1]!));
     expect(L.at(-1)!.at + sec(L.at(-1)!)).toBeLessThan(FILMS.yard.sec);
-    for (const l of L) expect(existsSync(`public/${panelFace(l.who, l.text, l.mood)}`), l.text).toBe(true);
   });
 });

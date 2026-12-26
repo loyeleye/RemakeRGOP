@@ -4922,8 +4922,8 @@ function playPiece(i: number) {
     filmAhead("kindling-faces-1"), filmAhead("kindling-faces-2");
     if (chain[chainAt]?.scene === "dream" && filmsOn()) return kindlingOpen(i);
   }
-  // The yard's film is fetched during run 2, which it ends, with its voices.
-  if (p.run2) filmAhead("yard"), FILMS.yard.lines.forEach((l) => sound.preloadClip(l.who, l.text));
+  // The yard's film is fetched during run 2, which it ends.
+  if (p.run2) filmAhead("yard");
   // And its voices, so none starts late over its picture.
   if (p.camp === true || chain[i + 1]?.camp === true) for (const l of FILMS["camp-welcome"].lines) sound.preloadClip(l.who, l.text);
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
@@ -5416,7 +5416,7 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
 }
 
 /** The camp's filmed welcome (engine/film.ts), while the room waits for it. */
-const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow });
+const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), sound: (clip) => sound.playFilm(clip), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow });
 
 /** The fight's own sounds played once outside a fight (offspring-sfx.ts, loaded when first asked for). */
 const fightSounds = (names: string[]) => void import("./offspring-sfx.js").then((m) => names.forEach((n) => m.playFightSound(n))).catch(() => {});
