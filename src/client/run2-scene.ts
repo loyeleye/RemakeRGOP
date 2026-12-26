@@ -119,6 +119,10 @@ export class Run2SceneFx {
   /** The cart in the gap: the whole one (the yard's own piece), run 3's smashed one once it is in, and whether they have been changed over. */
   private smashedSrc: THREE.Object3D | null = null;
   private whole: THREE.Object3D | null = null;
+  /** The yard's walls: whole until the cart is smashed, then the breached walls of runs 3 and 4 (the maps thread, 25 Dec), so the yard matches the fight from the smash on. */
+  private breachedSrc: THREE.Object3D | null = null;
+  private walls: THREE.Object3D | null = null;
+  private breached: THREE.Object3D | null = null;
   private smashed: THREE.Object3D | null = null;
   private smashSeen = -1;
   /** The strikers mid-swing: their clip is let go when the swing is over. */
@@ -185,6 +189,12 @@ export class Run2SceneFx {
       .then((g) => (this.smashedSrc = g ? dressed(g.scene) : null))
       .catch(() => {
         /* missing: the whole cart stays */
+      });
+    yardPackFile()
+      .then((b64s) => (b64s["yard-walls-breached"] ? parsePacked(b64s["yard-walls-breached"]) : null))
+      .then((g) => (this.breachedSrc = g ? dressed(g.scene) : null))
+      .catch(() => {
+        /* missing: the whole walls stay */
       });
     // The fight's sounds, asked for now so they are in by the time it comes over the wall.
     if (RUN2.end.yard.sounds) playFightSound("");
@@ -380,6 +390,14 @@ export class Run2SceneFx {
       this.smashed.rotation.y = ((RUN2_PIECES.find((p) => p.at[0] === C.cart[0] && p.at[1] === C.cart[1])?.yaw ?? 90) * Math.PI) / 180;
       this.yard.add(this.smashed);
     }
+    // The wall breaks with it: the whole walls out, runs 3 and 4's breached ones in.
+    if (this.smashSeen >= 0 && !this.breached && this.breachedSrc) {
+      this.walls = this.yard.children.find((ch) => ch.name === "yard-walls") ?? null;
+      if (this.walls) this.walls.visible = false;
+      this.breached = this.breachedSrc.clone();
+      this.breached.name = "yard-walls-breached";
+      this.yard.add(this.breached);
+    }
     this.dust = this.dust.filter((p) => {
       const k = (time - p.at) / RUN2.end.yard.fx.dustSec;
       if (k >= 1) return void (p.s.removeFromParent(), p.s.material.dispose()), false;
@@ -397,6 +415,8 @@ export class Run2SceneFx {
     // The cart whole again, for the next time the run is played on the same yard.
     if (this.whole) this.whole.visible = true;
     this.smashed?.removeFromParent();
+    if (this.walls) this.walls.visible = true;
+    this.breached?.removeFromParent();
     for (const p of this.swings) p.a.release();
     this.off.dispose();
     for (const p of [...this.sparks, ...this.dust]) p.s.material.dispose();
