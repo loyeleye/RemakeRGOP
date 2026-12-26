@@ -443,12 +443,13 @@ export const PANELS = {
     panels: [{ slot: "p2-ending-leap", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "It looms over him at the wagon." }],
   },
   "run2-close": {
-    whole: true,
+    shaped: true,
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    // A living still (the cutscene thread, 3 Dec): her rays pulse about her palm, one 3 s loop, as Yard 20's do.
-    panels: [{ slot: "p2-ending-corner", hold: 3, ph: "She stands between the boy and it.", live: { layer: "p2-ending-corner-rays", at: [538 / 1536, 304 / 512], sec: 3, low: 0.7, deg: 2 } }],
+    // In the yard film's look, as Ladi locked it (26 Dec). A living still: the light in her palm swells and settles on a 3 s
+    // loop. The layer only adds light, so at its lowest the picture is exactly the one Ladi approved.
+    panels: [{ slot: "part2-yard-close-v5", hold: 3, shape: [1536, 864, 1], ph: "She stands between the boy and it.", live: { layer: "part2-yard-close-v5-rays", at: [850 / 1536, 392 / 864], sec: 3, low: 0, deg: 0 } }],
   },
   "run2-walk": {
     get fade() {
