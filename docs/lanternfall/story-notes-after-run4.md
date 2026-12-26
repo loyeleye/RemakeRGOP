@@ -3882,3 +3882,10 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 
 **24 Dec, 11:19 PM: how an offspring eats [L].** "it reflects whatever it is eating so in 3a, it should show a distorted reflection of the brazier and fire". Recorded in the bible; sent the yard film thread how it applies to each feeding shot.
 
+
+## 26 Dec 2026, 12:40 AM: where the lantern ends up after the fight [L, details D]
+
+- Ladi [L, 11:40 PM 25 Dec]: "let's make the lantern further away now. Like the energy blast blew it out of immediate reach." Then [L, 12:02 AM]: Rook does not walk all the way there; "the camera can pan over there where you can see the glint from far away", in terrain that is clearly hard to get out of, "even [to] the audience". Then [L, 12:10 AM], on a dry hollow: "Not really. Maybe if we added water there".
+- Being staged by the after-the-fight film thread [D]: her blast throws it out through the gap in the west wall during the white. About 20 tiles west there is a fast flood channel running north toward the depths (the drainage rule holds), with a steep near bank and a cliff of slabs on the far side. The lantern is caught on a jammed wreck within a rope's throw of the near bank. Rook goes to the edge, and her grip on his collar stops him there. The six lines and the yard film are unchanged.
+- Rook doesn't know her blast is what lost it. "Then you should have held on to it." stands. The crew fish it out later, unexplained (the gate one's rope, the lantern man's hook), so the end teaser holds [L].
+- On the meres, Ladi [L, 12:13 AM]: "I didn't think the water in that area was a notable part of it but we can keep it distinct". So the channel stays narrow and moving, with nothing sunk in it, and the meres keep their still black water and half-sunk hulks.
