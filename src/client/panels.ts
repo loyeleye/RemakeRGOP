@@ -58,7 +58,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
       g.style.setProperty("--live-deg", `${live.deg}deg`);
       const ray = new Image();
       ray.onload = () => {
-        const w = band.clientWidth, h = band.clientHeight, k = Math.max(w / ray.naturalWidth, h / ray.naturalHeight);
+        const w = c.clientWidth, h = c.clientHeight, k = Math.max(w / ray.naturalWidth, h / ray.naturalHeight);
         g.style.transformOrigin = `${w / 2 + (live.at[0] - 0.5) * ray.naturalWidth * k}px ${h / 2 + (live.at[1] - 0.5) * ray.naturalHeight * k}px`;
         (g.style.backgroundImage = `url(story/${live.layer}.webp)`), g.classList.add("real");
       };
