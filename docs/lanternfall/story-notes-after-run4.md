@@ -3898,3 +3898,6 @@ Ladi (after-the-fight film thread): "bright orange, consult story thread". It fi
 
 ## 26 Dec 2026, 7:31 PM: Fen's height [L, direction; picture not yet approved]
 Ladi (wreck film thread, 7:27 PM): "he looks a bit smaller than Lumi doesn't he? We can make him Lumi's height probably". Asked whether a Fen younger than Lumi breaks anything; I advised keeping 13 (Ladi's 22 Nov lock, his Arc 2 role, "sincere and wrong" needs a teen, Lumi stays irreplaceable, and the darker beats would get much darker). Ladi, 7:30 PM: "let's have changing his height as the preferred choice and we can look into changing his age as a fallback if him being taller ruins his aesthetic". So Fen stays 13 and will be drawn about Lumi's height or a little taller, still thin. The bible's size line changes only when Ladi approves the wreck thread's picture. This replaces my 10 Dec "walk figure 0.84 of Rook" if the two differ.
+
+## 26 Dec 2026, 7:45 PM: heights settled [L]
+On the wreck thread's cards: Solenne 98% of Rook ("Nearly eye to eye with Rook"); old Hesta 86%, as filmed. Fen and Lumi 70% ("The heights look good", 7:38 PM). Kes still waiting. Hesta short when old and tall at 16: Ladi's "she could have stopped growing"; my stoop-and-straighten idea for Arc 3 is a draft, unanswered. Added to the bible as "Heights beside Rook".
