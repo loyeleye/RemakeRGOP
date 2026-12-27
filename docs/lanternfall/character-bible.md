@@ -570,7 +570,7 @@ Measured as a share of Rook's standing height. Exact sizes and reference picture
 - Fen and Lumi: 70% each [L, 26 Dec 7:38 PM: "The heights look good"]. Fen stays 13 [L, locked] and is drawn at
   Lumi's height, thin, so he is small for 13 by build; a younger Fen is only Ladi's fallback if this ruins his look
   [L, 26 Dec 7:30 PM]. This replaces "walk figure 0.84 of Rook" (10 Dec).
-- Kes: 89% to the top of the head. Many more are locked since this section was written (Manu 103%, the gate one 112%, and others). The full table, with Ladi's words, is the source: production/story/character-dictionary/README.md. Where it and this section differ, the table wins.
+- Kes: 89% to the top of the head. Many more are locked since this section was written (Manu 103%, the gate one 112%, the cook 88% with her headscarf, and others; the cook's, Fen's and the gate one's sheets approved 27 Dec 10:17 AM, "All 3 look good"). The full table, with Ladi's words, is the source: production/story/character-dictionary/README.md. Where it and this section differ, the table wins.
 
 ## Carries: who holds what, and where
 Ladi, 1 Dec 5:21 PM: "For carries, be more specific. Which hand are they carrying it in or is it on the back or
