@@ -461,8 +461,8 @@ lost lantern; he hands it to the order as soon as he retrieves it [L, 1 Dec].
 ## Outrider
 **1. Identity.** Leader of the scavenger crew of five [L]. They tried to call an offspring down and kill it; "They
 are idiots." [L brainstorm]. He tosses Lumi's lantern about carelessly [L].
-**2. Visual anchors** [Cast]. A white man of about 35, rangy, weathered, dark stubble, a wide grin, long dark curly
-hair; brass lamp goggles on a leather cap, a dirty mustard scarf, a long grey dust coat, bandolier, gloves.
+**2. Visual anchors** [Cast]. A white man of about 35, rangy, weathered, dark stubble, a wide grin, long dark locs
+(approved yard film and locked sheet, 27 Dec; replaces "curly hair"); brass lamp goggles on a leather cap, a dirty mustard scarf, a long grey dust coat, bandolier, gloves.
 **3. Voice.** Cheerful, generous; asks questions and answers them himself; worth or price underneath. "friend",
 never Rook's name. Never raises his voice until he panics. He alone in the camp gets sayings and charm.
 Not socially savvy [L, 6 Dec, 2:24 PM: "It also reads as not socially savvy. Which I think that's also part of
@@ -552,6 +552,7 @@ joke at Fen that hurts. Draft lines and the test: `workflow/dounia-lines-test.md
 | Odile (trainee N4; Trainee Six on the board) | First flashback; places third, goes below. Sees small things others miss | reports exactly what she sees in full plain sentences, then works slowly toward what it means and gets there late or not at all; not dry, not a wit, never deflates anyone; never counts aloud (Lumi's alone) | D (brief given to a cold writer, 1 Dec) |
 | Maudie | Kind neighbour; older Latina woman, green headscarf, gold hoops [Cast] | talks around the thing and says so | D |
 | Moth | Carries messages; stout Welsh woman of about 46 [Cast] | facts in order, no comment | D |
+| The ferryman | Ferries Rook in Part 1 [Bible]. His face is never seen [L]: shown from behind, or from the front only with his head and hat tilted down | one plain helpful line, nothing clever | L for the face; D |
 | Kes, Nell, Sefa, Orrin, Mabry, Manu | Home island; looks approved [Cast] | not yet filled from the Part 1 files | stub |
 
 ---
@@ -569,7 +570,7 @@ Measured as a share of Rook's standing height. Exact sizes and reference picture
 - Fen and Lumi: 70% each [L, 26 Dec 7:38 PM: "The heights look good"]. Fen stays 13 [L, locked] and is drawn at
   Lumi's height, thin, so he is small for 13 by build; a younger Fen is only Ladi's fallback if this ruins his look
   [L, 26 Dec 7:30 PM]. This replaces "walk figure 0.84 of Rook" (10 Dec).
-- Kes: waiting for Ladi.
+- Kes: 89% to the top of the head. Many more are locked since this section was written (Manu 103%, the gate one 112%, and others). The full table, with Ladi's words, is the source: production/story/character-dictionary/README.md. Where it and this section differ, the table wins.
 
 ## Carries: who holds what, and where
 Ladi, 1 Dec 5:21 PM: "For carries, be more specific. Which hand are they carrying it in or is it on the back or
@@ -608,15 +609,16 @@ Claude's proposal.
 | Zohra | tool pouch | on her belt; hands empty; the shuttered lantern held out open in both hands when she gives it | pouch Cast; the giving A |
 | The niece | a small square pane of glass and a cloth | pane in the left hand, cloth in the right | things Cast, approved; hands D |
 | Cook | big iron ladle, always | right hand | "always holds" Cast; hand D |
-| Lamp hand | dented tin oil can | right hand | Cast, approved |
-| Gate one | coil of rope with a slip knot; iron key ring | rope over the left shoulder; keys at his belt | Cast, approved |
+| Lamp hand | dented tin oil can; black fingerless gloves (approved yard film and locked sheet, 27 Dec) | right hand | Cast, approved |
+| Gate one | coil of rope with a slip knot; iron key ring | rope over the RIGHT shoulder (approved yard film, 27 Dec; was left); keys at his belt | Cast, approved |
 | Lantern man | other people's small brass lanterns | hanging from his belt; hands free | Cast, approved |
 | Kes | forked storm staff | right hand, only in scenes where she pulls wisps (lf-kes-staff); otherwise empty-handed (lf-kes) | Cast |
-| Moth | tall lamplighter's pole with a hook | right hand, upright (her sheet also shows a brass bell on the pole, a known mismatch; the hook is what counts) | pole Cast; hand D |
+| Moth | tall lamplighter's pole with a hook, no bell (approved pictures, 27 Dec; the bell on her old sheet is out) | right hand, upright | pole Cast; hand D |
 | Wick | short pole with a wire basket | right hand | pole Cast; hand D |
 | Nell | small brass lantern | left hand, by its ring | lantern Cast; hand D |
 | Sefa | short practice pole with a curled hook | right hand | pole Cast; hand D |
 | Manu | nothing | hands empty (the basket was removed) | L |
+| Mabry | a stick; a small lantern | stick in the right hand; lantern hanging from the belt on the left side | approved pictures, 27 Dec |
 
 ## Who sounds like what (the anti-blending table)
 No two speakers in one scene may share a row's shape.
