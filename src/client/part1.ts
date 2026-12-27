@@ -5,6 +5,8 @@
 // opening of a run (run 2's lantern picture, run 6's alarm), and cards stand in for the rest.
 // His place is kept in this browser.
 
+import type { FilmId } from "../engine/film.js";
+
 export type Run = 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10;
 
 export interface Piece {
@@ -99,6 +101,8 @@ export interface Held {
   mark?: string;
   /** "four3": 4:3 pictures (the default is square); "full": the picture fills the screen. */
   shape?: "four3" | "full";
+  /** Shown as this film (engine/film.ts) in place of the pictures, which play only if it can't. */
+  film?: FilmId;
   /**
    * `shake`: a layer (the same picture, alpha only where it moves) flicked on and off with a small
    * offset while the picture is up; `cut`: in without a cross-fade; `fade`: its own cross-fade, in seconds;

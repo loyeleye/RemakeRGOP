@@ -120,6 +120,8 @@ export const HELD2: Record<string, Held> = {
   // The wake keeps its first timing (Ladi, 6 Dec: "the wake was fine and the pauses might make it worse").
   "0": {
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
+    // The film of it, accepted by Ladi (27 Dec); these pictures show only if it can't play.
+    film: "wake",
     fade: 0.8,
     lead: 1.2,
     line: 3,

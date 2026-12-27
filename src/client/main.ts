@@ -4925,6 +4925,9 @@ function playPiece(i: number) {
   }
   // The yard's film is fetched during run 2, which it ends.
   if (p.run2) filmAhead("yard");
+  // A picture scene shown as its film (the glow test, Part 2's wake): fetched during the piece before it.
+  const nx = chain[i + 1], nxFilm = nx?.kind !== "card" ? undefined : nx.scene === "glow" ? ("glow" as const) : nx.scene === "held" ? heldFor(nx)?.film : undefined;
+  if (nxFilm) filmAhead(nxFilm);
   // And its voices, so none starts late over its picture.
   if (p.camp === true || chain[i + 1]?.camp === true) for (const l of FILMS["camp-welcome"].lines) sound.preloadClip(l.who, l.text);
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
@@ -5463,8 +5466,10 @@ function boyEdge(f: StoryView["fight"] | undefined, boy: { x: number; y: number 
   edgeEl.style.transform = `translate(${mx + dx * k}px, ${my + dy * k}px) translate(-50%, -50%) rotate(${Math.atan2(dy, dx)}rad)`;
 }
 
-function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
+function heldScene(p: Piece, over?: { H: Held; done: () => void }, stillsOnly?: true) {
   // `over`: these pictures held over a room that is still running (the second night's), which is told when they are done, in place of the chain going on.
+  // `stillsOnly`: the pictures, because the scene's film could not play.
+  if (!over && !stillsOnly && heldFor(p)?.film && filmsOn()) return sceneFilm(p, heldFor(p)!.film!, () => heldScene(p, undefined, true));
   const H = over?.H ?? heldFor(p)!, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = H.shape ? `morning ${H.shape}` : "morning";
@@ -5711,6 +5716,31 @@ function pastScene(p: Piece) {
 }
 
 /**
+ * A picture scene shown as its film (engine/film.ts): the clip carries all its sound, so only its captions come from here.
+ * If it can't play (`live`), `stills` plays the scene's pictures in its place.
+ */
+function sceneFilm(p: Piece, id: FilmId, stills: () => void) {
+  const el = document.createElement("div");
+  el.id = "gap-scene";
+  el.innerHTML = `<button class="ghost small out" aria-label="Leave">✕</button>`;
+  document.body.appendChild(el);
+  const here = () => chainAt === chainIdx(p.id);
+  const off = filmPlay(id, {
+    into: el,
+    sound: (clip) => sound.playFilm(clip),
+    name: nameNow,
+    done: (live) => {
+      if (!here()) return el.remove();
+      if (live) return el.remove(), stills();
+      chainOn();
+      window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
+    },
+  });
+  requestAnimationFrame(() => el.classList.add("on"));
+  el.querySelector<HTMLButtonElement>(".out")!.onclick = () => (off(), el.remove(), leave());
+}
+
+/**
  * Before run 1, the dream as a film (FILMS.dream in engine/film.ts), its sound bed started on the film's first frame and held
  * whenever the film has to wait. Where the film can't be shown, the eight pictures play instead.
  */
@@ -5802,7 +5832,9 @@ function dreamStills(p: Piece) {
  * first two, then the silence, one clap from off frame, and out to run 6. Tagged: picture 5 and the
  * captions are not seen by Ladi.
  */
-function glowScene(p: Piece) {
+function glowScene(p: Piece, stillsOnly?: true) {
+  // The film of it (Ladi, 27 Dec: "This works"), with all its own sound; these pictures only if it can't play.
+  if (!stillsOnly && filmsOn()) return sceneFilm(p, "glow", () => glowScene(p, true));
   const G = GLOW, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = "morning wide";

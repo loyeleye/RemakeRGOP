@@ -175,9 +175,10 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
       if (!F.sound) o.speak?.(next.who, next.text);
       read = performance.now() + (VOICE_SECONDS[`${next.who}|${next.text}`] ?? 1.2 + next.text.length * 0.045) * 1000;
     }
-    // Said, and nothing follows it yet: its caption and its face go.
-    if (busy()) quiet = 0;
-    else if (F.clear !== undefined && cap.classList.contains("on") && performance.now() - (quiet ||= performance.now()) > F.clear * 1000) {
+    // Said, and nothing follows it yet: its caption and its face go (a line with its own end, at that second of the clip).
+    const until = (F.lines[said - 1] as FilmLine | undefined)?.until;
+    if (until === undefined && busy()) quiet = 0;
+    else if (cap.classList.contains("on") && (until !== undefined ? v.currentTime >= until || v.ended : F.clear !== undefined && performance.now() - (quiet ||= performance.now()) > F.clear * 1000)) {
       cap.classList.remove("on");
       el.classList.add("unsaid");
       const old = face;

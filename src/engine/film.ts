@@ -18,6 +18,8 @@ export interface FilmLine {
   mood?: string;
   /** The panel's face changes to this one, so long after the line starts (s): one drawing fades into the other. */
   turn?: { mood: string; after: number };
+  /** Seconds into the clip its caption (and panel) goes, in place of the film's `clear`: a line with no voice in the game, timed to the cut. */
+  until?: number;
 }
 
 export interface Film {
@@ -84,6 +86,36 @@ export const FILMS = {
       yardLine(50.28, yard.grab[1]!),
       yardLine(74.47, RUN2_YARD.gate.whisper),
       yardLine(120.64, yard.hood[0]!),
+    ],
+  },
+  /**
+   * Part 2's opening, Rook waking in the wreck (client/part2.ts HELD2["0"], in place of its four pictures): version 4 of the film
+   * thread's cut, accepted by Ladi on 27 Dec ("Passable yes"), all its sound in it. His two thoughts are captions only, as they
+   * have always been (Ladi, 5 Dec: "Let's keep rooks thoughts unvoiced"), each up for as long as the cut gives it.
+   */
+  wake: {
+    src: "wake",
+    sec: 29.25,
+    sound: true,
+    lines: [
+      { at: 5.79, until: 9.4, who: "Rook", text: "She sent me the long way." },
+      { at: 14.1, until: 17.48, who: "Rook", text: "Ground doesn't just go. Not like that." },
+    ],
+  },
+  /**
+   * Part 1's glow test, before run 6 (client/part1.ts GLOW, in place of its pictures): the film thread's final cut, approved by
+   * Ladi on 27 Dec ("This works"). Its sound is all in it: Mabry's four lines, the birds, the clap, the water and the lamp. The
+   * last line plays over the fade to black.
+   */
+  glow: {
+    src: "glow",
+    sec: 48.75,
+    sound: true,
+    lines: [
+      { at: 0.35, until: 3.05, who: "Mabry", text: "Nell. Both hands, dear." },
+      { at: 5.2, until: 7.41, who: "Mabry", text: "Lovely. Next." },
+      { at: 8.45, until: 9.59, who: "Mabry", text: "Lumi." },
+      { at: 44.22, until: 47.55, who: "Mabry", text: "...Lovely. Next." },
     ],
   },
 } satisfies Record<string, Film>;
