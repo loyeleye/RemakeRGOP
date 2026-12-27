@@ -238,6 +238,8 @@ export const HELD2: Record<string, Held> = {
   },
   "4e": {
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov); one still being redrawn (a black frame)",
+    // The film of it, approved by Ladi (27 Dec); these pictures show only if it can't play.
+    film: "after",
     // The yard at night (Ladi's pick, 5 Dec; the gameplay thread's spec, gameplay/audio/part2/after-the-fight): wind from the first picture, the brazier low, the low
     // note from picture 28, the far knocks as the two show; at the fist the fire and the note go and the wind stays, lower, to black.
     // OFFSPRING.after.air 1: the old creak (cut at the fist); 0: silence throughout.

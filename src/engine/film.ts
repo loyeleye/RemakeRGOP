@@ -5,6 +5,7 @@
 // for the page's `on`: with `live` the film could not be shown, and the room plays the scene on the board instead.
 
 import { CAMP } from "./camp.js";
+import { OFFSPRING } from "./offspring.js";
 import { RUN2_YARD } from "./run2-scene.js";
 
 export interface FilmLine {
@@ -39,6 +40,7 @@ export const FILM = { wait: 4, fade: 0.5, hold: 0.6 };
 
 const [outrider, rook] = CAMP.welcome;
 const yard = RUN2_YARD.lines;
+const after = OFFSPRING.afterLines;
 /** One of run 2's yard lines (engine/run2-scene.ts). */
 const yardLine = (at: number, l: { who: string; text: string }): FilmLine => ({ at, who: l.who, text: l.text });
 
@@ -116,6 +118,23 @@ export const FILMS = {
       { at: 5.2, until: 7.41, who: "Mabry", text: "Lovely. Next." },
       { at: 8.45, until: 9.59, who: "Mabry", text: "Lumi." },
       { at: 44.22, until: 47.55, who: "Mabry", text: "...Lovely. Next." },
+    ],
+  },
+  /**
+   * Part 2, after run 4's kill (client/part2.ts HELD2["4e"], in place of its fourteen pictures): the cut Ladi approved on 27 Dec
+   * ("It looks good"), all its sound and voices in it. Solenne's hair and eyes catch gold once, just after "The one deciding which."
+   */
+  after: {
+    src: "after",
+    sec: 69.67,
+    sound: true,
+    lines: [
+      { at: 18, until: 24.17, who: "Solenne", text: after.noGlow },
+      { at: 25.55, until: 27.55, who: "Rook", text: after.who },
+      { at: 28.1, until: 29.78, who: "Solenne", text: after.deciding },
+      { at: 35.9, until: 38.87, who: "Rook", text: after.lantern },
+      { at: 39.67, until: 41.68, who: "Solenne", text: after.held },
+      { at: 51.1, until: 54.38, who: "Solenne", text: after.move },
     ],
   },
 } satisfies Record<string, Film>;
