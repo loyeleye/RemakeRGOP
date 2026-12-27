@@ -555,6 +555,21 @@ joke at Fen that hurts. Draft lines and the test: `workflow/dounia-lines-test.md
 
 ---
 
+## Heights beside Rook (27 Dec 2026)
+Measured as a share of Rook's standing height. Exact sizes and reference pictures are in
+`/mnt/project-files/sogni/lanternfall/production/story/character-dictionary/README.md`.
+- Solenne: 98%, "Nearly eye to eye with Rook" [L, card, 26 Dec 7:41 PM].
+- Hesta, old: 86%, as filmed in the Offering, so those pictures stay [L, card, 26 Dec 7:42 PM]. Why she is short
+  when Hesta at 16 is "tall for her age" [Cast]: she stopped growing early and 108 years shrank her (Ladi's idea,
+  26 Dec 7:39 PM; ordinary ageing, never explained on screen). It also helps keep Trainee Eight unrecognisable
+  until "Hesta." [L]. [D, not ruled]: a slight stoop as part of playing frail, and in Arc 3, when the act drops,
+  she straightens a few inches, still shorter than Solenne. Hesta at 16 is about Solenne at 16's height (equals
+  at the lamps) [D].
+- Fen and Lumi: 70% each [L, 26 Dec 7:38 PM: "The heights look good"]. Fen stays 13 [L, locked] and is drawn at
+  Lumi's height, thin, so he is small for 13 by build; a younger Fen is only Ladi's fallback if this ruins his look
+  [L, 26 Dec 7:30 PM]. This replaces "walk figure 0.84 of Rook" (10 Dec).
+- Kes: waiting for Ladi.
+
 ## Carries: who holds what, and where
 Ladi, 1 Dec 5:21 PM: "For carries, be more specific. Which hand are they carrying it in or is it on the back or
 between their arm and body?" Every carried thing gets a hand or a place. [Cast] means the approved or picked
