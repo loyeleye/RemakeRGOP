@@ -153,7 +153,7 @@ fondness or grief unless the scene is meant to show that.
 ## Lumi
 **1. Identity and role**
 - Lumi, 9 [L, locked]. Rook's daughter, unusually bright [Bible]. Kes calls her "Captain". The person the whole
-  story is trying to reach. Motivation: to build her lantern for the next Kindling [Bible]. Fear: not written.
+  story is trying to reach. Personality [L, 26 Dec 10:56 PM]: "a serious, bossy type that tries to play the role of mother since her own mother passed away". Faces stay held in (mouth closed, small smiles, crying only in the eyes); the one open-mouthed break is "Dad!" at the drop. Motivation: to build her lantern for the next Kindling [Bible]. Fear: not written.
 
 **2. Physical and visual anchors** [Cast]
 - Afro-Latina girl, light brown skin, dark eyes, a rounded cloud of tight black curls with a few blue ringlets by
