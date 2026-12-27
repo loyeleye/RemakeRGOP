@@ -649,6 +649,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 | The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D] |
 
 ## World facts the lines must respect (started 2 Dec)
+- **Tone rule: no bagged or hooded captives [L, 26 Dec 10:52 PM].** "That's a bit too dark and not what we're going for in this game. It's in the same vein as burning Fen." No one is shown with a bag or hood forced over their head as a captive. The end-credits hostage (Solenne's daughter) is held with her face uncovered and can see Rook coming. Same family as Fen's "No burn scars, ever" [L]. Hoods people choose to wear (Solenne, Fen, Lumi on the team) are not affected.
 - **Daylight on the low grounds [L, 7 Dec 11:52 PM, in the build thread: "Go with C"].** There is a sun above the cloud. Below, the day is a
   strong cool silver light with clear slanting shadows and darker shade, and no warm colour anywhere, so fire
   and lamps are the only warm things. The low sun before dusk is silver too, in the west; there is no warm
