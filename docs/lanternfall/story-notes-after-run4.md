@@ -3940,3 +3940,6 @@ Ladi (after-fight film thread): "It dies in a burst of light. It can be a golden
 ## 27 Dec 2026, 2:27 AM: the offspring is smaller after the blast [L]
 Yard film thread, on the picture after Rook wakes: "The offspring is *supposed* to be smaller here. It was just hit by Solenne's energy blast" and "2x is appropriate". Read as about twice a person's height, against three times before the blast. Ladi's 24 Dec idea ("We can even say it got a little smaller after Solenne's energy blast") is now ruled. Bible updated.
 - 2:26 AM [L]: "In the game it's 1.6x". So: 3x before the blast in the film, about 2x in the film after it, 1.6x in the game's runs 3 and 4. Bible updated.
+
+## 27 Dec 2026, 8:20 AM: bible brought in line with approved pictures [Cast/L]
+From the character dictionary thread; the approved picture wins: the gate one's rope on his RIGHT shoulder; Outrider's long dark locs; the lamp hand's black fingerless gloves; Moth's pole has no bell; Mabry's stick in the right hand and small lantern on the belt, left; the ferryman's face never seen (front views only with head and hat tilted down) [L]; heights now point to character-dictionary/README.md (Kes 89%, Manu 103%, the gate one 112%, and more). The cook's, Fen's and the gate one's sheets are still with Ladi.
