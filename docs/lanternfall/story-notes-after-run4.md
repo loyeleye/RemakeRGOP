@@ -3943,3 +3943,4 @@ Yard film thread, on the picture after Rook wakes: "The offspring is *supposed* 
 
 ## 27 Dec 2026, 8:20 AM: bible brought in line with approved pictures [Cast/L]
 From the character dictionary thread; the approved picture wins: the gate one's rope on his RIGHT shoulder; Outrider's long dark locs; the lamp hand's black fingerless gloves; Moth's pole has no bell; Mabry's stick in the right hand and small lantern on the belt, left; the ferryman's face never seen (front views only with head and hat tilted down) [L]; heights now point to character-dictionary/README.md (Kes 89%, Manu 103%, the gate one 112%, and more). The cook's, Fen's and the gate one's sheets are still with Ladi.
+- 10:17 AM [L]: "All 3 look good" (the cook's, Fen's and the gate one's sheets). Cook 88% of Rook with her headscarf, gate one 112%, Fen 70%. No new differences from the Carries table (the cook's ladle in the right hand; the gate one's rope on the right shoulder). Bible updated.
