@@ -3924,3 +3924,6 @@ Ladi (yard film thread): "Actually as is could work as Rook walking up to the gi
 
 ## 26 Dec 2026, 10:58 PM: Lumi's personality and faces [L]
 Ladi, on the Offering thread's Lumi sheet (happy, stubborn, worried, crying, shocked, all broad): "I don't see Lumi making any of these faces ever... she's a serious, bossy type that tries to play the role of mother since her own mother passed away". Added to the bible. Faces I sent the Offering thread [D]: Captain (level eyes, lips flat), proud (small closed smile), fear held in on the stone (chin up, knuckles tight), grief held in when she sees Rook on the dock (glassy eyes, a swallow, a small nod to reassure him), and the one break at "Dad!".
+
+## 26 Dec 2026, 11:32 PM: Lumi's look, darker, sheet locked [L]
+Ladi, 8:57 PM: "Lumi should read as darker than this. Look at her dream scene for her facial features". Lumi's reference sheet locked at 11:30 PM ("Looks good"): warm deep brown skin, brown eyes, royal blue ringlets, and the five held-in faces. Bible updated; this replaces "light brown skin" and the 22 Nov lighter-skin note.

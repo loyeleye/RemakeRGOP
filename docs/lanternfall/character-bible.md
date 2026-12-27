@@ -156,8 +156,8 @@ fondness or grief unless the scene is meant to show that.
   story is trying to reach. Personality [L, 26 Dec 10:56 PM]: "a serious, bossy type that tries to play the role of mother since her own mother passed away". Faces stay held in (mouth closed, small smiles, crying only in the eyes); the one open-mouthed break is "Dad!" at the drop. Motivation: to build her lantern for the next Kindling [Bible]. Fear: not written.
 
 **2. Physical and visual anchors** [Cast]
-- Afro-Latina girl, light brown skin, dark eyes, a rounded cloud of tight black curls with a few blue ringlets by
-  her face. "Poised and bossy, no gap-toothed grin." Her lantern: plain, one pane missing, no magical power [L]. As drawn in the stills Ladi
+- Afro-Latina girl, warm deep brown skin, brown eyes, a rounded cloud of tight black curls with a few royal blue ringlets by
+  her face. [L, 26 Dec 8:57 PM: "Lumi should read as darker than this. Look at her dream scene for her facial features"; sheet locked 26 Dec 11:30 PM, "Looks good": production/story/character-dictionary/lumi-sheet.jpg, singles in character-dictionary/lumi/, full look in character-dictionary/README.md. This replaces "light brown skin, dark eyes" and the 22 Nov "lighter skin tone mix from her mom's side".] "Poised and bossy, no gap-toothed grin." Her lantern: plain, one pane missing, no magical power [L]. As drawn in the stills Ladi
   locked (per the cutscene thread, 6 Dec: g-r10-2, b-lesson-lantern, p2-c6-v4 of 27 Nov; I checked camp still
   c6-b): a small round brass cage lantern with a ring on top and a foot, clear panes and blue. So "plain" means
   ordinary and without power, not unadorned [my reading]. The art is the reference for its look.
