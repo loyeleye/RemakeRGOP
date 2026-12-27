@@ -8,7 +8,7 @@ import { VOICE_LINES } from "../src/client/voice-lines.js";
 const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
 describe("the picture scenes shown as films", () => {
-  for (const id of ["wake", "glow"] as const) {
+  for (const id of ["wake", "glow", "after"] as const) {
     it(`${id}: its clip is in the game, as long as the film says, its captions in order and inside it`, () => {
       const F = FILMS[id], file = `public/film/${F.src}.mp4`;
       expect(existsSync(file)).toBe(true);
@@ -28,6 +28,13 @@ describe("the picture scenes shown as films", () => {
     expect(HELD2["0"]!.film).toBe("wake");
     expect(HELD2["0"]!.pictures.length).toBeGreaterThan(0);
     expect(FILMS.wake.lines.map((l) => l.text)).toEqual(HELD2["0"]!.pictures.flatMap((p) => p.lines ?? []).map((l) => l.text));
+  });
+
+  it("the scene after the fight plays its film, with the pictures' own lines in their order, and keeps the pictures", () => {
+    expect(HELD2["4e"]!.film).toBe("after");
+    expect(HELD2["4e"]!.pictures.length).toBeGreaterThan(0);
+    const said = HELD2["4e"]!.pictures.flatMap((p) => p.lines ?? []).map((l) => `${l.who[0]}|${l.text}`);
+    expect(FILMS.after.lines.map((l) => `${l.who}|${l.text}`)).toEqual(said);
   });
 
   it("Mabry's redone line plays from inside its joined file", () => {
