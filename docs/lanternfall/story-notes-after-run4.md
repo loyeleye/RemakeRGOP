@@ -3895,3 +3895,6 @@ Ladi (after-the-fight film thread, 6:36 AM): "Actually at this point the shadow 
 
 ## 26 Dec 2026, 1:50 PM: Solenne's eyes, bright orange [L]
 Ladi (after-the-fight film thread): "bright orange, consult story thread". It fits the 5 Dec "Amber" ruling as its brighter, orange end. My advice to the film [D]: vivid orange at film size, a normal catchlight, no glow, and no change after the kill. Added to the bible.
+
+## 26 Dec 2026, 7:31 PM: Fen's height [L, direction; picture not yet approved]
+Ladi (wreck film thread, 7:27 PM): "he looks a bit smaller than Lumi doesn't he? We can make him Lumi's height probably". Asked whether a Fen younger than Lumi breaks anything; I advised keeping 13 (Ladi's 22 Nov lock, his Arc 2 role, "sincere and wrong" needs a teen, Lumi stays irreplaceable, and the darker beats would get much darker). Ladi, 7:30 PM: "let's have changing his height as the preferred choice and we can look into changing his age as a fallback if him being taller ruins his aesthetic". So Fen stays 13 and will be drawn about Lumi's height or a little taller, still thin. The bible's size line changes only when Ladi approves the wreck thread's picture. This replaces my 10 Dec "walk figure 0.84 of Rook" if the two differ.
