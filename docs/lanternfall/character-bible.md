@@ -39,7 +39,7 @@ wins, then the story bible, and this file gets fixed.
 **2. Physical and visual anchors** [Cast, approved]
 - A Black man, deep brown skin, dark brown eyes, lean and wiry, short black locs tied back. No glow.
 - Arc 1 Part 1: clean shaven; clean slate-blue lamplighter's coat over a charcoal band-collar shirt, brown belt and
-  boots; a rough wooden lodestone staff with a pale stone and a strip of blue cloth (Lumi's wrap).
+  boots; a rough wooden lodestone staff with a pale stone and a strip of blue cloth (Lumi's wrap). Staff length: 74% of Rook's height, about chest height on him and a little taller than Lumi (character dictionary, 27 Dec) [D, waiting for Ladi's yes on the number].
 - Arc 1 Part 2: the same coat torn and dusty, dust on one cheek, a small scratch on his forehead, clean shaven.
 - From Arc 2: short neat beard; long dark charcoal hooded coat, ash and mud on it.
 - The hook on his hip: Lumi's lantern hangs there at the crew's camp, until Outrider takes it from his hip
@@ -260,7 +260,7 @@ fondness or grief unless the scene is meant to show that.
   never a dressing on a wound (she never shows a limit [L]; bandages are Hesta's mark). In prompts call it a
   wrap, not a bandage. [D: my read of the sheet, 5 Dec; Ladi asked "the skin is showing on her arm. Is that
   allowed?" and has not ruled.]
-- Eyes: amber [L, 5 Dec 11:22 AM: "Amber", asked whether amber as on her sheet or red as said on 28 Nov]. Settled.
+- Eyes: amber [L, 5 Dec 11:22 AM: "Amber", asked whether amber as on her sheet or red as said on 28 Nov]. Settled. Shade [L, 26 Dec 1:47 PM, after-the-fight film: "bright orange"]: the vivid orange end of amber, as in part2-yard-31-v1 but brighter. Not glowing [D]: her light shows through bare skin, never her eyes.
 - Sitting: NOT a rule. Ladi, 1 Dec 11:57 AM, about run 6: "She's always standing. We don't have sitting model
   sprites. I guess we could create them but it wouldn't show up as a model much." That was a fact about the
   models then, and I wrongly wrote it here as a rule that she never sits (corrected 4 Dec, 7:05 AM, after Ladi
@@ -555,6 +555,21 @@ joke at Fen that hurts. Draft lines and the test: `workflow/dounia-lines-test.md
 
 ---
 
+## Heights beside Rook (27 Dec 2026)
+Measured as a share of Rook's standing height. Exact sizes and reference pictures are in
+`/mnt/project-files/sogni/lanternfall/production/story/character-dictionary/README.md`.
+- Solenne: 98%, "Nearly eye to eye with Rook" [L, card, 26 Dec 7:41 PM].
+- Hesta, old: 86%, as filmed in the Offering, so those pictures stay [L, card, 26 Dec 7:42 PM]. Why she is short
+  when Hesta at 16 is "tall for her age" [Cast]: she stopped growing early and 108 years shrank her (Ladi's idea,
+  26 Dec 7:39 PM; ordinary ageing, never explained on screen). It also helps keep Trainee Eight unrecognisable
+  until "Hesta." [L]. [D, not ruled]: a slight stoop as part of playing frail, and in Arc 3, when the act drops,
+  she straightens a few inches, still shorter than Solenne. Hesta at 16 is about Solenne at 16's height (equals
+  at the lamps) [D].
+- Fen and Lumi: 70% each [L, 26 Dec 7:38 PM: "The heights look good"]. Fen stays 13 [L, locked] and is drawn at
+  Lumi's height, thin, so he is small for 13 by build; a younger Fen is only Ladi's fallback if this ruins his look
+  [L, 26 Dec 7:30 PM]. This replaces "walk figure 0.84 of Rook" (10 Dec).
+- Kes: waiting for Ladi.
+
 ## Carries: who holds what, and where
 Ladi, 1 Dec 5:21 PM: "For carries, be more specific. Which hand are they carrying it in or is it on the back or
 between their arm and body?" Every carried thing gets a hand or a place. [Cast] means the approved or picked
@@ -570,7 +585,7 @@ Claude's proposal.
 
 | Who | Thing | Where | Mark |
 |---|---|---|---|
-| Rook | lodestone staff | right hand, held low at his side, stone end up, the blue wrap under his hand; never on his back | Cast for Arc 2 on ("held low in his right hand"); D for Arc 1, whose sheets name no hand |
+| Rook | lodestone staff, 74% of his height (chest height; a little taller than Lumi) [D, waiting for Ladi] | right hand, held low at his side, stone end up, the blue wrap under his hand; never on his back | Cast for Arc 2 on ("held low in his right hand"); D for Arc 1, whose sheets name no hand |
 | Rook | Solenne's shard, runs 5 to 8 | closed left fist, at his side; raised in front of him when it must be seen | "in his fist" A; left D |
 | Rook | Zohra's shuttered lantern, after run 8 | hangs from the hook on his belt at the left hip; taken in the left hand by its top hook when he opens it | hip: L (the Rook still, "hand to the lantern on his hip"); left D |
 | Rook | brass cage lantern, Arc 2 on (must be drawn clearly unlike Lumi's round brass cage lantern; cutscene thread's note, 6 Dec) | left hand, held low by its hook | Cast, approved |
@@ -645,6 +660,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 - **Long lines [L, 7 Dec, in the build thread; the build's words].** Bubbles stay for lines of up to three
   bubble lines. Any conversation with a longer line (past about 102 letters) is said whole in the dialogue
   box. No words change because of it.
+- **Her face after the fight [L, 26 Dec 6:36 AM]:** "Actually at this point the shadow is not required at all. In fact the stills of her in the game don't use the shadows here. The only \"shadow\" is a faint tint on her face as she looks down at Rook." And: "Can you refer to the stills currently in the game". So the hood shadow (down to the nose or mouth) is for her entrance in the yard only. From the kill on, her face is clear, as in part2-yard-28/29/31 and den-f7, and films follow the game's own pictures. "How much?" is still the last picture of Part 2, but it is not the first time her face is seen.
 - The last picture of Arc 1 Part 2 [L, 1 Dec 3:40 AM: "End on her."; L, 8 Dec 1:10 PM, yes to "her whole face, eyes on the Fixer"]: Solenne's whole face over "How much?", still and level, her eyes on the Fixer and not on Rook, so the line stays unreadable. As built [L, 8 Dec 1:52 and 1:59 PM, cutscene thread]: not a full still but her portrait in the talk box, held before the black. Her face fully and clearly seen comes before any turn [L, 8 Dec 2:01 PM: "fully show her face and none of the Fixer"]; her figure on the map turns to him. "Her mouth" alone was my staging and is only the fallback.
 - The mood of run 2 [L, 8 Dec 11:38 AM, on a worried crew line: "It doesn't match the runs vibe"]: the run is the crew at their happiest, rowdy and shouting over each other, because the fire is finally coming up. Worry and unease belong after the fire roars, not in the crew's lines during the run. (The reading of the mood is mine; the quote is Ladi's.)
 - The yard in run 2 [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]: nightshades stand at the edge of the yard's light, as at the camp, and leave before the
@@ -654,6 +670,8 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   the places are the build's draft for the maps thread. They go as Rook's thought shows. The build also
   corrected itself: in the ending as built the boy was already by the wagons from the end of the cheer; what
   was added is the walk in and the run.
+- **How an offspring eats [L, 24 Dec 11:19 PM]:** "so how the offspring eats is that it reflects whatever it is eating so in 3a, it should show a distorted reflection of the brazier and fire". My reading [D]: the warped reflection in the wet eye is the sign of feeding; the light it takes is kept in its lit back; a light it is not eating shows only as a small plain point in the eye; the eye never glows on its own and there is no mouth.
+- **Offspring size and eye [L, 24 Dec, as passed on by the yard film thread; I have not seen Ladi's message]:** no eyelid; three times a person's height; 1.5 times the height of a wagon. The film is bigger than the fight [L, 24 Dec 10:14 PM]: "I don't think Rook would logically be able to \"strike its back\" from the ground. Though we could embellish that fact a little... I think keeping the discrepancy is fine for now. We can even say it got a little smaller after Solenne's energy blast." The size difference between the yard film and runs 3 and 4 stays for now. The "smaller after the blast" reason is an idea, not a ruling, and no line changes.
 - **Nightshades [L, 2 Dec 2:53 PM].** What is left of a person whose light was taken: a blurred human outline.
   They want a body with no light in it, and the cold Rook feels is one trying to get in. Light snuffs them, which
   removes what is left of that person; "they are already dead" [L]. They never snuff light, they stop at a light's

@@ -8060,7 +8060,7 @@ export class World {
         g.add(lobe);
       });
     }
-    // Named islands that must be in view from here (the low one, east of Wick's spur): wide, flat and well below.
+    // Named islands round home: the low one far out on the eastern horizon, Kite Fell to the west (HS_FAR).
     for (const [i, f] of (shrine.far ?? []).entries()) {
       const isl = makeIsland({ rx: f.r, rz: f.r * 0.75, depth: f.r * 1.4, squareness: 2.2, seed: 91 + i, lobes: 0.4, spires: 2, grass: th.grass, soil: th.soil, rock: th.rock, segments: 72, rings: 22 });
       isl.position.set(f.x, -f.drop, f.y);
