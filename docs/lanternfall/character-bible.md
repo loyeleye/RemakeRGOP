@@ -39,7 +39,7 @@ wins, then the story bible, and this file gets fixed.
 **2. Physical and visual anchors** [Cast, approved]
 - A Black man, deep brown skin, dark brown eyes, lean and wiry, short black locs tied back. No glow.
 - Arc 1 Part 1: clean shaven; clean slate-blue lamplighter's coat over a charcoal band-collar shirt, brown belt and
-  boots; a rough wooden lodestone staff with a pale stone and a strip of blue cloth (Lumi's wrap).
+  boots; a rough wooden lodestone staff with a pale stone and a strip of blue cloth (Lumi's wrap). Staff length: 74% of Rook's height, about chest height on him and a little taller than Lumi (character dictionary, 27 Dec) [D, waiting for Ladi's yes on the number].
 - Arc 1 Part 2: the same coat torn and dusty, dust on one cheek, a small scratch on his forehead, clean shaven.
 - From Arc 2: short neat beard; long dark charcoal hooded coat, ash and mud on it.
 - The hook on his hip: Lumi's lantern hangs there at the crew's camp, until Outrider takes it from his hip
@@ -585,7 +585,7 @@ Claude's proposal.
 
 | Who | Thing | Where | Mark |
 |---|---|---|---|
-| Rook | lodestone staff | right hand, held low at his side, stone end up, the blue wrap under his hand; never on his back | Cast for Arc 2 on ("held low in his right hand"); D for Arc 1, whose sheets name no hand |
+| Rook | lodestone staff, 74% of his height (chest height; a little taller than Lumi) [D, waiting for Ladi] | right hand, held low at his side, stone end up, the blue wrap under his hand; never on his back | Cast for Arc 2 on ("held low in his right hand"); D for Arc 1, whose sheets name no hand |
 | Rook | Solenne's shard, runs 5 to 8 | closed left fist, at his side; raised in front of him when it must be seen | "in his fist" A; left D |
 | Rook | Zohra's shuttered lantern, after run 8 | hangs from the hook on his belt at the left hip; taken in the left hand by its top hook when he opens it | hip: L (the Rook still, "hand to the lantern on his hip"); left D |
 | Rook | brass cage lantern, Arc 2 on (must be drawn clearly unlike Lumi's round brass cage lantern; cutscene thread's note, 6 Dec) | left hand, held low by its hook | Cast, approved |

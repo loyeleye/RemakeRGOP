@@ -3901,3 +3901,6 @@ Ladi (wreck film thread, 7:27 PM): "he looks a bit smaller than Lumi doesn't he?
 
 ## 26 Dec 2026, 7:45 PM: heights settled [L]
 On the wreck thread's cards: Solenne 98% of Rook ("Nearly eye to eye with Rook"); old Hesta 86%, as filmed. Fen and Lumi 70% ("The heights look good", 7:38 PM). Kes still waiting. Hesta short when old and tall at 16: Ladi's "she could have stopped growing"; my stoop-and-straighten idea for Arc 3 is a draft, unanswered. Added to the bible as "Heights beside Rook".
+
+## 26 Dec 2026, 7:55 PM: Rook's staff length [D, waiting for Ladi]
+Ladi (send-off thread, 7:51 PM): "I think we need to get the staff's height in the story bible as well. Is it as tall as Lumi, up to Rooks shoulders, etc?" The character dictionary has it at 74% of Rook: chest height on him, a little taller than Lumi (70%). Added to Rook's looks and the Carries table, marked as waiting for Ladi's yes. Nothing in the story conflicts. It fits Lumi carrying it for him in both hands (walk 3, the send-off), and no line asks it to reach a lamp or a shoulder.
