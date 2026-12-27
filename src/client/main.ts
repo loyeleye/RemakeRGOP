@@ -89,6 +89,7 @@ import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
+import { dreamEdge } from "./dream-edge.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, finishPlace, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
@@ -5736,6 +5737,7 @@ function dreamScene(p: Piece) {
     },
   });
   const v = el.querySelector("video")!;
+  dreamEdge(v);
   v.addEventListener("waiting", () => sound.holdBed(true));
   v.addEventListener("playing", () => sound.holdBed(false));
   requestAnimationFrame(() => el.classList.add("on"));

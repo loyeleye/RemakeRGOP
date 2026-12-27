@@ -1603,6 +1603,11 @@ canvas#board.picking { cursor: pointer; }
 /* A film inside a picture scene (the dream): under the scene's own ✕, framed on the middle, and 4:3 on a phone held upright, as its pictures are. */
 #gap-scene .film { position: absolute; z-index: 1; }
 #gap-scene .film video { object-position: 50% 50%; }
+/* The dream's white edge (client/dream-edge.ts), over the same box as its video. The shade under a caption waits until it has gone. */
+.film .film-edge { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.film.playing .film-edge { opacity: 1; }
+.film:has(.film-edge)::after { opacity: 0; }
+#gap-scene:has(.film-edge) .out { background: #000000a0; color: #f3e6d0; }
 #gap-scene .film .film-skip { right: max(64px, calc(env(safe-area-inset-right) + 64px)); }
 
 /* Face panels (client/face-panels.ts): the talk box as a comic panel and a caption. */
@@ -1611,7 +1616,7 @@ canvas#board.picking { cursor: pointer; }
 #dialog.paneled b { color: #f2c66b; font-size: 13px; letter-spacing: 0.14em; }
 #dialog.paneled p { font: italic 19px/1.35 Georgia, "Times New Roman", serif; }
 @media (pointer: fine) and (min-height: 560px) { #dialog.paneled { top: auto; bottom: 5vh; width: min(94vw, 860px); } }
-@media (orientation: portrait) { .film:not(.bare) video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } #gap-scene .film video { top: 50%; height: auto; aspect-ratio: 4 / 3; transform: translateY(-50%); } .film .film-face { bottom: 34vh; width: 46vw; } }
+@media (orientation: portrait) { .film:not(.bare) video { top: 12vh; height: 56vh; bottom: auto; object-position: 12% 50%; } .film .film-cap { bottom: 12vh; } #gap-scene .film video, #gap-scene .film .film-edge { top: 50%; height: auto; aspect-ratio: 4 / 3; transform: translateY(-50%); } .film .film-face { bottom: 34vh; width: 46vw; } }
 /* Coming up to the Kindling: Rook's head and both feet of the walk on a wide screen; on an upright phone, Rook, Lumi and the fire. */
 .film[data-film="kindling-open"] video { object-position: 31% 80%; }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-14%); } }
