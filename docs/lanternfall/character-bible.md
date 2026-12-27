@@ -255,6 +255,7 @@ fondness or grief unless the scene is meant to show that.
 - Tall, upright Filipina woman, warm brown skin, long straight sun-turned red-orange hair. Long black hooded cloak
   with a dark metal clasp, olive tunic with a pale gold edge, crossed leather straps, dark gloves. She gloves her
   light; taking a glove off means she is about to use it.
+  Look settled for now [L, 27 Dec 12:16 AM: "We'll keep it to hair only. I think this will work for now."]: reference pictures and rules in production/story/after-fight-film/solenne-sheet/README.md. New: a small gold sun clasp on the cloak [sheet]. Hair flicker [L, 12:12 to 12:17 AM]: her hair is usually reddish-orange and RARELY flickers to golden orange, like embers, hair only, never eyes or skin. "The first case it happens is when she's sizing him up": after the fight, one brief flicker on "No glow. So you're either dying, or you're worth something." (after-fight film shot 4) and none in the rest of that scene [L, 12:17 AM: "Yes that's what I meant"]. Never during the yard walk-in [D].
   Arms, from her sheet pictures (lf-solenne-hooded, lf-solenne-body) [Cast]: olive sleeve, a pale cloth wrap from
   elbow to wrist, the dark glove over it. Her gloves are brown [L, 6 Dec, 12:27 AM: "Solenne's glove is brown"]. No skin shows below her neck. The wrap is binding, part of her kit,
   never a dressing on a wound (she never shows a limit [L]; bandages are Hesta's mark). In prompts call it a
