@@ -209,13 +209,10 @@ export class KindlingEnding {
     add("out", Object.assign(document.createElement("div"), { className: "black" }));
     const title = document.createElement("div");
     title.className = "title-card";
-    title.innerHTML = `<div class="tc-sky"></div><div class="tc-shade"></div><h1 aria-label="Lanternfall"><span class="tc-plain">Lanternfall</span></h1><button class="big again">${hooks.againLabel ?? "Play again"}</button>`;
-    // The logo goes into the page itself, not in as a picture, so that its letters can light one after another.
-    // Until it is in (or if it never comes) the name stands there in the menu's lettering.
-    fetch("logo/title.svg")
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-      .then((svg) => (title.querySelector("h1")!.innerHTML = svg))
-      .catch(() => {});
+    // The name in the main menu's lettering, until there is an official logo to put here. Each letter lights by its distance from the middle, where the spark lands.
+    const name = "LANTERNFALL", mid = (name.length - 1) / 2;
+    const letters = [...name].map((c, i) => `<span aria-hidden="true" style="--d:${(Math.abs(i - mid) / mid).toFixed(2)}">${c}</span>`).join("");
+    title.innerHTML = `<div class="tc-sky"></div><div class="tc-shade"></div><h1 aria-label="Lanternfall">${letters}</h1><i class="tc-spark"></i><button class="big again">${hooks.againLabel ?? "Play again"}</button>`;
     // One button and no way out beside it (Ladi, 27 Dec: "Maybe just a continue?"): every piece after this has its own ✕.
     title.querySelector<HTMLButtonElement>(".again")!.onclick = () => hooks.playAgain();
     add("title", title);
@@ -395,7 +392,7 @@ export class KindlingEnding {
     this.once("eyeCut", t, E.eye + EYE_CUT, () => sound.eyeDroneOff());
     this.once("eye", t, E.eye + EYE_FIX, () => sound.eyeNote());
     op("out", t >= E.eye + EYE_CUT ? 1 : 0);
-    // The title card: black, a spark falls and lights the lantern, the light runs out through the letters, and the sky comes up (style.css).
+    // The title card: black, a spark falls into the name, its light runs out through the letters, and the sky comes up (style.css).
     op("title", t >= E.title ? 1 : 0);
     this.once("titleOn", t, E.title, () => {
       e.title!.classList.add("lit");
