@@ -1,0 +1,39 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { FILMS, type FilmLine } from "../src/engine/film.js";
+import { HELD2 } from "../src/client/part2.js";
+import { VOICE_LINES } from "../src/client/voice-lines.js";
+
+const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
+
+describe("the picture scenes shown as films", () => {
+  for (const id of ["wake", "glow"] as const) {
+    it(`${id}: its clip is in the game, as long as the film says, its captions in order and inside it`, () => {
+      const F = FILMS[id], file = `public/film/${F.src}.mp4`;
+      expect(existsSync(file)).toBe(true);
+      expect(Math.abs(seconds(file) - F.sec)).toBeLessThan(0.2);
+      expect(F.sound).toBe(true);
+      let last = 0;
+      for (const l of F.lines as FilmLine[]) {
+        expect(l.at).toBeGreaterThanOrEqual(last);
+        expect(l.until).toBeGreaterThan(l.at);
+        expect(l.until).toBeLessThanOrEqual(F.sec);
+        last = l.until!;
+      }
+    });
+  }
+
+  it("Part 2's wake plays its film, and keeps its pictures for when it can't", () => {
+    expect(HELD2["0"]!.film).toBe("wake");
+    expect(HELD2["0"]!.pictures.length).toBeGreaterThan(0);
+    expect(FILMS.wake.lines.map((l) => l.text)).toEqual(HELD2["0"]!.pictures.flatMap((p) => p.lines ?? []).map((l) => l.text));
+  });
+
+  it("Mabry's redone line plays from inside its joined file", () => {
+    const at = VOICE_LINES["Mabry|The fire's steady this morning. And your Lumi. Such a light in that child."]!;
+    const [file, range] = at.split("#t=");
+    const end = Number(range!.split(",")[1]);
+    expect(end).toBeLessThanOrEqual(seconds(`public/${file}`) + 0.01);
+  });
+});
