@@ -154,7 +154,8 @@ export interface EndingHooks {
   html(l: StoryLine): string;
   speak(l: StoryLine): void;
   playAgain(): void;
-  leave(): void;
+  /** The title is up: the run is over, whatever the player does next. */
+  titled?(): void;
   /** The title card's main button, if not "Play again" (Part 1's chain: "Continue"). */
   againLabel?: string;
 }
@@ -172,6 +173,7 @@ export class KindlingEnding {
   private eye: Eye | null = null;
   /** Takes down the clips in the two faces cards. */
   private films: (() => void)[] = [];
+  private embers = () => {};
   /** Fairy Ring's heart: one of the four tiers. */
   private heart = 1;
 
@@ -206,10 +208,16 @@ export class KindlingEnding {
     loadEye("story/eye/").then((eye) => (this.eye = eye)).catch(() => {});
     add("out", Object.assign(document.createElement("div"), { className: "black" }));
     const title = document.createElement("div");
-    title.className = "title";
-    title.innerHTML = `<h1>Lanternfall</h1><div class="btns"><button class="big again">${hooks.againLabel ?? "Play again"}</button><button class="ghost leave">Leave</button></div>`;
+    title.className = "title-card";
+    title.innerHTML = `<div class="tc-sky"></div><div class="tc-shade"></div><h1 aria-label="Lanternfall"><span class="tc-plain">Lanternfall</span></h1><button class="big again">${hooks.againLabel ?? "Play again"}</button>`;
+    // The logo goes into the page itself, not in as a picture, so that its letters can light one after another.
+    // Until it is in (or if it never comes) the name stands there in the menu's lettering.
+    fetch("logo/title.svg")
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((svg) => (title.querySelector("h1")!.innerHTML = svg))
+      .catch(() => {});
+    // One button and no way out beside it (Ladi, 27 Dec: "Maybe just a continue?"): every piece after this has its own ✕.
     title.querySelector<HTMLButtonElement>(".again")!.onclick = () => hooks.playAgain();
-    title.querySelector<HTMLButtonElement>(".leave")!.onclick = () => hooks.leave();
     add("title", title);
     this.caption = document.createElement("div");
     this.caption.className = "caption";
@@ -238,6 +246,7 @@ export class KindlingEnding {
     // Brightness follows the score: Fairy Ring's painting, and its light in the eye.
     this.els.ring!.style.filter = `brightness(${0.4 + 0.2 * skyTier(sky)}) saturate(${0.7 + 0.1 * skyTier(sky)})`;
     this.heart = 0.25 + 0.25 * skyTier(sky);
+    addEventListener("keydown", this.onEnter);
     document.body.appendChild(r);
     document.body.classList.add("in-ending");
     this.loop();
@@ -245,6 +254,11 @@ export class KindlingEnding {
 
   private onKey = (e: KeyboardEvent) => {
     if (!e.repeat && (e.key === " " || e.key === "Escape" || e.key === "Enter")) this.skipAt = performance.now();
+  };
+
+  /** Enter goes on from the title without tabbing to its button first, as on the main menu. */
+  private onEnter = (e: KeyboardEvent) => {
+    if (e.key === "Enter" && !e.repeat && document.activeElement === document.body && this.els.title!.classList.contains("ready")) this.hooks.playAgain();
   };
 
   /** Seconds into the ending. */
@@ -381,7 +395,12 @@ export class KindlingEnding {
     this.once("eyeCut", t, E.eye + EYE_CUT, () => sound.eyeDroneOff());
     this.once("eye", t, E.eye + EYE_FIX, () => sound.eyeNote());
     op("out", t >= E.eye + EYE_CUT ? 1 : 0);
-    op("title", ramp(t, E.title, E.title + 1.5));
+    // The title card: black, a spark falls and lights the lantern, the light runs out through the letters, and the sky comes up (style.css).
+    op("title", t >= E.title ? 1 : 0);
+    this.once("titleOn", t, E.title, () => {
+      e.title!.classList.add("lit");
+      this.embers = embers(e.title!.querySelector(".tc-shade")!);
+    });
     e.title!.classList.toggle("ready", t >= E.buttons);
     if (e.skip) op("skip", t > 1 && t < E.title - 1 ? 0.6 : 0);
     this.once("seen", t, E.title, () => {
@@ -390,6 +409,7 @@ export class KindlingEnding {
       } catch {
         /* private window */
       }
+      this.hooks.titled?.();
     });
   }
 
@@ -408,12 +428,49 @@ export class KindlingEnding {
   stop() {
     cancelAnimationFrame(this.raf);
     for (const off of this.films) off();
+    this.embers();
+    removeEventListener("keydown", this.onEnter);
     removeEventListener("keydown", this.onKey);
     sound.windOff(0.5);
     sound.eyeDroneOff(0.5);
     this.root.remove();
     document.body.classList.remove("in-ending");
   }
+}
+
+/** Sparks rising past the title, as over a brazier: a few dozen, slow, drifting. Nothing with reduced motion. Returns a stop. */
+function embers(el: HTMLElement): () => void {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  const cv = document.createElement("canvas");
+  el.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  if (!ctx) return () => cv.remove();
+  const bits = Array.from({ length: 44 }, () => ({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, v: 0.025 + Math.random() * 0.05, ph: Math.random() * Math.PI * 2 }));
+  let raf = 0, last = performance.now();
+  const frame = (now: number) => {
+    const dt = Math.min(0.1, (now - last) / 1000), k = Math.min(2, devicePixelRatio || 1);
+    last = now;
+    const w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k);
+    if (cv.width !== w || cv.height !== h) (cv.width = w), (cv.height = h);
+    ctx.clearRect(0, 0, w, h);
+    for (const b of bits) {
+      b.ph += dt;
+      b.y -= b.v * dt;
+      if (b.y < -0.02) (b.y = 1.02), (b.x = Math.random());
+      const x = (b.x + Math.sin(b.ph) * 0.008) * w, y = b.y * h;
+      // Born bright at the bottom, gone by the top.
+      const a = Math.min(1, b.y * 1.3) * (0.55 + 0.45 * Math.sin(b.ph * 3));
+      for (const [r, s] of [[4, 0.16], [1, 0.95]] as const) {
+        ctx.fillStyle = `rgba(255, ${r > 1 ? 150 : 214}, ${r > 1 ? 60 : 130}, ${(a * s).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, b.r * r * k, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => (cancelAnimationFrame(raf), cv.remove());
 }
 
 /**

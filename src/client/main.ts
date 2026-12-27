@@ -1934,7 +1934,8 @@ function renderStoryEnd() {
         html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(nameNow(l.who))}</b> ${lineHtml(l.text)}</span>`,
         speak: (l) => sound.speak(l.who, l.text, false),
         playAgain: () => (chainAt >= 0 ? chainOn() : link?.send({ t: "lobby" })),
-        leave: () => leave(),
+        // Run 1 is behind the player once the title is up: closing the page there comes back to the morning after, not to the run.
+        titled: () => chainAt >= 0 && chainBack === null && chainAt + 1 < chain.length && chainSave(chainAt + 1),
         ...(chainAt >= 0 ? { againLabel: "Continue" } : {}),
       });
     }

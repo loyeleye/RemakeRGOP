@@ -241,10 +241,54 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #ending .eye .pupil { position: absolute; left: 50%; top: 50%; width: 12vmin; height: 12vmin; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 30% 40%, #7fd3ff 0 2%, transparent 4%), radial-gradient(circle at 62% 35%, #9cf29a 0 2%, transparent 4%), radial-gradient(circle at 70% 62%, #ff7a6b 0 2%, transparent 4%), radial-gradient(circle at 38% 68%, #d6a8ff 0 2%, transparent 4%); opacity: 0.8; }
 #ending .glint .spark { position: absolute; left: calc(50% - 0.4vmin); top: calc(50% - 0.6vmin); width: 2.2vmin; height: 2.2vmin; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff3c4 0 20%, #ffb24a 45%, transparent 70%); opacity: var(--glint); box-shadow: 0 0 calc(3vmin * var(--glint)) #ffb24a; }
 #ending .glint .ph { left: auto; right: 12px; }
-#ending .title { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #000; }
-#ending .title h1 { margin: 0; font-size: clamp(40px, 9vw, 84px); letter-spacing: 0.06em; color: #ffe7a0; font-weight: 600; }
-#ending .title .btns { display: flex; flex-direction: column; gap: 10px; opacity: 0; transition: opacity 1s; pointer-events: none; }
-#ending .title.ready .btns { opacity: 1; pointer-events: auto; }
+/* The title card (ending.ts), in the main menu's look: a moving picture over the whole screen, the logo, and one lit choice.
+   Black at first. A spark falls (0 to 0.9 s) and lights the lantern, the light runs out through the letters by their
+   distance from it (--d, in logo/title.svg), and the islands' sky comes up behind. */
+#ending .title-card { background: #000; overflow: hidden; pointer-events: none; }
+#ending .title-card.lit { pointer-events: auto; }
+.title-card .tc-sky { position: absolute; inset: -4%; background: #0b0a26 url(story/kindling-sky.webp) center 30% / cover; opacity: 0; }
+.title-card .tc-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 58% at 50% 44%, #0a0718d9 0%, #0a0718a6 45%, #0a071833 78%, transparent), linear-gradient(0deg, #0a0718f2 4%, #0a0718a6 24%, transparent 48%); opacity: 0; }
+.title-card.lit .tc-shade { animation: tc-in 2s 1.5s both; }
+.title-card .tc-shade canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.title-card h1 { --h: min(66vh, 66vw); position: absolute; left: 50%; top: 45%; width: calc(var(--h) * 1.387); height: var(--h); margin: 0; translate: -50% -50%; font: 400 min(13vw, 90px) / 1 var(--f-display); letter-spacing: 0.08em; color: #f6e7c8; text-shadow: 0 0 30px rgba(255, 170, 70, 0.65), 0 2px 10px #000; }
+.title-card h1 svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.title-card .tc-plain { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; }
+.title-card.lit .tc-plain { animation: tc-in 1.2s 0.9s both; }
+.title-card .again.big { position: absolute; left: 50%; bottom: max(7vh, env(safe-area-inset-bottom) + 20px); translate: -50% 0; opacity: 0; pointer-events: none; transition: opacity 1s, filter 0.2s; }
+.title-card.ready .again.big { opacity: 1; pointer-events: auto; }
+.title-card .lf-letter, .title-card .lf-halo { opacity: 0; }
+.title-card .lf-hang { opacity: 0; }
+.title-card .lf-flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.title-card .lf-halo { transform-box: fill-box; transform-origin: center; }
+.title-card.lit .lf-spark { animation: tc-spark 0.9s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.title-card.lit .lf-hang { animation: tc-hang 1.25s linear both; }
+.title-card.lit .lf-halo { animation: tc-flare 1.4s 0.88s ease-out both, tc-breathe 3.4s 2.3s ease-in-out infinite; }
+.title-card.lit .lf-flame { animation: tc-flame 1.7s ease-in-out infinite; }
+.title-card.lit .lf-letter { animation: tc-in 0.5s calc(0.95s + var(--d) * 0.9s) ease-out both; }
+.title-card.lit .tc-sky { animation: tc-sky 2.4s 1.5s ease-out both, tc-drift 60s 1.5s ease-in-out infinite alternate; }
+@keyframes tc-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tc-sky { from { opacity: 0; } to { opacity: 0.9; } }
+@keyframes tc-drift { from { transform: scale(1); } to { transform: scale(1.12) translateY(-2.5%); } }
+@keyframes tc-spark { 0% { opacity: 0; transform: translateY(-1100px); } 12% { opacity: 1; } 96% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes tc-hang { 0% { opacity: 0; } 55%, 70% { opacity: 0.16; } 82%, 100% { opacity: 1; } }
+@keyframes tc-flare { 0% { opacity: 0; transform: scale(0.2); } 25% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0.9; transform: scale(1); } }
+@keyframes tc-breathe { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 1; transform: scale(1.07); } }
+@keyframes tc-flame { 0%, 100% { transform: none; } 30% { transform: scale(0.94, 1.05); } 60% { transform: scale(1.04, 0.95) skewX(2deg); } }
+/* Upright phones: the logo as wide as the screen allows. */
+@media (max-aspect-ratio: 1 / 1) {
+  .title-card h1 { --h: min(66vw, 60vh); top: 42%; }
+  .title-card .again.big { bottom: max(11vh, env(safe-area-inset-bottom) + 20px); }
+}
+/* A phone on its side: the button sits under the lantern, clear of it. */
+@media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
+  .title-card h1 { --h: 78vh; top: 42%; }
+  .title-card .again.big { bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-card.lit :is(.lf-spark, .lf-flame) { animation: none; }
+  .title-card.lit :is(.lf-halo, .lf-hang, .lf-letter) { animation: tc-in 1s both; }
+  .title-card.lit .tc-sky { animation: tc-sky 2s 0.6s both; }
+}
 #ending .caption { opacity: 1; inset: auto 16px 40px; margin: 0 auto; width: max-content; max-width: min(92vw, 560px); display: flex; gap: 10px; align-items: center; background: #120f1ce0; border: 1px solid #ffffff2a; border-radius: 14px; padding: 8px 14px 8px 8px; font-size: 17px; line-height: 1.3; animation: cap-in 0.25s ease-out; transition: opacity 0.6s; }
 #ending .caption[hidden], #ending .caption:empty { display: none; }
 #ending .caption.fade { opacity: 0; }
@@ -792,21 +836,21 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 /* ---------------------------------------------------------------- lantern-lit controls
  * Splash and lobby: no boxes or field outlines. Words glow like lamplight over the shrine,
  * the chosen one carries a small flame beneath it, and text fields are only a fading underline. */
-:where(.reel, .lineup-lobby, .items-dlg) button:where(:not(.card, .flame, .tile)) {
+:where(.reel, .lineup-lobby, .items-dlg, .title-card) button:where(:not(.card, .flame, .tile)) {
   background: none; border: 0; border-radius: 0; color: var(--ink); font-family: var(--f-display); font-weight: 400;
   letter-spacing: 0.08em; padding: 8px 12px; text-shadow: 0 2px 10px #000, 0 0 2px #000; transition: color 0.15s, text-shadow 0.15s;
 }
-:where(.reel, .lineup-lobby, .items-dlg) button:where(:not(.card, .flame, .tile)):is(:hover, :focus-visible):not(:disabled) {
+:where(.reel, .lineup-lobby, .items-dlg, .title-card) button:where(:not(.card, .flame, .tile)):is(:hover, :focus-visible):not(:disabled) {
   color: #ffe2b0; outline: none; text-shadow: 0 0 14px rgba(255, 170, 70, 0.95), 0 2px 10px #000;
 }
-:where(.reel, .lineup-lobby, .items-dlg) button.ghost { border: 0; color: var(--muted); font-family: var(--f-ui); letter-spacing: 0.04em; font-size: 16px; }
-:where(.reel, .lineup-lobby, .items-dlg) button.big {
+:where(.reel, .lineup-lobby, .items-dlg, .title-card) button.ghost { border: 0; color: var(--muted); font-family: var(--f-ui); letter-spacing: 0.04em; font-size: 16px; }
+:where(.reel, .lineup-lobby, .items-dlg, .title-card) button.big {
   width: auto; align-self: center; font-size: clamp(21px, 3vw, 27px); padding: 14px 28px; color: #fff3dc;
   background: radial-gradient(ellipse 55% 65% at center, rgba(255, 150, 50, 0.42), transparent 72%);
   text-shadow: 0 0 18px rgba(255, 160, 60, 0.95), 0 2px 8px #000;
 }
-:where(.reel, .lineup-lobby, .items-dlg) button.big::before, :where(.reel, .lineup-lobby, .items-dlg) button.big::after { content: "✦"; font-size: 0.55em; vertical-align: 0.3em; color: var(--accent); margin: 0 0.7em; }
-:where(.reel, .lineup-lobby, .items-dlg) button:disabled { opacity: 0.5; }
+:where(.reel, .lineup-lobby, .items-dlg, .title-card) button.big::before, :where(.reel, .lineup-lobby, .items-dlg, .title-card) button.big::after { content: "✦"; font-size: 0.55em; vertical-align: 0.3em; color: var(--accent); margin: 0 0.7em; }
+:where(.reel, .lineup-lobby, .items-dlg, .title-card) button:disabled { opacity: 0.5; }
 
 /* Text fields: a fading underline on the scene. */
 :where(.reel) input {
@@ -876,7 +920,7 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 .gcol.mine { background: radial-gradient(ellipse 70% 55% at 50% 60%, color-mix(in srgb, var(--gc) 16%, transparent), transparent 72%), radial-gradient(ellipse 85% 75% at 50% 55%, rgba(8, 6, 14, 0.6), transparent 78%); }
 .lineup-lobby::before { content: ""; position: fixed; inset: 0 0 auto; height: 90px; pointer-events: none; z-index: -1; background: linear-gradient(180deg, rgba(8, 6, 14, 0.6), transparent); }
 .gcol .gact button { text-shadow: 0 0 2px #000, 0 2px 10px #000, 0 0 18px rgba(8, 6, 14, 0.9); }
-:where(.reel, .lineup-lobby, .items-dlg) button.big { white-space: nowrap; }
+:where(.reel, .lineup-lobby, .items-dlg, .title-card) button.big { white-space: nowrap; }
 .gcol { background: radial-gradient(closest-side, rgba(8, 6, 14, 0.62), rgba(8, 6, 14, 0.3) 70%, transparent); }
 .gcol.mine { background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 16%, transparent), transparent), radial-gradient(closest-side, rgba(8, 6, 14, 0.62), rgba(8, 6, 14, 0.3) 70%, transparent); }
 .dock { background: none; }
