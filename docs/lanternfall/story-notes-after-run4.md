@@ -3918,3 +3918,6 @@ Ladi (yard film thread): "I don't think the bagging is necessary in the epilogue
 - How it plays now [D]: she watches a man in the order leader's clothes come toward her with her mother's walk. Her face carries it: fear first, then, before he speaks, recognition of the walk (the yard thread's idea, not approved). Then "Hey there little spark...". The walk is seen as well as heard.
 - Added to the bible as a tone rule, with Fen's burn scars ("No burn scars, ever" [L]) as the other example.
 - Open for Ladi: Arc 1 Part 3's caged "hooded children" wear glow-muffling hood cloth (part2-stills-concepts.md), cloaks rather than bags over the head. Asked whether the rule covers them.
+
+## 26 Dec 2026, 10:54 PM: the walk stays as filmed, and Rook's matches it [L]
+Ladi (yard film thread): "Actually as is could work as Rook walking up to the girl. He would have to get right up into the camera like she is doing here. Let's keep it." So Solenne's walk in yard shot 8 stays as filmed: straight toward the camera and right up into it, the hood level and no face. In the end-credits scene Rook walks up to her daughter the same way, from her point of view, right up into the lens. The step-and-freeze idea is dropped. My earlier note in this file that the quickening steps replace the mocks' "that pace never changes" holds only as far as the filmed walk quickens.
