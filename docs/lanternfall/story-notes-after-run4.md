@@ -3927,3 +3927,6 @@ Ladi, on the Offering thread's Lumi sheet (happy, stubborn, worried, crying, sho
 
 ## 26 Dec 2026, 11:32 PM: Lumi's look, darker, sheet locked [L]
 Ladi, 8:57 PM: "Lumi should read as darker than this. Look at her dream scene for her facial features". Lumi's reference sheet locked at 11:30 PM ("Looks good"): warm deep brown skin, brown eyes, royal blue ringlets, and the five held-in faces. Bible updated; this replaces "light brown skin" and the 22 Nov lighter-skin note.
+
+## 27 Dec 2026, 12:18 AM: Solenne's look settled; the hair flicker [L]
+After-fight film thread. Ladi: "Also is it possible to flicker her hair between reddish-orange and golden-orange (only sometimes)"; "We'll keep it to hair only. I think this will work for now."; "Also, the hair flicker is rare. The first case it happens is when she's sizing him up. Her hair is usually the reddish-orange."; and, to the after-fight thread placing it on "No glow. So you're either dying, or you're worth something." (shot 4), one brief flicker, none in the rest of the scene: "Yes that's what I meant". Sheet: production/story/after-fight-film/solenne-sheet/README.md (new: a gold sun clasp on the cloak). The earlier suggestion (when she uses her light or gets angry) is replaced. Added to the bible.
