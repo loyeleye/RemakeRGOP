@@ -48,6 +48,8 @@ export interface FilmHooks {
   /** How far into this speaker's voice it is (s), or null: their panel's mouth follows it. */
   voiceAt?: (who: string) => number | null;
   name?: (who: string) => string;
+  /** A film that ends on white: whether the board has drawn what comes after it. The white stays until then, 3 s at most. */
+  ready?: () => boolean;
   /** Put it inside this element, under what the element already has, in place of over the page. */
   into?: HTMLElement;
   /** One picture in a scene that keeps its own time and its own skip: no Skip button, no keys, and the last frame stays until it is taken down. */
@@ -140,7 +142,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     ticked = t;
     if (waited > FILM.wait * 1000 || t - put > FILM.wait * 3000) end(true);
   }, 100);
-  const down = () => {
+  const stop = () => {
     if (over) return;
     over = true;
     if (covers) covering--;
@@ -148,13 +150,26 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     cancelAnimationFrame(frame);
     window.removeEventListener("keydown", key, true);
     v.pause();
-    el.classList.remove("on");
     el.style.pointerEvents = "none";
-    window.setTimeout(() => (v.removeAttribute("src"), v.load(), el.remove()), FILM.fade * 1000 + 50);
+  };
+  let gone = false;
+  const down = () => {
+    if (gone) return;
+    gone = true;
+    stop();
+    const till = performance.now() + 3000;
+    const go = () => {
+      if (el.classList.contains("white") && o.ready && !o.ready() && performance.now() < till) return void requestAnimationFrame(go);
+      el.classList.remove("on");
+      window.setTimeout(() => (v.removeAttribute("src"), v.load(), el.remove()), FILM.fade * 1000 + 50);
+    };
+    go();
   };
   const end = (live: boolean) => {
     if (over) return;
-    down();
+    // One that ends on white stays up, white, until the room has gone on (filmWatch).
+    if (F.white && !live) stop(), el.classList.add("white");
+    else down();
     o.done(live);
   };
   const step = () => {
@@ -192,7 +207,7 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     if (!v.ended || said < F.lines.length || busy()) return;
     if (o.bare) return cancelAnimationFrame(frame);
     endedAt ||= performance.now();
-    if (performance.now() - endedAt > FILM.hold * 1000) end(false);
+    if (F.white || performance.now() - endedAt > FILM.hold * 1000) end(false);
   };
   const skipAsk = () => {
     if (!el.classList.contains("ask")) return void el.classList.add("ask");

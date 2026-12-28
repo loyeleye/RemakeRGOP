@@ -279,13 +279,13 @@ export class YardEnding {
   // ------------------------------------------------------------------ the beats
 
   /**
-   * The film is over: the board is where the film leaves it, and the white comes up as her light lands (`blinded`). With `live`
+   * The film is over, on its white: everyone is where run 3 has them, and his eyes open at once (Ladi, 28 Dec: "directly after the movie ends"). With `live`
    * it could not be shown, and the scene plays on the board from the same moment.
    */
-  filmed(live: boolean) {
-    if (!this.filming) return;
+  filmed(live: boolean): boolean {
+    if (!this.filming) return false;
     this.filming = this.film = false;
-    if (live) return;
+    if (live) return true;
     const Y = RUN2.end.yard, A = Y.gate.after, R3 = run3Starts(), g = this.game;
     this.it = { x: A.corner[0], y: A.corner[1], face: 0 };
     this.lantern = { at: R3.lantern };
@@ -296,10 +296,12 @@ export class YardEnding {
     this.herLight = OFFSPRING.her.full;
     this.gone = Object.values(this.ids);
     this.m.run = this.k;
-    // `after`'s clock, past its own cues (the hood, the leap): the next tick is the first after her light has landed.
+    // `after`'s clock, past its own cues (the hood, the leap, her light landing).
     Object.assign(this.ent, { e: 100, back: 0, whispered: true });
     Object.assign(this.aft, { hood: 0, jump: 0, land: 0, blast: 99 });
+    this.putDown(g.tick, 100);
     this.next("solenne");
+    return true;
   }
 
   tick() {
@@ -714,19 +716,7 @@ export class YardEnding {
       // Once the white is full the eye goes to where he will lie, unseen.
       if (h >= 2) (S.eye = R3.rook), (S.span = W.rookSpan);
       if (h < 1 + Math.max(2, this.T(W.fadeSec + W.holdSec))) return;
-      // Behind the white: run 3's places. Her light full with her hand up, it at her light's edge facing her, the boy behind her, Rook down.
-      S.placed = b;
-      this.her = new Walker(YARD_SOLENNE, g.board, [R3.solenne], 0);
-      this.boy = new Walker(YARD_BOY, g.board, [R3.boy], 0);
-      (it.x = R3.it[0]), (it.y = R3.it[1]), (it.face = Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
-      this.herLook = [it.x, it.y];
-      this.bar = null;
-      const rook = this.player(ROOK_ID), at = this.tile(R3.rook);
-      (rook.pos = pt(at.x, at.y)), (rook.prev = pt(at.x, at.y));
-      // Thrown back a step from the east, where the light came from.
-      this.thrown = { from: [R3.rook[0] + 1, R3.rook[1]], to: R3.rook, tick: vt, ticks: W.down };
-      (S.eye = R3.rook), (S.span = W.rookSpan), (S.lids = vt);
-      return;
+      return this.putDown(vt, b);
     }
     const n = b - S.placed;
     this.herLook = [it.x, it.y];
@@ -741,6 +731,23 @@ export class YardEnding {
     if (b === S.up + 1 && A.close) this.show("run2-close");
     if (b === S.up + 2) this.lines("help");
     if (b >= S.up + 2 + this.T(W.thoughtSec)) (this.herLight = -1), (this.herLook = null), (this.ent.done = true);
+  }
+
+  /** Behind the white everyone is put where run 3 has them, with Rook down, and his eyes open from this tick. */
+  private putDown(tick: number, b: number) {
+    const W = RUN2.end.yard.gate.after.white, S = this.aft, it = this.it!, g = this.game, R3 = run3Starts();
+    // Behind the white: run 3's places. Her light full with her hand up, it at her light's edge facing her, the boy behind her, Rook down.
+    S.placed = b;
+    this.her = new Walker(YARD_SOLENNE, g.board, [R3.solenne], 0);
+    this.boy = new Walker(YARD_BOY, g.board, [R3.boy], 0);
+    (it.x = R3.it[0]), (it.y = R3.it[1]), (it.face = Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
+    this.herLook = [it.x, it.y];
+    this.bar = null;
+    const rook = this.player(ROOK_ID), at = this.tile(R3.rook);
+    (rook.pos = pt(at.x, at.y)), (rook.prev = pt(at.x, at.y));
+    // Thrown back a step from the east, where the light came from.
+    this.thrown = { from: [R3.rook[0] + 1, R3.rook[1]], to: R3.rook, tick, ticks: W.down };
+    (S.eye = R3.rook), (S.span = W.rookSpan), (S.lids = tick);
   }
 
   /** The walk: the three who stayed slip out through the gate, and each is gone at the board's north edge. */

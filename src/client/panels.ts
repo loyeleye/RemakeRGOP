@@ -48,8 +48,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     // A shaped set: each picture keeps its own shape (so one fading out is never stretched to the next one's).
     const shape = (q as Panel).shape;
     if (shape) c.style.setProperty("--ar", `${shape[0] / shape[1]}`), c.style.setProperty("--tall", `${shape[2] * 100}vh`);
-    const live = (q as Panel).live;
-    if (live) {
+    for (const live of [(q as Panel).live ?? []].flat()) {
       // A living still: its light layer over it, pulsing and turning about its source (found under the picture's cover crop).
       const g = document.createElement("div");
       g.className = "live";
