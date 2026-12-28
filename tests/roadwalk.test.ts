@@ -100,7 +100,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
   });
   it("the dark is a wall: with the shard shut he stops where the fire's light ends; with it open he walks on", () => {
     const r = room();
-    r.it = null;
+    (r as unknown as { it: null }).it = null; // the offspring out of the way, to test the dark alone
     r.bot = (v) => ({ to: { x: 20, y: 50 }, shard: false });
     for (let i = 0; i < 60; i++) r.onTick();
     const y = r.botView().rook.y;
