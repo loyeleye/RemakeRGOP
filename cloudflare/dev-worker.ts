@@ -76,6 +76,12 @@ export default {
     }
     if (cookieOf(req, COOKIE) !== want) return locked();
     if (url.pathname === "/api/devnotes" && req.method === "POST") return saveNote(req, env);
+    // This is the debug site, so the testing tools (?debug, client/menus.ts) are on unless ?nodebug asks otherwise.
+    const page = url.pathname === "/" || url.pathname === "/full" || url.pathname === "/full/";
+    if (page && req.method === "GET" && !url.searchParams.has("debug") && !url.searchParams.has("nodebug")) {
+      url.searchParams.set("debug", "");
+      return Response.redirect(url.toString(), 302);
+    }
     return (live as ExportedHandler<LiveEnv>).fetch!(req as never, env, ctx) as Promise<Response>;
   },
 };
