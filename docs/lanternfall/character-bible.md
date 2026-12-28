@@ -120,7 +120,7 @@ wins, then the story bible, and this file gets fixed.
 **5. Continuity state: Canon and Forbids (end of Arc 1 Part 2)**
 - Body: scratch on the forehead, torn coat. No lasting injury.
 - Carries (where exactly: see the table "Carries"): his staff in his right hand; Solenne's shard in his closed
-  left fist for runs 5 to 8, and after run 8 in Zohra's shuttered lantern on his left hip. Lumi's lantern is lost
+  left fist for runs 5 to 8, and after run 8 in Zohra's shuttered lantern on his left hip. In pictures and films the shut fist leaks light [L, 28 Dec 1:47 PM, of the hub film's first two shots: "Hand 1 should be his fist with light emanating from it" / "Same with Hand 2"; and Zohra's "You're leaking light all down my street." [L]]. In play, covered still means dark. Lumi's lantern is lost
   and he believes it is gone [L].
 - Knows: the lift exists and is closed to everyday folk [L]; Solenne feels where her shard is; offspring can't see
   him; the order will pay to know where he is (the hook).
