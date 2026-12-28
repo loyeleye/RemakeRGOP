@@ -31,7 +31,7 @@ const ENDING_OLD = {
    *  around, blinks, and fixes on the islands (the low note), then cuts to black. */
   eye: 31,
   title: 44,
-  buttons: 46,
+  buttons: 47,
   /** Music: null keeps the old slow fade from the last bell (main.ts, SOUND.endMusicFade). */
   /** pieceAt: when music/kindling-ending's own 0 s plays, in seconds from the bell. Negative skips
    *  into the file, positive waits; for lining its swell up with the sky without re-exporting. */
@@ -57,7 +57,7 @@ const ENDING_TEST: typeof ENDING_OLD = {
   dark: 34.5,
   eye: 34.5,
   title: 47.5,
-  buttons: 49.5,
+  buttons: 50.5,
   music: { duck: 17.5, duckTo: 0.33, duckFor: 0.5, cut: 24, cutFor: 0.4, pieceAt: 0 },
 };
 
@@ -79,7 +79,7 @@ const ENDING_ORDER: typeof ENDING_OLD = {
   dark: 45.5,
   eye: 45.5,
   title: 58.5,
-  buttons: 60.5,
+  buttons: 61.5,
   music: { duck: 24, duckTo: 0.33, duckFor: 0.5, cut: 35, cutFor: 0.4, pieceAt: 0 },
 };
 
@@ -154,7 +154,8 @@ export interface EndingHooks {
   html(l: StoryLine): string;
   speak(l: StoryLine): void;
   playAgain(): void;
-  leave(): void;
+  /** The title is up: the run is over, whatever the player does next. */
+  titled?(): void;
   /** The title card's main button, if not "Play again" (Part 1's chain: "Continue"). */
   againLabel?: string;
 }
@@ -172,6 +173,8 @@ export class KindlingEnding {
   private eye: Eye | null = null;
   /** Takes down the clips in the two faces cards. */
   private films: (() => void)[] = [];
+  /** The title card's film: play() from black, stop() to take it down. */
+  private name: { play(): void; stop(): void };
   /** Fairy Ring's heart: one of the four tiers. */
   private heart = 1;
 
@@ -206,10 +209,11 @@ export class KindlingEnding {
     loadEye("story/eye/").then((eye) => (this.eye = eye)).catch(() => {});
     add("out", Object.assign(document.createElement("div"), { className: "black" }));
     const title = document.createElement("div");
-    title.className = "title";
-    title.innerHTML = `<h1>Lanternfall</h1><div class="btns"><button class="big again">${hooks.againLabel ?? "Play again"}</button><button class="ghost leave">Leave</button></div>`;
+    title.className = "title-card";
+    title.innerHTML = `<button class="big again">${hooks.againLabel ?? "Play again"}</button>`;
+    this.name = titleFilm(title);
+    // One button and no way out beside it (Ladi, 27 Dec: "Maybe just a continue?"): every piece after this has its own ✕.
     title.querySelector<HTMLButtonElement>(".again")!.onclick = () => hooks.playAgain();
-    title.querySelector<HTMLButtonElement>(".leave")!.onclick = () => hooks.leave();
     add("title", title);
     this.caption = document.createElement("div");
     this.caption.className = "caption";
@@ -238,6 +242,7 @@ export class KindlingEnding {
     // Brightness follows the score: Fairy Ring's painting, and its light in the eye.
     this.els.ring!.style.filter = `brightness(${0.4 + 0.2 * skyTier(sky)}) saturate(${0.7 + 0.1 * skyTier(sky)})`;
     this.heart = 0.25 + 0.25 * skyTier(sky);
+    addEventListener("keydown", this.onEnter);
     document.body.appendChild(r);
     document.body.classList.add("in-ending");
     this.loop();
@@ -245,6 +250,11 @@ export class KindlingEnding {
 
   private onKey = (e: KeyboardEvent) => {
     if (!e.repeat && (e.key === " " || e.key === "Escape" || e.key === "Enter")) this.skipAt = performance.now();
+  };
+
+  /** Enter goes on from the title without tabbing to its button first, as on the main menu. */
+  private onEnter = (e: KeyboardEvent) => {
+    if (e.key === "Enter" && !e.repeat && document.activeElement === document.body && this.els.title!.classList.contains("ready")) this.hooks.playAgain();
   };
 
   /** Seconds into the ending. */
@@ -381,7 +391,12 @@ export class KindlingEnding {
     this.once("eyeCut", t, E.eye + EYE_CUT, () => sound.eyeDroneOff());
     this.once("eye", t, E.eye + EYE_FIX, () => sound.eyeNote());
     op("out", t >= E.eye + EYE_CUT ? 1 : 0);
-    op("title", ramp(t, E.title, E.title + 1.5));
+    // The title card: black, the two flames catch, and their light brings up the name and the island over it (titleFilm).
+    op("title", t >= E.title ? 1 : 0);
+    this.once("titleOn", t, E.title, () => {
+      e.title!.classList.add("lit");
+      this.name.play();
+    });
     e.title!.classList.toggle("ready", t >= E.buttons);
     if (e.skip) op("skip", t > 1 && t < E.title - 1 ? 0.6 : 0);
     this.once("seen", t, E.title, () => {
@@ -390,6 +405,7 @@ export class KindlingEnding {
       } catch {
         /* private window */
       }
+      this.hooks.titled?.();
     });
   }
 
@@ -408,12 +424,72 @@ export class KindlingEnding {
   stop() {
     cancelAnimationFrame(this.raf);
     for (const off of this.films) off();
+    this.name.stop();
+    removeEventListener("keydown", this.onEnter);
     removeEventListener("keydown", this.onKey);
     sound.windOff(0.5);
     sound.eyeDroneOff(0.5);
     this.root.remove();
     document.body.classList.remove("in-ending");
   }
+}
+
+/**
+ * The official title, filmed in the game's own 3D (tools/title-film): the flames in the two A's catch and light the name,
+ * the water and the island floating over it (title-open, 3.5 s from black), then the light breathes in a loop that starts
+ * where the opening ends. Wide for computers, tall for phones. With reduced motion, or where the film can't play, its still
+ * comes up instead; the still's alt text is the name, so the title is there whatever fails.
+ */
+function titleFilm(card: HTMLElement): { play(): void; stop(): void } {
+  const tall = matchMedia("(max-aspect-ratio: 7 / 5)");
+  const file = (part: "open" | "loop" | "still") => `menu/title-${part}${tall.matches ? "-tall" : ""}.${part === "still" ? "webp" : "mp4"}`;
+  const h1 = document.createElement("h1");
+  const still = Object.assign(document.createElement("img"), { alt: "Lanternfall", src: file("still"), draggable: false });
+  h1.append(still);
+  card.prepend(h1);
+  const fallBack = () => card.classList.add("still");
+  let started = false, stopped = false;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const turn = () => (still.src = file("still"));
+    tall.addEventListener("change", turn);
+    return { play: fallBack, stop: () => tall.removeEventListener("change", turn) };
+  }
+  const film = (part: "open" | "loop") => {
+    const v = document.createElement("video");
+    Object.assign(v, { muted: true, playsInline: true, preload: "auto", loop: part === "loop", disablePictureInPicture: true, tabIndex: -1, src: file(part) });
+    v.setAttribute("aria-hidden", "true");
+    h1.append(v);
+    return v;
+  };
+  // The opening lies on top and is taken off once the loop under it is moving, so there is never a gap between them.
+  const loop = film("loop"), open = film("open");
+  const run = (v: HTMLVideoElement) => v.play().catch((e: Error) => stopped || e.name === "AbortError" || fallBack());
+  loop.onerror = () => started && fallBack();
+  loop.onplaying = () => (open.hidden = true);
+  const next = () => (loop.hidden = false, run(loop));
+  loop.hidden = true;
+  open.onended = next;
+  open.onerror = () => started && loop.paused && next();
+  // Turned on its side: the other shape, straight into the loop.
+  const turn = () => {
+    still.src = file("still");
+    loop.src = file("loop");
+    open.src = file("open");
+    if (started) open.hidden = true, next();
+  };
+  tall.addEventListener("change", turn);
+  return {
+    play() {
+      started = true;
+      if (open.error) next();
+      else run(open);
+    },
+    stop() {
+      stopped = true;
+      tall.removeEventListener("change", turn);
+      for (const v of [open, loop]) v.pause(), v.removeAttribute("src"), v.load();
+    },
+  };
 }
 
 /**
