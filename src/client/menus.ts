@@ -21,8 +21,10 @@ export function wantsTools(search: string): boolean {
 
 // How the page was opened, read once: a room or a story changes the address while it is on.
 const opened = typeof location === "undefined" ? { pathname: "/", search: "" } : { pathname: location.pathname, search: location.search };
-const full = isFullGame(opened);
-const tools = wantsTools(opened.search);
+// The dev artifact can't be opened with ?full or ?debug (its address is fixed), so its build is always the full game with the tools on.
+const devArtifact = typeof __DEV_NOTES_SINK__ !== "undefined" && __DEV_NOTES_SINK__ === "artifact";
+const full = devArtifact || isFullGame(opened);
+const tools = devArtifact || wantsTools(opened.search);
 
 /** The testing tools are on (?debug). */
 export function toolsOn(): boolean {

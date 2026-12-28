@@ -43,6 +43,17 @@ export const ROADWALK = {
    * He can't walk through its body.
    */
   it: { size: 5, slow: 0.55, fast: 0.9, see: 12, reach: 0.8, body: 2.2, turn: 0.6 },
+  /**
+   * The shard's price on the road (Ladi, 28 Dec 3:43 PM): an attention meter, on screen, fills while it is open (`fill` s from
+   * empty to full) and drains while it is shut (`drain` s). Past `warn` of the way (about 5 s open) she warns him, once until it
+   * has drained away again; full, she says they have drawn too much and walks on, which ends that site's wait early.
+   */
+  attention: { fill: 15, drain: 30, warn: 1 / 3 },
+  /**
+   * Her two lines for it: the story thread's drafts (28 Dec), not yet judged by Ladi, so shown as drafts and unvoiced. She doesn't
+   * turn for the first; at the second she walks at once, and the boy goes with her.
+   */
+  attentionLines: { warn: "Keep that open and the two at the yard will come for it.", full: "One of them has turned. We're leaving." },
 };
 
 /** The road's middle column and its half-width. */
@@ -59,6 +70,22 @@ export const SITES = [
   { id: "milestone", name: "The milestone", stop: [20, 33] as const, edge: [20, 36] as const },
   { id: "door", name: "The wreck with the broken door", stop: [20, 18] as const, edge: [20, 21] as const },
 ];
+/**
+ * The walk's bounds: the yard, the causeway (`ROAD_HALF` either side of the road's middle) and the sites' own ground. Out past
+ * them his open shard's light doesn't count as ground, only lights in the world do (the hard edges, Ladi 28 Dec).
+ */
+export const ROAD_HALF = 4;
+export const BOUNDS: readonly { x0: number; x1: number; y0: number; y1: number }[] = [
+  { x0: 8, x1: 32, y0: 61, y1: 79 },
+  { x0: 24, x1: 34, y0: 42, y1: 53 },
+  { x0: 6, x1: 15, y0: 29, y1: 37 },
+  { x0: 26, x1: 32, y0: 15, y1: 21 },
+];
+export function inBounds(p: { x: number; y: number }): boolean {
+  if (Math.abs(p.x - ROAD_X) <= ROAD_HALF && p.y < 61) return true;
+  return BOUNDS.some((b) => p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1);
+}
+
 /** Run 5's cold fire, at the road's end, and where she waits by it. */
 export const COLD = { at: [20, 6] as const, her: [23, 8] as const };
 /** Her way, stop to stop. */

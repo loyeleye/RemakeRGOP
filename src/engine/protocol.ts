@@ -391,7 +391,7 @@ export interface StoryView {
    * Part 2, the open walk from the yard to run 5 (server/roadwalk.ts; a rough version on a plain board): his shard, the
    * furthest site reached, who faces where, the losses so far, and the end (she has turned to him at the cold fire; `done`: on).
    */
-  roadwalk?: { shard: { shown: boolean }; site: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; done?: true } };
+  roadwalk?: { shard: { shown: boolean }; /** The attention meter, 0 to 1 (absent when the meter is off). */ attention?: number; site: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; done?: true } };
   /**
    * Part 2's border run (server/border.ts; sent beside `run1` and `dusk`): each post down the road (board tiles: where
    * its lamp hangs, its lit radius, 0 unlit, its banks of how many, `small` the scripted tiny flame), the newest lit

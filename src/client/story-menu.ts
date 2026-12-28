@@ -60,7 +60,7 @@ export function storyMenuOpen(): boolean {
 
 const homePart = () => (goOn(readSave())?.part ?? 1) - 1;
 /** Anything reached at all, so there is a chapter to select. */
-const begun = () => readSave().parts.some((p) => p.at >= 0 || p.done) || chaptersOpen(1) > 1 || chaptersOpen(2) > 1;
+const begun = () => toolsOn() || readSave().parts.some((p) => p.at >= 0 || p.done) || chaptersOpen(1) > 1 || chaptersOpen(2) > 1;
 
 function draw() {
   const now = readSave(), lamps = now.parts.map(lampOf), arc = Math.floor(sel / 3), open = sel < 2, part = (sel + 1) as Part, go = goOn(now);

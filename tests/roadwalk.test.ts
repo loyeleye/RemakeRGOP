@@ -109,4 +109,37 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < 60; i++) r.onTick();
     expect(r.botView().rook.y).toBeLessThan(52);
   });
+  it("the shard's price: the meter fills open, she warns at a third, and at full she walks on from the site at once", () => {
+    const said: string[] = [];
+    const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
+    r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
+    (r as unknown as { it: null }).it = null; // the yard's offspring out of the way, to test the meter alone
+    r.bot = () => ({ shard: false });
+    for (let i = 0; i < 100 && !r.state.waiting; i++) r.onTick();
+    expect(r.state.waiting).toBe(true);
+    // She waiting at the gate: he holds the shard open where he stands.
+    r.bot = () => ({ shard: true });
+    const R = ROADWALK.attention, ticks = (s: number) => Math.ceil((s * 1000) / 600);
+    for (let i = 0; i < ticks(R.fill * R.warn) + 1; i++) r.onTick();
+    expect(said).toContain(ROADWALK.attentionLines.warn);
+    expect(r.storyView().roadwalk!.attention).toBeGreaterThanOrEqual(R.warn);
+    const leg = r.state.leg;
+    for (let i = 0; i < ticks(R.fill) + 2 && !said.includes(ROADWALK.attentionLines.full); i++) r.onTick();
+    expect(said).toContain(ROADWALK.attentionLines.full);
+    r.onTick();
+    expect(r.state.leg).toBe(leg + 1);
+    expect(r.state.waiting).toBe(false);
+    // Shut, it drains.
+    r.bot = () => ({ shard: false });
+    for (let i = 0; i < 10; i++) r.onTick();
+    expect(r.storyView().roadwalk!.attention).toBeLessThan(1);
+  });
+
+  it("the hard edges: past the walk's bounds his open shard is no ground, only world lights", () => {
+    const r = room();
+    (r as unknown as { it: null }).it = null;
+    r.bot = (v) => (v.rook.y > 50 ? { to: { x: 20, y: 50 }, shard: true } : { to: { x: 2, y: 50 }, shard: true });
+    for (let i = 0; i < 120; i++) r.onTick();
+    expect(r.botView().rook.x).toBeGreaterThanOrEqual(20 - 4 - 1);
+  });
 });

@@ -14,7 +14,7 @@ import { Mover, pt, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
-import { COLD, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached } from "../engine/roadwalk.js";
+import { COLD, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -73,6 +73,10 @@ export class RoadWalkRoom {
   private snuffed: { tick: number; x: number; y: number } | null = null;
   private closing = -1;
   private tries = 0;
+  /** The attention meter (0 to 1), and whether her warning and her "too much" are spent until it drains away. */
+  private attention = 0;
+  private warned = false;
+  private toldFull = false;
   /** The furthest site he has reached: a loss there starts him at its edge. */
   private site = 0;
   /** Her: where she is (a fraction of a tile), the stop she is walking to, and the tick she walks on from the one she is at (-1: walking). */
@@ -175,6 +179,8 @@ export class RoadWalkRoom {
     // The offspring crouches over the gate's light, until he is out of the yard.
     this.it = at ? null : { x: IT_START[0], y: IT_START[1], face: -Math.PI / 2, after: "light", over: true };
     this.shard = R.shard.start > 0;
+    this.attention = 0;
+    this.warned = this.toldFull = false;
     this.warmth = R.warmth;
     this.shades = [];
     for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
@@ -208,6 +214,7 @@ export class RoadWalkRoom {
     g.step();
     this.body(before);
     this.dark(before);
+    this.attend();
     this.wakeAndSleep();
     this.walkHer();
     this.offspring();
@@ -288,17 +295,36 @@ export class RoadWalkRoom {
   }
 
   /**
-   * The dark is a wall: with the shard shut, a step onto ground no light reaches is taken back. If he is already in the dark
+   * The dark is a wall: with the shard shut, or past the walk's bounds, a step onto ground no world light reaches is taken back. If he is already in the dark
    * (a light went back to sleep, or a restart put him there), he may still step toward the nearest light.
    */
   private dark(before: Pt) {
     const me = this.rook();
-    if (!R.darkBlocks || this.shard || this.closing >= 0) return;
+    if (!R.darkBlocks || this.closing >= 0) return;
+    // The open shard lights his ground, inside the walk's bounds only: past them, only lights in the world count.
+    if (this.shard && inBounds(me.pos)) return;
     if (me.pos.x === before.x && me.pos.y === before.y) return;
     const now = this.darkness(me.pos);
     if (now <= 0 || now < this.darkness(before)) return;
     me.pos = before;
     if (me.action.kind === "walk") me.action = { kind: "idle" };
+  }
+
+  /** The shard's price: the meter fills open and drains shut; her warning past a third, and at full she walks on. */
+  private attend() {
+    const A = R.attention, per = TICK_MS / 1000;
+    this.attention = Math.max(0, Math.min(1, this.attention + (this.shard ? per / A.fill : -per / A.drain)));
+    if (this.attention <= 0) this.warned = this.toldFull = false;
+    if (this.shard && !this.warned && this.attention >= A.warn) {
+      this.warned = true;
+      this.lines.push({ who: "Solenne", text: R.attentionLines.warn, player: SOLENNE_ID, quiet: true, draft: true });
+    }
+    if (this.attention >= 1 && !this.toldFull) {
+      this.toldFull = true;
+      this.lines.push({ who: "Solenne", text: R.attentionLines.full, player: SOLENNE_ID, quiet: true, draft: true });
+      // She walks on now: the site's wait is over.
+      if (this.waitTill >= 0) this.waitTill = this.game.tick;
+    }
   }
 
   private pools(): { x: number; y: number; r: number }[] {
@@ -504,6 +530,7 @@ export class RoadWalkRoom {
   private roadView(): RoadView {
     return {
       shard: { shown: this.shard },
+      attention: Math.round(this.attention * 100) / 100,
       site: this.site,
       looks: this.looks(),
       tries: this.tries,
