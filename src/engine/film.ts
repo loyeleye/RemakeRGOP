@@ -67,13 +67,13 @@ export const FILMS = {
   dream: { src: "dream", sec: 33, lines: [{ at: 29.9, who: "Lumi", text: "You're late." }] },
   /**
    * Run 2's ending (server/run2-scene.ts), from the offspring's coming over the wall to Solenne's light: right after Rook's
-   * "The shadows have all disappeared...", and it ends on the white his eyes open from. The clip as Ladi approved it (25 Dec),
+   * "The shadows have all disappeared...", and it ends on the white his eyes open from. The clip as Ladi approved it (27 Dec, version 15),
    * all its sound and voices in it. Rook's thought (`seen`'s last) is not in it. tools/yard-cut.py makes it and prints where
    * each line starts.
    */
   yard: {
     src: "yard",
-    sec: 144.2,
+    sec: 143.2,
     sound: true,
     clear: 0.4,
     lines: [
@@ -81,13 +81,13 @@ export const FILMS = {
       yardLine(10.62, yard.seen[1]!),
       yardLine(16.12, yard.round[0]!),
       yardLine(25.51, yard.fail[0]!),
-      yardLine(31.27, yard.fail[1]!),
-      yardLine(37.57, yard.fail[2]!),
-      yardLine(42.37, yard.dark[0]!),
-      yardLine(47.23, yard.grab[0]!),
-      yardLine(50.28, yard.grab[1]!),
-      yardLine(74.47, RUN2_YARD.gate.whisper),
-      yardLine(120.64, yard.hood[0]!),
+      yardLine(31.19, yard.fail[1]!),
+      yardLine(37.48, yard.fail[2]!),
+      yardLine(42.28, yard.dark[0]!),
+      yardLine(47.15, yard.grab[0]!),
+      yardLine(50.2, yard.grab[1]!),
+      yardLine(68.64, RUN2_YARD.gate.whisper),
+      yardLine(120.98, yard.hood[0]!),
     ],
   },
   /**

@@ -447,9 +447,9 @@ export const PANELS = {
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    // In the yard film's look, as Ladi locked it (26 Dec). A living still: the light in her palm swells and settles on a 3 s
+    // In the yard film's look, as Ladi approved it (27 Dec, Solenne in the locked outfit). A living still: the light in her palm swells and settles on a 3 s
     // loop. The layer only adds light, so at its lowest the picture is exactly the one Ladi approved.
-    panels: [{ slot: "part2-yard-close-v5", hold: 3, shape: [1536, 864, 1], ph: "She stands between the boy and it.", live: { layer: "part2-yard-close-v5-rays", at: [850 / 1536, 392 / 864], sec: 3, low: 0, deg: 0 } }],
+    panels: [{ slot: "part2-yard-close-v6", hold: 3, shape: [1536, 864, 1], ph: "She stands between the boy and it.", live: { layer: "part2-yard-close-v5-rays", at: [850 / 1536, 392 / 864], sec: 3, low: 0, deg: 0 } }],
   },
   "run2-walk": {
     get fade() {

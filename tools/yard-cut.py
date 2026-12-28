@@ -3,9 +3,9 @@
 
     python3 tools/yard-cut.py <takes folder> [out.mp4]
 
-The takes folder (project files, sogni/lanternfall/production/story/yard-film/final-takes) holds one <shot>.mp4 for each shot
+The takes folder (project files, sogni/lanternfall/production/story/yard-film/final-takes-15) holds one <shot>.mp4 for each shot
 below, 24 frames a second with its own sound, and voices/ with the lines. Every join is a straight cut; the light that brings
-Solenne in is inside s08, and the shaking of the last shots inside s15b. The clip carries all its sound, the voices with it,
+Solenne in is inside s08 and their walk through the gate is s08b, and the shaking of the last shots inside s15b. The clip carries all its sound, the voices with it,
 as Ladi approved it, so the page only shows the captions: the script prints where each shot and each line starts, for the
 times in FILMS.yard. It ends on full white, where the board's own white takes over (RUN2.end.yard.gate.after.white).
 Keep it under 25 MiB, the most a file on Cloudflare Workers may have.
@@ -16,17 +16,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FPS, W, H = 24, 1344, 768
 # Shot, first and last second used, sound level, speed (under 1: slowed).
 SHOTS = [
-    ("s01", 0, 9.9, 1.5, 1), ("s02a", 0, 5, 1.2, 1), ("s03a", 0, 5.8, 1.2, 1), ("s03b", 0, 7.95, 1, 0.92), ("s04", 0.5, 7.8, 1.2, 1),
-    ("s05", 0, 8.9, 1.3, 0.8), ("s06", 0, 5.3, 1, 1), ("s07", 0, 8, 0.7, 1), ("s08", 0, 12.75, 1, 1), ("s09", 0, 7.9, 1.5, 1),
-    ("s09b", 0, 7.6, 1, 1), ("s10", 0, 6.9, 0.7, 1), ("s11", 0, 9.9, 1.2, 1), ("s11b", 0, 5.1, 1.2, 1), ("s12", 0.6, 5.2, 1.2, 1),
-    ("s13", 0.1, 4.5, 1.2, 1), ("s13s", 0, 5.1, 1, 1), ("s13z", 5.6, 7.7, 1.2, 1), ("s14", 0.3, 5, 1.2, 1), ("s15b", 0, 277 / 24, 1, 1),
+    ("s01", 0, 9.9, 1.5, 1), ("s02a", 0, 5, 1.2, 1), ("s03a", 0, 5.8, 1.2, 1), ("s03b", 0, 7.2, 1, 0.84), ("s04", 0.5, 7.8, 1.2, 1),
+    ("s05", 0, 8.9, 1.3, 0.8), ("s06", 0, 5.3, 1, 1), ("s07", 0, 8, 0.7, 1), ("s08", 0, 12.79, 1, 1), ("s08b", 0, 4.29, 1, 1), ("s09", 0, 3.8, 1.2, 1),
+    ("s09b", 0, 7.6, 1, 1), ("s10", 0, 6.9, 0.7, 1), ("s11", 0, 9.9, 1.2, 1), ("s11b", 0, 5.1, 1.2, 1), ("s12", 0.7, 5.5, 1.2, 1),
+    ("s13", 0.1, 4.5, 1.2, 1), ("s13s", 0, 5.1, 1, 1), ("s13z", 5.6, 7.7, 1.2, 1), ("s14", 0.3, 5, 1.2, 1), ("s15b", 0, 244 / 24, 1, 1),
 ]
 # Shots whose colour came out a little too bright or warm beside their neighbours (red, green, blue).
 GRADE = {"s13": (0.9, 0.91, 0.95), "s13z": (0.9, 0.91, 0.95), "s14": (0.9, 0.91, 0.95)}
 # A line's file in voices/, and when it starts in its shot (s; under 0: over the end of the shot before).
 VOICES = [
     ("s01", 2.2), ("s02a", 0.7), ("s03a", 1.2), ("s03b", 4.8), ("s04", 1.9), ("s05", 0.9), ("s05-2", 5.7), ("s06", -0.6), ("s06-2", 2.45),
-    ("s09", 0.6), ("s13s", 0.35),
+    ("s08-down-lads", 7.6), ("s13s", 0.35),
 ]
 # The white the film ends on is held so long.
 HOLD = 0.5
