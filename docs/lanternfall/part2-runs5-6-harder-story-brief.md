@@ -108,3 +108,8 @@ everything", run 6 "Bait, then strike". Both pass the bible check and were put t
 - **Run 6 retries:** a retry would start with her and Fen already in the hide and the sound at the exit within a
   couple of seconds, instead of replaying 25 to 30 s of lead-in.
 - **Her tide use in run 6** is her one pull over the water (her sweep), already built. Run 5 gets no help from her.
+
+## Ladi, 28 Dec 1:14 PM [L]
+"Run 5: no to pulling everything. We want mechanics we introduce to be consistent across the game and a pulling
+everything mechanic is not sustainable." So: no mechanic here that cannot hold on every later board. Run 5 needs a
+new idea from rules that are true everywhere (the current; dusk and the order of fetching). Run 6 is not ruled yet.
