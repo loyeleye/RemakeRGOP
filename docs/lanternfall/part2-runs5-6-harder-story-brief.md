@@ -71,3 +71,27 @@ not from a new power.
 A short proposal for each run that Ladi can judge: the one new thing the player has to think about, how a round is
 lost, and how often a careful first-time player should lose it. I will check it against the bible and write any
 thought or line it needs.
+
+## Added 12:50 PM: the elements, found (`/mnt/project-files/story/part2-between-runs.md`, 27 Nov, from line 544)
+No separate list of elemental puzzles turned up. This entry is the nearest thing, and it changes two points above.
+- **The shape Ladi set for these runs [L, 27 Nov 11:17 PM]:** "having some calm runs that focus on banking totals and
+  puzzles without hints rather than tension is a good change". And 11:18 PM: "These runs are the first where we can
+  really let go of the training wheels for the player and let them figure things out on their own." Today's ask is
+  the later word and wins where they differ, but they fit: harder by puzzles the player works out alone, with
+  failure that is real. Run 5 can stay calm in mood and still be losable. Run 6 already left calm on 1 Dec, when
+  the offspring was added.
+- **Elemental puzzles are allowed here, through Solenne [L, 27 Nov 11:18 PM]:** "because Solenne is with them we
+  can do elemental puzzles and at some point we can introduce her elemental abilities", with the worry "I don't
+  want to show that Solenne can do everything right away". My plan then, which Ladi called "That's good" (agreed in
+  outline, not locked): one element only in Part 2, tide; run 5 no help, water is an obstacle; run 6 one tide hold
+  from her at a pool he cannot get round in time, done without looking, glove back on; run 7 she is absent and it
+  is missed; runs 8 and 9 the lantern gives him the brief water hold. Tide is Lumi's element, so Rook watching it
+  in Solenne's hand is the feeling. This corrects "Elements" above: an element may come from her, once and forced,
+  not only from the board.
+- **Already known to the player:** the water law; a partner can pull a wisp a water light is holding [L, 23 Nov].
+- **Her impatience [L idea, 27 Nov 11:26 PM]:** a "..." when he pulls a light the long way round water. Built in
+  run 5. A harder run 5 should keep it.
+- **Fen's fire [L idea, same message]:** "use Fen's fire for a puzzle, such as lighting torches as a precursor to
+  the brazier". My view then: not in runs 5 or 6 (his last flare burned him and called an offspring, and Solenne
+  wants his hood shut), but in the optional camp 2 run, small and by his own choice. That is the run now called C
+  in `part2-pacing-after-run4-proposal.md`.
