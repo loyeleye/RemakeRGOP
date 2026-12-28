@@ -9,7 +9,7 @@ import { VOICE_LINES } from "../src/client/voice-lines.js";
 const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
 describe("the picture scenes shown as films", () => {
-  for (const id of ["wake", "glow", "after", "sendoff"] as const) {
+  for (const id of ["wake", "glow", "after", "sendoff", "offering"] as const) {
     it(`${id}: its clip is in the game, as long as the film says, its captions in order and inside it`, () => {
       const F = FILMS[id], file = `public/film/${F.src}.mp4`;
       expect(existsSync(file)).toBe(true);
@@ -38,13 +38,16 @@ describe("the picture scenes shown as films", () => {
     expect(FILMS.after.lines.map((l) => `${l.who}|${l.text}`)).toEqual(said);
   });
 
-  it("Part 1's send-off plays its film, with the pictures' own words in their order, and keeps the pictures", () => {
-    expect(HELD["8-9b"]!.film).toBe("sendoff");
-    expect(HELD["8-9b"]!.pictures.length).toBeGreaterThan(0);
-    const words = (l: { who: string; text: string }[]) => l.reduce<string[]>((o, x) => (o.at(-1)?.startsWith(`${x.who}|`) ? [...o.slice(0, -1), `${o.at(-1)} ${x.text}`] : [...o, `${x.who}|${x.text}`]), []);
-    const said = HELD["8-9b"]!.pictures.flatMap((p) => p.lines ?? []).map((l) => ({ who: l.who[0]!, text: l.text }));
-    expect(words(FILMS.sendoff.lines)).toEqual(words(said));
-  });
+  for (const [name, at, id] of [["send-off", "8-9b", "sendoff"], ["Offering", "11", "offering"]] as const) {
+    it(`Part 1's ${name} plays its film, with the pictures' own words in their order, and keeps the pictures`, () => {
+      expect(HELD[at]!.film).toBe(id);
+      expect(HELD[at]!.pictures.length).toBeGreaterThan(0);
+      // A long line may be split over several captions, so the words are compared joined up by speaker.
+      const words = (l: { who: string; text: string }[]) => l.reduce<string[]>((o, x) => (o.at(-1)?.startsWith(`${x.who}|`) ? [...o.slice(0, -1), `${o.at(-1)} ${x.text}`] : [...o, `${x.who}|${x.text}`]), []);
+      const said = HELD[at]!.pictures.flatMap((p) => p.lines ?? []).map((l) => ({ who: l.who[0]!, text: l.text }));
+      expect(words(FILMS[id].lines)).toEqual(words(said));
+    });
+  }
 
   it("Mabry's redone line plays from inside its joined file", () => {
     const at = VOICE_LINES["Mabry|The fire's steady this morning. And your Lumi. Such a light in that child."]!;

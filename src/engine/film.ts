@@ -163,6 +163,34 @@ export const FILMS = {
       { at: 59.92, until: 64.06, who: "Hesta", text: "Stay put, Sparkbug. Keep that lantern lit." },
     ],
   },
+  /**
+   * Part 1's end, the Offering (client/part1.ts HELD["11"], in place of its twenty-five pictures): the film thread's fifth cut,
+   * approved by Ladi on 27 Dec, all its sound and voices in it. Mouths stay closed while the voices play, as in the dream.
+   * Hesta's long line is one line in three captions.
+   */
+  offering: {
+    src: "offering",
+    sec: 135.2,
+    sound: true,
+    lines: [
+      { at: 9.3, until: 14.32, who: "The village", text: "The sun gave light, and light is owed." },
+      { at: 14.5, until: 22.01, who: "The village", text: "The bright were born to carry it. The rest were born to carry them." },
+      { at: 24.5, until: 25.5, who: "Rook", text: "Lumi!" },
+      { at: 36.6, until: 42.62, who: "The village", text: "What the dark asks for, we give with open hands." },
+      { at: 48.2, until: 50.93, who: "Rook", text: "Granny. That's Lumi out there." },
+      { at: 52.3, until: 55.07, who: "Hesta", text: "You were meant to come round with the boats." },
+      { at: 68.3, until: 71.59, who: "Rook", text: "They'll listen to you. Stop it. Granny, she's nine." },
+      { at: 73.5, until: 77.5, who: "Hesta", text: "I sent you the long way so you'd be spared this." },
+      { at: 77.55, until: 79.9, who: "Hesta", text: "I spared your life, Rook." },
+      { at: 80.1, until: 81.5, who: "Hesta", text: "Run along." },
+      { at: 84, until: 86.74, who: "Rook", text: "Then me. Put me out there." },
+      { at: 88.5, until: 91.84, who: "Hesta", text: "You? There's no light in you to give." },
+      { at: 94.8, until: 95.9, who: "Rook", text: "Please." },
+      { at: 98.3, until: 100.84, who: "Hesta", text: "You never did know when to stop, Rook." },
+      { at: 114.7, until: 115.8, who: "Lumi", text: "Dad!" },
+      { at: 125, until: 128.93, who: "The village", text: "No light goes out alone." },
+    ],
+  },
 } satisfies Record<string, Film>;
 
 export type FilmId = keyof typeof FILMS;
