@@ -44,3 +44,18 @@ a minute and a half with nothing to play.
 
 ## My order
 A first (it is the only one that breaks the gap), then C, then B1, then B2.
+
+## What it costs (gameplay thread, 28 Dec 10:43 AM, rough guesses from reading the game branch, nothing built)
+| Idea | Work | Notes |
+|---|---|---|
+| A | about a day | Run 4 still has its old after-fight board scene, switched off since 30 Nov, where she walks the boy to the north gate and he follows. It becomes free walking after the film. The film's last frame must hand over to their spots on the board |
+| B1 | half a day to a day | The day walk has no wisps or pulling now; the engine does both in the border run |
+| B2 | half a day once B1 is in | A real reach needs a pose Fen's figure may not have; otherwise he only steps toward the wisp |
+| C | two days or more | Camp 2 is a picture card, not a board, so the maps thread must make one. Any lines need voicing |
+
+A, B1 and B2 have no lines and need no voices. The day walk is built as designed (morning with the lift talk, the
+rise, the hamlet, dusk with the sign); only the road's climb is missing.
+
+**A's tap, corrected.** On the board the lantern still lies by the west wall at (-12, 7). In the film it is thrown
+out through the gap in the west wall into the flood channel about 20 tiles west [L idea, 25 Dec; staging D]. So in
+A the lantern is not on the board. The tap is the gap in the west wall, looking out toward the channel.
