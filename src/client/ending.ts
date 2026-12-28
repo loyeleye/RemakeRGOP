@@ -31,7 +31,7 @@ const ENDING_OLD = {
    *  around, blinks, and fixes on the islands (the low note), then cuts to black. */
   eye: 31,
   title: 44,
-  buttons: 46,
+  buttons: 47,
   /** Music: null keeps the old slow fade from the last bell (main.ts, SOUND.endMusicFade). */
   /** pieceAt: when music/kindling-ending's own 0 s plays, in seconds from the bell. Negative skips
    *  into the file, positive waits; for lining its swell up with the sky without re-exporting. */
@@ -57,7 +57,7 @@ const ENDING_TEST: typeof ENDING_OLD = {
   dark: 34.5,
   eye: 34.5,
   title: 47.5,
-  buttons: 49.5,
+  buttons: 50.5,
   music: { duck: 17.5, duckTo: 0.33, duckFor: 0.5, cut: 24, cutFor: 0.4, pieceAt: 0 },
 };
 
@@ -79,7 +79,7 @@ const ENDING_ORDER: typeof ENDING_OLD = {
   dark: 45.5,
   eye: 45.5,
   title: 58.5,
-  buttons: 60.5,
+  buttons: 61.5,
   music: { duck: 24, duckTo: 0.33, duckFor: 0.5, cut: 35, cutFor: 0.4, pieceAt: 0 },
 };
 
@@ -173,7 +173,8 @@ export class KindlingEnding {
   private eye: Eye | null = null;
   /** Takes down the clips in the two faces cards. */
   private films: (() => void)[] = [];
-  private embers = () => {};
+  /** The title card's film: play() from black, stop() to take it down. */
+  private name: { play(): void; stop(): void };
   /** Fairy Ring's heart: one of the four tiers. */
   private heart = 1;
 
@@ -209,10 +210,8 @@ export class KindlingEnding {
     add("out", Object.assign(document.createElement("div"), { className: "black" }));
     const title = document.createElement("div");
     title.className = "title-card";
-    // The name in the main menu's lettering, until there is an official logo to put here. Each letter lights by its distance from the middle, where the spark lands.
-    const name = "LANTERNFALL", mid = (name.length - 1) / 2;
-    const letters = [...name].map((c, i) => `<span aria-hidden="true" style="--d:${(Math.abs(i - mid) / mid).toFixed(2)}">${c}</span>`).join("");
-    title.innerHTML = `<div class="tc-sky"></div><div class="tc-shade"></div><h1 aria-label="Lanternfall">${letters}</h1><i class="tc-spark"></i><button class="big again">${hooks.againLabel ?? "Play again"}</button>`;
+    title.innerHTML = `<button class="big again">${hooks.againLabel ?? "Play again"}</button>`;
+    this.name = titleFilm(title);
     // One button and no way out beside it (Ladi, 27 Dec: "Maybe just a continue?"): every piece after this has its own ✕.
     title.querySelector<HTMLButtonElement>(".again")!.onclick = () => hooks.playAgain();
     add("title", title);
@@ -392,11 +391,11 @@ export class KindlingEnding {
     this.once("eyeCut", t, E.eye + EYE_CUT, () => sound.eyeDroneOff());
     this.once("eye", t, E.eye + EYE_FIX, () => sound.eyeNote());
     op("out", t >= E.eye + EYE_CUT ? 1 : 0);
-    // The title card: black, a spark falls into the name, its light runs out through the letters, and the sky comes up (style.css).
+    // The title card: black, the two flames catch, and their light brings up the name and the island over it (titleFilm).
     op("title", t >= E.title ? 1 : 0);
     this.once("titleOn", t, E.title, () => {
       e.title!.classList.add("lit");
-      this.embers = embers(e.title!.querySelector(".tc-shade")!);
+      this.name.play();
     });
     e.title!.classList.toggle("ready", t >= E.buttons);
     if (e.skip) op("skip", t > 1 && t < E.title - 1 ? 0.6 : 0);
@@ -425,7 +424,7 @@ export class KindlingEnding {
   stop() {
     cancelAnimationFrame(this.raf);
     for (const off of this.films) off();
-    this.embers();
+    this.name.stop();
     removeEventListener("keydown", this.onEnter);
     removeEventListener("keydown", this.onKey);
     sound.windOff(0.5);
@@ -435,39 +434,62 @@ export class KindlingEnding {
   }
 }
 
-/** Sparks rising past the title, as over a brazier: a few dozen, slow, drifting. Nothing with reduced motion. Returns a stop. */
-function embers(el: HTMLElement): () => void {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-  const cv = document.createElement("canvas");
-  el.appendChild(cv);
-  const ctx = cv.getContext("2d");
-  if (!ctx) return () => cv.remove();
-  const bits = Array.from({ length: 44 }, () => ({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, v: 0.025 + Math.random() * 0.05, ph: Math.random() * Math.PI * 2 }));
-  let raf = 0, last = performance.now();
-  const frame = (now: number) => {
-    const dt = Math.min(0.1, (now - last) / 1000), k = Math.min(2, devicePixelRatio || 1);
-    last = now;
-    const w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k);
-    if (cv.width !== w || cv.height !== h) (cv.width = w), (cv.height = h);
-    ctx.clearRect(0, 0, w, h);
-    for (const b of bits) {
-      b.ph += dt;
-      b.y -= b.v * dt;
-      if (b.y < -0.02) (b.y = 1.02), (b.x = Math.random());
-      const x = (b.x + Math.sin(b.ph) * 0.008) * w, y = b.y * h;
-      // Born bright at the bottom, gone by the top.
-      const a = Math.min(1, b.y * 1.3) * (0.55 + 0.45 * Math.sin(b.ph * 3));
-      for (const [r, s] of [[4, 0.16], [1, 0.95]] as const) {
-        ctx.fillStyle = `rgba(255, ${r > 1 ? 150 : 214}, ${r > 1 ? 60 : 130}, ${(a * s).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(x, y, b.r * r * k, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    raf = requestAnimationFrame(frame);
+/**
+ * The official title, filmed in the game's own 3D (tools/title-film): the flames in the two A's catch and light the name,
+ * the water and the island floating over it (title-open, 3.5 s from black), then the light breathes in a loop that starts
+ * where the opening ends. Wide for computers, tall for phones. With reduced motion, or where the film can't play, its still
+ * comes up instead; the still's alt text is the name, so the title is there whatever fails.
+ */
+function titleFilm(card: HTMLElement): { play(): void; stop(): void } {
+  const tall = matchMedia("(max-aspect-ratio: 7 / 5)");
+  const file = (part: "open" | "loop" | "still") => `menu/title-${part}${tall.matches ? "-tall" : ""}.${part === "still" ? "webp" : "mp4"}`;
+  const h1 = document.createElement("h1");
+  const still = Object.assign(document.createElement("img"), { alt: "Lanternfall", src: file("still"), draggable: false });
+  h1.append(still);
+  card.prepend(h1);
+  const fallBack = () => card.classList.add("still");
+  let started = false, stopped = false;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const turn = () => (still.src = file("still"));
+    tall.addEventListener("change", turn);
+    return { play: fallBack, stop: () => tall.removeEventListener("change", turn) };
+  }
+  const film = (part: "open" | "loop") => {
+    const v = document.createElement("video");
+    Object.assign(v, { muted: true, playsInline: true, preload: "auto", loop: part === "loop", disablePictureInPicture: true, tabIndex: -1, src: file(part) });
+    v.setAttribute("aria-hidden", "true");
+    h1.append(v);
+    return v;
   };
-  raf = requestAnimationFrame(frame);
-  return () => (cancelAnimationFrame(raf), cv.remove());
+  // The opening lies on top and is taken off once the loop under it is moving, so there is never a gap between them.
+  const loop = film("loop"), open = film("open");
+  const run = (v: HTMLVideoElement) => v.play().catch((e: Error) => stopped || e.name === "AbortError" || fallBack());
+  loop.onerror = () => started && fallBack();
+  loop.onplaying = () => (open.hidden = true);
+  const next = () => (loop.hidden = false, run(loop));
+  loop.hidden = true;
+  open.onended = next;
+  open.onerror = () => started && loop.paused && next();
+  // Turned on its side: the other shape, straight into the loop.
+  const turn = () => {
+    still.src = file("still");
+    loop.src = file("loop");
+    open.src = file("open");
+    if (started) open.hidden = true, next();
+  };
+  tall.addEventListener("change", turn);
+  return {
+    play() {
+      started = true;
+      if (open.error) next();
+      else run(open);
+    },
+    stop() {
+      stopped = true;
+      tall.removeEventListener("change", turn);
+      for (const v of [open, loop]) v.pause(), v.removeAttribute("src"), v.load();
+    },
+  };
 }
 
 /**
