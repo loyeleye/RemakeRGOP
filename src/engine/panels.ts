@@ -456,11 +456,11 @@ export const PANELS = {
       return RUN2_YARD.stills.fade;
     },
     // In the yard film's look (Solenne in the locked outfit). A living still with the film's light in her palm (Ladi, 28 Dec: "the same light emanating from
-    // her hand"): a glow that swells, broad beams, and fine ones turning the other way.
+    // her hand"): a glow that swells to near the film's brightness, broad beams with it ("should pulse brighter"), and fine ones turning the other way.
     panels: [{ slot: "part2-yard-close-v6", hold: 3, shape: [1536, 864, 1], ph: "She stands between the boy and it.", live: [
-      { layer: "part2-yard-close-v7-glow", at: [850 / 1536, 392 / 864], sec: 2.2, low: 0.5, deg: 0 },
-      { layer: "part2-yard-close-v7-rays", at: [850 / 1536, 392 / 864], sec: 3.7, low: 0.45, deg: 3 },
-      { layer: "part2-yard-close-v7-rays2", at: [850 / 1536, 392 / 864], sec: 2.9, low: 0.3, deg: -5 },
+      { layer: "part2-yard-close-v8-glow", at: [850 / 1536, 392 / 864], sec: 2.2, low: 0.3, deg: 0 },
+      { layer: "part2-yard-close-v8-rays", at: [850 / 1536, 392 / 864], sec: 2.2, low: 0.35, deg: 3 },
+      { layer: "part2-yard-close-v8-rays2", at: [850 / 1536, 392 / 864], sec: 2.9, low: 0.3, deg: -5 },
     ] }],
   },
   "run2-walk": {
