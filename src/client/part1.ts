@@ -189,6 +189,8 @@ export const HELD: Record<string, Held> = {
   // the story thread's draft. Only Hesta's two marked lines are voiced.
   "8-9b": {
     tag: "Pictures and most lines not seen by Ladi",
+    // The film of it, approved by Ladi (27 Dec); these pictures show only if it can't play.
+    film: "sendoff",
     fade: 0.6,
     lead: 0.5,
     line: 2.4,

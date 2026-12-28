@@ -2,13 +2,14 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FILMS, type FilmLine } from "../src/engine/film.js";
+import { HELD } from "../src/client/part1.js";
 import { HELD2 } from "../src/client/part2.js";
 import { VOICE_LINES } from "../src/client/voice-lines.js";
 
 const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
 describe("the picture scenes shown as films", () => {
-  for (const id of ["wake", "glow", "after"] as const) {
+  for (const id of ["wake", "glow", "after", "sendoff"] as const) {
     it(`${id}: its clip is in the game, as long as the film says, its captions in order and inside it`, () => {
       const F = FILMS[id], file = `public/film/${F.src}.mp4`;
       expect(existsSync(file)).toBe(true);
@@ -35,6 +36,14 @@ describe("the picture scenes shown as films", () => {
     expect(HELD2["4e"]!.pictures.length).toBeGreaterThan(0);
     const said = HELD2["4e"]!.pictures.flatMap((p) => p.lines ?? []).map((l) => `${l.who[0]}|${l.text}`);
     expect(FILMS.after.lines.map((l) => `${l.who}|${l.text}`)).toEqual(said);
+  });
+
+  it("Part 1's send-off plays its film, with the pictures' own words in their order, and keeps the pictures", () => {
+    expect(HELD["8-9b"]!.film).toBe("sendoff");
+    expect(HELD["8-9b"]!.pictures.length).toBeGreaterThan(0);
+    const words = (l: { who: string; text: string }[]) => l.reduce<string[]>((o, x) => (o.at(-1)?.startsWith(`${x.who}|`) ? [...o.slice(0, -1), `${o.at(-1)} ${x.text}`] : [...o, `${x.who}|${x.text}`]), []);
+    const said = HELD["8-9b"]!.pictures.flatMap((p) => p.lines ?? []).map((l) => ({ who: l.who[0]!, text: l.text }));
+    expect(words(FILMS.sendoff.lines)).toEqual(words(said));
   });
 
   it("Mabry's redone line plays from inside its joined file", () => {

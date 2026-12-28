@@ -137,6 +137,32 @@ export const FILMS = {
       { at: 51.1, until: 54.38, who: "Solenne", text: after.move },
     ],
   },
+  /**
+   * Part 1's send-off, before run 9 (client/part1.ts HELD["8-9b"], in place of its thirteen pictures): the film thread's fourth
+   * cut, approved by Ladi on 27 Dec ("send off is good to go into the game"), all its sound and voices in it. Hesta's long line
+   * is one line in four captions, as in the cut.
+   */
+  sendoff: {
+    src: "send-off",
+    sec: 73.5,
+    sound: true,
+    lines: [
+      { at: 9.75, until: 14.17, who: "Manu", text: "My mother won't get in a boat before the children do. Make her." },
+      { at: 14.25, until: 16.7, who: "Hesta", text: "The low one's going under, Rook." },
+      { at: 16.75, until: 18.4, who: "Hesta", text: "Get them onto their boats," },
+      { at: 18.45, until: 21.5, who: "Hesta", text: "and bring the boats home the long way round." },
+      { at: 21.55, until: 24.34, who: "Hesta", text: "Don't cut across open cloud in the dark." },
+      { at: 25.75, until: 27.9, who: "Kes", text: "Keep the island up till we're back, Captain." },
+      { at: 27.95, until: 29, who: "Lumi", text: "I will." },
+      { at: 30.95, until: 32.14, who: "Lumi", text: "Don't chip it." },
+      { at: 32.3, until: 35.69, who: "Rook", text: "Leave the last pane. We light it together, remember." },
+      { at: 39, until: 41.42, who: "Lumi", text: "Next Kindling. I know." },
+      { at: 43.25, until: 47.88, who: "Hesta", text: "He'll want something to steer home by, Sparkbug. Let me." },
+      { at: 49.25, until: 50.54, who: "Lumi", text: "Dad?" },
+      { at: 52.65, until: 53.71, who: "Rook", text: "Go on." },
+      { at: 59.92, until: 64.06, who: "Hesta", text: "Stay put, Sparkbug. Keep that lantern lit." },
+    ],
+  },
 } satisfies Record<string, Film>;
 
 export type FilmId = keyof typeof FILMS;
