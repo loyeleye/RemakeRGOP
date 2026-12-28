@@ -11023,7 +11023,7 @@ export class World {
     if (dk && !wy) {
       // (The border road's own materials take the dark, so the flat plane is not drawn there.)
       if (!this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === BORDER.shrine)), this.scene.add(this.waysideFx.all);
-      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 });
+      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 }, dk.it ? { it: { ...dk.it, after: null }, t: st.t, time, tick: st.snap.tick } : undefined);
       this.hemi.intensity = this.dayLight.hemi * (dk.sky ?? 0.5);
       this.sun.intensity = this.dayLight.sun * (dk.sky ?? 0.5) * 0.6;
     }
@@ -13775,6 +13775,8 @@ export class World {
       if (st.arrival) rig.root.visible = !st.arrival.gone?.includes(p.id);
       // The hub: whoever has left by the street door, or has not come in yet.
       if (st.hub) rig.root.visible = !st.hub.gone?.includes(p.id);
+      // The open walk: she and the boy walk dark, unseen out of every pool.
+      if (st.dusk?.gone) rig.root.visible = !st.dusk.gone.includes(p.id);
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
       if (p.hv && (p.hv.role === "picking" || p.hv.role === "choosing" || p.hv.role === "landing" || p.hv.role === "down" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
       if (car) {
@@ -14511,7 +14513,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     // Run 9: inside the patch her name is not seen either. His always is: it does nothing to him.
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
-    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
+    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.dusk?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     // Their name sits over their head wherever their feet are: up a hill, down in a hollow, or hanging from a lantern line.

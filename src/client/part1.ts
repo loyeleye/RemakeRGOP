@@ -27,6 +27,8 @@ export interface Piece {
   hub?: 1 | 2 | 3 | 4;
   /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): which stretch. */
   daywalk?: 1 | 2 | 3 | 4;
+  /** Part 2's open walk from the yard to run 5 (server/roadwalk.ts), a rough version on a plain board. */
+  roadwalk?: true;
   /** Part 2's run 2, the crew's brazier (server/run2.ts). */
   run2?: true;
   /** Part 2's run 1, the dark run (server/run1.ts). */

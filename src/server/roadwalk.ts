@@ -1,0 +1,570 @@
+// Arc 1 Part 2, the open walk from the yard to run 5 (engine/roadwalk.ts has the board and every dial). A rough first
+// version on a plain board, for Ladi to play the feel. Nothing here is ruled.
+//
+// Rook's shard is the only light that moves: shut, a little leaks through his fingers; open, it is his pool, which
+// keeps the nightshades off and wakes the pale lights asleep in the wrecks. A woken light lights a little ground round
+// it, can be pulled the way the runs pull (ordinary lights: with the shard shut too), and goes back to sleep where it
+// lies once he is well past it. Solenne and the boy walk dark, stop at each site for the boy, and walk on when her
+// patience runs out, whether he is with them or not: the hidden timer. The nightshades are the runs': in the dark they
+// come for him and take his warmth; at none the dark closes and he starts again at the edge of the last site.
+// In the yard, an ordinary light by the north gate draws the offspring across the way out. Shut, it can't see him; open,
+// he is the brightest thing it can see.
+
+import { Mover, pt, type Pt } from "../engine/board.js";
+import { Game, TICK_MS, type Guild } from "../engine/game.js";
+import { shrineById } from "../engine/maps.js";
+import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
+import { COLD, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached } from "../engine/roadwalk.js";
+import { cleanAction } from "./granny.js";
+import { realClock, type Clock } from "./room.js";
+import { storyRoomBase } from "../engine/story-view.js";
+
+const ROOK_ID = 1, SOLENNE_ID = 2, FEN_ID = 3;
+const R = ROADWALK;
+
+type XY = { x: number; y: number };
+type Run1 = NonNullable<StoryView["run1"]>;
+type RoadView = NonNullable<StoryView["roadwalk"]>;
+interface Shade {
+  id: number;
+  x: number;
+  y: number;
+  next: number;
+  on: boolean;
+  grip: number;
+  gone: number;
+}
+interface It {
+  x: number;
+  y: number;
+  face: number;
+  after: "rook" | "light" | "fire";
+  over: boolean;
+}
+
+/** What the bots see: enough to check that nothing jams. */
+export interface RoadBotView {
+  tick: number;
+  rook: XY;
+  shard: boolean;
+  her: XY;
+  site: number;
+  waiting: boolean;
+  it: XY | null;
+  gateLight: XY | null;
+  closing: boolean;
+  tries: number;
+  end: boolean;
+}
+
+export class RoadWalkRoom {
+  private send: ((m: ServerMsg) => void) | null = null;
+  private game!: Game;
+  private stop: (() => void) | null = null;
+  private lines: StoryLine[] = [];
+  private s = 1;
+  private shard = R.shard.start > 0;
+  /** Lights asleep where they lie (id to tile). A light that is away and not here has gone into the fire. */
+  private sleeping = new Map<number, Pt>();
+  private shades: Shade[] = [];
+  private nextShade = 0;
+  private warmth: number = R.warmth;
+  private marked = -1;
+  private snuffed: { tick: number; x: number; y: number } | null = null;
+  private closing = -1;
+  private tries = 0;
+  /** The furthest site he has reached: a loss there starts him at its edge. */
+  private site = 0;
+  /** Her: where she is (a fraction of a tile), the stop she is walking to, and the tick she walks on from the one she is at (-1: walking). */
+  private her: XY = { x: 0, y: 0 };
+  private leg = 0;
+  private waitTill = -1;
+  private dotsSaid = false;
+  /** The boy's trail: where she has stood, newest last; he walks `fenBack` tiles back along it. */
+  private trail: XY[] = [];
+  private it: It | null = null;
+  private field: Pt[] = [];
+  private end: { at: number; done?: true } | null = null;
+
+  /** Played as part of Part 2's chain: the end hands on to the next piece. */
+  chain = false;
+  /** The bots: answer each tick with an action and whether to turn the shard. */
+  bot: ((v: RoadBotView) => { to?: XY; pull?: number; shard?: boolean } | null) | null = null;
+  readonly run = "roadwalk";
+
+  constructor(
+    private clock: Clock = realClock,
+    private seed: () => number = () => Math.floor(Math.random() * 2 ** 31),
+  ) {}
+
+  connect(send: (m: ServerMsg) => void) {
+    return {
+      message: (raw: string) => {
+        let msg: ClientMsg;
+        try {
+          msg = JSON.parse(raw) as ClientMsg;
+        } catch {
+          return;
+        }
+        this.handle(msg, send);
+      },
+      close: () => {
+        this.send = null;
+        this.endClock();
+      },
+    };
+  }
+
+  private handle(msg: ClientMsg, send: (m: ServerMsg) => void) {
+    switch (msg.t) {
+      case "ping":
+        return send({ t: "pong", at: Number(msg.at) || 0 });
+      case "hello":
+        this.send = send;
+        send({ t: "welcome", you: ROOK_ID, token: "" });
+        this.start();
+        this.endClock();
+        this.stop = this.clock.every(TICK_MS, () => this.onTick());
+        return;
+      case "fight":
+        if (msg.shard && this.playing()) this.shard = !this.shard;
+        return;
+      case "act": {
+        if (!this.playing()) return;
+        if (msg.toggleRun || msg.toggleMode) this.game.command(ROOK_ID, { toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
+        const action = cleanAction(msg.action, this.game);
+        if (action) this.game.command(ROOK_ID, { action });
+        return;
+      }
+    }
+  }
+
+  /** From the top (no `again`), or again from the edge of the site he last reached. */
+  start(again = false) {
+    const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, { id: SOLENNE_ID, guild: 0 as Guild, name: "Solenne" }, { id: FEN_ID, guild: 0 as Guild, name: "The boy" }];
+    this.s = this.seed() || 1;
+    const shrine = shrineById(R.shrine);
+    this.game = new Game(shrine, roster, this.s + this.tries, [SLEEPERS.length + 1, 0], { roundTicks: 1e9 });
+    const g = this.game;
+    g.pullReach = R.pullReach;
+    // A light that goes into the yard's fire stays there.
+    g.respawnPause = 1e9;
+    for (const p of g.players) p.run = false;
+    // The gate's light, awake; the rest asleep where they lie.
+    this.sleeping.clear();
+    g.wisps.forEach((w, i) => {
+      const at = i === 0 ? GATE_LIGHT : SLEEPERS[i - 1]!;
+      w.pos = w.prev = pt(at[0], at[1]);
+      w.target = null;
+      w.holder = null;
+      if (i > 0) this.sleeping.set(w.id, w.pos), g.away.set(w.id, 1e9);
+    });
+    this.field = [];
+    const b = g.board;
+    for (let y = 0; y < YARD.y0; y++) for (let x = 0; x < b.width; x++) if (b.passable(pt(x, y), Mover.Walker)) this.field.push(pt(x, y));
+    const at = again && this.site > 0 ? SITES[this.site]! : null;
+    this.put(ROOK_ID, at ? at.edge : ROOK_START);
+    // Her: at the start going out by the gate; again, standing at the site's stop with the boy, her patience fresh.
+    const from = at ? at.stop : ([ROAD_X, YARD.y0 + 1] as const);
+    this.her = { x: from[0], y: from[1] };
+    this.leg = at ? this.site : 0;
+    this.waitTill = at ? g.tick + this.patience() : -1;
+    this.trail = [{ ...this.her }];
+    this.put(SOLENNE_ID, from);
+    this.put(FEN_ID, [from[0], from[1] + 2]);
+    // The offspring crouches over the gate's light, until he is out of the yard.
+    this.it = at ? null : { x: IT_START[0], y: IT_START[1], face: -Math.PI / 2, after: "light", over: true };
+    this.shard = R.shard.start > 0;
+    this.warmth = R.warmth;
+    this.shades = [];
+    for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
+    this.marked = -1;
+    this.snuffed = null;
+    this.closing = -1;
+    this.end = null;
+    this.broadcast();
+  }
+
+  private playing() {
+    return !!this.game && this.closing < 0 && !this.end;
+  }
+
+  onTick() {
+    const g = this.game;
+    if (!g || this.end?.done) return;
+    if (this.closing >= 0) {
+      g.tick++;
+      if ((g.tick - this.closing) * TICK_MS >= R.closeSec * 1000) (this.tries++, this.start(true));
+      else this.broadcast();
+      return;
+    }
+    if (this.end) {
+      g.tick++;
+      if (g.tick - this.end.at >= R.beat) this.end.done = true;
+      return this.broadcast();
+    }
+    this.drive();
+    const before = this.rook().pos;
+    g.step();
+    this.body(before);
+    this.wakeAndSleep();
+    this.walkHer();
+    this.offspring();
+    this.hunt();
+    this.site = Math.max(this.site, siteReached(this.rook().pos.y));
+    if (this.warmth <= 0) (this.closing = g.tick), (this.rook().action = { kind: "idle" });
+    const me = this.rook().pos;
+    if (Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
+    this.broadcast();
+  }
+
+  // ------------------------------------------------------------------ the bots
+
+  private drive() {
+    if (!this.bot) return;
+    const v = this.botView(), a = this.bot(v);
+    if (!a) return;
+    if (a.shard !== undefined && a.shard !== this.shard) this.shard = a.shard;
+    if (a.pull !== undefined) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull } });
+    else if (a.to) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
+  }
+
+  botView(): RoadBotView {
+    const g = this.game, gl = g.wisps[0]!;
+    return {
+      tick: g.tick,
+      rook: { ...this.rook().pos },
+      shard: this.shard,
+      her: { ...this.her },
+      site: this.site,
+      waiting: this.waitTill >= 0,
+      it: this.it ? { x: this.it.x, y: this.it.y } : null,
+      gateLight: g.away.has(gl.id) ? null : { ...gl.pos },
+      closing: this.closing >= 0,
+      tries: this.tries,
+      end: !!this.end,
+    };
+  }
+
+  // ------------------------------------------------------------------ light
+
+  private rook() {
+    return this.player(ROOK_ID);
+  }
+  private player(id: number) {
+    return this.game.players.find((p) => p.id === id)!;
+  }
+  private rand() {
+    this.s = (this.s * 48271) % 2147483647;
+    return this.s / 2147483647;
+  }
+  private put(id: number, at: readonly [number, number]) {
+    const p = this.player(id);
+    p.pos = p.prev = pt(at[0], at[1]);
+    p.action = { kind: "idle" };
+  }
+  private live() {
+    return this.game.wisps.filter((w) => !this.game.away.has(w.id));
+  }
+  private patience() {
+    const [a, b] = R.her.patience;
+    return a + Math.floor(this.rand() * (b - a + 1));
+  }
+
+  /** The lit ground: the yard's fire, his open pool, and round each woken light. His shut fist's leak lights only the ground at his feet. */
+  private inLight(p: XY, slack = 0) {
+    const me = this.rook().pos;
+    if (Math.hypot(p.x - MID.x, p.y - MID.y) <= R.fire + 0.5 + slack) return true;
+    if (this.shard && Math.hypot(p.x - me.x, p.y - me.y) <= R.shard.open + slack) return true;
+    return this.live().some((w) => Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= R.glow + slack);
+  }
+
+  private pools(): { x: number; y: number; r: number }[] {
+    const me = this.rook().pos, out = [{ x: MID.x, y: MID.y, r: R.fire }, { x: me.x, y: me.y, r: this.shard ? R.shard.open : R.shard.shut }];
+    for (const w of this.live()) if (out.length < 16) out.push({ x: w.pos.x, y: w.pos.y, r: R.glow });
+    return out;
+  }
+
+  /** His open pool wakes a sleeping light; a light he has left well behind him (along the road, north) goes back to sleep where it lies. */
+  private wakeAndSleep() {
+    const g = this.game, me = this.rook().pos;
+    for (const [id, at] of [...this.sleeping]) {
+      if (!this.shard || Math.hypot(at.x - me.x, at.y - me.y) > R.shard.open) continue;
+      const w = g.wisps[id]!;
+      g.away.delete(id);
+      w.pos = w.prev = at;
+      w.target = null;
+      w.holder = null;
+      this.sleeping.delete(id);
+    }
+    for (const w of this.live()) {
+      const held = w.holder !== null || w.target !== null || (me && this.rook().action.kind === "staff" && (this.rook().action as { wisp: number }).wisp === w.id);
+      if (held || w.pos.y - me.y <= R.sleepBehind) continue;
+      this.sleeping.set(w.id, w.pos);
+      g.away.set(w.id, 1e9);
+    }
+  }
+
+  // ------------------------------------------------------------------ her and the boy
+
+  /** She walks stop to stop, waits there for the boy for her patience, and walks on. The boy keeps behind her, and at a stop stands beside her. */
+  private walkHer() {
+    const g = this.game, H = R.her;
+    if (this.waitTill >= 0) {
+      if (g.tick < this.waitTill || this.leg >= HER_WAY.length - 1) return this.placeBoth();
+      this.waitTill = -1;
+      this.leg++;
+      // Walking on with him off the road: her "...", once.
+      if (!this.dotsSaid && Math.abs(this.rook().pos.x - ROAD_X) > H.offRoad) {
+        this.dotsSaid = true;
+        this.lines.push({ who: "Solenne", text: "...", player: SOLENNE_ID, thought: true, quiet: true });
+      }
+    }
+    const to = HER_WAY[this.leg]!, dx = to[0] - this.her.x, dy = to[1] - this.her.y, d = Math.hypot(dx, dy);
+    if (d <= H.pace) {
+      this.her = { x: to[0], y: to[1] };
+      this.waitTill = g.tick + this.patience();
+    } else this.her = { x: this.her.x + (dx / d) * H.pace, y: this.her.y + (dy / d) * H.pace };
+    const last = this.trail.at(-1)!;
+    if (Math.hypot(this.her.x - last.x, this.her.y - last.y) >= 0.5) this.trail.push({ ...this.her });
+    if (this.trail.length > 40) this.trail.shift();
+    this.placeBoth();
+  }
+
+  private placeBoth() {
+    this.place(SOLENNE_ID, this.her);
+    // Waiting, the boy stands at her side; walking, `fenBack` back along her trail.
+    let f: XY = { x: this.her.x - 1, y: this.her.y + 1 };
+    if (this.waitTill < 0) {
+      let left = R.her.fenBack;
+      for (let i = this.trail.length - 1; i > 0 && left > 0; i--) {
+        const a = this.trail[i]!, b = this.trail[i - 1]!, seg = Math.hypot(a.x - b.x, a.y - b.y);
+        if (seg >= left) {
+          f = { x: a.x + ((b.x - a.x) * left) / seg, y: a.y + ((b.y - a.y) * left) / seg };
+          left = 0;
+        } else (left -= seg), (f = b);
+      }
+    }
+    this.place(FEN_ID, f);
+  }
+
+  private place(id: number, at: XY) {
+    const p = this.player(id), to = pt(Math.round(at.x), Math.round(at.y));
+    if (this.game.players.some((q) => q.id !== id && q.pos.x === to.x && q.pos.y === to.y)) return;
+    p.prev = p.pos;
+    p.pos = to;
+  }
+
+  // ------------------------------------------------------------------ the offspring in the yard
+
+  /** He can't walk through it: a step into its body is taken back. */
+  private body(before: Pt) {
+    const it = this.it, me = this.rook();
+    if (!it || Math.hypot(me.pos.x - it.x, me.pos.y - it.y) > R.it.body) return;
+    me.pos = before;
+    if (me.action.kind === "walk") me.action = { kind: "idle" };
+  }
+
+  private offspring() {
+    const it = this.it, g = this.game, me = this.rook().pos, I = R.it;
+    if (!it) return;
+    // Once he is out by the gate it stays in the yard, and is no more of his.
+    if (me.y < YARD.y0 - 3) return void (this.it = null);
+    const dm = Math.hypot(me.x - it.x, me.y - it.y);
+    let goal: XY, speed = I.slow;
+    if (this.shard && dm <= I.see) (it.after = "rook"), (goal = me), (speed = I.fast);
+    else {
+      const food = this.live().filter((w) => w.pos.y > YARD.y0 && w.pos.y < YARD.y1).sort((a, b) => Math.hypot(a.pos.x - it.x, a.pos.y - it.y) - Math.hypot(b.pos.x - it.x, b.pos.y - it.y))[0];
+      if (food) (it.after = "light"), (goal = food.pos);
+      else (it.after = "fire"), (goal = { x: MID.x, y: MID.y + 3 });
+    }
+    const dx = goal.x - it.x, dy = goal.y - it.y, d = Math.hypot(dx, dy);
+    const want = Math.atan2(dy, dx);
+    let df = want - it.face;
+    while (df > Math.PI) df -= 2 * Math.PI;
+    while (df < -Math.PI) df += 2 * Math.PI;
+    if (d > 0.3) it.face += Math.max(-I.turn, Math.min(I.turn, df));
+    // It has him: open, and within its edge and reach.
+    if (it.after === "rook" && dm <= I.size / 2 + I.reach) {
+      this.closing = g.tick;
+      this.rook().action = { kind: "idle" };
+      return;
+    }
+    // Over its food it crouches, its body over the light; it keeps off the fire's own stones.
+    const stopAt = it.after === "rook" ? 0 : it.after === "light" ? 1.2 : 0.5;
+    it.over = d <= stopAt + 0.2;
+    if (d > stopAt && Math.abs(df) < 1.2) {
+      const k = Math.min(speed, d - stopAt);
+      const nx = it.x + (dx / d) * k, ny = it.y + (dy / d) * k;
+      // It stays inside the yard's walls.
+      it.x = Math.max(YARD.x0 + 3, Math.min(YARD.x1 - 3, nx));
+      it.y = Math.max(YARD.y0 + 2.5, Math.min(YARD.y1 - 3, ny));
+    }
+  }
+
+  // ------------------------------------------------------------------ the nightshades
+
+  private placeShade(): XY {
+    const me = this.rook().pos, S = R.shades;
+    for (let k = 0; k < 60; k++) {
+      const q = this.field[Math.floor(this.rand() * this.field.length)]!;
+      const d = Math.hypot(q.x - me.x, q.y - me.y);
+      if (d >= S.near && d <= S.far && !this.inLight(q, 1)) return { x: q.x, y: q.y };
+    }
+    const q = this.field[Math.floor(this.rand() * this.field.length)]!;
+    return { x: q.x, y: q.y };
+  }
+  private addShade(still: number) {
+    this.shades.push({ id: this.nextShade++, ...this.placeShade(), next: this.game.tick + still, on: false, grip: 0, gone: -1 });
+  }
+
+  private hunt() {
+    const g = this.game, S = R.shades, me = this.rook(), lit = this.inLight(me.pos);
+    for (const s of this.shades) {
+      if (s.gone >= 0) {
+        if (g.tick >= s.gone) Object.assign(s, this.placeShade(), { gone: -1, on: false, next: g.tick + 1 });
+        continue;
+      }
+      // Light came over where it stood (his pool opened on it, or a light woke by it): it is gone, and comes back off in the dark.
+      if (this.inLight(s, -0.5)) {
+        this.snuffed = { tick: g.tick, x: s.x, y: s.y };
+        (s.gone = g.tick + S.back), (s.on = false);
+        continue;
+      }
+      const dx = me.pos.x - s.x, dy = me.pos.y - s.y, d = Math.hypot(dx, dy);
+      if (!lit && d <= S.hold1) {
+        if (!s.on) (s.on = true), (s.grip = S.again), this.mark();
+        else if (--s.grip <= 0) (s.grip = S.again), this.mark();
+        continue;
+      }
+      if (d > S.free) s.on = false;
+      // Too far behind him to matter: it comes round again ahead of him.
+      if (d > S.far + 6) {
+        Object.assign(s, this.placeShade(), { on: false, next: g.tick + 2 });
+        continue;
+      }
+      if (g.tick < s.next) continue;
+      s.next = g.tick + S.hold[0] + Math.floor(this.rand() * (S.hold[1] - S.hold[0] + 1));
+      const step = Math.min(S.jump[0] + Math.floor(this.rand() * (S.jump[1] - S.jump[0] + 1)), Math.max(0, d - 0.9));
+      const a0 = Math.atan2(dy, dx);
+      for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]) {
+        let k = step, moved = false;
+        for (; k > 0.2; k -= 0.5) {
+          const nx = s.x + Math.cos(a0 + da) * k, ny = s.y + Math.sin(a0 + da) * k;
+          if (!this.inLight({ x: nx, y: ny }) && ny < YARD.y0) {
+            (s.x = nx), (s.y = ny), (moved = true);
+            break;
+          }
+        }
+        if (moved) break;
+      }
+    }
+  }
+
+  private mark() {
+    this.warmth = Math.max(0, this.warmth - 1);
+    this.marked = this.game.tick;
+  }
+
+  // ------------------------------------------------------------------ views
+
+  private looks(): RoadView["looks"] {
+    const me = this.rook(), fen = this.player(FEN_ID).pos;
+    const pulled = me.action.kind === "staff" ? this.game.wisps[me.action.wisp]?.pos : undefined;
+    // She watches the road ahead (at the end, him); the boy looks at whatever Rook is looking at (the light he is pulling, else Rook).
+    const herLook = this.end ? me.pos : { x: this.her.x, y: this.her.y - 6 };
+    return [
+      { id: SOLENNE_ID, ...herLook },
+      { id: FEN_ID, ...(pulled ?? (Math.hypot(me.pos.x - fen.x, me.pos.y - fen.y) > 0.5 ? me.pos : { x: fen.x, y: fen.y - 3 })) },
+    ];
+  }
+
+  private roadView(): RoadView {
+    return {
+      shard: { shown: this.shard },
+      site: this.site,
+      looks: this.looks(),
+      tries: this.tries,
+      ...(this.end ? { end: { at: this.end.at, ...(this.end.done ? { done: true as const } : {}) } } : {}),
+    };
+  }
+
+  run1View(): Run1 {
+    const me = this.rook().pos, up = this.shades.filter((s) => s.gone < 0);
+    return {
+      // The yard's fire, as the board's brazier: lit, its circle the yard's.
+      banks: 1,
+      of: 1,
+      lit: R.fire,
+      warmth: this.warmth,
+      of3: R.warmth,
+      dark: !this.inLight(me),
+      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
+      near: Math.min(99, ...up.map((s) => Math.hypot(s.x - me.x, s.y - me.y))),
+      ...(this.snuffed ? { snuffed: this.snuffed } : {}),
+      ...(this.marked >= 0 ? { marked: this.marked } : {}),
+      ...(this.closing >= 0 ? { closing: this.closing } : {}),
+      tries: this.tries,
+    };
+  }
+
+  private dusk(): NonNullable<StoryView["dusk"]> {
+    const pools = this.pools();
+    // They walk dark: out of every pool they are not seen.
+    const seen = (id: number) => {
+      const p = this.player(id).pos;
+      return pools.some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= q.r + 0.5);
+    };
+    const it = this.it;
+    return {
+      pools,
+      sky: R.sky,
+      gone: [SOLENNE_ID, FEN_ID].filter((id) => !seen(id)),
+      ...(it ? { it: { x: it.x, y: it.y, face: it.face, size: R.it.size, ...(it.over ? { eating: true as const } : {}) } } : {}),
+    };
+  }
+
+  storyView(): StoryView {
+    return { run: R.title, movement: 0, title: R.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1: this.run1View(), dusk: this.dusk(), roadwalk: this.roadView() };
+  }
+
+  view(): RoomView {
+    const g = this.game;
+    return {
+      code: "STORY",
+      ...storyRoomBase(),
+      phase: "playing",
+      host: ROOK_ID,
+      shrine: R.shrine,
+      teams: 2,
+      players: g.players.map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
+      countdown: 0,
+      lastScores: null,
+      roundTicks: g.roundTicks,
+      story: this.storyView(),
+    };
+  }
+
+  private broadcast() {
+    if (this.lines.length) this.send?.({ t: "say", lines: this.lines.splice(0) });
+    this.send?.({ t: "room", room: this.view() });
+    this.send?.({ t: "tick", snap: this.game.snapshot(), tickMs: TICK_MS });
+  }
+
+  private endClock() {
+    this.stop?.();
+    this.stop = null;
+  }
+
+  /** The debug page: start again; lose here; go straight to the end. */
+  debug(cmd: "restart" | "lose" | "win") {
+    if (cmd === "restart") (this.site = 0), (this.tries = 0), this.start();
+    else if (cmd === "lose") this.warmth = 0;
+    else this.put(ROOK_ID, [COLD.at[0], COLD.at[1] + 3]);
+  }
+
+  /** For tests: the state as it stands. */
+  get state() {
+    return { tick: this.game.tick, site: this.site, tries: this.tries, end: this.end, it: this.it, her: { ...this.her }, leg: this.leg, waiting: this.waitTill >= 0, sleeping: this.sleeping.size, warmth: this.warmth, closing: this.closing };
+  }
+}

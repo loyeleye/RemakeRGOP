@@ -362,7 +362,7 @@ export class WaysideFx {
    * StoryView.dusk (the border run, the wreck city): dark over everything but these pools (board tiles; the board's
    * half-size puts them in the world). Nothing else of the wayside fires is drawn.
    */
-  stepPools(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }) {
+  stepPools(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }, it?: { it: NonNullable<Wayside["it"]>; t: number; time: number; tick: number }) {
     const u = this.mat.uniforms;
     u.uHalf!.value = -99;
     u.uZoneMode!.value = 0;
@@ -371,7 +371,9 @@ export class WaysideFx {
       if (p) l.set(p.x + 0.5 - half.w, p.y + 0.5 - half.h, p.r);
       else l.set(0, 0, -1);
     });
-    if (this.it) this.it.root.visible = false;
+    // The open walk's yard: an offspring on the dark board, drawn as run 6's.
+    if (it) this.stepIt({ w: { it: it.it } as Wayside, half, t: it.t, time: it.time, tick: it.tick });
+    else if (this.it) this.it.root.visible = false;
     if (this.cone) this.cone.mesh.visible = this.cone.lens.visible = false;
     if (this.tear) this.tear.visible = false;
   }

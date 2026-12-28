@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
+import { COLD, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { shrineById } from "../src/engine/maps.js";
+import { Mover, pt } from "../src/engine/board.js";
+
+const room = (seed = 3) => {
+  const r = new RoadWalkRoom({ every: () => () => {} }, () => seed);
+  r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+  return r;
+};
+
+/**
+ * A plain stand-in: in the yard it stands south of the gate's light with the shard shut and pulls it, so the offspring follows the
+ * light toward the fire, then goes round it by the west and out the gate; on the road, the shard open, it walks stop to stop.
+ */
+function standIn(): (v: RoadBotView) => { to?: { x: number; y: number }; pull?: number; shard?: boolean } | null {
+  // The yard: stand off the gate's light to the south-east and pull it; the offspring follows it off the gate; round it by the south and west, and out.
+  const way = [{ x: 17, y: 68 }, { x: 17, y: 62 }, { x: 20, y: YARD.y0 - 2 }];
+  let step = 0, k = 0;
+  return (v) => {
+    if (v.closing || v.end) return null;
+    if (v.rook.y >= YARD.y0 - 1) {
+      const at = (x: number, y: number) => v.rook.x === x && v.rook.y === y;
+      if (step === 0) return at(24, 67) ? ((step = 1), { pull: 0, shard: false }) : { to: { x: 24, y: 67 }, shard: false };
+      if (step === 1) {
+        const l = v.gateLight;
+        if (l && Math.hypot(l.x - v.rook.x, l.y - v.rook.y) > 2) return { pull: 0, shard: false };
+        step = 2;
+        return { to: { x: 24, y: 68 }, shard: false };
+      }
+      if (step === 2) {
+        if (!v.it || v.it.x > 21.5) step = 3;
+        return null;
+      }
+      const w = way[k]!;
+      if (at(w.x, w.y) && k < way.length - 1) k++;
+      return { to: way[k]!, shard: false };
+    }
+    const next = SITES.find((s) => s.stop[1] < v.rook.y - 1);
+    return { to: next ? { x: next.stop[0], y: next.stop[1] } : { x: COLD.at[0], y: COLD.at[1] + 3 }, shard: true };
+  };
+}
+
+describe("the open walk from the yard to run 5 (rough)", () => {
+  it("the board: the yard's fire is the board's middle, the gate open, every spot on open ground", () => {
+    const sh = shrineById(ROADWALK.shrine), b = sh.board;
+    expect(ROADWALK_ROWS.every((r) => r.length === ROADWALK_ROWS[0]!.length)).toBe(true);
+    expect([b.center.x, b.center.y]).toEqual([MID.x, MID.y]);
+    const open = (x: number, y: number) => b.passable(pt(x, y), Mover.Walker);
+    for (let x = YARD.gate[0]; x <= YARD.gate[1]; x++) expect(open(x, YARD.y0)).toBe(true);
+    for (const at of [GATE_LIGHT, IT_START, ...SLEEPERS, ...SITES.map((s) => s.stop), ...SITES.map((s) => s.edge)]) expect(open(at[0], at[1]), `${at}`).toBe(true);
+  });
+
+  it("starts with the gate's light awake, the rest asleep, the shard shut, the offspring over the light", () => {
+    const r = room();
+    expect(r.state.sleeping).toBe(SLEEPERS.length);
+    expect(r.state.it?.after).toBe("light");
+    expect(r.storyView().roadwalk?.shard.shown).toBe(false);
+  });
+
+  it("she walks on from a stop without waiting for him: the hidden timer", () => {
+    const r = room();
+    for (let i = 0; i < 400; i++) r.onTick();
+    // He never moved; she has left the gate and the first site behind.
+    expect(r.state.leg).toBeGreaterThanOrEqual(2);
+    expect(r.state.end).toBeNull();
+  });
+
+  it("opening the shard by the offspring turns it on him, and it has him", () => {
+    const r = room();
+    r.bot = (v) => (v.rook.y > 67 ? { to: { x: 20, y: 67 }, shard: false } : { shard: true });
+    for (let i = 0; i < 120 && r.state.closing < 0; i++) r.onTick();
+    expect(r.state.closing).toBeGreaterThanOrEqual(0);
+  });
+
+  it("the stand-in gets out of the yard and down the road to the cold fire without jamming, on several seeds", () => {
+    for (const seed of [1, 2, 3, 5, 8]) {
+      const r = room(seed);
+      r.bot = standIn();
+      let t = 0;
+      for (; t < 1500 && !r.state.end; t++) r.onTick();
+      expect(r.state.end, `seed ${seed}: site ${r.state.site}, tries ${r.state.tries}`).not.toBeNull();
+      expect(r.state.site).toBe(SITES.length - 1);
+    }
+  });
+
+  it("losing his warmth on the road starts him again at the edge of the last site, she at its stop", () => {
+    const r = room();
+    r.bot = standIn();
+    for (let i = 0; i < 1500 && r.state.site < 2; i++) r.onTick();
+    expect(r.state.site).toBe(2);
+    r.bot = null;
+    r.debug("lose");
+    for (let i = 0; i < 10; i++) r.onTick();
+    expect(r.state.tries).toBe(1);
+    expect(r.state.her).toEqual({ x: SITES[2]!.stop[0], y: SITES[2]!.stop[1] });
+    expect(r.state.it).toBeNull();
+  });
+});

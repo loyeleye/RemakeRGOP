@@ -379,7 +379,19 @@ export interface StoryView {
    * nightshades and his warmth): dark lies over everything but the pools (board tiles, radius in tiles; 16 at most).
    * `sky`: the scene's light, as a share of the theme's day (0.5 if unset).
    */
-  dusk?: { pools: { x: number; y: number; r: number }[]; sky?: number };
+  dusk?: {
+    pools: { x: number; y: number; r: number }[];
+    sky?: number;
+    /** Who is out of every pool and not seen (the open walk: she and the boy walk dark). */
+    gone?: number[];
+    /** An offspring on the dark board (the open walk's yard): drawn with run 6's model. */
+    it?: { x: number; y: number; face: number; size: number; eating?: true };
+  };
+  /**
+   * Part 2, the open walk from the yard to run 5 (server/roadwalk.ts; a rough version on a plain board): his shard, the
+   * furthest site reached, who faces where, the losses so far, and the end (she has turned to him at the cold fire; `done`: on).
+   */
+  roadwalk?: { shard: { shown: boolean }; site: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; done?: true } };
   /**
    * Part 2's border run (server/border.ts; sent beside `run1` and `dusk`): each post down the road (board tiles: where
    * its lamp hangs, its lit radius, 0 unlit, its banks of how many, `small` the scripted tiny flame), the newest lit
