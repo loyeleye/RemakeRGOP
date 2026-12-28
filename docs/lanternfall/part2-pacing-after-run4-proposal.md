@@ -59,3 +59,15 @@ rise, the hamlet, dusk with the sign); only the road's climb is missing.
 **A's tap, corrected.** On the board the lantern still lies by the west wall at (-12, 7). In the film it is thrown
 out through the gap in the west wall into the flood channel about 20 tiles west [L idea, 25 Dec; staging D]. So in
 A the lantern is not on the board. The tap is the gap in the west wall, looking out toward the channel.
+
+## Ladi's answers, 28 Dec 12:30 PM [L]
+- **A: "Definitely A"**, and maybe "some simple gameplay to get out like a simple puzzle", "up for debate". My
+  puzzle [D]: a light by the north gate draws an offspring across the way out; Rook pulls that light into the
+  yard's fire, the offspring turns, the gate clears. No fail.
+- The three road pictures after it "probably need to be redone. They are pretty low quality", and could merge into
+  the film or the walk. My answer [D]: the depths into the film's pan to the lantern; the milestone as a tap on run
+  5's board; the dead camp as the one redone picture.
+- B1: not picked; Ladi asked its story purpose. B2: withdrawn (not fun). C: "Maybe"; needs a prototype of the
+  mark-ahead mechanic.
+- Bigger than all of these: runs 5 and 6 are too basic and too easy; "These runs should now be where players can
+  truly fail. Run 6 especially." See `story-notes-after-run4.md`, 28 Dec.
