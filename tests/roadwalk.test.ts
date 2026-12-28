@@ -35,7 +35,8 @@ function standIn(): (v: RoadBotView) => { to?: { x: number; y: number }; pull?: 
       }
       const w = way[k]!;
       if (at(w.x, w.y) && k < way.length - 1) k++;
-      return { to: way[k]!, shard: false };
+      // The dark is a wall: past the fire's reach at the gate, it opens the shard to step out.
+      return { to: way[k]!, shard: k === way.length - 1 && v.rook.y <= 61 };
     }
     const next = SITES.find((s) => s.stop[1] < v.rook.y - 1);
     return { to: next ? { x: next.stop[0], y: next.stop[1] } : { x: COLD.at[0], y: COLD.at[1] + 3 }, shard: true };
@@ -96,5 +97,16 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.state.tries).toBe(1);
     expect(r.state.her).toEqual({ x: SITES[2]!.stop[0], y: SITES[2]!.stop[1] });
     expect(r.state.it).toBeNull();
+  });
+  it("the dark is a wall: with the shard shut he stops where the fire's light ends; with it open he walks on", () => {
+    const r = room();
+    r.it = null;
+    r.bot = (v) => ({ to: { x: 20, y: 50 }, shard: false });
+    for (let i = 0; i < 60; i++) r.onTick();
+    const y = r.botView().rook.y;
+    expect(y).toBeGreaterThan(58);
+    r.bot = (v) => ({ to: { x: 20, y: 50 }, shard: true });
+    for (let i = 0; i < 60; i++) r.onTick();
+    expect(r.botView().rook.y).toBeLessThan(52);
   });
 });

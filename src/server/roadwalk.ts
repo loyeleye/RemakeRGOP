@@ -207,6 +207,7 @@ export class RoadWalkRoom {
     const before = this.rook().pos;
     g.step();
     this.body(before);
+    this.dark(before);
     this.wakeAndSleep();
     this.walkHer();
     this.offspring();
@@ -277,6 +278,27 @@ export class RoadWalkRoom {
     if (Math.hypot(p.x - MID.x, p.y - MID.y) <= R.fire + 0.5 + slack) return true;
     if (this.shard && Math.hypot(p.x - me.x, p.y - me.y) <= R.shard.open + slack) return true;
     return this.live().some((w) => Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= R.glow + slack);
+  }
+
+  /** How far p is from lit ground, not counting his open shard (that pool goes with him): 0 or less is lit. */
+  private darkness(p: XY) {
+    let d = Math.hypot(p.x - MID.x, p.y - MID.y) - (R.fire + 0.5);
+    for (const w of this.live()) d = Math.min(d, Math.hypot(w.pos.x - p.x, w.pos.y - p.y) - R.glow);
+    return d;
+  }
+
+  /**
+   * The dark is a wall: with the shard shut, a step onto ground no light reaches is taken back. If he is already in the dark
+   * (a light went back to sleep, or a restart put him there), he may still step toward the nearest light.
+   */
+  private dark(before: Pt) {
+    const me = this.rook();
+    if (!R.darkBlocks || this.shard || this.closing >= 0) return;
+    if (me.pos.x === before.x && me.pos.y === before.y) return;
+    const now = this.darkness(me.pos);
+    if (now <= 0 || now < this.darkness(before)) return;
+    me.pos = before;
+    if (me.action.kind === "walk") me.action = { kind: "idle" };
   }
 
   private pools(): { x: number; y: number; r: number }[] {
