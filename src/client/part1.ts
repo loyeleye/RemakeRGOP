@@ -243,6 +243,8 @@ export const HELD: Record<string, Held> = {
   // be voiced on Gemini. Picture 24 is 23 with the light gone. The end of Part 1.
   "11": {
     // Ladi approved the lines on 24 Dec (film plan thread); the pictures are not approved yet.
+    // The film of it, approved by Ladi (27 Dec); these pictures show only if it can't play.
+    film: "offering",
     mark: "Pictures",
     tag: "Not yet approved by Ladi. Lines approved 24 Dec",
     shape: "four3",
