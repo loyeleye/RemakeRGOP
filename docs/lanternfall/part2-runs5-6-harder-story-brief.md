@@ -95,3 +95,16 @@ No separate list of elemental puzzles turned up. This entry is the nearest thing
   the brazier". My view then: not in runs 5 or 6 (his last flare burned him and called an offspring, and Solenne
   wants his hood shut), but in the optional camp 2 run, small and by his own choice. That is the run now called C
   in `part2-pacing-after-run4-proposal.md`.
+
+## Added 12:55 PM: the gameplay thread's proposals, and my check
+Its proposals are in `/mnt/project-files/part2-build/runs5-6-harder-proposal.md`: run 5 "Shown, it pulls
+everything", run 6 "Bait, then strike". Both pass the bible check and were put to Ladi at 12:52 PM. Not ruled.
+- **The yard gate puzzle stays simple.** Its light is an ordinary one, pulled with the shard covered [L, 5 Dec: "We
+  don't need to make the shard required to pull"]. The danger is the player's habit of opening the shard.
+- **One rule for strikes, for Ladi to judge [D]:** its back is open while its eye is busy (run 6: eating; Part 3:
+  her hold). Run 4 as built lets a strike from behind land at any time, and from round 2 the wound stays open, so
+  one rule would change run 4 a little (strikes only during her hold). That changes how run 4 feels, so it is
+  Ladi's call. The tell: the back plates open and glow while it eats or is held, dark when its head comes up.
+- **Run 6 retries:** a retry would start with her and Fen already in the hide and the sound at the exit within a
+  couple of seconds, instead of replaying 25 to 30 s of lead-in.
+- **Her tide use in run 6** is her one pull over the water (her sweep), already built. Run 5 gets no help from her.
