@@ -202,7 +202,7 @@ export function installDevNotes(hooks: DevNotesHooks) {
 #devnote .msg { flex: 1; font-size: 12px; opacity: 0.8; align-self: center; }
 #devnote .mic { min-width: 40px; }
 #devnote-bug { position: fixed; left: 8px; top: calc(56px + env(safe-area-inset-top)); z-index: 30; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #ffffff44; background: #0b0a10b0; font-size: 18px; line-height: 1; opacity: 0.75; }
-#devnote-skip { position: fixed; left: 8px; top: calc(100px + env(safe-area-inset-top)); z-index: 30; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #ffffff44; background: #0b0a10b0; font-size: 20px; line-height: 1; opacity: 0.75; }
+#devnote-skip { position: fixed; left: 8px; top: calc(100px + env(safe-area-inset-top)); z-index: 30; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #ffffff44; background: #0b0a10b0; font-size: 18px; line-height: 1; opacity: 0.75; }
 #devnote-skip.on { opacity: 1; border-color: #ffd27a; }
 #devnote-tools { position: fixed; left: 52px; top: calc(56px + env(safe-area-inset-top)); z-index: 31; width: min(560px, calc(100vw - 64px)); max-height: calc(100vh - 72px - env(safe-area-inset-top)); overflow: auto; background: #14121cf2; border: 1px solid #ffffff33; border-radius: 10px; padding: 8px 12px; box-shadow: 0 8px 30px #000a; }
 #devnote-tools > #progress { margin: 0; }
@@ -445,7 +445,7 @@ ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at t
     const skip = document.createElement("button");
     skip.id = "devnote-skip";
     skip.type = "button";
-    skip.textContent = "»";
+    skip.textContent = "🗺️";
     skip.title = "Debug menu: jump to a part of the story";
     skip.setAttribute("aria-label", "Debug menu");
     const shut = () => {
