@@ -10,6 +10,14 @@ import { TICK_MS } from "./game.js";
 import { RUN1 } from "./run1.js";
 import { RUN2_YARD } from "./run2-scene.js";
 
+export interface Live {
+  layer: string;
+  at: [number, number];
+  sec: number;
+  low: number;
+  deg: number;
+}
+
 export interface Panel {
   /** The picture: story/<slot>.webp. */
   slot: string;
@@ -19,8 +27,8 @@ export interface Panel {
   ph: string;
   /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled, or a draft with `draft` set (its mark shows). */
   line?: { who: string; text: string; draft?: true };
-  /** A living still: a light layer (story/<layer>.webp, the picture's own size) that pulses and turns a few degrees about `at` (a fraction of the picture), once every `sec`. */
-  live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number };
+  /** A living still: a light layer (story/<layer>.webp, the picture's own size) that pulses and turns a few degrees about `at` (a fraction of the picture), once every `sec`. More than one: each on its own clock, so the light never repeats itself. */
+  live?: Live | Live[];
   /**
    * Things to tap on the picture itself (a set that waits for a tap): a ring at `at` (a fraction of the picture), `r` its size
    * against the picture's height; each tap in turn plays the next group of lines as captions. A tap anywhere else goes on.
@@ -447,9 +455,13 @@ export const PANELS = {
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    // In the yard film's look, as Ladi approved it (27 Dec, Solenne in the locked outfit). A living still: the light in her palm swells and settles on a 3 s
-    // loop. The layer only adds light, so at its lowest the picture is exactly the one Ladi approved.
-    panels: [{ slot: "part2-yard-close-v6", hold: 3, shape: [1536, 864, 1], ph: "She stands between the boy and it.", live: { layer: "part2-yard-close-v5-rays", at: [850 / 1536, 392 / 864], sec: 3, low: 0, deg: 0 } }],
+    // In the yard film's look (Solenne in the locked outfit). A living still with the film's light in her palm (Ladi, 28 Dec: "the same light emanating from
+    // her hand"): a glow that swells, broad beams, and fine ones turning the other way.
+    panels: [{ slot: "part2-yard-close-v6", hold: 3, shape: [1536, 864, 1], ph: "She stands between the boy and it.", live: [
+      { layer: "part2-yard-close-v7-glow", at: [850 / 1536, 392 / 864], sec: 2.2, low: 0.5, deg: 0 },
+      { layer: "part2-yard-close-v7-rays", at: [850 / 1536, 392 / 864], sec: 3.7, low: 0.45, deg: 3 },
+      { layer: "part2-yard-close-v7-rays2", at: [850 / 1536, 392 / 864], sec: 2.9, low: 0.3, deg: -5 },
+    ] }],
   },
   "run2-walk": {
     get fade() {

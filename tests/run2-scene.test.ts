@@ -493,6 +493,7 @@ describe("Run 2's ending as a film (engine/film.ts \"yard\")", () => {
     const o = toFilm(4), said = o.lines.length, stills: string[] = [];
     o.link.message(JSON.stringify({ t: "on" }));
     expect(end(o.room).film).toBeUndefined();
+    const opening = { lids: end(o.room).lids !== undefined, its: rel(end(o.room).her!).join() === run3Starts().solenne.join() };
     let white = -1, lids = -1, n = 0;
     for (; !o.room.state.end?.done && n < 100; n++) {
       o.room.onTick();
@@ -502,9 +503,11 @@ describe("Run 2's ending as a film (engine/film.ts \"yard\")", () => {
       if (s.lids !== undefined && lids < 0) lids = n;
     }
     expect(o.room.state.end?.done).toBe(true);
-    // Nothing of the board shows between the film's white and its own.
-    expect(white).toBe(0);
-    expect(lids).toBeGreaterThan(white);
+    // His eyes open straight from the film's white: the room says so at once, and never puts up a white of its own.
+    expect(FILMS.yard.white).toBe(true);
+    expect(opening).toEqual({ lids: true, its: true });
+    expect(white).toBe(-1);
+    expect(lids).toBe(0);
     expect(stills).toEqual(["run2-close"]);
     expect(o.lines.slice(said).map((l) => l.text)).toEqual(Y.lines.help.map((l) => l.text));
     const s = end(o.room), R3 = run3Starts();
