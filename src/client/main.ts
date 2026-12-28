@@ -14,7 +14,7 @@ import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
 import { FILMS, type FilmId } from "../engine/film.js";
 import { panelFace } from "./face-panels.js";
-import { filmAhead, filmCovers, filmWatch, filmsOn } from "./film.js";
+import { filmAhead, filmCovers, filmPlay, filmWatch, filmsOn } from "./film.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, type StoryLine, type StoryView, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { LessonRoom } from "../server/lesson.js";
@@ -89,6 +89,7 @@ import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
+import { dreamEdge } from "./dream-edge.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, finishPlace, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
@@ -481,6 +482,7 @@ function run2Room() {
   const of = run2Lights(Number(new URLSearchParams(location.search).get("run2lights") ?? 16));
   PART2_MUSIC.run2.at = [0, Math.round((of * 5) / 16), Math.round((of * 11) / 16)];
   const r = new Run2Room();
+  r.film = filmsOn();
   // Its dials, the walk in's and the ending's with them (?p2=walkIn:0,end.scene:0,end.yard.<key>:<n>; auto:1 plays him).
   for (const [k, v] of applyP2("2", RUN2)) if (k === "auto") r.auto = v === "1";
   r.chain = chainAt >= 0 && chainBack === null;
@@ -1932,7 +1934,8 @@ function renderStoryEnd() {
         html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(nameNow(l.who))}</b> ${lineHtml(l.text)}</span>`,
         speak: (l) => sound.speak(l.who, l.text, false),
         playAgain: () => (chainAt >= 0 ? chainOn() : link?.send({ t: "lobby" })),
-        leave: () => leave(),
+        // Run 1 is behind the player once the title is up: closing the page there comes back to the morning after, not to the run.
+        titled: () => chainAt >= 0 && chainBack === null && chainAt + 1 < chain.length && chainSave(chainAt + 1),
         ...(chainAt >= 0 ? { againLabel: "Continue" } : {}),
       });
     }
@@ -2259,7 +2262,7 @@ function storyTickSound(s: GameSnapshot) {
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
   else if (st.camp) campSfx(hush ? undefined : st.camp), st.camp.day || st.camp.night2 || st.camp.teaser ? void 0 : campMusic(st.camp), campStill(st.camp.still), campFilm(st.camp.film), night2Watch(st.camp.night2);
   // Run 2: the crew's work song, and its last phrase with the cheer.
-  else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
+  else if (st.run2) run2Sfx(st.run2), run2Music(st.run2), campFilm(st.run2.scene?.end?.film);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // The wreck city (runs 7 to 9): run 1's dark and nightshades, and run 5's bell for the curfew.
@@ -4915,6 +4918,17 @@ function playPiece(i: number) {
   if (!p) return leave();
   // The camp's filmed welcome is fetched during the piece before it.
   if (chain[i + 1]?.camp === true) filmAhead("camp-welcome");
+  // The Kindling: its opening is fetched during the dream and plays between the two; the ending's faces are fetched during the run.
+  if (chainPart === 1 && chain[i + 1]?.run === 1) filmAhead("kindling-open");
+  if (chainPart === 1 && p.run === 1) {
+    filmAhead("kindling-faces-1"), filmAhead("kindling-faces-2");
+    if (chain[chainAt]?.scene === "dream" && filmsOn()) return kindlingOpen(i);
+  }
+  // The yard's film is fetched during run 2, which it ends.
+  if (p.run2) filmAhead("yard");
+  // A picture scene shown as its film (the glow test, Part 2's wake): fetched during the piece before it.
+  const nx = chain[i + 1], nxFilm = nx?.kind !== "card" ? undefined : nx.scene === "glow" ? ("glow" as const) : nx.scene === "held" ? heldFor(nx)?.film : undefined;
+  if (nxFilm) filmAhead(nxFilm);
   // And its voices, so none starts late over its picture.
   if (p.camp === true || chain[i + 1]?.camp === true) for (const l of FILMS["camp-welcome"].lines) sound.preloadClip(l.who, l.text);
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
@@ -4969,6 +4983,15 @@ function playPiece(i: number) {
 function chainFinish() {
   if (chainPart === 2) finishPlace2();
   else finishPlace();
+}
+
+/** After the dream, Rook and Lumi come up to the Kindling (film, no words), then run 1. Without the clip: straight to the run. */
+function kindlingOpen(i: number) {
+  chainAt = i;
+  chainSave(i);
+  // The menu would show through while the dream fades into the film.
+  $("home").style.visibility = "hidden";
+  filmPlay("kindling-open", { done: () => { if (chainAt === i && !link) playPiece(i); } });
 }
 
 /** On to the next piece. */
@@ -5398,7 +5421,7 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
 }
 
 /** The camp's filmed welcome (engine/film.ts), while the room waits for it. */
-const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow });
+const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), sound: (clip) => sound.playFilm(clip), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow });
 
 /** The fight's own sounds played once outside a fight (offspring-sfx.ts, loaded when first asked for). */
 const fightSounds = (names: string[]) => void import("./offspring-sfx.js").then((m) => names.forEach((n) => m.playFightSound(n))).catch(() => {});
@@ -5444,8 +5467,10 @@ function boyEdge(f: StoryView["fight"] | undefined, boy: { x: number; y: number 
   edgeEl.style.transform = `translate(${mx + dx * k}px, ${my + dy * k}px) translate(-50%, -50%) rotate(${Math.atan2(dy, dx)}rad)`;
 }
 
-function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
+function heldScene(p: Piece, over?: { H: Held; done: () => void }, stillsOnly?: true) {
   // `over`: these pictures held over a room that is still running (the second night's), which is told when they are done, in place of the chain going on.
+  // `stillsOnly`: the pictures, because the scene's film could not play.
+  if (!over && !stillsOnly && heldFor(p)?.film && filmsOn()) return sceneFilm(p, heldFor(p)!.film!, () => heldScene(p, undefined, true));
   const H = over?.H ?? heldFor(p)!, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = H.shape ? `morning ${H.shape}` : "morning";
@@ -5692,11 +5717,70 @@ function pastScene(p: Piece) {
 }
 
 /**
+ * A picture scene shown as its film (engine/film.ts): the clip carries all its sound, so only its captions come from here.
+ * If it can't play (`live`), `stills` plays the scene's pictures in its place.
+ */
+function sceneFilm(p: Piece, id: FilmId, stills: () => void) {
+  const el = document.createElement("div");
+  el.id = "gap-scene";
+  el.innerHTML = `<button class="ghost small out" aria-label="Leave">✕</button>`;
+  document.body.appendChild(el);
+  const here = () => chainAt === chainIdx(p.id);
+  const off = filmPlay(id, {
+    into: el,
+    sound: (clip) => sound.playFilm(clip),
+    name: nameNow,
+    done: (live) => {
+      if (!here()) return el.remove();
+      if (live) return el.remove(), stills();
+      chainOn();
+      window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
+    },
+  });
+  requestAnimationFrame(() => el.classList.add("on"));
+  el.querySelector<HTMLButtonElement>(".out")!.onclick = () => (off(), el.remove(), leave());
+}
+
+/**
+ * Before run 1, the dream as a film (FILMS.dream in engine/film.ts), its sound bed started on the film's first frame and held
+ * whenever the film has to wait. Where the film can't be shown, the eight pictures play instead.
+ */
+function dreamScene(p: Piece) {
+  if (!filmsOn()) return dreamStills(p);
+  const el = document.createElement("div");
+  el.id = "gap-scene";
+  el.innerHTML = `<button class="ghost small out" aria-label="Leave">✕</button>`;
+  document.body.appendChild(el);
+  const here = () => chainAt === chainIdx(p.id);
+  const off = filmPlay("dream", {
+    into: el,
+    start: () => sound.playBed(DREAM.bed),
+    speak: (who, text) => sound.speak(who, text),
+    hush: () => sound.dropVoices(),
+    talking: () => sound.voiceTalking(),
+    name: nameNow,
+    done: (live) => {
+      if (!here()) return el.remove();
+      sound.stopMusic(DREAM.fade + 0.3);
+      if (live) return el.remove(), dreamStills(p);
+      chainOn();
+      window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
+    },
+  });
+  const v = el.querySelector("video")!;
+  dreamEdge(v);
+  v.addEventListener("waiting", () => sound.holdBed(true));
+  v.addEventListener("playing", () => sound.holdBed(false));
+  requestAnimationFrame(() => el.classList.add("on"));
+  el.querySelector<HTMLButtonElement>(".out")!.onclick = () => (off(), sound.dropVoices(), sound.stopMusic(0.3), el.remove(), leave());
+}
+
+/**
  * Before run 1, the dream (DREAM in client/part1.ts): seven pictures cross-fading, the last going to
  * white, then a cut to Lumi over him with the game's first line, then run 1. All eight pictures locked
  * by Ladi (26 Nov), so no draft tag.
  */
-function dreamScene(p: Piece) {
+function dreamStills(p: Piece) {
   const D = DREAM, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = "morning four3";
@@ -5749,7 +5833,9 @@ function dreamScene(p: Piece) {
  * first two, then the silence, one clap from off frame, and out to run 6. Tagged: picture 5 and the
  * captions are not seen by Ladi.
  */
-function glowScene(p: Piece) {
+function glowScene(p: Piece, stillsOnly?: true) {
+  // The film of it (Ladi, 27 Dec: "This works"), with all its own sound; these pictures only if it can't play.
+  if (!stillsOnly && filmsOn()) return sceneFilm(p, "glow", () => glowScene(p, true));
   const G = GLOW, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = "morning wide";
@@ -6372,12 +6458,12 @@ resize();
  */
 const BEATS: { line: string; shrine: string; life?: ReelLifeKind; also?: string[] }[] = [
   { line: "Tap a wisp and your staff reels it home. Every spark you bank lights the brazier.", shrine: "sunwell-terrace" },
-  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play", also: ["crystal-spire", "blossom-garden"] },
+  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play", also: ["crystal-geode", "blossom-lawn"] },
   { line: "Hold a wisp on the glowing rim for two heartbeats, and it's yours for good.", shrine: "moss-hollow" },
   { line: "Run to cut them off. A wisp in flight belongs to whoever flung it.", shrine: "cascade-falls" },
   { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade", life: "offspring" },
-  { line: "Light a Fetcher, and lantern bugs fly your orbs home. One pull or push scatters them.", shrine: "fairy-ring", life: "bugs" },
-  { line: "Race the clock, chase a score, or be the last flame burning. Gather your guild.", shrine: "glacier" },
+  { line: "Light a Fetcher, and lantern bugs fly your orbs home. One pull or push scatters them.", shrine: "fairy-glade", life: "bugs" },
+  { line: "Race the clock, chase a score, or be the last flame burning. Gather your guild.", shrine: "glacier-floe" },
 ];
 const BEAT_MS = 7000;
 let beat = -1;

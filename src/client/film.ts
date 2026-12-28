@@ -37,6 +37,8 @@ export interface FilmHooks {
   done: (live: boolean) => void;
   /** The first real frame is up: a sound bed that must keep step with it starts here. */
   start?: () => void;
+  /** The clip carries its own sound (Film.sound) and is up: whoever has the mute button lets it be heard. */
+  sound?: (clip: HTMLVideoElement) => void;
   /** Called once each as the film passes its second. */
   marks?: { at: number; f: () => void }[];
   speak?: (who: string, text: string) => void;
@@ -48,6 +50,8 @@ export interface FilmHooks {
   name?: (who: string) => string;
   /** Put it inside this element, under what the element already has, in place of over the page. */
   into?: HTMLElement;
+  /** One picture in a scene that keeps its own time and its own skip: no Skip button, no keys, and the last frame stays until it is taken down. */
+  bare?: true;
 }
 
 let up: { id: FilmId; off: () => void } | null = null;
@@ -83,7 +87,8 @@ function still(src: string, turn?: string | null, after = 0) {
 export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const F: Film = FILMS[id];
   const el = document.createElement("div");
-  el.className = "film";
+  el.className = o.bare ? "film bare" : F.clear === undefined ? "film" : "film unsaid";
+  el.dataset.film = id;
   el.style.setProperty("--fade", `${FILM.fade}s`);
   const v = document.createElement("video");
   v.muted = true;
@@ -116,13 +121,13 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
   const skip = document.createElement("button");
   skip.className = "film-skip";
   skip.textContent = "Skip";
-  el.append(v, cap, skip);
+  el.append(v, cap, ...(o.bare ? [] : [skip]));
   if (o.into) o.into.prepend(el);
   else document.body.append(el);
   requestAnimationFrame(() => el.classList.add("on"));
 
   const marks = [...(o.marks ?? [])].sort((a, b) => a.at - b.at);
-  let over = false, said = 0, marked = 0, frame = 0, endedAt = 0, read = 0, covers = false;
+  let over = false, said = 0, marked = 0, frame = 0, endedAt = 0, read = 0, quiet = 0, covers = false;
   /** A line is still being said, or read (with the sound off). */
   const busy = () => performance.now() < read || !!o.talking?.();
   // Only time in which the page could answer counts: a page frozen while the scene loads would use up the whole wait and lose
@@ -165,14 +170,27 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
       cap.querySelector("b")!.textContent = o.name?.(next.who) ?? next.who;
       cap.querySelector("p")!.textContent = next.text;
       cap.classList.add("on");
+      el.classList.remove("unsaid");
       show(next);
-      o.speak?.(next.who, next.text);
+      if (!F.sound) o.speak?.(next.who, next.text);
       read = performance.now() + (VOICE_SECONDS[`${next.who}|${next.text}`] ?? 1.2 + next.text.length * 0.045) * 1000;
+    }
+    // Said, and nothing follows it yet: its caption and its face go (a line with its own end, at that second of the clip).
+    const until = (F.lines[said - 1] as FilmLine | undefined)?.until;
+    if (until === undefined && busy()) quiet = 0;
+    else if (cap.classList.contains("on") && (until !== undefined ? v.currentTime >= until || v.ended : F.clear !== undefined && performance.now() - (quiet ||= performance.now()) > F.clear * 1000)) {
+      cap.classList.remove("on");
+      el.classList.add("unsaid");
+      const old = face;
+      old?.classList.replace("on", "off");
+      if (old) window.setTimeout(() => old.remove(), 400);
+      face = mouth = null;
     }
     // By the voice itself; with the sound off, by the clock. A voice still on its way keeps the mouth shut.
     mouth?.draw(o.voiceAt?.(by) ?? (o.talking?.() ? -1 : (performance.now() - saidAt) / 1000));
     // The last frame holds until the last line has been said.
     if (!v.ended || said < F.lines.length || busy()) return;
+    if (o.bare) return cancelAnimationFrame(frame);
     endedAt ||= performance.now();
     if (performance.now() - endedAt > FILM.hold * 1000) end(false);
   };
@@ -187,15 +205,16 @@ export function filmPlay(id: FilmId, o: FilmHooks): () => void {
     e.stopPropagation();
     if (!e.repeat) skipAsk();
   };
-  window.addEventListener("keydown", key, true);
+  if (!o.bare) window.addEventListener("keydown", key, true);
   skip.onclick = (e) => (e.stopPropagation(), el.classList.add("ask"), skipAsk());
-  el.onclick = () => el.classList.add("ask");
+  if (!o.bare) el.onclick = () => el.classList.add("ask");
   v.addEventListener("playing", () => {
     if (over) return;
     window.clearInterval(wait);
     el.classList.add("playing");
     if (!o.into) (covers = true), covering++, (drawn = 0);
     o.start?.();
+    if (F.sound) o.sound?.(v);
     frame = requestAnimationFrame(step);
   }, { once: true });
   v.addEventListener("error", () => end(true), { once: true });

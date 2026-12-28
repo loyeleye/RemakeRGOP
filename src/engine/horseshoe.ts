@@ -104,9 +104,14 @@ export const HS_LOBES = [
   ...[29, 32, 35, 38, 41, 43].map((x) => ({ x, y: 13.5, r: 2.6 })),
 ];
 
-/** "The low one": the island the beacon is lit on, in clear view east of Wick's spur and well below it (spec coordinates). */
-/** And Kite Fell, Kes's island: west, smaller, and higher than home (a negative drop is a rise). */
-export const HS_FAR = [{ x: 64, y: 12, r: 8, drop: 5 }, { x: -80, y: 28, r: 10, drop: -6 }];
+/**
+ * "The low one": the island the beacon is lit on, east and a little south, well below home (spec coordinates). It
+ * sits out on the horizon, about 520 tiles off, an hour and more away in a straight line, to match the send-off film
+ * (Ladi, 26 Dec: "Far enough that it's an hour+ trip straight"; it was 83 tiles off, just past Wick's spur). The haze
+ * all but hides it at that distance, and the play camera, looking north and down, never has it in frame.
+ * And Kite Fell, Kes's island: west, smaller, and higher than home (a negative drop is a rise).
+ */
+export const HS_FAR = [{ x: 488, y: 117, r: 12, drop: 5 }, { x: -80, y: 28, r: 10, drop: -6 }];
 
 /** Houses: where each plot's top-left corner is, its size, its letter, and which way its door faces. */
 export const HS_HOUSES = [

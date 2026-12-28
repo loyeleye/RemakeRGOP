@@ -79,7 +79,7 @@ export interface Opt {
   go?: true;
 }
 
-const ending: Saved = { def: "test", get: () => endingCut(), set: (v) => setEndingCut(v) };
+const ending: Saved = { def: "order", get: () => endingCut(), set: (v) => setEndingCut(v) };
 
 export const OPTIONS: Opt[] = [
   { section: "jump", key: "part1", kind: "choice", go: true, id: "part1-pick", label: "Part 1 piece", hint: "Go plays it now. In the link, the page opens straight into it.", values: [["", "None, open the menu"], ...PART1.map((p) => [p.id, `${p.name} (${p.id})`] as const)] },

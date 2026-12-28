@@ -3876,3 +3876,38 @@ silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8
 
 **24 Dec, 5:26 PM: older Lumi's look [L].** Of the newest Kindling film 2 and 3 pictures: "Films 2 & 3 she's a bit too old looking right? This is good for her older face though in the epilogue". Recorded in the bible under Lumi: those takes are the reference for her face in the epilogue, not for Arc 1.
 
+**24 Dec, 8:35 PM: the yard film was missing Solenne's walk.** Ladi: "There are some scenes missing where Solenne walks past the crew and Rook. They should be between Film 8 and 9 - re: Story thread - Why was this not included?" My fault: I checked the film's 14 shots against rulings, not against the beat list in `part2-offspring-arrival.md` (beats 8 to 14). Sent the walk as written (crew flatten against the walls, Outrider's whisper, her not looking at Rook, the push with the furrows, the wall coming down). Also recorded the offspring's size (no eyelid, three times a person, 1.5 times a wagon), passed on as Ladi's ruling.
+
+**24 Dec, 10:14 PM: the offspring's size in the film versus the fight [L].** "I don't think Rook would logically be able to \"strike its back\" from the ground. Though we could embellish that fact a little... I think keeping the discrepancy is fine for now. We can even say it got a little smaller after Solenne's energy blast." The difference is kept. The story reason is Ladi's idea, not a ruling, and the lines stay locked.
+
+**24 Dec, 11:19 PM: how an offspring eats [L].** "it reflects whatever it is eating so in 3a, it should show a distorted reflection of the brazier and fire". Recorded in the bible; sent the yard film thread how it applies to each feeding shot.
+
+
+## 26 Dec 2026, 12:40 AM: where the lantern ends up after the fight [L, details D]
+
+- Ladi [L, 11:40 PM 25 Dec]: "let's make the lantern further away now. Like the energy blast blew it out of immediate reach." Then [L, 12:02 AM]: Rook does not walk all the way there; "the camera can pan over there where you can see the glint from far away", in terrain that is clearly hard to get out of, "even [to] the audience". Then [L, 12:10 AM], on a dry hollow: "Not really. Maybe if we added water there".
+- Being staged by the after-the-fight film thread [D]: her blast throws it out through the gap in the west wall during the white. About 20 tiles west there is a fast flood channel running north toward the depths (the drainage rule holds), with a steep near bank and a cliff of slabs on the far side. The lantern is caught on a jammed wreck within a rope's throw of the near bank. Rook goes to the edge, and her grip on his collar stops him there. The six lines and the yard film are unchanged.
+- Rook doesn't know her blast is what lost it. "Then you should have held on to it." stands. The crew fish it out later, unexplained (the gate one's rope, the lantern man's hook), so the end teaser holds [L].
+- On the meres, Ladi [L, 12:13 AM]: "I didn't think the water in that area was a notable part of it but we can keep it distinct". So the channel stays narrow and moving, with nothing sunk in it, and the meres keep their still black water and half-sunk hulks.
+
+## 26 Dec 2026, 6:45 AM: Solenne's face after the fight is clear [L]
+Ladi (after-the-fight film thread, 6:36 AM): "Actually at this point the shadow is not required at all. In fact the stills of her in the game don't use the shadows here. The only "shadow" is a faint tint on her face as she looks down at Rook." 6:37 AM: "Can you refer to the stills currently in the game". My earlier recommendation (shadow to the nose until "How much?") is withdrawn. The hood shadow belongs to her entrance only. Films follow the game's pictures: Fen's hood goes up on "Move." (part2-yard-35-v2), and Rook lands with both feet toward her (28-v1, 29-v1). Added to the bible.
+
+## 26 Dec 2026, 1:50 PM: Solenne's eyes, bright orange [L]
+Ladi (after-the-fight film thread): "bright orange, consult story thread". It fits the 5 Dec "Amber" ruling as its brighter, orange end. My advice to the film [D]: vivid orange at film size, a normal catchlight, no glow, and no change after the kill. Added to the bible.
+
+## 26 Dec 2026, 7:31 PM: Fen's height [L, direction; picture not yet approved]
+Ladi (wreck film thread, 7:27 PM): "he looks a bit smaller than Lumi doesn't he? We can make him Lumi's height probably". Asked whether a Fen younger than Lumi breaks anything; I advised keeping 13 (Ladi's 22 Nov lock, his Arc 2 role, "sincere and wrong" needs a teen, Lumi stays irreplaceable, and the darker beats would get much darker). Ladi, 7:30 PM: "let's have changing his height as the preferred choice and we can look into changing his age as a fallback if him being taller ruins his aesthetic". So Fen stays 13 and will be drawn about Lumi's height or a little taller, still thin. The bible's size line changes only when Ladi approves the wreck thread's picture. This replaces my 10 Dec "walk figure 0.84 of Rook" if the two differ.
+
+## 26 Dec 2026, 7:45 PM: heights settled [L]
+On the wreck thread's cards: Solenne 98% of Rook ("Nearly eye to eye with Rook"); old Hesta 86%, as filmed. Fen and Lumi 70% ("The heights look good", 7:38 PM). Kes still waiting. Hesta short when old and tall at 16: Ladi's "she could have stopped growing"; my stoop-and-straighten idea for Arc 3 is a draft, unanswered. Added to the bible as "Heights beside Rook".
+
+## 26 Dec 2026, 7:55 PM: Rook's staff length [D, waiting for Ladi]
+Ladi (send-off thread, 7:51 PM): "I think we need to get the staff's height in the story bible as well. Is it as tall as Lumi, up to Rooks shoulders, etc?" The character dictionary has it at 74% of Rook: chest height on him, a little taller than Lumi (70%). Added to Rook's looks and the Carries table, marked as waiting for Ladi's yes. Nothing in the story conflicts. It fits Lumi carrying it for him in both hands (walk 3, the send-off), and no line asks it to reach a lamp or a shoulder.
+
+## 26 Dec 2026, 10:30 PM: Solenne's walk, echoed by Rook in the end-credits scene [L idea, not locked]
+Ladi (yard film thread, 10:27 PM): "this walk that Solenne does I think would be cool to see Rook doing in the epilogue as he approaches Solenne's daughter so let's keep that in mind. It should be distinct enough to note that."
+- The walk as being filmed (yard shot 8, second half, not yet approved): hood up, no face, arms down, empty hands, nothing blowing; quiet first steps, then each one quicker and sharper while the head stays level; Ladi: "an assassin closing in on her prey". The yard thread's list of recognisable beats: production/story/yard-film/solenne-walk-signature.md. The footsteps speeding up is the strongest, because it works by sound alone.
+- Where it lands: the end-credits scene [L, 22 Nov]. Masked team, hooded child held hostage (Solenne's daughter); they step aside for a man in the Arc 2 villain leader's attire, and Rook, masked, comes to her ("Hey there little spark..."; "Try not to die" is his line to her). Rook carries nothing [L].
+- What the echo means [D]: Rook is to her daughter what Solenne was to him in the yard, the frightening stranger who is the rescue. The yard walk ended with Solenne saving a child (Fen), and the credits walk ends with Rook saving hers. It also keeps open whether he is good or bad now: it reads as a threat until he speaks. His mask does the work of her hood.
+- Superseded: the mocks' "at walking pace, and that pace never changes" (part2-solenne-entrance-mocks.md, "What all five share") gives way to the quickening steps if Ladi approves the walk.

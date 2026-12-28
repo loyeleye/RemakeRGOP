@@ -5,6 +5,8 @@
 // opening of a run (run 2's lantern picture, run 6's alarm), and cards stand in for the rest.
 // His place is kept in this browser.
 
+import type { FilmId } from "../engine/film.js";
+
 export type Run = 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10;
 
 export interface Piece {
@@ -99,6 +101,8 @@ export interface Held {
   mark?: string;
   /** "four3": 4:3 pictures (the default is square); "full": the picture fills the screen. */
   shape?: "four3" | "full";
+  /** Shown as this film (engine/film.ts) in place of the pictures, which play only if it can't. */
+  film?: FilmId;
   /**
    * `shake`: a layer (the same picture, alpha only where it moves) flicked on and off with a small
    * offset while the picture is up; `cut`: in without a cross-fade; `fade`: its own cross-fade, in seconds;
@@ -185,6 +189,8 @@ export const HELD: Record<string, Held> = {
   // the story thread's draft. Only Hesta's two marked lines are voiced.
   "8-9b": {
     tag: "Pictures and most lines not seen by Ladi",
+    // The film of it, approved by Ladi (27 Dec); these pictures show only if it can't play.
+    film: "sendoff",
     fade: 0.6,
     lead: 0.5,
     line: 2.4,
@@ -237,6 +243,8 @@ export const HELD: Record<string, Held> = {
   // be voiced on Gemini. Picture 24 is 23 with the light gone. The end of Part 1.
   "11": {
     // Ladi approved the lines on 24 Dec (film plan thread); the pictures are not approved yet.
+    // The film of it, approved by Ladi (27 Dec); these pictures show only if it can't play.
+    film: "offering",
     mark: "Pictures",
     tag: "Not yet approved by Ladi. Lines approved 24 Dec",
     shape: "four3",
@@ -282,6 +290,8 @@ export const HELD: Record<string, Held> = {
  * pictures, all that thread's picks; Ladi has seen only the rough storyboard. Wordless until the last:
  * picture 7 goes to white, then a cut to Lumi standing over him, "You're late." (Ladi, 25 Nov, 1:07 AM;
  * the first line in the game). Holds are the cutscene thread's.
+ *
+ * The game plays FILMS.dream over the same bed; these pictures show when the film can't.
  */
 export const DREAM = {
   fade: 0.7,
@@ -370,7 +380,7 @@ export const SUPPER = {
 const DRAFT = "Draft: not ruled by Ladi yet.";
 
 export const PART1: Piece[] = [
-  // Shown as its eight pictures (DREAM); take `scene` off and it is its card again.
+  // Shown as its film, or its eight pictures (DREAM) if that can't play; take `scene` off and it is its card again.
   { id: "0", name: "Before run 1", kind: "card", scene: "dream", card: { heading: "Before run 1: the dream", summary: "The dream. Then Rook wakes to Lumi standing over him with his staff: \"You're late.\" Cut to the Kindling ground at night.", ruled: "Part ruled: the dream is in the bible, and how he wakes is Ladi's. The dream's pictures are not painted yet." } },
   { id: "1", name: "Run 1, the Kindling", kind: "run", run: 1 },
   { id: "1-2", name: "The kitchen, morning", kind: "card", scene: "kitchen", card: { heading: "The kitchen, morning", summary: "Lumi's lantern on the table. Lumi counting what it still needs, Rook at the stove: \"Next Kindling. We light it together.\" \"If you're not late.\" Rosalind's cup. Lumi at the door with his staff.", ruled: "Ruled: pictures 2 to 4 and the two lines are Ladi's. Picture 1, the lantern, is still the early draft." } },

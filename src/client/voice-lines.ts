@@ -428,7 +428,8 @@ export const VOICE_LINES: Record<string, string> = {
   "Moth|You tell her.": "voice/part1-late-2.mp3#t=8.23,9.11",
   "Moth|Garrick says it's grown back. He says bring the small one.": "voice/part1-late-2.mp3#t=10.01,13.79",
   "Moth|And Marit says the tide owes her eight. Her words.": "voice/part1-late-2.mp3#t=14.69,17.61",
-  "Mabry|The fire's steady this morning. And your Lumi. Such a light in that child.": "voice/part1-late-2.mp3#t=18.51,23.28",
+  // Mabry, 27 Dec: Gemini, the Laomedeia voice, the natural read Ladi picked ("mabry-b-voice-natural"), appended to the joined file; her old Sogni take at 18.51 is no longer played.
+  "Mabry|The fire's steady this morning. And your Lumi. Such a light in that child.": "voice/part1-late-2.mp3#t=63.09,68.60",
   "Manu|My mother won't get in a boat before the children do. Make her.": "voice/part1-late-2.mp3#t=24.18,28.20",
   // Maudie, 26 Nov: Gemini, the Laomedeia voice, Ladi's pick.
   "Maudie|Your Granny was up before the birds. Shooed me off her step.": "voice/part1-late-2.mp3#t=29.10,33.21",

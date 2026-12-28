@@ -9,6 +9,7 @@
 // is this thread's pick, a dial (?p2=in.<key>, ?p2=end.yard.<key>). No line but his one thought, the story
 // thread's draft; the ending has none ("Wordless shouts only", part2-demo-voice-list.md, section 8).
 
+import type { FilmId } from "./film.js";
 import { OFFSPRING } from "./offspring.js";
 
 type Spot = [number, number];
@@ -250,6 +251,8 @@ export interface Run2SceneView {
   end?: {
     tick: number;
     beat: YardBeat;
+    /** The filmed scene is up, and the room waits for it (engine/film.ts). */
+    film?: FilmId;
     /** Figures drawn with no name tag. */
     untagged?: number[];
     /** Figures off the map: not drawn at all. */
