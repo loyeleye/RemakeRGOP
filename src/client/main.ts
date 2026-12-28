@@ -94,7 +94,7 @@ import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, S
 import { HELD2, PASTS, PART2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
-import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
+import { fenHoodFigure, eyesDrawn, run2SceneEye } from "./run2-scene.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
@@ -5421,7 +5421,7 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
 }
 
 /** The camp's filmed welcome (engine/film.ts), while the room waits for it. */
-const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), sound: (clip) => sound.playFilm(clip), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow });
+const campFilm = (id: FilmId | undefined) => filmWatch(id, { done: (live) => link?.send({ t: "on", ...(live ? { live: true as const } : {}) }), sound: (clip) => sound.playFilm(clip), speak: (who, text) => sound.speak(who, text), hush: () => sound.dropVoices(), talking: () => sound.voiceTalking(), voiceAt: (who) => sound.voiceAt(who), name: nameNow, ready: () => !link || eyesDrawn() });
 
 /** The fight's own sounds played once outside a fight (offspring-sfx.ts, loaded when first asked for). */
 const fightSounds = (names: string[]) => void import("./offspring-sfx.js").then((m) => names.forEach((n) => m.playFightSound(n))).catch(() => {});

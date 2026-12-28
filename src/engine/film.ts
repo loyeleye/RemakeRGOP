@@ -31,6 +31,8 @@ export interface Film {
   lines: FilmLine[];
   /** The clip carries all its sound, its voices with it: a line is only its caption. Left out: the clip is silent and the game says the lines. */
   sound?: true;
+  /** It ends on white, and the room goes on from the white: it stays up, all white, until the room stops asking for it, so nothing of the board shows between. */
+  white?: true;
   /** A line's caption and panel go so long after it has been said (s). Left out: they stay until the next line, or the end. */
   clear?: number;
 }
@@ -75,6 +77,7 @@ export const FILMS = {
     src: "yard",
     sec: 143.2,
     sound: true,
+    white: true,
     clear: 0.4,
     lines: [
       yardLine(2.2, yard.seen[0]!),

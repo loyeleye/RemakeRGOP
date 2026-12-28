@@ -1583,6 +1583,9 @@ canvas#board.picking { cursor: pointer; }
 .film::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(transparent, #07050acc); pointer-events: none; transition: opacity 0.25s; }
 /* Between lines, in a film whose captions go once said: no shade under them. */
 .film.unsaid::after { opacity: 0; }
+/* A film that ends on white (Film.white): white until the room goes on from it, whatever frame it was left at. */
+.film.white { background: #fff; --fade: 0.25s !important; }
+.film.white video, .film.white::after, .film.white .film-cap, .film.white .film-face, .film.white .film-skip { opacity: 0 !important; transition: opacity 0.2s; pointer-events: none; }
 .film .film-cap { position: absolute; z-index: 1; left: 50%; bottom: max(5vh, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(90vw, 760px); text-align: center; opacity: 0; transition: opacity 0.25s; }
 .film .film-cap.on { opacity: 1; }
 .film .film-cap b { display: block; color: #f2c66b; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 1px 4px #000; }
