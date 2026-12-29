@@ -473,6 +473,16 @@ selfish morons who want revenge not villains with insidious intent. All their sc
 incompetence and half-baked plans." And of that line: it "adds a plan for them that I never accepted." So no crew
 line shows a scheme, a calculation about Rook, or malice thought out in advance. What they do wrong comes from
 selfishness, stupidity and a plan that was never going to work. Also [L, 6:37 PM]: "the crew are very unlikeable".
+The lamp hand after the road's easter egg [beats L, 28 Dec 6:50 PM; wording A, 6:58 PM: "That works", said of the
+whole ending as I laid it out with my pick for the last line]. She crawls out from under the overturned cart at the
+old camp once both offspring are beaten: "You lit that? On purpose? You nearly got me killed, sky man!" Rook gets a
+"..." bubble; she sees the road lit by the big fire: "Oh, good, the road's lit now, I can find my way back." / "You
+can have that thing over there, whatever it is." (the multiplayer map unlock) / already walking: "Two of them. Nobody
+said anything about two. I only fill the lamps." No thanks. Her voice, from this exchange: small concrete things,
+counting, "nobody told me", everything about herself; she never states a feeling. REJECTED [L]: "Horrible great
+things" ("also sounds bad"); "Well, you might have done that at the yard. Half my lamps were in there." ("I don't
+really understand"); "I'd have stayed under the cart." (a copy of "I'd have held on"); "Outrider said you'd be worth
+feeding." (a plan Ladi never accepted). She never mentions the lantern, and she is back with the crew for the teaser.
 **2. Visual anchors** [Cast]. A white man of about 35, rangy, weathered, dark stubble, a wide grin, long dark locs
 (approved yard film and locked sheet, 27 Dec; replaces "curly hair"); brass lamp goggles on a leather cap, a dirty mustard scarf, a long grey dust coat, bandolier, gloves.
 **3. Voice.** Cheerful, generous; asks questions and answers them himself; worth or price underneath. "friend",
