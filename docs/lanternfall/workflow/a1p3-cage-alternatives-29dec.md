@@ -96,3 +96,35 @@ except here, and it passes Ladi's test best: the reason is belief, and a door wa
 ## What I do after the pick
 Fold it into the outline and the status page, tell the gameplay and maps threads which board and run cards
 change, then beat cards v3. No lines until the beats are agreed.
+
+## The decision card (sent 3:35 AM)
+The card's four choices are: the house (option 1); the house run by ranks (options 1 and 3 together, recommended);
+the wall children (option 2); the showing (option 4). The ranks on their own are not on the card.
+
+## Appendix: how beats 4 to 6 would run under my pick [D sketch, not a rewrite]
+Written so Ladi can see the night before choosing. The outline and beat cards are unchanged until the pick.
+
+**Beat 4, Sold.**
+- Seen first: the door of the unit's house, lamplight inside, a long table, children at supper with bare heads.
+  Solenne hands the rope to the unit man and leaves while a place is still being set for Rook. No purse on screen.
+- The unit man unties Rook's wrists himself. Nobody guards the door. Zohra's lantern, with her shard in it, is hung
+  on a peg by the door with the children's coats.
+- The ranks show as a cord on each wrist. The brightest sit nearest the fire. This week's children sit at the
+  foot with no cord yet. Rook is seated below them.
+- Before sleep the whole room says the creed. In Part 2 it stopped in his mouth at camp 1 because nobody said it
+  with him. Here a room of children says it with him.
+- Maren looks at the new children and away.
+- Night. He takes his lantern off the peg. The new children are awake and go with him. A corded child watches them
+  to the door, and then goes to wake the house.
+
+**Beat 5, Her light.**
+- Solenne is already inside, following her shard. The unit's men corner her and she uses her light. The gathering
+  at the beacon turns toward the walls [L], shown before the first one arrives.
+- Run 4: offspring in the dormitory. Every child in the room is his to keep, the ones who came and the ones who
+  would not.
+- Run 5: the main unit's guards sweep the street to bring the house's children "to safety", which means the lift.
+  Each sweep that reaches the doorway takes a child, and the corded children go to the guards by themselves.
+
+**Beat 6, Ash.**
+- As outlined: the ordinary quarter loses its safe-lights and Rook lures the offspring out himself [L].
+- Last picture: the lift rising, lit, with the children who chose it at the rail, and the quarter dark under it.
