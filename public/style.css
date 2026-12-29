@@ -1636,9 +1636,13 @@ canvas#board.picking { cursor: pointer; }
 @media (max-width: 560px) { #dialog.paneled { gap: 8px; padding-right: 10px; } #dialog.paneled img { width: 112px; } #dialog.paneled p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #dialog.paneled img { animation: none; } .film .film-face { transform: none; } }
 
-/* The open walk's attention meter (client/main.ts attentionMeter): above the shard button. */
-#attention { position: fixed; right: 18px; bottom: 96px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #0b1420cc; color: #e9eef5; font: 600 13px/1 "Alegreya Sans", system-ui, sans-serif; pointer-events: none; }
-#attention[hidden] { display: none; }
-#attention .att-bar { width: 120px; height: 8px; border-radius: 4px; background: #ffffff22; overflow: hidden; }
-#attention .att-fill { display: block; height: 100%; width: var(--fill, 0%); background: #d9b45a; transition: width 0.5s linear; }
-#attention.high .att-fill { background: #e0603a; }
+/* The open walk's meters (client/main.ts walkMeter): attention, and his warmth under it, above the shard button. */
+.walk-meter { position: fixed; right: 18px; bottom: 96px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #0b1420cc; color: #e9eef5; font: 600 13px/1 "Alegreya Sans", system-ui, sans-serif; pointer-events: none; }
+.walk-meter.warmth { bottom: 134px; }
+.walk-meter[hidden] { display: none; }
+.walk-meter .att-name { min-width: 64px; }
+.walk-meter .att-bar { width: 120px; height: 8px; border-radius: 4px; background: #ffffff22; overflow: hidden; }
+.walk-meter .att-fill { display: block; height: 100%; width: var(--fill, 0%); background: #d9b45a; transition: width 0.5s linear; }
+.walk-meter.high .att-fill { background: #e0603a; }
+.walk-meter.warmth .att-fill { background: #f0a24a; }
+.walk-meter.warmth.high .att-fill { background: #7fb2e0; }

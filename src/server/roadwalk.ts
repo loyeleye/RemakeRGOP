@@ -6,7 +6,7 @@
 // it, can be pulled the way the runs pull (ordinary lights: with the shard shut too), and goes back to sleep where it
 // lies once he is well past it. Solenne and the boy walk dark, stop at each site for the boy, and walk on when her
 // patience runs out, whether he is with them or not: the hidden timer. The nightshades are the runs': in the dark they
-// come for him and take his warmth; at none the dark closes and he starts again at the edge of the last site.
+// come for him and the cold takes his warmth; at none the dark closes and he starts again at the edge of the last site.
 // In the yard, an ordinary light by the north gate draws the offspring across the way out. Shut, it can't see him; open,
 // he is the brightest thing it can see.
 
@@ -68,7 +68,8 @@ export class RoadWalkRoom {
   private sleeping = new Map<number, Pt>();
   private shades: Shade[] = [];
   private nextShade = 0;
-  private warmth: number = R.warmth;
+  /** His warmth, 0 to 1 (R.cold). */
+  private warmth = 1;
   private marked = -1;
   private snuffed: { tick: number; x: number; y: number } | null = null;
   private closing = -1;
@@ -181,7 +182,7 @@ export class RoadWalkRoom {
     this.shard = R.shard.start > 0;
     this.attention = 0;
     this.warned = this.toldFull = false;
-    this.warmth = R.warmth;
+    this.warmth = 1;
     this.shades = [];
     for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
     this.marked = -1;
@@ -220,7 +221,8 @@ export class RoadWalkRoom {
     this.offspring();
     this.hunt();
     this.site = Math.max(this.site, siteReached(this.rook().pos.y));
-    if (this.warmth <= 0) (this.closing = g.tick), (this.rook().action = { kind: "idle" });
+    this.chill();
+    if (this.warmth <= 0 && R.cold.zeroCatches) (this.closing = g.tick), (this.rook().action = { kind: "idle" });
     const me = this.rook().pos;
     if (Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
     this.broadcast();
@@ -509,9 +511,18 @@ export class RoadWalkRoom {
     }
   }
 
+  /** A nightshade's touch: marked, for the picture; its cold is in chill(). */
   private mark() {
-    this.warmth = Math.max(0, this.warmth - 1);
     this.marked = this.game.tick;
+  }
+
+  /** The dark is cold: off lit ground his warmth drains, faster for each nightshade on him; on lit ground it comes back. */
+  private chill() {
+    const C = R.cold, per = TICK_MS / 1000, me = this.rook().pos;
+    const lit = C.shardWarms ? this.inLight(me) : this.darkness(me) <= 0;
+    if (lit) return void (this.warmth = Math.min(1, this.warmth + per / C.warm));
+    const on = this.shades.filter((s) => s.gone < 0 && s.on).length;
+    this.warmth = Math.max(0, this.warmth - per / C.alone - (on * per) / C.perShade);
   }
 
   // ------------------------------------------------------------------ views
@@ -531,6 +542,7 @@ export class RoadWalkRoom {
     return {
       shard: { shown: this.shard },
       attention: Math.round(this.attention * 100) / 100,
+      warmth: Math.round(this.warmth * 100) / 100,
       site: this.site,
       looks: this.looks(),
       tries: this.tries,
@@ -545,7 +557,7 @@ export class RoadWalkRoom {
       banks: 1,
       of: 1,
       lit: R.fire,
-      warmth: this.warmth,
+      warmth: Math.ceil(this.warmth * R.warmth),
       of3: R.warmth,
       dark: !this.inLight(me),
       shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
@@ -608,7 +620,7 @@ export class RoadWalkRoom {
   /** The debug page: start again; lose here; go straight to the end. */
   debug(cmd: "restart" | "lose" | "win") {
     if (cmd === "restart") (this.site = 0), (this.tries = 0), this.start();
-    else if (cmd === "lose") this.warmth = 0;
+    else if (cmd === "lose") (this.warmth = 0), (this.closing = this.game.tick);
     else this.put(ROOK_ID, [COLD.at[0], COLD.at[1] + 3]);
   }
 

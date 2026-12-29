@@ -2999,7 +2999,9 @@ function renderPad(s: GameSnapshot | null) {
   teaserStrip(!!room?.story?.camp?.teaser?.said);
   document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
-  attentionMeter(room?.story?.roadwalk?.attention);
+  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention);
+  const warm = room?.story?.roadwalk?.warmth;
+  walkMeter("warmth", "Warmth", warm !== undefined && warm < 1 ? warm : undefined, true);
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard;
   $("shard").hidden = !sh;
   if (sh) {
@@ -7705,17 +7707,21 @@ function debugTick(s: GameSnapshot, bots: BotDebug[]) {
 // For the browser smoke tests (?test in the URL): read the latest snapshot and the camera.
 if (new URLSearchParams(location.search).has("test")) (globalThis as Record<string, unknown>).__lanternfall = { snap: () => snap, me: () => me, cam, room: () => practiceRoom, world: () => world };
 
-/** The open walk's attention meter (Ladi, 28 Dec): fills while the shard is open, drains while it's shut. Absent: hidden. */
-function attentionMeter(v: number | undefined) {
-  let el = document.getElementById("attention");
+/**
+ * The open walk's meters, above the shard button: attention (Ladi, 28 Dec), which fills while the shard is open and drains while
+ * it's shut, and his warmth, shown only while it isn't full (the dark is cold). Absent: hidden.
+ */
+function walkMeter(id: string, name: string, v: number | undefined, warmth = false) {
+  let el = document.getElementById(id);
   if (v === undefined) return void (el && (el.hidden = true));
   if (!el) {
     el = document.createElement("div");
-    el.id = "attention";
-    el.innerHTML = '<span class="att-name">Attention</span><span class="att-bar"><span class="att-fill"></span></span>';
+    el.id = id;
+    el.className = "walk-meter" + (warmth ? " warmth" : "");
+    el.innerHTML = `<span class="att-name">${name}</span><span class="att-bar"><span class="att-fill"></span></span>`;
     document.body.append(el);
   }
   el.hidden = false;
   el.style.setProperty("--fill", `${Math.round(v * 100)}%`);
-  el.classList.toggle("high", v >= 2 / 3);
+  el.classList.toggle("high", warmth ? v <= 1 / 3 : v >= 2 / 3);
 }

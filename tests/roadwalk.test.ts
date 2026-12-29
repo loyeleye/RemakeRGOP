@@ -143,4 +143,23 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(x).toBeLessThan(20 - 4);
     expect(shrineById(ROADWALK.shrine)!.board.passable(pt(x - 1, 50), Mover.Walker)).toBe(false);
   });
+  it("the dark is cold: shut in the dark his warmth drains to a catch; his open shard warms him again", () => {
+    const r = room();
+    for (let i = 0; i < 9; i++) r.onTick();
+    (r as unknown as { it: null }).it = null;
+    r.bot = (v) => (v.rook.y > 52 ? { to: { x: 20, y: 52 }, shard: true } : { shard: true });
+    for (let i = 0; i < 40; i++) r.onTick();
+    expect(r.storyView().roadwalk!.warmth).toBe(1);
+    r.bot = () => ({ shard: false });
+    for (let i = 0; i < 4; i++) r.onTick();
+    const w = r.storyView().roadwalk!.warmth!;
+    expect(w).toBeLessThan(1);
+    r.bot = () => ({ shard: true });
+    for (let i = 0; i < 4; i++) r.onTick();
+    expect(r.storyView().roadwalk!.warmth!).toBeGreaterThan(w);
+    r.bot = () => ({ shard: false });
+    const ticks = Math.ceil((ROADWALK.cold.alone * 1000) / 600) + 2;
+    for (let i = 0; i < ticks && r.state.closing < 0; i++) r.onTick();
+    expect(r.state.closing).toBeGreaterThanOrEqual(0);
+  });
 });

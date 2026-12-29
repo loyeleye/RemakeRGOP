@@ -36,6 +36,14 @@ export const ROADWALK = {
   /** Run 1's nightshades and his three warmth marks (the border run's numbers). */
   shades: { count: 6, near: 7, far: 13, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, back: 4 },
   warmth: 3,
+  /**
+   * The dark is cold (Ladi, 28 Dec; it replaces the dark as a wall). Off lit ground his warmth (0 to 1) drains: from full to none
+   * in `alone` s by the cold alone, and each nightshade on him drains it as well, at full in `perShade` s. On lit ground (the yard's
+   * fire, a woken or set-down light) it comes back, empty to full in `warm` s. A warmth meter shows while it isn't full.
+   * Switchable defaults, not yet ruled: `shardWarms`, his open shard's own light warms him (it still fills her meter);
+   * `zeroCatches`, at none it's a catch: black, and he starts again at the edge of the last site.
+   */
+  cold: { alone: 12, perShade: 6, warm: 5, shardWarms: true, zeroCatches: true },
   /** The dark has him: this long black, then he starts again at the edge of the last site. */
   closeSec: 2.2,
   /** The road's end: within `meet` tiles of the cold fire she turns to him; `beat` ticks later, run 5. */
