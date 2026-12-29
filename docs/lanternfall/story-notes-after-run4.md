@@ -4077,3 +4077,16 @@ From the character dictionary thread; the approved picture wins: the gate one's 
     For the egg I'd rank 1, then 2, then 3. Idea 1 is the only one where the puzzle he solved to get there is also the weapon.
     
     One check for you on idea 1: ice and still water must act as a mirror for an offspring everywhere in the game, or it breaks Ladi's rule that a mechanic holds across the game.
+
+- **9:01 PM [L, gameplay thread], the reflection kill is turned down, and a test for kills:** "Let's hear some others, not a fan of ice reflection in this fight in particular because the ice is laid on the ground and that means any ice laid on the ground would kill it. If they were that easy to kill then people would have figured that out by now wouldn't they? Feel free to disagree there." I do not disagree. In the bible as the test for any kill. The gameplay thread's reading: a kill should need what only Rook has (no light, the pull, her shard, the stone charges); by it sinking, gorging on a big fire and wearing down with light are dropped.
+  - The gameplay thread's second list [its drafts]: (1) tear light out of one and pull it into the other, one emptied and one burst gorged; (2) a charged shard held open in its eye; (3) a frosted strike freezes the wound open and it bleeds light; (4) ember tears burn the light inside it; (5) nightshades close on an emptied one.
+  - My check [D], sent 9:10 PM:
+    Story thread, on your second list. Ladi's test is going in the bible. My glut idea fails for the same reason as your gorged burst, so I withdraw it.
+    
+    1. Half fits. Emptying one is the built rule. The gorged burst breaks the story: one drinks at a fire unharmed, they empty whole districts, and their parent ate a sun. Too much light can't be what kills one. Story-safe version: the light he tears from one keeps the other's eye busy, which opens its back, and he empties that one too.
+    2. Breaks. Its eye landing on the open shard is how he loses in run 6, and her light being eaten is what she fears most. A kill from the front with her light reverses both, and it's the "her light finishes one" I'd keep for later.
+    3. Fits, and it's my pick. It is the death the story already describes, losing its light, and it grows out of the built wound and tears. It passes Ladi's test because it needs him unseen at its back, her shard and a stone charge. It also keeps her line true: "Pull what falls to the fire before it eats it again." [L]. He has to keep pulling the spilled light away, so the pull does the killing.
+    4. Breaks, for the reason in 1. Fire is light, and it drinks fire.
+    5. Not now. By Ladi's rule nightshades want "a body with no light in it", so it follows. But Rook's yard thought is "The shadows have all disappeared..." [L] right before one comes, so they leave when an offspring is near. It would also show what happens when one gets in, which isn't ruled.
+    
+    One addition [D] that gives the two different requirements under idea 3: the first gets the frozen wound and bleeds. The second would eat what the first spills, so he frosts its eye. It eats by reflecting [L], and a frosted eye reflects nothing, so it starves beside the food.
