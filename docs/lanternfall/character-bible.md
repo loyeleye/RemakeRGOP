@@ -468,6 +468,11 @@ lost lantern; he hands it to the order as soon as he retrieves it [L, 1 Dec].
 ## Outrider
 **1. Identity.** Leader of the scavenger crew of five [L]. They tried to call an offspring down and kill it; "They
 are idiots." [L brainstorm]. He tosses Lumi's lantern about carelessly [L].
+What the crew are [L, 28 Dec 6:46 PM, rejecting my line "Outrider said you'd be worth feeding."]: "They are
+selfish morons who want revenge not villains with insidious intent. All their screw-ups are from their
+incompetence and half-baked plans." And of that line: it "adds a plan for them that I never accepted." So no crew
+line shows a scheme, a calculation about Rook, or malice thought out in advance. What they do wrong comes from
+selfishness, stupidity and a plan that was never going to work. Also [L, 6:37 PM]: "the crew are very unlikeable".
 **2. Visual anchors** [Cast]. A white man of about 35, rangy, weathered, dark stubble, a wide grin, long dark locs
 (approved yard film and locked sheet, 27 Dec; replaces "curly hair"); brass lamp goggles on a leather cap, a dirty mustard scarf, a long grey dust coat, bandolier, gloves.
 **3. Voice.** Cheerful, generous; asks questions and answers them himself; worth or price underneath. "friend",
