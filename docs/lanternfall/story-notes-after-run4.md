@@ -4124,3 +4124,12 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - World rules 3 and 7: they can't find what has no light, and they face the brightest light.
 - **[D]** What it does for "the danger is real": the neighbours' fear is half true, because a small child cannot help using her light. Fen is the proof of the other way, which is slow and costs a childhood. The house never teaches it. This softens "the order looks right for a whole arc".
 - To check with the gameplay thread before it is treated as settled: that no built run has an offspring finding a bright person who is not using light.
+
+### 29 Dec, 11:19 AM PT. The gameplay thread's check of the proposed rule
+
+- The proposed rule (light in use calls them from far away; glow only decides who they turn to once near) is still **[D], not ruled**.
+- The gameplay thread checked the build branch (`src/engine/offspring.ts`, `wayside.ts`, `run2-scene.ts`, `hub.ts`) and its own designs. Nothing built or designed has an offspring finding or travelling to a bright person who is not using light, and nothing in runs 3 to 6 or the egg depends on glow calling one from a distance.
+- What calls each one, as built: run 2, the sixteenth bank and the cheer; runs 3 and 4, it is already in the yard; after run 4, her flare draws two more; run 6, the wayside fire; the open walk, the open shard (a shut shard draws nothing); the egg, the big fire.
+- The "near" half is already built. In runs 3, 4 and 6 its order is the open shard, then lit loose light, then the fire after a bank, and otherwise the brightest person. **Fen with his hood up counts as light 0 and it can't see him; hood off he counts fully.**
+- One line to watch, not a mechanic: the Fixer's hub answer about the crew "who used to go out hunting offspring, led by a man with a good deal of light in him". It does not say his glow called them, but it could be read that way.
+- Care needed if this goes further: Fen's hood hiding his glow is built, and Ladi has ruled no hooded captives (26 Dec). A child choosing to cover her own light is a different picture from a child hooded by someone else, and it has to look different.
