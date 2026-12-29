@@ -4155,3 +4155,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - I wrote "a child with her hood up is passed over" into the Part 3 draft. That breaks R26 (hooded bright children glow faintly and are the brightest of the people to an offspring), which run 5 rests on.
 - Fix [D]: a hood only dims an untaught child; being taught is what hides one. Ladi's own words support it: Fen's way is "to be taught to hide their light and hide their glow". Both of my messages to Ladi were edited to say so.
 - Lesson: a detail passed on by another thread is that thread's reading until I know whether it is built, switched on, and seen by Ladi.
+
+### 29 Dec, 12:40 PM PT. Part 3: the house holds all ages
+
+- **[L]** "Does it specifically only have to be children? ... If it was a mix, though, of children, some teenagers, some adults, the children are more prevalent there because that's when they detect brightness. ... And the some of the highest ranks are children."
+- **[L, new fact]** Brightness is detected in childhood.
+- My answer: nothing settled requires children only; the mix is better. Details and my picks are in `workflow/a1p3-outline-ranks-danger-29dec.md`.
