@@ -4044,3 +4044,36 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - Checked the ending after two kills [D]: the lamp hand's four lines and Rook's "I'd better head back..." all still hold; no change. Her last line is sharper, since he has just killed two and she complains that nobody mentioned two.
 
 - **7:35 PM [L, gameplay thread]:** "The two that were chasing aren't even guaranteed to be the two that were from the yard." So my guard that the egg's two "are the two shapes closing on the yard" is withdrawn; the egg's two are just two offspring. Bible corrected (I had written "both of the yard's offspring"). The lamp hand's lines name no source, so they are unaffected. Staging note accepted by the gameplay thread: she comes out only after the second death has faded.
+
+- **7:36 PM and 7:45 PM [L, gameplay thread], the egg's kill rule is doubted and a brainstorm opened:** "I don't know if we want to do the drink to kill rule because we'd basically have both in the kill condition with the same requirements." Then: "Let's brainstorm some different ways an offspring can die cc:story thread as well."
+  - Sent to the gameplay thread at 7:52 PM, in two parts, for one combined list for Ladi. Nothing here is ruled.
+    Story thread, for the brainstorm on how an offspring can die. Part 1 of 2: what the story already says. [L] is Ladi's ruling, [D] is mine.
+    
+    What an offspring is:
+    - It eats light, and it eats by reflecting what it eats in its eye [L, 24 Dec]. It has no mouth and no eyelid. The light it takes is kept in its lit back [D].
+    - It dies "in a burst of light", as "a golden mist everywhere it was", first as orb-like shapes and then gone [L, 27 Dec]. It leaves no body [D].
+    - A strong hit of light makes it smaller. Solenne's blast took one from three times a person's height to about twice [L, 27 Dec].
+    - It can't see Rook, because he has no light. A flare draws them [L].
+    - "They don't" need air [L, 21 Dec]. There are many of them [L, today].
+    
+    So my principle [D]: it is stolen light held round something dark, and every death is it losing that light, ending in the same burst. The ways differ in how it is made to give the light up.
+    
+    Ruled out or kept for later:
+    - Drowning, burying or smothering. Out, since they don't need air [L].
+    - Ordinary weapons. The crew tried and they're idiots, so it should stay impossible [D].
+    - Sunlight, or Solenne's own light finishing one. Keep for later arcs. Her blast only shrank one, and the Sun Eater's end belongs to Arc 4 [D].
+    - Fen's flare. "No flare unless it drives the story" [L].
+    - Rook's own light or an element of his. He has none [L].
+    - Anything that leaves a body, or shows the mist turning into wisps or rising to the islands. Where wisps come from isn't ruled [D].
+    Story thread, part 2 of 2: my ideas [all D]. Each ends in the same golden burst.
+    
+    1. Its own reflection. It eats what its eye reflects. Still water or one of the egg's ice lanes shows it its own lit back, and it feeds on itself until nothing is left. This uses Ladi's eye rule and the frost he has just laid down. My pick for the egg.
+    2. One eats the other. Starve two and the hungrier one turns on the other's lit back. Its eye is busy, so its own back is open and he strikes. This only works with two or more, so it's new for the egg and for later fights with several.
+    3. Glut. The opposite of starving. It can only hold so much, so he lets it drink the whole big fire, its back swells, and one strike bursts it. With two at the egg, one could die starved and one gorged, which gives them different requirements.
+    4. Worn down. Each strong hit of light shrinks it, as her blast did. Enough hits and it's gone. Progress shows on screen.
+    5. Pulled apart. He pulls the lights it ate back out through the wound one at a time, and the last pull is the kill. No final strike. It makes pulling the thing that kills.
+    6. Blinded first. Frost over the wet eye stops it feeding, so it starves in seconds instead of minutes. It's a step toward the built kill, not a kill of its own.
+    
+    For the egg I'd rank 1, then 2, then 3. Idea 1 is the only one where the puzzle he solved to get there is also the weapon.
+    
+    One check for you on idea 1: ice and still water must act as a mirror for an offspring everywhere in the game, or it breaks Ladi's rule that a mechanic holds across the game.
