@@ -122,16 +122,26 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < ticks(R.fill * R.warn) + 1; i++) r.onTick();
     expect(said).toContain(ROADWALK.attentionLines.warn);
     expect(r.storyView().roadwalk!.attention).toBeGreaterThanOrEqual(R.warn);
+    // Below full, shut, it drains.
+    r.bot = () => ({ shard: false });
+    const at = r.storyView().roadwalk!.attention!;
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(r.storyView().roadwalk!.attention).toBeLessThan(at);
+    r.bot = () => ({ shard: true });
     const leg = r.state.leg;
     for (let i = 0; i < ticks(R.fill) + 2 && !said.includes(ROADWALK.attentionLines.full); i++) r.onTick();
     expect(said).toContain(ROADWALK.attentionLines.full);
     r.onTick();
     expect(r.state.leg).toBe(leg + 1);
     expect(r.state.waiting).toBe(false);
-    // Shut, it drains.
+    // Full once, it stays full: shut, it doesn't drain, and her lines don't come again.
     r.bot = () => ({ shard: false });
-    for (let i = 0; i < 10; i++) r.onTick();
-    expect(r.storyView().roadwalk!.attention).toBeLessThan(1);
+    for (let i = 0; i < 60; i++) r.onTick();
+    expect(r.storyView().roadwalk!.attention).toBe(1);
+    r.bot = () => ({ shard: true });
+    for (let i = 0; i < 60; i++) r.onTick();
+    expect(said.filter((t) => t === ROADWALK.attentionLines.full)).toHaveLength(1);
+    expect(said.filter((t) => t === ROADWALK.attentionLines.warn)).toHaveLength(1);
   });
 
   it("the walk's edges are physical: he walks off the causeway into the dark, as far as the board's own edge", () => {

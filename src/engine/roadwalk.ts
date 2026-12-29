@@ -71,8 +71,9 @@ export const ROADWALK = {
   it: { size: 5, slow: 0.55, fast: 0.9, see: 12, reach: 0.8, body: 2.2, turn: 0.6 },
   /**
    * The shard's price on the road (Ladi, 28 Dec 3:43 PM): an attention meter, on screen, fills while it is open (`fill` s from
-   * empty to full) and drains while it is shut (`drain` s). Past `warn` of the way (about 5 s open) she warns him, once until it
-   * has drained away again; full, she says they have drawn too much and walks on, which ends that site's wait early.
+   * empty to full) and drains while it is shut (`drain` s). Past `warn` of the way (about 5 s open) she warns him, once a walk;
+   * full, she says they have drawn too much and walks on, which ends that site's wait early, and it stays full from then on
+   * (Ladi, 28 Dec: it doesn't refill). It goes when the offspring is drawn (the easter egg, not built yet).
    */
   attention: { fill: 15, drain: 30, warn: 1 / 3 },
   /**

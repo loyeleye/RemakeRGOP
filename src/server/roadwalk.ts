@@ -74,7 +74,7 @@ export class RoadWalkRoom {
   private snuffed: { tick: number; x: number; y: number } | null = null;
   private closing = -1;
   private tries = 0;
-  /** The attention meter (0 to 1), and whether her warning and her "too much" are spent until it drains away. */
+  /** The attention meter (0 to 1), and whether her warning and her "too much" are said (each once a walk; full, it stays full). */
   private attention = 0;
   private warned = false;
   /** The rescue at no warmth (R.rescue): when it began, when she reached him, and the beat they came up the road to the cold fire. */
@@ -182,8 +182,8 @@ export class RoadWalkRoom {
     // The offspring crouches over the gate's light, until he is out of the yard.
     this.it = at ? null : { x: IT_START[0], y: IT_START[1], face: -Math.PI / 2, after: "light", over: true };
     this.shard = R.shard.start > 0;
-    this.attention = 0;
-    this.warned = this.toldFull = false;
+    // The meter fills once a walk: a restart keeps it (and her lines said) as it was.
+    if (!again) (this.attention = 0), (this.warned = this.toldFull = false);
     this.warmth = 1;
     this.shades = [];
     for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
@@ -317,11 +317,12 @@ export class RoadWalkRoom {
     if (me.action.kind === "walk") me.action = { kind: "idle" };
   }
 
-  /** The shard's price: the meter fills open and drains shut; her warning past a third, and at full she walks on. */
+  /** The shard's price: the meter fills open and drains shut; her warning past a third, and at full she walks on, and it stays full. */
   private attend() {
     const A = R.attention, per = TICK_MS / 1000;
+    // Full once, it stays full (Ladi, 28 Dec): it doesn't drain and fill again, and her lines don't come again.
+    if (this.toldFull) return void (this.attention = 1);
     this.attention = Math.max(0, Math.min(1, this.attention + (this.shard ? per / A.fill : -per / A.drain)));
-    if (this.attention <= 0) this.warned = this.toldFull = false;
     if (this.shard && !this.warned && this.attention >= A.warn) {
       this.warned = true;
       this.lines.push({ who: "Solenne", text: R.attentionLines.warn, player: SOLENNE_ID, quiet: true, draft: true });
@@ -559,7 +560,7 @@ export class RoadWalkRoom {
         this.put(FEN_ID, [ROAD_X, y0 + 2]);
         this.put(ROOK_ID, [ROAD_X, y0 + 4]);
         this.site = SITES.length - 1;
-        (this.warmth = 1), (this.attention = 0), (this.shard = false);
+        (this.warmth = 1), (this.shard = false);
         r.arrive = g.tick;
       }
       return this.broadcast();
