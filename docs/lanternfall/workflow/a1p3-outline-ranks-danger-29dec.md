@@ -90,3 +90,15 @@ Checked against run cards v5 and gameplay-canon. Nothing rebuilt.
 - **My fix [D].** Keep R26. A hood only dims a child who was never taught. Being taught to hold the light in is what hides one, which matches Ladi's words: Fen's way is "to be taught to hide their light and hide their glow". So in run 4 a hood moves a child down the offspring's order and does not remove her. The house's fault is then exact: it took the hoods and never taught the holding.
 - Runs 5 and 6 do not use the cage. v5 has no keys. Still naming the cage: beat 3's plant, R22, and the map request for the strong room.
 - **Its question, for Ladi to rule.** Under R37, is a house of children taught to glow brighter over the far-sight threshold by itself? If yes, they call the gathering themselves and run 4 no longer needs Solenne's light as its cause. **My pick [D]: no.** Beat 5 is "Her light". If the children call it, the order is simply right and Solenne is let off, which empties "You left me." "Yes." and the grief of beat 6. The house stays just under the line behind its walls. Her light is the cause. Once the gathering is inside, the bare children are the brightest people it sees.
+
+## The house is not only children (29 Dec, 12:40 PM PT)
+
+**[L]** "Does it specifically only have to be children? My thought there is Rook being sold into a place of only children seems a little weird. Why is Rook the only full-grown adult there? Wouldn't that raise eyebrows? If it was a mix, though, of children, some teenagers, some adults, the children are more prevalent there because that's when they detect brightness. So it could be something like that. And the some of the highest ranks are children."
+
+- **[L, direction]** The house holds children, some teenagers and some adults. Children are the most common, because brightness is detected in childhood. Some of the highest ranks are children.
+- **[L, new fact]** Brightness is detected in childhood.
+- Read "the children" as "the ranked" in the beats above, until they are redrafted.
+- **[D] What it gives.** Rook is not odd there. Rank goes by brightness and not age, so a small child sits at the head and corrects a grown woman. It shows what becomes of those never bright enough for the lift: they stay for years, still believing they are a danger, and nothing ever came for them.
+- **[D] Who the adults are, my pick.** Mostly the dim ones who grew up in the house and now run its lessons. A few found late, after hiding for years, who know the other way and gave it up.
+- **[D] To protect.** The ones Rook gets out are still mostly the newest, and so mostly children. The proud family giving a bright child to the lift [Bible] stays.
+- Told to Ladi at 12:41 PM. Not yet told to the gameplay and maps threads: run 4's "children" become ranked people of mixed ages.
