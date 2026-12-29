@@ -296,3 +296,9 @@ All of the following are **[D]**, mine and unjudged. Each takes one idea from a 
 The house (1) on the festival's eve, with the danger is real (6) as the reason the children want to be there, if Ladi rules that a child's glow draws offspring. Otherwise the house run by ranks, as before. A place in the bright district (7) is cheap to add. The count (5) answers the test best and risks the rescue most.
 
 The page for Ladi with all eight laid out: https://claude.ai/artifact/LgvdaTgA8xt9TpVHKhAXCf
+
+## Ladi's direction (29 Dec, 12:28 PM PT): a mix of 3 and 6
+
+**[L]** "a mix of number 3 and number 6 could work, a ranking system, and they know that they are they're a danger to their families, so they agree to the ranking system. But the trick is that they're also being taught to glow brighter instead of hiding. ... The order hasn't really told them that there's another way, which Fen uses, which is to be taught to hide their light and hide their glow. I think that's a good approach and could be used as fuel for the uprising".
+
+The reshaped beats are in `a1p3-outline-ranks-danger-29dec.md`. My rule in option 6 above ("light in use calls them") is withdrawn: Ladi's rulings of 1 and 4 Dec already set the rule as a brightness threshold.

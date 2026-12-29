@@ -1,0 +1,70 @@
+# Arc 1 Part 3 reshaped: the ranks, and the danger is real (story thread, 29 Dec 2026)
+
+A draft for Ladi. It does not replace `a1p3-outline-2dec.md` until Ladi has read the beats. Marks: [L] Ladi's own, [D] my draft, not judged.
+
+## Ladi's direction
+
+**[L, 29 Dec, 12:28 PM PT]** "a mix of number 3 and number 6 could work, a ranking system, and they know that they are they're a danger to their families, so they agree to the ranking system. But the trick is that they're also being taught to glow brighter instead of hiding. They don't think that there's another way. The order hasn't really told them that there's another way, which Fen uses, which is to be taught to hide their light and hide their glow. I think that's a good approach and could be used as fuel for the uprising, or however you were thinking of framing that part."
+
+**[L, 29 Dec, 3:16 AM PT]** on the cages: "cliche and in bad taste". So ruling 5 of the 2 Dec outline ("The cage stays") is replaced. Ruling 4 (three runs on the night, the house is a walk) stands.
+
+## A correction to the rule I offered this morning
+
+At 11:16 AM I proposed "light in use calls them from far away, and glow only decides who they turn to once they are near". I had missed two rulings Ladi already made, and they are the rule:
+
+- **[L, 4 Dec]** "It can see the beacon from way afar at a certain threshold. That is how they hunt new sources of light." Over a brightness threshold a light is seen from far off. Under it, only where it falls.
+- **[L, 1 Dec]** Offspring "shouldn't be common occurrences in the city". Beacons are "Intentional bright lights kept away from civilization to pull the offspring in that direction. For an outbreak to happen, either those would have to go down or be taken down or a brighter light is shown in civilization (like Solenne flare)". Curfew, covered lights, safe-lights and wards work alongside.
+
+So the measure is brightness, not use. My proposal is withdrawn. Ladi's rule is better for this direction: a house that teaches children to glow brighter is teaching them toward that threshold.
+
+## The idea in four sentences
+
+The city has safeguards against offspring: beacons, curfew, covered lights. Taking bright children is sold as one more of them. The children believe they are a danger to their families, so they accept being ranked by brightness, and the house teaches them to shine. Nobody tells them a light can be hidden, which is what the hiding families do with a hood and long practice, and what Fen's family did.
+
+## The seven beats
+
+| # | Beat | Changes? | What happens now |
+|---|---|---|---|
+| 1 | The price | No | As outlined |
+| 2 | Partners | No | As outlined. The beacon jobs already teach the rule: a brighter light pulls them off the beacon |
+| 3 | The bright district | A little | The proud family gives their daughter for the street's safety. The ward lesson stays and now carries the part: a hidden child slips her hood, a ward lamp turns, her mother covers her. That is the other way, shown before the house. New [D]: a child with a rank cord has seen it |
+| 4 | Sold | Yes | No cage. She leaves while the unit is ranking the children. The hall: children bareheaded in rows by brightness, a cord for each rank, the hoods they came in hung on pegs by the door. The lesson is to shine, and the child above corrects the child below. Rook has no glow, so he is placed under the dimmest. He must come willingly [L], so he is unbound. His lantern hangs among the hoods |
+| 5 | Her light | Yes | He takes his lantern and the hoods off the pegs. The newest children come. A ranked child wakes the house. That corners Solenne in the strong room, she uses her light, and the beacon's gathering turns [unchanged]. Run 4: the offspring go to the brightest first, so the top rank is hunted first, and a child with her hood up is passed over. Run 5 as planned. "I came back for my light. You were next to it." |
+| 6 | Ash | A little | As outlined. The children at the lift's rail are the top ranks, shining as they were taught, and the one who woke the house |
+| 7 | The name | No | As outlined |
+
+## What it keeps
+
+- All seven beats, the three runs on the night, and both of Solenne's lines.
+- The ward lesson in beat 3.
+- The hood as the families' way of hiding a child (my pick of 28 Dec: the unit pulls the hoods off). No child is hooded by a captor, which keeps the 26 Dec rule.
+- The same rule already hides Fen in Part 2's runs: in the build, Fen with his hood up counts as no light and the offspring cannot see him (the gameplay thread's check, 29 Dec).
+- The cause of the offspring: her light outshines the beacon [ruling 2 of the 2 Dec outline].
+
+## What goes
+
+- The cage, the keys, and "Maren drops the keys".
+- The strong-room board as a cage room. It becomes the hall. The unsigned order on its hook and the strong room itself stay, because that is what Solenne came for.
+
+## How it feeds Arc 2 and after [D]
+
+- **Arc 2 Part 1, the hunt.** "The bounty buys a betrayal." Grown people inform the way the ranked children did.
+- **Arc 2 Part 2, the seduction.** The order offers Rook safety, which is the offer the children took.
+- **Arc 2 Part 3, the uprising.** Fen stands up under his real name: a bright child who lived hidden on that street. "I know. I saw you." becomes a neighbour who knew and never told, the opposite of the ranks. The city learns there was another way and that the house kept it from them. The tribute ledger shows a brighter child is worth more. Corvin cannot accept it.
+- **Arc 3.** The pods.
+- **Arc 4.** A bright Offering feeds the Sun Eater [rule 8], so the brighter the house made them, the more it was fed.
+
+## Open for Ladi
+
+1. **How true is the danger?** My pick [D]: rare and real. A frightened bright child can flare brighter than a beacon, and it happened once in living memory. Hiding prevents it. The house's teaching makes it more likely.
+2. **What the children are told about glowing brighter.** My pick [D]: the brightest go up first, and going up is what makes a street safe. So they compete to become the bigger danger.
+3. **Maren.** Nothing is locked, so she cannot drop keys. My pick [D]: she sees him take the hoods and says nothing. Rook still gets out by his own hand.
+4. **The child who wakes the house.** Should the player have met her? My pick [D]: yes, the corded child from beat 3.
+5. **The doorway child.** My pick [D]: she is brought in during beat 4, and in run 4 she is the first to pull her hood up, so the others see it work.
+6. Carried over: one city or two, Fen's thanks, the knot.
+
+## For the other threads
+
+- Gameplay: run 4's room and rule change (the hall; brightest first; a hood takes a child off the board for the offspring). Runs 1 to 3, 5 and 6 should stand. Please confirm.
+- Boards: the strong-room board becomes the hall. Please say whether any other board shows the cage.
+- Nothing should be redrawn or rebuilt until Ladi has read these beats.
