@@ -192,3 +192,52 @@ does to Solenne and to beat 7. It is also the most work and the easiest to get w
 
 Option 2 has the best fights and the best tie to Hesta, and I would keep it for Arc 2 Part 1, where offspring in
 numbers and a hunt are already planned.
+
+## Four more variants (added 10:45 AM, after Ladi asked "Do you have other variants other than the 4 we've listed?")
+Sketches only [D]. Not yet checked against the later arcs as closely as options 1 to 4.
+
+### 5. The tithe of light
+The order does not take the children. It takes their glow. Bright children come to the house, give light into the
+order's jars and go home a little dimmer each time. It is praised, like giving blood. A nightshade is "what is
+left of a person whose light was taken" [L, 2 Dec], so the house is where the poor quarter's nightshades come from.
+Rook is bought as a lamplighter, and the player does the pulling before understanding what it is.
+- Why it happens: safe-light has to come from somewhere.
+- Ties: Arc 2 Part 2's drain ("he pulls a district's light for the tribute, knowing" [Spine]) is the same act at
+  full size, and by then he cannot say he did not know. The sealed jars already planned for run 4 become the
+  children's light. World rule 4 (only someone with no glow can hold sunlight for long) gives the order a reason
+  to want him.
+- Play: a calm work run of pulling that the player later regrets; in run 4 the jars are what the offspring come
+  for. It makes pulling, the game's one verb, the harm.
+- Risk: it makes Rook complicit an arc before the drain, which is meant to be his first line crossed by choice.
+  Here he would not know, so the drain stays the first knowing one.
+
+### 6. The pledge
+Nobody is taken. The order lends the poor quarter its safe-light, and a bright child is the security for the
+loan. The house is a counting house full of children whose families cannot pay.
+- Why it happens: debt. The light that keeps a street safe has a price.
+- Ties: the part is called "the first deal" and Rook is sold in it too; Arc 2 Part 3 has "the tribute ledger".
+- Play: each child he takes out puts that street's safe-light out, which gives run 6 (Safe-lights) its cause and
+  ties each brazier to a child.
+- Risk: a ledger is hard to show without words; it needs one clear picture.
+
+### 7. The returned
+The house holds children who were Offered in the sky and survived the fall ("The Offering is 'indiscriminate of
+age', so children have fallen too" [L, 4 Dec]). The order collects them so that nobody learns Offerings fall.
+They are told they failed and will be sent up again. Rook is one of them.
+- Why it happens: to protect the lie.
+- Ties: Rook's own fall, Solenne as the first to fall, Lumi. He searches every face for her and does not find her
+  (nothing may hint she is alive before the courier).
+- Play: little that is new.
+- Risk: it drops the families who hide children, so Fen, Dounia and Zohra's niece lose their echo in Part 3.
+
+### 8. The family's table
+There is no children's place. Rook is lodged for the night with the proud family whose daughter rides the lift
+tomorrow, and tries to talk them out of it over supper.
+- Why it happens: love and belief, in one house.
+- Ties: Part 1's supper and the creed; his own daughter.
+- Play: the weakest of all eight.
+- Risk: it shrinks the night to one child, so run 5's count and beat 6's lift lose their weight.
+
+### Where I stand after eight
+The tithe is the one I would now put beside the house, and the two combine: a kind house where children come to
+give. Still for Ladi to choose.
