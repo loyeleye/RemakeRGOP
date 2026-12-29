@@ -13869,6 +13869,12 @@ export class World {
         // A wayside fire's stone is a little higher than a sitting figure's own seat.
         const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
         rig.root.position.set(wx, sitLift + stoneLift, wz);
+        // The open walk's rescue: down on one knee, bent over the shut fist (a rough pose on his own clip; Ladi, 28 Dec).
+        if (st.dusk?.kneel) {
+          const down = st.dusk.kneel.includes(p.id);
+          rig.root.position.y -= down ? 0.32 : 0;
+          if (rig.body) rig.body.rotation.x = down ? 0.38 : 0;
+        }
         this.stepSnack(rig, anim.at("snack"));
         if ((rig.cast === "rook" || rig.cast === "rook-catch" || rig.cast === "rook-sit") && rig.body) this.stepFist(rig.body, st, rig.cast === "rook-sit");
         if (rig.cast?.startsWith("outrider") && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);

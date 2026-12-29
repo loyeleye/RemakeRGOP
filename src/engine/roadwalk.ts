@@ -41,9 +41,23 @@ export const ROADWALK = {
    * in `alone` s by the cold alone, and each nightshade on him drains it as well, at full in `perShade` s. On lit ground (the yard's
    * fire, a woken or set-down light) it comes back, empty to full in `warm` s. A warmth meter shows while it isn't full.
    * Switchable defaults, not yet ruled: `shardWarms`, his open shard's own light warms him (it still fills her meter);
-   * `zeroCatches`, at none it's a catch: black, and he starts again at the edge of the last site.
+   * `atZero`, what none brings: "rescue" (below; Ladi leaning to it, 28 Dec, not yet ruled over the restart), "catch" (black, and
+   * he starts again at the edge of the last site, as a nightshade catch), or "none" (nothing; the meter sits empty).
    */
-  cold: { alone: 12, perShade: 6, warm: 5, shardWarms: true, zeroCatches: true },
+  cold: { alone: 12, perShade: 6, warm: 5, shardWarms: true, atZero: "rescue" as "rescue" | "catch" | "none" },
+  /**
+   * The rescue at no warmth, the whole scene every time (Ladi, 28 Dec: whoever plays a second time may be someone else). He goes
+   * down on one knee, fist shut, still trying to rise (never out, never carried), and the view narrows (the frost at none). She
+   * comes out of the dark `from` tiles up the road at `pace` tiles a beat, stops `front` tiles before him, and says her line; he
+   * is up after `hold` s, black `black` s later; then he is on his feet, last in line behind the boy, as they come to run 5's
+   * cold fire (they walk the last `arrive` tiles in line: her, the boy, him), and run 5 opens as built ("You walk with us, you light
+   * the fires."). He says nothing, and no "...". The rest of the walk is skipped; what he found stays found.
+   * After her line she is already walking away up the road before he is on his feet, and doesn't look back. Her line is Ladi's
+   * (28 Dec), not yet voiced. The in-engine scene is a stand-in for a film (Ladi, 28 Dec): once one exists, set `film` to its id
+   * and `filmSec` to its length, and the room holds black that long (StoryView.roadwalk.rescue.film tells the client to play it)
+   * in place of the knee, her walk and her line, then goes on to the walk in line as now.
+   */
+  rescue: { down: 1.2, from: 6, pace: 0.6, front: 1.4, hold: 3, up: 1.4, black: 1.8, arrive: 6, line: "Get up, Salvage.", film: null as string | null, filmSec: 0 },
   /** The dark has him: this long black, then he starts again at the edge of the last site. */
   closeSec: 2.2,
   /** The road's end: within `meet` tiles of the cold fire she turns to him; `beat` ticks later, run 5. */

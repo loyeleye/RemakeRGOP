@@ -158,8 +158,36 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < 4; i++) r.onTick();
     expect(r.storyView().roadwalk!.warmth!).toBeGreaterThan(w);
     r.bot = () => ({ shard: false });
-    const ticks = Math.ceil((ROADWALK.cold.alone * 1000) / 600) + 2;
-    for (let i = 0; i < ticks && r.state.closing < 0; i++) r.onTick();
-    expect(r.state.closing).toBeGreaterThanOrEqual(0);
+    const was = ROADWALK.cold.atZero;
+    ROADWALK.cold.atZero = "catch";
+    try {
+      const ticks = Math.ceil((ROADWALK.cold.alone * 1000) / 600) + 2;
+      for (let i = 0; i < ticks && r.state.closing < 0; i++) r.onTick();
+      expect(r.state.closing).toBeGreaterThanOrEqual(0);
+    } finally {
+      ROADWALK.cold.atZero = was;
+    }
+  });
+
+  it("the rescue at no warmth: down on one knee, she comes and says her line, black, then in line at the cold fire and on to run 5", () => {
+    expect(ROADWALK.cold.atZero).toBe("rescue");
+    const said: string[] = [];
+    const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
+    r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
+    r.bot = standIn();
+    for (let i = 0; i < 1500 && r.state.site < 1; i++) r.onTick();
+    r.bot = () => ({ shard: false });
+    for (let i = 0; i < 60 && !r.state.rescue; i++) r.onTick();
+    expect(r.state.rescue).not.toBeNull();
+    expect(r.storyView().dusk!.kneel).toEqual([1]);
+    for (let i = 0; i < 40 && r.state.rescue!.met < 0; i++) r.onTick();
+    expect(said).toContain(ROADWALK.rescue.line);
+    expect(said.filter((t) => t === "...")).toHaveLength(0);
+    for (let i = 0; i < 20 && r.state.rescue!.arrive < 0; i++) r.onTick();
+    expect(r.storyView().dusk!.kneel).toEqual([]);
+    expect(r.state.rescue!.arrive).toBeGreaterThanOrEqual(0);
+    for (let i = 0; i < 60 && !r.state.end?.done; i++) r.onTick();
+    expect(r.state.end?.done).toBe(true);
+    expect(r.state.tries).toBe(0);
   });
 });
