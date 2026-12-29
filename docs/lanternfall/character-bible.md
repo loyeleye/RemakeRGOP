@@ -291,6 +291,13 @@ fondness or grief unless the scene is meant to show that.
   own, Salvage, that's your problem." [L wording] / "Every one of them was a person until the light was taken
   out." / "It is feeling for a way in, and you have no light to keep it out." / "You put out what was left of
   them. They were already dead, Salvage." [A]
+  When his warmth runs out on the open walk from the yard to run 5 [L, 28 Dec 6:11 to 6:13 PM, gameplay thread]:
+  "Get up, Salvage." The name is Ladi's ("Let's have her call him Salvage."); Ladi tried "Get up, salvage. We're
+  moving now." and cut the second sentence ("Cut it"). It plays on every rescue ("the full scene can play every
+  time"), and the moment is to be a film ("worth having a film scene for the *death*"). Ladi's test from the same
+  hour, of my withdrawn "You are holding my light. Stand up.": it "sounds weird, almost dependent as if she cares
+  about Rook and not like Solenne." Staging [D]: he is on one knee, not out cold and never carried; she comes back
+  for her light, nobody says how she knew, she walks off without looking back.
 
 **4. Relationship stakes**
 - Rook: her unseen striker, brought out of necessity and meant to be dropped at the city [A]; then her key into
