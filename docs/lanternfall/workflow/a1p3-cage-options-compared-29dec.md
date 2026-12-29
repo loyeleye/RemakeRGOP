@@ -241,3 +241,58 @@ tomorrow, and tries to talk them out of it over supper.
 ### Where I stand after eight
 The tithe is the one I would now put beside the house, and the two combine: a kind house where children come to
 give. Still for Ladi to choose.
+
+## Variants 5 to 8 turned down, and four more from novels, films and anime (29 Dec, 10:36 AM PT)
+
+**[L]** "I'm not a fan of the last 4 options. Maybe take some inspiration from popular anime or novels with thought provoking plot points." "Or critically acclaimed movies". So the tithe of light, the pledge, the returned and the family's table are out. Ladi gave no reason.
+
+All of the following are **[D]**, mine and unjudged. Each takes one idea from a known work and rebuilds it from Lanternfall's rules. None copies a plot.
+
+### 5. The count. From "The Lottery" (Shirley Jackson) and the reaping in The Hunger Games
+
+- **Why it happens.** The lift has to go up full. Each quarter owes a number, and the neighbours settle between themselves whose child goes, so nobody in the order ever has to choose.
+- **What he can do.** Every child he takes out is replaced from the next street by morning. One man cannot fix that. A city refusing together can, and that is Arc 2.
+- **Part 3 reshaped.** Beat 3: a row of lantern pegs at the lift gate, one for each child owed. The bright district fills its pegs proudly. The poor quarter draws for it at the well, and a family that hid a child is the reason a neighbour's went. Beat 4: the house is where the counted children wait, and nothing is locked, because each knows who on their street goes if they do not. Beat 5: he takes out the ones who will come. Beat 6: the lift rises full, with children the player met in beat 3.
+- **Later.** Arc 2 Part 2: the drain is the same sum done with light. Arc 2 Part 3: the tribute ledger is the count written down, and the uprising is a city refusing it. Arc 3: the pods are the count, kept.
+- **For.** The plainest answer to Ladi's test. Nobody is cruel. It makes the hiding families harder to judge.
+- **Against.** It can make the rescue feel pointless, which is wrong for Rook. It changes beat 6's "the lift rises without them". It puts a shadow on Fen's family, which is Ladi's call.
+- **Play.** A board with more braziers than light. The pegs as the night's score.
+
+### 6. The danger is real. From "From the New World" (Shin Sekai Yori)
+
+- **Why it happens.** Fear, and the fear is true. Whatever hunts light goes to the brightest (world rules 3 and 7), so a bright child on a street brings offspring to that street. The neighbours ask the unit to take her.
+- **What he can do.** He is the one person who can stand beside a bright child and add nothing to the light. Taking them outside proves the unit right, and he has to fight for them anyway.
+- **Part 3 reshaped.** Beat 3: a street with scorched doorframes; the neighbours walk a bright child to the unit themselves. Beat 4: the house has thick walls and no windows, like a shuttered lantern, and is warm inside. The children believe they are a danger to the people they love. Beat 5: he takes them out, their light is in the open, then hers, and the offspring come as the unit said. Beat 6: some children run back to the house on their own.
+- **Later.** Arc 2 Part 1: the betrayal comes from a frightened street. Arc 3: Hesta's sibling flaring. Arc 4: a bright Offering feeds the Sun Eater (rule 8), so sending them up feeds the thing whose offspring hunt them.
+- **For.** It comes from the world's own rule. Nobody is a villain. The fights already work this way.
+- **Against.** For a whole arc the order looks right. It must never read as blaming the children. A windowless house can look like a prison. **It needs Ladi's ruling: does a child's glow alone draw offspring, or only light in use?** (1 Dec: wards sense light in use, not people. Solenne's light is a beacon for offspring, 28 Nov.)
+- **Play.** Each child's glow is a moving lure. Brightest first.
+
+### 7. A place in the bright district. From the Warrior families in Attack on Titan, and Parasite
+
+- **Why it happens.** It is the one way out of the poor quarter. A child on the lift moves her whole family inside the walls.
+- **What he can do.** A child he takes out costs her family their house.
+- **Part 3 reshaped.** Beat 3: every door in the bright district has a small unlit lantern on its post, one for the child that house was paid for. The proud family is moving in today. Beat 4: the house is where poor-quarter children are made ready, and they work hard at it. Beat 5: a few take his way out; one girl will not, because of her mother. Beat 6: the families carry their things in through the gate as the lift rises.
+- **Later.** Arc 2 Part 2: the order offers Rook a house inside the walls. Arc 2 Part 3: the city fractures along this line.
+- **For.** Smallest change of the four. Explains the proud family already in beat 3. Combines with the house or the ranks.
+- **Against.** Little new play. A large unruled fact about the city.
+
+### 8. The lesson is real. From Ender's Game
+
+- **Why it happens.** The children are good at it and nobody tells them it is real. The house is a school, the lesson is the light game, and every practice board is a street somewhere in the city.
+- **What he can do.** Tell them.
+- **Part 3 reshaped.** Beat 3: children play the light game on chalked boards. Beat 4: Rook is bought to teach, and plays a lesson with the children copying his moves; that evening a street in the poor quarter is darker. Beat 5: he tells them. Beat 6: the quarter that goes dark is the one on the practice boards.
+- **Later.** Arc 2 Part 2: the drain, this time knowing.
+- **For.** The player's own game is the harm. Rook is bought for his skill. Lesson boards as optional runs.
+- **Against.** It shares its centre with the tithe, which Ladi turned down. Rook does harm an arc early. It sits close to "nothing makes Rook seem like Hesta".
+
+### Two layers that can sit on any option
+
+- **They know** (from Never Let Me Go). The children are not tricked. They know what the lift is and go anyway, and pass round a rumour of a way to be sent back down. A harder version of option 1.
+- **The name** (from Spirited Away). The house gives each child a new name. Ties to "Salvage", Squeak, the Willing Girl and beat 7.
+
+### My position after this round [D]
+
+The house (1) on the festival's eve, with the danger is real (6) as the reason the children want to be there, if Ladi rules that a child's glow draws offspring. Otherwise the house run by ranks, as before. A place in the bright district (7) is cheap to add. The count (5) answers the test best and risks the rescue most.
+
+The page for Ladi with all eight laid out: https://claude.ai/artifact/LgvdaTgA8xt9TpVHKhAXCf
