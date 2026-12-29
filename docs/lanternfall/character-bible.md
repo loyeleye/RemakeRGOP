@@ -483,6 +483,8 @@ counting, "nobody told me", everything about herself; she never states a feeling
 things" ("also sounds bad"); "Well, you might have done that at the yard. Half my lamps were in there." ("I don't
 really understand"); "I'd have stayed under the cart." (a copy of "I'd have held on"); "Outrider said you'd be worth
 feeding." (a plan Ladi never accepted). She never mentions the lantern, and she is back with the crew for the teaser.
+Rook's closing thought after she has gone [L, Ladi's own wording, 28 Dec 7:28 PM], unvoiced bubble: "I'd better head
+back..." Then the walk ends. It replaces my draft "They'll be a long way up the road by now."
 **2. Visual anchors** [Cast]. A white man of about 35, rangy, weathered, dark stubble, a wide grin, long dark locs
 (approved yard film and locked sheet, 27 Dec; replaces "curly hair"); brass lamp goggles on a leather cap, a dirty mustard scarf, a long grey dust coat, bandolier, gloves.
 **3. Voice.** Cheerful, generous; asks questions and answers them himself; worth or price underneath. "friend",
