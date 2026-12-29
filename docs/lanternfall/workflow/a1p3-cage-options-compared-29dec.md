@@ -20,7 +20,6 @@ spine (`story-spine.md`), whose later-arc beats are agreed drafts and whose fixe
 - Arc 2 Part 2 is "the seduction": the order offers Rook safety and he takes it. Corvin's welcome "is real".
   Then the drain, which is Rook's own choice. Arc 2 Part 3 has "the tribute ledger" and the uprising.
 - Arc 3: "They aren't dead. She keeps them.", the pods, and Lumi asleep with a chair beside the bed.
-- Arc 4 Part 2 has "the line".
 
 ## At a glance
 | | 1. The house | 2. The beacon children | 3. The ranks | 4. The showing |
@@ -30,7 +29,7 @@ spine (`story-spine.md`), whose later-arc beats are agreed drafts and whose fixe
 | Part 3 beats that change | 4, start of 5 | 2, 4, 5, 6 | 3, 4, start of 5 | 3, 4, 5 |
 | Ladi rulings it touches | "Rook breaks them out", Maren's keys | beacons, the crews' contract, what rides the lift | the ward lesson | "three runs on the cage night", her way in |
 | Boards redrawn | 1 | 2 to 3 | 1 | 2 to 3, with a crowd |
-| Strongest later tie | Arc 2's seduction, Arc 3's pods | Hesta's sibling, Fen, Arc 4's line | Arc 2's betrayal and uprising | the Willing Girl, Arc 2's flashback |
+| Strongest later tie | Arc 2's seduction, Arc 3's pods | Hesta's sibling, Fen | Arc 2's betrayal and uprising | the Willing Girl, Arc 2's flashback |
 | New play it offers | least | most for fights | one strong rule for fights | most for optional runs and multiplayer |
 | Size of rewrite | small | large | small | largest |
 
@@ -96,7 +95,8 @@ where Ladi's rulings already put the offspring.
   part of why he knows how.
 - Arc 3: the cold open is Hesta's sibling flaring to pull the eye off her and dying. The player has already
   watched children do exactly that for hire, in an order her student built.
-- Arc 4 Part 2: "the line" can be the same act done willingly by grown people.
+- Arc 4: Lumi and Fen holding a light at the lip as Rook's way back (my Arc 4 draft, not ruled) would be the same
+  act, done willingly.
 
 **For:** the reason is the hardest to argue with, because the city really is safer. It makes the player's own
 beacon work in beat 2 look different afterwards. It has the deepest tie to Hesta. It is the best of the four for
@@ -166,7 +166,7 @@ beat 7 hit harder. The cruelty is a game, and the player's own game, so the play
 of the four for optional runs and for multiplayer maps.
 **Against:** the largest rewrite. Ladi's "three runs on the cage night" [L] and her way in both change. It needs
 a crowd and a square. An arena is as familiar as a cage. It has to play as a holy day and never as cruelty for
-fun, because nothing in the order is sadistic [L]. It brings the Willing Girl into Part 3, earlier than planned.
+fun, because Hesta is never sadistic [L] and the order is hers. It brings the Willing Girl into Part 3, earlier than planned.
 Rook on show must not read as a victim: he has to be the one who wrecks it.
 
 **Play:** run 4 as a scored match against a team is the game's own mode, with a pass mark like the easter egg's.
