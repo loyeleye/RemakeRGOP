@@ -68,3 +68,15 @@ The city has safeguards against offspring: beacons, curfew, covered lights. Taki
 - Gameplay: run 4's room and rule change (the hall; brightest first; a hood takes a child off the board for the offspring). Runs 1 to 3, 5 and 6 should stand. Please confirm.
 - Boards: the strong-room board becomes the hall. Please say whether any other board shows the cage.
 - Nothing should be redrawn or rebuilt until Ladi has read these beats.
+
+## From the maps thread (29 Dec, 12:34 PM PT)
+
+It searched all five board files for cage, bars, keys, locks and hoods. It is holding every redraw until Ladi signs off.
+
+- `unit-house.json` (the strong room and the house walk) is the only board with the cage: tiles at x 18..23, y 11..15, the children's light inside it, Rook's lantern hook on its bars, and run 4's lose condition "one reaches the cage". No keys or locks. The hall fits this board: the cage corner becomes rows of children with rank cords, the pegs by the door hold the hoods and the lantern, and the strong room goes next door. **Run 4 needs a new "keep them off" target in place of the cage.**
+- `beacon.json`: "cage" is only a name in two notes, and a fire basket. Wording only.
+- `ward-street.json`: its offspring note says "the hooded children are the brightest of the people". Under this direction the children Rook brings out wear their hoods to hide, so that note and run 5's hiding beat need my wording.
+- `inner-walk.json`: the hooded child at a doorway (beat 3's plant) is tied to the cage being the "third sight". That third sight is now the hall.
+- `quarter.json`: nothing.
+
+Owed by me once Ladi has read the beats [D]: run 4's new target (my first thought: the brightest children still standing in their rows, who will not hood), the ward-street note, and what the third sight is.
