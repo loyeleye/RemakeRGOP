@@ -4133,3 +4133,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - The "near" half is already built. In runs 3, 4 and 6 its order is the open shard, then lit loose light, then the fire after a bank, and otherwise the brightest person. **Fen with his hood up counts as light 0 and it can't see him; hood off he counts fully.**
 - One line to watch, not a mechanic: the Fixer's hub answer about the crew "who used to go out hunting offspring, led by a man with a good deal of light in him". It does not say his glow called them, but it could be read that way.
 - Care needed if this goes further: Fen's hood hiding his glow is built, and Ladi has ruled no hooded captives (26 Dec). A child choosing to cover her own light is a different picture from a child hooded by someone else, and it has to look different.
+
+### 29 Dec, 12:27 PM PT. The rescue film: Solenne is too familiar with Rook
+
+- **[L, in the film thread, on the second cut]** "She also seems a little too familiar with Rook. Like, they just met recently, so I kind of want to keep that strangeness. Like, she shouldn't really be seen as someone that he can depend on yet." "maybe she doesn't even spend that much time looking at him. She just makes a glance to note his current state, and then looks him off." "Is like a good arc 3, arc 2 type of vibe for them. But right now, where they just met, it's a little too friendly."
+- Applies beyond this film: in Arc 1 Solenne is a stranger to him. Closeness, held looks and a bowed head belong to Arc 2 and Arc 3.
+- **[D]** My shot-by-shot note for the film thread is `workflow/rescue-film-solenne-behaviour-29dec.md`. Its rule: her eyes are always on one definite thing, and on Rook himself once, for about a second. She came back for her light, and the rescue is a side effect.
