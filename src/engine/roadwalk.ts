@@ -13,8 +13,12 @@ export const ROADWALK = {
   /** A woken light: its glow, the nightshades stop at it; once he is this many tiles past it along the road (north), it goes back to sleep where it lies. */
   glow: 2,
   sleepBehind: 12,
-  /** He can't step onto ground no light reaches (the yard's fire, his open shard, a woken or set-down light): the dark is a wall. */
-  darkBlocks: true,
+  /**
+   * The dark as a wall (he can't step onto ground no world light reaches; past the walk's bounds, his open shard is no ground):
+   * OFF. Ladi, 28 Dec: not a sustainable rule; he walks on unlit ground everywhere, and the walk's edges are physical (the
+   * board's own edge, the hulks and rubble).
+   */
+  darkBlocks: false,
   /** His pull (run 5's reach). Ordinary lights: they pull with the shard shut too (Ladi, 5 Dec). */
   pullReach: 6,
   /** The yard's fire: its lit circle (tiles round the board's middle). */

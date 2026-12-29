@@ -98,17 +98,16 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.state.her).toEqual({ x: SITES[2]!.stop[0], y: SITES[2]!.stop[1] });
     expect(r.state.it).toBeNull();
   });
-  it("the dark is a wall: with the shard shut he stops where the fire's light ends; with it open he walks on", () => {
+  it("he walks on unlit ground with the shard shut: the dark is no wall (Ladi, 28 Dec)", () => {
+    expect(ROADWALK.darkBlocks).toBe(false);
     const r = room();
-    (r as unknown as { it: null }).it = null; // the offspring out of the way, to test the dark alone
-    r.bot = (v) => ({ to: { x: 20, y: 50 }, shard: false });
-    for (let i = 0; i < 60; i++) r.onTick();
-    const y = r.botView().rook.y;
-    expect(y).toBeGreaterThan(58);
-    r.bot = (v) => ({ to: { x: 20, y: 50 }, shard: true });
+    for (let i = 0; i < 9; i++) r.onTick();
+    (r as unknown as { it: null }).it = null; // the offspring out of the way
+    r.bot = () => ({ to: { x: 20, y: 50 }, shard: false });
     for (let i = 0; i < 60; i++) r.onTick();
     expect(r.botView().rook.y).toBeLessThan(52);
   });
+
   it("the shard's price: the meter fills open, she warns at a third, and at full she walks on from the site at once", () => {
     const said: string[] = [];
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
@@ -135,11 +134,13 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.storyView().roadwalk!.attention).toBeLessThan(1);
   });
 
-  it("the hard edges: past the walk's bounds his open shard is no ground, only world lights", () => {
+  it("the walk's edges are physical: he walks off the causeway into the dark, as far as the board's own edge", () => {
     const r = room();
     (r as unknown as { it: null }).it = null;
     r.bot = (v) => (v.rook.y > 50 ? { to: { x: 20, y: 50 }, shard: true } : { to: { x: 2, y: 50 }, shard: true });
     for (let i = 0; i < 120; i++) r.onTick();
-    expect(r.botView().rook.x).toBeGreaterThanOrEqual(20 - 4 - 1);
+    const x = r.botView().rook.x;
+    expect(x).toBeLessThan(20 - 4);
+    expect(shrineById(ROADWALK.shrine)!.board.passable(pt(x - 1, 50), Mover.Walker)).toBe(false);
   });
 });
