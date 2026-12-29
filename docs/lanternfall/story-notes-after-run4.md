@@ -4104,3 +4104,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - Doubts I gave Ladi: winning must mean something bad (the winners ride the lift, so he cannot save anyone by winning, only break the lie); it only works as a children's holiday everyone loves; Solenne selling him into a play of her own fall may be colder than wanted; it needs a crowd and a square and brings the Willing Girl in an arc early.
 
 - **10:33 AM [L, this thread]:** "Do you have other variants other than the 4 we've listed?" My answer [D], sent 10:45 AM, four sketches added to `workflow/a1p3-cage-options-compared-29dec.md`: (5) the tithe of light, children give glow into the order's jars and go home dimmer, the house is where the quarter's nightshades come from, Rook does the pulling; (6) the pledge, a bright child is security for a street's safe-light; (7) the returned, fallen Offerings collected to protect the lie; (8) the family's table. I said the tithe is the one I would now put beside the house, and that they combine. AWAITING Ladi.
+
+### 29 Dec, 10:34 to 10:36 AM PT. Part 3: a page for the options, and the second four replaced
+
+- **[L]** "Can we also put the writeups, outlines and story progression timelines into a visually appealing format just for my own sake :)". Done as a private page (link in `workflow/a1p3-cage-options-compared-29dec.md`).
+- **[L]** "I'm not a fan of the last 4 options. Maybe take some inspiration from popular anime or novels with thought provoking plot points." "Or critically acclaimed movies". The tithe of light, the pledge, the returned and the family's table are out. No reason given, so don't guess one.
+- **[D]** Four replacements, each from a known work: the count (The Lottery), the danger is real (From the New World), a place in the bright district (Attack on Titan's Warrior families, Parasite), the lesson is real (Ender's Game). Two layers: they know (Never Let Me Go), the name (Spirited Away). Full write-ups in the compared page.
+- **Open for Ladi:** does a child's glow alone draw offspring, or only light in use? My pick (the house with the danger is real) rests on it.
+- Nothing in the settled outline has been changed.
