@@ -476,7 +476,7 @@ selfishness, stupidity and a plan that was never going to work. Also [L, 6:37 PM
 The lamp hand after the road's easter egg [beats L, 28 Dec 6:50 PM; wording A, 6:58 PM: "That works", said of the
 whole ending as I laid it out with my pick for the last line]. She crawls out from under the overturned cart at the
 old camp once both offspring are beaten: "You lit that? On purpose? You nearly got me killed, sky man!" Rook gets a
-"..." bubble; she sees the road lit by the big fire: "Oh, good, the road's lit now, I can find my way back." / "You
+"..." bubble; she sees the way back lit: "Oh, good, the path's lit now, I can find my way back." ["path" is Ladi's own word of 6:50 PM, put back at 7:32 PM after Ladi ruled, 7:27 PM, "the brazier is pretty far off course from the road"; what is lit is not the road] / "You
 can have that thing over there, whatever it is." (the multiplayer map unlock) / already walking: "Two of them. Nobody
 said anything about two. I only fill the lamps." No thanks. Her voice, from this exchange: small concrete things,
 counting, "nobody told me", everything about herself; she never states a feeling. REJECTED [L]: "Horrible great
