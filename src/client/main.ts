@@ -2265,6 +2265,8 @@ function storyTickSound(s: GameSnapshot) {
   if (st.camp?.day?.lapse !== undefined && st.camp.day.dusk === undefined) lapseHeard || ((lapseHeard = true), p2Rush(DAY.lapse.sec));
   else if (!st.camp?.day) lapseHeard = false;
   runTuneTick(st);
+  // The open walk's rescue film, while the room waits for it.
+  if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined);
   if (st.dying) dyingSound(st.dying, s);
   else if (st.sieve) void 0;
   else if (st.rescue) rescueSound(st.rescue);

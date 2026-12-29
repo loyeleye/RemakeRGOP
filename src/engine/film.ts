@@ -98,6 +98,17 @@ export const FILMS = {
    * thread's cut, accepted by Ladi on 27 Dec ("Passable yes"), all its sound in it. His two thoughts are captions only, as they
    * have always been (Ladi, 5 Dec: "Let's keep rooks thoughts unvoiced"), each up for as long as the cut gives it.
    */
+  /**
+   * Part 2's open walk, at no warmth (server/roadwalk.ts, R.rescue.film, in place of the in-engine rescue): the rescue film
+   * thread's third cut, accepted by Ladi on 29 Dec ("This will work... we don't need to make any changes to this until January
+   * 7th"). All its sound is in it, her line with it (Gemini reading A), and no music. It plays whole every time.
+   */
+  rescue: {
+    src: "rescue",
+    sec: 25.71,
+    sound: true,
+    lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
+  },
   wake: {
     src: "wake",
     sec: 29.25,

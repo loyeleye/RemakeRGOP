@@ -53,11 +53,11 @@ export const ROADWALK = {
    * cold fire (they walk the last `arrive` tiles in line: her, the boy, him), and run 5 opens as built ("You walk with us, you light
    * the fires."). He says nothing, and no "...". The rest of the walk is skipped; what he found stays found.
    * After her line she is already walking away up the road before he is on his feet, and doesn't look back. Her line is Ladi's
-   * (28 Dec), not yet voiced. The in-engine scene is a stand-in for a film (Ladi, 28 Dec): once one exists, set `film` to its id
-   * and `filmSec` to its length, and the room holds black that long (StoryView.roadwalk.rescue.film tells the client to play it)
-   * in place of the knee, her walk and her line, then goes on to the walk in line as now.
+   * The film (Ladi, 28 Dec: "worth having a film scene"): `film` is its id in engine/film.ts. While it plays the room holds, and
+   * when the page says it's over it goes straight to the walk in line; if it can't be shown, the in-engine scene above plays.
+   * `film: null` plays the in-engine scene always. To swap in a new cut, replace public/film/rescue.mp4 and its FILMS entry.
    */
-  rescue: { down: 1.2, from: 6, pace: 0.6, front: 1.4, hold: 3, up: 1.4, black: 1.8, arrive: 6, line: "Get up, Salvage.", film: null as string | null, filmSec: 0 },
+  rescue: { down: 1.2, from: 6, pace: 0.6, front: 1.4, hold: 3, up: 1.4, black: 1.8, arrive: 6, line: "Get up, Salvage.", film: "rescue" as "rescue" | null },
   /** The dark has him: this long black, then he starts again at the edge of the last site. */
   closeSec: 2.2,
   /** The road's end: within `meet` tiles of the cold fire she turns to him; `beat` ticks later, run 5. */
