@@ -4112,3 +4112,15 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[D]** Four replacements, each from a known work: the count (The Lottery), the danger is real (From the New World), a place in the bright district (Attack on Titan's Warrior families, Parasite), the lesson is real (Ender's Game). Two layers: they know (Never Let Me Go), the name (Spirited Away). Full write-ups in the compared page.
 - **Open for Ladi:** does a child's glow alone draw offspring, or only light in use? My pick (the house with the danger is real) rests on it.
 - Nothing in the settled outline has been changed.
+
+### 29 Dec, 11:16 AM PT. What draws an offspring: Ladi leaves it to the story
+
+- **[L]** On whether a child's glow alone draws offspring or only light in use: "That's a good question for 6. I think that's flexible based on what makes the better story as long as we keep it consistent once we make a choice."
+- **[D, mine, proposed, not ruled]** Light in use calls them from far away. Glow only decides who they turn to once they are near. What it rests on:
+  - Fen is "Hidden bright, fire", fear "his glow being seen" [Bible], and lived hidden on a street. If glow alone called them, hiding would not work.
+  - [L, 7 Dec] "He pulls wisps to Fen's light to make it brighter." The crew needed his light fed to call one.
+  - 1 Dec: wards sense light in use, not people.
+  - [L, brainstorm, 28 Nov 11:30 PM] Towns keep "bait light" below; "nothing truly stops them".
+  - World rules 3 and 7: they can't find what has no light, and they face the brightest light.
+- **[D]** What it does for "the danger is real": the neighbours' fear is half true, because a small child cannot help using her light. Fen is the proof of the other way, which is slow and costs a childhood. The house never teaches it. This softens "the order looks right for a whole arc".
+- To check with the gameplay thread before it is treated as settled: that no built run has an offspring finding a bright person who is not using light.
