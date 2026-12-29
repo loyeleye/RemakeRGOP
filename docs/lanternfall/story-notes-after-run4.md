@@ -4148,3 +4148,10 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **My mistake, corrected.** The rule I proposed at 11:16 AM (light in use calls them) ignored Ladi's rulings of 1 Dec (beacons, and an outbreak needs a brighter light in civilization) and 4 Dec (over a brightness threshold a light is seen from far off). Those are the rule. Withdrawn, and Ladi told. Lesson: read the part's own outline for rulings before proposing a world rule.
 - **[L, 29 Dec, 12:29 PM]** Ladi was driving and asked what their summary of 3 and 6 had missed. I listed: Rook ranked below the dimmest, the child who gives the escape away, the brightest hunted first, the neighbours bringing the child in, the offspring coming when the children are taken out, and some running back.
 - The decision card of 3:30 AM (four options) is withdrawn, since Ladi answered in words with a mix.
+
+### 29 Dec, 12:36 PM PT. Two things I told Ladi that were wrong, corrected
+
+- I said Fen's hood hiding him from offspring was already in the game. The gameplay thread: it is a trial that is switched off in the build, and Ladi has not seen it. Not settled.
+- I wrote "a child with her hood up is passed over" into the Part 3 draft. That breaks R26 (hooded bright children glow faintly and are the brightest of the people to an offspring), which run 5 rests on.
+- Fix [D]: a hood only dims an untaught child; being taught is what hides one. Ladi's own words support it: Fen's way is "to be taught to hide their light and hide their glow". Both of my messages to Ladi were edited to say so.
+- Lesson: a detail passed on by another thread is that thread's reading until I know whether it is built, switched on, and seen by Ladi.
