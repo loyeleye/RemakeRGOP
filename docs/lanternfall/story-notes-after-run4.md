@@ -4718,3 +4718,15 @@ The gameplay thread is sending the trail to the build thread as a rough (storybo
 - **[L, 2:47 PM]** "20 years works for me. So the child is now potentially an adult."
 - Settled: it happened about twenty years ago. The child, if alive, is a grown adult now. Whether she is alive, and whether she is one of the too-bright sent up, stays open ("that doesn't need to be true").
 - In the bible's entry "The one Solenne left". The map's burnt streets now read "burned about twenty years ago"; that the burnt streets are that district is still my draft.
+
+## 30 Dec 2026, 2:52 PM PT: the three nightshades at the bedrolls are rooted, scream and come back [L]
+From the gameplay thread, Ladi's two project-chat messages attached by it. Ladi first answered that thread's card "Like any other nightshades" (2:49 PM, my suggestion), then replaced it:
+- **[L, 2:52 PM]** "Actually I think we can make the three nightshades weirder. They stick to their bedrolls even when they see the light but eventually dissipate (over 2 seconds) with a weird scream and reappear if the light there goes out for at least 3 seconds."
+- **[L, 2:53 PM]** "They can't hurt you if the light is shown"
+- A rule about these three, not about nightshades in general (the gameplay thread's reading, and mine). My suggestion that they behave like any others is turned down.
+- **What it commits to [D, sent to the gameplay thread]:**
+  - A conflict to put to Ladi: [L, 2 Dec] light on a nightshade "removes what is left of that person", and these three come back. If that is the intended weirdness, the bible should say his light scatters these three and does not put them out.
+  - It comes before the unlamped path (the day walk is between runs 5 and 6), so it is a pre-echo of "Every one of them was a person until the light was taken out." Nothing at the bedrolls gets ahead of that.
+  - Rook is no longer fully silent, or the three read as a bug. Draft thought, first time his light reaches them and they hold: "These ones don't back off from the light." After the scream, a "..." bubble. He still does not count them or mention the beds. This replaces "silent, no bubble" in my 2:30 PM drafts.
+  - The scream: three voices, not in unison, no words, cut short; unlike the offspring's cry and not whispering (Hush's sound in Arc 2).
+  - A private reason, unruled: new ones keep to where they were taken, old ones wander.

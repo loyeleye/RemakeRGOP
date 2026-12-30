@@ -716,6 +716,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   edge, and people with light fend them off easily [L, earlier]. Rook learns this only if the player finds the
   sign on the day walk (`part2-day-walk.md`); otherwise in Arc 2 [D]. Before that he does not know what they are.
   Solenne's sentence on it [A, 3 Dec 6:37 AM]: "They were already dead, Salvage."
+  The three at the bedrolls, on the road after the yard [L, 30 Dec 2:52 to 2:53 PM, project chat]: "They stick to their bedrolls even when they see the light but eventually dissipate (over 2 seconds) with a weird scream and reappear if the light there goes out for at least 3 seconds." / "They can't hurt you if the light is shown". A rule about these three only ("we can make the three nightshades weirder"). Open [D]: they come back, which the rule above (light removes what is left) does not allow for the others; to be put to Ladi.
 
 - **The depths [L, 3 Dec 1:16 AM].** Near the Sun Eater; stronger shadow creatures [L, earlier, flexible]. Never
   visited in Arc 1. Seen in the flashbacks, and Rook has to return to it in Arc 4, so it must be a landmark the
