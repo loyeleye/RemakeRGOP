@@ -4286,3 +4286,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   1. Bars as the lights inside it fits the bible, with one condition from run 4 and world rule 7: zero bars should mean emptied, not dead. It turns to the fire, and the strike as it drinks is the kill, releasing what it took. Run 6 agrees (a regular one has 6 and bolts after 5). Open: why the egg's two do not bolt on their last light.
   2. A flame-powered strike on a frosted one breaks nothing as long as the harm comes through the shard, since only sunlight hurts them. Frost holds, fire alone feeds.
   3. While he is in the brazier area, Solenne and Fen are at the next stop on the road, hidden as in run 6. She waits for her shard, sees the fire, does not come, and nobody mentions it. The meter stops there under Ladi's sight rule: inside the hedges the shard's light falls where nothing is looking.
+
+### 29 Dec, 10:32 to 10:35 PM PT. The egg: what it is for, and where Solenne and Fen are
+
+- **[L, gameplay thread, 10:32 PM]** "The real cost: This is an easter egg, it's meant to be played by someone replaying the game and isn't meant to be something that you are supposed to beat."
+- **[L, as reported by the gameplay thread, 10:32 PM]** The egg fight gets one try per walk, and a loss ends the walk through the rescue.
+- **[L, 10:34 PM]** "My thought is that he's too far for them to find him normally. He's wandered way off course. But what does story thread think?"
+- **My answer, sent through the gameplay thread: I agree.** I withdrew "she sees the fire go up". She and Fen are on the road at the stop and know nothing of the fight. Only her shard reaches that far, so she comes only when it is nearly out, and nobody says how she knew. Seeing a bright light from far off is what offspring do [L, 4 Dec], not people. If he wins, nobody on the road knows and nobody mentions it.
+- The bars question is on a card with Ladi in the gameplay thread. Its pick (plain strikes stop at the last bar where it bolts; frost then a fire strike takes the last bars; the burst is the lights it still carried) meets my condition.
