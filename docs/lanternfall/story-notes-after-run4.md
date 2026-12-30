@@ -4441,3 +4441,14 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, gameplay thread, 11:46 PM]** "Yes to the button and Outrider's line". So the button is "Back to the village" (build's wording), and Outrider's line is "One fire, friend. You've the hands for it. Then you sleep warm." [A, my draft accepted]. A new voice take is on a cost card with Ladi in the gameplay thread.
 - **[L, 11:47 PM]** "We can keep both sentences. The fact that there is no light source to get to is part of the dread." So the sap hint shows whole everywhere, in the egg too. The "first sentence only in the egg" reading is dropped.
 - In the bible now: Outrider's line, and "When an offspring saps the shard".
+
+### 29 Dec, 11:49 PM PT. Hush stays in Arc 2 [L]; the way in, done the Breath of the Wild way [D]
+
+- **[L, this thread, 11:49 PM, answering "Were you thinking of bringing him into Part 3?"]** "No it just sounded like that was your plan". So Hush is not brought into Part 3, and my engine 1 (the hunt) is out: it is his hunt in Arc 2 Part 1.
+- **My proposal now [D, all of it]:**
+  1. A goal seen from the street and open at any time. "How much?" is answered in the first minute: she is not selling him; she wants inside the order's house, he is the way in, and he agrees because the lift is behind that wall. They could go tonight.
+  2. A reason not to go tonight that is Rook's own. The plan works only if she never uses her light inside; if she does, the offspring come and the city pays for his way home. Solenne can live with that; Rook cannot. Nobody sends him out.
+  3. Places that belong to themselves: each part of the lowgrounds has its own people and its own way of keeping the dark off. What he does there is his choice; some do not want his help. Each he reaches is better able to stand a bad night.
+  4. The night starts when he walks through the gate, ready or not.
+- **What it gives the main plot [mine]:** Part 3 shows the line Rook holds, so Arc 2 can show him cross it at the drain ("he pulls a district's light for the tribute, knowing" [spine]). This answers my own earlier question about Rook's line from the structure: he will not let others pay for his way home.
+- **Asked Ladi:** should the player know, before going out, that a night like that could come?
