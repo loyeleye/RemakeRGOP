@@ -4390,3 +4390,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   3. The way in. The gate is always open to him; what he finds first decides how the night goes. Risk: still a list.
   - My pick: 1 with 3's rule that the gate is always open.
 - **Asked Ladi:** which is closest, or none.
+
+### 29 Dec, 11:31 PM PT. Ladi asks when Hush appears
+
+- **[L, this thread, 11:31 PM]** "When is Hush supposed to appear btw?"
+- **Answered from the bible and spine:** off screen in Arc 1 except the teaser after Part 2 (the white glove at the crew's camp, lamps going out) [L, 6 Dec]; his entrance is Arc 2 Part 1, the hunt (tracks Solenne's glow, cannot see Rook, kills whoever sheltered them); Arc 2 Part 2 "You'll like it too."; Arc 2 Part 3 the leash snaps and the uprising ends him. Lore [L, 28 Nov]: sent to follow a lead on where Rook is; third-party units fear him.
+- **What it shows about my three engines [mine]:** engine 1 (the hunt) is too close to Arc 2 Part 1 and would spend it early. Pulled back unless Ladi wants the hunt moved forward.
+- **A thought put to Ladi [D]:** the teaser puts Hush at the crew's camp as Part 3 begins, so he is on the road to the city all through Part 3. That could be what gets worse without showing him: lamps going out, nearer each night.
+- **Asked Ladi:** were you thinking of bringing him into Part 3?
