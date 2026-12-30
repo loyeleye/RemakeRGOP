@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
-import { COLD, EGG, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { COLD, EGG, HER_WAY, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
@@ -272,6 +272,22 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     } finally {
       ROADWALK.cold.atZero = was;
     }
+  });
+
+  it("the road ends by the cold fire only once she is there waiting (Ladi)", () => {
+    const r = room();
+    const q = r as unknown as { it: null; warmth: number; waitTill: number; leg: number; her: { x: number; y: number }; end: unknown; put(id: number, at: readonly [number, number]): void };
+    q.it = null;
+    r.bot = () => ({ shard: true });
+    // He is by the fire, she still back at a wait on the road: nothing happens.
+    q.put(1, [COLD.at[0], COLD.at[1] + 3]);
+    (q.her = { x: ROAD_X, y: 33 }), (q.leg = 2), (q.waitTill = 1e9);
+    for (let i = 0; i < 5; i++) r.onTick();
+    expect(q.end).toBeNull();
+    // She has come to her place by it: the road ends.
+    (q.her = { x: COLD.her[0], y: COLD.her[1] }), (q.leg = HER_WAY.length - 1), (q.waitTill = 1e9);
+    r.onTick();
+    expect(q.end).not.toBeNull();
   });
 
   it("the rescue at no warmth: down on one knee, she comes and says her line, black, then in line at the cold fire and on to run 5", () => {

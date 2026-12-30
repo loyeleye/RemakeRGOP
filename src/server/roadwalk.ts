@@ -316,7 +316,9 @@ export class RoadWalkRoom {
     if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, arrive: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false), (this.herd = []);
     if (this.end) this.herd = [];
     const me = this.rook().pos;
-    if (Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
+    // The road ends by the cold fire, once she is there waiting for him (Ladi: she waits at the cold fire until he comes);
+    // before she has come, walking past it does nothing.
+    if (this.herAtFire() && Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
     this.broadcast();
   }
 
@@ -717,6 +719,11 @@ export class RoadWalkRoom {
     if (Math.hypot(this.her.x - last.x, this.her.y - last.y) >= 0.5) this.trail.push({ ...this.her });
     if (this.trail.length > 40) this.trail.shift();
     this.placeBoth();
+  }
+
+  /** She has come to her place by the cold fire, the road's last stop. */
+  herAtFire() {
+    return this.leg >= HER_WAY.length - 1 && Math.hypot(this.her.x - COLD.her[0], this.her.y - COLD.her[1]) < 0.01;
   }
 
   private placeBoth() {
