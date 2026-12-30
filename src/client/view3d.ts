@@ -57,6 +57,7 @@ import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
+import { EggFx } from "./roadwalk-egg.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -154,6 +155,8 @@ export interface DrawState {
   border?: NonNullable<import("../engine/protocol.js").StoryView["border"]>;
   /** The dark with pools of light (the border run, the wreck city), drawn over run 1's nightshades. */
   dusk?: NonNullable<import("../engine/protocol.js").StoryView["dusk"]>;
+  /** The open walk's easter egg (roadwalk-egg.ts): the hedges, the frozen lanes, the charged lights, the old brazier. */
+  roadEgg?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["egg"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -11028,6 +11031,15 @@ export class World {
       this.sun.intensity = this.dayLight.sun * (dk.sky ?? 0.5) * 0.6;
     }
     if (!wy && !dk && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+    if (st.roadEgg) {
+      if (!this.eggFx) (this.eggFx = new EggFx(glowSprite)), this.scene.add(this.eggFx.all);
+      // Where the lights are drawn this frame (between ticks), for their tint.
+      const at = st.snap.wisps.map((w) => {
+        const p = st.prev?.wisps.find((q) => q.id === w.id);
+        return p ? { id: w.id, x: p.x + (w.x - p.x) * st.t, y: p.y + (w.y - p.y) * st.t } : w;
+      });
+      this.eggFx.step(st.roadEgg, at, { w: b.width / 2, h: b.height / 2 }, time);
+    } else if (this.eggFx) (this.eggFx.dispose(), (this.eggFx = null));
     // The border run: the posts' lamps, the camp's and the yard's lights, Fen's spark.
     const bd = st.border;
     if (!bd && this.borderFx) (this.borderFx.dispose(), (this.borderFx = null));
@@ -11047,6 +11059,7 @@ export class World {
     }
   }
   private waysideFx: WaysideFx | null = null;
+  private eggFx: EggFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {

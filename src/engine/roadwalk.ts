@@ -101,21 +101,36 @@ export const ROADWALK = {
    * both sentences everywhere. `button`: the story thread's draft for the greyed button, not yet judged.
    */
   sap: { hint: "The offspring drank the shard's light. Get to another light source quickly.", button: "The shard is empty." },
+  /**
+   * The easter egg (EGG has its ground). Off until Ladi has played it (`?p2=egg.on:1` turns it on). Ruled (Ladi, 28 and 29 Dec):
+   * he holds the open shard to a stone for about `chargeSec` s and it takes the stone's charge, `uses` pulls (a strike spends one
+   * too, slice 3); nobody sees it or remarks on it, and no meter shows. A frosted wisp never sleeps, and frost freezes the still
+   * water under it as it comes, Rime (boots grip it, wisps skate on it). An ember-charged pull burns the hedge it reaches to ash,
+   * for good (the gameplay thread, 30 Dec; cut hedges still grow back elsewhere). Her meter stops once he is over the water into
+   * the camp, with no more warnings there, and goes when the old brazier is lit; an ember wisp into its rim (`rim` tiles from
+   * its middle) lights it. The build's: `reach` (tiles from the stone, as the king steps), `light` (the lit brazier's pool).
+   */
+  egg: { on: false, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 4 },
 };
 
+/**
+ * The board's west was widened by `E` tiles a side for the easter egg (the yard's fire must stay the board's middle), so every
+ * place on the walk itself is its first drawing's column plus `E`.
+ */
+const E = 30;
 /** The road's middle column and its half-width. */
-export const ROAD_X = 20;
-const W = 41, H = 141;
+export const ROAD_X = 20 + E;
+const W = 41 + 2 * E, H = 141;
 /** The yard: its walls (inclusive), the gate in the north wall, and the board's middle (the fire). */
-export const YARD = { x0: 8, x1: 32, y0: 61, y1: 79, gate: [19, 21] as const };
-export const MID = { x: 20, y: 70 };
+export const YARD = { x0: 8 + E, x1: 32 + E, y0: 61, y1: 79, gate: [19 + E, 21 + E] as const };
+export const MID = { x: 20 + E, y: 70 };
 
 /** Spots on the road (board tiles). `stop`: where she stands at a site; `edge`: where he starts again after a loss there. */
 export const SITES = [
-  { id: "gate", name: "The yard's gate", stop: [20, 58] as const, edge: [20, 64] as const },
-  { id: "camp", name: "A camp taken long ago", stop: [20, 48] as const, edge: [20, 51] as const },
-  { id: "milestone", name: "The milestone", stop: [20, 33] as const, edge: [20, 36] as const },
-  { id: "door", name: "The wreck with the broken door", stop: [20, 18] as const, edge: [20, 21] as const },
+  { id: "gate", name: "The yard's gate", stop: [20 + E, 58] as const, edge: [20 + E, 64] as const },
+  { id: "camp", name: "A camp taken long ago", stop: [20 + E, 48] as const, edge: [20 + E, 51] as const },
+  { id: "milestone", name: "The milestone", stop: [20 + E, 33] as const, edge: [20 + E, 36] as const },
+  { id: "door", name: "The wreck with the broken door", stop: [20 + E, 18] as const, edge: [20 + E, 21] as const },
 ];
 /**
  * The walk's bounds: the yard, the causeway (`ROAD_HALF` either side of the road's middle) and the sites' own ground. Out past
@@ -123,10 +138,10 @@ export const SITES = [
  */
 export const ROAD_HALF = 4;
 export const BOUNDS: readonly { x0: number; x1: number; y0: number; y1: number }[] = [
-  { x0: 8, x1: 32, y0: 61, y1: 79 },
-  { x0: 24, x1: 34, y0: 42, y1: 53 },
-  { x0: 6, x1: 15, y0: 29, y1: 37 },
-  { x0: 26, x1: 32, y0: 15, y1: 21 },
+  { x0: 8 + E, x1: 32 + E, y0: 61, y1: 79 },
+  { x0: 24 + E, x1: 34 + E, y0: 42, y1: 53 },
+  { x0: 6 + E, x1: 15 + E, y0: 29, y1: 37 },
+  { x0: 26 + E, x1: 32 + E, y0: 15, y1: 21 },
 ];
 export function inBounds(p: { x: number; y: number }): boolean {
   if (Math.abs(p.x - ROAD_X) <= ROAD_HALF && p.y < 61) return true;
@@ -134,15 +149,15 @@ export function inBounds(p: { x: number; y: number }): boolean {
 }
 
 /** Run 5's cold fire, at the road's end, and where she waits by it. */
-export const COLD = { at: [20, 6] as const, her: [23, 8] as const };
+export const COLD = { at: [20 + E, 6] as const, her: [23 + E, 8] as const };
 /** Her way, stop to stop. */
 export const HER_WAY: readonly (readonly [number, number])[] = [...SITES.map((s) => s.stop), COLD.her];
 
 /** The light by the gate, inside the yard, and where the offspring crouches over it. */
-export const GATE_LIGHT = [20, 63] as const;
-export const IT_START = [20, 65] as const;
+export const GATE_LIGHT = [20 + E, 63] as const;
+export const IT_START = [20 + E, 65] as const;
 /** Where he starts: the film leaves him on the yard's ground, south of the fire. */
-export const ROOK_START = [17, 75] as const;
+export const ROOK_START = [17 + E, 75] as const;
 
 /**
  * Pale lights asleep off the road (board tiles). Three in the old camp, three in the wreck by the milestone, one behind the broken
@@ -150,22 +165,25 @@ export const ROOK_START = [17, 75] as const;
  */
 export const SLEEPERS: readonly (readonly [number, number])[] = [
   // The old camp, east of the road.
-  [27, 46], [31, 50], [30, 44],
+  [27 + E, 46], [31 + E, 50], [30 + E, 44],
   // The wreck by the milestone, west.
-  [10, 31], [9, 35], [12, 36],
+  [10 + E, 31], [9 + E, 35], [12 + E, 36],
   // Behind the broken door, east.
-  [30, 18],
+  [30 + E, 18],
   // Between.
-  [14, 55], [26, 40], [13, 25], [26, 27], [14, 11], [27, 10], [12, 45],
+  [14 + E, 55], [26 + E, 40], [13 + E, 25], [26 + E, 27], [14 + E, 11], [27 + E, 10], [12 + E, 45],
 ];
 
 /** The plain board: ' ' open sky, '.' ground, '#' solid (walls, hulks, the fire ring, the milestone, the cold fire), 'B' the yard's fire, '1' his start. */
 export function roadwalkRows(): string[] {
   const g: string[][] = Array.from({ length: H }, () => Array.from({ length: W }, () => " "));
-  const set = (x: number, y: number, c: string) => x >= 0 && x < W && y >= 0 && y < H && (g[y]![x] = c);
-  const box = (x0: number, y0: number, x1: number, y1: number, c: string) => {
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c);
+  const put = (x: number, y: number, c: string) => x >= 0 && x < W && y >= 0 && y < H && (g[y]![x] = c);
+  const fill = (x0: number, y0: number, x1: number, y1: number, c: string) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c);
   };
+  // The walk itself is drawn in its first columns, `E` west of where it now lies; the egg is drawn where it lies.
+  const set = (x: number, y: number, c: string) => put(x + E, y, c);
+  const box = (x0: number, y0: number, x1: number, y1: number, c: string) => fill(x0 + E, y0, x1 + E, y1, c);
   // The wreck field the causeway crosses: ground from the yard's gate to past the cold fire, the board's margins open sky.
   box(5, 2, 35, YARD.y0 - 1, ".");
   // Hulks off the road, both sides (2 to 3 tiles each), never on the causeway (x 18 to 22).
@@ -197,11 +215,11 @@ export function roadwalkRows(): string[] {
   // Run 5's cold fire at the road's end.
   box(19, 5, 21, 7, "#");
   // The yard: walls, the gate in the north wall, the gap in the west wall where the lantern went, the fire in the middle.
-  box(YARD.x0, YARD.y0, YARD.x1, YARD.y1, "#");
-  box(YARD.x0 + 1, YARD.y0 + 1, YARD.x1 - 1, YARD.y1 - 1, ".");
-  box(YARD.gate[0], YARD.y0, YARD.gate[1], YARD.y0, ".");
-  box(YARD.x0, 71, YARD.x0, 72, ".");
-  box(YARD.x0 - 2, 71, YARD.x0 - 1, 72, ".");
+  fill(YARD.x0, YARD.y0, YARD.x1, YARD.y1, "#");
+  fill(YARD.x0 + 1, YARD.y0 + 1, YARD.x1 - 1, YARD.y1 - 1, ".");
+  fill(YARD.gate[0], YARD.y0, YARD.gate[1], YARD.y0, ".");
+  fill(YARD.x0, 71, YARD.x0, 72, ".");
+  fill(YARD.x0 - 2, 71, YARD.x0 - 1, 72, ".");
   // The dark open cage (west), the stake on the apron (east), the crew's carts (south).
   box(11, 64, 13, 64, "#");
   box(11, 64, 11, 66, "#");
@@ -209,9 +227,71 @@ export function roadwalkRows(): string[] {
   set(27, 66, "#");
   box(11, 76, 12, 76, "#");
   box(27, 76, 28, 76, "#");
-  box(MID.x - 1, MID.y - 1, MID.x + 1, MID.y + 1, "B");
-  set(ROOK_START[0], ROOK_START[1], "1");
+  fill(MID.x - 1, MID.y - 1, MID.x + 1, MID.y + 1, "B");
+  put(ROOK_START[0], ROOK_START[1], "1");
+  eggRows(put, fill);
   return g.map((r) => r.join(""));
+}
+
+
+/**
+ * The easter egg, west of the walk (the gameplay thread's storyboard, Ladi's rulings of 28 and 29 Dec; slice 1: the ground and
+ * the charges). A lit clearing of ruins on the walk's own ground, six stones in it, each a different shape; the frost stone is
+ * not the centre one. West of it a flooded gap of still water, rubble in it and a wisp on each rock; across it, out of reach of
+ * the road's light and hers, a camp taken long ago: the old brazier in four arches and four hedges, a fifth hedge penning a
+ * second frost stone below it, an overturned cart, and a pool with a ledge, a wisp stranded on it and the fire stone by it.
+ * Board tiles. The hedges are not drawn in the board's rows (the room sets them, and they burn).
+ */
+export const EGG = {
+  /** The ruins' clearing, and its light (a world light: lit ground). */
+  ruins: { x0: 26, x1: 34, y0: 38, y1: 47 },
+  ruinLight: { x: 30, y: 42, r: 3.5 },
+  /** The six stones; `frost` is which of them is the frost stone (not the centre one, index 2). */
+  stones: [[27, 39], [33, 39], [30, 42], [27, 45], [33, 45], [30, 47]] as readonly (readonly [number, number])[],
+  frost: 4,
+  /** The flooded gap: still water, its rocks (each with a wisp), and rubble in it so no straight shot crosses. */
+  water: { x0: 13, x1: 25, y0: 38, y1: 47 },
+  rocks: [[22, 41], [19, 44], [16, 40]] as readonly (readonly [number, number])[],
+  rubble: [[23, 43], [23, 44], [19, 41], [18, 41], [15, 44], [15, 45], [20, 38], [14, 38]] as readonly (readonly [number, number])[],
+  /** The camp: its ground (walled by open sky), the wisp at its bank (the fourth lane), the pool, its ledge, the wisp stranded there, the fire stone. */
+  camp: { x0: 1, x1: 12, y0: 36, y1: 58 },
+  bankWisp: [11, 42] as const,
+  pool: { x0: 2, x1: 7, y0: 36, y1: 40 },
+  ledge: [[4, 38], [5, 38]] as readonly (readonly [number, number])[],
+  stranded: [4, 38] as const,
+  fireStone: [5, 37] as const,
+  /** The old brazier (its middle; its ring the 3 by 3 round it), the four arches, the four hedges between them, the frost pen's hedge and its stone, the cart. */
+  brazier: [7, 48] as const,
+  arches: [[3, 44], [11, 44], [3, 52], [11, 52]] as readonly (readonly [number, number])[],
+  hedges: [
+    [[4, 44], [5, 44], [6, 44], [7, 44], [8, 44], [9, 44], [10, 44]],
+    [[4, 52], [5, 52], [6, 52], [7, 52], [8, 52], [9, 52], [10, 52]],
+    [[3, 45], [3, 46], [3, 47], [3, 48], [3, 49], [3, 50], [3, 51]],
+    [[11, 45], [11, 46], [11, 47], [11, 48], [11, 49], [11, 50], [11, 51]],
+    [[6, 54], [7, 54], [8, 54], [6, 55], [8, 55], [6, 56], [7, 56], [8, 56]],
+  ] as readonly (readonly (readonly [number, number])[])[],
+  penStone: [7, 55] as const,
+  cart: [[10, 57], [11, 57]] as readonly (readonly [number, number])[],
+  /** Loose wisps in the camp, awake (the round's, slice 2). */
+  loose: [[2, 43], [12, 47], [5, 50], [9, 46], [2, 55], [10, 54]] as readonly (readonly [number, number])[],
+};
+
+/** The egg's ground in the board's rows. */
+function eggRows(put: (x: number, y: number, c: string) => void, fill: (x0: number, y0: number, x1: number, y1: number, c: string) => void) {
+  const G = EGG, at = (p: readonly [number, number], c: string) => put(p[0], p[1], c);
+  fill(G.ruins.x0, G.ruins.y0, G.ruins.x1, G.ruins.y1, ".");
+  G.stones.forEach((p) => at(p, "#"));
+  fill(G.water.x0, G.water.y0, G.water.x1, G.water.y1, "~");
+  G.rocks.forEach((p) => at(p, "."));
+  G.rubble.forEach((p) => at(p, "o"));
+  fill(G.camp.x0, G.camp.y0, G.camp.x1, G.camp.y1, ".");
+  fill(G.pool.x0, G.pool.y0, G.pool.x1, G.pool.y1, "~");
+  G.ledge.forEach((p) => at(p, "."));
+  at(G.fireStone, "#");
+  fill(G.brazier[0] - 1, G.brazier[1] - 1, G.brazier[0] + 1, G.brazier[1] + 1, "#");
+  G.arches.forEach((p) => at(p, "#"));
+  at(G.penStone, "#");
+  G.cart.forEach((p) => at(p, "#"));
 }
 
 export const ROADWALK_ROWS = roadwalkRows();

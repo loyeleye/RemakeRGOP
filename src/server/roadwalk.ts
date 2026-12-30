@@ -10,17 +10,21 @@
 // In the yard, an ordinary light by the north gate draws the offspring across the way out. Shut, it can't see him; open,
 // he is the brightest thing it can see.
 
-import { Mover, pt, type Pt } from "../engine/board.js";
+import { Board, Mover, Tile, pt, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
-import { COLD, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
+import { COLD, EGG, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { storyRoomBase } from "../engine/story-view.js";
 
 const ROOK_ID = 1, SOLENNE_ID = 2, FEN_ID = 3;
 const R = ROADWALK;
+/** The egg's own wisps, after the gate's light and the sleepers: on the rocks, at the camp's bank, stranded on the ledge, loose in the camp. */
+const EGG_WISPS: readonly (readonly [number, number])[] = [...EGG.rocks, EGG.bankWisp, EGG.stranded, ...EGG.loose];
+const EGG0 = SLEEPERS.length + 1;
+type Elem = "frost" | "fire";
 
 type XY = { x: number; y: number };
 type Run1 = NonNullable<StoryView["run1"]>;
@@ -113,6 +117,11 @@ export class RoadWalkRoom {
   private it: It | null = null;
   private field: Pt[] = [];
   private end: { at: number; done?: true } | null = null;
+  /**
+   * The easter egg (R.egg): the shard's charge and its uses, the stone he is holding it to and for how long, the pull in hand (one
+   * use a pull), which wisps are frosted or embers, the water frozen (tile indices), the hedges burnt, the old brazier lit.
+   */
+  private egg = { charge: null as { elem: Elem; uses: number } | null, stone: -1, held: 0, pull: -1, frosted: new Set<number>(), ember: new Set<number>(), rime: [] as number[], burnt: [] as number[], lit: false };
 
   /** Played as part of Part 2's chain: the end hands on to the next piece. */
   chain = false;
@@ -180,9 +189,16 @@ export class RoadWalkRoom {
   start(again = false) {
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, { id: SOLENNE_ID, guild: 0 as Guild, name: "Solenne" }, { id: FEN_ID, guild: 0 as Guild, name: "The boy" }];
     this.s = this.seed() || 1;
-    const shrine = shrineById(R.shrine);
-    this.game = new Game(shrine, roster, this.s + this.tries, [SLEEPERS.length + 1, 0], { roundTicks: 1e9 });
+    const shrine = shrineById(R.shrine), b0 = shrine.board;
+    // Its own copy of the board: the egg's hedges burn and its water freezes (the shrine's board is the view's, drawn as it was).
+    const board = new Board(b0.width, b0.height, b0.tiles.slice());
+    if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false };
+    if (R.egg.on) EGG.hedges.forEach((h, i) => this.egg.burnt.includes(i) || h.forEach(([x, y]) => (board.tiles[y * board.width + x] = Tile.Hedge)));
+    for (const i of this.egg.rime) board.tiles[i] = Tile.Rime;
+    this.game = new Game({ ...shrine, board }, roster, this.s + this.tries, [EGG0 + (R.egg.on ? EGG_WISPS.length : 0), 0], { roundTicks: 1e9 });
     const g = this.game;
+    // A plain pull won't carry a light over water (the law of the water, as the story runs).
+    g.waterLawHere = R.egg.on;
     g.pullReach = R.pullReach;
     // A light that goes into the yard's fire stays there.
     g.respawnPause = 1e9;
@@ -190,11 +206,11 @@ export class RoadWalkRoom {
     // The gate's light, awake; the rest asleep where they lie.
     this.sleeping.clear();
     g.wisps.forEach((w, i) => {
-      const at = i === 0 ? GATE_LIGHT : SLEEPERS[i - 1]!;
+      const at = i === 0 ? GATE_LIGHT : i < EGG0 ? SLEEPERS[i - 1]! : EGG_WISPS[i - EGG0]!;
       w.pos = w.prev = pt(at[0], at[1]);
       w.target = null;
       w.holder = null;
-      if (i > 0) this.sleeping.set(w.id, w.pos), g.away.set(w.id, 1e9);
+      if (i > 0 && i < EGG0) this.sleeping.set(w.id, w.pos), g.away.set(w.id, 1e9);
     });
     this.field = [];
     const b = g.board;
@@ -250,6 +266,7 @@ export class RoadWalkRoom {
     g.step();
     this.body(before);
     this.dark(before);
+    this.eggStep();
     this.attend();
     this.wakeAndSleep();
     this.walkHer();
@@ -324,16 +341,24 @@ export class RoadWalkRoom {
   }
 
   /** The lit ground: the yard's fire, his open pool, and round each woken light. His shut fist's leak lights only the ground at his feet. */
+  /** The lights that stay where they are: the yard's fire, the ruins' clearing, and the old brazier once it is lit. */
+  private world(): { x: number; y: number; r: number }[] {
+    const out = [{ x: MID.x, y: MID.y, r: R.fire + 0.5 }];
+    if (R.egg.on) out.push({ ...EGG.ruinLight });
+    if (this.egg.lit) out.push({ x: EGG.brazier[0], y: EGG.brazier[1], r: R.egg.light });
+    return out;
+  }
+
   private inLight(p: XY, slack = 0) {
     const me = this.rook().pos;
-    if (Math.hypot(p.x - MID.x, p.y - MID.y) <= R.fire + 0.5 + slack) return true;
+    if (this.world().some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= q.r + slack)) return true;
     if (this.shard && Math.hypot(p.x - me.x, p.y - me.y) <= R.shard.open + slack) return true;
     return this.live().some((w) => Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= R.glow + slack);
   }
 
   /** How far p is from lit ground, not counting his open shard (that pool goes with him): 0 or less is lit. */
   private darkness(p: XY) {
-    let d = Math.hypot(p.x - MID.x, p.y - MID.y) - (R.fire + 0.5);
+    let d = Math.min(...this.world().map((q) => Math.hypot(p.x - q.x, p.y - q.y) - q.r));
     for (const w of this.live()) d = Math.min(d, Math.hypot(w.pos.x - p.x, w.pos.y - p.y) - R.glow);
     return d;
   }
@@ -359,6 +384,8 @@ export class RoadWalkRoom {
     const A = R.attention, per = TICK_MS / 1000;
     // Full once, it stays full (Ladi, 28 Dec): it doesn't drain and fill again, and her lines don't come again.
     if (this.toldFull) return void (this.attention = 1);
+    // Over the water in the egg's camp her meter stops, and she warns no more there.
+    if (this.inCamp()) return;
     this.attention = Math.max(0, Math.min(1, this.attention + (this.shard ? per / A.fill : -per / A.drain)));
     if (this.shard && !this.warned && this.attention >= A.warn) {
       this.warned = true;
@@ -386,7 +413,7 @@ export class RoadWalkRoom {
   }
 
   private pools(): { x: number; y: number; r: number }[] {
-    const me = this.rook().pos, out = [{ x: MID.x, y: MID.y, r: R.fire }, { x: me.x, y: me.y, r: this.shard ? R.shard.open : R.shard.shut }];
+    const me = this.rook().pos, out = [{ x: MID.x, y: MID.y, r: R.fire }, { x: me.x, y: me.y, r: this.shard ? R.shard.open : R.shard.shut }, ...this.world().slice(1).map((q) => ({ ...q, r: q.r - 0.5 }))];
     for (const w of this.live()) if (out.length < 16) out.push({ x: w.pos.x, y: w.pos.y, r: R.glow });
     return out;
   }
@@ -405,10 +432,100 @@ export class RoadWalkRoom {
     }
     for (const w of this.live()) {
       const held = w.holder !== null || w.target !== null || (me && this.rook().action.kind === "staff" && (this.rook().action as { wisp: number }).wisp === w.id);
-      if (held || w.pos.y - me.y <= R.sleepBehind) continue;
+      if (held || w.pos.y - me.y <= R.sleepBehind || this.egg.frosted.has(w.id)) continue;
       this.sleeping.set(w.id, w.pos);
       g.away.set(w.id, 1e9);
     }
+  }
+
+  // ------------------------------------------------------------------ the easter egg
+
+  /** Over the water, in the old camp (R.egg). */
+  private inCamp() {
+    const me = this.rook().pos, C = EGG.camp;
+    return R.egg.on && me.x >= C.x0 && me.x <= C.x1 && me.y >= C.y0 && me.y <= C.y1;
+  }
+
+  /** The stone he is holding the open shard to, and its charge (frost: the ruins' frost stone and the pen's; fire: the ledge's). */
+  private stoneBy(): { i: number; elem: Elem } | null {
+    const me = this.rook().pos, by = (p: readonly [number, number]) => Math.max(Math.abs(p[0] - me.x), Math.abs(p[1] - me.y)) <= R.egg.reach;
+    if (by(EGG.stones[EGG.frost]!)) return { i: 0, elem: "frost" };
+    if (by(EGG.penStone)) return { i: 1, elem: "frost" };
+    if (by(EGG.fireStone)) return { i: 2, elem: "fire" };
+    return null;
+  }
+
+  private eggStep() {
+    const E = this.egg, G = R.egg, g = this.game, b = g.board, per = TICK_MS / 1000, me = this.rook();
+    if (!G.on) return;
+    // A charge: the open shard held to a stone for `chargeSec` s.
+    const st = this.shard ? this.stoneBy() : null;
+    if (!st) (E.stone = -1), (E.held = 0);
+    else {
+      if (E.stone !== st.i) (E.stone = st.i), (E.held = 0);
+      E.held += per;
+      if (E.held >= G.chargeSec && (E.charge?.elem !== st.elem || E.charge.uses < G.uses)) E.charge = { elem: st.elem, uses: G.uses };
+    }
+    // A pull spends one use, and the light takes the charge.
+    let changed = false;
+    const pulling = me.action.kind === "staff" ? me.action.wisp : -1;
+    if (pulling >= 0 && pulling !== E.pull && E.charge) {
+      // Fire goes along the staff: a hedge in the way of the pull burns (the staff can't grip through one).
+      if (E.charge.elem === "fire") {
+        const w0 = g.wisps[pulling]!, hit = b.lineTiles(me.pos, pt(Math.round(w0.pos.x), Math.round(w0.pos.y))).find((p) => b.tile(p) === Tile.Hedge);
+        if (hit) changed = this.burn(hit.x, hit.y) || changed;
+      }
+      (E.charge.elem === "frost" ? E.frosted : E.ember).add(pulling);
+      if (--E.charge.uses <= 0) E.charge = null;
+    }
+    E.pull = pulling;
+    // Frost: the still water freezes ahead of a frosted light as it comes to him.
+    const w = pulling >= 0 && E.frosted.has(pulling) ? g.wisps[pulling] : undefined;
+    if (w) {
+      const dx = me.pos.x - w.pos.x, dy = me.pos.y - w.pos.y, n = Math.max(Math.abs(dx), Math.abs(dy));
+      for (let k = 1; k <= Math.min(2, n); k++) {
+        const x = Math.round(w.pos.x + (dx * k) / n), y = Math.round(w.pos.y + (dy * k) / n), i = y * b.width + x;
+        if (b.tiles[i] !== Tile.Water || !this.still(x, y)) {
+          if (b.tiles[i] === Tile.Rime || b.tiles[i] === Tile.Floor) continue;
+          break;
+        }
+        b.tiles[i] = Tile.Rime;
+        E.rime.push(i);
+        changed = true;
+      }
+    }
+    // Fire: an ember light that reaches a hedge burns it to ash, the whole of it, for good.
+    for (const id of E.ember) {
+      const e = g.wisps[id]!;
+      if (g.away.has(id)) continue;
+      for (const h of EGG.hedges) {
+        const by = h.find(([x, y]) => Math.max(Math.abs(x - e.pos.x), Math.abs(y - e.pos.y)) <= 1);
+        if (by) changed = this.burn(by[0], by[1]) || changed;
+      }
+      // Into the old brazier's rim: it catches.
+      if (!E.lit && Math.hypot(e.pos.x - EGG.brazier[0], e.pos.y - EGG.brazier[1]) <= G.rim) {
+        E.lit = true;
+        g.away.set(id, 1e9);
+        e.target = null;
+        if (me.action.kind === "staff" && me.action.wisp === id) me.action = { kind: "idle" };
+      }
+    }
+    if (changed) b.version++;
+  }
+
+  /** Burns the hedge standing at (x, y), the whole of it, to ash for good. */
+  private burn(x: number, y: number) {
+    const i = EGG.hedges.findIndex((h) => h.some(([hx, hy]) => hx === x && hy === y)), b = this.game.board;
+    if (i < 0 || this.egg.burnt.includes(i)) return false;
+    this.egg.burnt.push(i);
+    for (const [hx, hy] of EGG.hedges[i]!) b.tiles[hy * b.width + hx] = Tile.Floor;
+    return true;
+  }
+
+  /** Still water: the egg's gap and its pool (the only water on the walk). */
+  private still(x: number, y: number) {
+    const inside = (r: { x0: number; x1: number; y0: number; y1: number }) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+    return inside(EGG.water) || inside(EGG.pool);
   }
 
   // ------------------------------------------------------------------ her and the boy
@@ -541,7 +658,7 @@ export class RoadWalkRoom {
     if (!H.on) return;
     this.leaveLine();
     if (!this.toldFull || this.end) return;
-    if (this.shard) this.openFull += per;
+    if (this.shard && !this.inCamp()) this.openFull += per;
     const want = this.sapped >= 0 ? 0 : Math.min(H.most, H.first + Math.floor(this.openFull / H.every));
     while (this.herd.length < want) {
       const at = this.placeHunter();
@@ -761,13 +878,26 @@ export class RoadWalkRoom {
   private roadView(): RoadView {
     return {
       shard: { shown: this.shard, ...(this.sapped >= 0 ? { sapped: this.sapped } : {}) },
-      ...(this.toldFull && R.herd.on && R.herd.hideFull ? {} : { attention: Math.round(this.attention * 100) / 100 }),
+      ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit ? {} : { attention: Math.round(this.attention * 100) / 100 }),
+      ...(R.egg.on ? { egg: this.eggView() } : {}),
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
       site: this.site,
       looks: this.looks(),
       tries: this.tries,
       ...(this.end ? { end: { at: this.end.at, ...(this.end.done ? { done: true as const } : {}) } } : {}),
+    };
+  }
+
+  private eggView(): NonNullable<RoadView["egg"]> {
+    const E = this.egg, W = this.game.board.width;
+    return {
+      ...(E.charge ? { charge: { ...E.charge } } : {}),
+      rime: E.rime.map((i) => [i % W, Math.floor(i / W)] as [number, number]),
+      hedges: EGG.hedges.flatMap((h, i) => (E.burnt.includes(i) ? [] : h.map(([x, y]) => [x, y] as [number, number]))),
+      frosted: [...E.frosted],
+      ember: [...E.ember],
+      ...(E.lit ? { lit: true as const } : {}),
     };
   }
 
@@ -871,6 +1001,6 @@ export class RoadWalkRoom {
 
   /** For tests: the state as it stands. */
   get state() {
-    return { tick: this.game.tick, site: this.site, tries: this.tries, end: this.end, it: this.it, her: { ...this.her }, leg: this.leg, waiting: this.waitTill >= 0, sleeping: this.sleeping.size, warmth: this.warmth, closing: this.closing, rescue: this.rescue ? { ...this.rescue } : null, herd: this.herd.map((h) => ({ ...h })), sapped: this.sapped >= 0, toldFull: this.toldFull, leaveSaid: this.leaveSaid };
+    return { tick: this.game.tick, site: this.site, tries: this.tries, end: this.end, it: this.it, her: { ...this.her }, leg: this.leg, waiting: this.waitTill >= 0, sleeping: this.sleeping.size, warmth: this.warmth, closing: this.closing, rescue: this.rescue ? { ...this.rescue } : null, herd: this.herd.map((h) => ({ ...h })), sapped: this.sapped >= 0, toldFull: this.toldFull, leaveSaid: this.leaveSaid, egg: { ...this.egg, charge: this.egg.charge ? { ...this.egg.charge } : null } };
   }
 }

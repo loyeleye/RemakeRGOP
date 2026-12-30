@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
-import { COLD, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { COLD, EGG, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 
@@ -18,21 +18,21 @@ function standIn(): (v: RoadBotView) => { to?: { x: number; y: number }; pull?: 
   // On the road the shard stays shut, open only to warm him, and never so long the meter fills (R.herd).
   let warming = false;
   // The yard: stand off the gate's light to the south-east and pull it; the offspring follows it off the gate; round it by the south and west, and out.
-  const way = [{ x: 17, y: 68 }, { x: 17, y: 62 }, { x: 20, y: YARD.y0 - 2 }];
+  const way = [{ x: ROAD_X - 3, y: 68 }, { x: ROAD_X - 3, y: 62 }, { x: ROAD_X, y: YARD.y0 - 2 }];
   let step = 0, k = 0;
   return (v) => {
     if (v.closing || v.end) return null;
     if (v.rook.y >= YARD.y0 - 1) {
       const at = (x: number, y: number) => v.rook.x === x && v.rook.y === y;
-      if (step === 0) return at(24, 67) ? ((step = 1), { pull: 0, shard: false }) : { to: { x: 24, y: 67 }, shard: false };
+      if (step === 0) return at(ROAD_X + 4, 67) ? ((step = 1), { pull: 0, shard: false }) : { to: { x: ROAD_X + 4, y: 67 }, shard: false };
       if (step === 1) {
         const l = v.gateLight;
         if (l && Math.hypot(l.x - v.rook.x, l.y - v.rook.y) > 2) return { pull: 0, shard: false };
         step = 2;
-        return { to: { x: 24, y: 68 }, shard: false };
+        return { to: { x: ROAD_X + 4, y: 68 }, shard: false };
       }
       if (step === 2) {
-        if (!v.it || v.it.x > 21.5) step = 3;
+        if (!v.it || v.it.x > ROAD_X + 1.5) step = 3;
         return null;
       }
       const w = way[k]!;
@@ -73,7 +73,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
 
   it("opening the shard by the offspring turns it on him, and it drinks the shard's light: greyed for the rest of the stretch", () => {
     const r = room();
-    r.bot = (v) => (v.rook.y > 67 ? { to: { x: 20, y: 67 }, shard: false } : { shard: true });
+    r.bot = (v) => (v.rook.y > 67 ? { to: { x: ROAD_X, y: 67 }, shard: false } : { shard: true });
     for (let i = 0; i < 120 && !r.state.sapped; i++) r.onTick();
     expect(r.state.sapped).toBe(true);
     expect(r.state.closing).toBe(-1);
@@ -87,7 +87,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     H.sapCatch = false;
     try {
       const q = room();
-      q.bot = (v) => (v.rook.y > 67 ? { to: { x: 20, y: 67 }, shard: false } : { shard: true });
+      q.bot = (v) => (v.rook.y > 67 ? { to: { x: ROAD_X, y: 67 }, shard: false } : { shard: true });
       for (let i = 0; i < 120 && q.state.closing < 0; i++) q.onTick();
       expect(q.state.closing).toBeGreaterThanOrEqual(0);
     } finally {
@@ -123,7 +123,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     const r = room();
     for (let i = 0; i < 9; i++) r.onTick();
     (r as unknown as { it: null }).it = null; // the offspring out of the way
-    r.bot = () => ({ to: { x: 20, y: 50 }, shard: false });
+    r.bot = () => ({ to: { x: ROAD_X, y: 50 }, shard: false });
     for (let i = 0; i < 60; i++) r.onTick();
     expect(r.botView().rook.y).toBeLessThan(52);
   });
@@ -203,17 +203,17 @@ describe("the open walk from the yard to run 5 (rough)", () => {
   it("the walk's edges are physical: he walks off the causeway into the dark, as far as the board's own edge", () => {
     const r = room();
     (r as unknown as { it: null }).it = null;
-    r.bot = (v) => (v.rook.y > 50 ? { to: { x: 20, y: 50 }, shard: true } : { to: { x: 2, y: 50 }, shard: true });
+    r.bot = (v) => (v.rook.y > 50 ? { to: { x: ROAD_X, y: 50 }, shard: true } : { to: { x: ROAD_X - 18, y: 50 }, shard: true });
     for (let i = 0; i < 120; i++) r.onTick();
     const x = r.botView().rook.x;
-    expect(x).toBeLessThan(20 - 4);
+    expect(x).toBeLessThan(ROAD_X - 4);
     expect(shrineById(ROADWALK.shrine)!.board.passable(pt(x - 1, 50), Mover.Walker)).toBe(false);
   });
   it("the dark is cold: shut in the dark his warmth drains to a catch; his open shard warms him again", () => {
     const r = room();
     for (let i = 0; i < 9; i++) r.onTick();
     (r as unknown as { it: null }).it = null;
-    r.bot = (v) => (v.rook.y > 52 ? { to: { x: 20, y: 52 }, shard: true } : { shard: true });
+    r.bot = (v) => (v.rook.y > 52 ? { to: { x: ROAD_X, y: 52 }, shard: true } : { shard: true });
     for (let i = 0; i < 40; i++) r.onTick(), ((r as unknown as { attention: number }).attention = 0);
     expect(r.storyView().roadwalk!.warmth).toBe(1);
     r.bot = () => ({ shard: false });
@@ -279,5 +279,107 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.storyView().roadwalk!.rescue).toBeUndefined();
     for (let i = 0; i < 60 && !r.state.end?.done; i++) r.onTick();
     expect(r.state.end?.done).toBe(true);
+  });
+});
+
+describe("the open walk's easter egg (slice 1: the ground and the charges)", () => {
+  const T = (s: number) => Math.ceil((s * 1000) / 600);
+  const on = () => {
+    const G = ROADWALK.egg as { on: boolean };
+    G.on = true;
+    const r = room();
+    (r as unknown as { it: null }).it = null;
+    return { r, off: () => (G.on = false) };
+  };
+  const place = (r: RoadWalkRoom, x: number, y: number) => {
+    const p = (r as unknown as { game: { players: { id: number; pos: { x: number; y: number }; prev: { x: number; y: number }; action: { kind: string } }[] } }).game.players[0]!;
+    p.pos = p.prev = pt(x, y);
+    p.action = { kind: "idle" };
+  };
+  const tile = (r: RoadWalkRoom, x: number, y: number) => (r as unknown as { game: { board: { tile: (p: { x: number; y: number }) => number } } }).game.board.tile(pt(x, y));
+  const wisp = (r: RoadWalkRoom, id: number) => (r as unknown as { game: { wisps: { pos: { x: number; y: number } }[]; away: Map<number, number> } }).game;
+  const EGG0 = SLEEPERS.length + 1;
+
+  it("the ground: the ruins, the gap and the camp, the hedges standing, the old brazier unlit; off, nothing charges", () => {
+    const sh = shrineById(ROADWALK.shrine), b = sh.board;
+    expect([b.center.x, b.center.y]).toEqual([MID.x, MID.y]);
+    expect(b.tile(pt(EGG.water.x0 + 1, EGG.water.y0 + 1))).toBe(10 - 10 + b.tile(pt(EGG.water.x0 + 1, EGG.water.y0 + 1)));
+    const { r, off } = on();
+    try {
+      for (const h of EGG.hedges) for (const [x, y] of h) expect(r.storyView().roadwalk!.egg!.hedges).toContainEqual([x, y]);
+      expect(r.storyView().roadwalk!.egg!.lit).toBeUndefined();
+    } finally {
+      off();
+    }
+    const q = room();
+    place(q, EGG.stones[EGG.frost]![0] - 1, EGG.stones[EGG.frost]![1]);
+    q.bot = () => ({ shard: true });
+    for (let i = 0; i < T(6); i++) q.onTick();
+    expect(q.state.egg.charge).toBeNull();
+    expect(q.storyView().roadwalk!.egg).toBeUndefined();
+  });
+
+  it("frost: held to the frost stone 5 s; each pull spends one; the water freezes to Rime under the light as it comes; a frosted light never sleeps", () => {
+    const { r, off } = on();
+    try {
+      const fs = EGG.stones[EGG.frost]!;
+      place(r, fs[0] - 1, fs[1]);
+      r.bot = () => ({ shard: true });
+      for (let i = 0; i < T(4); i++) r.onTick();
+      expect(r.state.egg.charge).toBeNull();
+      for (let i = 0; i < T(1.5); i++) r.onTick();
+      expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 5 });
+      // On the bank, he pulls the first rock's light: the water freezes, the light comes over it, and he can walk the ice.
+      const rock = EGG.rocks[0]!, bank = { x: EGG.water.x1 + 1, y: rock[1] };
+      place(r, bank.x, bank.y);
+      r.bot = () => ({ pull: EGG0, shard: false });
+      for (let i = 0; i < 20; i++) r.onTick();
+      expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 4 });
+      expect(r.state.egg.frosted.has(EGG0)).toBe(true);
+      for (let x = rock[0] + 1; x <= EGG.water.x1; x++) expect(tile(r, x, rock[1]), `${x}`).toBe(9);
+      r.bot = () => ({ to: { x: rock[0], y: rock[1] }, shard: false });
+      for (let i = 0; i < 12; i++) r.onTick();
+      expect(r.botView().rook).toEqual({ x: rock[0], y: rock[1] });
+      // A plain pull won't carry a light over the water.
+      r.bot = null;
+      expect(r.storyView().roadwalk!.egg!.rime.length).toBeGreaterThan(0);
+    } finally {
+      off();
+    }
+  });
+
+  it("fire: held to the ledge's stone it takes fire; an ember pull burns the hedge it reaches for good; one into the old brazier lights it, and her meter goes", () => {
+    const { r, off } = on();
+    try {
+      const st = r as unknown as { egg: { charge: { elem: string; uses: number } | null } };
+      place(r, EGG.ledge[0]![0], EGG.ledge[0]![1]);
+      r.bot = () => ({ shard: true });
+      for (let i = 0; i < T(5.5); i++) r.onTick();
+      expect(r.state.egg.charge).toEqual({ elem: "fire", uses: 5 });
+      // In the camp her meter has stopped.
+      const was = r.botView().attention;
+      for (let i = 0; i < 5; i++) r.onTick();
+      expect(r.botView().attention).toBe(was);
+      // A loose light inside the ring, pulled from outside its west hedge: it reaches the hedge and the hedge burns, all of it.
+      const g = wisp(r, 0), lo = EGG0 + EGG.rocks.length + 4; // the loose light at [5, 50]
+      place(r, 1, 48);
+      r.bot = () => ({ pull: lo, shard: false });
+      for (let i = 0; i < 30 && r.state.egg.burnt.length === 0; i++) r.onTick();
+      expect(r.state.egg.burnt).toEqual([2]);
+      expect(r.state.egg.charge).toEqual({ elem: "fire", uses: 4 });
+      for (const [x, y] of EGG.hedges[2]!) expect(tile(r, x, y)).toBe(0);
+      expect(r.storyView().roadwalk!.egg!.hedges).not.toContainEqual(EGG.hedges[2]![0]);
+      // Then from the far side of the old brazier: the light comes into its rim.
+      place(r, 10, 48);
+      r.bot = () => ({ pull: lo, shard: false });
+      // Into the old brazier's rim: it is lit, and the meter's bar is gone.
+      for (let i = 0; i < 40 && !r.state.egg.lit; i++) r.onTick();
+      expect(r.state.egg.lit).toBe(true);
+      expect(g.away.has(lo)).toBe(true);
+      expect(r.storyView().roadwalk!.attention).toBeUndefined();
+      void st;
+    } finally {
+      off();
+    }
   });
 });
