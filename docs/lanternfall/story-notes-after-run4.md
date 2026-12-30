@@ -4690,3 +4690,12 @@ The gameplay thread is sending the trail to the build thread as a rough (storybo
   3. *Do the ranked know?* My pick: the top ranks know and are proud; the newer ones don't.
   - What it gives: if Rook pulls people out of that role during the night, the offspring go to the streets, which is today's ruling that the night spills into the town.
 - Open: Ladi's answer on the shield reading; who knows; what the clues are; how it plays (gameplay thread, not yet brought in).
+
+## 30 Dec 2026, 2:43 PM PT: the ranked are tricked; a few top ranks know [L]
+- **[L, this thread, 2:43 PM]** "Do the ranked know that it draws the offspring? I think it's fair to have them tricked. That is the type of trick that I think is better than a physical cage. We can meet a few crazy zealots after the discovery that turned out to know and go along with it so I guess we can say *some* top ranks know and are proud."
+- Settled: the ranked are tricked. A few top ranks know and go along with it, and are met after the discovery. The trick stands where the cage stood.
+- **How it fits [L, 29 Dec] "they know that they are they're a danger to their families" [D, my reading, told to Ladi]:** they know light draws offspring; what they do not know is what the house is for. Told: behind these walls your light can't be seen from the dark, so your family is safe; shine as you're taught, and the brightest earn the lift. True: they are kept bright so that anything that gets inside the wall goes for them first.
+- **Changes to my draft of the people [D]:** the one "found late who knew how to hide a light and gave it up" would give away the better way; changed to one whose family kept them hooded and who was found anyway, so the hood is seen to fail. The small child at the head stays tricked. The ones who know are a few grown top ranks.
+- **My suggestion on the few who know [D]:** calm and convinced, not mad, so the house keeps the "necessary" Ladi asked for. Ladi's word was "crazy zealots"; not answered.
+- The shield reading (2:36 PM) is not answered; I am going on with it and said so.
+- Sent to the gameplay thread with Ladi's two messages attached: asked for two or three shapes of how the discovery plays as a closed space, and for anything that breaks runs 4 to 6 as carded.
