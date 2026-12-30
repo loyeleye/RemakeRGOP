@@ -28,6 +28,8 @@ The page for Ladi: https://claude.ai/artifact/LgvdaTgA8xt9TpVHKhAXCf
 4. **The gate** (required, when the player chooses) [D]. The handover. She takes the price and leaves him. Point of no return, and the game says so.
 
 ### The places
+**[L, 30 Dec, 2:35 AM] "Too small scoped imo".** The four places below are too small a town. They are kept as a record; the town is to be redrawn larger once Ladi says which way to grow it.
+
 | Place | You see first | What Rook does that others cannot | In the night | Board and drafted fight |
 |---|---|---|---|---|
 | The beacon, outside the wall. My pick for the one required town quest [D] | A great fire on an iron post in the wreck lands; full offspring asleep at its foot, hungry ones walking the edge of its glow; nobody feeds it any more [G] | Crosses the ring dark and builds it up | Where they come from; the only thing that calls them home once her light is shut [G, run 6's ending]. Left low, it has less pull [D] | `beacon.json`; "The gathering" and the feeding [G, run cards v5 runs 1 to 3] |

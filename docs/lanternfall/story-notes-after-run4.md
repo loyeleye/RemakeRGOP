@@ -4529,3 +4529,10 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **New file:** `workflow/a1p3-shape-30dec.md` holds the shape as it stands, with every item marked [L], [D] or [G].
 - **The town's places [D]:** each is a stage of the night met first in peace: the beacon (my pick for the one required town quest), the ward street, the safe-lights, and Zohra's stall (thin). Three reuse boards and fights the gameplay and maps threads drafted in early December (`a1p3-run-cards-v5.md` on branch claude/project-thread-ipepw4; `part3-boards/`).
 - The page was updated with the places.
+
+### 30 Dec, 2:35 AM PT. The town as drafted is too small [L]
+
+- **[L, this thread, 2:35 AM, on the four town places]** "Too small scoped imo"
+- Conceded. I reused four boards drawn for a straight line, which gives a town crossed in one sitting with one visit to each place. That is not the open lowgrounds Ladi described and does not make Part 3 the longest part.
+- **Card with Ladi (open):** what the town needs most to feel big enough: districts with their own stories (my pick), more places kept light, the same places much deeper, or none of these. Card id cmsg_01BWDQ3xb4h7PnfuuMr9PskHW34YB48rXQ6ysApGCDFEcZ.
+- `workflow/a1p3-shape-30dec.md`: the shape (two sections, required and optional, the house, the night) stands as "looks fine" [L]; its "places" table is the part judged too small.
