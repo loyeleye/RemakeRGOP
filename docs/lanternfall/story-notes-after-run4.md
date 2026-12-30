@@ -4479,3 +4479,16 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - What he does with the time is his. The handover at the gate starts the night.
   - Risk told to Ladi: waiting for a buyer can feel like marking time; the places must be worth it on their own.
 - **Correction [mine]:** for the hunt engine I told Ladi "How much?" was said in a full room. Wrong. In the hub beats the curfew bell empties the lounge and only the Fixer, Rook and Solenne are there. Told Ladi. So nobody outside knows the price at the start of Part 3.
+
+### 30 Dec, 1:32 AM PT. "So how would this work?": Part 3 as the player meets it [D]
+
+- **[L, this thread, 1:32 AM]** "So how would this work?"
+- **My walk-through, sent [D, all of it]:**
+  1. The opening, fixed. The Fixer's room, the same three. He names the sum; she takes it and her hand drops, so Rook keeps her light. Rook says he will go willingly (the lift is behind the wall). The Fixer says one true thing: the last time a light that bright was shown inside this city, they came to it. She has already left. (The Fixer's sentence must not name her or her past: hidden until late Arc 2.)
+  2. The street from Part 2 goes on. The wall and the lift's column are in sight; the gate is open to him at any time. No list.
+  3. The places, any order, any number. Worked example, the beacon: a great fire on a tower past the last roofs, a ring of offspring around it, burning low because nobody with a glow can get through them to feed it. Rook shuts the lantern, goes through unseen and builds it up. Nobody asked; the keepers do not thank him. (Rests on the 2 Dec outline's run 1: "He can walk dark through a gathering that nobody with a glow can go near.")
+  4. The gate, when the player chooses: the handover; she takes the price and leaves him. OPEN: what happens to Rook inside now the cage is gone.
+  5. The night: her light goes up inside the wall; the offspring turn to the city; Rook gets out by his own hand and crosses the lowgrounds. Each place he reached still works (a fed beacon holds some out past the roofs); each skipped is dark.
+  6. The end, fixed: "You left me." "Yes."; Hesta's name; the courier; the order.
+- OPEN with the gameplay thread: the other places; each needs something only Rook can do there.
+- My answer to my own question: the player is told plainly in the opening that such a night could come.
