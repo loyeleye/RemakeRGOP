@@ -4300,3 +4300,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - Ladi picked "At zero it goes to drink" on the gameplay thread's card. At zero bars an offspring is emptied, not dead. It turns to the fire, and the strike in the back as it drinks kills it, as in run 4.
 - Ladi has heard my answer on Solenne and Fen during the egg; the gameplay thread recorded it as Ladi's direction with my reads on top.
 - Still open with Ladi, in the gameplay thread: which frost effect; what fire does on its own; whether each bar is one of the lights inside it; what happens if he misses the strike while it drinks (gameplay's draft: it drinks some bars back).
+
+### 29 Dec, 10:38 to 10:41 PM PT. The egg: a drinking offspring takes its bars back [L]
+
+- **[L, gameplay thread, 10:38 PM]** "Let's go with C but if you let it drink for longer enough (maybe 2 seconds per wisp in the fire - we can show a bar or some type of affordance) it will drink all the wisps currently put in the fire and recharge that amount of health bars (up to its starting amount which is its max)."
+- **[L, 10:40 PM]** "I originally thought it would consume all the wisps only when the full time elapsed but I think 1 charge per wisp is easier to follow and a more interesting challenge."
+- So: an emptied offspring left to drink takes back one bar per wisp banked in the fire, 2 seconds a wisp, up to the bars it started with, with a sign on screen. A bar is a light. The fire he built is what they heal from.
+- The gameplay thread's reading on top, told to Ladi and not confirmed: the killing strike works only while it is still at zero, the first 2 seconds of the drink; after that a strike is a plain hit that stops the drinking.
+- Story check [D]: nothing breaks. It agrees with run 6 ("its lights keep coming back, so it can't be starved") and with world rule 7 (a kill releases the light it carried).
