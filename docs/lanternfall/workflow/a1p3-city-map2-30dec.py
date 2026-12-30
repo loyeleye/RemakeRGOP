@@ -20,11 +20,11 @@ D = [
     (8, LIVE, (-262, 122, -72, 272), "Road mouth", ["carters, crews, inns"], False),
     (9, EDGE, (202, 172, 422, 322), "Pickers' quarter", ["Fen's people", "they work the wreck field"], True),
     (10, EDGE, (442, -172, 612, -22), "Hunters' yard", ["the crew she blinded"], False),
-    (11, SCAR, (448, 42, 626, 202), "Drained district", ["its light already taken"], False),
+    (11, SCAR, (449, 42, 628, 202), "Drained district", ["its light already taken"], False),
     (12, LIVE, (-42, 112, 162, 272), "Low rows", ["where most people live"], False),
     (13, LIVE, (272, -252, 432, -102), "Edge watch", ["tenders of the", "outer lamps"], False),
     (14, LIVE, (-560, -150, -380, 60), "Growing halls", ["food grown in sealed", "hulls, under", "rationed lamps"], False),
-    (15, LIVE, (302, 14, 432, 150), "The Keel", ["drink, games,", "music kept low"], False),
+    (15, LIVE, (300, 14, 434, 150), "The Bazaar", ["stalls, drink, games,", "music kept low"], False),
 ]
 
 o = []
@@ -262,10 +262,10 @@ ROWS = [
      "Where the city spends light in place of hiding it. Rook, who made light carry at home, sees what one lamp is worth here.",
      "The burning island could fall here (D). The city goes hungry, and the order's offer is harder to refuse.",
      "My draft. On the map on Ladi's go, 30 Dec. Nothing in the lore settles how the city eats."),
-    (15, LIVE, "The Keel", "An upturned hull where people drink, play games and hear music kept low.",
+    (15, LIVE, "The Bazaar", "Stalls under an upturned hull, where people trade, drink, play games and hear music kept low.",
      "The city at ease. People from every district pass through, so it is a place to overhear things.",
      "The loudest place in the city, beside the drained district, its quietest. Where the bounty gets talked about.",
-     "My draft. On the map on Ladi's go, 30 Dec. The name is a placeholder."),
+     "The name is Ladi's (30 Dec). The rest is my draft, on the map on Ladi's go."),
 ]
 INNER = [
     ("Inside the wall", "The lift and the bright district. Corvin's hall. The vault. The house. The ward street, the safe-light quarter and the poor quarter.",
@@ -357,7 +357,7 @@ SECTION = f"""<!--MAP2-->
   </blockquote>
   <div class="col">
     <p>This one is about twice as far across as the first map and has fifteen districts in place of five. Each district has people of its own, a use in Arc 1 Part 3, and a use in Arc 2. The table under the map lists them.</p>
-    <p class="muted">The small dashed box in the middle is still the whole city board that is built today. The two blocks that were empty are now the growing halls and the Keel. A star marks my two picks for required.</p>
+    <p class="muted">The small dashed box in the middle is still the whole city board that is built today. The two blocks that were empty are now the growing halls and the Bazaar. A star marks my two picks for required.</p>
     <p class="muted">Ladi on the size, 30 Dec: "The city itself is a good size. I think we could add a small buffer outside the city to travel for extra quests." And before that: "We can add optional stuff and faster ways to travel to the important places in the city." So the city stays as drawn, and the map now shows travel stops, optional places and a band of outskirts.</p>
   </div>
   <input type="checkbox" id="t-arc" class="tog t-arc" checked><input type="checkbox" id="t-trav" class="tog t-trav" checked><input type="checkbox" id="t-zoom" class="tog t-zoom">
@@ -396,7 +396,7 @@ SECTION = f"""<!--MAP2-->
   <div class="reasons">
     <div class="reason"><b>How the walking time was worked out</b><span>The gameplay thread checked it against the code. On the quiet walking maps Rook covers 2.5 to 3 tiles a second, which makes the crossing 7 to 8.5 minutes. On the open road after the yard, which has lights and offspring, he moves at a run's pace of 1.7 tiles a second, which makes it about 12.5 minutes. Which pace the city uses is not decided. Real streets bend, so real crossings are longer.</span></div>
     <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Fifteen quests would bury the night. My suggestion is that five or six districts carry a story in Part 3, and the rest are places to walk through and meet people, with their stories kept for Arc 2.</span></div>
-    <div class="reason"><b>How the city lives, added 30 Dec</b><span>The first thirteen districts showed how the city works and how it has been hurt, and not how it eats, enjoys itself, mourns or believes. Ladi said to put all five additions on the map. The growing halls (14) and the Keel (15) fill the two blocks that were empty. Three places sit inside districts already drawn, marked with a ring: where the dead lie, by the burnt streets; a shrine to the sky, in the fallen; and whoever taught Fen to hide his glow, in the pickers' quarter. That last one is the town's answer to a house that teaches the bright to glow brighter. All five are my drafts, and the lore settled none of this before.</span></div>
+    <div class="reason"><b>How the city lives, added 30 Dec</b><span>The first thirteen districts showed how the city works and how it has been hurt, and not how it eats, enjoys itself, mourns or believes. Ladi said to put all five additions on the map. The growing halls (14) and the Bazaar (15) fill the two blocks that were empty. Three places sit inside districts already drawn, marked with a ring: where the dead lie, by the burnt streets; a shrine to the sky, in the fallen; and whoever taught Fen to hide his glow, in the pickers' quarter. That last one is the town's answer to a house that teaches the bright to glow brighter. All five are my drafts, and the lore settled none of this before.</span></div>
     <div class="reason"><b>The two scars</b><span>The burnt streets and the drained district are places the player sees in Arc 1 and only understands in Arc 2. The first is Solenne's past. The second is what Rook will do.</span></div>
     <div class="reason"><b>What this costs</b><span>The city's ground on this map is about 756,000 tiles. Harvest Cross is 201 by 201 and Lighthouse Point, the biggest board in the game, is 281 by 281, so this is about 19 of the first or 9.5 of the second. Today's city board is about 15% of one Harvest Cross. Whether it is one board or several joined at the streets, and how it runs on a phone, are the build thread's to answer before anyone commits to it.</span></div>
     <div class="reason"><b>A caution from the gameplay thread</b><span>Size without things to do in it reads as empty sooner than it reads as big. Its advice is to size each district by what happens in it. I agree, and the sizes drawn here are not yet sized that way.</span></div>
