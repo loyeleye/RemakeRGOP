@@ -4347,3 +4347,10 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, this thread, 11:11 PM]** "Why does his line have to be pressed on every quest?"
 - **Withdrawn [mine].** I wrote "Rook's line has to be pressed in every quest" for my count version, where any three of five could be the ones played. With required beats [L, 11:10 PM] the required beat carries his line once. Pressing it everywhere would repeat the fault Ladi named with the child tie.
 - **What an optional quest needs instead [D]:** one part of the lowgrounds, one thing left for the night, and at most one side of Rook the main path has no room for (the lamp trade, the widower, the man who earned everything by work), never the same side twice.
+
+### 29 Dec, 11:15 PM PT. The gaze read is accepted [L], and more on the egg
+
+- **[L, gameplay thread, 11:15 PM]** "Okay this will work", answering the gameplay thread's message that carried its read of the gaze with my correction and the softening of the 27 Nov "then you are dead" (as that thread reports). Now in the bible: "What a gaze does to Rook".
+- **[L, 10:51 PM]** "If we were to be consistent with run 4, eating any wisp would actually recharge its health though... thinking about it now. We could have regular and fire wisps heal for 1 and the way to mitigate that is to pull all those wisps to the brazier so it takes longer to eat them or to have your shard active so you are the brightest thing the offspring sees."
+- **[L, 11:00 PM]** "Okay so that would be 8 + 6 wisps inside the offspring + maybe ~6 wisps laying on the ground of the brazier at the start so 20 total in the round to play with." Ladi also asked how to close a hole: if a full one drinks the fire before it gets the shard, he still has a lit shard and could relight the brazier.
+- The gameplay thread's draft for that hole [D, theirs]: when nothing brighter is left, a covered shard is the brightest thing it can see, so he can't wait the fight out. My check is in the next entry.
