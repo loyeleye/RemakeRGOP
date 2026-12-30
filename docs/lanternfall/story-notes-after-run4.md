@@ -4513,3 +4513,12 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - Then the night: the three fights ruled 2 Dec, the crossing back through the lowgrounds, the quarter losing its lights, the name, the courier, the order.
 - Caution told to Ladi: length from places and people, not from steps between them.
 - **Asked Ladi:** the house as a small open place, or a straight path after section 1's freedom?
+
+### 30 Dec, 2:22 to 2:40 AM PT. The house is a closed space to figure out [L]; the page now shows Part 3 as it stands
+
+- **[L, this thread, 2:22 AM]** "Yes, I think you can also think of the house as the \"dungeon\" (without monsters or anything like that) where the town is the open world you traverse before the dungeon"
+- **[L, 2:22 AM]** "Dungeon only in the gameplay sense"
+- **[L, 2:23 AM]** "I think the dungeon reference you took too much from. I just meant that it's a closed space that you have to figure out."
+- **[L, 2:23 AM]** "This is something we can discuss with the gameplay thread."
+- **Withdrawn [mine]:** my reading of the house's "locks and keys" (ranks as locks, Rook as the odd key, the lantern as the first key, rooms opening by brightness). I built it out of one word. The same lesson as before: do not dress up Ladi's plain words. What stands: the town is the open world before the house; the house is a closed space the player has to figure out; how it plays is the gameplay thread's to work out with Ladi.
+- **The page** (https://claude.ai/artifact/LgvdaTgA8xt9TpVHKhAXCf) now opens with "The town, then the house, then the night": what Ladi settled, what was turned down or set aside, what is open, and the two sections as timelines with each beat marked Ladi or Draft. The ranks mix below it is relabelled as the house in detail. Source: `/home/user/lanternfall-pages/part3-options/index.html` in this session's container.
