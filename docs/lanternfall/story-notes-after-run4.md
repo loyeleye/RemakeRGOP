@@ -4606,3 +4606,12 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **East block [D]: a place the city enjoys itself.** A hull where people drink, play and hear music kept low, beside the lamp line's shops and next to the drained district's quiet.
 - **Fits inside districts already drawn [D]:** where the dead go, with no lamps lit for them (by the burnt streets); what people believe about the sky and those who fall from it (in the fallen); and whoever taught Fen to hide his glow (in the pickers' quarter), which is the town's answer to the house that teaches children to glow brighter [L, 29 Dec, on the ranking house: "The order hasn't really told them that there's another way, which Fen uses, which is to be taught to hide their light and hide their glow."].
 - Not judged by Ladi.
+
+## 30 Dec 2026, 11:04 AM PT: all five additions go on the map [L]
+- **[L, project chat, 11:04 AM]** "Okay let's put all of the mon the map" (in reply to the coordinator's list of my five additions). This is a go to draw them, so Ladi can react to the map. It does not settle their details.
+- **On the second map now, fifteen districts:**
+  - 14 The growing halls, in the west block that was empty. The Arc 2 island fall (pin D) sits inside it.
+  - 15 The Keel, in the east block that was empty: an upturned hull where people drink, play games and hear music kept low. The name is my placeholder; it clashes with nothing in the bible or the notes.
+  - Three places inside districts, marked with a ring: where the dead lie (burnt streets), a shrine to the sky (the fallen), who taught Fen to hide (pickers' quarter).
+- The dye works' travel stop moved a little east so its line clears the growing halls. The drained district was narrowed a little to give the Keel room.
+- Open: the details of all five, and still which districts carry a quest in Part 3.
