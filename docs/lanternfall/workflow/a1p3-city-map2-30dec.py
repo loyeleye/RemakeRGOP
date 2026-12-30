@@ -20,9 +20,11 @@ D = [
     (8, LIVE, (-262, 122, -72, 272), "Road mouth", ["carters, crews, inns"], False),
     (9, EDGE, (202, 172, 422, 322), "Pickers' quarter", ["Fen's people", "they work the wreck field"], True),
     (10, EDGE, (442, -172, 612, -22), "Hunters' yard", ["the crew she blinded"], False),
-    (11, SCAR, (432, 42, 626, 202), "Drained district", ["its light already taken"], False),
+    (11, SCAR, (448, 42, 626, 202), "Drained district", ["its light already taken"], False),
     (12, LIVE, (-42, 112, 162, 272), "Low rows", ["where most people live"], False),
     (13, LIVE, (272, -252, 432, -102), "Edge watch", ["tenders of the", "outer lamps"], False),
+    (14, LIVE, (-560, -150, -380, 60), "Growing halls", ["food grown in sealed", "hulls, under", "rationed lamps"], False),
+    (15, LIVE, (302, 14, 432, 150), "The Keel", ["drink, games,", "music kept low"], False),
 ]
 
 o = []
@@ -40,7 +42,7 @@ def pin(x, y, letter):
 a(f'<svg class="citymap big" viewBox="{X0} {Y0} {W} {H}" role="img" aria-labelledby="map2-title map2-desc">')
 a('<title id="map2-title">The second map of the lowgrounds city</title>')
 a('<desc id="map2-desc">A larger city than the first map. The order\'s walled precinct is in the upper middle, with the lift inside its small south gate. '
-  'Thirteen numbered districts wrap it on the west, south and east, and two blocks are left empty. Outside lie the wreck field to the south-east, '
+  'Fifteen numbered districts wrap it on the west, south and east. Outside lie the wreck field to the south-east, '
   'old ruins to the west, and the beacon far to the north-east. Letters mark where Arc 2\'s events would fall. The table below the map lists every district.</desc>')
 a('<defs>'
   '<pattern id="hatch2" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="16" stroke="#2c3460" stroke-width="3.4"/></pattern>'
@@ -78,7 +80,7 @@ for d in ("M-270 -60 V0", "M-530 -186 V0", "M-410 0 V92", "M-166 112 V122", "M60
     a(f'<path class="lane" d="{d}"/>')
 
 # the travel line, under the districts
-a('<g class="travel"><path class="tline" d="M-410 92 V0 H566 M-270 0 V-60 M-166 0 V122 M60 0 V112 M232 0 V172 M352 0 V-102"/></g>')
+a('<g class="travel"><path class="tline" d="M-370 92 V0 H566 M-270 0 V-60 M-166 0 V122 M60 0 V112 M232 0 V172 M352 0 V-102"/></g>')
 
 # the order's precinct
 a('<rect class="wall" x="-170" y="-280" width="380" height="235" rx="8"/>')
@@ -121,13 +123,6 @@ text(-41, -27, "built today", "sb")
 a('<circle class="pin" cx="2" cy="-3" r="4"/>')
 text(9, -7, "the hub", "sh")
 
-# empty blocks
-for x0, y0, x1, y1 in ((-560, -150, -380, 60), (300, 14, 412, 150)):
-    a(f'<rect class="blank" x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" rx="12"/>')
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    text(cx, cy, "?", "q", 'text-anchor="middle"')
-    text(cx, cy + 22, "nothing planned", "s", 'text-anchor="middle"')
-
 # the beacon
 a('<g class="inset"><rect x="586" y="-504" width="256" height="104" rx="8"/></g>')
 a('<circle cx="638" cy="-452" r="40" fill="url(#glow2)"/><circle cx="638" cy="-452" r="28" class="ring"/><circle cx="638" cy="-452" r="5" class="lift"/>')
@@ -152,6 +147,15 @@ spot(-186, -326, "a cloaked figure on the wall road", 14, 4.5)
 spot(-110, -37, "the wall's foot", -12, 4.5, "end")
 spot(180, 296, "the street children's den", -12, 4.5, "end")
 
+# places inside districts, added 30 Dec: how the city lives
+def lore(x, y, label):
+    a(f'<circle class="lore" cx="{x}" cy="{y}" r="6"/>')
+    text(x + 12, y + 4.5, label, "sh")
+
+lore(-534, -232, "where the dead lie")
+lore(-336, -212, "a shrine to the sky")
+lore(220, 268, "who taught Fen to hide")
+
 # extra quests out in the band
 def xq(x, y):
     a(f'<rect class="xq" x="{x-8}" y="{y-8}" width="16" height="16" transform="rotate(45 {x} {y})"/>')
@@ -174,14 +178,14 @@ text(690, -19, "old ground", "sh")
 
 # travel stops (their line is drawn earlier, under the districts)
 a('<g class="travel">')
-for x, y in ((84, 0), (-270, -60), (-410, 92), (-166, 122), (60, 112), (232, 172), (352, -102), (566, 0)):
+for x, y in ((84, 0), (-270, -60), (-370, 92), (-166, 122), (60, 112), (232, 172), (352, -102), (566, 0)):
     a(f'<circle class="stop" cx="{x}" cy="{y}" r="9"/><path class="spoke" d="M{x-9} {y} H{x+9} M{x} {y-9} V{y+9}"/><circle class="hubcap" cx="{x}" cy="{y}" r="2.6"/>')
 a('</g>')
 
 # Arc 2
 a('<g class="arc2">')
-a('<ellipse class="fall" cx="-470" cy="-114" rx="62" ry="28"/>')
-pin(-470, -114, "D")
+a('<ellipse class="fall" cx="-470" cy="-4" rx="62" ry="28"/>')
+pin(-470, -4, "D")
 pin(-404, -208, "B")
 pin(590, -44, "C")
 pin(-84, -86, "E")
@@ -218,11 +222,11 @@ ROWS = [
      "He watches a district bring what it owes and be told it is short. This is where the player learns what tribute is.",
      "The drained light is counted here. The uprising gathers here before it goes to the gate.",
      "Tribute, the hired units and the ledger are settled. The yard and the great gate are my draft."),
-    (5, EDGE, "The fallen", "People who fell from the sky and lived, and the families who took them in.",
+    (5, EDGE, "The fallen", "People who fell from the sky and lived, and the families who took them in. A shrine to the sky, where people say what they believe about it.",
      "Rook is not the only one. One still says the creed and one curses it. All of them have tried the lift.",
      "The burning island could come down beside them. They would know its braziers, as Rook does.",
      "Ladi, 4 Dec: others have fallen, and some were taken in."),
-    (6, SCAR, "The burnt streets", "Almost nobody. One street is still lived in, by people who won't say what burned the rest.",
+    (6, SCAR, "The burnt streets", "Almost nobody. One street is still lived in, by people who won't say what burned the rest. The city's dead lie at its edge, with no lamps lit for them.",
      "Seen and not explained.",
      "\"One street\". It is the district that burned when Solenne forced her way in.",
      "Her history is Ladi's (28 Nov) and stays hidden until late Arc 2. Making it a place is my draft."),
@@ -234,7 +238,7 @@ ROWS = [
      "News from outside, and the way out to the beacon.",
      "Where Rook and Solenne's Arc 2 crew comes together, and where the chase leaves the city.",
      "The road in is built. The rest is my draft."),
-    (9, EDGE, "The pickers' quarter ★", "Fen, his mother and their neighbours. Hidden bright children with street names.",
+    (9, EDGE, "The pickers' quarter ★", "Fen, his mother and their neighbours. Hidden bright children with street names. Whoever taught Fen to hide his glow.",
      "Doors shut on him until Fen speaks for him. He goes out on the wreck field and sees his own sky for sale.",
      "The drain. \"Mister?\"",
      "Ladi, 9 Dec: Fen's district is the one drained, and it is not the Fixer's street."),
@@ -254,6 +258,14 @@ ROWS = [
      "Lamplighters, doing his trade the low city's way. They know the beacon is going unfed.",
      "The first to see the island coming down, and what follows it in.",
      "My draft."),
+    (14, LIVE, "The growing halls", "Growers who raise the city's food inside sealed hulls, under rationed lamps.",
+     "Where the city spends light in place of hiding it. Rook, who made light carry at home, sees what one lamp is worth here.",
+     "The burning island could fall here (D). The city goes hungry, and the order's offer is harder to refuse.",
+     "My draft. On the map on Ladi's go, 30 Dec. Nothing in the lore settles how the city eats."),
+    (15, LIVE, "The Keel", "An upturned hull where people drink, play games and hear music kept low.",
+     "The city at ease. People from every district pass through, so it is a place to overhear things.",
+     "The loudest place in the city, beside the drained district, its quietest. Where the bounty gets talked about.",
+     "My draft. On the map on Ladi's go, 30 Dec. The name is a placeholder."),
 ]
 INNER = [
     ("Inside the wall", "The lift and the bright district. Corvin's hall. The vault. The house. The ward street, the safe-light quarter and the poor quarter.",
@@ -298,6 +310,7 @@ CSS = """
 .citymap.big .instreet{stroke-width:6}
 .citymap.big .breach{stroke-width:7}
 .citymap.big .dist rect{stroke-width:2.6}
+.citymap.big .lore{fill:#10142a;stroke:#ece5d4;stroke-width:2.4}
 .citymap.big .built{stroke-width:2;stroke-dasharray:7 5}
 .citymap.big .blank{stroke-width:2;stroke-dasharray:9 7}
 .citymap.big .ruin{fill:#1a1f3c;stroke:#6f7699;stroke-width:1.4;stroke-dasharray:4 4}
@@ -343,8 +356,8 @@ SECTION = f"""<!--MAP2-->
     <footer>Ladi, 30 Dec, of the first map</footer>
   </blockquote>
   <div class="col">
-    <p>This one is about twice as far across as the first map and has thirteen districts in place of five. Each district has people of its own, a use in Arc 1 Part 3, and a use in Arc 2. The table under the map lists them.</p>
-    <p class="muted">The small dashed box in the middle is still the whole city board that is built today. Two blocks are left empty. A star marks my two picks for required.</p>
+    <p>This one is about twice as far across as the first map and has fifteen districts in place of five. Each district has people of its own, a use in Arc 1 Part 3, and a use in Arc 2. The table under the map lists them.</p>
+    <p class="muted">The small dashed box in the middle is still the whole city board that is built today. The two blocks that were empty are now the growing halls and the Keel. A star marks my two picks for required.</p>
     <p class="muted">Ladi on the size, 30 Dec: "The city itself is a good size. I think we could add a small buffer outside the city to travel for extra quests." And before that: "We can add optional stuff and faster ways to travel to the important places in the city." So the city stays as drawn, and the map now shows travel stops, optional places and a band of outskirts.</p>
   </div>
   <input type="checkbox" id="t-arc" class="tog t-arc" checked><input type="checkbox" id="t-trav" class="tog t-trav" checked><input type="checkbox" id="t-zoom" class="tog t-zoom">
@@ -362,7 +375,7 @@ SECTION = f"""<!--MAP2-->
     <span><i style="background:color-mix(in srgb,{EDGE} 30%,transparent);border:1.5px solid {EDGE}"></i>The edge</span>
     <span><i style="background:color-mix(in srgb,{SCAR} 30%,transparent);border:1.5px solid {SCAR}"></i>A scar</span>
     <span><i style="border:1.5px dashed #ece5d4"></i>Built today</span>
-    <span><i style="border:1.5px dashed #6f7699"></i>Empty</span>
+    <span><i style="background:#10142a;border:2.4px solid #ece5d4;width:8px;height:8px;border-radius:50%"></i>A place inside a district</span>
     <span><i style="background:#1d2242;border:2px solid #d8cfb4"></i>The order's wall</span>
     <span><i style="background:#f0b254;width:14px;height:14px;border-radius:50%"></i>A travel stop</span>
     <span><i style="background:#ece5d4;width:9px;height:9px;transform:rotate(45deg);border-radius:0;margin:0 6px"></i>An optional place</span>
@@ -371,7 +384,7 @@ SECTION = f"""<!--MAP2-->
   <div class="facts">
     <div><b>about 1,270 by 710</b><span>tiles: the low city on this map, edge to edge</span></div>
     <div><b>7 to 12 minutes</b><span>to walk it from west to east in a straight line, depending on which pace the city uses</span></div>
-    <div><b>13 districts</b><span>outside the wall, each between half a Harvest Cross and a whole one</span></div>
+    <div><b>15 districts</b><span>outside the wall, most between half a Harvest Cross and a whole one</span></div>
     <div><b>about 19 Harvest Crosses</b><span>of ground, or 9 to 10 Lighthouse Points. It is about 6 Harvest Crosses wide and 58 phone screens wide.</span></div>
   </div>
   <div class="tablewrap"><table class="city">
@@ -382,7 +395,8 @@ SECTION = f"""<!--MAP2-->
   </table></div>
   <div class="reasons">
     <div class="reason"><b>How the walking time was worked out</b><span>The gameplay thread checked it against the code. On the quiet walking maps Rook covers 2.5 to 3 tiles a second, which makes the crossing 7 to 8.5 minutes. On the open road after the yard, which has lights and offspring, he moves at a run's pace of 1.7 tiles a second, which makes it about 12.5 minutes. Which pace the city uses is not decided. Real streets bend, so real crossings are longer.</span></div>
-    <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Thirteen quests would bury the night. My suggestion is that five or six districts carry a story in Part 3, and the rest are places to walk through and meet people, with their stories kept for Arc 2.</span></div>
+    <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Fifteen quests would bury the night. My suggestion is that five or six districts carry a story in Part 3, and the rest are places to walk through and meet people, with their stories kept for Arc 2.</span></div>
+    <div class="reason"><b>How the city lives, added 30 Dec</b><span>The first thirteen districts showed how the city works and how it has been hurt, and not how it eats, enjoys itself, mourns or believes. Ladi said to put all five additions on the map. The growing halls (14) and the Keel (15) fill the two blocks that were empty. Three places sit inside districts already drawn, marked with a ring: where the dead lie, by the burnt streets; a shrine to the sky, in the fallen; and whoever taught Fen to hide his glow, in the pickers' quarter. That last one is the town's answer to a house that teaches the bright to glow brighter. All five are my drafts, and the lore settled none of this before.</span></div>
     <div class="reason"><b>The two scars</b><span>The burnt streets and the drained district are places the player sees in Arc 1 and only understands in Arc 2. The first is Solenne's past. The second is what Rook will do.</span></div>
     <div class="reason"><b>What this costs</b><span>The city's ground on this map is about 756,000 tiles. Harvest Cross is 201 by 201 and Lighthouse Point, the biggest board in the game, is 281 by 281, so this is about 19 of the first or 9.5 of the second. Today's city board is about 15% of one Harvest Cross. Whether it is one board or several joined at the streets, and how it runs on a phone, are the build thread's to answer before anyone commits to it.</span></div>
     <div class="reason"><b>A caution from the gameplay thread</b><span>Size without things to do in it reads as empty sooner than it reads as big. Its advice is to size each district by what happens in it. I agree, and the sizes drawn here are not yet sized that way.</span></div>
