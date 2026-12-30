@@ -4556,3 +4556,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - My guesses: the low city wraps the wall on the west, south and east, about 590 by 340 tiles edge to edge, which is about 25 times the ground of today's board once the wall's inside is taken out. The pickers' quarter is south-east by the wreck field, the hunters' yard east on the beacon's side, the fallen west against the wall under a wreck, the water side south-west at the low end. Each district is drawn 1.5 to 3 times today's board. Three blocks are left empty on purpose.
   - Inside the wall the December boards fix only bearings, so that layout is rough.
   - Not worked out: walking time across (the gameplay thread's), and one board or several (the build thread's).
+
+## 30 Dec 2026, 9:59 AM PT: where Arc 2 plays on the city map [L question; placing D]
+- **[L, 9:59 AM]** "Arc 2 also plays in the city, right? Where are those events going to take place?"
+- **My answer.** Yes: the spine titles Arc 2 "the low grounds" and it plays in and around the same city. The spine names events and mostly not places. Placed on the map as a layer that can be switched off (pins A to H and R), all my reading unless marked:
+  - Part 1: Hush kills whoever sheltered them, so every district that opened a door to Rook in Arc 1 (A). "One street" (B) and the betrayal (C) are not placed. The neighbouring island that falls burning into the city, with offspring following its light [L pick, 21 Nov, interview-notes] (D): where it lands is open, an empty block or a district the player knows.
+  - Part 2: the offer and Corvin's welcome inside the wall (E); the vault inside the wall, not placed (F); the drain in Fen's district [L, 9 Dec], which is the pickers' quarter on my map [D] (G).
+  - Part 3: Hob's tale and the uprising in the low city's streets (H); the refusal at the lift (R). "The edge" where Corvin steps off has no place in the notes.
+- **What it means for the scale [mine].** The city has to hold Arc 1 Part 3 and all of Arc 2, which supports Ladi's feeling that six districts is too small. The empty blocks may be Arc 2's.

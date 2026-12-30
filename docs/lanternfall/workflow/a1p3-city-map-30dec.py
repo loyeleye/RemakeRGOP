@@ -171,6 +171,25 @@ a('<path class="bearing" d="M-270 -150 L-298 -162" marker-end="url(#arr)"/>')
 text(-266, -150, "the west beacon, far off", "t3")
 a('<path class="bearing" d="M-290 100 L-302 108" marker-end="url(#arr)"/>')
 
+# Arc 2's events, as a layer that can be switched off
+def pin(x, y, letter):
+    a(f'<circle class="p2" cx="{x}" cy="{y}" r="5.2"/><text class="p2t" x="{x}" y="{y+2.4}" text-anchor="middle">{letter}</text>')
+
+a('<g class="arc2">')
+a('<ellipse class="fall" cx="-250" cy="-96" rx="25" ry="20"/>')
+for x, y in ((70, 22), (228, 50), (278, -140), (-118, -130), (-108, 40)):
+    pin(x, y, "A")
+pin(30, 62, "B")
+pin(142, -9, "C")
+pin(-250, -96, "D")
+pin(-22, -60, "E")
+pin(-62, -100, "F")
+text(-55, -98, "the vault, not placed", "t3")
+pin(214, 50, "G")
+pin(-120, 10, "H")
+pin(30, -72, "R")
+a('</g>')
+
 # scale and north
 a('<g class="scale"><path d="M-296 -208 H-196 M-296 -211 V-205 M-246 -210 V-206 M-196 -211 V-205"/>')
 text(-190, -206, "100 tiles", "t3h")
@@ -222,6 +241,21 @@ CSS = """
 .citymap .t3w{font-size:5.6px;fill:#8fc4ee}
 .citymap .cap{font-size:5.6px;letter-spacing:.9px;font-weight:700;fill:#a3a7c0}
 .citymap .q{font-family:var(--f-display);font-size:17px;fill:#6f7699}
+.citymap .p2{fill:#e56bb0;stroke:#10142a;stroke-width:1}
+.citymap .p2t{font-size:6.6px;font-weight:700;fill:#10142a}
+.citymap .fall{fill:rgba(229,107,176,.14);stroke:#e56bb0;stroke-width:1;stroke-dasharray:3 3}
+.arc2t{position:absolute;opacity:0;pointer-events:none}
+.arc2l{display:inline-flex;align-items:center;gap:10px;cursor:pointer;align-self:flex-start;font-weight:600}
+.arc2l::before{content:"";width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;flex:none}
+.arc2t:checked + .arc2l::before{background:#e56bb0;border-color:#e56bb0}
+.arc2t:focus-visible + .arc2l{outline:2px solid var(--lantern);outline-offset:4px}
+.arc2t:not(:checked) ~ .mapbox .arc2,.arc2t:not(:checked) ~ .arc2key{display:none}
+.arc2key{background:var(--panel);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.arc2key h3{color:#e56bb0}
+.arc2key ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 22px}
+.arc2key li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+.arc2key li i{font-style:normal;font-weight:700;font-size:.78rem;background:#e56bb0;color:#10142a;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.arc2key small{color:var(--muted);font-size:.85rem}
 .mapkey{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.88rem;color:var(--muted)}
 .mapkey span{display:inline-flex;align-items:center;gap:8px}
 .mapkey i{display:inline-block;width:22px;height:12px;border-radius:3px;flex:none}
@@ -238,8 +272,25 @@ SECTION = f"""<!--MAP-->
     <p>This is a first sketch to react to, and it is drawn to scale. The dashed white box is the whole city board that is built and played today. Everything round it is a guess at how far the city could run.</p>
     <p class="muted">Ladi's read of the six districts in words was "still too small for the city". The map leaves three blocks empty on purpose, so it is easy to say where the city should have more, or that the whole thing should be bigger.</p>
   </div>
+  <input type="checkbox" id="arc2t" class="arc2t" checked><label for="arc2t" class="arc2l">Show where Arc 2's events would fall</label>
   <div class="mapbox">
 {SVG}
+  </div>
+  <div class="arc2key">
+    <h3>Arc 2 on this map</h3>
+    <p class="muted" style="margin:0">The spine names Arc 2's events and mostly not their places. The placing is my reading, except where it says Ladi.</p>
+    <ol>
+      <li><i>A</i><span>Part 1. Hush tracks Solenne's glow and kills whoever sheltered them. Every district that opened a door to Rook in Arc 1.</span></li>
+      <li><i>B</i><span>Part 1. "One street". <small>Not placed. An empty block could hold it.</small></span></li>
+      <li><i>C</i><span>Part 1. The bounty buys a betrayal. <small>Not placed.</small></span></li>
+      <li><i>D</i><span>Part 1. A neighbouring island falls burning into the city, and offspring follow its light in. <small>The event is Ladi's, 21 Nov. Where it lands is open: an empty block, or a district the player knows.</small></span></li>
+      <li><i>E</i><span>Part 2. The order's offer, and Corvin's welcome. Rook lives on the order's side.</span></li>
+      <li><i>F</i><span>Parts 2 and 3. The vault that holds the shard, and the heist that takes it back.</span></li>
+      <li><i>G</i><span>Part 2. The drain. <small>Fen's district is Ladi's, 9 Dec. That it is the pickers' quarter is my draft.</small></span></li>
+      <li><i>H</i><span>Part 3. Hob's tale, and the uprising, out in the low city's streets.</span></li>
+      <li><i>R</i><span>Part 3. The refusal, at the lift.</span></li>
+    </ol>
+    <p class="muted" style="margin:0">Not on the map: "the edge" where Corvin steps off. I can't find a place for it in the notes.</p>
   </div>
   <div class="mapkey">
     <span><i style="background:color-mix(in srgb,#f0b254 30%,transparent);border:1.5px solid #f0b254"></i>A district with its own story (1 to 5)</span>
