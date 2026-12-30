@@ -4615,3 +4615,8 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - Three places inside districts, marked with a ring: where the dead lie (burnt streets), a shrine to the sky (the fallen), who taught Fen to hide (pickers' quarter).
 - The dye works' travel stop moved a little east so its line clears the growing halls. The drained district was narrowed a little to give the Keel room.
 - Open: the details of all five, and still which districts carry a quest in Part 3.
+
+## 30 Dec 2026, 11:34 AM PT: district 15 is the Bazaar [L]
+- **[L, project chat, 11:34 AM]** "Call it the Bazaar". This names district 15, which I had drawn as "the Keel" (my placeholder). The Keel is dropped.
+- A bazaar is a market, so my draft of the place gains stalls: stalls under an upturned hull, where people trade, drink, play games and hear music kept low [D]. The name is Ladi's; the rest is mine.
+- The map, its table and the flat picture are updated.
