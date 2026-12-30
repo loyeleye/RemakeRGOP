@@ -4659,3 +4659,10 @@ The thread "Brainstorm discoveries for the open walk" keeps the write-up: https:
   - Solar from Solenne must not explain her light (the sunlight twist) and must be a tool she needs carried, never a gift.
   - Stones and augments are things Rook carries and spends, never power of his own.
 - A tie for Part 3: the fallen lamplighter who makes panes gives the fallen district a story with a payoff from Part 2, and a pane fits Ladi's ruling that optional town quests make the night easier.
+
+## 30 Dec 2026, 1:57 to 1:59 PM PT: smoked glass over the shard is a rule [L]; the keepsake's reward is a finished pane [L]
+From the open-walk thread, Ladi's messages attached by it.
+- **[L, 1:59 PM]** "Yes, you don't need to go out of your way to explain it especially early on because warmth from Solenne sounds opposite of how we are trying to portray her." This says yes to the rule I drafted: dark (smoked) glass over the shard lets its warmth through and hides its light. Its limit is Ladi's: the game does not go out of its way to explain it, least of all early, because warmth from Solenne is the opposite of how she is being portrayed.
+- So no line, hint or item text says the warmth is hers. That thread's draft wording [D, theirs]: a pane "keeps the cold off longer", with no source named.
+- **[L, 1:57 PM]** "I wouldn't call it the hardest puzzle on the road since the easter egg exists but yes a full pane works." The fallen lamplighter's reward for the returned keepsake is a finished pane. The ladder is not to be called the hardest puzzle on the road; the egg is.
+- In the bible's world facts.

@@ -775,6 +775,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   people on the low grounds; "others don't have such a lucky fate" [L, 10:25 PM]. The Fixer says so when asked.
 - **Offspring do not need air [L, 21 Dec 8:17 PM].** Ladi: "We've never specified whether they need air or not in the story. I think it's fair to say that they don't". They can walk the seabed fully under water (first used for the Dark Harvest drowned road).
 - **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
+- **Smoked glass over the shard [L, 30 Dec 1:59 PM, open-walk thread].** Dark glass over the shard lets its warmth through and hides its light; this is what a pane does (each adds warmth in the dark). Ladi's limit: "you don't need to go out of your way to explain it especially early on because warmth from Solenne sounds opposite of how we are trying to portray her." So nothing on screen says the warmth is hers. It gives Rook no glow of his own.
 - **Where the wreck city is built [L, 4 Dec 8:17 AM].** Nobody builds on top of the fallen islands. People
   build under and between the wrecks "so their lights don't travel as far". So from outside, the town's light
   shows only from the hollows and lanes, and the cloud above it does not glow. This agrees with what is already
