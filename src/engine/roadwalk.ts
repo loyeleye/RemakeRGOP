@@ -340,7 +340,8 @@ export const EGG = {
 /**
  * The milestone wreck, version B, "three lights and three jobs" (the gameplay thread's storyboard, frame B; Ladi's pick, 30 Dec).
  * Its rows sit with their north-west corner at `at`, over the old wreck by the milestone and the ground north of it, the board
- * widened west for its far side. '#' wall, '.' floor, 'd' the door (floor); the hulk: 'h' its upper level (high ground), 'K' the
+ * widened west for its far side. The gameplay thread's changes after the first tests (30 Dec): the far-side ground runs two tiles
+ * further north (to y 26), and the wall west of the ladder's foot is open, so a light pulls straight from the foot to the back stair. '#' wall, '.' floor, 'd' the door (floor); the hulk: 'h' its upper level (high ground), 'K' the
  * keepsake's tile on the top deck (high ground), 'l' the ladder and the back stair (stairs), 'v' the drop between the ledge and
  * the top deck (a rift: he can't cross it, lights and sight do), 'n' the hatch on the back walk (moss on the upper level that he
  * walks through and that holds a light back, and never tears away). The board's rows draw it as ground and walls; maps.ts lays
@@ -353,8 +354,8 @@ export const MILESTONE = {
     "#hhKhh#.......#",
     "#h#vvv#.......#",
     "#h#vvv#.......#",
-    "#h#vvv#.......#",
-    "#h#vvv#.......#",
+    ".h#vvv#.......#",
+    ".h#vvv#.......#",
     ".h#hhh#.......#",
     ".h##l##.......#",
     ".h##l##.......#",
@@ -362,7 +363,7 @@ export const MILESTONE = {
     ".h##l##.......#",
     ".h##l##.......#",
     ".h##l##.......#",
-    ".l#...........d",
+    ".l............d",
     "..............#",
     "###############",
   ],
