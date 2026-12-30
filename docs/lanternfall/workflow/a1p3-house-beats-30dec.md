@@ -28,7 +28,7 @@ Each beat says what the player sees first.
 - **He learns:** the two marks, each person's place, and what they are told. The child tells him kindly, as a fact: their light is what makes the city's walls hold, and the brightest earn the lift.
 - **Why it matters later:** he has helped keep the hall at the right strength before he knows what the strength is for.
 - [L] the job as his first minutes, and what they are told. [G] the glass and its marks. [D] the lesson as the one thing he reads.
-- **A difference with the board:** the board has him read a newcomer over the top mark, who goes up the lift that evening. Ladi's edit of 2:45 PM makes that rare ("it is very hard to be brighter than the beacon"), so I would not show it as an ordinary evening. The man by the door can say how seldom it happens.
+- The board first had him read a newcomer over the top mark. Ladi's edit of 2:45 PM makes that rare ("it is very hard to be brighter than the beacon"), and the gameplay thread took it off the board at 3:56 PM. The man by the door says how seldom it happens.
 
 ### 3. By the door
 - **You see:** the two people nearest his place.
@@ -42,18 +42,18 @@ Each beat says what the player sees first.
 - **He learns:** every shutter is tilted down at the streets. None of them faces the wall.
 - [G] the ring, the shutters and the light that sails out. [D] that his trade is what reads it.
 
-### 5. Looking for the lift
-- **You see:** the north passage, cut in two by a well. Across it, a barred door with a lamp beside it, and the lift's column going up behind. The strong room is beside it.
-- **What happens:** he can't cross. Going round by the east brings him to the bars and no further (optional on the board). The guard there wears the main unit's colours, and nobody in the house has a key. The stair to the roof is the only way left that goes up.
-- **He learns:** where the lift's foot is, and that the house doesn't own it.
-- [L, 29 Nov] the foot is the main unit's and shut tight. [G] the well and the bars. [D] the rest.
-- **For the room check:** the board makes the bars optional. I would have him at least see the door across the well on the required way, because the lift is why he is poking about.
-
-### 6. The shutter and the hatch
-- **You see:** the west keeper's lamp filling the passage to the roof stair.
-- **What happens:** he closes one shutter. A small bell sounds, the keeper goes to open it again, and he slips by in the dark. The hatch stops lights and the stair's door can't be worked unlit, so he goes back to the hall, pushes a light through the north-west shutter into the passage, comes round again and goes up.
+### 5. The shutter and the hatch
+- **You see:** a keeper's lamp filling the west passage, on the way he thinks the lift must be. The keeper is Maren.
+- **What happens:** he closes one shutter. Its small bell sounds, she goes to open it again, and he slips by in the dark. The hatch stops lights and the stair's door can't be worked unlit, so he goes back to the hall, pushes a light through the north-west shutter into the passage, and she walks down a second time. He comes round again.
 - **He learns:** the house wants every street lit, and a closed shutter moves a keeper.
-- [G] all of it.
+- [G] the shutter, the hatch and the keeper. [D] that the west keeper is Maren, which was the gameplay thread's suggestion for my Maren beat.
+
+### 6. Looking for the lift
+- **You see:** past the hatch, a dark passage cut in two by a well. Across it, a fixed lamp, a barred door, and the lift's column going up behind. The strong room is beside it.
+- **What happens:** he can't cross. The guard there wears the main unit's colours, answers no shutter and never leaves his post. Nobody in the house has a key. The stair to the roof is the only way left that goes up. Going round by the east to look through the bars is optional.
+- **He learns:** where the lift's foot is, and that the house doesn't own it.
+- [L, 29 Nov] the foot is the main unit's and shut tight. [G] the well, the bars and the fixed lamp. [D] the rest.
+- Room check, 30 Dec 3:56 PM [G]: every player sees it from here, so this beat now comes after the shutter and the hatch.
 
 ### 7. The roof
 - **You see:** the roof room. It has the beacon's iron frame and the beacon's glass, with the same two marks. Beyond it, the city: the lift's column, the brightest thing in sight, going up into the cloud. The house's own glow lying low over the streets. The streets' small lights. Far off, the beacon he built up in the town.
@@ -73,13 +73,13 @@ Each beat says what the player sees first.
 
 ### 10. Back in his place
 - **You see:** the hall after the drill. The child at the head is pleased with it. The man by the door says the wall held again.
-- **What happens:** on the stair down, with every lamp still out from the drill, he meets a keeper coming up from the cellar. It is Maren. She sees where he has been and lets him pass without a word. In the hall Rook says nothing to the child or the man. He tells one person, the newest, in one sentence. They don't answer.
+- **What happens:** on the stair down, with every lamp still out from the drill, he meets Maren coming up from the cellar. She has walked down to the same shutters twice this evening, so she knows someone was about. She sees where he has been and lets him pass without a word. The catch rule allows it [G]: a keeper catches him only where the keeper's lamp falls. In the hall Rook says nothing to the child or the man. He tells one person, the newest, in one sentence. They don't answer.
 - **He learns:** nothing new. This is the beat where he carries it.
 - [D] all of it. Maren has no lines in Arc 1 [Bible], and with the cage gone she had nothing to do. This gives her something to have seen.
 
 ### 11. The waking
 - **You see:** the hall asleep. Two hands at the pegs.
-- **What happens:** he takes his lantern down, and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she rings the bell. The house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room, and her light goes up. It is far brighter than the house or the beacon. Out in the wreck lands the gathering turns toward the city.
+- **What happens:** he takes his lantern down, so he has the shard again and the night's rules start here [G], and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she pulls the rope of the great bell, which hangs at the head of the hall [G]. It is the same bell for a drill and for the real thing, so nobody inside can tell which it is, and the house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room, and her light goes up. It is far brighter than the house or the beacon. Out in the wreck lands the gathering turns toward the city.
 - **What it sets up:** the house is shining at full strength, with every shutter open and every street dark, when they arrive. The bell the child rang by mistake is true within minutes.
 - [L] the child raises the alarm, and her light is the cause. [D] the gaps, the bell, and where Solenne is.
 
@@ -115,7 +115,7 @@ A handful, to hear the voices. None is approved.
 - **Builds the lowgrounds:** how a city lives with offspring, from the inside.
 
 ## Open
-- Whether one object in the roof room gathers the hall's light. Asked 3:51 PM. My answer: a lens that gathers, never one that feeds.
+- Whether one object in the roof room gathers the hall's light. Asked 3:51 PM. My answer: a lens that gathers, never one that feeds. The gameplay thread agrees and adds the play reason: an object that holds or feeds on light would become what the offspring come for, and the first fight needs them to come for the rows, brightest first. So the lens holds no light of its own. I told Ladi the offspring would go to the lens first; that needs correcting when Ladi answers.
 - Why people and not a fire.
 - Why offspring go to the hall before the lift. The gameplay thread's reading, for Ladi: the lift's light points up and falls on no ground, and the hall's glow is thrown onto the streets.
 - Names. Nobody in the house is named yet.

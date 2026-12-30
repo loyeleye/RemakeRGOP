@@ -4777,3 +4777,11 @@ Passed to the gameplay thread with Ladi's message attached. Next from me: the ho
   - A difference with the board: it shows a newcomer read over the top mark and sent up the lift on an ordinary evening. Ladi's 2:45 PM edit makes that rare. Raised with the gameplay thread.
   - The gameplay thread's reading [G] of why offspring go to the hall before the lift: the lift's light points up and falls on no ground.
   - Nine first lines, not through the line check.
+
+## 30 Dec 2026, 3:56 PM PT: the gameplay thread's room check of the house beats [G], applied
+- The eleven beats fit the rooms. The newcomer over the top mark is off the board; step 1 is the hall under the low mark and the child's lesson.
+- The lift's foot is seen by every player from the dark passage past the hatch, across the well: the main unit's guard with a fixed lamp, who answers no shutter and never leaves. So my beats 5 and 6 swapped: the shutter and the hatch, then the lift's foot.
+- Maren [D, with the gameplay thread's suggestion]: she is the west keeper, walks down to the same shutters twice that evening, and after the drill lets him pass on the stair. The catch rule allows it: a keeper catches him only where the keeper's lamp falls.
+- Bells [G]: each shutter has a small bell that calls one keeper. The house has one great bell for the drill and the alarm alike, its rope at the head of the hall where the child stands.
+- Beat 11 [G]: taking the lantern off the peg gives him the shard again, so the night's rules start there.
+- On an object [G agrees with my answer]: a lens that gathers is what the rooms assume. One that holds or feeds on light would become what the offspring come for, and the first fight needs them to come for the rows. **My correction:** I told Ladi at 3:51 PM that the offspring would go to the lens first. With a lens that holds no light they come for the rows. I edited that message.
