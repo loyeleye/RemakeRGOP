@@ -159,6 +159,7 @@ def lore(x, y, label):
 lore(-534, -232, "where the dead lie")
 lore(-336, -212, "a shrine to the sky")
 lore(220, 268, "who taught Fen to hide")
+text(232, 287, "kept for Arc 2", "s")
 
 # extra quests out in the band
 def xq(x, y):
@@ -242,7 +243,7 @@ ROWS = [
      "News from outside, and the way out to the beacon.",
      "Where Rook and Solenne's Arc 2 crew comes together, and where the chase leaves the city.",
      "The road in is built. The rest is my draft."),
-    (9, EDGE, "The pickers' quarter", "Fen, his mother and their neighbours. Hidden bright children with street names. Whoever taught Fen to hide his glow.",
+    (9, EDGE, "The pickers' quarter", "Fen, his mother and their neighbours. Hidden bright children with street names. Whoever taught Fen to hide his glow, who is kept for Arc 2.",
      "Doors shut on him until Fen speaks for him. He goes out on the wreck field and sees his own sky for sale.",
      "The drain. \"Mister?\"",
      "Ladi, 9 Dec: Fen's district is the one drained, and it is not the Fixer's street."),
@@ -406,7 +407,7 @@ SECTION = f"""<!--MAP2-->
   <div class="reasons">
     <div class="reason"><b>How the walking time was worked out</b><span>The gameplay thread checked it against the code. On the quiet walking maps Rook covers 2.5 to 3 tiles a second, which makes the crossing 7 to 8.5 minutes. On the open road after the yard, which has lights and offspring, he moves at a run's pace of 1.7 tiles a second, which makes it about 12.5 minutes. Which pace the city uses is not decided. Real streets bend, so real crossings are longer.</span></div>
     <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Fifteen quests would bury the night. Ladi agreed on 30 Dec that five or six districts carry a story in Part 3. The rest are places to walk through and meet people, with their stories kept for Arc 2. The two scars are seen in Part 3 and not explained.</span></div>
-    <div class="reason"><b>How the city lives, added 30 Dec</b><span>The first thirteen districts showed how the city works and how it has been hurt, and not how it eats, enjoys itself, mourns or believes. Ladi said to put all five additions on the map. The growing halls (14) and the Bazaar (15) fill the two blocks that were empty. Three places sit inside districts already drawn, marked with a ring: where the dead lie, by the burnt streets; a shrine to the sky, in the fallen; and whoever taught Fen to hide his glow, in the pickers' quarter. That last one is the town's answer to a house that teaches the bright to glow brighter. All five are my drafts, and the lore settled none of this before.</span></div>
+    <div class="reason"><b>How the city lives, added 30 Dec</b><span>The first thirteen districts showed how the city works and how it has been hurt, and not how it eats, enjoys itself, mourns or believes. Ladi said to put all five additions on the map. The growing halls (14) and the Bazaar (15) fill the two blocks that were empty. Three places sit inside districts already drawn, marked with a ring: where the dead lie, by the burnt streets; a shrine to the sky, in the fallen; and whoever taught Fen to hide his glow, in the pickers' quarter. That last one is the better way the house never tells anyone about. On Ladi's 30 Dec direction for the house, that truth is found in Arc 2, so the place is on the map and Rook does not learn what it is in Part 3. All five are my drafts, and the lore settled none of this before.</span></div>
     <div class="reason"><b>The two scars</b><span>The burnt streets and the drained district are places the player sees in Arc 1 and only understands in Arc 2. The first is Solenne's past. The second is what Rook will do.</span></div>
     <div class="reason"><b>What this costs</b><span>The city's ground on this map is about 756,000 tiles. Harvest Cross is 201 by 201 and Lighthouse Point, the biggest board in the game, is 281 by 281, so this is about 19 of the first or 9.5 of the second. Today's city board is about 15% of one Harvest Cross. Whether it is one board or several joined at the streets, and how it runs on a phone, are the build thread's to answer before anyone commits to it.</span></div>
     <div class="reason"><b>A caution from the gameplay thread</b><span>Size without things to do in it reads as empty sooner than it reads as big. Its advice is to size each district by what happens in it. I agree, and the sizes drawn here are not yet sized that way.</span></div>
