@@ -193,7 +193,8 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     (r as unknown as { it: null }).it = null;
     const st = r as unknown as { attention: number; toldFull: boolean };
     (st.attention = 1), (st.toldFull = true);
-    r.bot = (v) => ({ to: { x: Math.round(v.her.x), y: Math.round(v.her.y) + 2 }, shard: false });
+    // He follows her up to the camp's stop in the dark with the shard shut; kept warm, so the cold's rescue doesn't cut in.
+    r.bot = (v) => ((r as unknown as { warmth: number }).warmth = 1, { to: { x: Math.round(v.her.x), y: Math.round(v.her.y) + 2 }, shard: false });
     for (let i = 0; i < 300 && !r.state.end; i++) r.onTick();
     expect(said.filter((t) => t === ROADWALK.attentionLines.full)).toHaveLength(1);
     expect(r.state.end).not.toBeNull();

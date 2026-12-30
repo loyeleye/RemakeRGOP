@@ -272,7 +272,7 @@ export function roadwalkRows(): string[] {
  * the charges). A lit clearing of ruins on the walk's own ground, six stones in it, each a different shape; the frost stone is
  * not the centre one. West of it a flooded gap of still water, rubble in it and a wisp on each rock; across it, out of reach of
  * the road's light and hers, a camp taken long ago: the old brazier in four arches and four hedges, a fifth hedge penning a
- * second frost stone below it, an overturned cart, and a pool with a ledge, a wisp stranded on it and the fire stone by it.
+ * second frost stone in the camp's bottom-left corner, an overturned cart, and a pool with a ledge, a wisp stranded on it and the fire stone by it.
  * Board tiles. The hedges are not drawn in the board's rows (the room sets them, and they burn).
  */
 export const EGG = {
@@ -301,9 +301,11 @@ export const EGG = {
     [[4, 52], [5, 52], [6, 52], [7, 52], [8, 52], [9, 52], [10, 52]],
     [[3, 45], [3, 46], [3, 47], [3, 48], [3, 49], [3, 50], [3, 51]],
     [[11, 45], [11, 46], [11, 47], [11, 48], [11, 49], [11, 50], [11, 51]],
-    [[6, 54], [7, 54], [8, 54], [6, 55], [8, 55], [6, 56], [7, 56], [8, 56]],
+    // The frost pen (Ladi, 30 Dec): the stone in the camp's bottom-left corner, the camp's two edges closing two sides and
+    // three hedge tiles the rest, one hedge (one pushed ember opens it).
+    [[2, 58], [1, 57], [2, 57]],
   ] as readonly (readonly (readonly [number, number])[])[],
-  penStone: [7, 55] as const,
+  penStone: [1, 58] as const,
   /** Where the lamp hand comes out (by the cart) and where the carved stone lies, and the way she leaves (over his ice lanes, to the road). */
   handAt: [9, 56] as const,
   prize: [5, 53] as const,
