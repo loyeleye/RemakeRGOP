@@ -4666,3 +4666,17 @@ From the open-walk thread, Ladi's messages attached by it.
 - So no line, hint or item text says the warmth is hers. That thread's draft wording [D, theirs]: a pane "keeps the cold off longer", with no source named.
 - **[L, 1:57 PM]** "I wouldn't call it the hardest puzzle on the road since the easter egg exists but yes a full pane works." The fallen lamplighter's reward for the returned keepsake is a finished pane. The ladder is not to be called the hardest puzzle on the road; the egg is.
 - In the bible's world facts.
+
+## 30 Dec 2026, 2:30 PM PT: Rook's thoughts for the finds on the road after the yard [D, sent to the gameplay thread]
+The gameplay thread is sending the trail to the build thread as a rough (storyboard: https://claude.ai/artifact/Akz3bcCbFDXprTkQRqESxc) and asked for words. Ladi's picks on its four questions, as it attached them [L, 2:29 PM]: "1. Let's do B 2. Yes 3. Yes 4. No it costs nothing" (the questions are in that thread).
+- **Correction of mine.** The statue's ribbons are bright luck ribbons that children tie on for test day (`part1-lore-beats.md`, beat 9: Lumi, "Nell left a ribbon. I don't need one."). Mourning ribbons are the grey ones worn on the wrist. I had told the open-walk thread that the statue's were mourning ribbons. Corrected with both threads.
+- **Thoughts, all [D], mine, unvoiced, none judged:**
+  - Lode Fragments: silent.
+  - The ribbon: "A luck ribbon off the statue at home. Lumi will ask where I found it." Alternate second sentence, if Part 1's statue spot is in the build: "Lumi said she didn't need one."
+  - The old camp's lamp: "This lamp has stood cold for years, and it's trimmed the way we do at home."
+  - The three bedrolls: silent, no "..." bubble. If he counts beds and shadows he has drawn the link he is not meant to know yet.
+  - The ladder's foot: "This is old rope, lashed by somebody who meant to climb back up."
+  - The tool: "Lamplighter's shears, wrapped against the wet. I'm not leaving a good tool up here." Needs the tool drawn in a wrap. "Shears" avoids "wick" (Wick is a person at home).
+  - The broken door: "Sixty-one marks, and whoever cut them took the lamp when they left."
+  - Glass pieces: silent.
+- **Checks I gave [D]:** the empty lamp hook is fair but needs a room left in order beside it, the opposite of a camp taken by offspring [L, 3 Dec]. Three nightshades that "never move" would be a new rule (something of the person remains and keeps to its place); my suggestion is that they stand at the rim of his light, as in the yard [L, 7 Dec], just past the bedrolls, and come if he covers the shard.
