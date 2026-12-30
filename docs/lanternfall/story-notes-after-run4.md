@@ -4199,3 +4199,13 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - The ranks and the hiding become things found in the lowgrounds, not a march through a house.
 - **Questions put to Ladi.** What is Rook's line (my lead: a lamplighter taking light from people who need it)? How open should the part be? Can the price be public from the start while Arc 1 still ends on the order [L, 2 Dec]?
 - **State of the Part 3 drafts.** `a1p3-outline-ranks-danger-29dec.md` and the page's top section are now a draft of a shape Ladi has called filler. Do not build on them. The gameplay and maps threads are already holding.
+
+### 29 Dec, 6:53 to 6:58 PM PT. Part 3: a premise, and Ladi rules it need not be linear
+
+- **[L, 6:53 PM]** "Feel free to disagree again - but rescuing children? There needs to be more. Rescuing children is an action not a story premise."
+- I agreed. Premise I offered [D, not answered yet]: what is a man with no light worth, and who gets to set the price? It rests on "How much?" [L], "Salvage" [L], the price for his whereabouts [L], and "earned everything by work" [Bible]. He starts as goods and ends naming his own terms.
+- **[L, 6:56 PM, direction]** "I very much agree with #2. Part 3 does *not* have to be linear. There can be main beats but if we give the freedom to do them in a different order and they all build to a crescendo-ing major scene that ties to Solenne's calling of the offspring then that both opens up the story and opens up the game for the first time for the player."
+- So: Part 3 has main beats the player can do in any order, building to one major scene tied to Solenne calling the offspring. It is the first time the game opens up.
+- **My proposal for how free order still builds [D].** Every main beat leaves something standing in the world, and the night uses all of it. Each place carries one safeguard Ladi has ruled (beacons, wards, safe-lights, covered lights) or one face of the lowgrounds (a hiding family, the foot of the lift). On the night her light outshines the beacons and the board is the lowgrounds as the player left it. Run 6's "what he keeps alight stays lit in the last picture" is the same idea in small.
+- **Asked Ladi.** Which beats are fixed (my pick: the opening where the price is named, and the night)? Who starts the night: the game once the main beats are done, or the player, with an early night being harder?
+- The 2 Dec outline's seven beats in a row, and my ranks draft of today, are both superseded in shape by this direction. Their contents may be reused as places.
