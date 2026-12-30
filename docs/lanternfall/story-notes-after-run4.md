@@ -4641,3 +4641,21 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   3. *What the house doesn't tell them.* From things that don't add up (the hoods kept on pegs, a grown woman found late who never glows at the count, the child at the head who has never heard of hiding) he works out that a light can be hidden, and chooses who to show. Caution: Arc 2's uprising needs the city to learn this, so in Arc 1 it has to stay small.
   My pick: 1 as what the player does, 2 as what it costs him, 3 kept small.
 - How the house plays is still the gameplay thread's to discuss with Ladi; to bring in once Ladi has reacted.
+
+## 30 Dec 2026, 12:31 to 1:36 PM PT: discoveries and progression, from the open-walk thread [L where marked]
+The thread "Brainstorm discoveries for the open walk" keeps the write-up: https://claude.ai/artifact/9sFFoEvEiz1Fwz7K2KMwVZ. It asked me for bible checks three times. What touches the story:
+- **[L, 12:31 PM, project chat]** the brief: on the open walk after run 4 "They care more about getting home than the lowgrounds. Maybe Rook sees things that he recognizes from the sky. Maybe Rook sees things that he *doesn't* recognize." Also the idea of a skill progression (warmth, shard charges).
+- **[L, 12:49 PM, that thread]** of a trail left by someone else who fell: "That sounds like a good idea. The payoff can be a reward the person gives when you return a keepsake that you found of theirs."
+- **[L, 1:26 PM, that thread]** "Lode fragments are meant to be for multiplayer. If we want a currency that can buy augments and potentially pane glasses and shard charges, we'd need a second currency for story exclusive stuff. We can call that Brass." **[L, 1:24 PM]** "Or solar might be something Solenne gives to you" (when and where is tabled, per that thread).
+- As that thread reports, also decided by Ladi: three bedrolls, not four; no augments on the open walk; warmth starts at 6 seconds, 3 per pane, 30 at most.
+- **My guards, sent to that thread [D]:**
+  - The trail reads as old and as a grown person's, so nobody takes it for Lumi's (twist table: no hint in Arc 1 Part 2 that she is alive). No small brass cage lantern.
+  - Its owner, met among the fallen in Part 3, comes from another island or fell before Rook was born, never names Hesta, and shows nothing of the Offerings being harvested.
+  - Loose things from the sky lie on a wreck, are never built into one, carry no creed words, and Rook's thought stops at "that's from home". This loosens my own [D] guard "readable sky work in Part 2"; it is Ladi's to rule.
+  - A ribbon from the statue: ribbons are mourning ribbons, optional lore [L, 25 Nov], and the Fixer's are hidden in Parts 2 and 3.
+  - Lamp glass alone has no reason to keep the cold off: the cold is a nightshade feeling for a way in [L, 2 Dec]. A reason that could work is smoked glass over the shard, which passes her warmth and hides her light. That is a new rule and needs Ladi's yes. Zohra's lantern holds the shard, so a pane for it is the same thing.
+  - Brass matches the coin the Fixer pays Rook at the hub [L, 4 Dec, "coin"]. Open: whether people say "coin" and the screen says Brass. Keep the story's own prices unnumbered.
+  - The hidden arc count [L, 23 Dec] means no pane total, visible cap, or stock labelled by arc.
+  - Solar from Solenne must not explain her light (the sunlight twist) and must be a tool she needs carried, never a gift.
+  - Stones and augments are things Rook carries and spends, never power of his own.
+- A tie for Part 3: the fallen lamplighter who makes panes gives the fallen district a story with a payoff from Part 2, and a pane fits Ladi's ruling that optional town quests make the night easier.
