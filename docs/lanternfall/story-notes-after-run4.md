@@ -4548,3 +4548,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - The beacon, outside the wall. My pick for required.
 - **A correction to my earlier draft.** I had put the ward street and the safe-light quarter in the town. On the December boards (`part3-boards/README.md`) both are inside the order's wall, past the small gate run 7 ended at. Rook cannot reach them before the gate, so they belong to section 2.
 - **A new open point [D].** The December fights were all inside the wall. If the town is where the player spends the time, the night may need to come out into it. Not ruled; put to Ladi.
+
+## 30 Dec 2026, 9:46 AM PT: Ladi asks for a map; the six districts still read as too small [L]
+- **[L, 9:46 AM]** "Let's visualize this a basic map mockup. It's easier to give feedback that way. My gut feeling is still too small for the city." So the six districts in words did not settle the scale. Give Ladi pictures to react to before more words.
+- **The map [D], on the Part 3 page (its first section, "The city, as a basic map").** Drawn to scale in tiles from the built city board (`part2-after-run4/build/wreck-city.json`, 93 by 67, the Fixer's door at (2, -3)). The generator is kept as `workflow/a1p3-city-map-30dec.py`.
+  - Fixed, taken from the boards: the built board; the order's wall along its north edge, the small gate and the lift just inside it; the north-east beacon far out (about 400 tiles from the walls, Ladi 3 Dec: "Do not move the beacon in"); the road in from the south-west; the water running out toward the depths.
+  - My guesses: the low city wraps the wall on the west, south and east, about 590 by 340 tiles edge to edge, which is about 25 times the ground of today's board once the wall's inside is taken out. The pickers' quarter is south-east by the wreck field, the hunters' yard east on the beacon's side, the fallen west against the wall under a wreck, the water side south-west at the low end. Each district is drawn 1.5 to 3 times today's board. Three blocks are left empty on purpose.
+  - Inside the wall the December boards fix only bearings, so that layout is rough.
+  - Not worked out: walking time across (the gameplay thread's), and one board or several (the build thread's).
