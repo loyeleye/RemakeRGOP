@@ -4627,3 +4627,17 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - The coordinator proposed the flip to Ladi: the Bazaar is "loud but dimly lit. Light is rationed and sound is free, so music is the one thing people there can be generous with. It also makes the silence of the drained district next door hit harder." **[L, 11:36 AM]** "Yes".
 - So, settled for the Bazaar: loud, dimly lit, music freely given. "Music kept low" is dropped from the map and its table.
 - Lesson for me: a detail that implies a world rule (here, that sound is dangerous) needs a rule behind it before it goes in front of Ladi.
+
+## 30 Dec 2026, 12:22 PM PT: four Part 3 questions settled [L]; the house brainstorm opens
+- **[L, project chat, 12:22 PM]**, quoting the coordinator's four suggestions back: "Your recommendations are all good here. What Rook figures out we can talk about / brainstorm in the story thread." The four, now settled:
+  1. **The beacon is the only required town quest.** Everything else in the town is optional and makes the night easier. (The house stays the last required quest before the night [L, 30 Dec 2:17 AM].) My earlier second pick, the pickers' quarter, is now optional and its star is off the map.
+  2. **The night spills into the town**, "so players see that what they did there mattered".
+  3. **The player is warned early that a night like that could come**, in the first scene.
+  4. **Five or six districts get a story in Part 3**, the rest kept for Arc 2.
+- **Which six [D, not judged]:** the pickers' quarter, the hunters' yard, the fallen, the growing halls, the Bazaar, the edge watch. Reasons: the first four are places Arc 2 hurts or explains (the drain, the betrayal and Solenne's past, the fallen, the island's fall), so the player should know them first; the Bazaar is where the whole city passes through; the edge watch tends the outer lamps, knows the beacon is going unfed, and so leads to the one required quest. Ringed in gold on the second map. The two scars are seen in Part 3 and not explained.
+- **What Rook figures out in the house: three ideas put to Ladi [D, none judged]:**
+  1. *The house can't see him.* The house watches light: ward lamps turn to any light in use and the ranked are counted by glow. With the shard shut nothing in it notices him, so the lowest rank is the only free person inside. The player learns the building as a space only an unlit man can cross. Seeds Arc 2 (Hush cannot see Rook [spine]) and the game's claim that a man with no light is worth something.
+  2. *He is holding the quickest way up.* The brightest go up the lift first, and the brightest light in the city is shut in his fist (if he keeps her shard at the sale, as my draft has it). Opening it would put him on the lift to Lumi, and the first scene warned what it brings. What he figures out is a way to the lift that isn't that. It is the trade he makes at the drain in Arc 2 [bible], refused here.
+  3. *What the house doesn't tell them.* From things that don't add up (the hoods kept on pegs, a grown woman found late who never glows at the count, the child at the head who has never heard of hiding) he works out that a light can be hidden, and chooses who to show. Caution: Arc 2's uprising needs the city to learn this, so in Arc 1 it has to stay small.
+  My pick: 1 as what the player does, 2 as what it costs him, 3 kept small.
+- How the house plays is still the gameplay thread's to discuss with Ladi; to bring in once Ladi has reacted.

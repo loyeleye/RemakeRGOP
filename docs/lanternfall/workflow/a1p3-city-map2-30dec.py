@@ -18,14 +18,16 @@ D = [
     (6, SCAR, (-552, -336, -382, -186), "Burnt streets", ["burned long ago"], False),
     (7, EDGE, (-532, 92, -292, 262), "Dye works", ["washers and dyers", "of hood cloth"], False),
     (8, LIVE, (-262, 122, -72, 272), "Road mouth", ["carters, crews, inns"], False),
-    (9, EDGE, (202, 172, 422, 322), "Pickers' quarter", ["Fen's people", "they work the wreck field"], True),
+    (9, EDGE, (202, 172, 422, 322), "Pickers' quarter", ["Fen's people", "they work the wreck field"], False),
     (10, EDGE, (442, -172, 612, -22), "Hunters' yard", ["the crew she blinded"], False),
     (11, SCAR, (449, 42, 628, 202), "Drained district", ["its light already taken"], False),
     (12, LIVE, (-42, 112, 162, 272), "Low rows", ["where most people live"], False),
     (13, LIVE, (272, -252, 432, -102), "Edge watch", ["tenders of the", "outer lamps"], False),
     (14, LIVE, (-560, -150, -380, 60), "Growing halls", ["food grown in sealed", "hulls, under", "rationed lamps"], False),
-    (15, LIVE, (300, 14, 434, 150), "The Bazaar", ["stalls, drink, games", "loud, dimly lit"], False),
+    (15, LIVE, (298, 14, 436, 150), "The Bazaar", ["stalls, drink, games", "loud, dimly lit"], False),
 ]
+
+STORY = {5, 9, 10, 13, 14, 15}
 
 o = []
 a = o.append
@@ -113,8 +115,10 @@ for n, c, (x0, y0, x1, y1), name, subs, req in D:
         bx, by, tx, ty = x0 + 16, y1 - 15, x0 + 32, y1 - 9
     else:
         bx, by, tx, ty = x0 + 18, y0 + 20, x0 + 35, y0 + 26.5
+    if n in STORY:
+        a(f'<circle class="story" cx="{bx}" cy="{by}" r="15.5"/>')
     a(f'<circle class="badge" cx="{bx}" cy="{by}" r="11.5"/><text class="bn" x="{bx}" y="{by+5}" text-anchor="middle">{n}</text></g>')
-    text(tx, ty, name + (" ★" if req else ""), "t")
+    text(tx + (5 if n in STORY else 0), ty, name + (" ★" if req else ""), "t")
     for i, s in enumerate(subs):
         text(x0 + 12, y0 + (70 if n == 2 else 49) + i * 16, s, "s2")
 # what is built today
@@ -238,7 +242,7 @@ ROWS = [
      "News from outside, and the way out to the beacon.",
      "Where Rook and Solenne's Arc 2 crew comes together, and where the chase leaves the city.",
      "The road in is built. The rest is my draft."),
-    (9, EDGE, "The pickers' quarter ★", "Fen, his mother and their neighbours. Hidden bright children with street names. Whoever taught Fen to hide his glow.",
+    (9, EDGE, "The pickers' quarter", "Fen, his mother and their neighbours. Hidden bright children with street names. Whoever taught Fen to hide his glow.",
      "Doors shut on him until Fen speaks for him. He goes out on the wreck field and sees his own sky for sale.",
      "The drain. \"Mister?\"",
      "Ladi, 9 Dec: Fen's district is the one drained, and it is not the Fixer's street."),
@@ -273,7 +277,7 @@ INNER = [
      "Rook lives here in Part 2. The offer, the vault, the heist, and the refusal at the lift.",
      "The December boards fix the lift, the bright district, the poor quarter, the ward street and the safe-light quarter by bearing. The hall and the vault's places are my draft."),
     ("Outside the city", "The outskirts band and its extra quests. Beyond it, the beacon ★ to the north-east.",
-     "The beacon is my other pick for required.",
+     "The beacon is the one required town quest (Ladi, 30 Dec).",
      "The island falls in from outside. The chase goes out.",
      "Ladi picked a lively city with eerie ruins in the outskirts (Nov). The beacon's distance is Ladi's (3 Dec)."),
 ]
@@ -310,6 +314,7 @@ CSS = """
 .citymap.big .instreet{stroke-width:6}
 .citymap.big .breach{stroke-width:7}
 .citymap.big .dist rect{stroke-width:2.6}
+.citymap.big .story{fill:none;stroke:#f0b254;stroke-width:2.6}
 .citymap.big .lore{fill:#10142a;stroke:#ece5d4;stroke-width:2.4}
 .citymap.big .built{stroke-width:2;stroke-dasharray:7 5}
 .citymap.big .blank{stroke-width:2;stroke-dasharray:9 7}
@@ -357,8 +362,12 @@ SECTION = f"""<!--MAP2-->
   </blockquote>
   <div class="col">
     <p>This one is about twice as far across as the first map and has fifteen districts in place of five. Each district has people of its own, a use in Arc 1 Part 3, and a use in Arc 2. The table under the map lists them.</p>
-    <p class="muted">The small dashed box in the middle is still the whole city board that is built today. The two blocks that were empty are now the growing halls and the Bazaar. A star marks my two picks for required.</p>
+    <p class="muted">The small dashed box in the middle is still the whole city board that is built today. The two blocks that were empty are now the growing halls and the Bazaar. A star marks the beacon, the one required town quest (Ladi, 30 Dec). A gold ring round a number marks the six districts I suggest carry a story in Part 3.</p>
     <p class="muted">Ladi on the size, 30 Dec: "The city itself is a good size. I think we could add a small buffer outside the city to travel for extra quests." And before that: "We can add optional stuff and faster ways to travel to the important places in the city." So the city stays as drawn, and the map now shows travel stops, optional places and a band of outskirts.</p>
+  </div>
+  <div class="col">
+    <p><b>Settled by Ladi on 30 Dec.</b> The beacon is the only required town quest. Everything else in the town is optional and makes the night easier. The night spills out into the town. The player is warned in the first scene that a night like that could come. Five or six districts carry a story in Part 3, and the rest are kept for Arc 2.</p>
+    <p><b>My suggestion for the six.</b> The pickers' quarter, the hunters' yard, the fallen, the growing halls, the Bazaar and the edge watch. The first four are the places Arc 2 will hurt or explain, so the player should know them before then. The Bazaar is where the whole city passes through. The edge watch tends the outer lamps and knows the beacon is going unfed, so it leads to the one required quest.</p>
   </div>
   <input type="checkbox" id="t-arc" class="tog t-arc" checked><input type="checkbox" id="t-trav" class="tog t-trav" checked><input type="checkbox" id="t-zoom" class="tog t-zoom">
   <div class="togs"><label for="t-arc" class="l-arc">Show where Arc 2's events would fall</label><label for="t-trav" class="l-trav">Show the travel stops</label><label for="t-zoom" class="l-zoom">Make the map bigger</label></div>
@@ -376,6 +385,7 @@ SECTION = f"""<!--MAP2-->
     <span><i style="background:color-mix(in srgb,{SCAR} 30%,transparent);border:1.5px solid {SCAR}"></i>A scar</span>
     <span><i style="border:1.5px dashed #ece5d4"></i>Built today</span>
     <span><i style="background:#10142a;border:2.4px solid #ece5d4;width:8px;height:8px;border-radius:50%"></i>A place inside a district</span>
+    <span><i style="background:#7fc8a9;border:2.6px solid #f0b254;outline:2px solid #10142a;outline-offset:-5px;width:13px;height:13px;border-radius:50%"></i>A story in Part 3 (my suggestion)</span>
     <span><i style="background:#1d2242;border:2px solid #d8cfb4"></i>The order's wall</span>
     <span><i style="background:#f0b254;width:14px;height:14px;border-radius:50%"></i>A travel stop</span>
     <span><i style="background:#ece5d4;width:9px;height:9px;transform:rotate(45deg);border-radius:0;margin:0 6px"></i>An optional place</span>
@@ -395,7 +405,7 @@ SECTION = f"""<!--MAP2-->
   </table></div>
   <div class="reasons">
     <div class="reason"><b>How the walking time was worked out</b><span>The gameplay thread checked it against the code. On the quiet walking maps Rook covers 2.5 to 3 tiles a second, which makes the crossing 7 to 8.5 minutes. On the open road after the yard, which has lights and offspring, he moves at a run's pace of 1.7 tiles a second, which makes it about 12.5 minutes. Which pace the city uses is not decided. Real streets bend, so real crossings are longer.</span></div>
-    <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Fifteen quests would bury the night. My suggestion is that five or six districts carry a story in Part 3, and the rest are places to walk through and meet people, with their stories kept for Arc 2.</span></div>
+    <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Fifteen quests would bury the night. Ladi agreed on 30 Dec that five or six districts carry a story in Part 3. The rest are places to walk through and meet people, with their stories kept for Arc 2. The two scars are seen in Part 3 and not explained.</span></div>
     <div class="reason"><b>How the city lives, added 30 Dec</b><span>The first thirteen districts showed how the city works and how it has been hurt, and not how it eats, enjoys itself, mourns or believes. Ladi said to put all five additions on the map. The growing halls (14) and the Bazaar (15) fill the two blocks that were empty. Three places sit inside districts already drawn, marked with a ring: where the dead lie, by the burnt streets; a shrine to the sky, in the fallen; and whoever taught Fen to hide his glow, in the pickers' quarter. That last one is the town's answer to a house that teaches the bright to glow brighter. All five are my drafts, and the lore settled none of this before.</span></div>
     <div class="reason"><b>The two scars</b><span>The burnt streets and the drained district are places the player sees in Arc 1 and only understands in Arc 2. The first is Solenne's past. The second is what Rook will do.</span></div>
     <div class="reason"><b>What this costs</b><span>The city's ground on this map is about 756,000 tiles. Harvest Cross is 201 by 201 and Lighthouse Point, the biggest board in the game, is 281 by 281, so this is about 19 of the first or 9.5 of the second. Today's city board is about 15% of one Harvest Cross. Whether it is one board or several joined at the streets, and how it runs on a phone, are the build thread's to answer before anyone commits to it.</span></div>
