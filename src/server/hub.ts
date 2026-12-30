@@ -8,6 +8,7 @@ import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { Game, type Guild } from "../engine/game.js";
 import { HUB, HUB_OPENER, HUB_QS, HUB_SCENE, HUB_WORK, hubList, hubTile, type HubLine, type Visit, type XY } from "../engine/hub.js";
+import { FILMS } from "../engine/film.js";
 import { shrineById } from "../engine/maps.js";
 import { STREET } from "../engine/street.js";
 import type { PanelsId } from "../engine/panels.js";
@@ -63,6 +64,8 @@ export class HubRoom {
   /** The last night's crowd, on their way out. */
   private leaving: number[] = [];
   private done = false;
+  /** The first night's film while it is up (HUB.film): beats it has been up, and how it ended (`live`: no clip, so the scene plays in the room). */
+  private filming: { since: number; ended?: true; live?: true } | null = null;
   /** The street door (visits 2 and 3): he is on his way to it; he has stepped out. */
   private goingOut = false;
   private out = false;
@@ -101,6 +104,11 @@ export class HubRoom {
           case "answer":
             return this.answer(!!msg.yes, Number(msg.pick) || 0);
           case "on":
+            // The page: the film has ended (after a beat up, so a box emptying as it goes up is not taken for it).
+            if (this.filming) {
+              if (this.filming.since >= 1) (this.filming.ended = true), msg.live && (this.filming.live = true);
+              return;
+            }
             // The page: the box is empty again.
             if (this.reading && this.reading.since >= 1) this.heard = true;
             return;
@@ -131,6 +139,7 @@ export class HubRoom {
     this.coin = -1;
     this.leaving = [];
     this.strip = null;
+    this.filming = null;
     this.listOpen = this.dismissed = this.going = this.opened = this.done = this.goingOut = this.out = false;
     if (this.opts.back) this.opened = true;
     if (v === 1) this.firstNight();
@@ -173,6 +182,27 @@ export class HubRoom {
     this.listOpen = false;
   }
 
+  /**
+   * A film in place of `scene`: up until the page says it has ended, then everyone where the scene leaves them (`at`). With no clip
+   * the page says so (`live`) and the scene plays in the room instead.
+   */
+  private film(id: "hand", scene: Step[]): Step {
+    const S = HUB.spots, most = this.T(FILMS[id].sec + 10);
+    return (since) => {
+      if (since === 0) return (this.coin = -1), (this.filming = { since: 0 }), false;
+      const f = this.filming!;
+      f.since = since;
+      if (!f.ended && since < most) return false;
+      this.filming = null;
+      if (f.live) return this.script.splice(1, 0, ...scene), true;
+      // As the film leaves them: the Fixer at his counter, Rook where he stood to her, and she has gone out by the street door.
+      this.put(FIXER_ID, S.fixer);
+      this.put(ROOK_ID, S.rookFirst);
+      this.gone.includes(SOLENNE_ID) || this.gone.push(SOLENNE_ID);
+      return true;
+    };
+  }
+
   /** The first night: she is at the street window when the two come in. He pays Rook. Her hand; the Fixer's ask; she goes; his offer; "I'll walk them." */
   private firstNight() {
     const S = HUB.spots, X = HUB_SCENE, face = (id: number, on: Pt | number) => this.now(() => void this.facing.set(id, on));
@@ -182,6 +212,27 @@ export class HubRoom {
     // Facing the street through her window.
     const street = this.tile([S.solenne[0], S.solenne[1] + 2]);
     this.facing.set(SOLENNE_ID, street);
+    // The walk-up, her hand, his ask, her answer and her exit: the film's, or the room's with the strip.
+    const hand: Step[] = [
+      this.now(() => ((this.coin = -1), this.walk(FIXER_ID, this.tile(S.fixer)), this.walk(ROOK_ID, this.tile(S.rookFirst)))),
+      this.arrive(ROOK_ID),
+      face(SOLENNE_ID, ROOK_ID),
+      face(ROOK_ID, SOLENNE_ID),
+      // Her turn from the window and her open hand are the strip's (it stands in for the bracketed line); it stays up through his ask.
+      this.now(() => this.show("hub-hand")),
+      this.wait(HUB.hold.strip),
+      this.arrive(FIXER_ID),
+      face(FIXER_ID, SOLENNE_ID),
+      this.say(X.stay),
+      this.now(() => void (this.strip = null)),
+      face(SOLENNE_ID, FIXER_ID),
+      this.say(X.later),
+      this.now(() => this.walk(SOLENNE_ID, this.tile(S.doorEast))),
+      this.arrive(SOLENNE_ID),
+      this.wait(HUB.hold.door),
+      // The street door shuts behind her.
+      this.now(() => void this.gone.push(SOLENNE_ID)),
+    ];
     this.play(
       [
         // Just inside the door he pays Rook for his part in the job (Ladi, 4 Dec; no line is written for it): his first coin since the drop.
@@ -190,24 +241,7 @@ export class HubRoom {
         this.wait(HUB.hold.door),
         this.now(() => void (this.coin = this.game.tick + 1)),
         this.wait(HUB.hold.coin),
-        this.now(() => ((this.coin = -1), this.walk(FIXER_ID, this.tile(S.fixer)), this.walk(ROOK_ID, this.tile(S.rookFirst)))),
-        this.arrive(ROOK_ID),
-        face(SOLENNE_ID, ROOK_ID),
-        face(ROOK_ID, SOLENNE_ID),
-        // Her turn from the window and her open hand are the strip's (it stands in for the bracketed line); it stays up through his ask.
-        this.now(() => this.show("hub-hand")),
-        this.wait(HUB.hold.strip),
-        this.arrive(FIXER_ID),
-        face(FIXER_ID, SOLENNE_ID),
-        this.say(X.stay),
-        this.now(() => void (this.strip = null)),
-        face(SOLENNE_ID, FIXER_ID),
-        this.say(X.later),
-        this.now(() => this.walk(SOLENNE_ID, this.tile(S.doorEast))),
-        this.arrive(SOLENNE_ID),
-        this.wait(HUB.hold.door),
-        // The street door shuts behind her.
-        this.now(() => void this.gone.push(SOLENNE_ID)),
+        ...(HUB.film ? [this.film(HUB.film, hand)] : hand),
         face(FIXER_ID, ROOK_ID),
         face(ROOK_ID, FIXER_ID),
         this.say(X.offer),
@@ -453,6 +487,7 @@ export class HubRoom {
       run: HUB.title, movement: 0, title: HUB.title, ring: null, mark: null, kes: 0, rival: null, note: "",
       ...(this.strip ? { panels: { ...this.strip } } : {}),
       hub: {
+        ...(this.filming && !this.filming.ended ? { film: HUB.film! } : {}),
         visit: this.visit,
         fixer: { x: f.x, y: f.y, ...(free && this.visit !== 4 && !this.listOpen ? { live: true as const } : {}) },
         looks: this.looks(),

@@ -5,7 +5,7 @@
 // The first chapter of a part is always open. The others open once the story has reached them, and stay open.
 
 import { PART1, loadFar, loadPlace, pieceIndex } from "./part1.js";
-import { loadFar2, loadPlace2, piece2Index } from "./part2.js";
+import { ROAD_WALK, loadFar2, loadPlace2, piece2Index } from "./part2.js";
 
 export type Part = 1 | 2;
 export interface Chapter {
@@ -41,7 +41,7 @@ export const CHAPTERS: Record<Part, Chapter[]> = {
     { title: "The Camp", from: "1-2b" },
     { title: "The Border Road", from: "borderwalk" },
     { title: "The Yard", from: "2-3" },
-    { title: "The Wayside Fire", from: "1-2d" },
+    { title: "The Wayside Fire", from: ROAD_WALK ? "4w" : "1-2d" },
     { title: "The Long Walk", from: "dw1" },
     { title: "The Wreck City", from: "c1" },
     { title: "The Fixer's Work", from: "7" },

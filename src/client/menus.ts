@@ -21,8 +21,30 @@ export function wantsTools(search: string): boolean {
 
 // How the page was opened, read once: a room or a story changes the address while it is on.
 const opened = typeof location === "undefined" ? { pathname: "/", search: "" } : { pathname: location.pathname, search: location.search };
-const full = isFullGame(opened);
-const tools = wantsTools(opened.search);
+// The dev artifact (Ladi, 28 Dec): the multiplayer-only demo to show people, and the full game only in debug mode. Its address
+// can't be relied on to carry ?debug, so there debug mode is also a switch kept on the device: Ctrl+Shift+D flips it and reloads.
+const devArtifact = typeof __DEV_NOTES_SINK__ !== "undefined" && __DEV_NOTES_SINK__ === "artifact";
+const DEV_DEBUG_KEY = "lf-dev-debug";
+const devDebug = devArtifact && (() => {
+  try {
+    return localStorage.getItem(DEV_DEBUG_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
+const tools = devDebug || wantsTools(opened.search);
+const full = isFullGame(opened) || (devArtifact && tools);
+if (devArtifact && typeof window !== "undefined")
+  window.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey && e.shiftKey && (e.key === "D" || e.key === "d"))) return;
+    e.preventDefault();
+    try {
+      localStorage.setItem(DEV_DEBUG_KEY, devDebug ? "0" : "1");
+    } catch {
+      return;
+    }
+    location.reload();
+  });
 
 /** The testing tools are on (?debug). */
 export function toolsOn(): boolean {

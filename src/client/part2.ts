@@ -16,6 +16,9 @@ import type { FbSound } from "./fb-sfx.js";
 
 const DRAFT = "Draft: not ruled by Ladi yet.";
 
+/** The open walk from the yard to run 5 replaces road pictures 1 to 3 (a rough version, for Ladi to play the feel). false: the four pictures, as before. */
+export const ROAD_WALK = true;
+
 export const PART2: Piece[] = [
   // The first flashback (story/flashback1-brief.md, the story thread's plan of 29 Nov, 10:55 PM): between Part 1's drop and
   // the wake. Timed pictures in the past look (PASTS below), never tapped, words cards until the pictures exist; its run in
@@ -58,6 +61,9 @@ export const PART2: Piece[] = [
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
   { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
+  // The open walk from the yard to run 5 (Ladi, 28 Dec: "I think we can use the road run 4 to 5 as the open walk. It goes right after
+  // the cutscene."; the first play brief in the open-walks doc): a rough version on a plain board, in place of road pictures 1 to 3.
+  ...(ROAD_WALK ? [{ id: "4w", name: "The road out (open walk, rough)", kind: "walk" as const, roadwalk: true as const }] : []),
   // The road from the yard to run 5 (the story thread's docs/lanternfall/part2-road-to-the-city.md; Ladi, 3 Dec): four full-screen
   // stills with no words, a night and a day going by (HELD2 below). The card is what shows if the stills are ever taken out.
   { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Four pictures and no words. Night: three figures leave the yard in a line, and only the boy looks back. Grey dawn: they pass through an old camp in the wreck field, taken long ago. Midday: on a bank between black water Rook looks back, and far off a black funnel joins the cloud to the ground. Late afternoon: at a milestone the boy puts a finger on a worn metal plate.", ruled: "Ladi asked for stills of the road here, said yes to drawing these four, and locked the pictures (3 Dec)." } },
@@ -320,12 +326,16 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
-      { slot: "part2-road-s1", hold: 4.5, ph: "Night. Three small figures on open ground, walking away in a line: her, the boy close behind her, Rook well back. Far behind them the yard is a dull red spot, and two huge shapes are closing on it from either side. Only the boy is looking back." },
-      { slot: "part2-road-s2", hold: 5, ph: "Grey dawn. The same three threading between hulks far bigger than they are, straight through an old camp taken long ago: a fire ring with grass grown through it, a cart on its side, bedrolls, boots, a coat lying flat with its sleeves out. She does not turn her head. The boy watches her heels. Rook has slowed, looking down at the coat." },
-      { slot: "part2-road-s3", hold: 5, ph: "Midday. A bank with black water on both sides. Rook has stopped and turned to look back the way they came. Far off behind them, past a smear of grey smoke, a black funnel stands from the cloud lid down to the ground, small in the frame." },
-      { slot: "part2-road-s4", hold: 5, ph: "Late afternoon. A stone milestone by the road, a worn metal plate set into it: a line with notches, a mark at the far end. Rook has stopped in front of it. The boy stands beside him with one finger on a notch near the near end. She is already walking past." },
-    ],
+    pictures: ROAD_WALK
+      ? [
+        { slot: "part2-road-s4", hold: 5, ph: "Late afternoon. A stone milestone by the road, a worn metal plate set into it: a line with notches, a mark at the far end. Rook has stopped in front of it. The boy stands beside him with one finger on a notch near the near end. She is already walking past." },
+        ]
+      : [
+        { slot: "part2-road-s1", hold: 4.5, ph: "Night. Three small figures on open ground, walking away in a line: her, the boy close behind her, Rook well back. Far behind them the yard is a dull red spot, and two huge shapes are closing on it from either side. Only the boy is looking back." },
+        { slot: "part2-road-s2", hold: 5, ph: "Grey dawn. The same three threading between hulks far bigger than they are, straight through an old camp taken long ago: a fire ring with grass grown through it, a cart on its side, bedrolls, boots, a coat lying flat with its sleeves out. She does not turn her head. The boy watches her heels. Rook has slowed, looking down at the coat." },
+        { slot: "part2-road-s3", hold: 5, ph: "Midday. A bank with black water on both sides. Rook has stopped and turned to look back the way they came. Far off behind them, past a smear of grey smoke, a black funnel stands from the cloud lid down to the ground, small in the frame." },
+        { slot: "part2-road-s4", hold: 5, ph: "Late afternoon. A stone milestone by the road, a worn metal plate set into it: a line with notches, a mark at the far end. Rook has stopped in front of it. The boy stands beside him with one finger on a notch near the near end. She is already walking past." },
+        ],
   },
   "1-2c": {
     // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the squeezebox goes down over the first picture, then silence and the gate bar.
@@ -348,7 +358,7 @@ export const HELD2: Record<string, Held> = {
         },
         all: [
           { who: ["Outrider"], text: "A week that's been cold. They come closer every night.", draft: true },
-          { who: ["Outrider"], text: "One run, friend. You've the hands for it. Then you sleep warm.", draft: true },
+          { who: ["Outrider"], text: "One fire, friend. You've the hands for it. Then you sleep warm.", draft: true },
           // The story thread's DRAFT thought (part2-lines-for-build.md, 29 Nov update), voiced (Ladi, 30 Nov); it moves to run 2's start once the yard board stages the ask.
           { who: ["Rook"], text: "That is a great deal of fire for six people.", draft: true },
         ],

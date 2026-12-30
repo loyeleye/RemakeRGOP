@@ -200,6 +200,32 @@ body:not(.touch) #shard { width: 128px; }
 #shard.meter { background-image: linear-gradient(to top, #bfefff66 var(--fill, 100%), transparent var(--fill, 100%)); }
 #shard.meter.on { background-image: linear-gradient(to top, transparent var(--fill, 100%), #0d223066 var(--fill, 100%)); }
 #shard.low { opacity: 0.6; }
+/* The open walk: the shard drunk by an offspring, greyed for the rest of the stretch. */
+#shard.empty { background: #3a3f44; color: #9aa3ab; box-shadow: none; opacity: 0.7; cursor: default; pointer-events: none; }
+/* The easter egg: the shard holds a stone's charge, frost or fire (no meter, only the tint). */
+/* The shard's icon (drawn in code, main.ts SHARD_ICON): plain ice, or a stone's frost or fire; five pips for the uses left. */
+#shard { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 4px; }
+#shard .shard-ico { width: 18px; height: 24px; flex: none; overflow: visible; }
+#shard .shard-ico .f1 { fill: #bfefff; } #shard .shard-ico .f2 { fill: #8fcfe6; } #shard .shard-ico .f3 { fill: #eafaff; }
+#shard .shard-ico .rim { fill: none; stroke: #0d223099; stroke-width: 1; stroke-linejoin: round; }
+#shard .shard-ico .frostmark, #shard .shard-ico .flame { display: none; }
+#shard.frost .shard-ico .f1 { fill: #7cc8ff; } #shard.frost .shard-ico .f2 { fill: #4a95d8; } #shard.frost .shard-ico .f3 { fill: #e6f6ff; }
+#shard.frost .shard-ico .frostmark { display: inline; stroke: #e6f6ff; stroke-width: 1.2; stroke-linecap: round; }
+#shard.frost .shard-ico { filter: drop-shadow(0 0 4px #9fdcffcc); }
+#shard.fire .shard-ico .f1 { fill: #ff8a2a; } #shard.fire .shard-ico .f2 { fill: #c8401a; } #shard.fire .shard-ico .f3 { fill: #ffd27a; }
+#shard.fire .shard-ico .flame { display: inline; fill: #ffb347; }
+#shard.fire .shard-ico { filter: drop-shadow(0 0 4px #ff8a2acc); }
+#shard .txt { display: flex; flex-direction: column; align-items: center; }
+body:not(.touch) #shard { flex-direction: row; gap: 8px; width: 156px; }
+body:not(.touch) #shard .lbl { white-space: nowrap; font-size: 15px; }
+#shard .lbl { display: block; }
+#shard .pips { display: flex; gap: 3px; margin-top: 2px; }
+#shard .pips i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid #ffffff66; box-sizing: border-box; }
+#shard.frost .pips i.lit { background: #9fdcff; border-color: #9fdcff; box-shadow: 0 0 3px #9fdcff; }
+#shard.fire .pips i.lit { background: #ff8a2a; border-color: #ff8a2a; box-shadow: 0 0 3px #ff8a2a; }
+#shard.on .pips i { border-color: #0d223066; }
+.touch #shard .lbl { font-size: 11px; line-height: 1.1; }
+.touch #shard .shard-ico { width: 14px; height: 19px; }
 /* A covered pull on a heavy light: the button beats, pale as the shard. */
 #shard.nudge { animation: shard-nudge 0.8s ease-in-out infinite; }
 @keyframes shard-nudge { 0%, 100% { box-shadow: 0 0 0 0 #bfefff00; } 50% { box-shadow: 0 0 0 4px #bfefffcc, 0 0 22px #bfefff; background-color: #bfefff33; } }
@@ -1635,3 +1661,17 @@ canvas#board.picking { cursor: pointer; }
 @keyframes panel-in { from { opacity: 0; transform: translateX(-14%); } }
 @media (max-width: 560px) { #dialog.paneled { gap: 8px; padding-right: 10px; } #dialog.paneled img { width: 112px; } #dialog.paneled p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { #dialog.paneled img { animation: none; } .film .film-face { transform: none; } }
+
+/* The open walk's meters (client/main.ts walkMeter): attention, and his warmth under it, above the shard button. */
+.walk-meter { position: fixed; right: 18px; bottom: 96px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #0b1420cc; color: #e9eef5; font: 600 13px/1 "Alegreya Sans", system-ui, sans-serif; pointer-events: none; }
+.walk-meter.warmth { bottom: 134px; }
+/* On a phone the thumbs stack higher (their top is 254px off the bottom): the meters sit above them, not over the shard. */
+.touch .walk-meter { bottom: 262px; }
+.touch .walk-meter.warmth { bottom: 298px; }
+.walk-meter[hidden] { display: none; }
+.walk-meter .att-name { min-width: 64px; }
+.walk-meter .att-bar { width: 120px; height: 8px; border-radius: 4px; background: #ffffff22; overflow: hidden; }
+.walk-meter .att-fill { display: block; height: 100%; width: var(--fill, 0%); background: #d9b45a; transition: width 0.5s linear; }
+.walk-meter.high .att-fill { background: #e0603a; }
+.walk-meter.warmth .att-fill { background: #f0a24a; }
+.walk-meter.warmth.high .att-fill { background: #7fb2e0; }

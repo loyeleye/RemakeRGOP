@@ -379,7 +379,24 @@ export interface StoryView {
    * nightshades and his warmth): dark lies over everything but the pools (board tiles, radius in tiles; 16 at most).
    * `sky`: the scene's light, as a share of the theme's day (0.5 if unset).
    */
-  dusk?: { pools: { x: number; y: number; r: number }[]; sky?: number };
+  dusk?: {
+    pools: { x: number; y: number; r: number }[];
+    sky?: number;
+    /** Who is out of every pool and not seen (the open walk: she and the boy walk dark). */
+    gone?: number[];
+    /** Bodies down on one knee (the open walk's rescue). */
+    kneel?: number[];
+    /** An offspring on the dark board (the open walk's yard): drawn with run 6's model. */
+    it?: { x: number; y: number; face: number; size: number; eating?: true };
+    /** The open walk's full meter: its offspring (each keeps its `slot`, a body on the page, while it lives), and how many bodies to make at the start (`herdOf`). */
+    herd?: { slot: number; x: number; y: number; face: number; size: number; eating?: true }[];
+    herdOf?: number;
+  };
+  /**
+   * Part 2, the open walk from the yard to run 5 (server/roadwalk.ts; a rough version on a plain board): his shard, the
+   * furthest site reached, who faces where, the losses so far, and the end (she has turned to him at the cold fire; `done`: on).
+   */
+  roadwalk?: { shard: { shown: boolean; /** The tick an offspring drank its light (R.herd): empty for the rest of the stretch. */ sapped?: number }; /** The easter egg (R.egg): the shard's charge, the water frozen and the hedges standing (board tiles), the frosted and ember lights (wisp ids), the old brazier lit. */ egg?: { charge?: { elem: "frost" | "fire"; uses: number }; rime: [number, number][]; hedges: [number, number][]; frosted: number[]; ember: number[]; lit?: true; /** The round at the old brazier: lights banked, the bar to beat, seconds left, how it ended. */ round?: { score: number; bar: number; left: number; end?: "pass" | "fail" }; /** Lights in the fire for the fight. */ fire?: number; /** The fight (server/roadwalk-fight.ts): the two bodies, their bars, and how it ended. */ fight?: import("../server/roadwalk-fight.js").FightView; /** The carved stone on the ground (after the win, once she has pointed it out), and that he has it. */ prize?: { x: number; y: number }; found?: true }; /** The attention meter, 0 to 1 (absent when the meter is off). */ attention?: number; /** His warmth, 0 to 1: the dark is cold. */ warmth?: number; /** The tick the cold's hint was given (once a play). */ coldHint?: number; /** The rescue at no warmth, while it plays: `film`, the film up in place of the in-engine scene (engine/film.ts), while the room waits for it. */ rescue?: { film: FilmId | null }; site: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; done?: true } };
   /**
    * Part 2's border run (server/border.ts; sent beside `run1` and `dusk`): each post down the road (board tiles: where
    * its lamp hangs, its lit radius, 0 unlit, its banks of how many, `small` the scripted tiny flame), the newest lit
@@ -401,7 +418,7 @@ export interface StoryView {
   /** Part 2's arrival at the wreck city (server/arrival.ts): who faces whom, the coin counted from one hand to another (tick it starts, the two players), and done (hands on). */
   arrival?: { looks: { id: number; x: number; y: number }[]; coin?: { tick: number; from: number; to: number }; /** Who has gone indoors or off up the street: not drawn, no tag. */ gone?: number[]; /** The Fixer has said who he is: until then his tag reads "???". */ named?: true; done?: true };
   /** Part 2's hub, the Fixer's place between the city's jobs (server/hub.ts): the visit; where the Fixer stands (`live` while standing at him would open the list); who faces where; the list (the camp walk's question box, a row a question); who is out of the room (not drawn, no tag); `held` while a scene has his controls; the coin counted from one hand to another (as the arrival's); the questions asked so far (kept by the page between visits); and done (hands on). */
-  hub?: { visit: 1 | 2 | 3 | 4; fixer: { x: number; y: number; live?: true }; looks: { id: number; x: number; y: number }[]; ask?: { text: string; choices: string[]; no: string }; gone?: number[]; held?: true; coin?: { tick: number; from: number; to: number }; asked: string[]; /** The street door is open (engine/street.ts): its inside tile, to tap. */ door?: { x: number; y: number }; goal?: string; /** He has stepped out onto the street. */ out?: true; done?: true };
+  hub?: { /** A filmed scene is up, and the room waits for it (engine/film.ts). */ film?: FilmId; visit: 1 | 2 | 3 | 4; fixer: { x: number; y: number; live?: true }; looks: { id: number; x: number; y: number }[]; ask?: { text: string; choices: string[]; no: string }; gone?: number[]; held?: true; coin?: { tick: number; from: number; to: number }; asked: string[]; /** The street door is open (engine/street.ts): its inside tile, to tap. */ door?: { x: number; y: number }; goal?: string; /** He has stepped out onto the street. */ out?: true; done?: true };
   /** Part 2, the Fixer's street (server/street.ts): the walk out of the hub. `door`: the step at the Fixer's door, to tap to go back in. */
   street?: { visit: 2 | 3; door: { x: number; y: number }; people: { id: number; x: number; y: number }[]; looks: { id: number; x: number; y: number }[]; goal: string; /** Who has gone indoors: not drawn, no tag. */ gone?: number[]; done?: true; /** The third night, a tap on Dounia after the first game: what he may pick (answered with "answer"). */ ask?: { text: string; choices: string[]; no: string };
     /** The third night's ball (server/street-lamp.ts): lying `at` someone's feet, or in the air from `from` to `to` over ticks `t0` to `t1`, by way of `via` in the game (where it crosses his row; `stop`: he catches it there). Board tiles. */
