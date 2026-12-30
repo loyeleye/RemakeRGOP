@@ -4763,3 +4763,17 @@ What each answers (the numbered wording is mine, the yes is Ladi's):
 6. **Who Rook meets [L, "Sure"].** A small child at the head of the hall who believes all of it. A grown man who has been there for years and was never bright enough to go up. Someone whose family kept them hooded and who was found anyway.
 7. **Who raises the alarm in the night [L].** The child at the head. She thinks she is saving the city, so nobody in the house is a villain.
 Passed to the gameplay thread with Ladi's message attached. Next from me: the house written beat by beat against shape 1's rooms.
+
+## 30 Dec 2026, 3:48 to 4:05 PM PT: an object in the house [L question, my answer D], and the house beat by beat [D]
+- **Ladi, 3:48 PM:** "The hall needs one shared glow, and that is new: Do you want there to be an object in the house that feeds off of every bright's light and acts as the actual beacon to call the offspring there? What does this ruin?"
+- **My answer [D], sent 3:51 PM, not yet answered:** yes to one object if it gathers their light and does not feed on it.
+  - "Feeds off" would show Arc 2's drain in small (the spine: he pulls a district's light for the tribute and people die), would harm the ranked every night (a person whose light is taken becomes a nightshade), so the house stops being a necessary evil, and would make the trick unnecessary.
+  - A lens: the roof room's frame and glass, already on the gameplay thread's board. The shutters send the hall's light up to it and it throws one light over the streets. Nothing is taken.
+  - Even a lens changes the night: the offspring go to it first, then to the people under it; and Rook can shut it, so "he empties the hall" becomes "he shuts the house's light".
+  - It makes "why people and not a fire?" louder. Unruled.
+- **The house, beat by beat [D]:** `workflow/a1p3-house-beats-30dec.md`, and on the page as a new first section. Eleven beats: measured, the glass, by the door, behind the wall, looking for the lift, the shutter and the hatch, the roof, the bell, the ones who know, back in his place, the waking.
+  - Fitted to the rooms the gameplay thread drew at 3:52 PM [G]: store south-west, cellar stair south-east, roof stair north-west behind a hatch, the lift's foot north-east behind a barred door with a well cutting the north passage, two keepers with lamps.
+  - My drafts in it, none judged: eleven years and two gone up for the man by the door; the hidden one takes the house's side; Maren is the keeper who meets him on the stair after the drill and says nothing; he tells only the newest; the child sees two gaps in the rows and rings the one bell; the main unit shuts the lift's foot with Solenne in the strong room.
+  - A difference with the board: it shows a newcomer read over the top mark and sent up the lift on an ordinary evening. Ladi's 2:45 PM edit makes that rare. Raised with the gameplay thread.
+  - The gameplay thread's reading [G] of why offspring go to the hall before the lift: the lift's light points up and falls on no ground.
+  - Nine first lines, not through the line check.
