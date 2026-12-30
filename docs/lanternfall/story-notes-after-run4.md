@@ -4246,3 +4246,16 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **My draft rule is withdrawn.** I wrote that it turns its back only where another light is burning. Ladi is right that run 4 has a fire too, so the rule does not separate the two cases. My "one reason covers both" is withdrawn with it.
 - **What stands.** Ladi's own reason: this one behaves differently. It agrees with Ladi's earlier ruling, "There are many different offspring." No further reason is needed.
 - Lesson: I built a rule on another thread's reading of Ladi's words without checking it against the run it was really about.
+
+### 29 Dec, 10:11 PM PT. A cutscene when the attention meter goes full? My view: no
+
+- **[L, film thread]** "Do you think it's worth doing a cutscene for the meter going full as well? It may be too much but I'm not completely sure either way." "Can you pass the question to the story thread"
+- As built (PR 134, per the film thread): the meter fills in about 15 seconds while the shard is open; past a third she warns him; full, she says they are leaving and walks on; the meter stays full and her lines do not repeat. Play never stops. She and Fen are unseen. Both lines are my drafts.
+- **My answer [D]: no film. A small beat in play, about two seconds.** Her line from the dark, and her faint glow moving away up the road. No figure, no stop, no camera move.
+- Why:
+  1. Her leaving should be small so that her coming back is big. The rescue film is her first appearance on the walk. A film here spends that entrance.
+  2. Ladi's note on the second cut: she should not be someone he can depend on yet, and she barely looks at him. A scene of her reacting to him is attention. Walking off without one is the character.
+  3. Cause in play, effect on film. The full meter is why he ends up alone; the rescue is what that costs. Ladi wanted the film for the death.
+  4. It is the moment he should hurry. Stopping play removes the pressure as it starts.
+- The glow also tells the player which way to go, and it leaves in the direction she walks in from in the film.
+- I agree with the film thread's own view.
