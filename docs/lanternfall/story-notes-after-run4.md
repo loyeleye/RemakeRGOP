@@ -4238,3 +4238,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **Correction to my list** (from the gameplay thread): the open walk does have an offspring, crouched by the yard's north gate, and a catch there is built. The egg is not built.
 - **I agree, no pushback.** One reason covers both, so nothing needs explaining to the player [D]: it always does the same thing, which is eat the light it found, the shard. On the walk the shard is his only light and the dark is cold, so losing it takes him down. In the egg he is standing by the fire he built, so he keeps his warmth and it has something better to turn to. The difference is the fire, and the player can see it.
 - Small rule that follows [D]: it "turns its back" only where another light is burning for it to go to. With no other light, the walk's outcome applies.
+
+### 29 Dec, 10:06 PM PT. Correction to the entry above on losing to an offspring
+
+- **[L, film thread]** "By walk do you mean run 4? Technically there is a fire for it to turn to in run 4"
+- **The ruling, corrected.** Ladi's "the run 4" meant run 4 itself, the yard fight, not the open walk after it. So: run 4 does not get option 1, because its attack there unintentionally kills or saps Rook. The egg is where it diverges and loses interest [L]. The entry above wrongly says Ladi ruled on the open walk. The walk staying as built is the film thread's reading, and it has asked Ladi to confirm.
+- **My draft rule is withdrawn.** I wrote that it turns its back only where another light is burning. Ladi is right that run 4 has a fire too, so the rule does not separate the two cases. My "one reason covers both" is withdrawn with it.
+- **What stands.** Ladi's own reason: this one behaves differently. It agrees with Ladi's earlier ruling, "There are many different offspring." No further reason is needed.
+- Lesson: I built a rule on another thread's reading of Ladi's words without checking it against the run it was really about.
