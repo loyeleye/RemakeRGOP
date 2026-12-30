@@ -123,10 +123,24 @@ export const ROADWALK = {
      * tiles, is the 1.6x); `trickBars` 3; `root` 4 s; `freeze` 1.5 s; `drink` 2 s a light. Run 4's eye (`eye`, its numbers). The
      * build's: `delay` (s after the round before they come), `speed` (tiles a tick), `turn` (degrees a tick), `reach` (eats a
      * light this far past its edge), `fireReach` (at the fire, past its edge), `short` (tiles: a covered shard it sees this
-     * close), `near` and `behind` (a strike: tiles past its edge, degrees off its facing), `trick` (s after a frosted meal a
-     * fire strike still counts as at once).
+     * close), `trick` (s after a frosted meal a fire strike still counts as at once; Ladi's word was "immediately"). A strike's
+     * reach and its back are run 4's (OFFSPRING.wound.near past its edge, OFFSPRING.wound.behind), so one rule holds.
      */
-    fight: { delay: 2, bars: [8, 6], sizes: [6.9, 5], trickBars: 3, root: 4, freeze: 1.5, drink: 2, speed: 0.45, turn: 30, reach: 0.8, fireReach: 1.8, short: 6, near: 1.3, behind: 100, trick: 1.5, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
+    /**
+     * After the win (the storyboard, Ladi 28 Dec): the crew's lamp hand crawls out from under the overturned cart once the second
+     * is dead (`after` s), and says her four lines, unvoiced until Ladi has picked her takes; Rook's "..." after the first. Then
+     * she goes along his frosted trail, saying the last as she walks. The carved stone lies where she waved (EGG.prize): picked
+     * up, it is saved on the device (for now it unlocks nothing), and his unvoiced thought ends that stretch. The build's:
+     * `gap` (s between her lines, past each line's own reading time), `kneel` (s on her knees as she comes out).
+     */
+    hand: {
+      after: 2.5,
+      kneel: 1.2,
+      gap: 0.8,
+      lines: ["You lit that? On purpose? You nearly got me killed, sky man!", "Oh, good, the path's lit now, I can find my way back.", "You can have that thing over there, whatever it is.", "Two of them. Nobody said anything about two. I only fill the lamps."],
+      thought: "I'd better head back...",
+    },
+    fight: { delay: 2, bars: [8, 6], sizes: [6.9, 5], trickBars: 3, root: 4, freeze: 1.5, drink: 2, speed: 0.45, turn: 30, reach: 0.8, fireReach: 1.8, short: 6, trick: 1.5, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
   },
 };
 
@@ -288,6 +302,10 @@ export const EGG = {
     [[6, 54], [7, 54], [8, 54], [6, 55], [8, 55], [6, 56], [7, 56], [8, 56]],
   ] as readonly (readonly (readonly [number, number])[])[],
   penStone: [7, 55] as const,
+  /** Where the lamp hand comes out (by the cart) and where the carved stone lies, and the way she leaves (over his ice lanes, to the road). */
+  handAt: [9, 56] as const,
+  prize: [5, 53] as const,
+  handWay: [[12, 46], [23, 41], [40, 41]] as readonly (readonly [number, number])[],
   cart: [[10, 57], [11, 57]] as readonly (readonly [number, number])[],
   /** Loose wisps in the camp, awake (the round's, slice 2). */
   loose: [[2, 43], [12, 47], [4, 50], [10, 46], [2, 55], [10, 54]] as readonly (readonly [number, number])[],

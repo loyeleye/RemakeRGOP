@@ -611,4 +611,44 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       off();
     }
   });
+
+  it("after the win: the lamp hand comes out from the cart, says her four lines unvoiced (his \"...\" after the first) and goes; the carved stone, then his thought, and that stretch ends", () => {
+    const said: { who: string; text: string; thought?: boolean; quiet?: boolean }[] = [];
+    const { r, q, f, me, off } = atFight();
+    try {
+      (r as unknown as { send: (m: { t: string; lines?: typeof said }) => void }).send = (m) => void (m.t === "say" && said.push(...(m.lines ?? [])));
+      for (const b of f.bodies) b.dead = 0;
+      me.pos = me.prev = pt(10, 50);
+      r.bot = () => ({ shard: false });
+      // Hidden until she comes out.
+      for (let i = 0; i < 10 && !f.end; i++) r.onTick();
+      expect(f.end).toBe("won");
+      expect(r.storyView().dusk!.gone).toContain(4);
+      const H = ROADWALK.egg.hand;
+      for (let i = 0; i < 120 && said.filter((l) => l.who === "The lamp hand").length < 3; i++) r.onTick();
+      expect(r.storyView().dusk!.gone).not.toContain(4);
+      const hers = said.filter((l) => l.who === "The lamp hand");
+      expect(hers.map((l) => l.text)).toEqual(H.lines.slice(0, 3));
+      expect(hers.every((l) => l.quiet)).toBe(true);
+      expect(said[1]).toMatchObject({ who: "Rook", text: "...", thought: true });
+      // The stone shows once she has waved at it. He has it before she is done: his thought waits for her last line.
+      expect(r.storyView().roadwalk!.egg!.prize).toEqual({ x: EGG.prize[0], y: EGG.prize[1] });
+      me.pos = me.prev = pt(EGG.prize[0], EGG.prize[1]);
+      r.onTick();
+      expect(r.state.egg.found).toBe(true);
+      expect(r.state.end).toBeNull();
+      me.pos = me.prev = pt(10, 50); // back in the light
+      for (let i = 0; i < 60 && said.filter((l) => l.who === "The lamp hand").length < 4; i++) r.onTick();
+      expect(said.filter((l) => l.who === "The lamp hand").map((l) => l.text)[3]).toBe(H.lines[3]);
+      // Her last said: his thought, and the end.
+      r.onTick();
+      expect(said.at(-1)).toMatchObject({ who: "Rook", text: H.thought, thought: true, quiet: true });
+      expect(r.storyView().roadwalk!.egg!.found).toBe(true);
+      for (let i = 0; i < 20 && !r.state.end?.done; i++) r.onTick();
+      expect(r.state.end?.done).toBe(true);
+      void q;
+    } finally {
+      off();
+    }
+  });
 });

@@ -2291,6 +2291,8 @@ function storyTickSound(s: GameSnapshot) {
   runTuneTick(st);
   // The open walk's rescue film, while the room waits for it.
   if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined), roadHerd(st.roadwalk, st.dusk);
+  // The easter egg's carved stone, once he has it: kept on this device (for now it unlocks nothing).
+  if (st.roadwalk?.egg?.found && localStorage.getItem("lf-egg-stone") !== "1") localStorage.setItem("lf-egg-stone", "1");
   // The hub's first night: her hand, filmed, while the room waits for it.
   else if (st.hub) campFilm(st.hub.film);
   if (st.dying) dyingSound(st.dying, s);

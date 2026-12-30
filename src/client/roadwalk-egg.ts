@@ -15,6 +15,8 @@ export class EggFx {
   private rime: THREE.InstancedMesh;
   private tints: THREE.Sprite[] = [];
   private fire: THREE.Sprite;
+  /** The carved stone she leaves him (a stand-in: a small grey stone with a faint glow, until there is a picture of it). */
+  private prize = new THREE.Group();
   private flame: THREE.PointLight;
   private seen = "";
   /** The fight: a row of bars over each body (lit: a bar it has; dark: one it has lost), and the drink's fill under them. */
@@ -47,6 +49,14 @@ export class EggFx {
     this.flame = new THREE.PointLight("#ff9a3a", 0, 9, 1.6);
     this.fire.visible = false;
     this.all.add(this.hedge, this.rime, this.fire, this.flame);
+    const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: "#8a90a8", roughness: 0.7, emissive: "#3a3550", emissiveIntensity: 0.6 }));
+    stone.scale.set(1, 0.6, 1);
+    stone.position.y = 0.2;
+    const halo = glow("#f2b65a", 2.2, 0.9);
+    halo.position.y = 0.45;
+    this.prize.add(stone, halo);
+    this.prize.visible = false;
+    this.all.add(this.prize);
   }
 
   step(egg: Egg, wisps: readonly { id: number; x: number; y: number }[], half: { w: number; h: number }, time: number) {
@@ -88,6 +98,12 @@ export class EggFx {
     this.flame.position.set(bx, 2.4, bz);
     this.flame.intensity = egg.lit ? 14 + Math.sin(time * 6.1) * 2 : 0;
     this.stepBars(egg.fight?.bodies ?? [], at);
+    this.prize.visible = !!egg.prize;
+    if (egg.prize) {
+      const [px, pz] = at(egg.prize.x, egg.prize.y);
+      this.prize.position.set(px, Math.sin(time * 2) * 0.04, pz);
+      this.prize.rotation.y = time * 0.6;
+    }
   }
 
   private stepBars(list: NonNullable<Egg["fight"]>["bodies"], at: (x: number, y: number) => readonly [number, number]) {

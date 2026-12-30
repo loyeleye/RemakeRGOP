@@ -6,6 +6,7 @@
 // is run 4's: near him and facing him, it turns, then holds, and a shard that glows in its cone is the loss. One try.
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { TICK_MS, type Game, type Wisp } from "../engine/game.js";
+import { OFFSPRING } from "../engine/offspring.js";
 import { EGG, ROADWALK } from "../engine/roadwalk.js";
 
 const F = () => ROADWALK.egg.fight;
@@ -155,11 +156,11 @@ export class EggFight {
 
   /** Is he behind it and near enough to strike: 2 (a tap strikes), 1 (near, not behind), 0. */
   strikable(b: Body): 0 | 1 | 2 {
-    const G = F(), me = this.h.rookPos();
+    const W = OFFSPRING.wound, me = this.h.rookPos();
     if (b.dead >= 0 || b.gone || this.end) return 0;
     const d = Math.hypot(me.x - b.x, me.y - b.y) - b.size / 2;
-    if (d > G.near) return 0;
-    return this.angleOff(b, me.x, me.y) >= G.behind ? 2 : 1;
+    if (d > W.near) return 0;
+    return this.angleOff(b, me.x, me.y) >= W.behind ? 2 : 1;
   }
 
   /** A tap on its back. The charge spends a use; the trick takes three bars; at the fire the last bar kills. True: it struck. */
@@ -251,7 +252,8 @@ export class EggFight {
   view(): FightView {
     const G = F();
     return {
-      bodies: this.bodies.filter((b) => !b.gone).map((b) => {
+      // A dead one shows while it comes apart (run 4's death ticks), then is gone.
+      bodies: this.bodies.filter((b) => !b.gone && (b.dead < 0 || this.tick - b.dead <= OFFSPRING.death.ticks)).map((b) => {
         const s = this.strikable(b);
         return {
           slot: b.slot,
