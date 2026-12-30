@@ -38,13 +38,13 @@ export const ROADWALK = {
   warmth: 3,
   /**
    * The dark is cold (Ladi, 28 Dec; it replaces the dark as a wall). Off lit ground his warmth (0 to 1) drains: from full to none
-   * in `alone` s by the cold alone, and each nightshade on him drains it as well, at full in `perShade` s. On lit ground (the yard's
+   * in `alone` s by the cold alone (6 s, Ladi's ruling of 30 Dec; it was 12), and each nightshade on him drains it as well, at full in `perShade` s. On lit ground (the yard's
    * fire, a woken or set-down light) it comes back, empty to full in `warm` s. A warmth meter shows while it isn't full.
    * Switchable defaults, not yet ruled: `shardWarms`, his open shard's own light warms him (it still fills her meter);
    * `atZero`, what none brings: "rescue" (below; Ladi leaning to it, 28 Dec, not yet ruled over the restart), "catch" (black, and
    * he starts again at the edge of the last site, as a nightshade catch), or "none" (nothing; the meter sits empty).
    */
-  cold: { alone: 12, perShade: 6, warm: 5, shardWarms: true, atZero: "rescue" as "rescue" | "catch" | "none" },
+  cold: { alone: 6, perShade: 6, warm: 5, shardWarms: true, atZero: "rescue" as "rescue" | "catch" | "none" },
   /**
    * The rescue at no warmth, the whole scene every time (Ladi, 28 Dec: whoever plays a second time may be someone else). He goes
    * down on one knee, fist shut, still trying to rise (never out, never carried), and the view narrows (the frost at none). She
@@ -105,7 +105,7 @@ export const ROADWALK = {
    * A hint the first time his warmth falls to `at` on the road (the gameplay thread's draft, 30 Dec, not ruled; words for Ladi):
    * once a play, never once the shard is sapped. The verb matches the button ("Show shard").
    */
-  coldHint: { on: true, at: 0.5, text: "The dark is draining your warmth. Stand in light or show the shard to warm up." },
+  coldHint: { on: true, at: 0.75, text: "The dark is draining your warmth. Stand in light or show the shard to warm up." },
   /**
    * The easter egg (EGG has its ground). Off until Ladi has played it (`?p2=egg.on:1` turns it on). Ruled (Ladi, 28 and 29 Dec):
    * he holds the open shard to a stone for about `chargeSec` s and it takes the stone's charge, `uses` pulls (a strike spends one

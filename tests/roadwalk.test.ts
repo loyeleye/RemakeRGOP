@@ -124,7 +124,8 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     const r = room();
     for (let i = 0; i < 9; i++) r.onTick();
     (r as unknown as { it: null }).it = null; // the offspring out of the way
-    r.bot = () => ({ to: { x: ROAD_X, y: 50 }, shard: false });
+    // (Kept warm: this is about the dark as a wall, not the cold, which at 6 s would bring the rescue first.)
+    r.bot = () => ((r as unknown as { warmth: number }).warmth = 1, { to: { x: ROAD_X, y: 50 }, shard: false });
     for (let i = 0; i < 60; i++) r.onTick();
     expect(r.botView().rook.y).toBeLessThan(52);
   });
