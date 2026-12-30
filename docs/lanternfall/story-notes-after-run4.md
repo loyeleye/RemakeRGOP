@@ -4360,3 +4360,16 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - Sent to the gameplay thread. It does not break the sight rule [L, 4 Dec] on two conditions: it works only at short range (a light under the threshold is seen only where it falls), and it is stated as one rule for the whole game: a covered shard is never fully dark, only dimmer than everything else (as hooded bright children still glow faintly).
 - Risk: the build says "covered, dark" (src/engine/wayside.ts) and runs 4 and 6 teach covering as safe. Asked the gameplay thread to check runs 4 and 6 and the gate offspring on the walk for any moment with nothing else lit. If one exists the rule changes behaviour there and Ladi should see it first.
 - Fallback: Ladi's own narrower wording [L, 11:00 PM, a question]: "If the offspring is full, maybe it should go for the shard even if it is covered?"
+
+### 29 Dec, 11:18 to 11:30 PM PT. From "How much?" to an open Part 3 [L's question; my answer D]
+
+- **[L, this thread, 11:18 PM]** "1. Is this the right question to ask right now? I am more interested in going from where we left off in Part 2 - \"how much?\" to basically an open world part 3. How do we do that?" (Answering my question about Rook's line. Conceded: his line belongs to one beat and can wait.)
+- **My answer [D, all of it]:** Part 2 already built the bridge: the hub that fills as the player gets things done [L, 3 Dec] and one optional street outside the Fixer's door [L, "The shape works"]. Part 3 keeps the hub and lets the street go on.
+  1. The answer comes first. Same room; "How much?" is answered in the first minute. The decree says he must come willingly [L], so nobody can sell him without him; Rook works that out and says it. He walks in himself, and what he wants is the lift inside the order's wall. The first deal is his.
+  2. The sale takes days, and the Fixer's price for arranging it is work (already in the 2 Dec outline; Rook already lights his lamps). The work is the open world.
+  3. The work is a lamplighter's jobs over the lowgrounds: a beacon contract, the wards, a quarter's safe-lights, covered lights. Each shows one safeguard, which the night breaks.
+  4. Jobs are taken from the hub in any order; he returns between them; the room fills with the people he helped.
+  5. A few jobs are the ones the sale needs. When done, the player tells the Fixer he is ready and they walk to the gate. The rest is what stands in the night.
+- Weak point told to Ladi: jobs from a room can turn into errands; each must cost him or show him something.
+- Consequences told to Ladi: it keeps Part 3 in the wreck city (one city for Arc 1; Ladi had leaned two, card open since 8 Dec).
+- **Asked Ladi:** should the price on his whereabouts be felt as pressure while he walks in the open, or stay quiet until the gate?
