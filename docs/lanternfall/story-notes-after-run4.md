@@ -4230,3 +4230,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 7. **Saved per place** in the browser. Rewards pay once per playthrough.
 - Travel between places: the open walk rules Ladi ruled this week carry over (lights open the map, the dark is cold, Solenne's meter limits an open shard).
 - What this means for the story [D]: each place needs one plain thing it leaves, which the player can see from above before the night. The story must hold with any place undone.
+
+### 29 Dec, 9:11 PM PT. Losing to an offspring: Ladi rules the egg and the walk differ
+
+- **[L, film thread]** "I don't think we need to have option 1 be moved to the run 4 because the basically the way it attacked it, it unintentionally killed or like sapped rook. So this time we can say that it lost interest. It took it to have a divergent behavior in this case. But the story thread can push back if it disagrees with that."
+- **Ruling, as the film thread and I read it [L]:** on the open walk after run 4, a catch stays as built: black screen and a restart at the edge of the last site. There the offspring saps or kills Rook without meaning to. In the egg it loses interest in him (my option 1: it takes the shard's light and turns its back).
+- **Correction to my list** (from the gameplay thread): the open walk does have an offspring, crouched by the yard's north gate, and a catch there is built. The egg is not built.
+- **I agree, no pushback.** One reason covers both, so nothing needs explaining to the player [D]: it always does the same thing, which is eat the light it found, the shard. On the walk the shard is his only light and the dark is cold, so losing it takes him down. In the egg he is standing by the fire he built, so he keeps his warmth and it has something better to turn to. The difference is the fire, and the player can see it.
+- Small rule that follows [D]: it "turns its back" only where another light is burning for it to go to. With no other light, the walk's outcome applies.

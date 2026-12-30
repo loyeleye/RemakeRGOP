@@ -55,3 +55,11 @@ Option 1 for the egg. Runs 3, 4 and 6 stay as built. Option 2's chain is worth k
 
 1. Is the list of runs above right, and does the egg have a lose state designed yet?
 2. Can the shard go fully dark in the egg and be lit again on a retry, or does a dead shard break the open walk's meter?
+
+## Ladi's ruling (29 Dec, 9:11 PM PT)
+
+**[L]** "I don't think we need to have option 1 be moved to the run 4 because the basically the way it attacked it, it unintentionally killed or like sapped rook. So this time we can say that it lost interest. It took it to have a divergent behavior in this case."
+
+- Option 1 is for the egg only. The open walk after run 4 stays as built: a catch goes to black and restarts at the edge of the last site.
+- Correction to "What is already ruled or built" above: the open walk does have an offspring, crouched by the yard's north gate (the gameplay thread).
+- One reason covers both [D]: it eats the shard's light each time. On the walk that is his only light and the dark is cold. In the egg the fire he built keeps him warm and gives it something better to turn to.
