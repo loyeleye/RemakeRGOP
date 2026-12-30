@@ -4730,3 +4730,16 @@ From the gameplay thread, Ladi's two project-chat messages attached by it. Ladi 
   - Rook is no longer fully silent, or the three read as a bug. Draft thought, first time his light reaches them and they hold: "These ones don't back off from the light." After the scream, a "..." bubble. He still does not count them or mention the beds. This replaces "silent, no bubble" in my 2:30 PM drafts.
   - The scream: three voices, not in unison, no words, cut short; unlike the offspring's cry and not whispering (Hush's sound in Arc 2).
   - A private reason, unruled: new ones keep to where they were taken, old ones wander.
+
+## 30 Dec 2026, 2:56 PM PT: the house's three shapes from the gameplay thread [G, with Ladi], and my check [D]
+The gameplay thread's board for Ladi: https://claude.ai/artifact/2Jn2tRD75ecsmLieETTBzx. Nothing picked.
+- **Shared by all three [G]:** the beacon (the one required town quest) is the key; the discovery is recognising the house as the same thing with people where the fire was. Rook pokes about for his own reason: he is below the dimmest and the brightest go up first, so he looks for the lift's foot himself. His lantern stays on the pegs until the night, so he has none of Solenne's light inside.
+- **The shapes [G]:** 1 "Follow the light" (the hall, a dark keepers' ring, shutters letting the light out, a roof room with the beacon's frame and glass, the glow lying on every street and stopping at the wall). 2 "The night bell" (the drill: the ranked shine "so the walls hold", keepers put out their lamps and bar themselves in the cellar, the shutters open). 3 "The measure" (he carries the measuring glass and keeps the hall between two marks; the low mark is the city wall, the top mark is the land outside). Its pick: 1 as the spine, one bell from 2 on the roof, 3's job as his first minutes.
+- **My check [D]:**
+  - No nightshades and no cold inside the house; inside the wall only where a light has died. The house is the one place the dark is safe for him, until the hall goes dark in the night.
+  - Agree with 1 plus a bell. Plant the house's glow in the town through section 1.
+  - "So the walls hold" replaces my draft of the lie: they think their light is the city's defence when it is the bait.
+  - In 3: no hoods handed out on the house's orders (close to the 26 Dec rule); the top mark is answered by the lift, per today's ruling. The lowest newcomer gets the glass because he has no glow to spoil the reading.
+  - The few who know are ranked people ("some top ranks" [L]), not staff.
+  - Runs: the ash of run 6 being Rook's doing fits "necessary evil" and is the opposite of Hesta; guards are that Solenne's light brought them and that the places he helped visibly hold. R22, the door that opens a crack, and my hiding family's door wait for Arc 2 or are withdrawn. In their place the districts he helped give shelter (a roof and a shut door, nobody hidden or taught). Keep the ward lamp that turns when a hood slips.
+- With Ladi, asked by the gameplay thread: the city-sized gathered glow (R36 against "seen from any part of the city"), and whether the ash is Rook's.
