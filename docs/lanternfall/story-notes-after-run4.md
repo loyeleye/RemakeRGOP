@@ -4259,3 +4259,14 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   4. It is the moment he should hurry. Stopping play removes the pressure as it starts.
 - The glow also tells the player which way to go, and it leaves in the direction she walks in from in the film.
 - I agree with the film thread's own view.
+
+### 29 Dec, 10:12 to 10:18 PM PT. The open walk: a full meter ends it, and how a loss in the egg ends it [L, leaning]
+
+- **[L, film thread, 10:12 PM]** "My thought was once the attention meter fills the walk ends"
+- **[L, 10:18 PM]** "I discussed this with the gameplay thread partially (or started to at least) so maybe I should keep that conversation there. But the idea was that the meter stops once you get to that area and Solenne doesn't give warnings anymore. The one catch is that if the offspring beats you in the egg then you have to have a way to end the walk from that point. I think that's where the offspring losing interest can come into play. It loses interest in him, saps his shard so you can't turn it on and then eats the fire (and all the remaining wisps fade) so Rook gets trapped in the dark. Then we can have the coldness play out naturally and the walk ends via the nightshade cutscene. I think that works but admittedly there are a decent amount of steps the player has to wait for before the run that's already over ends. Though they do it once as opposed to other runs where you have to restart the run if you get beat."
+- **Status: leaning, not ruled** ("I think that works"). The conversation is in the gameplay thread.
+- So: a full meter ends the walk, which means my two-second beat (which assumed the walk carries on) no longer fits as written. In the egg's area the meter stops and she gives no warnings. A loss in the egg has no retry: the offspring loses interest, saps the shard, eats the fire, the wisps fade, the cold runs out, and the rescue film plays, then run 5. This is close to my option 2.
+- **My check against the story [D]: nothing breaks.**
+  - The film's shard flicker still works with a sapped shard: the shard comes back when she is near (it "stops dimming once she is back" [L, 5 Dec]).
+  - If a full meter cuts to run 5, her draft line "One of them has turned. We're leaving." sits directly before "You walk with us, you light the fires." [L]. They read as cause, then terms.
+  - The lamp hand: in a loss she stays under the cart, unseen and unmentioned. Her four lines and the reward are simply not reached.
