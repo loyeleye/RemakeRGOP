@@ -4270,3 +4270,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - The film's shard flicker still works with a sapped shard: the shard comes back when she is near (it "stops dimming once she is back" [L, 5 Dec]).
   - If a full meter cuts to run 5, her draft line "One of them has turned. We're leaving." sits directly before "You walk with us, you light the fires." [L]. They read as cause, then terms.
   - The lamp hand: in a loss she stays under the cart, unseen and unmentioned. Her four lines and the reward are simply not reached.
+
+### 29 Dec, 10:20 PM PT. The gameplay thread's two questions on a loss in the egg, and a correction of mine
+
+- **Correction.** In the entry above and to the gameplay thread I wrote that the shard "comes back when she is near". Ladi's 5 Dec ruling says only that it stops dimming once she is back. It does not refill. Struck, and the gameplay thread told.
+- **The shard after an offspring saps it [D].** "Nearly out, not dead". The approved film shows it flickering faintly in his fist; she always feels where it is (world rule 5), and an ember can be felt; "you can't turn it on" [L] fits a shard too weak to open. For run 5 it has to be fed, unseen and unmentioned. The ordinary rescue already has the same gap, so one answer serves both. It fits "Get up, Salvage." because she is tending her own light and a tool she means to use. Ladi's "cold and shown now" for the Part 3 top-up [L, 2 Dec] allows earlier unseen ones. Whether an unseen top-up in Part 2 cost her a memory is **not ruled**; leave it unsaid.
+- **The nightshades [D, agreeing with the gameplay thread].** Ladi's yard line "The shadows have all disappeared..." [L] comes just before the offspring arrives, so the two offspring must walk off before the nightshades can close on him. The shadows coming back is the sign they have gone, and leads into the film's opening shots.
