@@ -117,7 +117,7 @@ export const ROADWALK = {
    * again for another round).
    */
   egg: {
-    on: false, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 18, fire: 6, relight: true,
+    on: true, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 18, fire: 6, relight: true,
     /**
      * The fight (server/roadwalk-fight.ts). Ladi's (29 Dec): `bars` 8 and 6; `sizes` 2.2x and 1.6x (the walk's offspring, 5
      * tiles, is the 1.6x); `trickBars` 3; `root` 4 s; `freeze` 1.5 s; `drink` 2 s a light. Run 4's eye (`eye`, its numbers). The
@@ -158,7 +158,9 @@ export const MID = { x: 20 + E, y: 70 };
 
 /** Spots on the road (board tiles). `stop`: where she stands at a site; `edge`: where he starts again after a loss there. */
 export const SITES = [
-  { id: "gate", name: "The yard's gate", stop: [20 + E, 58] as const, edge: [20 + E, 64] as const },
+  // The gate: she and the boy walk on past it without waiting (Ladi, 30 Dec: they stood too close to the offspring), so they
+  // first wait at the camp, out of its sight and the yard fire's light. It stays a site for the yard's restart edge.
+  { id: "gate", name: "The yard's gate", stop: [20 + E, 58] as const, edge: [20 + E, 64] as const, pass: true },
   { id: "camp", name: "A camp taken long ago", stop: [20 + E, 48] as const, edge: [20 + E, 51] as const },
   { id: "milestone", name: "The milestone", stop: [20 + E, 33] as const, edge: [20 + E, 36] as const },
   { id: "door", name: "The wreck with the broken door", stop: [20 + E, 18] as const, edge: [20 + E, 21] as const },

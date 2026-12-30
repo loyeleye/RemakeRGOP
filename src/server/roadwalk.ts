@@ -134,7 +134,7 @@ export class RoadWalkRoom {
   /** Played as part of Part 2's chain: the end hands on to the next piece. */
   chain = false;
   /** The bots: answer each tick with an action and whether to turn the shard. */
-  bot: ((v: RoadBotView) => { to?: XY; pull?: number; shard?: boolean } | null) | null = null;
+  bot: ((v: RoadBotView) => { to?: XY; pull?: number; push?: number; shard?: boolean } | null) | null = null;
   readonly run = "roadwalk";
 
   constructor(
@@ -308,7 +308,9 @@ export class RoadWalkRoom {
     const v = this.botView(), a = this.bot(v);
     if (!a) return;
     if (a.shard !== undefined && a.shard !== this.shard && this.sapped < 0) this.shard = a.shard;
-    if (a.pull !== undefined) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull } });
+    // The staff pulls or pushes (it toggles to the way asked).
+    const way = a.push !== undefined ? "push" : "pull", wisp = a.push ?? a.pull;
+    if (wisp !== undefined) this.game.command(ROOK_ID, { action: { kind: "staff", wisp }, ...(this.rook().mode !== way ? { toggleMode: true } : {}) });
     else if (a.to) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
   }
 
@@ -497,16 +499,16 @@ export class RoadWalkRoom {
     // A pull spends one use, and the light takes the charge.
     let changed = false;
     const pulling = me.action.kind === "staff" ? me.action.wisp : -1;
-    if (pulling >= 0 && pulling !== E.pull && E.charge) {
-      // Fire goes along the staff: a hedge in the way of the pull burns (the staff can't grip through one).
-      if (E.charge.elem === "fire") {
-        const w0 = g.wisps[pulling]!, hit = b.lineTiles(me.pos, pt(Math.round(w0.pos.x), Math.round(w0.pos.y))).find((p) => b.tile(p) === Tile.Hedge);
-        if (hit) changed = this.burn(hit.x, hit.y) || changed;
-      }
-      (E.charge.elem === "frost" ? E.frosted : E.ember).add(pulling);
-      if (--E.charge.uses <= 0) E.charge = null;
+    // A pull or a push spends a use once the staff has the light (in reach and in sight): through a hedge it can't grip, so it costs
+    // nothing and burns nothing (Ladi, 30 Dec: he pushes an ember light into a hedge to burn it).
+    const w0 = pulling >= 0 ? g.wisps[pulling] : undefined;
+    const grips = !!w0 && Math.max(Math.abs(w0.pos.x - me.pos.x), Math.abs(w0.pos.y - me.pos.y)) <= g.pullReach && b.canSee(me.pos, pt(Math.round(w0.pos.x), Math.round(w0.pos.y)));
+    const into = E.charge ? (E.charge.elem === "frost" ? E.frosted : E.ember) : null;
+    if (pulling >= 0 && pulling !== E.pull && into && !into.has(pulling) && grips) {
+      into.add(pulling);
+      if (--E.charge!.uses <= 0) E.charge = null;
     }
-    E.pull = pulling;
+    E.pull = grips ? pulling : -1;
     // Frost: the still water freezes ahead of a frosted light as it comes to him.
     const w = pulling >= 0 && E.frosted.has(pulling) ? g.wisps[pulling] : undefined;
     if (w) {
@@ -678,9 +680,10 @@ export class RoadWalkRoom {
     if (this.waitTill >= 0) {
       if (g.tick < this.waitTill || this.leg >= HER_WAY.length - 1) return this.placeBoth();
       this.waitTill = -1;
+      const passed = (SITES[this.leg] as { pass?: boolean } | undefined)?.pass;
       this.leg++;
-      // Walking on with him off the road: her "...", once.
-      if (!this.dotsSaid && Math.abs(this.rook().pos.x - ROAD_X) > H.offRoad) {
+      // Walking on with him off the road: her "...", once (not past a stop she never waited at).
+      if (!passed && !this.dotsSaid && Math.abs(this.rook().pos.x - ROAD_X) > H.offRoad) {
         this.dotsSaid = true;
         this.lines.push({ who: "Solenne", text: "...", player: SOLENNE_ID, thought: true, quiet: true });
       }
@@ -688,7 +691,8 @@ export class RoadWalkRoom {
     const to = HER_WAY[this.leg]!, dx = to[0] - this.her.x, dy = to[1] - this.her.y, d = Math.hypot(dx, dy);
     if (d <= H.pace) {
       this.her = { x: to[0], y: to[1] };
-      this.waitTill = g.tick + this.patience();
+      // A stop she walks past (the gate's) she leaves on the next beat.
+      this.waitTill = g.tick + ((SITES[this.leg] as { pass?: boolean } | undefined)?.pass ? 0 : this.patience());
     } else this.her = { x: this.her.x + (dx / d) * H.pace, y: this.her.y + (dy / d) * H.pace };
     const last = this.trail.at(-1)!;
     if (Math.hypot(this.her.x - last.x, this.her.y - last.y) >= 0.5) this.trail.push({ ...this.her });
@@ -818,7 +822,8 @@ export class RoadWalkRoom {
         continue;
       }
       let goal: XY = me, speed = dm > H.unseen ? I.fast : I.slow, stopAt = 0;
-      const food = h.after === "leave" || (this.shard && dm <= I.see) ? undefined : this.live().filter((w) => w.holder === null).sort((a, b) => Math.hypot(a.pos.x - h.x, a.pos.y - h.y) - Math.hypot(b.pos.x - h.x, b.pos.y - h.y))[0];
+      // Food: the road's woken lights. The egg's own lights, off the road to the west, are no more theirs than a sleeper is.
+      const food = h.after === "leave" || (this.shard && dm <= I.see) ? undefined : this.live().filter((w) => w.holder === null && w.id < EGG0).sort((a, b) => Math.hypot(a.pos.x - h.x, a.pos.y - h.y) - Math.hypot(b.pos.x - h.x, b.pos.y - h.y))[0];
       if (h.after === "leave") goal = { x: h.x + (h.x - me.x) * 4, y: h.y + (h.y - me.y) * 4 };
       else if (this.shard && dm <= I.see) (h.after = "rook"), (speed = I.fast);
       else if (food) (h.after = "light"), (goal = food.pos), (stopAt = 1.2);

@@ -3044,14 +3044,16 @@ function renderPad(s: GameSnapshot | null) {
     // The open walk: an offspring drank it (R.herd), and it is greyed out for the rest of the stretch.
     const empty = room?.story?.roadwalk?.shard.sapped !== undefined;
     $("shard").classList.toggle("empty", empty);
-    // The easter egg: the shard holds a stone's charge (frost or fire), shown only as a tint on the button.
-    const ch = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charge?.elem : undefined;
+    // The easter egg: a stone's charge (frost or fire) gives the shard's icon that element's look, and five pips under it go
+    // out one a use (Ladi, 30 Dec: the pips are the only sign of the uses left). No charge: the plain icon, no pips.
+    const charge = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charge : undefined, ch = charge?.elem;
     $("shard").classList.toggle("frost", ch === "frost");
     $("shard").classList.toggle("fire", ch === "fire");
     const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
-    if ($("shard").dataset.label !== label + key) {
-      $("shard").dataset.label = label + key;
-      $("shard").innerHTML = key ? `${label}<small class="key">${key}</small>` : label;
+    const pips = charge ? Array.from({ length: ROADWALK.egg.uses }, (_, i) => `<i${i < charge.uses ? ' class="lit"' : ""}></i>`).join("") : "";
+    if ($("shard").dataset.label !== label + key + (ch ?? "") + (charge?.uses ?? "")) {
+      $("shard").dataset.label = label + key + (ch ?? "") + (charge?.uses ?? "");
+      $("shard").innerHTML = SHARD_ICON + `<span class="txt"><span class="lbl">${label}</span>` + (key ? `<small class="key">${key}</small>` : "") + (pips ? `<span class="pips">${pips}</span>` : "") + `</span>`;
     }
     $("shard").classList.toggle("on", sh.shown);
     // A covered pull on a heavy light (it stirs and settles): the shard's button beats for a few seconds, so the
@@ -7755,6 +7757,9 @@ if (new URLSearchParams(location.search).has("test")) (globalThis as Record<stri
  * The open walk's meters, above the shard button: attention (Ladi, 28 Dec), which fills while the shard is open and drains while
  * it's shut, and his warmth, shown only while it isn't full (the dark is cold). Absent: hidden.
  */
+/** The shard button's icon: a faceted shard, drawn in code. Its colours come from the button's class (plain, frost, fire). */
+const SHARD_ICON = `<svg class="shard-ico" viewBox="0 0 24 32" aria-hidden="true"><path class="f1" d="M12 1 L19 12 L14 31 L12 31 Z"/><path class="f2" d="M12 1 L5 12 L10 31 L12 31 Z"/><path class="f3" d="M5 12 L12 15 L19 12 L12 1 Z"/><path class="rim" d="M12 1 L19 12 L14 31 L10 31 L5 12 Z"/><g class="frostmark"><path d="M3 5 l3 3 M6 5 l-3 3 M4.5 4 v5 M18 23 l3 3 M21 23 l-3 3 M19.5 22 v5"/></g><path class="flame" d="M12 0 C9.5 3 10 5 12 7.5 C14 5 14.5 3 12 0 Z"/></svg>`;
+
 function walkMeter(id: string, name: string, v: number | undefined, warmth = false) {
   let el = document.getElementById(id);
   if (v === undefined) return void (el && (el.hidden = true));
