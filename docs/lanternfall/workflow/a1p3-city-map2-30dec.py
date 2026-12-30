@@ -151,7 +151,7 @@ a('</g>')
 
 # scale and north
 a('<g class="scale"><path d="M-772 -378 H-672 M-772 -384 V-372 M-722 -382 V-374 M-672 -384 V-372"/></g>')
-text(-660, -373, "100 tiles: about 35 to 40 seconds on foot", "sh")
+text(-660, -373, "100 tiles: 35 to 60 seconds on foot", "sh")
 a('<g class="north"><path d="M700 -270 V-226 M700 -270 l-7 14 M700 -270 l7 14"/></g>')
 text(700, -278, "N", "sh", 'text-anchor="middle"')
 a('</svg>')
@@ -312,9 +312,9 @@ SECTION = f"""<!--MAP2-->
   </div>
   <div class="facts">
     <div><b>about 1,270 by 710</b><span>tiles: the low city on this map, edge to edge</span></div>
-    <div><b>7 to 8 minutes</b><span>to walk it from west to east. Today's board takes about 35 seconds.</span></div>
+    <div><b>7 to 12 minutes</b><span>to walk it from west to east in a straight line, depending on which pace the city uses</span></div>
     <div><b>13 districts</b><span>outside the wall, each 3 to 6 times the ground of today's board</span></div>
-    <div><b>4 kinds</b><span>home, the lively middle, the edge, and two scars that Arc 2 explains</span></div>
+    <div><b>about 58 screens</b><span>wide on a phone, which shows about 22 tiles across. The biggest board built so far is 101 by 141.</span></div>
   </div>
   <div class="tablewrap"><table class="city">
     <thead><tr><th>District</th><th>Who is there</th><th>In Arc 1 Part 3</th><th>In Arc 2</th><th>What is settled</th></tr></thead>
@@ -323,10 +323,11 @@ SECTION = f"""<!--MAP2-->
     </tbody>
   </table></div>
   <div class="reasons">
-    <div class="reason"><b>How the walking time was worked out</b><span>A run moves one tile each 0.6 seconds, and the walking maps run 1.5 to 1.75 times as fast, which gives 2.5 to 3 tiles a second. That is my working from the code, and the gameplay thread should check it.</span></div>
+    <div class="reason"><b>How the walking time was worked out</b><span>The gameplay thread checked it against the code. On the quiet walking maps Rook covers 2.5 to 3 tiles a second, which makes the crossing 7 to 8.5 minutes. On the open road after the yard, which has lights and offspring, he moves at a run's pace of 1.7 tiles a second, which makes it about 12.5 minutes. Which pace the city uses is not decided. Real streets bend, so real crossings are longer.</span></div>
     <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Thirteen quests would bury the night. My suggestion is that five or six districts carry a story in Part 3, and the rest are places to walk through and meet people, with their stories kept for Arc 2.</span></div>
     <div class="reason"><b>The two scars</b><span>The burnt streets and the drained district are places the player sees in Arc 1 and only understands in Arc 2. The first is Solenne's past. The second is what Rook will do.</span></div>
-    <div class="reason"><b>What this costs</b><span>A city this size is far more ground to build and dress than anything in the game so far. Whether it is one board or several joined at the streets, and how it runs on a phone, are the build thread's to answer before anyone commits to it.</span></div>
+    <div class="reason"><b>What this costs</b><span>This map is about 900,000 tiles. The biggest board built so far, the open road, is about 14,000, so this is some 63 times that. Whether it is one board or several joined at the streets, and how it runs on a phone, are the build thread's to answer before anyone commits to it.</span></div>
+    <div class="reason"><b>A caution from the gameplay thread</b><span>Size without things to do in it reads as empty sooner than it reads as big. Its advice is to size each district by what happens in it. I agree, and the sizes drawn here are not yet sized that way.</span></div>
   </div>
 </section>
 <!--/MAP2-->

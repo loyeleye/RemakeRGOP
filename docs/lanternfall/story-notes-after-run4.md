@@ -4575,3 +4575,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - My inventions, to be judged: the great gate and the tally yard, the edge watch, the dye works' trade, a district already drained, the road mouth, the low rows, Corvin's hall and the vault's places.
 - **My advice with it [D].** Not every district should carry a quest in Part 3: five or six carry a story, the rest are walked through and kept for Arc 2. And a city this size is a build question (one board or several, and phones) before anyone commits.
 - **A tension to settle.** The bible says of Fen "his part in Arc 1 is done" (end of Part 2), with only the thanks owed in Part 3. The pickers' quarter draft has him speak for Rook at the doors.
+
+## 30 Dec 2026, 10:11 AM PT: the gameplay thread's check on the second map's size [G]
+- **Walking time, corrected.** The quiet walking maps move at 2.5 tiles a second (the pond, 1.5 times a run's beat) to 2.9 (the road by day, 1.75 times). The open road after the yard ticks at a run's 600 ms because it has lights, pulls and offspring, so Rook walks it at about 1.7 tiles a second. So 1,270 tiles is 7 to 8.5 minutes at walking-map pace and about 12.5 minutes at the open road's pace, in a straight line. Which pace the Part 3 city uses is not decided.
+- **Scale.** The biggest board built is the open road at 101 by 141, about 14,000 tiles. The second map is about 900,000, some 63 times that. A phone shows about 22 tiles across on the open road, so 1,270 is close to 58 screens wide. No ceiling is known; it is the build thread's to answer.
+- **The gameplay thread's design note [G, unruled].** Ladi has just told it the open road feels thin at about 3 screens long. "Size without things to do in it reads as empty faster than it reads as big", so size each district by what happens in it. I agree; the second map's districts are not yet sized that way.
+- I had told Ladi "7 to 8 minutes". Corrected in my message and on the page.
