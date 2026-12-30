@@ -4373,3 +4373,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - Weak point told to Ladi: jobs from a room can turn into errands; each must cost him or show him something.
 - Consequences told to Ladi: it keeps Part 3 in the wreck city (one city for Arc 1; Ladi had leaned two, card open since 8 Dec).
 - **Asked Ladi:** should the price on his whereabouts be felt as pressure while he walks in the open, or stay quiet until the gate?
+
+### 29 Dec, 11:35 PM PT. The covered-shard draft: the gameplay thread's check of the build
+
+- The gameplay thread checked its build branch (its report, not seen by me): no conflict in runs 4 or 6 or on the walk. Run 4 always has Solenne, Fen or the brazier ahead of a covered shard; run 6 has food or "the brightest person, her in the hide"; on the walk the fire's rim stays ahead of it.
+- One case to watch: with Fen's hood trial on (off by default, not seen by Ladi), her light at zero and nothing banked, run 4 could have nothing lit, and the rule would send it to Rook at close range. The gameplay thread will flag it if the hood trial goes to Ladi.
+- Precedent it cites: a covered shard keeps a glow the offspring can follow, 3 seconds in run 4 [L, 27 Nov: "Let's set it to 3 seconds"] and about 2.4 in run 6. The draft only adds that after that glow fades it is still the dimmest thing on its list, at short range. Both my conditions were taken. Still [D]; not ruled by Ladi.
