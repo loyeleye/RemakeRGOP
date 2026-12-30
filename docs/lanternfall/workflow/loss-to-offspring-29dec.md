@@ -63,3 +63,12 @@ Option 1 for the egg. Runs 3, 4 and 6 stay as built. Option 2's chain is worth k
 - Option 1 is for the egg only. The open walk after run 4 stays as built: a catch goes to black and restarts at the edge of the last site.
 - Correction to "What is already ruled or built" above: the open walk does have an offspring, crouched by the yard's north gate (the gameplay thread).
 - One reason covers both [D]: it eats the shard's light each time. On the walk that is his only light and the dark is cold. In the egg the fire he built keeps him warm and gives it something better to turn to.
+
+## Correction (29 Dec, 10:06 PM PT)
+
+**[L]** "By walk do you mean run 4? Technically there is a fire for it to turn to in run 4"
+
+- Ladi's ruling above is about **run 4, the yard fight**, not the open walk. Run 4 does not get option 1. The egg is where it loses interest.
+- The line "One reason covers both" above is **withdrawn**. Run 4 has a fire too, so the fire does not explain the difference.
+- What stands is Ladi's reason: this one behaves differently. "There are many different offspring." [L]
+- Whether the open walk stays as built is with Ladi, asked by the film thread.
