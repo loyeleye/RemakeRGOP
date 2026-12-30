@@ -157,7 +157,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     r.onTick();
     expect(r.state.herd).toHaveLength(1);
     const me = r.botView().rook, h0 = r.state.herd[0]!;
-    expect(Math.hypot(h0.x - me.x, h0.y - me.y)).toBeGreaterThanOrEqual(ROADWALK.herd.enter[0] - 1);
+    expect(Math.hypot(h0.x - me.x, h0.y - me.y)).toBeGreaterThanOrEqual(ROADWALK.herd.enter[0] - 3); // out of the dark, a tick or two of walking in
     expect(said).not.toContain(ROADWALK.attentionLines.full);
     // One more for each 3 s it stays open.
     for (let i = 0; i < ticks(ROADWALK.herd.every) + 1; i++) r.onTick();

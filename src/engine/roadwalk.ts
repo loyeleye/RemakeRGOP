@@ -223,7 +223,26 @@ export const SLEEPERS: readonly (readonly [number, number])[] = [
   [30 + E, 18],
   // Between.
   [14 + E, 55], [26 + E, 40], [18 + E, 25], [26 + E, 27], [14 + E, 11], [27 + E, 10], [12 + E, 45],
+  // The wide ground east (EAST).
+  [38 + E, 12], [46 + E, 20], [53 + E, 24], [41 + E, 33], [48 + E, 37], [54 + E, 45], [42 + E, 48], [47 + E, 57],
 ];
+/**
+ * The wreck field widened east (Ladi, 30 Dec: "stretch the walk out horizontally more? Add about 20 tiles width and put more
+ * lode fragments to fill the empty space"; the gameplay thread's tiles). Ground from x0 to its rough east edge (`edge`, by rows),
+ * hulks of three, as the others. Board tiles.
+ */
+export const EAST = {
+  x0: 36 + E,
+  y0: 2,
+  y1: 60,
+  /** The east edge, ragged: the last ground column for each band of rows (others: `x1`). */
+  x1: 55 + E,
+  edge: [[6, 9, 54 + E], [18, 21, 53 + E], [29, 33, 54 + E], [38, 41, 53 + E], [56, 60, 54 + E]] as [number, number, number][],
+  hulks: [
+    [40 + E, 8, 42 + E, 9], [48 + E, 15, 50 + E, 17], [38 + E, 27, 40 + E, 28], [50 + E, 31, 52 + E, 33], [43 + E, 40, 45 + E, 41],
+    [49 + E, 50, 51 + E, 52], [39 + E, 56, 41 + E, 57],
+  ] as [number, number, number, number][],
+};
 
 /** The plain board: ' ' open sky, '.' ground, '#' solid (walls, hulks, the fire ring, the milestone, the cold fire), 'B' the yard's fire, '1' his start. */
 export function roadwalkRows(): string[] {
@@ -244,6 +263,9 @@ export function roadwalkRows(): string[] {
     [24, 11, 25, 12], [30, 8, 32, 9], [10, 7, 12, 8], [15, 3, 16, 4], [31, 40, 33, 41], [6, 27, 7, 28],
   ];
   for (const h of hulks) box(...h, "#");
+  // The wide ground east (EAST), its edge ragged, its own hulks.
+  for (let y = EAST.y0; y <= EAST.y1; y++) fill(EAST.x0, y, EAST.edge.find(([a, b]) => y >= a && y <= b)?.[2] ?? EAST.x1, y, ".");
+  for (const [x0, y0, x1, y1] of EAST.hulks) fill(x0, y0, x1, y1, "#");
   // Site 1, the camp taken long ago (east): a pocket walled by wreck, open to the road at y 47 to 49; its fire ring inside.
   box(24, 42, 34, 42, "#");
   box(24, 53, 34, 53, "#");
@@ -403,6 +425,11 @@ export const TRAIL: readonly TrailFind[] = [
   { id: "lode-1", kind: "fragments", at: [7 + E, 54] },
   { id: "lode-2", kind: "fragments", at: [33 + E, 24] },
   { id: "lode-3", kind: "fragments", at: [6 + E, 16] },
+  // And four out on the wide ground east (EAST; Ladi: up to five more), each hidden from the road by a hulk.
+  { id: "lode-4", kind: "fragments", at: [51 + E, 13] },
+  { id: "lode-5", kind: "fragments", at: [54 + E, 32] },
+  { id: "lode-6", kind: "fragments", at: [44 + E, 42] },
+  { id: "lode-7", kind: "fragments", at: [53 + E, 53] },
   // The luck ribbon from the Willing Girl's statue, caught on a hulk: the first Thing for Lumi.
   { id: "ribbon", kind: "ribbon", at: [12 + E, 50], take: [12 + E, 49] },
   // The old camp (her first wait): a lamp trimmed the islands' way in the corner, a glass piece by the cold fire ring.
