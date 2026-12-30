@@ -4699,3 +4699,9 @@ The gameplay thread is sending the trail to the build thread as a rough (storybo
 - **My suggestion on the few who know [D]:** calm and convinced, not mad, so the house keeps the "necessary" Ladi asked for. Ladi's word was "crazy zealots"; not answered.
 - The shield reading (2:36 PM) is not answered; I am going on with it and said so.
 - Sent to the gameplay thread with Ladi's two messages attached: asked for two or three shapes of how the discovery plays as a closed space, and for anything that breaks runs 4 to 6 as carded.
+
+## 30 Dec 2026, 2:44 PM PT: the ranked are the city's insurance; how bright they are kept [L]
+- **[L, this thread, 2:44 PM]** "1. Why haven't offspring come already? Yes their lights aren't as strong as the beacons outside of the cities so they are basically insurance policies for if the offspring enter the city. They need to be bright enough for offspring to see at any part of the city but not much brighter. Anyone brighter is sent up the lift anyway."
+- Settled: the shield reading. The ranked are weaker lights than the beacons. They are insurance for when offspring enter the city. They are kept in a band: bright enough to be seen by an offspring from any part of the city, and not much brighter. Anyone brighter than that is sent up the lift.
+- What follows [D, my reading]: the ranks measure where each person stands in that band; the lessons bring the dim up into it; the head of the hall is the next to go up. Solenne's light is far above the band, which is why it causes the night. This also gives the lift a reason the city would accept: the too-bright would call offspring from outside.
+- In the bible's world facts. Passed to the gameplay thread.
