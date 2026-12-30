@@ -4711,3 +4711,10 @@ The gameplay thread is sending the trail to the build thread as a rough (storybo
 - Added by the edit: it is very hard to be brighter than the beacon, so those sent up are rare. And a question: could the one Solenne left be one of them?
 - **My answer [D]:** yes, and the bible already has it nearly word for word. "The one Solenne left": she was a paid mercenary for the hidden bright, cared about one of them, a child; "the child went up the lift as tribute"; she forced her way in after her, "offspring came to her light, a district burned, and the child went up anyway". The new rule says why that child was taken: too bright to be kept in the city. It also means Part 3's night is Solenne doing the same thing a second time, in the same place.
 - **Guard, unchanged:** "Hidden until late Arc 2; nothing of it is said by her or about her by name before then." In Arc 1 the player can see only the burnt streets and the hunters who hate her. The "hidden bright" she worked for were people hiding from the house, so her past and the better way come out together in Arc 2.
+
+## 30 Dec 2026, 2:47 PM PT: the one Solenne left went up about twenty years ago [L]
+- **[L, this thread, 2:46 PM]** "Tell me if this ruins anything because that doesn't need to be true: "one of those could potentially be the one Solenne left behind?"" / "That was a long time ago wasn't it?" / "Would they be an old woman or deceased by now?"
+- My answers: it ruins nothing and matches the bible's entry; nothing dated it; I suggested about twenty years ago (long enough that nobody explains a burnt district, recent enough that the man who owes her is alive and people remember her for it).
+- **[L, 2:47 PM]** "20 years works for me. So the child is now potentially an adult."
+- Settled: it happened about twenty years ago. The child, if alive, is a grown adult now. Whether she is alive, and whether she is one of the too-bright sent up, stays open ("that doesn't need to be true").
+- In the bible's entry "The one Solenne left". The map's burnt streets now read "burned about twenty years ago"; that the burnt streets are that district is still my draft.

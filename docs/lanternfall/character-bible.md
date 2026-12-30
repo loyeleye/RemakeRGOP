@@ -759,7 +759,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   came back too late, and the child went up the lift as tribute. Once she forced her way in after her:
   offspring came to her light, a district burned, and the child went up anyway. It is why "the order owes
   her". Hidden until late Arc 2; nothing of it is said by her or about her by name before then. Source:
-  `/mnt/project-files/story/interview-notes.md` (LG Q4) and `story-spine.md` (28 Nov). Not carried into this
+  `/mnt/project-files/story/interview-notes.md` (LG Q4) and `story-spine.md` (28 Nov). When [L, 30 Dec 2:47 PM]: about twenty years ago ("20 years works for me. So the child is now potentially an adult."). Ladi's idea the same hour, left open: she may have been one of the rare ones too bright to keep in the city, who are sent up the lift ("that doesn't need to be true"). Not carried into this
   bible until now, which is why I failed to find it on 4 Dec.
 - **A net broke Rook's fall, and someone says it is new [L, story-spine Part 2 beat 1].** Carried in 4 Dec.
 - **How the crew know he fell [L shape, 6 Dec 1:03 PM].** "I like the crew saying that they saw something fall
