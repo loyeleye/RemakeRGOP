@@ -4597,3 +4597,12 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - Five optional places in the city: the last lamp, the far sight of the funnel, a cloaked figure on the wall road, the people at the wall's foot, the street children's den.
   - The outskirts: a band about 130 tiles deep round the city, with seven extra-quest places: the old stones, a camp taken by offspring [lore L, 3 Dec], the outfall, the wreck field, the drowned canal, the ground under the north wall, the hunters' old ground.
 - Still open with Ladi: which districts feel wrong or missing; which carry a quest in Part 3.
+
+## 30 Dec 2026, 10:57 AM PT: what the city is missing, for the two empty blocks [L question, D answer]
+- **[L, project chat]** "In terms of lore, what would make sense to add to the city for the nothing planned sections? What is this city missing?"
+- **Checked first:** the bible, the spine, the interview notes and these notes settle nothing on how the city eats, where its water is kept, where its dead go, what people outside the wall believe, or where they enjoy themselves. So everything below is new and mine.
+- **My read [D]:** the thirteen districts show how the city works (carry, count, make, pick, hunt, watch) and how it has been hurt (burnt, drained). They don't show how it lives. Ladi's November pick was "a scrappy, lively city", and lively is the thin part.
+- **West block [D]: growing halls.** Food grown inside sealed hulls under rationed lamps, beside the tally yard that counts the light. In Arc 2 the burning island could fall here, so the city loses its food; that would give "the city fractures" a cause and the order's offer some teeth.
+- **East block [D]: a place the city enjoys itself.** A hull where people drink, play and hear music kept low, beside the lamp line's shops and next to the drained district's quiet.
+- **Fits inside districts already drawn [D]:** where the dead go, with no lamps lit for them (by the burnt streets); what people believe about the sky and those who fall from it (in the fallen); and whoever taught Fen to hide his glow (in the pickers' quarter), which is the town's answer to the house that teaches children to glow brighter [L, 29 Dec, on the ranking house: "The order hasn't really told them that there's another way, which Fen uses, which is to be taught to hide their light and hide their glow."].
+- Not judged by Ladi.
