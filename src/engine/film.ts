@@ -5,6 +5,7 @@
 // for the page's `on`: with `live` the film could not be shown, and the room plays the scene on the board instead.
 
 import { CAMP } from "./camp.js";
+import { HUB_SCENE } from "./hub.js";
 import { OFFSPRING } from "./offspring.js";
 import { RUN2_YARD } from "./run2-scene.js";
 
@@ -108,6 +109,20 @@ export const FILMS = {
     sec: 25.71,
     sound: true,
     lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
+  },
+  /**
+   * Part 2's hub, the first night (server/hub.ts, HUB.film, in place of the walk-up, her hand, the Fixer's ask, her answer and
+   * her exit): the hand film thread's third cut, approved by Ladi on 30 Dec ("Yes this is good", then "Put this in the game").
+   * Both voices and all its sounds are in it, and no music. The captions are HUB_SCENE's own words. A new cut is due after 7 Jan.
+   */
+  hand: {
+    src: "hand",
+    sec: 42.58,
+    sound: true,
+    lines: [
+      { at: 15.36, until: 23.45, who: HUB_SCENE.stay.who, text: HUB_SCENE.stay.text },
+      { at: 24.97, until: 26.7, who: HUB_SCENE.later.who, text: HUB_SCENE.later.text },
+    ],
   },
   wake: {
     src: "wake",

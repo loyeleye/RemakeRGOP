@@ -2267,6 +2267,8 @@ function storyTickSound(s: GameSnapshot) {
   runTuneTick(st);
   // The open walk's rescue film, while the room waits for it.
   if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined);
+  // The hub's first night: her hand, filmed, while the room waits for it.
+  else if (st.hub) campFilm(st.hub.film);
   if (st.dying) dyingSound(st.dying, s);
   else if (st.sieve) void 0;
   else if (st.rescue) rescueSound(st.rescue);
