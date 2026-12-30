@@ -4218,3 +4218,15 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **Fixed last:** runs 4, 5 and 6 and the house walk, one chain caused by her light. Each already reads something a day place could set: run 4 the children's light and hoods, run 5 the wards and the followers, run 6 the quarter's braziers and the beacon. So the night can be v5's chain almost as written. The new work is day places that teach those three things first: a ward place, a safe-light quarter, a covered-light place.
 - **Two costs of free order.** Difficulty cannot climb by sequence, so every day place must be clearable with the opening's skills and the night carries the climb. And Rook and Solenne's arc in v5 (trust in run 2, unease in run 3, him leading in run 5) depends on order. **That one is mine to solve.**
 - My first thought on it [D]: tie their arc to how many places are done, not which. Her first trust comes at the first job wherever it is, the cold top-up after the second, and so on. The same rule as the teaching: it follows the player.
+
+### 29 Dec, 6:58 PM PT. The gameplay thread on an open Part 3, part 2 of 2: what the night needs (its draft)
+
+1. **Few results, few levels.** Each place leaves one thing in two or three levels (the beacon low, mid or high; braziers kept out of five; the wards read or not).
+2. **Results add, they do not multiply.** Each changes its own stage or quantity on the night, so each can be tuned alone.
+3. **A floor and a ceiling.** Winnable with the worst results, never a walkover with the best. Letting day places be replayed to improve a result solves the first half.
+4. **The player sees what they left.** The night opens on a view from above, like run 2's plan view, showing the lowgrounds as left.
+5. **A rule for places not done.** If the player may start early, an undone place counts as its worst level. At least the opening and two places first.
+6. **A cap on bodies.** Never more than two offspring moving at once in a room or street, however big the gathering is in the story.
+7. **Saved per place** in the browser. Rewards pay once per playthrough.
+- Travel between places: the open walk rules Ladi ruled this week carry over (lights open the map, the dark is cold, Solenne's meter limits an open shard).
+- What this means for the story [D]: each place needs one plain thing it leaves, which the player can see from above before the night. The story must hold with any place undone.
