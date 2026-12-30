@@ -4379,3 +4379,14 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - The gameplay thread checked its build branch (its report, not seen by me): no conflict in runs 4 or 6 or on the walk. Run 4 always has Solenne, Fen or the brazier ahead of a covered shard; run 6 has food or "the brightest person, her in the hide"; on the walk the fire's rim stays ahead of it.
 - One case to watch: with Fen's hood trial on (off by default, not seen by Ladi), her light at zero and nothing banked, run 4 could have nothing lit, and the rule would send it to Rook at close range. The gameplay thread will flag it if the hood trial goes to Ladi.
 - Precedent it cites: a covered shard keeps a glow the offspring can follow, 3 seconds in run 4 [L, 27 Nov: "Let's set it to 3 seconds"] and about 2.4 in run 6. The draft only adds that after that glow fades it is still the dimmest thing on its list, at short range. Both my conditions were taken. Still [D]; not ruled by Ladi.
+
+### 29 Dec, 11:28 PM PT. The job angle is out [L], and three other engines [D]
+
+- **[L, this thread, 11:28 PM]** "Yeah the job angle we basically did for end of part 2 so doing it again would feel very dragged out and exactly like filler". So Part 3's open world is NOT jobs from the Fixer. Withdrawn: points 2 to 5 of my bridge above, as far as they rest on jobs.
+- **What I take from it [mine]:** in Part 2 Rook was sent. In Part 3 nobody sends him; the reason he goes out is his own, or the trouble comes to him.
+- **Three engines put to Ladi [D]:**
+  1. The hunt (my pick). "How much?" was said in a full room. The order's people come down asking where he is. They cannot take him (he must come willingly [L]), so they lean on the people around him and turn up what the lowgrounds hides. The open world is the quarters as the search spreads; the player decides who to warn, who to move, what to leave. The night comes when he walks to the gate himself.
+  2. The search. Rook looks for a way onto the lift and for anyone who knows about people who fell; he follows leads. Risk: slow.
+  3. The way in. The gate is always open to him; what he finds first decides how the night goes. Risk: still a list.
+  - My pick: 1 with 3's rule that the gate is always open.
+- **Asked Ladi:** which is closest, or none.
