@@ -4458,3 +4458,12 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, this thread, 11:49 PM]** "I'm not completely against it" (bringing Hush, or his hunt, into Part 3).
 - **[L, 11:50 PM]** "But I also think Part 3 could be its own thing"
 - So the entry above is too firm where it says "Hush is not brought into Part 3" and "the hunt is out". Correct reading: Ladi was not planning it, is not against it, and leans to Part 3 being its own thing. The hunt is kept in reserve. My "way in" draft is the try at Part 3 as its own thing; the question to Ladi stands.
+
+### 30 Dec, 1:29 AM PT. Solenne in Part 3: callous [L]
+
+- **[L, this thread, 1:29 AM]** "I just want to make sure this plan doesn't tamper with Solenne's personality portrayal. I want her to be portrayed similar to Lunair from Quintessence and we've had a lot of humanizing beats for her so far in Part 2. I'd like her to be kind of callous here."
+- Earlier words of Ladi's on the type (interview-notes, 28 Nov): "the original that was going for Lunaire, who you originally hated but misunderstood"; "This one has a little less teeth." The type is the guide, not a copy of the character.
+- **My check of the "way in" draft [mine]:** "she isn't selling him" softened her and is withdrawn; the bible has Part 3 sell Rook. The answer to "How much?" is a number and she takes it; the deal is still his because the decree needs him willing [L] and the lift is behind the wall.
+- **Where the plan keeps her callous [D]:** she goes in knowing what her light brings, reason withheld; she has no part in what Rook does in the lowgrounds; the top-up stays cold [L, 2 Dec]; she leaves him at the sale ("You left me." "Yes."; "I came back for my light. You were next to it." [Bible]).
+- **Guards [D]:** never seen doing a kindness in the open part; no reason given for any cold act; within Ladi's rules (never petty or hard on the weak, never uses people unless necessary, steps in for the boy and never for Rook).
+- **Asked Ladi:** callous as "does not count the cost to others, does not go out of her way to hurt them": right edge, or harder?
