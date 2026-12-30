@@ -24,7 +24,7 @@ D = [
     (12, LIVE, (-42, 112, 162, 272), "Low rows", ["where most people live"], False),
     (13, LIVE, (272, -252, 432, -102), "Edge watch", ["tenders of the", "outer lamps"], False),
     (14, LIVE, (-560, -150, -380, 60), "Growing halls", ["food grown in sealed", "hulls, under", "rationed lamps"], False),
-    (15, LIVE, (300, 14, 434, 150), "The Bazaar", ["stalls, drink, games,", "music kept low"], False),
+    (15, LIVE, (300, 14, 434, 150), "The Bazaar", ["stalls, drink, games", "loud, dimly lit"], False),
 ]
 
 o = []
@@ -262,10 +262,10 @@ ROWS = [
      "Where the city spends light in place of hiding it. Rook, who made light carry at home, sees what one lamp is worth here.",
      "The burning island could fall here (D). The city goes hungry, and the order's offer is harder to refuse.",
      "My draft. On the map on Ladi's go, 30 Dec. Nothing in the lore settles how the city eats."),
-    (15, LIVE, "The Bazaar", "Stalls under an upturned hull, where people trade, drink, play games and hear music kept low.",
+    (15, LIVE, "The Bazaar", "Stalls under an upturned hull, where people trade, drink and play games. It is loud and dimly lit. Light is rationed and sound is free, so music is what people here can be generous with.",
      "The city at ease. People from every district pass through, so it is a place to overhear things.",
      "The loudest place in the city, beside the drained district, its quietest. Where the bounty gets talked about.",
-     "The name is Ladi's (30 Dec). The rest is my draft, on the map on Ladi's go."),
+     "The name is Ladi's, and so is loud but dimly lit (30 Dec). The rest is my draft."),
 ]
 INNER = [
     ("Inside the wall", "The lift and the bright district. Corvin's hall. The vault. The house. The ward street, the safe-light quarter and the poor quarter.",

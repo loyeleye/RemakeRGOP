@@ -4620,3 +4620,10 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, project chat, 11:34 AM]** "Call it the Bazaar". This names district 15, which I had drawn as "the Keel" (my placeholder). The Keel is dropped.
 - A bazaar is a market, so my draft of the place gains stalls: stalls under an upturned hull, where people trade, drink, play games and hear music kept low [D]. The name is Ladi's; the rest is mine.
 - The map, its table and the flat picture are updated.
+
+## 30 Dec 2026, 11:36 AM PT: the Bazaar is loud but dimly lit [L]
+- **[L, project chat, 11:34 AM]** "Why does music need to be kept low?"
+- It didn't. "Music kept low" was my invented detail. Nothing in the notes says sound draws anything out of the dark; what puts people at risk is light.
+- The coordinator proposed the flip to Ladi: the Bazaar is "loud but dimly lit. Light is rationed and sound is free, so music is the one thing people there can be generous with. It also makes the silence of the drained district next door hit harder." **[L, 11:36 AM]** "Yes".
+- So, settled for the Bazaar: loud, dimly lit, music freely given. "Music kept low" is dropped from the map and its table.
+- Lesson for me: a detail that implies a world rule (here, that sound is dangerous) needs a rule behind it before it goes in front of Ladi.
