@@ -15,7 +15,7 @@ import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { EggFight } from "./roadwalk-fight.js";
-import { COLD, EGG, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
+import { COLD, EGG, TRAIL, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -44,6 +44,8 @@ interface Shade {
   on: boolean;
   grip: number;
   gone: number;
+  /** One of the bedrolls' own (R.trail.shades): it waits there until he comes within R.trail.wake, then hunts as any other. */
+  bed?: boolean;
 }
 interface It {
   x: number;
@@ -94,6 +96,10 @@ export class RoadWalkRoom {
   /** Lights asleep where they lie (id to tile). A light that is away and not here has gone into the fire. */
   private sleeping = new Map<number, Pt>();
   private shades: Shade[] = [];
+  /** The trail's finds (R.trail, TRAIL): what he has taken (with what the device kept from earlier plays) and the sights he has seen lit. A restart or the rescue keeps both. */
+  private finds = { found: new Set<string>(), seen: new Set<string>(), lit: [] as string[] };
+  /** What the device kept from earlier plays: those finds are taken already and don't lie there again (set before connect). */
+  trailKept: string[] = [];
   private nextShade = 0;
   /** His warmth, 0 to 1 (R.cold). */
   private warmth = 1;
@@ -205,6 +211,7 @@ export class RoadWalkRoom {
     const shrine = shrineById(R.shrine), b0 = shrine.board;
     // Its own copy of the board: the egg's hedges burn and its water freezes (the shrine's board is the view's, drawn as it was).
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
+    board.raised = b0.raised;
     if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0, fight: null, hand: null, found: false };
     // A round cut short (he was caught) is lost, and the fire sinks.
     if (this.egg.round && !this.egg.round.end) (this.egg.round = null), (this.egg.lit = false);
@@ -252,6 +259,8 @@ export class RoadWalkRoom {
     this.warmth = 1;
     this.shades = [];
     for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
+    if (R.trail.on && R.trail.shades) for (const [x, y] of TRAIL_SHADES) this.shades.push({ id: this.nextShade++, x, y, next: g.tick + 3, on: false, grip: 0, gone: -1, bed: true });
+    if (!again) for (const id of this.trailKept) this.finds.found.add(id);
     this.marked = -1;
     this.snuffed = null;
     this.closing = -1;
@@ -295,6 +304,7 @@ export class RoadWalkRoom {
     this.hunt();
     this.site = Math.max(this.site, siteReached(this.rook().pos.y));
     this.chill();
+    this.trailStep();
     if (this.warmth <= 0 && R.cold.atZero === "catch") (this.closing = g.tick), (this.rook().action = { kind: "idle" });
     if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, arrive: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false), (this.herd = []);
     if (this.end) this.herd = [];
@@ -874,6 +884,29 @@ export class RoadWalkRoom {
     }
   }
 
+  // ------------------------------------------------------------------ the trail
+
+  /** The trail's finds: each shows only while lit ground reaches it; a pickup is his once he stands within R.trail.reach of it, a sight is seen once lit. */
+  private trailStep() {
+    const F = this.finds;
+    F.lit = [];
+    if (!R.trail.on) return;
+    const me = this.rook().pos;
+    for (const f of TRAIL) {
+      if (F.found.has(f.id) || !this.inLight({ x: f.at[0], y: f.at[1] })) continue;
+      F.lit.push(f.id);
+      if (f.sight) F.seen.add(f.id);
+      else {
+        const t = f.take ?? f.at;
+        if (Math.max(Math.abs(t[0] - me.x), Math.abs(t[1] - me.y)) <= R.trail.reach && this.game.board.level(me) === this.game.board.level(pt(t[0], t[1]))) F.found.add(f.id), (F.lit = F.lit.filter((i) => i !== f.id));
+      }
+    }
+  }
+  /** What the trail has to show: for the view, and for tests. */
+  trailView(): NonNullable<RoadView["trail"]> {
+    return { lit: [...this.finds.lit], found: [...this.finds.found], seen: [...this.finds.seen] };
+  }
+
   // ------------------------------------------------------------------ the nightshades
 
   private placeShade(): XY {
@@ -904,6 +937,11 @@ export class RoadWalkRoom {
         continue;
       }
       const dx = me.pos.x - s.x, dy = me.pos.y - s.y, d = Math.hypot(dx, dy);
+      // A bedroll's own waits there until he comes near.
+      if (s.bed) {
+        if (d > R.trail.wake) continue;
+        s.bed = false;
+      }
       if (!lit && d <= S.hold1) {
         if (!s.on) (s.on = true), (s.grip = S.again), this.mark();
         else if (--s.grip <= 0) (s.grip = S.again), this.mark();
@@ -1031,6 +1069,7 @@ export class RoadWalkRoom {
       ...(this.coldHintAt >= 0 ? { coldHint: this.coldHintAt } : {}),
       ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit || this.egg.fight ? {} : { attention: Math.round(this.attention * 100) / 100 }),
       ...(R.egg.on ? { egg: this.eggView() } : {}),
+      ...(R.trail.on ? { trail: this.trailView() } : {}),
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
       site: this.site,

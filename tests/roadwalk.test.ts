@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
-import { COLD, EGG, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { COLD, EGG, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
@@ -705,5 +705,71 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     } finally {
       off();
     }
+  });
+});
+
+describe("the trail on the road (rough)", () => {
+  const room = () => {
+    const r = new RoadWalkRoom({ every: () => () => {} } as never, () => 7);
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    return { r, q: r as unknown as { it: unknown; shard: boolean; warmth: number; put(id: number, at: readonly [number, number]): void; game: { board: { level(p: { x: number; y: number }): number; canStep(p: { x: number; y: number }, dx: number, dy: number, m: Mover): boolean }; wisps: { id: number; pos: { x: number; y: number } }[]; away: Map<number, number> }; shades: { x: number; y: number; bed?: boolean }[] } };
+  };
+  const find = (id: string) => TRAIL.find((f) => f.id === id)!;
+
+  it("a find shows only while lit, and he takes it standing by it; it stays taken after a restart", () => {
+    const { r, q } = room();
+    q.it = null;
+    const f = find("glass-camp");
+    q.put(1, [f.at[0] - 1, f.at[1]]);
+    r.bot = () => ({ shard: false });
+    r.onTick();
+    expect(r.trailView().lit).not.toContain(f.id);
+    expect(r.trailView().found).not.toContain(f.id);
+    // His open shard lights it: it shows, and standing a tile from it, he takes it.
+    r.bot = () => ({ shard: true });
+    r.onTick();
+    expect(r.trailView().found).toContain(f.id);
+    r.start(true);
+    expect(r.trailView().found).toContain(f.id);
+  });
+
+  it("a sight is counted once lit; what the device kept is taken already", () => {
+    const { r, q } = room();
+    q.it = null;
+    const s = find("camp-lamp");
+    q.put(1, [s.at[0] - 2, s.at[1] + 1]);
+    r.bot = () => ({ shard: true });
+    r.onTick();
+    expect(r.trailView().seen).toContain(s.id);
+    const k = new RoadWalkRoom({ every: () => () => {} } as never, () => 7);
+    k.trailKept = ["ribbon"];
+    k.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    expect(k.trailView().found).toContain("ribbon");
+  });
+
+  it("the milestone wreck: the hatch is walked through on the upper level and holds a light back; nobody crosses the drop", () => {
+    const sh = shrineById(ROADWALK.shrine), b = sh.board, M = MILESTONE_TILES, h = M.hatch[0]!;
+    expect(b.level(pt(h[0], h[1]))).toBe(1);
+    expect(b.passable(pt(h[0], h[1]), Mover.Walker)).toBe(true);
+    expect(b.passable(pt(h[0], h[1]), Mover.Wisp)).toBe(false);
+    // Up the back walk through the hatch, a step at a time.
+    expect(b.canStep(pt(h[0], h[1] + 1), 0, -1, Mover.Walker)).toBe(true);
+    expect(b.canStep(pt(h[0], h[1]), 0, -1, Mover.Walker)).toBe(true);
+    // The drop: lights and sight cross it, nobody walks it.
+    const d = M.drop[0]!;
+    expect(b.passable(pt(d[0], d[1]), Mover.Walker)).toBe(false);
+    expect(b.passable(pt(d[0], d[1]), Mover.Wisp)).toBe(true);
+    // The wreck's three lights asleep inside it, and no fourth.
+    const [x0, y0] = MILESTONE.at, inside = SLEEPERS.filter(([x, y]) => x >= x0 && x < x0 + 15 && y >= y0 && y < y0 + 16);
+    expect(inside.length).toBe(3);
+  });
+
+  it("the bedrolls' nightshades wait there until he comes near", () => {
+    const { r, q } = room();
+    const beds = () => q.shades.filter((s) => s.bed);
+    expect(beds().length).toBe(TRAIL_SHADES.length);
+    for (let i = 0; i < 20; i++) r.onTick();
+    expect(beds().length).toBe(TRAIL_SHADES.length);
+    expect(beds().map((s) => [s.x, s.y])).toEqual(TRAIL_SHADES.map(([x, y]) => [x, y]));
   });
 });

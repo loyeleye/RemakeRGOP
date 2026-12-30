@@ -107,6 +107,15 @@ export const ROADWALK = {
    */
   coldHint: { on: true, at: 0.5, text: "The dark is draining your warmth. Stand in light or show the shard to warm up." },
   /**
+   * The trail of the one who fell before him (the gameplay thread's storyboard, 30 Dec; TRAIL has the places). Ruled (Ladi, 30 Dec):
+   * the milestone wreck is version B, a find shows only while lit ground reaches it, he keeps what he found even if the rescue
+   * follows, and her leaving costs nothing. The build's: `fragments` (Lode Fragments in each pile: Ladi ruled there are some, not
+   * how many), `reach` (he takes a pickup standing this many tiles from it, as the border road's coin), `shades` (the bedrolls'
+   * own nightshades: they start there and wait until he is within `wake` tiles, then hunt as any other; the gameplay thread's
+   * draft of the story thread's suggestion, for Ladi to choose over rooted ones). No words yet: Rook's thoughts wait for Ladi.
+   */
+  trail: { on: true, fragments: 3, reach: 1, shades: true, wake: 16 },
+  /**
    * The easter egg (EGG has its ground). Off until Ladi has played it (`?p2=egg.on:1` turns it on). Ruled (Ladi, 28 and 29 Dec):
    * he holds the open shard to a stone for about `chargeSec` s and it takes the stone's charge, `uses` pulls (a strike spends one
    * too, slice 3); nobody sees it or remarks on it, and no meter shows. A frosted wisp never sleeps, and frost freezes the still
@@ -178,7 +187,8 @@ export const ROAD_HALF = 4;
 export const BOUNDS: readonly { x0: number; x1: number; y0: number; y1: number }[] = [
   { x0: 8 + E, x1: 32 + E, y0: 61, y1: 79 },
   { x0: 24 + E, x1: 34 + E, y0: 42, y1: 53 },
-  { x0: 6 + E, x1: 15 + E, y0: 29, y1: 37 },
+  // The milestone wreck (MILESTONE), with its far side.
+  { x0: 2 + E, x1: 16 + E, y0: 22, y1: 37 },
   { x0: 26 + E, x1: 32 + E, y0: 15, y1: 21 },
 ];
 export function inBounds(p: { x: number; y: number }): boolean {
@@ -209,7 +219,7 @@ export const SLEEPERS: readonly (readonly [number, number])[] = [
   // Behind the broken door, east.
   [30 + E, 18],
   // Between.
-  [14 + E, 55], [26 + E, 40], [13 + E, 25], [26 + E, 27], [14 + E, 11], [27 + E, 10], [12 + E, 45],
+  [14 + E, 55], [26 + E, 40], [18 + E, 25], [26 + E, 27], [14 + E, 11], [27 + E, 10], [12 + E, 45],
 ];
 
 /** The plain board: ' ' open sky, '.' ground, '#' solid (walls, hulks, the fire ring, the milestone, the cold fire), 'B' the yard's fire, '1' his start. */
@@ -246,6 +256,8 @@ export function roadwalkRows(): string[] {
   box(6, 29, 6, 37, "#");
   box(15, 29, 15, 32, "#");
   box(15, 34, 15, 37, "#");
+  // Over it, the milestone wreck of version B (MILESTONE): its walls and floor; maps.ts lays the hulk's own tiles.
+  MILESTONE.rows.forEach((r, y) => [...r].forEach((c, x) => put(MILESTONE.at[0] + x, MILESTONE.at[1] + y, c === "#" ? "#" : ".")));
   // Site 3, one wreck with a broken door (east): a walled box, its only way in the gap at (26, 18).
   box(26, 15, 32, 21, "#");
   box(27, 16, 31, 20, ".");
@@ -321,6 +333,92 @@ export const EGG = {
   /** The round's spots: a light he banks comes back on a free one of these (the loose lights' own, and more round the camp). */
   spots: [[2, 43], [12, 47], [4, 50], [10, 46], [2, 55], [10, 54], [2, 49], [12, 51], [7, 42], [7, 56], [12, 42], [4, 54]] as readonly (readonly [number, number])[],
 };
+
+/**
+ * The milestone wreck, version B, "three lights and three jobs" (the gameplay thread's storyboard, frame B; Ladi's pick, 30 Dec).
+ * Its rows sit with their north-west corner at `at`, over the old wreck by the milestone and the ground north of it, the board
+ * widened west for its far side. '#' wall, '.' floor, 'd' the door (floor); the hulk: 'h' its upper level (high ground), 'K' the
+ * keepsake's tile on the top deck (high ground), 'l' the ladder and the back stair (stairs), 'v' the drop between the ledge and
+ * the top deck (a rift: he can't cross it, lights and sight do), 'n' the hatch on the back walk (moss on the upper level that he
+ * walks through and that holds a light back, and never tears away). The board's rows draw it as ground and walls; maps.ts lays
+ * the hulk's tiles over them (MILESTONE_TILES).
+ */
+export const MILESTONE = {
+  at: [2 + E, 22] as const,
+  rows: [
+    "###############",
+    "#hhKhh#.......#",
+    "#h#vvv#.......#",
+    "#h#vvv#.......#",
+    "#h#vvv#.......#",
+    "#h#vvv#.......#",
+    ".h#hhh#.......#",
+    ".h##l##.......#",
+    ".h##l##.......#",
+    ".n##l##.......#",
+    ".h##l##.......#",
+    ".h##l##.......#",
+    ".h##l##.......#",
+    ".l#...........d",
+    "..............#",
+    "###############",
+  ],
+};
+/** The wreck's own tiles, by kind (board tiles). */
+export const MILESTONE_TILES = (() => {
+  const out = { high: [] as [number, number][], stair: [] as [number, number][], drop: [] as [number, number][], hatch: [] as [number, number][], keepsake: [0, 0] as [number, number] };
+  MILESTONE.rows.forEach((r, y) =>
+    [...r].forEach((c, x) => {
+      const p: [number, number] = [MILESTONE.at[0] + x, MILESTONE.at[1] + y];
+      if (c === "h" || c === "K") out.high.push(p);
+      if (c === "K") out.keepsake = p;
+      if (c === "l") out.stair.push(p);
+      if (c === "v") out.drop.push(p);
+      if (c === "n") out.hatch.push(p);
+    }),
+  );
+  return out;
+})();
+
+/** A find on the trail: a pickup he takes (kept on the device), or a sight, counted once lit. `thought` names a slot for Rook's words (none yet). */
+export interface TrailFind {
+  id: string;
+  kind: "fragments" | "ribbon" | "glass" | "keepsake" | "lamp" | "bedroll" | "scratches" | "hook";
+  at: readonly [number, number];
+  /** Where he stands to take it, if not by the find itself (the ribbon is caught on a hulk). */
+  take?: readonly [number, number];
+  sight?: true;
+  thought?: string;
+}
+/**
+ * The trail's finds (the gameplay thread's storyboard and its tiles, 30 Dec; the story thread's notes on how each looks). Looks
+ * are stand-ins (client/roadwalk-trail.ts).
+ */
+export const TRAIL: readonly TrailFind[] = [
+  // Lode Fragments: in the lee of the first hulk west of the road, far east between the second and third waits, the far north-west.
+  { id: "lode-1", kind: "fragments", at: [7 + E, 54] },
+  { id: "lode-2", kind: "fragments", at: [33 + E, 24] },
+  { id: "lode-3", kind: "fragments", at: [6 + E, 16] },
+  // The luck ribbon from the Willing Girl's statue, caught on a hulk: the first Thing for Lumi.
+  { id: "ribbon", kind: "ribbon", at: [12 + E, 50], take: [12 + E, 49] },
+  // The old camp (her first wait): a lamp trimmed the islands' way in the corner, a glass piece by the cold fire ring.
+  { id: "camp-lamp", kind: "lamp", at: [31 + E, 43], sight: true },
+  { id: "glass-camp", kind: "glass", at: [31 + E, 48] },
+  // The three bedrolls behind a hulk at the board's east edge.
+  { id: "bedroll-1", kind: "bedroll", at: [33 + E, 33], sight: true },
+  { id: "bedroll-2", kind: "bedroll", at: [34 + E, 34], sight: true },
+  { id: "bedroll-3", kind: "bedroll", at: [33 + E, 35], sight: true },
+  // The milestone wreck (her second wait): the lamplighter's trimming tool, in its wrap, at the top. Two thoughts here, later.
+  { id: "keepsake", kind: "keepsake", at: MILESTONE_TILES.keepsake, thought: "keepsake" },
+  // The broken door (her third wait): the room left in order, sixty-one nights scratched on the east wall, the empty hook by the door, a glass piece.
+  { id: "door-scratches", kind: "scratches", at: [31 + E, 18], sight: true },
+  { id: "door-hook", kind: "hook", at: [27 + E, 17], sight: true },
+  { id: "glass-door", kind: "glass", at: [28 + E, 20] },
+];
+/** The bedrolls' nightshades: where they start (R.trail.shades). */
+export const TRAIL_SHADES: readonly (readonly [number, number])[] = [[35 + E, 33], [32 + E, 36], [35 + E, 36]];
+/** Where a thought could fire on the trail with no find of its own: the foot of the wreck's ladder (a slot, no words yet). */
+export const TRAIL_SPOTS: readonly { id: string; at: readonly [number, number] }[] = [{ id: "ladder-foot", at: [MILESTONE.at[0] + 4, MILESTONE.at[1] + 13] }];
 
 /** The egg's ground in the board's rows. */
 function eggRows(put: (x: number, y: number, c: string) => void, fill: (x0: number, y0: number, x1: number, y1: number, c: string) => void) {

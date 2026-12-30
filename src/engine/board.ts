@@ -138,6 +138,8 @@ export class Board {
   glide = 1;
   /** Dry channel beds (Cascade Falls): you can drop into one off a ledge, but not climb back up out of it. Set before the board is walked. */
   beds: ReadonlySet<number> | null = null;
+  /** Tiles that stand one level up whatever they are (a hatch of moss on a hulk's upper walk, the open walk's milestone wreck). Set before the board is walked. */
+  raised: ReadonlySet<number> | null = null;
 
   /**
    * One-tile torches: the hearths of the Bonfire maps and the fire baskets of the Dark Harvest maps. Nobody can walk
@@ -153,6 +155,7 @@ export class Board {
    */
   level(p: Pt): number {
     const t = this.tile(p);
+    if (this.raised && this.inside(p) && this.raised.has(p.y * this.width + p.x)) return 1;
     if (t === Tile.Peak) return 2;
     if (t === Tile.High) return 1;
     if (t === Tile.Low) return -1;

@@ -413,8 +413,31 @@ function borderKeep(k: Partial<{ found: string[]; route: string[] }>) {
   }
 }
 /** Part 2's open walk from the yard to run 5 (server/roadwalk.ts): a rough version on a plain board. ?p2=key:val sets ROADWALK's dials. */
+/** The open walk's trail: the finds taken in any play on this device (TRAIL ids). */
+const TRAIL_KEY = "lf-trail";
+function trailKept(): string[] {
+  try {
+    const k = JSON.parse(localStorage.getItem(TRAIL_KEY) ?? "[]") as unknown;
+    return Array.isArray(k) ? k.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+let trailHad: Set<string> | null = null;
+function trailKeep(found: readonly string[]) {
+  const had = (trailHad ??= new Set(trailKept()));
+  if (found.every((id) => had.has(id))) return;
+  for (const id of found) had.add(id);
+  try {
+    localStorage.setItem(TRAIL_KEY, JSON.stringify([...had]));
+  } catch {
+    // (Private browsing: nothing kept.)
+  }
+}
+
 function roadWalkRoom() {
   const r = new RoadWalkRoom();
+  r.trailKept = trailKept();
   r.chain = chainAt >= 0 && chainBack === null;
   applyP2("roadwalk", ROADWALK);
   (window as unknown as { lfRoadWalk: RoadWalkRoom }).lfRoadWalk = r;
@@ -2296,6 +2319,8 @@ function storyTickSound(s: GameSnapshot) {
   if (st.camp?.day?.lapse !== undefined && st.camp.day.dusk === undefined) lapseHeard || ((lapseHeard = true), p2Rush(DAY.lapse.sec));
   else if (!st.camp?.day) lapseHeard = false;
   runTuneTick(st);
+  // The trail's finds he has taken: kept on this device (each a flag, nothing attached yet), so they don't lie there again.
+  if (st.roadwalk?.trail) trailKeep(st.roadwalk.trail.found);
   // The open walk's rescue film, while the room waits for it.
   if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined), roadHerd(st.roadwalk, st.dusk);
   // The easter egg's carved stone, once he has it: kept on this device (for now it unlocks nothing).
@@ -6918,7 +6943,7 @@ function draw(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, roadTrail: room?.story?.roadwalk?.trail, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
