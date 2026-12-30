@@ -17,6 +17,11 @@ export class EggFx {
   private fire: THREE.Sprite;
   private flame: THREE.PointLight;
   private seen = "";
+  /** The fight: a row of bars over each body (lit: a bar it has; dark: one it has lost), and the drink's fill under them. */
+  private bars = new Map<number, { all: THREE.Group; pips: THREE.Mesh[]; drink: THREE.Mesh }>();
+  private pipLit = new THREE.MeshBasicMaterial({ color: "#c9a0ff", depthTest: false, transparent: true });
+  private pipOut = new THREE.MeshBasicMaterial({ color: "#2a2434", depthTest: false, transparent: true, opacity: 0.8 });
+  private drinkMat = new THREE.MeshBasicMaterial({ color: "#ff9a3a", depthTest: false, transparent: true });
   private m = new THREE.Matrix4();
 
   constructor(glow: (color: string, size: number, opacity?: number) => THREE.Sprite) {
@@ -82,7 +87,43 @@ export class EggFx {
     this.fire.scale.setScalar(3.2 + Math.sin(time * 7.3) * 0.25 + Math.sin(time * 3.1) * 0.2);
     this.flame.position.set(bx, 2.4, bz);
     this.flame.intensity = egg.lit ? 14 + Math.sin(time * 6.1) * 2 : 0;
+    this.stepBars(egg.fight?.bodies ?? [], at);
   }
+
+  private stepBars(list: NonNullable<Egg["fight"]>["bodies"], at: (x: number, y: number) => readonly [number, number]) {
+    for (const [slot, b] of this.bars) b.all.visible = list.some((f) => f.slot === slot && !f.dead);
+    for (const f of list) {
+      let b = this.bars.get(f.slot);
+      if (!b) {
+        const all = new THREE.Group(), w = 0.34, gap = 0.08, pips: THREE.Mesh[] = [];
+        const geo = new THREE.PlaneGeometry(w, 0.18);
+        for (let i = 0; i < f.max; i++) {
+          const m = new THREE.Mesh(geo, this.pipLit);
+          m.position.x = (i - (f.max - 1) / 2) * (w + gap);
+          m.renderOrder = 10;
+          pips.push(m), all.add(m);
+        }
+        const drink = new THREE.Mesh(new THREE.PlaneGeometry(f.max * (w + gap), 0.08), this.drinkMat);
+        drink.position.y = -0.2;
+        drink.renderOrder = 10;
+        all.add(drink);
+        b = { all, pips, drink };
+        this.bars.set(f.slot, b);
+        this.all.add(all);
+      }
+      if (f.dead) continue;
+      // Above where it is drawn this frame is close enough: the bars ride a little above its back, facing the camera.
+      const [wx, wz] = at(f.x, f.y);
+      b.all.position.set(wx, 1.6 + f.size * 0.35, wz);
+      b.all.quaternion.copy(this.camQ);
+      b.pips.forEach((m, i) => (m.material = i < f.bars ? this.pipLit : this.pipOut));
+      b.drink.visible = f.drink !== undefined;
+      if (f.drink !== undefined) b.drink.scale.x = Math.max(0.02, f.drink);
+    }
+  }
+
+  /** The camera's turn, for the bars to face it (set by the view each frame). */
+  camQ = new THREE.Quaternion();
 
   dispose() {
     this.all.removeFromParent();

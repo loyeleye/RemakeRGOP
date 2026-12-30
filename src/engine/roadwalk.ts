@@ -116,7 +116,18 @@ export const ROADWALK = {
    * the fight starts, whatever he scored, the gameplay thread's draft), and `relight` (fail and the fire sinks; he may light it
    * again for another round).
    */
-  egg: { on: false, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 18, fire: 6, relight: true },
+  egg: {
+    on: false, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 18, fire: 6, relight: true,
+    /**
+     * The fight (server/roadwalk-fight.ts). Ladi's (29 Dec): `bars` 8 and 6; `sizes` 2.2x and 1.6x (the walk's offspring, 5
+     * tiles, is the 1.6x); `trickBars` 3; `root` 4 s; `freeze` 1.5 s; `drink` 2 s a light. Run 4's eye (`eye`, its numbers). The
+     * build's: `delay` (s after the round before they come), `speed` (tiles a tick), `turn` (degrees a tick), `reach` (eats a
+     * light this far past its edge), `fireReach` (at the fire, past its edge), `short` (tiles: a covered shard it sees this
+     * close), `near` and `behind` (a strike: tiles past its edge, degrees off its facing), `trick` (s after a frosted meal a
+     * fire strike still counts as at once).
+     */
+    fight: { delay: 2, bars: [8, 6], sizes: [6.9, 5], trickBars: 3, root: 4, freeze: 1.5, drink: 2, speed: 0.45, turn: 30, reach: 0.8, fireReach: 1.8, short: 6, near: 1.3, behind: 100, trick: 1.5, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
+  },
 };
 
 /**

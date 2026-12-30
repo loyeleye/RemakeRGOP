@@ -14,6 +14,7 @@ import { Board, Mover, Tile, pt, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
+import { EggFight } from "./roadwalk-fight.js";
 import { COLD, EGG, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
@@ -124,7 +125,7 @@ export class RoadWalkRoom {
    * use a pull), which wisps are frosted or embers, the water frozen (tile indices), the hedges burnt, the old brazier lit.
    */
   private seedAt = 7;
-  private egg = { charge: null as { elem: Elem; uses: number } | null, stone: -1, held: 0, pull: -1, frosted: new Set<number>(), ember: new Set<number>(), rime: [] as number[], burnt: [] as number[], lit: false, round: null as Round | null, fire: 0 };
+  private egg = { charge: null as { elem: Elem; uses: number } | null, stone: -1, held: 0, pull: -1, frosted: new Set<number>(), ember: new Set<number>(), rime: [] as number[], burnt: [] as number[], lit: false, round: null as Round | null, fire: 0, fight: null as EggFight | null };
 
   /** Played as part of Part 2's chain: the end hands on to the next piece. */
   chain = false;
@@ -168,6 +169,7 @@ export class RoadWalkRoom {
         return;
       case "fight":
         if (msg.shard && this.playing() && this.sapped < 0) this.shard = !this.shard;
+        if (msg.hit && this.playing() && this.egg.fight) this.egg.fight.strike();
         return;
       case "on": {
         // The rescue's film is over: on to the walk in line. Or it couldn't be shown: the scene plays on the board.
@@ -195,7 +197,7 @@ export class RoadWalkRoom {
     const shrine = shrineById(R.shrine), b0 = shrine.board;
     // Its own copy of the board: the egg's hedges burn and its water freezes (the shrine's board is the view's, drawn as it was).
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
-    if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0 };
+    if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0, fight: null };
     // A round cut short (he was caught) is lost, and the fire sinks.
     if (this.egg.round && !this.egg.round.end) (this.egg.round = null), (this.egg.lit = false);
     if (R.egg.on) EGG.hedges.forEach((h, i) => this.egg.burnt.includes(i) || h.forEach(([x, y]) => (board.tiles[y * board.width + x] = Tile.Hedge)));
@@ -267,8 +269,10 @@ export class RoadWalkRoom {
       return this.broadcast();
     }
     this.drive();
-    const before = this.rook().pos;
+    const before = this.rook().pos, away0 = this.egg.fight && !this.egg.fight.end ? new Set(g.away.keys()) : null;
     g.step();
+    // In the fight a light banked into the old brazier stays there: one more for it to drink.
+    if (away0) for (const id of g.away.keys()) if (!away0.has(id) && g.board.inBankZone(g.wisps[id]!.pos)) this.egg.fire++;
     this.body(before);
     this.dark(before);
     this.eggStep();
@@ -390,7 +394,7 @@ export class RoadWalkRoom {
     // Full once, it stays full (Ladi, 28 Dec): it doesn't drain and fill again, and her lines don't come again.
     if (this.toldFull) return void (this.attention = 1);
     // Over the water in the egg's camp her meter stops, and she warns no more there.
-    if (this.inCamp()) return;
+    if (this.inCamp() || this.egg.fight) return;
     this.attention = Math.max(0, Math.min(1, this.attention + (this.shard ? per / A.fill : -per / A.drain)));
     if (this.shard && !this.warned && this.attention >= A.warn) {
       this.warned = true;
@@ -512,7 +516,7 @@ export class RoadWalkRoom {
         if (by) changed = this.burn(by[0], by[1]) || changed;
       }
       // Into the old brazier's rim: it catches.
-      if (!E.lit && Math.hypot(e.pos.x - EGG.brazier[0], e.pos.y - EGG.brazier[1]) <= G.rim) {
+      if (!E.lit && !E.fight && Math.hypot(e.pos.x - EGG.brazier[0], e.pos.y - EGG.brazier[1]) <= G.rim) {
         E.lit = true;
         g.away.set(id, 1e9);
         e.target = null;
@@ -522,6 +526,37 @@ export class RoadWalkRoom {
     }
     if (changed) b.version++;
     this.roundStep();
+    this.fightStep();
+  }
+
+  /** The round passed: the fire holds its lights, and the two come (one try a walk). */
+  private fightStart() {
+    const E = this.egg, room = this;
+    E.fight = new EggFight({
+      game: this.game,
+      rookPos: () => this.rook().pos,
+      shardOpen: () => this.shard,
+      charge: () => E.charge?.elem ?? null,
+      spend: () => void (E.charge && --E.charge.uses <= 0 && (E.charge = null)),
+      frosted: E.frosted,
+      ember: E.ember,
+      get fire() {
+        return E.fire;
+      },
+      set fire(n: number) {
+        E.fire = n;
+      },
+      sap: () => room.sap(),
+      spare: () => EGG_WISPS.map((_, i) => EGG0 + i).filter((id) => this.game.away.has(id)),
+    });
+  }
+
+  /** The fight's tick, and the lights he banks into the fire meanwhile (they stay there, for it to drink). The loss puts the fire out. */
+  private fightStep() {
+    const E = this.egg, f = E.fight;
+    if (!f) return;
+    f.step();
+    if (f.end === "lost" && E.lit) E.lit = false;
   }
 
   /** The old brazier catches: the round begins. It is the bank now, and a light he banks comes back on a free spot in the camp. */
@@ -551,7 +586,7 @@ export class RoadWalkRoom {
     r.end = r.score > G.bar ? "pass" : "fail";
     g.respawnPause = 1e9;
     g.onReturn = null;
-    if (r.end === "pass") E.fire = G.fire;
+    if (r.end === "pass") (E.fire = G.fire), this.fightStart();
     else if (G.relight) (E.lit = false), (E.round = null), g.moveBank(pt(MID.x, MID.y));
   }
 
@@ -926,7 +961,7 @@ export class RoadWalkRoom {
   private roadView(): RoadView {
     return {
       shard: { shown: this.shard, ...(this.sapped >= 0 ? { sapped: this.sapped } : {}) },
-      ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit ? {} : { attention: Math.round(this.attention * 100) / 100 }),
+      ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit || this.egg.fight ? {} : { attention: Math.round(this.attention * 100) / 100 }),
       ...(R.egg.on ? { egg: this.eggView() } : {}),
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
@@ -947,7 +982,8 @@ export class RoadWalkRoom {
       ember: [...E.ember],
       ...(E.lit ? { lit: true as const } : {}),
       ...(E.round ? { round: { score: E.round.score, bar: R.egg.bar, left: Math.max(0, Math.ceil(R.egg.roundSec - ((this.game.tick - E.round.at) * TICK_MS) / 1000)), ...(E.round.end ? { end: E.round.end } : {}) } } : {}),
-      ...(E.fire ? { fire: E.fire } : {}),
+      ...(E.fire || E.fight ? { fire: E.fire } : {}),
+      ...(E.fight ? { fight: E.fight.view() } : {}),
     };
   }
 

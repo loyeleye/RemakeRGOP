@@ -339,6 +339,22 @@ export class WaysideFx {
   /** The open walk's full meter: its offspring's bodies, all made at the start (`herdOf`) and reused, so none is built mid-walk. */
   private herd: Body[] = [];
   private herdLast = 0;
+  /** The open walk's easter egg: the fight's two bodies, each made at its own size the first time it shows. */
+  private egg = new Map<number, Body>();
+  private eggLast = 0;
+
+  /** The egg's fight (server/roadwalk-fight.ts): its bodies, drawn as the herd's are; a dead one sinks and goes. */
+  stepEggBodies(list: readonly { slot: number; x: number; y: number; face: number; size: number; dead?: true; frozen?: true }[], o: { half: { w: number; h: number }; t: number; time: number; tick: number }) {
+    const dt = Math.min(0.1, Math.max(0, o.time - this.eggLast));
+    this.eggLast = o.time;
+    for (const [slot, b] of this.egg) if (!list.some((f) => f.slot === slot)) (b.root.visible = false), (b.seen = -1);
+    for (const f of list) {
+      let b = this.egg.get(f.slot);
+      if (!b) (b = this.makeIt(f.size)), this.egg.set(f.slot, b);
+      this.moveBody(b, { ...f, after: null } as unknown as NonNullable<Wayside["it"]>, { w: { it: f } as unknown as Wayside, ...o }, f.frozen ? 0 : dt);
+      if (f.dead) b.root.scale.set(1, Math.max(0.05, b.root.scale.y - dt * 0.6), 1);
+    }
+  }
   private stepHerd(list: readonly { slot: number; x: number; y: number; face: number; size: number; eating?: true }[], of: number, o: { half: { w: number; h: number }; t: number; time: number; tick: number }) {
     const dt = Math.min(0.1, Math.max(0, o.time - this.herdLast));
     this.herdLast = o.time;

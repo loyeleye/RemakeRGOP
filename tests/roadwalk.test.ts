@@ -469,4 +469,146 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       (G.bar = bar), off();
     }
   });
+
+  type Fighter = { x: number; y: number; face: number; size: number; bars: number; max: number; after: string; rootTill: number; frozenTill: number; frostAt: number; drinkAt: number; eye: number; dead: number };
+  /** A room at the fight: the round passed, the fire holding its lights, the two on their way. */
+  const atFight = (seed = 3) => {
+    const a = atRound(seed);
+    const q = a.q as unknown as { egg: { round: { end?: string }; fire: number; charge: { elem: string; uses: number } | null; frosted: Set<number>; fight: { bodies: Fighter[]; end: string | null; strike: () => boolean } | null; lit: boolean }; fightStart: () => void; shard: boolean };
+    q.egg.round.end = "pass";
+    q.egg.fire = ROADWALK.egg.fire;
+    q.fightStart();
+    const f = q.egg.fight!, me = a.q.game.players.find((p) => p.id === 1)!;
+    // Out of their way: each held still unless a test moves it.
+    const hold = (b: Fighter) => (b.frozenTill = 1e9);
+    const free = (b: Fighter) => (b.frozenTill = -1);
+    return { ...a, q2: q, f, me, hold, free };
+  };
+  const toward = (b: Fighter, x: number, y: number) => (b.face = Math.atan2(y - b.y, x - b.x));
+
+  it("the fight: after the round two come, one of 8 bars and one of 6, and the fire holds its lights", () => {
+    const { r, f, off } = atFight();
+    try {
+      expect(f.bodies.map((b) => [b.bars, b.max])).toEqual([[8, 8], [6, 6]]);
+      expect(f.bodies[0]!.size).toBeGreaterThan(f.bodies[1]!.size);
+      r.bot = () => ({ shard: false });
+      for (let i = 0; i < T(ROADWALK.egg.fight.delay) + 2; i++) r.onTick();
+      const v = r.storyView().roadwalk!.egg!;
+      expect(v.fire).toBe(ROADWALK.egg.fire);
+      expect(v.fight!.bodies).toHaveLength(2);
+      expect(v.round!.end).toBe("pass");
+    } finally {
+      off();
+    }
+  });
+
+  it("the fight: a light it eats is a bar back; a frosted one roots it and gives nothing", () => {
+    const { r, q, f, hold, free, off } = atFight();
+    try {
+      const [big, small] = f.bodies as [Fighter, Fighter];
+      hold(small);
+      // Every light on the ground but one goes; that one lies by it.
+      const live = q.game.wisps.filter((w) => !q.game.away.has(w.id));
+      for (const w of live.slice(1)) q.game.away.set(w.id, 1e9);
+      const w = live[0]!;
+      (big.x = 7), (big.y = 41), (big.bars = 5), free(big);
+      (w as { pos: { x: number; y: number } }).pos = pt(7, 44);
+      r.bot = () => ({ shard: false });
+      for (let i = 0; i < T(3) + 8 && !q.game.away.has(w.id); i++) r.onTick();
+      expect(q.game.away.has(w.id)).toBe(true);
+      expect(big.bars).toBe(6);
+      // A frosted light: no bar, and it stands rooted for 4 s.
+      (q as unknown as { egg: { frosted: Set<number> } }).egg.frosted.add(w.id);
+      q.game.away.delete(w.id);
+      (w as { pos: { x: number; y: number } }).pos = pt(Math.round(big.x), Math.round(big.y) + 4);
+      for (let i = 0; i < 20 && !q.game.away.has(w.id); i++) r.onTick();
+      expect(q.game.away.has(w.id)).toBe(true);
+      expect(big.bars).toBe(6);
+      const at = { x: big.x, y: big.y };
+      for (let i = 0; i < T(ROADWALK.egg.fight.root) - 2; i++) r.onTick();
+      expect({ x: big.x, y: big.y }).toEqual(at);
+    } finally {
+      off();
+    }
+  });
+
+  it("the fight: a strike in its back takes a bar and tears the light out by him; the trick (a frosted meal, then a fire strike at once) takes three and spends a use", () => {
+    const { r, q, q2, f, me, hold, off } = atFight();
+    try {
+      const [big, small] = f.bodies as [Fighter, Fighter];
+      hold(big), hold(small);
+      (small.x = 7), (small.y = 56);
+      me.pos = me.prev = pt(7, 53); // north of it, by its back
+      toward(small, 7, 60); // it faces away, south
+      r.bot = () => ({ shard: false });
+      r.onTick();
+      expect(r.storyView().roadwalk!.egg!.fight!.bodies.find((b) => b.slot === 1)!.strike).toBe(2);
+      const away = q.game.wisps.filter((w) => q.game.away.has(w.id)).length;
+      expect(f.strike()).toBe(true);
+      expect(small.bars).toBe(5);
+      expect(q.game.wisps.filter((w) => q.game.away.has(w.id)).length).toBe(away - 1);
+      // The trick.
+      q2.egg.charge = { elem: "fire", uses: 5 };
+      small.frostAt = q.game.players.length ? (r.state.tick as number) : 0;
+      expect(f.strike()).toBe(true);
+      expect(small.bars).toBe(2);
+      expect(q2.egg.charge).toEqual({ elem: "fire", uses: 4 });
+      // Facing him, a tap does nothing.
+      toward(small, me.pos.x, me.pos.y);
+      expect(f.strike()).toBe(false);
+    } finally {
+      off();
+    }
+  });
+
+  it("the fight: emptied, it drinks at the fire, a bar back for each light there; the strike that takes its last bar there kills it, and both dead is the win", () => {
+    const { r, q2, f, me, hold, free, off } = atFight();
+    try {
+      const [big, small] = f.bodies as [Fighter, Fighter];
+      hold(big);
+      (small.bars = 0), free(small);
+      (small.x = 7), (small.y = 56);
+      me.pos = me.prev = pt(12, 46); // in the brazier's light, out of its way
+      r.bot = () => ({ shard: false });
+      for (let i = 0; i < 60 && small.drinkAt < 0; i++) r.onTick();
+      expect(small.drinkAt).toBeGreaterThanOrEqual(0);
+      const fire = q2.egg.fire;
+      for (let i = 0; i < T(ROADWALK.egg.fight.drink) + 1; i++) r.onTick();
+      expect(small.bars).toBe(1);
+      expect(q2.egg.fire).toBe(fire - 1);
+      // He comes up behind it as it drinks: one bar left, so the strike kills it.
+      hold(small);
+      const a = small.face + Math.PI;
+      me.pos = me.prev = pt(Math.round(small.x + Math.cos(a) * (small.size / 2 + 0.8)), Math.round(small.y + Math.sin(a) * (small.size / 2 + 0.8)));
+      expect(f.strike()).toBe(true);
+      expect(small.dead).toBeGreaterThanOrEqual(0);
+      big.dead = r.state.tick as number;
+      r.onTick();
+      expect(f.end).toBe("won");
+      expect(r.storyView().roadwalk!.egg!.fight!.end).toBe("won");
+    } finally {
+      off();
+    }
+  });
+
+  it("the fight: near him and facing him with the shard open, its eye turns, then holds, and that is the loss; the fire goes out, the lights fade, and there is no second try", () => {
+    const { r, q, q2, f, me, hold, free, off } = atFight();
+    try {
+      const [big, small] = f.bodies as [Fighter, Fighter];
+      hold(big);
+      for (const w of q.game.wisps) q.game.away.set(w.id, 1e9);
+      (small.x = 7), (small.y = 40), free(small);
+      me.pos = me.prev = pt(7, 44);
+      toward(small, 7, 44);
+      r.bot = () => ({ shard: true });
+      for (let i = 0; i < 30 && !f.end; i++) r.onTick();
+      expect(f.end).toBe("lost");
+      expect(r.state.sapped).toBe(true);
+      expect(q2.egg.fire).toBe(0);
+      expect(q2.egg.lit).toBe(false);
+      expect(r.storyView().roadwalk!.egg!.fight!.bodies).toHaveLength(0);
+    } finally {
+      off();
+    }
+  });
 });

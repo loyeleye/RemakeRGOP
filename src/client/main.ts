@@ -4341,6 +4341,12 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
     const c = cam.toScreen(fit.x + 0.5, fit.y + 0.5, 1.2);
     if (Math.hypot(c.x - sx, c.y - sy) <= Math.max(bigTapRadius(), cam.scale * OFFSPRING.it.size * 0.7)) return tap && link?.send({ t: "fight", hit: true }), null;
   }
+  // The open walk's easter egg: a tap on the back of one he is behind (its ring up) strikes; he does not walk into it.
+  for (const eb of room.story?.roadwalk?.egg?.fight?.bodies ?? []) {
+    if (eb.strike !== 2) continue;
+    const c = cam.toScreen(eb.x + 0.5, eb.y + 0.5, 1.2);
+    if (Math.hypot(c.x - sx, c.y - sy) <= Math.max(bigTapRadius(), cam.scale * eb.size * 0.7)) return tap && link?.send({ t: "fight", hit: true }), null;
+  }
   // Run 6: the same tap, while its back's ring is up (the shard out, in reach): a strike if he is behind it; he does not walk into it.
   const wit = room.story?.wayside?.it, wring = room.story?.wayside?.v5?.ring;
   if (wit && wring) {

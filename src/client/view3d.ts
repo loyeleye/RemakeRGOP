@@ -11033,12 +11033,14 @@ export class World {
     if (!wy && !dk && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
     if (st.roadEgg) {
       if (!this.eggFx) (this.eggFx = new EggFx(glowSprite)), this.scene.add(this.eggFx.all);
+      this.eggFx.camQ.copy(this.cam.three.quaternion);
       // Where the lights are drawn this frame (between ticks), for their tint.
       const at = st.snap.wisps.map((w) => {
         const p = st.prev?.wisps.find((q) => q.id === w.id);
         return p ? { id: w.id, x: p.x + (w.x - p.x) * st.t, y: p.y + (w.y - p.y) * st.t } : w;
       });
       this.eggFx.step(st.roadEgg, at, { w: b.width / 2, h: b.height / 2 }, time);
+      if (this.waysideFx) this.waysideFx.stepEggBodies(st.roadEgg.fight?.bodies ?? [], { half: { w: b.width / 2, h: b.height / 2 }, t: st.t, time, tick: st.snap.tick });
     } else if (this.eggFx) (this.eggFx.dispose(), (this.eggFx = null));
     // The border run: the posts' lamps, the camp's and the yard's lights, Fen's spark.
     const bd = st.border;
