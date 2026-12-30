@@ -5071,7 +5071,7 @@ function chainReturn() {
 /** What the results card's main button does in the chain (null outside it). */
 function chainAgainLabel(): string | null {
   if (chainAt < 0) return null;
-  if (chainBack !== null) return "Back to the walk";
+  if (chainBack !== null) return "Back to the village";
   // Run 2 not won: it is played again (won, it goes on into the walk by itself).
   if (room?.story?.run === "Lumi's lesson") return "Try again";
   // Part 2's fight, lost: run 4 again from her flare (the kill goes on).
@@ -6425,7 +6425,7 @@ for (const g of [0, 1, 2, 3] as Guild[]) {
 $("again").onclick = () => {
   const how = chainAgainLabel();
   if (how === "Continue") return chainOn();
-  if (how === "Back to the walk") return chainReturn();
+  if (how === "Back to the village") return chainReturn();
   link?.send({ t: "lobby" });
 };
 $("leave").onclick = () => leave();

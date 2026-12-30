@@ -358,7 +358,7 @@ export const HELD2: Record<string, Held> = {
         },
         all: [
           { who: ["Outrider"], text: "A week that's been cold. They come closer every night.", draft: true },
-          { who: ["Outrider"], text: "One run, friend. You've the hands for it. Then you sleep warm.", draft: true },
+          { who: ["Outrider"], text: "One fire, friend. You've the hands for it. Then you sleep warm.", draft: true },
           // The story thread's DRAFT thought (part2-lines-for-build.md, 29 Nov update), voiced (Ladi, 30 Nov); it moves to run 2's start once the yard board stages the ask.
           { who: ["Rook"], text: "That is a great deal of fire for six people.", draft: true },
         ],
