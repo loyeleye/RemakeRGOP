@@ -4294,3 +4294,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, 10:34 PM]** "My thought is that he's too far for them to find him normally. He's wandered way off course. But what does story thread think?"
 - **My answer, sent through the gameplay thread: I agree.** I withdrew "she sees the fire go up". She and Fen are on the road at the stop and know nothing of the fight. Only her shard reaches that far, so she comes only when it is nearly out, and nobody says how she knew. Seeing a bright light from far off is what offspring do [L, 4 Dec], not people. If he wins, nobody on the road knows and nobody mentions it.
 - The bars question is on a card with Ladi in the gameplay thread. Its pick (plain strikes stop at the last bar where it bolts; frost then a fire strike takes the last bars; the burst is the lights it still carried) meets my condition.
+
+### 29 Dec, 10:37 PM PT. The egg: at zero it goes to drink [L, card, as reported by the gameplay thread]
+
+- Ladi picked "At zero it goes to drink" on the gameplay thread's card. At zero bars an offspring is emptied, not dead. It turns to the fire, and the strike in the back as it drinks kills it, as in run 4.
+- Ladi has heard my answer on Solenne and Fen during the egg; the gameplay thread recorded it as Ladi's direction with my reads on top.
+- Still open with Ladi, in the gameplay thread: which frost effect; what fire does on its own; whether each bar is one of the lights inside it; what happens if he misses the strike while it drinks (gameplay's draft: it drinks some bars back).
