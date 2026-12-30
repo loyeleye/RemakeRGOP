@@ -2113,6 +2113,12 @@ let waysideLeap = -1;
 let waysideEating = false;
 /** The open walk's full meter (R.herd): the nearest one or two eating are heard; the shard drunk is run 4's catch, a flash and a jolt, and the hint. */
 let roadSapped = -1, roadEating = 0;
+/** The easter egg's round at the old brazier, on the top line while it runs: the lights banked, the hard bot's score to beat, the clock. */
+function eggRound(story: NonNullable<RoomView["story"]>): string | null {
+  const r = story.roadwalk?.egg?.round;
+  return r && !r.end ? `${story.title} · ${r.score} · beat ${r.bar} · ${fmtTime(r.left)}` : null;
+}
+
 function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, dusk: NonNullable<RoomView["story"]>["dusk"]) {
   const sap = w.shard.sapped ?? -1;
   if (sap !== roadSapped) {
@@ -2894,7 +2900,7 @@ function renderHud() {
       // The wayside fires have a glass: what is left of it, in seconds.
       const wy = story.wayside;
       // Run 6 (v5) has none: the title, and the tears in its back once it is in.
-      $("ticks").textContent = wy && wy.run === 5 ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : wy?.it && wy.v5 ? `${story.title} · ${"◆".repeat(wy.v5.tears)}${"◇".repeat(Math.max(0, wy.v5.of - wy.v5.tears))}` : story.title;
+      $("ticks").textContent = wy && wy.run === 5 ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : wy?.it && wy.v5 ? `${story.title} · ${"◆".repeat(wy.v5.tears)}${"◇".repeat(Math.max(0, wy.v5.of - wy.v5.tears))}` : eggRound(story) ?? story.title;
       // The wreck city: the curfew glass on the top line, and the cart's way to the gate as the row of pips.
       // The lantern scene on run 8's street: its name, and no row of lamps.
       if (story.city?.run8?.scene) return ($("ticks").textContent = LANTERN.title), document.getElementById("run2-pips")?.remove(), renderPad(s);
@@ -3037,7 +3043,7 @@ function renderPad(s: GameSnapshot | null) {
     const empty = room?.story?.roadwalk?.shard.sapped !== undefined;
     $("shard").classList.toggle("empty", empty);
     // The easter egg: the shard holds a stone's charge (frost or fire), shown only as a tint on the button.
-    const ch = room?.story?.roadwalk?.egg?.charge?.elem;
+    const ch = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charge?.elem : undefined;
     $("shard").classList.toggle("frost", ch === "frost");
     $("shard").classList.toggle("fire", ch === "fire");
     const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";

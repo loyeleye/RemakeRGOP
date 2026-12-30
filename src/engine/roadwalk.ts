@@ -108,9 +108,15 @@ export const ROADWALK = {
    * water under it as it comes, Rime (boots grip it, wisps skate on it). An ember-charged pull burns the hedge it reaches to ash,
    * for good (the gameplay thread, 30 Dec; cut hedges still grow back elsewhere). Her meter stops once he is over the water into
    * the camp, with no more warnings there, and goes when the old brazier is lit; an ember wisp into its rim (`rim` tiles from
-   * its middle) lights it. The build's: `reach` (tiles from the stone, as the king steps), `light` (the lit brazier's pool).
+   * its middle) lights it. The build's: `reach` (tiles from the stone, as the king steps), `light` (the lit brazier's pool, wide enough to light the round's spots),
+   * `ring` (a held charge shows as a frost or fire ring on the shard button, with no count; for Ladi to judge).
+   * The round (Ladi: "a 1 to 2 minute round"; he must beat the hard bot's score with the hedges gone): `roundSec` long, every
+   * light he banks comes back on a free spot (EGG.spots), and he passes with more than `bar`, the hard bot's own score on this
+   * brazier with all five hedges burnt (tests/roadwalk.test.ts measures it). The build's drafts: `fire` (what the fire holds when
+   * the fight starts, whatever he scored, the gameplay thread's draft), and `relight` (fail and the fire sinks; he may light it
+   * again for another round).
    */
-  egg: { on: false, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 4 },
+  egg: { on: false, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 18, fire: 6, relight: true },
 };
 
 /**
@@ -273,7 +279,9 @@ export const EGG = {
   penStone: [7, 55] as const,
   cart: [[10, 57], [11, 57]] as readonly (readonly [number, number])[],
   /** Loose wisps in the camp, awake (the round's, slice 2). */
-  loose: [[2, 43], [12, 47], [5, 50], [9, 46], [2, 55], [10, 54]] as readonly (readonly [number, number])[],
+  loose: [[2, 43], [12, 47], [4, 50], [10, 46], [2, 55], [10, 54]] as readonly (readonly [number, number])[],
+  /** The round's spots: a light he banks comes back on a free one of these (the loose lights' own, and more round the camp). */
+  spots: [[2, 43], [12, 47], [4, 50], [10, 46], [2, 55], [10, 54], [2, 49], [12, 51], [7, 42], [7, 56], [12, 42], [4, 54]] as readonly (readonly [number, number])[],
 };
 
 /** The egg's ground in the board's rows. */

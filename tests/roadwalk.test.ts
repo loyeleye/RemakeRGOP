@@ -3,6 +3,7 @@ import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
 import { COLD, EGG, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
+import { BOT_HARD, botCommand } from "../src/engine/bot.js";
 
 const room = (seed = 3) => {
   const r = new RoadWalkRoom({ every: () => () => {} }, () => seed);
@@ -380,6 +381,92 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       void st;
     } finally {
       off();
+    }
+  });
+
+  /** A room at the round: the egg on, every hedge burnt, only the camp's lights, Rook by the old brazier and the brazier lit. */
+  const atRound = (seed: number) => {
+    const G = ROADWALK.egg as { on: boolean };
+    G.on = true;
+    const r = new RoadWalkRoom({ every: () => () => {} }, () => seed);
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    const q = r as unknown as { it: null; game: { players: { id: number; pos: { x: number; y: number }; prev: { x: number; y: number } }[]; wisps: { id: number; pos: { x: number; y: number } }[]; away: Map<number, number>; board: { version: number }; command: (id: number, c: unknown) => void }; burn: (x: number, y: number) => boolean; egg: { lit: boolean }; roundStart: () => void };
+    q.it = null;
+    EGG.hedges.forEach((h) => q.burn(h[0]![0], h[0]![1]));
+    q.game.board.version++;
+    const C = EGG.camp, inCamp = (p: { x: number; y: number }) => p.x >= C.x0 && p.x <= C.x1 && p.y >= C.y0 && p.y <= C.y1;
+    for (const w of q.game.wisps) if (!inCamp(w.pos)) q.game.away.set(w.id, 1e9);
+    const me = q.game.players.find((p) => p.id === 1)!;
+    me.pos = me.prev = pt(10, 48);
+    q.egg.lit = true;
+    q.roundStart();
+    return { r, q, off: () => (G.on = false) };
+  };
+
+  it("the round's bar is the hard bot's own score there, all five hedges burnt (its mean over six seeds)", () => {
+    const scores: number[] = [], G = ROADWALK.egg as { bar: number }, bar = G.bar;
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const { r, q, off } = atRound(seed);
+      G.bar = -1; // every round passes, so its score stays to read
+      try {
+        let s = seed * 99991;
+        const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        r.bot = null;
+        for (let i = 0; i < T(ROADWALK.egg.roundSec) + 2; i++) {
+          const c = botCommand(q.game as never, 1, BOT_HARD, rand);
+          if (c) q.game.command(1, c);
+          r.onTick();
+        }
+        expect(r.state.rescue).toBeFalsy();
+        scores.push(r.state.egg.round!.score);
+      } finally {
+        (G.bar = bar), off();
+      }
+    }
+    expect(Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)).toBe(ROADWALK.egg.bar);
+  });
+
+  it("the round: lights banked into the old brazier count and come back in the camp; past the clock, more than the bar passes and the fire holds its lights", () => {
+    const { r, q, off } = atRound(3);
+    const G = ROADWALK.egg as { bar: number };
+    const bar = G.bar;
+    try {
+      expect(r.storyView().roadwalk!.egg!.round).toMatchObject({ score: 0, bar, left: ROADWALK.egg.roundSec });
+      // From the brazier's far side he pulls a camp light across its rim: it banks, scores, and turns up again on a camp spot.
+      const me = q.game.players.find((p) => p.id === 1)!;
+      me.pos = me.prev = pt(4, 48);
+      const id = q.game.wisps.find((w) => !q.game.away.has(w.id) && w.pos.x === 12 && w.pos.y === 47)!.id;
+      r.bot = () => ({ pull: id, shard: false });
+      for (let i = 0; i < 20 && r.state.egg.round!.score === 0; i++) r.onTick();
+      expect(r.state.egg.round!.score).toBe(1);
+      const w = q.game.wisps[id]!;
+      expect(EGG.spots.some(([x, y]) => x === w.pos.x && y === w.pos.y)).toBe(true);
+      expect(q.game.away.has(id)).toBe(false);
+      // A bar of 0 and the clock runs out: he passes, the fire holds its lights, and a banked light no longer comes back.
+      G.bar = 0;
+      (me as unknown as { action: { kind: string } }).action = { kind: "idle" };
+      r.bot = () => ({ shard: false });
+      for (let i = 0; i < T(ROADWALK.egg.roundSec) + 2; i++) r.onTick();
+      expect(r.state.egg.round!.end).toBe("pass");
+      expect(r.storyView().roadwalk!.egg!.fire).toBe(ROADWALK.egg.fire);
+    } finally {
+      (G.bar = bar), off();
+    }
+  });
+
+  it("a round lost: the fire sinks, the bank goes home to the yard, and he may light it again", () => {
+    const { r, off } = atRound(3);
+    const G = ROADWALK.egg as { bar: number };
+    const bar = G.bar;
+    try {
+      G.bar = 999;
+      r.bot = () => ({ shard: false });
+      for (let i = 0; i < T(ROADWALK.egg.roundSec) + 2; i++) r.onTick();
+      expect(r.state.egg.lit).toBe(false);
+      expect(r.state.egg.round).toBeNull();
+      expect(r.storyView().roadwalk!.egg!.round).toBeUndefined();
+    } finally {
+      (G.bar = bar), off();
     }
   });
 });
