@@ -4743,3 +4743,23 @@ The gameplay thread's board for Ladi: https://claude.ai/artifact/2Jn2tRD75ecsmLi
   - The few who know are ranked people ("some top ranks" [L]), not staff.
   - Runs: the ash of run 6 being Rook's doing fits "necessary evil" and is the opposite of Hesta; guards are that Solenne's light brought them and that the places he helped visibly hold. R22, the door that opens a crack, and my hiding family's door wait for Arc 2 or are withdrawn. In their place the districts he helped give shelter (a roof and a shut door, nobody hidden or taught). Keep the ward lamp that turns when a hood slips.
 - With Ladi, asked by the gameplay thread: the city-sized gathered glow (R36 against "seen from any part of the city"), and whether the ash is Rook's.
+
+## 30 Dec 2026, 3:46 PM PT: the house's seven open points, answered by Ladi [L]
+I listed seven things left to decide on the house at 3:39 PM, with a suggestion on each. Ladi's reply, whole:
+"1) Let's go with your opinion. Shape 1 as the spine, ending on one bell from shape 2, with shape 3's job as his first minutes.
+2) The most notable light in the city is the lift. I wouldn't have it be the *only* light from the city because of that. But yes it is the beacon that offspring will flock to first.
+3) Sure
+4) Yes
+5) Yes
+6) Sure
+7) Yes"
+What each answers (the numbered wording is mine, the yes is Ladi's):
+1. **The shape [L].** "Follow the light" is the spine. He opens by carrying the measuring glass. One drill bell rings while he is on the roof.
+2. **The hall's glow [L, with a change].** I asked whether the hall's light covers every street and stops at the wall. Ladi: the lift is the most notable light in the city, so the hall is not the city's only light; the hall is "the beacon that offspring will flock to first".
+   - [D] My reading for the roof: he sees two lights, the lift as a bright column and the hall's glow lying low over the streets. Why offspring go to the dimmer one first is not ruled. Passed to the gameplay thread as theirs to take to Ladi if the cards need it.
+3. **The streets burn because of Rook [L, "Sure"].** If he empties the hall in the night, the offspring go to the streets. My condition, which Ladi did not strike: the places he helped in the town visibly hold.
+4. **What the ranked are told [L].** Their light is what makes the city's walls hold, and the brightest earn the lift.
+5. **The few who know [L].** Top ranks who serve in the roof room, calm and convinced, not mad. (Ladi's earlier word was "crazy zealots"; this yes replaces it.)
+6. **Who Rook meets [L, "Sure"].** A small child at the head of the hall who believes all of it. A grown man who has been there for years and was never bright enough to go up. Someone whose family kept them hooded and who was found anyway.
+7. **Who raises the alarm in the night [L].** The child at the head. She thinks she is saving the city, so nobody in the house is a villain.
+Passed to the gameplay thread with Ladi's message attached. Next from me: the house written beat by beat against shape 1's rooms.
