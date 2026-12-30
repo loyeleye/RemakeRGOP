@@ -4341,3 +4341,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - Required: (1) the opening, the price is named; (2) the beat where Rook's line is pressed and he holds it at a cost; (3) the beat with Solenne where the first deal is his; (4) the night, then the order. Beats 2 and 3 in either order.
   - Optional: the beacon, the wards, a safe-light quarter, the covered-light place, a hiding family, the foot of the lift.
 - **Asked Ladi:** what is Rook's line, the thing he won't do? My lead: a lamplighter taking light from people who need it.
+
+### 29 Dec, 11:11 PM PT. Rook's line is not pressed in every quest [L's challenge, conceded]
+
+- **[L, this thread, 11:11 PM]** "Why does his line have to be pressed on every quest?"
+- **Withdrawn [mine].** I wrote "Rook's line has to be pressed in every quest" for my count version, where any three of five could be the ones played. With required beats [L, 11:10 PM] the required beat carries his line once. Pressing it everywhere would repeat the fault Ladi named with the child tie.
+- **What an optional quest needs instead [D]:** one part of the lowgrounds, one thing left for the night, and at most one side of Rook the main path has no room for (the lamp trade, the widower, the man who earned everything by work), never the same side twice.
