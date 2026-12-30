@@ -4322,3 +4322,12 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - Change: drop "puts him down". Run 4 and the egg are the same event. The gaze takes her light off him and leaves a body with no light in the dark. Run 4's black screen hides that; the egg shows it. So no luck and no different behaviour is needed for the gaze.
   - "I saved you once. There won't be a next time." [L] holds: in the build she knocks it off him before it finishes. "She was getting her shard back" stays underneath, unsaid. No new line.
   - Guard: nothing of this is said on screen. Rook does not know what nightshades are until the day-walk sign or Arc 2.
+
+### 29 Dec, 11:09 PM PT. Part 3 as a place to explore: required or optional quests [L, open]
+
+- **[L, this thread, 11:09 PM]** "So what I'm gathering from this is part 3 will essentially be a whole city / lowgrounds area you can explore and there are main storyline quests you must beat to reach the night *or* we can have some or all of those quests be optional."
+- **My answer [D]:** yes to the shape. On required or optional, a count and not a list: the opening is fixed (the price is named there); the night comes after any few of the main quests (say three of five) and no single one is required; what he did is standing in the night and what he skipped is not.
+  - All required in any order is still a funnel. All optional lets a player walk straight to the night, so it works only if skipping costs something seen.
+  - Two things cannot sit in an optional quest: Hesta's name, the courier and the order (Arc 1 ends on the stolen order [L, 2 Dec]); and Rook's line, which every quest must press in a different form.
+  - A quest that does not press on Rook, build the lowgrounds or leave something for the night is cut, not made optional.
+- The choice is on a card with Ladi: a few of them (my pick), none, or all in any order.
