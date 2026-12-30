@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
-import { COLD, EGG, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { COLD, EGG, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
@@ -763,6 +763,19 @@ describe("the trail on the road (rough)", () => {
     // The wreck's three lights asleep inside it, and no fourth.
     const [x0, y0] = MILESTONE.at, inside = SLEEPERS.filter(([x, y]) => x >= x0 && x < x0 + 15 && y >= y0 && y < y0 + 16);
     expect(inside.length).toBe(3);
+  });
+
+  it("the road's own nightshades keep off the bedrolls' ground (R.trail.clear)", () => {
+    const { r, q } = room();
+    const Q = q as unknown as { shades: { x: number; y: number; bed?: boolean; gone: number }[]; waitTill: number; her: { x: number; y: number } };
+    (q.it = null), (Q.waitTill = 1e9), (Q.her = { x: 50, y: 20 });
+    q.put(1, [TRAIL_CLEAR_AT[0] - 1, TRAIL_CLEAR_AT[1]]);
+    r.bot = () => ({ shard: true });
+    q.warmth = 1;
+    for (let i = 0; i < 30; i++) r.onTick();
+    const road = Q.shades.filter((s) => !s.bed && s.gone < 0);
+    expect(road.length).toBeGreaterThan(0);
+    for (const s of road) expect(Math.hypot(s.x - TRAIL_CLEAR_AT[0], s.y - TRAIL_CLEAR_AT[1])).toBeGreaterThanOrEqual(ROADWALK.trail.clear - 0.01);
   });
 
   it("the bedrolls' nightshades never leave them, fade in light without touching him, and come back after the dark", () => {

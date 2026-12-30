@@ -112,10 +112,12 @@ export const ROADWALK = {
    * follows, and her leaving costs nothing. The build's: `fragments` (Lode Fragments in each pile: Ladi ruled there are some, not
    * how many), `reach` (he takes a pickup standing this many tiles from it, as the border road's coin), `shades` (the bedrolls'
    * own three nightshades, Ladi's ruling of 30 Dec: they never leave the bedrolls, light on one fades it out over `fade` s and it
-   * can't touch him meanwhile, and it is back once the light there has been gone `back` s; the scream has no sound yet). No
-   * words yet: Rook's thoughts wait for Ladi.
+   * can't touch him meanwhile, and it is back once the light there has been gone `back` s; the scream has no sound yet),
+   * `clear` (the road's own nightshades never appear or come within this many tiles of the bedrolls' middle, TRAIL_CLEAR_AT, and
+   * any inside drift out, so the three there read as unlike the rest; the gameplay thread's draft of 30 Dec, 0 turns it off).
+   * No words yet: Rook's thoughts wait for Ladi.
    */
-  trail: { on: true, fragments: 3, reach: 1, shades: true, fade: 2, back: 3 },
+  trail: { on: true, fragments: 3, reach: 1, shades: true, fade: 2, back: 3, clear: 7 },
   /**
    * The easter egg (EGG has its ground). Off until Ladi has played it (`?p2=egg.on:1` turns it on). Ruled (Ladi, 28 and 29 Dec):
    * he holds the open shard to a stone for about `chargeSec` s and it takes the stone's charge, `uses` pulls (a strike spends one
@@ -418,6 +420,8 @@ export const TRAIL: readonly TrailFind[] = [
 ];
 /** The bedrolls' nightshades: where they start (R.trail.shades). */
 export const TRAIL_SHADES: readonly (readonly [number, number])[] = [[35 + E, 33], [32 + E, 36], [35 + E, 36]];
+/** The bedrolls' middle: the road's own nightshades keep R.trail.clear tiles from it. */
+export const TRAIL_CLEAR_AT = [33 + E, 34] as const;
 /** Where a thought could fire on the trail with no find of its own: the foot of the wreck's ladder (a slot, no words yet). */
 export const TRAIL_SPOTS: readonly { id: string; at: readonly [number, number] }[] = [{ id: "ladder-foot", at: [MILESTONE.at[0] + 4, MILESTONE.at[1] + 13] }];
 

@@ -15,7 +15,7 @@ import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { EggFight } from "./roadwalk-fight.js";
-import { COLD, EGG, TRAIL, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
+import { COLD, EGG, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -921,10 +921,15 @@ export class RoadWalkRoom {
     for (let k = 0; k < 60; k++) {
       const q = this.field[Math.floor(this.rand() * this.field.length)]!;
       const d = Math.hypot(q.x - me.x, q.y - me.y);
-      if (d >= S.near && d <= S.far && !this.inLight(q, 1)) return { x: q.x, y: q.y };
+      if (d >= S.near && d <= S.far && !this.inLight(q, 1) && !this.nearBeds(q)) return { x: q.x, y: q.y };
     }
     const q = this.field[Math.floor(this.rand() * this.field.length)]!;
     return { x: q.x, y: q.y };
+  }
+  /** Inside the ground the road's own nightshades keep off, round the bedrolls (R.trail.clear; 0: none). */
+  private nearBeds(p: XY, slack = 0) {
+    const T = R.trail;
+    return T.on && T.shades && T.clear > 0 && Math.hypot(p.x - TRAIL_CLEAR_AT[0], p.y - TRAIL_CLEAR_AT[1]) < T.clear + slack;
   }
   private addShade(still: number) {
     this.shades.push({ id: this.nextShade++, ...this.placeShade(), next: this.game.tick + still, on: false, grip: 0, gone: -1 });
@@ -947,6 +952,15 @@ export class RoadWalkRoom {
         (s.gone = g.tick + S.back), (s.on = false);
         continue;
       }
+      // The bedrolls' ground is the three's: a road one inside it drifts out, a jump at a time, and takes nothing from him there.
+      if (this.nearBeds(s)) {
+        s.on = false;
+        if (g.tick < s.next) continue;
+        s.next = g.tick + S.hold[0];
+        const ox = s.x - TRAIL_CLEAR_AT[0], oy = s.y - TRAIL_CLEAR_AT[1], o = Math.hypot(ox, oy) || 1, k = S.jump[1];
+        (s.x += (ox / o) * k), (s.y += (oy / o) * k);
+        continue;
+      }
       const dx = me.pos.x - s.x, dy = me.pos.y - s.y, d = Math.hypot(dx, dy);
       if (!lit && d <= S.hold1) {
         if (!s.on) (s.on = true), (s.grip = S.again), this.mark();
@@ -967,7 +981,7 @@ export class RoadWalkRoom {
         let k = step, moved = false;
         for (; k > 0.2; k -= 0.5) {
           const nx = s.x + Math.cos(a0 + da) * k, ny = s.y + Math.sin(a0 + da) * k;
-          if (!this.inLight({ x: nx, y: ny }) && ny < YARD.y0) {
+          if (!this.inLight({ x: nx, y: ny }) && ny < YARD.y0 && !this.nearBeds({ x: nx, y: ny })) {
             (s.x = nx), (s.y = ny), (moved = true);
             break;
           }
