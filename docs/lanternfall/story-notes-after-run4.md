@@ -4467,3 +4467,15 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **Where the plan keeps her callous [D]:** she goes in knowing what her light brings, reason withheld; she has no part in what Rook does in the lowgrounds; the top-up stays cold [L, 2 Dec]; she leaves him at the sale ("You left me." "Yes."; "I came back for my light. You were next to it." [Bible]).
 - **Guards [D]:** never seen doing a kindness in the open part; no reason given for any cold act; within Ladi's rules (never petty or hard on the weak, never uses people unless necessary, steps in for the boy and never for Rook).
 - **Asked Ladi:** callous as "does not count the cost to others, does not go out of her way to hurt them": right edge, or harder?
+
+### 30 Dec, 1:29 to 1:40 AM PT. She sells him: how it works with an open Part 3 [D], and a correction
+
+- **[L, this thread, 1:29 AM]** "So if we need to have her sell him to do that then we can think about how to make this work."
+- **My draft [D]:**
+  - The sale is struck in the first minute; the handover is later, at the gate. The open part is the time between.
+  - A sold man walks free because she holds the leash: her shard is on his hip, she always knows where it is (world rule 5), and without it the dark takes him. She does not guard him.
+  - Seen with no new lines: Part 2 ends on her gloved hand out for the shard and the Fixer stopping it with the price (`part2-city-hub-beats.md`, last visit). Part 3 opens on the same three people; the Fixer names the sum; she takes it without looking at Rook and her hand goes back to her side. He keeps the light.
+  - It is still his deal: the decree needs him willing [L] and the lift is behind the wall.
+  - What he does with the time is his. The handover at the gate starts the night.
+  - Risk told to Ladi: waiting for a buyer can feel like marking time; the places must be worth it on their own.
+- **Correction [mine]:** for the hunt engine I told Ladi "How much?" was said in a full room. Wrong. In the hub beats the curfew bell empties the lounge and only the Fixer, Rook and Solenne are there. Told Ladi. So nobody outside knows the price at the start of Part 3.
