@@ -4429,3 +4429,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **The hint, corrected [D]:** "The offspring drank the shard's light. There is nothing left to uncover." Not "for now" (it tells the player to wait) and not "It won't open" (the button uncovers; the shard does not open). Second hint and button reason as before.
 - **Hits found on main, sent to the gameplay thread:** `src/client/main.ts:4998` a button "Back to the walk"; `src/client/part2.ts:347` Outrider's draft line "One run, friend. You've the hands for it. Then you sleep warm." (my fix [D]: "One fire, friend. ..."; it has a voice take, so Ladi's go is needed); `src/client/part2.ts:44` the piece name "The lamp run with the boy" and the titles "Run 7", "Run 8", "Run 9", fine only if testers alone see them. Branches, cards and the open-walks doc not searched.
 - **[L, 11:41 PM]** "Yes seeing the lit path get eaten adds to the horror of the scene. I like it." As the gameplay thread reports: with the shard shut, the offspring hunt the lights he has woken.
+
+### 29 Dec, 11:45 PM PT. The sap hint is Ladi's own [L]
+
+- **[L, gameplay thread, 11:45 PM]** "The offspring drank the shard's light. Get to another light source quickly." This replaces both of my hint drafts. Do not reword it.
+- The gameplay thread's reading, told to Ladi: on a loss in the egg only the first sentence shows, since no light is left to get to. The button reason "The shard is empty." stays [D].
+- On my three finds (the gameplay thread's report): players do see "Back to the walk", on the results card after Part 1's optional jobs; build suggests "Back to the village", waiting on Ladi. Outrider's "One fire, friend." waits on Ladi's go. The titles and piece names are debug only.
