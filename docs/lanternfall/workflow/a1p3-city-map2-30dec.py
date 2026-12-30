@@ -4,7 +4,7 @@ Tiles: x east, y south, the Fixer's door at (2,-3). Writes its section into the 
 import sys
 
 PAGE = sys.argv[1]
-X0, Y0, X1, Y1 = -790, -425, 725, 445
+X0, Y0, X1, Y1 = -835, -512, 850, 505
 W, H = X1 - X0, Y1 - Y0
 HOME, LIVE, EDGE, SCAR = "#f0b254", "#7fc8a9", "#6fb3e0", "#e0806c"
 
@@ -12,7 +12,7 @@ HOME, LIVE, EDGE, SCAR = "#f0b254", "#7fc8a9", "#6fb3e0", "#e0806c"
 D = [
     (1, HOME, (-90, -44, 100, 48), "Fixer's row", [], False),
     (2, LIVE, (122, -44, 292, 72), "Lamp line", ["makers of shutters", "and hoods"], False),
-    (3, LIVE, (-272, -30, -112, 82), "Stores", ["carriers and warehouses"], False),
+    (3, LIVE, (-272, 12, -112, 112), "Stores", ["carriers"], False),
     (4, LIVE, (-352, -176, -190, -60), "Tally yard", ["where light is counted"], False),
     (5, EDGE, (-352, -312, -190, -192), "The fallen", ["people who fell,", "and lived"], False),
     (6, SCAR, (-552, -336, -382, -186), "Burnt streets", ["burned long ago"], False),
@@ -48,31 +48,37 @@ a('<defs>'
   '<marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a3a7c0"/></marker>'
   '</defs>')
 a(f'<rect x="{X0}" y="{Y0}" width="{W}" height="{H}" class="lands"/>')
-text(-772, -402, "THE WRECK LANDS", "cap")
+text(-822, -488, "THE WRECK LANDS", "cap")
 
-# outskirts
-a('<polygon class="field" points="240,368 725,300 725,445 180,445"/>')
-text(470, 404, "The wreck field", "tm", 'text-anchor="middle"')
-for x, y, w, h in ((-742, -70, 26, 44), (-706, -34, 18, 30), (-748, 6, 34, 20), (-700, 28, 22, 36), (-730, -118, 20, 26)):
+# the outskirts: a band of ground outside the city for extra quests
+a('<polygon class="band" points="-214,-447 -484,-469 -690,-435 -738,-232 -729,54 -693,326 -568,394 -244,407 68,394 236,459 512,459 625,342 769,277 783,2 769,-235 670,-316 524,-378 356,-428 254,-447 -208,-447"/>')
+text(-600, -418, "THE OUTSKIRTS", "capb")
+text(-600, -401, "a band outside the city for extra quests", "s")
+a('<polygon class="field" points="250,378 640,310 770,330 720,446 260,460"/>')
+text(500, 418, "The wreck field", "tm", 'text-anchor="middle"')
+for x, y, w, h in ((-722, -80, 26, 44), (-690, -44, 18, 30), (-726, -4, 34, 20), (-684, 14, 22, 36), (-712, -126, 20, 26)):
     a(f'<rect class="ruin" x="{x}" y="{y}" width="{w}" height="{h}" rx="3"/>')
-text(-772, 92, "The old stones", "tm")
-text(-772, 110, "ruins nobody goes near", "s")
+text(-704, 82, "The old", "tm")
+text(-704, 103, "stones", "tm")
 
 # the low city's ground
 a('<polygon class="city" points="-175,-345 -400,-362 -572,-336 -612,-180 -604,40 -574,250 -470,302 -200,312 60,302 200,352 430,352 524,262 644,212 656,0 644,-182 562,-244 440,-292 300,-292 215,-280 -170,-280"/>')
 
 # road in, and water out
-a('<path class="road" d="M-26.5 14 V72 L-98 132 L-148 272 L-212 445"/>')
-text(-196, 432, "the road in", "s")
-a('<path class="water" d="M-282 102 C-362 132,-442 192,-522 262 S-690 384,-770 432"/>')
-text(-612, 426, "the water runs out toward the depths", "sw")
+a('<path class="road" d="M-26.5 14 V72 L-98 132 L-148 272 L-232 505"/>')
+text(-204, 488, "the road in", "s")
+a('<path class="water" d="M-282 102 C-362 132,-442 192,-522 262 S-700 400,-830 478"/>')
+text(-640, 470, "the water runs out toward the depths", "sw")
 
 # streets
 a('<path class="street" d="M-606 0 H654"/>')
-text(438, -8, "the Fixer's street, carried on", "s")
+text(438, -10, "the Fixer's street", "s")
 a('<path class="street" d="M-186 -300 V-40"/><path class="street" d="M226 -296 V-44"/>')
-for d in ("M-270 -60 V0", "M-530 -186 V0", "M-410 0 V92", "M-166 82 V122", "M60 48 V112", "M232 72 V172", "M352 -102 V0", "M162 190 H202"):
+for d in ("M-270 -60 V0", "M-530 -186 V0", "M-410 0 V92", "M-166 112 V122", "M60 48 V112", "M232 72 V172", "M352 -102 V0", "M162 190 H202"):
     a(f'<path class="lane" d="{d}"/>')
+
+# the travel line, under the districts
+a('<g class="travel"><path class="tline" d="M-410 92 V0 H566 M-270 0 V-60 M-166 0 V122 M60 0 V112 M232 0 V172 M352 0 V-102"/></g>')
 
 # the order's precinct
 a('<rect class="wall" x="-170" y="-280" width="380" height="235" rx="8"/>')
@@ -108,7 +114,7 @@ for n, c, (x0, y0, x1, y1), name, subs, req in D:
     a(f'<circle class="badge" cx="{bx}" cy="{by}" r="11.5"/><text class="bn" x="{bx}" y="{by+5}" text-anchor="middle">{n}</text></g>')
     text(tx, ty, name + (" ★" if req else ""), "t")
     for i, s in enumerate(subs):
-        text(x0 + 12, y0 + 49 + i * 16, s, "s2")
+        text(x0 + 12, y0 + (70 if n == 2 else 49) + i * 16, s, "s2")
 # what is built today
 a('<rect class="built" x="-46" y="-43" width="92" height="57" rx="2"/>')
 text(-41, -27, "built today", "sb")
@@ -123,17 +129,54 @@ for x0, y0, x1, y1 in ((-560, -150, -380, 60), (300, 14, 412, 150)):
     text(cx, cy + 22, "nothing planned", "s", 'text-anchor="middle"')
 
 # the beacon
-a('<g class="inset"><rect x="462" y="-418" width="256" height="104" rx="8"/></g>')
-a('<circle cx="514" cy="-366" r="40" fill="url(#glow2)"/><circle cx="514" cy="-366" r="28" class="ring"/><circle cx="514" cy="-366" r="5" class="lift"/>')
-text(566, -382, "The beacon ★", "t")
-text(566, -362, "about 400 tiles", "s")
-text(566, -346, "beyond the wall", "s")
-text(566, -326, "not to scale", "s")
-a('<path class="bearing" d="M164 -294 L450 -366" marker-end="url(#arr2)"/>')
+a('<g class="inset"><rect x="586" y="-504" width="256" height="104" rx="8"/></g>')
+a('<circle cx="638" cy="-452" r="40" fill="url(#glow2)"/><circle cx="638" cy="-452" r="28" class="ring"/><circle cx="638" cy="-452" r="5" class="lift"/>')
+text(690, -468, "The beacon ★", "t")
+text(690, -448, "about 400 tiles", "s")
+text(690, -432, "beyond the wall", "s")
+text(690, -412, "not to scale", "s")
+a('<path class="bearing" d="M164 -294 L572 -440" marker-end="url(#arr2)"/>')
 text(134, -289, "the breach", "s", 'text-anchor="end"')
-a('<path class="bearing" d="M-640 -250 L-770 -300" marker-end="url(#arr2)"/>')
-text(-772, -318, "the west beacon, far off", "s")
-a('<path class="bearing" d="M-726 414 L-776 438" marker-end="url(#arr2)"/>')
+a('<path class="bearing" d="M-768 -296 L-826 -318" marker-end="url(#arr2)"/>')
+text(-828, -352, "the west beacon,", "s")
+text(-828, -338, "far off", "s")
+
+# optional places: small things to find, always shown
+def spot(x, y, label, dx=12, dy=4.5, anchor="start"):
+    a(f'<rect class="spot" x="{x-6}" y="{y-6}" width="12" height="12" transform="rotate(45 {x} {y})"/>')
+    text(x + dx, y + dy, label, "s", f'text-anchor="{anchor}"')
+
+spot(436, 338, "the last lamp")
+spot(-592, 196, "the funnel, far off", -12, 4.5, "end")
+spot(-186, -326, "a cloaked figure on the wall road", 14, 4.5)
+spot(-110, -37, "the wall's foot", -12, 4.5, "end")
+spot(180, 296, "the street children's den", -12, 4.5, "end")
+
+# extra quests out in the band
+def xq(x, y):
+    a(f'<rect class="xq" x="{x-8}" y="{y-8}" width="16" height="16" transform="rotate(45 {x} {y})"/>')
+
+xq(-640, -20)
+xq(-690, 134)
+text(-704, 160, "a camp taken", "sh")
+text(-704, 175, "by offspring", "sh")
+xq(-590, 352)
+text(-574, 357, "the outfall", "sh")
+xq(640, 372)
+xq(400, -330)
+text(416, -325, "the drowned canal", "sh")
+xq(60, -372)
+text(76, -374, "the ground under", "sh")
+text(76, -359, "the north wall", "sh")
+xq(716, -60)
+text(690, -34, "the hunters'", "sh")
+text(690, -19, "old ground", "sh")
+
+# travel stops (their line is drawn earlier, under the districts)
+a('<g class="travel">')
+for x, y in ((84, 0), (-270, -60), (-410, 92), (-166, 122), (60, 112), (232, 172), (352, -102), (566, 0)):
+    a(f'<circle class="stop" cx="{x}" cy="{y}" r="9"/><path class="spoke" d="M{x-9} {y} H{x+9} M{x} {y-9} V{y+9}"/><circle class="hubcap" cx="{x}" cy="{y}" r="2.6"/>')
+a('</g>')
 
 # Arc 2
 a('<g class="arc2">')
@@ -150,10 +193,10 @@ pin(-26, -70, "R")
 a('</g>')
 
 # scale and north
-a('<g class="scale"><path d="M-772 -378 H-672 M-772 -384 V-372 M-722 -382 V-374 M-672 -384 V-372"/></g>')
-text(-660, -373, "100 tiles: 35 to 60 seconds on foot", "sh")
-a('<g class="north"><path d="M700 -270 V-226 M700 -270 l-7 14 M700 -270 l7 14"/></g>')
-text(700, -278, "N", "sh", 'text-anchor="middle"')
+a('<g class="scale"><path d="M560 492 H660 M560 486 V498 M610 488 V496 M660 486 V498"/></g>')
+text(672, 497, "100 tiles: 35 to 60 s on foot", "sh")
+a('<g class="north"><path d="M822 -350 V-306 M822 -350 l-7 14 M822 -350 l7 14"/></g>')
+text(822, -358, "N", "sh", 'text-anchor="middle"')
 a('</svg>')
 SVG = "\n".join(o)
 
@@ -217,7 +260,7 @@ INNER = [
      "Section 2: the house, then the night.",
      "Rook lives here in Part 2. The offer, the vault, the heist, and the refusal at the lift.",
      "The December boards fix the lift, the bright district, the poor quarter, the ward street and the safe-light quarter by bearing. The hall and the vault's places are my draft."),
-    ("Outside the city", "The beacon ★ to the north-east. The wreck field. The old stones.",
+    ("Outside the city", "The outskirts band and its extra quests. Beyond it, the beacon ★ to the north-east.",
      "The beacon is my other pick for required.",
      "The island falls in from outside. The chase goes out.",
      "Ladi picked a lively city with eerie ruins in the outskirts (Nov). The beacon's distance is Ladi's (3 Dec)."),
@@ -264,6 +307,17 @@ CSS = """
 .citymap.big .bearing{stroke-width:2;stroke-dasharray:6 6}
 .citymap.big .scale path,.citymap.big .north path{stroke-width:2.4}
 .citymap.big .fall{stroke-width:2;stroke-dasharray:6 6}
+.citymap.big .spot{fill:#ece5d4}
+.citymap.big .band{fill:#0f1329;stroke:#f0b254;stroke-width:1.6;stroke-dasharray:3 9;stroke-linejoin:round;stroke-opacity:.7}
+.citymap.big .xq{fill:#10142a;stroke:#f0b254;stroke-width:2.6}
+.citymap.big .capb{font-size:12px;letter-spacing:2px;font-weight:700;fill:#f0b254}
+.citymap.big .tline{fill:none;stroke:#f0b254;stroke-width:3.4;stroke-dasharray:2 7;stroke-linecap:round}
+.citymap.big .stop{fill:#f0b254;stroke:#10142a;stroke-width:1.6}
+.citymap.big .spoke{stroke:#10142a;stroke-width:1.8}
+.citymap.big .hubcap{fill:#10142a}
+.t-trav:checked ~ .togs .l-trav::before{background:var(--lantern);border-color:var(--lantern)}
+.t-trav:focus-visible ~ .togs .l-trav{outline:2px solid var(--lantern);outline-offset:4px}
+.t-trav:not(:checked) ~ .mapbox .travel{display:none}
 .tog{position:absolute;opacity:0;pointer-events:none}
 .togs{display:flex;flex-wrap:wrap;gap:10px 28px}
 .togs label{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}
@@ -291,9 +345,10 @@ SECTION = f"""<!--MAP2-->
   <div class="col">
     <p>This one is about twice as far across as the first map and has thirteen districts in place of five. Each district has people of its own, a use in Arc 1 Part 3, and a use in Arc 2. The table under the map lists them.</p>
     <p class="muted">The small dashed box in the middle is still the whole city board that is built today. Two blocks are left empty. A star marks my two picks for required.</p>
+    <p class="muted">Ladi on the size, 30 Dec: "The city itself is a good size. I think we could add a small buffer outside the city to travel for extra quests." And before that: "We can add optional stuff and faster ways to travel to the important places in the city." So the city stays as drawn, and the map now shows travel stops, optional places and a band of outskirts.</p>
   </div>
-  <input type="checkbox" id="t-arc" class="tog t-arc" checked><input type="checkbox" id="t-zoom" class="tog t-zoom">
-  <div class="togs"><label for="t-arc" class="l-arc">Show where Arc 2's events would fall</label><label for="t-zoom" class="l-zoom">Make the map bigger</label></div>
+  <input type="checkbox" id="t-arc" class="tog t-arc" checked><input type="checkbox" id="t-trav" class="tog t-trav" checked><input type="checkbox" id="t-zoom" class="tog t-zoom">
+  <div class="togs"><label for="t-arc" class="l-arc">Show where Arc 2's events would fall</label><label for="t-trav" class="l-trav">Show the travel stops</label><label for="t-zoom" class="l-zoom">Make the map bigger</label></div>
   <div class="mapbox">
 {SVG}
   </div>
@@ -309,6 +364,9 @@ SECTION = f"""<!--MAP2-->
     <span><i style="border:1.5px dashed #ece5d4"></i>Built today</span>
     <span><i style="border:1.5px dashed #6f7699"></i>Empty</span>
     <span><i style="background:#1d2242;border:2px solid #d8cfb4"></i>The order's wall</span>
+    <span><i style="background:#f0b254;width:14px;height:14px;border-radius:50%"></i>A travel stop</span>
+    <span><i style="background:#ece5d4;width:9px;height:9px;transform:rotate(45deg);border-radius:0;margin:0 6px"></i>An optional place</span>
+    <span><i style="background:#10142a;border:2px solid #f0b254;width:10px;height:10px;transform:rotate(45deg);border-radius:0;margin:0 6px"></i>An extra quest in the outskirts</span>
   </div>
   <div class="facts">
     <div><b>about 1,270 by 710</b><span>tiles: the low city on this map, edge to edge</span></div>
@@ -327,7 +385,10 @@ SECTION = f"""<!--MAP2-->
     <div class="reason"><b>Not every district needs a quest in Part 3</b><span>Thirteen quests would bury the night. My suggestion is that five or six districts carry a story in Part 3, and the rest are places to walk through and meet people, with their stories kept for Arc 2.</span></div>
     <div class="reason"><b>The two scars</b><span>The burnt streets and the drained district are places the player sees in Arc 1 and only understands in Arc 2. The first is Solenne's past. The second is what Rook will do.</span></div>
     <div class="reason"><b>What this costs</b><span>The city's ground on this map is about 756,000 tiles. Harvest Cross is 201 by 201 and Lighthouse Point, the biggest board in the game, is 281 by 281, so this is about 19 of the first or 9.5 of the second. Today's city board is about 15% of one Harvest Cross. Whether it is one board or several joined at the streets, and how it runs on a phone, are the build thread's to answer before anyone commits to it.</span></div>
-    <div class="reason"><b>A caution from the gameplay thread</b><span>Size without things to do in it reads as empty sooner than it reads as big. Its advice is to size each district by what happens in it. I agree, and the sizes drawn here are not yet sized that way. My own read is that this map over-shoots on ground: thirteen districts at about a quarter of a Harvest Cross each would come to 4 or 5 Harvest Crosses in all.</span></div>
+    <div class="reason"><b>A caution from the gameplay thread</b><span>Size without things to do in it reads as empty sooner than it reads as big. Its advice is to size each district by what happens in it. I agree, and the sizes drawn here are not yet sized that way.</span></div>
+    <div class="reason"><b>Getting around faster</b><span>Eight stops at the important places, joined along the main streets. How it works is the gameplay thread's. For the story I'd make it the porter's cart, which already exists and only goes where it is lit, running between doors the Fixer's people keep. Three of those doors are on today's board. A stop would open once Rook has reached that district on foot. Nothing runs out to the beacon, because that walk in the dark is the point of it.</span></div>
+    <div class="reason"><b>Optional places in the city</b><span>Five examples are marked with white diamonds: the last lamp, the far sight of the funnel, a cloaked figure on the wall road, the people at the wall's foot, and the street children's den. None is required. Each is a small thing to find that tells the player something about the lowgrounds.</span></div>
+    <div class="reason"><b>The outskirts</b><span>The dotted line is a band of dark ground about 130 tiles deep round the city, which is Ladi's idea of a small buffer to travel into for extra quests. Seven places in it are my drafts: the old stones, a camp taken by offspring, the outfall where the water leaves, the wreck field, the drowned canal, the ground under the north wall, and the hunters' old ground. Ruins in the outskirts are Ladi's pick from November, and a camp taken by offspring is Ladi's lore from 3 Dec.</span></div>
   </div>
 </section>
 <!--/MAP2-->
