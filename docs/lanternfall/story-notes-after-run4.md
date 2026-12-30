@@ -4308,3 +4308,17 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - So: an emptied offspring left to drink takes back one bar per wisp banked in the fire, 2 seconds a wisp, up to the bars it started with, with a sign on screen. A bar is a light. The fire he built is what they heal from.
 - The gameplay thread's reading on top, told to Ladi and not confirmed: the killing strike works only while it is still at zero, the first 2 seconds of the drink; after that a strike is a plain hit that stops the drinking.
 - Story check [D]: nothing breaks. It agrees with run 6 ("its lights keep coming back, so it can't be starved") and with world rule 7 (a kill releases the light it carried).
+
+### 29 Dec, 10:46 to 11:10 PM PT. The egg: two more rulings, and what a gaze does to Rook
+
+- **[L, gameplay thread, 10:46 PM]** "Strikes should spend the charge". A strike spends a use of a charge, like a pull.
+- **[L, 10:48 PM]** "Opening the hedge is something he'd want to do before the fight starts. The start condition of the fight is pull a fire wisp to the brazier. He can do that after burning every hedge."
+- **[L, 11:07 PM, a question, not a ruling]** "Okay that brings another issue then. A full one goes for the fire - it saps the fire, it saps his shard doesn't kill him and then leaves. So he basically got lucky that the gaze doesn't kill him as well (as it does in run 4 - well technically we never say what happens when a gaze hits him in run 4, it just restarts the run)?"
+- **The gameplay thread's read [D, theirs]:** it isn't luck, because there is no light in Rook. The gaze takes light; a nightshade is what a gaze leaves of anyone else. The gaze takes the only light on him, her shard, and then he is nothing to it.
+- **My check, sent to the gameplay thread [D, for Ladi to rule]:**
+  - "No light in him" is firm: Ladi's 2 Dec nightshade ruling rests on it ("They want a body with no light in it, and the cold Rook feels is one trying to get in"), the build catches him only while the shard glows, and Ladi's 28 Nov "Rook doesn't need help getting past an offspring" agrees.
+  - Gap: the bible says a nightshade is "what is left of a person whose light was taken" but never says who takes it. That a gaze does it is a draft.
+  - It softens the 27 Nov eye rule, which ends "then you are dead". Under the read the gaze leaves him dead unless someone comes. Ladi should see that line.
+  - Change: drop "puts him down". Run 4 and the egg are the same event. The gaze takes her light off him and leaves a body with no light in the dark. Run 4's black screen hides that; the egg shows it. So no luck and no different behaviour is needed for the gaze.
+  - "I saved you once. There won't be a next time." [L] holds: in the build she knocks it off him before it finishes. "She was getting her shard back" stays underneath, unsaid. No new line.
+  - Guard: nothing of this is said on screen. Rook does not know what nightshades are until the day-walk sign or Arc 2.
