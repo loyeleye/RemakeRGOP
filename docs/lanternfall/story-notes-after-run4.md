@@ -4504,3 +4504,12 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - What Rook solves: he sold himself for the lift and the brightest go up first, so by the house's measure he never goes up. His deal is worth nothing there and he must reach the lift his own way. Not a rescue; whether anyone follows is theirs.
   - Sets up the night three ways: the cause (a ranked person wakes the house, Solenne is cornered, her light); the stakes (the house made its people the brightest in the city and never taught hiding); the tool (the hoods; and the other way, if the player found a hiding family in the lowgrounds).
 - **Asked Ladi:** is reaching the lift the right thing for him to solve in there?
+
+### 30 Dec, 2:20 AM PT. Part 3 has two sections and is the longest part [L]
+
+- **[L, this thread, 2:20 AM]** "When I say short I still believe it can be bigger than just a quick quest. I am thinking that this and the night would basically form the second section of Part 3. The reason I'm saying this is because Part 1 and 2 from my POV was too short. Part 1 being short is fine as a tutorial and we are expanding Part 2 with more open world walks. Part 3 should be the longest to make up for it."
+- So: **Section 1** is the lowgrounds (the sale, the open city, the gate). **Section 2** is the ranking house and the night. Part 3 is the longest part. My "one hall, one thing to solve, one trigger" was cut too far and is withdrawn. Also noted: Part 2 is being expanded with more open walks.
+- **My draft for the house [D]:** (1) the way in through the bright district, a family giving a child to the lift proudly [Bible]; (2) ranked in the hall, below the dimmest; (3) the house as a small open place, rooms in any order because a man with no glow is beneath notice, with three people: the small child at the head who believes it, a grown one there for years and never bright enough, one found late who knew how to hide a light and gave it up; (4) he works out that the brightest go up first, his deal is worth nothing, and the way to the lift runs through the strong room; (5) the waking, Solenne cornered, her light.
+- Then the night: the three fights ruled 2 Dec, the crossing back through the lowgrounds, the quarter losing its lights, the name, the courier, the order.
+- Caution told to Ladi: length from places and people, not from steps between them.
+- **Asked Ladi:** the house as a small open place, or a straight path after section 1's freedom?
