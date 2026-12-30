@@ -1,0 +1,113 @@
+import sys,html
+page=sys.argv[1]
+s=open(page).read()
+L='<span class="who l">Ladi</span>'; D='<span class="who d">Draft</span>'; G='<span class="who d">Gameplay draft</span>'
+lab=lambda t:f'<b style="font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--lantern)">{t}</b> '
+beats=[
+("1","Measured",L+D,
+ "the hall at lesson. People of all ages stand bareheaded in rows, each with a glow, the brightest alone at the head. She is a small child. Hoods hang on pegs by the door.",
+ "The unit man holds a glass up to Rook and nothing shows in it. He is stood by the door, below the dimmest. His lantern goes on a peg among the hoods, shut, with her shard in it. Solenne has already gone.",
+ "where he stands in this place, which is last."),
+("2","The glass",L+G,
+ "the glass, with two marks on it.",
+ "A man with no glow doesn't spoil a reading, so he is given the glass to carry. He reads the hall down the rows and it is under the low mark. The child at the head calls a lesson, everyone shines harder, and he calls out when it is enough.",
+ "the two marks, each person's place, and what they are told. The child tells him kindly, as a fact: their light is what makes the city's walls hold, and the brightest earn the lift."),
+("3","By the door",L+D,
+ "the two people nearest his place.",
+ "The grown man has stood near the bottom for eleven years. In his time every bell has been a drill and two people have gone up the lift. The newest still has a hood on its peg. Years under it left them poor at shining, and they think their mother was wrong to hide them.",
+ "the lift goes by brightness. The deal that got him through the gate is worth nothing in here, so he has to find the lift's foot himself."),
+("4","Behind the wall",G+D,
+ "the keepers' ring, kept dark. From this side the hall's wall is full of shutters, and the hall's light pours out through them.",
+ "A keeper sends him to the store with the lesson lights, because he throws no light into the ring. By an open shutter a light he pushes sails out through the wall and over the city. He looks at the shutters as a lamplighter looks at any lamp, to see where it is aimed.",
+ "every shutter is tilted down at the streets. None of them faces the wall."),
+("5","Looking for the lift",G+D,
+ "the north passage, cut in two by a well. Across it, a barred door with a lamp beside it and the lift's column going up behind. The strong room is beside it.",
+ "He can't cross. The guard there wears the main unit's colours, and nobody in the house has a key. The stair to the roof is the only way left that goes up.",
+ "where the lift's foot is, and that the house doesn't own it."),
+("6","The shutter and the hatch",G,
+ "a keeper's lamp filling the passage to the roof stair.",
+ "He closes one shutter. A small bell sounds, the keeper goes to open it again, and he slips by in the dark. The stair's door can't be worked unlit, so he sends a light round through another shutter and goes up.",
+ "the house wants every street lit, and a closed shutter moves a keeper."),
+("7","The roof",G+L,
+ "the roof room, with the beacon's iron frame and the beacon's glass, and the same two marks. Beyond it the lift's column, the brightest thing in sight. The house's glow lying low over the streets. Far off, the beacon he built up in the town.",
+ "Nothing. He looks.",
+ "this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one."),
+("8","The bell",L+G,
+ "the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the small lights go out row by row and the doors shut.",
+ "He watches it from the one place in the house where all of it can be seen.",
+ "when an offspring gets in, everyone in the city hides except the ranked."),
+("9","The ones who know",L+D,
+ "three grown people of the top ranks at the frame. They serve the roof room and don't go below on a bell.",
+ "They find him and are not alarmed. He is the lowest in the house and has no glow to spoil anything. One of them answers what he asks: when one gets inside the wall it comes here first, and the streets have that long to go dark. They chose to stay.",
+ "it is known and chosen by a few, it has kept the streets, and none of them has a better way. Neither has he."),
+("10","Back in his place",D,
+ "the stair down with every lamp still out, and then the hall after the drill.",
+ "On the stair he meets a keeper coming up from the cellar. It is Maren. She sees where he has been and lets him pass without a word. In the hall the child is pleased with the drill and the man says the wall held again. Rook tells one person, the newest, in one sentence. They don't answer.",
+ "nothing new. This is the beat where he carries it."),
+("11","The waking",L+D,
+ "the hall asleep, and two hands at the pegs.",
+ "He takes his lantern down and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she rings the bell. The house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room, and her light goes up.",
+ "the house is shining at full strength, with every shutter open and every street dark, when the offspring arrive. The bell the child rang by mistake is true within minutes."),
+]
+cards=''.join(f'<div><span class="eyebrow">Beat {n}</span><b>{t}</b><span style="display:flex;gap:6px;flex-wrap:wrap">{w}</span><span>{lab("You see:")}{see}</span><span>{lab("What happens:")}{do}</span><span>{lab("He learns:" if n!="11" else "What it sets up:")}{learn}</span></div>' for n,t,w,see,do,learn in beats)
+lines=[("The unit man, at the glass","The glass shows nothing off you, so you can carry it down the rows."),
+("The child, to Rook","You can't hold the wall, so you carry the glass for the ones who can."),
+("The man by the door","Eleven years I've stood by this door, and the wall's never come down in any of them."),
+("The newest","My mother kept me under that hood for six years. Anything could have come for our street."),
+("Rook, in the ring (a thought)","Every shutter is tipped down at the streets, and not one of them faces the wall."),
+("Rook, on the roof (a thought)","That's the frame off the beacon, and the same glass."),
+("Rook, aloud","Do they know, down there?"),
+("A top rank","When one gets inside the wall it comes to us first, and the streets have that long to go dark."),
+("The same","They know their light keeps the city safe. It does.")]
+lh=''.join(f'<li><span class="muted">{html.escape(a)}:</span> "{html.escape(b)}"</li>' for a,b in lines)
+sec=f'''<!--HOUSE-->
+<section class="opt" id="housebeats" style="--c:#ffe9a8" aria-labelledby="housebeats-h">
+  <div class="opt-head"><span class="num">House</span><h2 id="housebeats-h">The ranking house, beat by beat</h2><span class="tag pick">For Ladi's feedback · 30 Dec</span></div>
+  <div class="col">
+    <p>This is the house written out in the order the player meets it. It follows the mix Ladi picked: he figures the building out by following its light, his first minutes are a job carrying the measuring glass, and one drill bell rings while he is on the roof. The rooms are drawn on the gameplay thread's <a href="https://claude.ai/artifact/2Jn2tRD75ecsmLieETTBzx">board</a>.</p>
+  </div>
+  <div class="legend"><span>{L} Ladi's own direction or ruling</span><span>{D} my draft, not judged</span><span>{G} the gameplay thread's draft, not judged</span></div>
+  <div class="three">
+    <div class="box"><h3>Settled by Ladi</h3><ul>
+      <li>Rook discovers that the house uses the ranked as targets for offspring. He does not discover a better way. The house seems a necessary evil, and Arc 2 is where the truth is found.</li>
+      <li>The ranked are tricked. They are told their light makes the city's walls hold, and that the brightest earn the lift.</li>
+      <li>They are insurance for when an offspring gets into the city. Anyone much brighter is sent up the lift, which is rare.</li>
+      <li>The lift is the most notable light in the city. The hall is "the beacon that offspring will flock to first".</li>
+      <li>The few who know are top ranks who serve in the roof room, calm and convinced.</li>
+      <li>The child at the head raises the alarm in the night, believing she is saving the city.</li>
+      <li>If Rook empties the hall, the offspring go to the streets.</li>
+    </ul></div>
+    <div class="box"><h3>The three people he meets</h3><ul>
+      <li><b>The child at the head.</b> Kind to him, certain, and never wrong by her own lights. She is not written like Lumi: Lumi says what she sees, and this one says what she was taught.</li>
+      <li><b>The man by the door.</b> What becomes of someone never bright enough. He stays, and is proud of it. He is taken last and is the hardest to move.</li>
+      <li><b>The newest.</b> Kept hooded by family and found anyway. The one person who wants to be somewhere else. They show that hiding failed, which keeps the better way out of Arc 1.</li>
+    </ul></div>
+    <div class="box"><h3>Against Ladi's tests for a part</h3><ul>
+      <li><b>The main plot:</b> he finds the lift's foot, learns that no rank or deal will get him to it, and is beside the strong room when the order is stolen.</li>
+      <li><b>A hook:</b> the bell.</li>
+      <li><b>Rook:</b> having no glow has made him worthless since he fell. Here it is why he is handed the glass, why he can walk the ring, and why the ones who know will talk to him. Then he learns something true that he can't fix, and what he does about it costs the streets.</li>
+      <li><b>The lowgrounds:</b> how a city lives with offspring, seen from the inside.</li>
+    </ul></div>
+  </div>
+  <div class="place" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr))">{cards}</div>
+  <div class="reasons">
+    <div class="reason"><b>How it hands to the night</b><span>First the hall: the ranked stand and shine because the drill says so, and they won't move on the word of the lowest in the house. The offspring take the brightest first, so the child at the head is first. Then the street, where he leads out the ones who will come. Last the streets, which burn because the hall has gone dark. Solenne's light brought them in, and the districts he helped are seen to hold. The beacon ends it. Then the order.</span></div>
+    <div class="reason"><b>First words, to hear the voices</b><span>All draft, and not yet through the line check.</span><ul style="margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:.94rem">{lh}</ul></div>
+    <div class="reason"><b>Still open</b><span>Whether one object in the roof room gathers the hall's light. My answer is a lens that gathers and never one that feeds. Why the house uses people and not a fire. Why offspring go to the hall before the lift: the gameplay thread's reading is that the lift's light points up and falls on no ground. Nobody in the house has a name yet.</span></div>
+  </div>
+</section>
+<!--/HOUSE-->
+'''
+import re
+if '<!--HOUSE-->' in s:
+    s=re.sub(r'<!--HOUSE-->.*?<!--/HOUSE-->\n',lambda m:sec,s,flags=re.S)
+else:
+    assert s.count('<!--MAP2-->')>=1
+    i=s.index('<!--MAP2-->')
+    s=s[:i]+sec+'\n'+s[i:]
+j="{const a=el('a','',`<span class=\"dot\"></span>The second map`);a.href='#map2'"
+if "a.href='#housebeats'" not in s:
+    assert s.count(j)==1
+    s=s.replace(j,"{const a=el('a','',`<span class=\"dot\"></span>The house, beat by beat`);a.href='#housebeats';a.style.setProperty('--c','#ffe9a8');jump.appendChild(a);}\n"+j)
+open(page,'w').write(s)
+print('ok',len(s))

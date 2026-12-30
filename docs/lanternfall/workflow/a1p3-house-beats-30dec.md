@@ -1,0 +1,121 @@
+# Arc 1 Part 3: the ranking house, beat by beat (story thread, 30 Dec 2026)
+
+A draft for Ladi and for the gameplay thread's room check. Marks: [L] Ladi's own, [D] my draft, not judged, [G] the gameplay thread's draft. It follows shape 1 of the gameplay thread's board (https://claude.ai/artifact/2Jn2tRD75ecsmLieETTBzx) with one bell from shape 2 and shape 3's job as his first minutes, which is the mix Ladi picked. The page for Ladi: https://claude.ai/artifact/LgvdaTgA8xt9TpVHKhAXCf
+
+## What Ladi has ruled [L]
+- A bright ranking house, all ages, ranked by brightness, some of the highest ranks children. No cages. "A closed space that you have to figure out." The last required quest before the night.
+- Rook discovers that the house uses the ranked as targets for offspring. He does not discover a better way. "The house seems like they are doing a necessary evil and Arc 2 is where you find the truth."
+- The ranked are tricked. Some top ranks know and are proud, and are met after the discovery.
+- They are "insurance policies for if the offspring enter the city", kept "bright enough for offspring to see at any part of the city but not much brighter. Anyone brighter is sent up the lift anyway", which is rare.
+- 30 Dec, 3:46 PM: "Shape 1 as the spine, ending on one bell from shape 2, with shape 3's job as his first minutes." The lift is "the most notable light in the city", so the hall is not the city's only light, but it is "the beacon that offspring will flock to first". The ranked are told their light makes the city's walls hold and that the brightest earn the lift. The few who know are top ranks who serve in the roof room, calm and convinced. Rook meets the small child at the head who believes all of it, a grown man there for years and never bright enough, and someone kept hooded by family and found anyway. The child at the head raises the alarm in the night, believing she is saving the city. If Rook empties the hall, the offspring go to the streets.
+- Carried: the decree needs him willing, so he is unbound. Solenne is callous and leaves him at the gate. Arc 1 ends on the stolen order.
+
+## The rooms [G, from the board]
+As drawn by the gameplay thread on 30 Dec, 3:52 PM. The hall in the middle, with its rows, the pegs and the glass. A dark keepers' ring all round it, with shutters in the hall's walls, half of them closed by day. The store in the south-west of the ring and the cellar stair in the south-east. The roof stair in the north-west, behind a hatch. The lift's foot in the north-east behind a barred door, with a well cutting the north passage in two. Two keepers with lamps, one in the west passage and one by the lift's foot. A roof room above. No cold and no nightshades inside the house. A keeper whose lamp falls on him walks him back to his row.
+
+## The beats
+Each beat says what the player sees first.
+
+### 1. Measured
+- **You see:** the hall at lesson. People of all ages stand bareheaded in rows, each with a glow, the brightest alone at the head. She is a small child. Hoods hang on pegs by the door.
+- **What happens:** the unit man holds a glass up to Rook and nothing shows in it. He is stood by the door, below the dimmest. His lantern goes on a peg among the hoods, shut, with her shard in it. Solenne has already gone.
+- **He learns:** where he stands in this place, which is last.
+- [L] the hall, the ages, the child at the head. [D] the rest.
+
+### 2. The glass
+- **You see:** the glass, with two marks on it.
+- **What happens:** a man with no glow doesn't spoil a reading, so he is given the glass to carry. He reads the hall down the rows. It is under the low mark. The child at the head calls a lesson, everyone shines harder, and he calls out when it is enough.
+- **He learns:** the two marks, each person's place, and what they are told. The child tells him kindly, as a fact: their light is what makes the city's walls hold, and the brightest earn the lift.
+- **Why it matters later:** he has helped keep the hall at the right strength before he knows what the strength is for.
+- [L] the job as his first minutes, and what they are told. [G] the glass and its marks. [D] the lesson as the one thing he reads.
+- **A difference with the board:** the board has him read a newcomer over the top mark, who goes up the lift that evening. Ladi's edit of 2:45 PM makes that rare ("it is very hard to be brighter than the beacon"), so I would not show it as an ordinary evening. The man by the door can say how seldom it happens.
+
+### 3. By the door
+- **You see:** the two people nearest his place.
+- **Who:** the grown man, who has stood near the bottom for eleven years. In his time every bell has been a drill and two people have gone up the lift. And the newest, whose hood is still on its peg. Years under it left them poor at shining. They think their mother was wrong to hide them.
+- **He learns:** the lift goes by brightness. The deal that got him through the gate is worth nothing in here, so he will have to find the lift's foot himself.
+- [L] who the two are. [D] eleven years, two gone up, and that the hidden one takes the house's side.
+
+### 4. Behind the wall
+- **You see:** the keepers' ring, kept dark. From this side the hall's wall is full of shutters, and the hall's light pours out through them.
+- **What happens:** a keeper sends him to carry the lesson lights to the store, because he throws no light into the ring. By an open shutter a light he pushes sails out through the wall and over the city. He looks at the shutters the way a lamplighter looks at any lamp, to see where it is aimed.
+- **He learns:** every shutter is tilted down at the streets. None of them faces the wall.
+- [G] the ring, the shutters and the light that sails out. [D] that his trade is what reads it.
+
+### 5. Looking for the lift
+- **You see:** the north passage, cut in two by a well. Across it, a barred door with a lamp beside it, and the lift's column going up behind. The strong room is beside it.
+- **What happens:** he can't cross. Going round by the east brings him to the bars and no further (optional on the board). The guard there wears the main unit's colours, and nobody in the house has a key. The stair to the roof is the only way left that goes up.
+- **He learns:** where the lift's foot is, and that the house doesn't own it.
+- [L, 29 Nov] the foot is the main unit's and shut tight. [G] the well and the bars. [D] the rest.
+- **For the room check:** the board makes the bars optional. I would have him at least see the door across the well on the required way, because the lift is why he is poking about.
+
+### 6. The shutter and the hatch
+- **You see:** the west keeper's lamp filling the passage to the roof stair.
+- **What happens:** he closes one shutter. A small bell sounds, the keeper goes to open it again, and he slips by in the dark. The hatch stops lights and the stair's door can't be worked unlit, so he goes back to the hall, pushes a light through the north-west shutter into the passage, comes round again and goes up.
+- **He learns:** the house wants every street lit, and a closed shutter moves a keeper.
+- [G] all of it.
+
+### 7. The roof
+- **You see:** the roof room. It has the beacon's iron frame and the beacon's glass, with the same two marks. Beyond it, the city: the lift's column, the brightest thing in sight, going up into the cloud. The house's own glow lying low over the streets. The streets' small lights. Far off, the beacon he built up in the town.
+- **He learns:** this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one.
+- [G] the roof room. [L] the lift outshines the hall. [D] the view. Whether the frame is the thing that gathers the hall's light is with Ladi now.
+
+### 8. The bell
+- **You see:** the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the small lights go out row by row and the doors shut.
+- **He learns:** when an offspring gets in, everyone in the city hides except the ranked.
+- [L] one bell while he is on the roof. [G] what the bell does inside. [D] what it does to the streets.
+
+### 9. The ones who know
+- **You see:** three grown people of the top ranks at the frame. They serve the roof room and don't go below on a bell.
+- **What happens:** they find him and are not alarmed. He is the lowest in the house and has no glow to spoil anything. One of them answers what he asks. When an offspring gets inside the wall it comes here first, and the streets have that long to go dark. They chose to stay. He asks if the people below know.
+- **He learns:** it is known and chosen by a few, it has kept the streets, and none of them has a better way. Neither has he.
+- [L] who they are and how they carry it. [D] what is said.
+
+### 10. Back in his place
+- **You see:** the hall after the drill. The child at the head is pleased with it. The man by the door says the wall held again.
+- **What happens:** on the stair down, with every lamp still out from the drill, he meets a keeper coming up from the cellar. It is Maren. She sees where he has been and lets him pass without a word. In the hall Rook says nothing to the child or the man. He tells one person, the newest, in one sentence. They don't answer.
+- **He learns:** nothing new. This is the beat where he carries it.
+- [D] all of it. Maren has no lines in Arc 1 [Bible], and with the cage gone she had nothing to do. This gives her something to have seen.
+
+### 11. The waking
+- **You see:** the hall asleep. Two hands at the pegs.
+- **What happens:** he takes his lantern down, and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she rings the bell. The house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room, and her light goes up. It is far brighter than the house or the beacon. Out in the wreck lands the gathering turns toward the city.
+- **What it sets up:** the house is shining at full strength, with every shutter open and every street dark, when they arrive. The bell the child rang by mistake is true within minutes.
+- [L] the child raises the alarm, and her light is the cause. [D] the gaps, the bell, and where Solenne is.
+
+## How it hands to the night
+- The three fights stand [L, 2 Dec]. They need reworking for the hall and for a night that reaches the town.
+- First, the hall. The ranked stand and shine because the drill says so. He is the lowest, so they won't move on his word. The offspring take the brightest first, so the child at the head is first.
+- Then the street. He leads out the ones who will come.
+- Last, the streets. With the hall dark the offspring go to the streets, and that is his doing [L, "Sure"]. Solenne's light brought them in, and the districts he helped are seen to hold.
+- The beacon ends it. Then the order.
+
+## The three people, and what each is for [L that he meets them; D the rest]
+- **The child at the head.** Kind to him, certain, and never wrong by her own lights. She raises the alarm. She is not written like Lumi: Lumi says what she sees, and this one says what she was taught.
+- **The man by the door.** What becomes of someone never bright enough: he stays, and is proud of it. He is taken last and is the hardest to move.
+- **The newest.** The one person who wants to be somewhere else. Their hood is the first one that comes off a peg. They show that hiding failed, which keeps the better way out of Arc 1.
+
+## First words [D, not through the line check]
+A handful, to hear the voices. None is approved.
+- The unit man, at the glass: "The glass shows nothing off you, so you can carry it down the rows."
+- The child, to Rook: "You can't hold the wall, so you carry the glass for the ones who can."
+- The man: "Eleven years I've stood by this door, and the wall's never come down in any of them."
+- The newest: "My mother kept me under that hood for six years. Anything could have come for our street."
+- Rook, in the ring (thought): "Every shutter is tipped down at the streets, and not one of them faces the wall."
+- Rook, on the roof (thought): "That's the frame off the beacon, and the same glass." Then "...".
+- Rook, aloud: "Do they know, down there?"
+- A top rank: "When one gets inside the wall it comes to us first, and the streets have that long to go dark."
+- The same: "They know their light keeps the city safe. It does."
+
+## Against Ladi's tests for a part [D]
+- **Moves the main plot:** he finds the lift's foot, learns that no rank or deal will get him to it, and is beside the strong room when the order is stolen.
+- **A hook:** the bell.
+- **How Rook grows and is challenged:** having no glow has made him worthless since he fell. Here it is why he is handed the glass, why he can walk the ring, and why the ones who know will talk to him. Then he learns something true that he can't fix, and what he does about it costs the streets.
+- **What is lost without it:** the reason the streets burn, and the line Arc 2 has him cross at the drain.
+- **Builds the lowgrounds:** how a city lives with offspring, from the inside.
+
+## Open
+- Whether one object in the roof room gathers the hall's light. Asked 3:51 PM. My answer: a lens that gathers, never one that feeds.
+- Why people and not a fire.
+- Why offspring go to the hall before the lift. The gameplay thread's reading, for Ladi: the lift's light points up and falls on no ground, and the hall's glow is thrown onto the streets.
+- Names. Nobody in the house is named yet.
