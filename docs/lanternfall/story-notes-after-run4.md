@@ -4435,3 +4435,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, gameplay thread, 11:45 PM]** "The offspring drank the shard's light. Get to another light source quickly." This replaces both of my hint drafts. Do not reword it.
 - The gameplay thread's reading, told to Ladi: on a loss in the egg only the first sentence shows, since no light is left to get to. The button reason "The shard is empty." stays [D].
 - On my three finds (the gameplay thread's report): players do see "Back to the walk", on the results card after Part 1's optional jobs; build suggests "Back to the village", waiting on Ladi. Outrider's "One fire, friend." waits on Ladi's go. The titles and piece names are debug only.
+
+### 29 Dec, 11:46 to 11:48 PM PT. Both hint sentences everywhere, the button, and Outrider's line [L]
+
+- **[L, gameplay thread, 11:46 PM]** "Yes to the button and Outrider's line". So the button is "Back to the village" (build's wording), and Outrider's line is "One fire, friend. You've the hands for it. Then you sleep warm." [A, my draft accepted]. A new voice take is on a cost card with Ladi in the gameplay thread.
+- **[L, 11:47 PM]** "We can keep both sentences. The fact that there is no light source to get to is part of the dread." So the sap hint shows whole everywhere, in the egg too. The "first sentence only in the egg" reading is dropped.
+- In the bible now: Outrider's line, and "When an offspring saps the shard".
