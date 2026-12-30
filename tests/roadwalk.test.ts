@@ -202,6 +202,41 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.state.end?.done).toBe(true);
   });
 
+  it("the cold's hint: the first time his warmth is half gone, once a play (not again after a loss), never once the shard is sapped", () => {
+    const r = room();
+    (r as unknown as { it: null }).it = null;
+    const st = r as unknown as { warmth: number; sapped: number; game: { players: { id: number; pos: { x: number; y: number }; prev: { x: number; y: number } }[] } };
+    // On the dark road between the gate and the camp, shard shut.
+    const me = st.game.players.find((p) => p.id === 1)!;
+    me.pos = me.prev = pt(ROAD_X, 54);
+    r.bot = () => ({ shard: false });
+    st.warmth = 0.52;
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(r.storyView().roadwalk!.warmth).toBeLessThanOrEqual(0.5);
+    const at = r.storyView().roadwalk!.coldHint;
+    expect(at).toBeGreaterThanOrEqual(0);
+    r.debug("lose");
+    for (let i = 0; i < 10; i++) r.onTick();
+    st.warmth = 0.4;
+    r.onTick();
+    expect(r.storyView().roadwalk!.coldHint).toBe(at);
+    // Sapped first: no hint. Switched off: none either.
+    const s2 = room(), q2 = s2 as unknown as { it: null; warmth: number; sapped: number };
+    (q2.it = null), (q2.sapped = 1), (q2.warmth = 0.4);
+    s2.onTick();
+    expect(s2.storyView().roadwalk!.coldHint).toBeUndefined();
+    const H = ROADWALK.coldHint as { on: boolean };
+    H.on = false;
+    try {
+      const s3 = room(), q3 = s3 as unknown as { it: null; warmth: number };
+      (q3.it = null), (q3.warmth = 0.4);
+      s3.onTick();
+      expect(s3.storyView().roadwalk!.coldHint).toBeUndefined();
+    } finally {
+      H.on = true;
+    }
+  });
+
   it("the walk's edges are physical: he walks off the causeway into the dark, as far as the board's own edge", () => {
     const r = room();
     (r as unknown as { it: null }).it = null;

@@ -102,6 +102,11 @@ export const ROADWALK = {
    */
   sap: { hint: "The offspring drank the shard's light. Get to another light source quickly.", button: "The shard is empty." },
   /**
+   * A hint the first time his warmth falls to `at` on the road (the gameplay thread's draft, 30 Dec, not ruled; words for Ladi):
+   * once a play, never once the shard is sapped. The verb matches the button ("Show shard").
+   */
+  coldHint: { on: true, at: 0.5, text: "The dark is draining your warmth. Stand in light or show the shard to warm up." },
+  /**
    * The easter egg (EGG has its ground). Off until Ladi has played it (`?p2=egg.on:1` turns it on). Ruled (Ladi, 28 and 29 Dec):
    * he holds the open shard to a stone for about `chargeSec` s and it takes the stone's charge, `uses` pulls (a strike spends one
    * too, slice 3); nobody sees it or remarks on it, and no meter shows. A frosted wisp never sleeps, and frost freezes the still

@@ -111,6 +111,8 @@ export class RoadWalkRoom {
   private herd: Hunter[] = [];
   private openFull = 0;
   private sapped = -1;
+  /** The tick the cold's hint was given (R.coldHint): once a play, so a restart after a loss doesn't give it again. */
+  private coldHintAt = -1;
   private leaveSaid = false;
   /** The furthest site he has reached: a loss there starts him at its edge. */
   private site = 0;
@@ -1006,6 +1008,7 @@ export class RoadWalkRoom {
     if (lit) return void (this.warmth = Math.min(1, this.warmth + per / C.warm));
     const on = this.shades.filter((s) => s.gone < 0 && s.on).length;
     this.warmth = Math.max(0, this.warmth - per / C.alone - (on * per) / C.perShade);
+    if (R.coldHint.on && this.coldHintAt < 0 && this.sapped < 0 && this.warmth <= R.coldHint.at) this.coldHintAt = this.game.tick;
   }
 
   // ------------------------------------------------------------------ views
@@ -1025,6 +1028,7 @@ export class RoadWalkRoom {
   private roadView(): RoadView {
     return {
       shard: { shown: this.shard, ...(this.sapped >= 0 ? { sapped: this.sapped } : {}) },
+      ...(this.coldHintAt >= 0 ? { coldHint: this.coldHintAt } : {}),
       ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit || this.egg.fight ? {} : { attention: Math.round(this.attention * 100) / 100 }),
       ...(R.egg.on ? { egg: this.eggView() } : {}),
       warmth: Math.round(this.warmth * 100) / 100,

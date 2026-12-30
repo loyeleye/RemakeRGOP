@@ -2113,6 +2113,7 @@ let waysideLeap = -1;
 let waysideEating = false;
 /** The open walk's full meter (R.herd): the nearest one or two eating are heard; the shard drunk is run 4's catch, a flash and a jolt, and the hint. */
 let roadSapped = -1, roadEating = 0;
+let roadColdHint = -1;
 /** The easter egg's round at the old brazier, on the top line while it runs: the lights banked, the hard bot's score to beat, the clock. */
 function eggRound(story: NonNullable<RoomView["story"]>): string | null {
   const r = story.roadwalk?.egg?.round;
@@ -2120,6 +2121,12 @@ function eggRound(story: NonNullable<RoomView["story"]>): string | null {
 }
 
 function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, dusk: NonNullable<RoomView["story"]>["dusk"]) {
+  // The cold's hint, once a play (the room gives it the first time his warmth is half gone), shown as the sap hint is.
+  const cold = w.coldHint ?? -1;
+  if (cold !== roadColdHint) {
+    roadColdHint = cold;
+    if (cold >= 0 && w.shard.sapped === undefined) showHint("cold", ROADWALK.coldHint.text, $("shard"), true);
+  }
   const sap = w.shard.sapped ?? -1;
   if (sap !== roadSapped) {
     roadSapped = sap;
@@ -7493,7 +7500,7 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
 // ------------------------------------------------------------------ control hints
 // One line of help at a time, with the button it is about pulsing. Play never stops for one.
 
-type HintId = "focus" | "run" | "walking" | "rescue" | "fight" | "lantern" | "sapped";
+type HintId = "focus" | "run" | "walking" | "rescue" | "fight" | "lantern" | "sapped" | "cold";
 /** Run 9: the beam hint has been shown this visit to the run (once, while the lantern is first open and nothing is banked). */
 let lanternHinted = false;
 let hintUp: { id: HintId; until: number; btn: HTMLElement | null } | null = null;
