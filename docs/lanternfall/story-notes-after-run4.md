@@ -4452,3 +4452,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   4. The night starts when he walks through the gate, ready or not.
 - **What it gives the main plot [mine]:** Part 3 shows the line Rook holds, so Arc 2 can show him cross it at the drain ("he pulls a district's light for the tribute, knowing" [spine]). This answers my own earlier question about Rook's line from the structure: he will not let others pay for his way home.
 - **Asked Ladi:** should the player know, before going out, that a night like that could come?
+
+### 29 Dec, 11:50 PM PT. Correction: the hunt is in reserve, not out [L]
+
+- **[L, this thread, 11:49 PM]** "I'm not completely against it" (bringing Hush, or his hunt, into Part 3).
+- **[L, 11:50 PM]** "But I also think Part 3 could be its own thing"
+- So the entry above is too firm where it says "Hush is not brought into Part 3" and "the hunt is out". Correct reading: Ladi was not planning it, is not against it, and leans to Part 3 being its own thing. The hunt is kept in reserve. My "way in" draft is the try at Part 3 as its own thing; the question to Ladi stands.
