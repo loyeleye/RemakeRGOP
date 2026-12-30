@@ -111,10 +111,11 @@ export const ROADWALK = {
    * the milestone wreck is version B, a find shows only while lit ground reaches it, he keeps what he found even if the rescue
    * follows, and her leaving costs nothing. The build's: `fragments` (Lode Fragments in each pile: Ladi ruled there are some, not
    * how many), `reach` (he takes a pickup standing this many tiles from it, as the border road's coin), `shades` (the bedrolls'
-   * own nightshades: they start there and wait until he is within `wake` tiles, then hunt as any other; the gameplay thread's
-   * draft of the story thread's suggestion, for Ladi to choose over rooted ones). No words yet: Rook's thoughts wait for Ladi.
+   * own three nightshades, Ladi's ruling of 30 Dec: they never leave the bedrolls, light on one fades it out over `fade` s and it
+   * can't touch him meanwhile, and it is back once the light there has been gone `back` s; the scream has no sound yet). No
+   * words yet: Rook's thoughts wait for Ladi.
    */
-  trail: { on: true, fragments: 3, reach: 1, shades: true, wake: 16 },
+  trail: { on: true, fragments: 3, reach: 1, shades: true, fade: 2, back: 3 },
   /**
    * The easter egg (EGG has its ground). Off until Ladi has played it (`?p2=egg.on:1` turns it on). Ruled (Ladi, 28 and 29 Dec):
    * he holds the open shard to a stone for about `chargeSec` s and it takes the stone's charge, `uses` pulls (a strike spends one

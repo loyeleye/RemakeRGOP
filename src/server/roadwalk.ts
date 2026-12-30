@@ -44,8 +44,15 @@ interface Shade {
   on: boolean;
   grip: number;
   gone: number;
-  /** One of the bedrolls' own (R.trail.shades): it waits there until he comes within R.trail.wake, then hunts as any other. */
+  /**
+   * One of the bedrolls' own (R.trail.shades; Ladi, 30 Dec): it never leaves its bedroll. Light on it fades it out over
+   * R.trail.fade s (`fade`, the tick it began; it can't touch him meanwhile), and it is back R.trail.back s after the light there
+   * has gone (`out`, the tick it went; `dark`, the tick the light left).
+   */
   bed?: boolean;
+  fade?: number;
+  out?: number;
+  dark?: number;
 }
 interface It {
   x: number;
@@ -930,6 +937,10 @@ export class RoadWalkRoom {
         if (g.tick >= s.gone) Object.assign(s, this.placeShade(), { gone: -1, on: false, next: g.tick + 1 });
         continue;
       }
+      if (s.bed) {
+        this.bedShade(s, lit, Math.hypot(me.pos.x - s.x, me.pos.y - s.y));
+        continue;
+      }
       // Light came over where it stood (his pool opened on it, or a light woke by it): it is gone, and comes back off in the dark.
       if (this.inLight(s, -0.5)) {
         this.snuffed = { tick: g.tick, x: s.x, y: s.y };
@@ -937,11 +948,6 @@ export class RoadWalkRoom {
         continue;
       }
       const dx = me.pos.x - s.x, dy = me.pos.y - s.y, d = Math.hypot(dx, dy);
-      // A bedroll's own waits there until he comes near.
-      if (s.bed) {
-        if (d > R.trail.wake) continue;
-        s.bed = false;
-      }
       if (!lit && d <= S.hold1) {
         if (!s.on) (s.on = true), (s.grip = S.again), this.mark();
         else if (--s.grip <= 0) (s.grip = S.again), this.mark();
@@ -969,6 +975,33 @@ export class RoadWalkRoom {
         if (moved) break;
       }
     }
+  }
+
+  /**
+   * A bedroll's own (Ladi, 30 Dec): "They stick to their bedrolls even when they see the light but eventually dissipate (over 2
+   * seconds) with a weird scream and reappear if the light there goes out for at least 3 seconds", and "They can't hurt you if the
+   * light is shown". Light is the finds' test (lit ground on its tile). Light that leaves before it is gone lets it come back to
+   * itself (the build's reading). In the dark it stands where it is and takes from him only if he comes within its reach.
+   */
+  private bedShade(s: Shade, lit: boolean, d: number) {
+    const g = this.game, T = R.trail, S = R.shades, sec = (t: number) => ((g.tick - t) * TICK_MS) / 1000, here = this.inLight(s);
+    if (s.out !== undefined) {
+      if (here) s.dark = undefined;
+      else if (s.dark === undefined) s.dark = g.tick;
+      else if (sec(s.dark) >= T.back) s.out = s.dark = s.fade = undefined;
+      return;
+    }
+    if (here) {
+      s.on = false;
+      if (s.fade === undefined) s.fade = g.tick;
+      else if (sec(s.fade) >= T.fade) (s.out = g.tick), (s.fade = undefined);
+      return;
+    }
+    s.fade = undefined;
+    if (!lit && d <= S.hold1) {
+      if (!s.on) (s.on = true), (s.grip = S.again), this.mark();
+      else if (--s.grip <= 0) (s.grip = S.again), this.mark();
+    } else if (d > S.free) s.on = false;
   }
 
   /** The rescue (R.rescue), beat by beat. */
@@ -1097,7 +1130,7 @@ export class RoadWalkRoom {
   }
 
   run1View(): Run1 {
-    const me = this.rook().pos, up = this.shades.filter((s) => s.gone < 0);
+    const me = this.rook().pos, up = this.shades.filter((s) => s.gone < 0 && s.out === undefined);
     return {
       // The yard's fire, as the board's brazier: lit, its circle the yard's.
       banks: 1,
@@ -1106,7 +1139,7 @@ export class RoadWalkRoom {
       warmth: Math.ceil(this.warmth * R.warmth),
       of3: R.warmth,
       dark: !this.inLight(me),
-      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
+      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on, ...(s.fade !== undefined ? { fade: Math.min(1, ((this.game.tick - s.fade) * TICK_MS) / 1000 / R.trail.fade) } : {}) })),
       near: Math.min(99, ...up.map((s) => Math.hypot(s.x - me.x, s.y - me.y))),
       ...(this.snuffed ? { snuffed: this.snuffed } : {}),
       ...(this.marked >= 0 ? { marked: this.marked } : {}),

@@ -4,6 +4,7 @@ import { COLD, EGG, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_SHADES, GATE_LIGHT,
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
+import { TICK_MS } from "../src/engine/game.js";
 
 const room = (seed = 3) => {
   const r = new RoadWalkRoom({ every: () => () => {} }, () => seed);
@@ -764,12 +765,44 @@ describe("the trail on the road (rough)", () => {
     expect(inside.length).toBe(3);
   });
 
-  it("the bedrolls' nightshades wait there until he comes near", () => {
+  it("the bedrolls' nightshades never leave them, fade in light without touching him, and come back after the dark", () => {
     const { r, q } = room();
-    const beds = () => q.shades.filter((s) => s.bed);
-    expect(beds().length).toBe(TRAIL_SHADES.length);
-    for (let i = 0; i < 20; i++) r.onTick();
-    expect(beds().length).toBe(TRAIL_SHADES.length);
-    expect(beds().map((s) => [s.x, s.y])).toEqual(TRAIL_SHADES.map(([x, y]) => [x, y]));
+    const Q = q as unknown as { shades: { id: number; x: number; y: number; on: boolean; bed?: boolean; fade?: number; out?: number }[]; waitTill: number; her: { x: number; y: number } };
+    (q.it = null), (Q.waitTill = 1e9), (Q.her = { x: 50, y: 20 });
+    const beds = () => Q.shades.filter((s) => s.bed), at = () => beds().map((s) => [s.x, s.y]);
+    const home = TRAIL_SHADES.map(([x, y]) => [x, y]);
+    expect(beds().length).toBe(3);
+    // He stands a tile from one in the dark, the shard shut: none moves, and the one by him takes from him.
+    const [hx, hy] = TRAIL_SHADES[0]!;
+    q.put(1, [hx - 1, hy]);
+    q.warmth = 1;
+    r.bot = () => ({ shard: false });
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(at()).toEqual(home);
+    expect(beds()[0]!.on).toBe(true);
+    expect(q.warmth).toBeLessThan(1);
+    // The shard opens on them: they fade where they stand, can't touch him meanwhile, and are gone after R.trail.fade s.
+    r.bot = () => ({ shard: true });
+    r.onTick();
+    const fadeTicks = Math.ceil((ROADWALK.trail.fade * 1000) / TICK_MS);
+    for (let i = 1; i < fadeTicks; i++) {
+      expect(beds().every((s) => s.fade !== undefined && !s.on)).toBe(true);
+      expect(r.run1View().shades.find((s) => s.id === beds()[0]!.id)?.fade).toBeGreaterThanOrEqual(i === 1 ? 0 : 0.01);
+      r.onTick();
+    }
+    r.onTick();
+    expect(beds().every((s) => s.out !== undefined)).toBe(true);
+    expect(r.run1View().shades.some((s) => beds().some((b) => b.id === s.id))).toBe(false);
+    expect(at()).toEqual(home);
+    // While the light stays they stay gone; once it has been gone R.trail.back s, they are back on their bedrolls.
+    for (let i = 0; i < 10; i++) r.onTick();
+    expect(beds().every((s) => s.out !== undefined)).toBe(true);
+    r.bot = () => ({ shard: false });
+    const backTicks = Math.ceil((ROADWALK.trail.back * 1000) / TICK_MS);
+    for (let i = 0; i < backTicks; i++) r.onTick();
+    expect(beds().some((s) => s.out !== undefined)).toBe(true);
+    r.onTick();
+    expect(beds().every((s) => s.out === undefined)).toBe(true);
+    expect(at()).toEqual(home);
   });
 });

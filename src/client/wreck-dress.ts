@@ -22,7 +22,8 @@ export const WRECK_LOOK = {
   rook: { power: 2.2, reach: 3.2, color: "#ffd9a8", h: 1.6 },
   /** The brazier's light, its reach a little past the lit circle. */
   fire: { power: 26, beyond: 2.5 },
-  shade: { height: 2.3 },
+  /** `scream`: a bedroll's own fading in light (Ladi, 30 Dec) stretches up by this much and shudders `shake` tiles, `hz` a second (stand-in: no sound yet). */
+  shade: { height: 2.3, scream: 0.45, shake: 0.08, hz: 23 },
   snuff: { color: "#fff1c8", size: 1.1, sec: 0.6 },
   /** A light pushed home brushing a stone: a faint spark on it and a little light on its face, so he learns it is there. */
   brush: { color: "#ffd28a", size: 0.55, opacity: 0.55, h: 0.7, power: 1.6, reach: 2.2, sec: 0.7 },
@@ -61,6 +62,8 @@ export function dressWreck(group: THREE.Group) {
 
 interface ShadeFig {
   root: THREE.Group;
+  /** Its materials and their own opacity, to fade it. */
+  mats?: { m: THREE.Material; o: number }[];
   mixer: THREE.AnimationMixer | null;
   slab: THREE.Mesh | null;
   seen: number;
@@ -149,7 +152,12 @@ export class Run1Fx {
       root.add(slab);
     }
     this.all.add(root);
-    return { root, mixer, slab, seen: 0 };
+    const mats: { m: THREE.Material; o: number }[] = [];
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+      if (m && (o as THREE.Mesh).isMesh) mats.push({ m, o: m.opacity });
+    });
+    return { root, mixer, slab, seen: 0, mats };
   }
 
   step(o: { r: Run1; time: number; half: { w: number; h: number }; rook: THREE.Object3D | null }) {
@@ -177,6 +185,11 @@ export class Run1Fx {
       if (!f) this.figs.set(s.id, (f = this.figure()));
       f.root.visible = true;
       f.root.position.set(W(s.x), 0, Z(s.y));
+      // A bedroll's own in light: it rears up, shudders and thins to nothing over its fade.
+      const k = s.fade ?? 0, S = WRECK_LOOK.shade;
+      if (k > 0) f.root.position.x += Math.sin(time * S.hz * 6.283) * S.shake * (0.4 + k);
+      f.root.scale.set(1 - 0.25 * k, 1 + S.scream * Math.sin(Math.min(1, k * 1.6) * 1.571), 1 - 0.25 * k);
+      for (const q of f.mats ?? []) q.m.opacity = q.o * (1 - k);
       if (o.rook) f.root.rotation.y = Math.atan2(o.rook.position.x - f.root.position.x, o.rook.position.z - f.root.position.z);
       f.mixer?.update(dt * (s.on ? 0.6 : 0.25));
     }
