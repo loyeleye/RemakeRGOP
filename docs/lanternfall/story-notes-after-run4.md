@@ -4536,3 +4536,15 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - Conceded. I reused four boards drawn for a straight line, which gives a town crossed in one sitting with one visit to each place. That is not the open lowgrounds Ladi described and does not make Part 3 the longest part.
 - **Card with Ladi (open):** what the town needs most to feel big enough: districts with their own stories (my pick), more places kept light, the same places much deeper, or none of these. Card id cmsg_01BWDQ3xb4h7PnfuuMr9PskHW34YB48rXQ6ysApGCDFEcZ.
 - `workflow/a1p3-shape-30dec.md`: the shape (two sections, required and optional, the house, the night) stands as "looks fine" [L]; its "places" table is the part judged too small.
+
+## 30 Dec 2026, 2:36 AM PT: the town is districts with their own stories [L, card]
+- **[L, 2:36 AM, picked on a card]** "Districts with their own stories", to the question "Choose what the town needs most to feel big enough". The other options were "More places, kept light", "The same places, much deeper" and "None of these, I'll explain".
+- **The districts as drafted [D], none judged.** Written up in `workflow/a1p3-shape-30dec.md` under "The town, redrawn as districts" and on the Part 3 page.
+  - The Fixer's row (home; the hub, the street, Zohra's stall).
+  - The pickers' quarter: Fen's district, people who pick the wreck field at dusk. My pick for required. Lore used: Fen's home is in another district [L, 9 Dec]; his parents pick the wreck field past the last lamp [bible]; his district is the one drained in Arc 2 [L, 9 Dec].
+  - The hunters' yard: the crew Solenne blinded, the bright leader, his wife and child [L lore, 28 Nov, restated 3 Dec]. Optional.
+  - The fallen: people who fell from the sky and lived, and those who took them in [L lore, 4 Dec]. Optional.
+  - The water side: the porter and his son [the son is Cast, not judged]. Optional, and it has no story yet.
+  - The beacon, outside the wall. My pick for required.
+- **A correction to my earlier draft.** I had put the ward street and the safe-light quarter in the town. On the December boards (`part3-boards/README.md`) both are inside the order's wall, past the small gate run 7 ended at. Rook cannot reach them before the gate, so they belong to section 2.
+- **A new open point [D].** The December fights were all inside the wall. If the town is where the player spends the time, the night may need to come out into it. Not ruled; put to Ladi.
