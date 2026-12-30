@@ -4177,3 +4177,11 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, film thread]** "So we might need a scene specifically for if Rook loses to the offsprings though I'm not sure how that would work story wise. Because losing to the offspring would be less likely for Solenne to save him though I guess it is possible for her to do that. What does the story thread think could happen here?"
 - My answer, all **[D]**: `workflow/loss-to-offspring-29dec.md`. Pick: the offspring eats the shard's light out of his hand, its mirror shows the shard with nobody holding it, and it turns its back on him and walks to the fire. Then a retry. No Solenne. Reserve: the same beat leading into the accepted rescue film. Not advised: a second save, because "I saved you once. There won't be a next time." [L] is already in the yard.
 - Facts gathered from main's `src/engine/offspring.ts` and `wayside.ts`: he is caught only while the shard glows; first catch in the yard is her save, second is a loss card; in run 6 she holds its eye and the round is lost.
+
+### 29 Dec, 6:38 PM PT. Ladi: the change to the night does not fix the plot
+
+- **[L]** "I don't think the change in the night helps the issue I am seeing with the plot."
+- So my proposal of 1:10 PM (he leaves for the lift, the least valued follow, he turns back) is **not accepted**. It changed his motive and left the plot alone.
+- I asked Ladi which issue they mean, naming four: (1) the stake is a child again, after Lumi and Fen, in five of Part 3's seven beats; (2) the night is a rescue at all; (3) the house has taken over a part that is called "the first deal" and should be about Rook and Solenne; (4) nothing about Rook is tested. My guess, said as a guess: 1 and 3.
+- Do not propose another shape until Ladi has answered.
+- A thought kept for later, not sent [D]: Rook the lamplighter, whose work was "Lighting the lamps against it", choosing the quarter's safe-lights over his own way to the lift. The 29 Nov ruling that the lift's foot is shut tight that night stands in its way as written.
