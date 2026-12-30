@@ -4522,3 +4522,10 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, 2:23 AM]** "This is something we can discuss with the gameplay thread."
 - **Withdrawn [mine]:** my reading of the house's "locks and keys" (ranks as locks, Rook as the odd key, the lantern as the first key, rooms opening by brightness). I built it out of one word. The same lesson as before: do not dress up Ladi's plain words. What stands: the town is the open world before the house; the house is a closed space the player has to figure out; how it plays is the gameplay thread's to work out with Ladi.
 - **The page** (https://claude.ai/artifact/LgvdaTgA8xt9TpVHKhAXCf) now opens with "The town, then the house, then the night": what Ladi settled, what was turned down or set aside, what is open, and the two sections as timelines with each beat marked Ladi or Draft. The ranks mix below it is relabelled as the house in detail. Source: `/home/user/lanternfall-pages/part3-options/index.html` in this session's container.
+
+### 30 Dec, 2:30 to 3:00 AM PT. The shape "looks fine" [L]; the town's places drafted
+
+- **[L, this thread, 2:30 AM, after reading the page]** "Okay it looks fine". Read as: the shape on the page is accepted. It does not approve each draft detail.
+- **New file:** `workflow/a1p3-shape-30dec.md` holds the shape as it stands, with every item marked [L], [D] or [G].
+- **The town's places [D]:** each is a stage of the night met first in peace: the beacon (my pick for the one required town quest), the ward street, the safe-lights, and Zohra's stall (thin). Three reuse boards and fights the gameplay and maps threads drafted in early December (`a1p3-run-cards-v5.md` on branch claude/project-thread-ipepw4; `part3-boards/`).
+- The page was updated with the places.
