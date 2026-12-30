@@ -4185,3 +4185,17 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - I asked Ladi which issue they mean, naming four: (1) the stake is a child again, after Lumi and Fen, in five of Part 3's seven beats; (2) the night is a rescue at all; (3) the house has taken over a part that is called "the first deal" and should be about Rook and Solenne; (4) nothing about Rook is tested. My guess, said as a guess: 1 and 3.
 - Do not propose another shape until Ladi has answered.
 - A thought kept for later, not sent [D]: Rook the lamplighter, whose work was "Lighting the lamps against it", choosing the quarter's safe-lights over his own way to the lift. The 29 Nov ruling that the lift's foot is shut tight that night stands in its way as written.
+
+### 29 Dec, 6:51 PM PT. Ladi names the issue: Part 3 reads as filler
+
+- **[L]** "Yes, I think you're on track with 1-4. The issue to me plainly is this part can at best to me seem like just filler. It doesn't progress the main plot that much. There is no immediate hook that ups the stakes here. How does Rook grow here? How is he challenged? If you take this part out of the story, what do you really lose besides just moving the story from A to B. Part 3 has an opportunity to start to build the lowgrounds and again my main worry is the funneling of the player from story beat to story beat."
+- **Ladi's tests for a part, to keep [L]:** Does it move the main plot? Is there an immediate hook that raises the stakes? How does Rook grow, and how is he challenged? What is lost if the part is removed? Does it build the world (here the lowgrounds)? Does it funnel the player from beat to beat?
+- **My audit [D].** Part 3 fails the removal test. Hesta's name, the courier and the order are all in beat 7; beats 1 to 6 walk him there. Rook agrees to a plan, the plan fails, he reacts.
+- **What I argued only Part 3 can do [D, theses for debate, nothing settled].**
+  1. Show where Rook's line is and have him hold it once at a cost, because Arc 2's shape [L] is "He crosses a line nobody made him cross".
+  2. Open the lowgrounds, because Arc 2 ends with the low grounds uniting: jobs and places in the player's order.
+  3. Put the hook at the front: Part 2 ends on "How much?" [L], so the price on him can be live all part, and his own good work raises it.
+  4. Make "the first deal" his: from Salvage, goods, to a party to a deal, choosing the one who says she will leave him over a kind offer. It is the choice he fails in Arc 2 Part 2 ("He takes it and leaves Solenne" [A]).
+  - The ranks and the hiding become things found in the lowgrounds, not a march through a house.
+- **Questions put to Ladi.** What is Rook's line (my lead: a lamplighter taking light from people who need it)? How open should the part be? Can the price be public from the start while Arc 1 still ends on the order [L, 2 Dec]?
+- **State of the Part 3 drafts.** `a1p3-outline-ranks-danger-29dec.md` and the page's top section are now a draft of a shape Ladi has called filler. Do not build on them. The gameplay and maps threads are already holding.
