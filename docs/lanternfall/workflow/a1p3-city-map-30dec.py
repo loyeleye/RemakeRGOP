@@ -267,10 +267,10 @@ CSS = """
 
 SECTION = f"""<!--MAP-->
 <section class="opt" id="map" style="--c:#f6d98a" aria-labelledby="map-h">
-  <div class="opt-head"><span class="num">Map</span><h2 id="map-h">The city, as a basic map</h2><span class="tag pick">For Ladi's feedback · 30 Dec</span></div>
+  <div class="opt-head"><span class="num">Map 1</span><h2 id="map-h">The first map</h2><span class="tag">Ladi found it too small · 30 Dec</span></div>
   <div class="col">
-    <p>This is a first sketch to react to, and it is drawn to scale. The dashed white box is the whole city board that is built and played today. Everything round it is a guess at how far the city could run.</p>
-    <p class="muted">Ladi's read of the six districts in words was "still too small for the city". The map leaves three blocks empty on purpose, so it is easy to say where the city should have more, or that the whole thing should be bigger.</p>
+    <p>Kept for the record. This was the first sketch, and it is drawn to scale. The dashed white box is the whole city board that is built and played today. Everything round it is a guess at how far the city could run.</p>
+    <p class="muted">Ladi's read of it: "The city does feel small size-wise and thin in terms of districts and people." The second map above replaces it.</p>
   </div>
   <input type="checkbox" id="arc2t" class="arc2t" checked><label for="arc2t" class="arc2l">Show where Arc 2's events would fall</label>
   <div class="mapbox">
@@ -331,7 +331,7 @@ if "/* the city map */" in s:
 else:
     assert s.count("</style>") == 1
     s = s.replace("</style>", CSS + "</style>")
-J = "{const a=el('a','',`<span class=\"dot\"></span>The map`);a.href='#map';a.style.setProperty('--c','#f6d98a');jump.appendChild(a);}\n"
+J = "{const a=el('a','',`<span class=\"dot\"></span>The first map`);a.href='#map';a.style.setProperty('--c','#f6d98a');jump.appendChild(a);}\n"
 if "a.href='#map'" not in s:
     k = "{const a=el('a','',`<span class=\"dot\"></span>Part 3 as it stands`)"
     assert s.count(k) == 1
