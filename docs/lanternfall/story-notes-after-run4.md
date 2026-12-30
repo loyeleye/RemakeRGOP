@@ -4331,3 +4331,13 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   - Two things cannot sit in an optional quest: Hesta's name, the courier and the order (Arc 1 ends on the stolen order [L, 2 Dec]); and Rook's line, which every quest must press in a different form.
   - A quest that does not press on Rook, build the lowgrounds or leave something for the night is cut, not made optional.
 - The choice is on a card with Ladi: a few of them (my pick), none, or all in any order.
+
+### 29 Dec, 11:10 PM PT. Part 3: some beats required, some optional [L, direction]
+
+- **[L, this thread, 11:10 PM]** "I think we can do it where some of the storyline beats are required and some are optional and make the final night easier."
+- This replaces my "count, not a list" pick in the entry above. The card was never sent. Ladi's version is better on one point: required beats give Rook and Solenne's arc a fixed place, which a fully free order could not.
+- **My push [D]:** an optional quest should change what the night looks like, with "easier" following from that; a quest that only lowers difficulty is a power-up and fails Ladi's removal test. Each leaves one thing standing that is seen in the night and helps.
+- **My first split [D, not judged]:**
+  - Required: (1) the opening, the price is named; (2) the beat where Rook's line is pressed and he holds it at a cost; (3) the beat with Solenne where the first deal is his; (4) the night, then the order. Beats 2 and 3 in either order.
+  - Optional: the beacon, the wards, a safe-light quarter, the covered-light place, a hiding family, the foot of the lift.
+- **Asked Ladi:** what is Rook's line, the thing he won't do? My lead: a lamplighter taking light from people who need it.
