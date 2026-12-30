@@ -4354,3 +4354,9 @@ From the character dictionary thread; the approved picture wins: the gate one's 
 - **[L, 10:51 PM]** "If we were to be consistent with run 4, eating any wisp would actually recharge its health though... thinking about it now. We could have regular and fire wisps heal for 1 and the way to mitigate that is to pull all those wisps to the brazier so it takes longer to eat them or to have your shard active so you are the brightest thing the offspring sees."
 - **[L, 11:00 PM]** "Okay so that would be 8 + 6 wisps inside the offspring + maybe ~6 wisps laying on the ground of the brazier at the start so 20 total in the round to play with." Ladi also asked how to close a hole: if a full one drinks the fire before it gets the shard, he still has a lit shard and could relight the brazier.
 - The gameplay thread's draft for that hole [D, theirs]: when nothing brighter is left, a covered shard is the brightest thing it can see, so he can't wait the fight out. My check is in the next entry.
+
+### 29 Dec, 11:25 PM PT. My check of "a covered shard is the brightest thing left" [D]
+
+- Sent to the gameplay thread. It does not break the sight rule [L, 4 Dec] on two conditions: it works only at short range (a light under the threshold is seen only where it falls), and it is stated as one rule for the whole game: a covered shard is never fully dark, only dimmer than everything else (as hooded bright children still glow faintly).
+- Risk: the build says "covered, dark" (src/engine/wayside.ts) and runs 4 and 6 teach covering as safe. Asked the gameplay thread to check runs 4 and 6 and the gate offspring on the walk for any moment with nothing else lit. If one exists the rule changes behaviour there and Ladi should see it first.
+- Fallback: Ladi's own narrower wording [L, 11:00 PM, a question]: "If the offspring is full, maybe it should go for the shard even if it is covered?"
