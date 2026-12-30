@@ -4492,3 +4492,15 @@ From the character dictionary thread; the approved picture wins: the gate one's 
   6. The end, fixed: "You left me." "Yes."; Hesta's name; the courier; the order.
 - OPEN with the gameplay thread: the other places; each needs something only Rook can do there.
 - My answer to my own question: the player is told plainly in the opening that such a night could come.
+
+### 30 Dec, 2:17 AM PT. The ranking house is the last required quest before the night [L, direction]
+
+- **[L, this thread, 2:17 AM, answering step 4 of my walk-through]** "4. I think that we can transition to a shorter version of the 3 & 6 at this point. He is taken to a bright ranking house and that is the last \"required\" quest that he has to solve before the Night begins. It can also set up the night."
+- So the ranks and "the danger is real" mix [L, 29 Dec 12:28 PM] comes back as one place: the house inside the wall, after the handover at the gate. It is required, it is the last thing before the night, and it sets the night up. `workflow/a1p3-outline-ranks-danger-29dec.md` is the source for the hall (mixed ages [L], cords, hoods on pegs, Rook under the dimmest), but not for the order of the part.
+- **My short shape, sent [D]:**
+  - The gate is the point of no return; the game says so.
+  - Seen: the hall, rows by brightness, all ages, a small child at the head; cords; hoods and his lantern on pegs by the door; he is unbound (he came willingly [L]).
+  - Believed: they are a danger to their families; the house teaches them to shine; nobody has told them a light can be hidden.
+  - What Rook solves: he sold himself for the lift and the brightest go up first, so by the house's measure he never goes up. His deal is worth nothing there and he must reach the lift his own way. Not a rescue; whether anyone follows is theirs.
+  - Sets up the night three ways: the cause (a ranked person wakes the house, Solenne is cornered, her light); the stakes (the house made its people the brightest in the city and never taught hiding); the tool (the hoods; and the other way, if the player found a hiding family in the lowgrounds).
+- **Asked Ladi:** is reaching the lift the right thing for him to solve in there?
