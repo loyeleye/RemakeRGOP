@@ -39,12 +39,13 @@ export const ROADWALK = {
   /**
    * The dark is cold (Ladi, 28 Dec; it replaces the dark as a wall). Off lit ground his warmth (0 to 1) drains: from full to none
    * in `alone` s by the cold alone (6 s, Ladi's ruling of 30 Dec; it was 12), and each nightshade on him drains it as well, at full in `perShade` s. On lit ground (the yard's
-   * fire, a woken or set-down light) it comes back, empty to full in `warm` s. A warmth meter shows while it isn't full.
+   * fire, a woken light, set down or still being pulled) it comes back, empty to full in `warm` s (3 s, the gameplay thread's draft
+   * of 30 Dec, not ruled; it was 5). A warmth meter shows while it isn't full.
    * Switchable defaults, not yet ruled: `shardWarms`, his open shard's own light warms him (it still fills her meter);
    * `atZero`, what none brings: "rescue" (below; Ladi leaning to it, 28 Dec, not yet ruled over the restart), "catch" (black, and
    * he starts again at the edge of the last site, as a nightshade catch), or "none" (nothing; the meter sits empty).
    */
-  cold: { alone: 6, perShade: 6, warm: 5, shardWarms: true, atZero: "rescue" as "rescue" | "catch" | "none" },
+  cold: { alone: 6, perShade: 6, warm: 3, shardWarms: true, atZero: "rescue" as "rescue" | "catch" | "none" },
   /**
    * The rescue at no warmth, the whole scene every time (Ladi, 28 Dec: whoever plays a second time may be someone else). He goes
    * down on one knee, fist shut, still trying to rise (never out, never carried), and the view narrows (the frost at none). She
