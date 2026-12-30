@@ -39,6 +39,24 @@ The page for Ladi: https://claude.ai/artifact/LgvdaTgA8xt9TpVHKhAXCf
 
 The test for a place, from Ladi's questions: it shows a part of the lowgrounds, leaves something for the night, and is worth meeting on its own. It may show one side of Rook (the lamp trade, the widower, the man who earned everything by work), never the same side twice.
 
+### The town, redrawn as districts [L for the scale, 30 Dec 2:36 AM, card: "Districts with their own stories"; every district below is D]
+Each district has its own people, a story in three steps, and something it leaves for the night.
+
+| District | You see | Who | Its story | In the night |
+|---|---|---|---|---|
+| The Fixer's row (home, built) | The hub, the street outside it, Zohra's stall. The wall and the lift's column from the street's end | The Fixer, his porter, Zohra, Dounia | The place he comes back to; it fills as he gets to know the town [as Part 2, L] | The one door he knows will open |
+| The pickers' quarter. My pick for required | Houses hung under the shelf of a fallen island, racks of things from the wreck field, one lamp at the field's edge | Fen, his mother, their neighbours. Fen's home in another district is [L, 9 Dec] | 1. Doors shut on the stranger's light until Fen speaks for him. 2. He goes out to the field with the pickers and sees what they sell: things that fell from his own sky. 3. He sits at a full table and re-sites their lamps as a lamplighter would | Lit ground that holds, and a street that will follow him. It is also the district drained in Arc 2 [L, 9 Dec] |
+| The hunters' yard. Optional | A yard where the gear for hunting offspring hangs unused | The crew with the bright leader, his wife and child [L lore, 28 Nov / 3 Dec] | 1. They hate her and say what she did. 2. Rook hears the other half from the wife. 3. They have not gone out since; he can go where they can't | People who know how an offspring moves and will draw one off down a street |
+| The fallen. Optional | Under a wreck, a household of people who fell and lived, with those who took them in; island things kept like relics | Several, of all ages [L lore, 4 Dec] | 1. Rook is not the only one. 2. One still says the creed, one curses it. 3. Every one of them has tried the lift and it never took them | They know a way through the wall that isn't the gate |
+| The water side. Optional, thin | The low end of town where the water runs out toward the depths; the funnel far off | The porter and his son of about 17 [Cast, not judged] | Not found yet | The water is a wall an offspring has to go round (they can also walk under it [L, 21 Dec]) |
+| The beacon, outside the wall. My pick for required | As in the first draft above | Only Rook can cross the ring dark | Builds it up | Where they come from, and the only thing that calls them home once her light is shut |
+
+Between the districts [D]: Hob; the far sight of the funnel; the last lamp; a cloaked figure on the wall road; the people at the foot of the wall who say the order will pay.
+
+Correction [mine]: the ward street and the safe-light quarter are inside the order's wall on the December boards, so they are section 2's, not the town's.
+
+Open [D]: whether the night comes out into the town. The December fights were all inside the wall.
+
 ## Section 2: the house and the night
 1. **The way in** [D]. Walked through the bright district; it looks like home; a family hands a child over for the lift, proudly [Bible].
 2. **Ranked** [L the hall and the mix of ages; D the rest]. Rows by brightness, a small child at the head, cords, hoods and his lantern on pegs by the door. He has no glow, so he is placed below the dimmest [D]. He came willingly, so he is unbound.
