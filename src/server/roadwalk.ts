@@ -41,6 +41,18 @@ interface It {
   after: "rook" | "light" | "fire";
   over: boolean;
 }
+/** One of the full meter's offspring (R.herd): its body slot on the page (kept while it lives), what it is after, and its meal so far. */
+interface Hunter {
+  slot: number;
+  x: number;
+  y: number;
+  face: number;
+  after: "rook" | "shard" | "light" | "near" | "leave";
+  /** The light it is eating, and for how long (s). */
+  food: number;
+  eat: number;
+  over: boolean;
+}
 
 /** What the bots see: enough to check that nothing jams. */
 export interface RoadBotView {
@@ -55,6 +67,10 @@ export interface RoadBotView {
   closing: boolean;
   tries: number;
   end: boolean;
+  warmth: number;
+  attention: number;
+  sapped: boolean;
+  herd: XY[];
 }
 
 export class RoadWalkRoom {
@@ -80,6 +96,11 @@ export class RoadWalkRoom {
   /** The rescue at no warmth (R.rescue): when it began, when she reached him, and the beat they came up the road to the cold fire. */
   private rescue: { at: number; met: number; arrive: number; /** The film is up, and the room waits for the page. */ filming: boolean } | null = null;
   private toldFull = false;
+  /** The full meter's offspring (R.herd), the shard's open seconds since it filled, whether the shard is sapped, and her "too much" line waiting for him to be by her. */
+  private herd: Hunter[] = [];
+  private openFull = 0;
+  private sapped = -1;
+  private leaveSaid = false;
   /** The furthest site he has reached: a loss there starts him at its edge. */
   private site = 0;
   /** Her: where she is (a fraction of a tile), the stop she is walking to, and the tick she walks on from the one she is at (-1: walking). */
@@ -134,7 +155,7 @@ export class RoadWalkRoom {
         this.stop = this.clock.every(TICK_MS, () => this.onTick());
         return;
       case "fight":
-        if (msg.shard && this.playing()) this.shard = !this.shard;
+        if (msg.shard && this.playing() && this.sapped < 0) this.shard = !this.shard;
         return;
       case "on": {
         // The rescue's film is over: on to the walk in line. Or it couldn't be shown: the scene plays on the board.
@@ -192,7 +213,8 @@ export class RoadWalkRoom {
     this.it = at ? null : { x: IT_START[0], y: IT_START[1], face: -Math.PI / 2, after: "light", over: true };
     this.shard = R.shard.start > 0;
     // The meter fills once a walk: a restart keeps it (and her lines said) as it was.
-    if (!again) (this.attention = 0), (this.warned = this.toldFull = false);
+    if (!again) (this.attention = 0), (this.warned = this.toldFull = this.leaveSaid = false), (this.openFull = 0), (this.sapped = -1);
+    this.herd = [];
     this.warmth = 1;
     this.shades = [];
     for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
@@ -232,11 +254,13 @@ export class RoadWalkRoom {
     this.wakeAndSleep();
     this.walkHer();
     this.offspring();
+    this.herdStep();
     this.hunt();
     this.site = Math.max(this.site, siteReached(this.rook().pos.y));
     this.chill();
     if (this.warmth <= 0 && R.cold.atZero === "catch") (this.closing = g.tick), (this.rook().action = { kind: "idle" });
-    if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, arrive: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false);
+    if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, arrive: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false), (this.herd = []);
+    if (this.end) this.herd = [];
     const me = this.rook().pos;
     if (Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
     this.broadcast();
@@ -248,7 +272,7 @@ export class RoadWalkRoom {
     if (!this.bot) return;
     const v = this.botView(), a = this.bot(v);
     if (!a) return;
-    if (a.shard !== undefined && a.shard !== this.shard) this.shard = a.shard;
+    if (a.shard !== undefined && a.shard !== this.shard && this.sapped < 0) this.shard = a.shard;
     if (a.pull !== undefined) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull } });
     else if (a.to) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
   }
@@ -267,6 +291,10 @@ export class RoadWalkRoom {
       closing: this.closing >= 0,
       tries: this.tries,
       end: !!this.end,
+      warmth: this.warmth,
+      attention: this.attention,
+      sapped: this.sapped >= 0,
+      herd: this.herd.map((h) => ({ x: h.x, y: h.y })),
     };
   }
 
@@ -338,10 +366,23 @@ export class RoadWalkRoom {
     }
     if (this.attention >= 1 && !this.toldFull) {
       this.toldFull = true;
+      // The full meter brings the offspring out (herdStep); her line waits for him to be by her (leaveLine).
+      if (R.herd.on) return;
       this.lines.push({ who: "Solenne", text: R.attentionLines.full, player: SOLENNE_ID, quiet: true, draft: true });
       // She walks on now: the site's wait is over.
       if (this.waitTill >= 0) this.waitTill = this.game.tick;
     }
+  }
+
+  /** Full (R.herd): once he is by her, she says it to his face, and that ends the stretch: run 5 opens. */
+  private leaveLine() {
+    const H = R.herd, me = this.rook().pos;
+    if (!H.on || !this.toldFull || this.leaveSaid || this.end || Math.hypot(me.x - this.her.x, me.y - this.her.y) > H.ear) return;
+    this.leaveSaid = true;
+    this.lines.push({ who: "Solenne", text: R.attentionLines.full, player: SOLENNE_ID, quiet: true, draft: true });
+    this.end = { at: this.game.tick + Math.ceil((H.hold * 1000) / TICK_MS) - R.beat };
+    this.rook().action = { kind: "idle" };
+    this.herd = [];
   }
 
   private pools(): { x: number; y: number; r: number }[] {
@@ -425,7 +466,8 @@ export class RoadWalkRoom {
   /** He can't walk through it: a step into its body is taken back. */
   private body(before: Pt) {
     const it = this.it, me = this.rook();
-    if (!it || Math.hypot(me.pos.x - it.x, me.pos.y - it.y) > R.it.body) return;
+    const inside = (b: XY | null) => !!b && Math.hypot(me.pos.x - b.x, me.pos.y - b.y) <= R.it.body;
+    if (!inside(it) && !this.herd.some(inside)) return;
     me.pos = before;
     if (me.action.kind === "walk") me.action = { kind: "idle" };
   }
@@ -451,6 +493,8 @@ export class RoadWalkRoom {
     if (d > 0.3) it.face += Math.max(-I.turn, Math.min(I.turn, df));
     // It has him: open, and within its edge and reach.
     if (it.after === "rook" && dm <= I.size / 2 + I.reach) {
+      // It drinks the shard's light (R.herd.sapCatch), or the old catch: black, and again from the edge.
+      if (R.herd.sapCatch) return this.sap();
       this.closing = g.tick;
       this.rook().action = { kind: "idle" };
       return;
@@ -464,6 +508,103 @@ export class RoadWalkRoom {
       // It stays inside the yard's walls.
       it.x = Math.max(YARD.x0 + 3, Math.min(YARD.x1 - 3, nx));
       it.y = Math.max(YARD.y0 + 2.5, Math.min(YARD.y1 - 3, ny));
+    }
+  }
+
+  // ------------------------------------------------------------------ the full meter's offspring
+
+  /** The shard's light drunk: shut for good this stretch, the hint and the greyed button on the page, and they leave. */
+  private sap() {
+    if (this.sapped >= 0) return;
+    this.sapped = this.game.tick;
+    this.shard = false;
+    for (const h of this.herd) (h.after = "leave"), (h.over = false);
+  }
+
+  /** Somewhere for one to walk in from: `enter` tiles off, out of every light, clear of the others. */
+  private placeHunter(): XY | null {
+    const me = this.rook().pos, H = R.herd;
+    // Further off if nowhere that near is dark (by the yard's fire).
+    for (let k = 0; k < 120; k++) {
+      const q = this.field[Math.floor(this.rand() * this.field.length)]!;
+      const d = Math.hypot(q.x - me.x, q.y - me.y);
+      if (d < H.enter[0] || d > H.enter[1] + Math.floor(k / 40) * 3 || this.darkness(q) < 2 || this.inLight(q, 2)) continue;
+      if (this.herd.some((h) => Math.hypot(h.x - q.x, h.y - q.y) < R.it.size)) continue;
+      return { x: q.x, y: q.y };
+    }
+    return null;
+  }
+
+  /** Full (R.herd): they come, one more each `every` s open, up to `most`; each hunts him, or his lights, or the covered shard. */
+  private herdStep() {
+    const H = R.herd, I = R.it, g = this.game, per = TICK_MS / 1000, me = this.rook().pos;
+    if (!H.on) return;
+    this.leaveLine();
+    if (!this.toldFull || this.end) return;
+    if (this.shard) this.openFull += per;
+    const want = this.sapped >= 0 ? 0 : Math.min(H.most, H.first + Math.floor(this.openFull / H.every));
+    while (this.herd.length < want) {
+      const at = this.placeHunter();
+      if (!at) break;
+      const slot = [0, 1, 2, 3, 4, 5, 6, 7].find((n) => !this.herd.some((h) => h.slot === n))!;
+      this.herd.push({ slot, ...at, face: Math.atan2(me.y - at.y, me.x - at.x), after: "near", food: -1, eat: 0, over: false });
+    }
+    for (const h of [...this.herd]) {
+      const dm = Math.hypot(me.x - h.x, me.y - h.y), dark = this.darkness(h) > 1 && !this.inLight(h, 1);
+      // Gone off out of sight: leaving, it is gone; too far behind, another walks in nearer.
+      if (h.after === "leave" ? dm > H.enter[0] && dark : dm > H.far && dark) {
+        const at = h.after === "leave" ? null : this.placeHunter();
+        if (at) Object.assign(h, at, { after: "near", food: -1, eat: 0, over: false });
+        else this.herd = this.herd.filter((o) => o !== h);
+        continue;
+      }
+      let goal: XY = me, speed = dm > H.unseen ? I.fast : I.slow, stopAt = 0;
+      const food = h.after === "leave" || (this.shard && dm <= I.see) ? undefined : this.live().filter((w) => w.holder === null).sort((a, b) => Math.hypot(a.pos.x - h.x, a.pos.y - h.y) - Math.hypot(b.pos.x - h.x, b.pos.y - h.y))[0];
+      if (h.after === "leave") goal = { x: h.x + (h.x - me.x) * 4, y: h.y + (h.y - me.y) * 4 };
+      else if (this.shard && dm <= I.see) (h.after = "rook"), (speed = I.fast);
+      else if (food) (h.after = "light"), (goal = food.pos), (stopAt = 1.2);
+      else h.after = dm <= H.nose ? "shard" : "near";
+      if (h.after !== "light") (h.food = -1), (h.eat = 0);
+      // It has him: the shard's light is drunk.
+      if ((h.after === "rook" || h.after === "shard") && dm <= I.size / 2 + I.reach) {
+        this.sap();
+        return;
+      }
+      const d = Math.hypot(goal.x - h.x, goal.y - h.y);
+      h.over = h.after === "light" && d <= stopAt + 0.2;
+      if (h.over && food) {
+        if (h.food !== food.id) (h.food = food.id), (h.eat = 0);
+        h.eat += per;
+        if (h.eat >= H.eat) {
+          // Eaten: that light is gone for good (it doesn't sleep again, or wake).
+          const r = this.rook();
+          if (r.action.kind === "staff" && r.action.wisp === food.id) r.action = { kind: "idle" };
+          food.target = null;
+          g.away.set(food.id, 1e9);
+          this.sleeping.delete(food.id);
+          (h.food = -1), (h.eat = 0), (h.over = false);
+        }
+      }
+      this.steer(h, goal, speed, stopAt);
+    }
+  }
+
+  /** A step toward `goal`, turned as the yard's; it goes round what it can't cross (the board's hard edges, the others' bodies). */
+  private steer(h: Hunter, goal: XY, speed: number, stopAt: number) {
+    const I = R.it, b = this.game.board, dx = goal.x - h.x, dy = goal.y - h.y, d = Math.hypot(dx, dy);
+    let df = Math.atan2(dy, dx) - h.face;
+    while (df > Math.PI) df -= 2 * Math.PI;
+    while (df < -Math.PI) df += 2 * Math.PI;
+    if (d > 0.3) h.face += Math.max(-I.turn, Math.min(I.turn, df));
+    if (d <= stopAt || Math.abs(df) >= 1.2) return;
+    const k = Math.min(speed, d - stopAt), a0 = Math.atan2(dy, dx);
+    for (const da of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
+      const nx = h.x + Math.cos(a0 + da) * k, ny = h.y + Math.sin(a0 + da) * k, at = pt(Math.round(nx), Math.round(ny));
+      if (at.x < 0 || at.y < 0 || at.x >= b.width || at.y >= b.height || !b.passable(at, Mover.Walker)) continue;
+      if (Math.hypot(nx - MID.x, ny - MID.y) <= 2) continue;
+      if (this.herd.some((o) => o !== h && Math.hypot(o.x - nx, o.y - ny) < I.body * 1.6 && Math.hypot(o.x - nx, o.y - ny) < Math.hypot(o.x - h.x, o.y - h.y))) continue;
+      (h.x = nx), (h.y = ny);
+      return;
     }
   }
 
@@ -619,8 +760,8 @@ export class RoadWalkRoom {
 
   private roadView(): RoadView {
     return {
-      shard: { shown: this.shard },
-      attention: Math.round(this.attention * 100) / 100,
+      shard: { shown: this.shard, ...(this.sapped >= 0 ? { sapped: this.sapped } : {}) },
+      ...(this.toldFull && R.herd.on && R.herd.hideFull ? {} : { attention: Math.round(this.attention * 100) / 100 }),
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
       site: this.site,
@@ -685,6 +826,7 @@ export class RoadWalkRoom {
       gone: [SOLENNE_ID, FEN_ID].filter((id) => !seen(id) && !this.herBy(id)),
       kneel: this.kneeling() ? [ROOK_ID] : [],
       ...(it ? { it: { x: it.x, y: it.y, face: it.face, size: R.it.size, ...(it.over ? { eating: true as const } : {}) } } : {}),
+      ...(R.herd.on ? { herdOf: R.herd.most, herd: this.herd.map((h) => ({ slot: h.slot, x: h.x, y: h.y, face: h.face, size: R.it.size, ...(h.over ? { eating: true as const } : {}) })) } : {}),
     };
   }
 
@@ -729,6 +871,6 @@ export class RoadWalkRoom {
 
   /** For tests: the state as it stands. */
   get state() {
-    return { tick: this.game.tick, site: this.site, tries: this.tries, end: this.end, it: this.it, her: { ...this.her }, leg: this.leg, waiting: this.waitTill >= 0, sleeping: this.sleeping.size, warmth: this.warmth, closing: this.closing, rescue: this.rescue ? { ...this.rescue } : null };
+    return { tick: this.game.tick, site: this.site, tries: this.tries, end: this.end, it: this.it, her: { ...this.her }, leg: this.leg, waiting: this.waitTill >= 0, sleeping: this.sleeping.size, warmth: this.warmth, closing: this.closing, rescue: this.rescue ? { ...this.rescue } : null, herd: this.herd.map((h) => ({ ...h })), sapped: this.sapped >= 0, toldFull: this.toldFull, leaveSaid: this.leaveSaid };
   }
 }

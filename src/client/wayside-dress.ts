@@ -113,13 +113,16 @@ const IT_SNAP = 4;
 /** Run 6, the catch: the gaze's cone flares and burns out over `sec` seconds; its colour, its opacity at the start, how much harder than a full look the lens bends, and its glow. */
 const CONE_HIT = { sec: 0.9, color: "#fff6d8", opacity: 0.85, bend: 2.2, glow: 1.6 };
 
+/** An offspring's body on the board: its model, clips, and where it was drawn from and to. */
+type Body = { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean; leapT0: number };
+
 export class WaysideFx {
   readonly all = new THREE.Group();
   private mat: THREE.ShaderMaterial;
   private lights = DUSK_LIGHTS;
   private zones = DUSK_ZONES;
   /** Run 6: the offspring (the fight's model from the yard's pack, or a placeholder until it is in), and the clip it plays. */
-  private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean; leapT0: number } | null = null;
+  private it: Body | null = null;
   private last = 0;
   /** Run 6, v5: a burst of her sunlight where his strike tore its back. */
   private tear: THREE.Sprite | null = null;
@@ -190,7 +193,12 @@ export class WaysideFx {
       return;
     }
     if (!this.it) this.it = this.makeIt(f.size);
-    const it = this.it, W = (x: number) => x + 0.5 - o.half.w, Z = (y: number) => y + 0.5 - o.half.h;
+    this.moveBody(this.it, f, o, dt);
+  }
+
+  /** One offspring's body: from where it was drawn to where it is now over the tick, turned the way it goes, its clip. */
+  private moveBody(it: Body, f: NonNullable<Wayside["it"]>, o: { w: Wayside; half: { w: number; h: number }; t: number; time: number; tick: number }, dt: number) {
+    const W = (x: number) => x + 0.5 - o.half.w, Z = (y: number) => y + 0.5 - o.half.h;
     if (o.tick !== it.seen) {
       // A new round, a gap in the ticks, or a place too far to have walked to in one tick (and no leap): it is simply
       // there (Ladi, 1 Dec: at run 6's start it was flung in from the top left).
@@ -328,7 +336,26 @@ export class WaysideFx {
     lm.emissiveIntensity = W.shimmer * k;
   }
 
-  private makeIt(size: number) {
+  /** The open walk's full meter: its offspring's bodies, all made at the start (`herdOf`) and reused, so none is built mid-walk. */
+  private herd: Body[] = [];
+  private herdLast = 0;
+  private stepHerd(list: readonly { slot: number; x: number; y: number; face: number; size: number; eating?: true }[], of: number, o: { half: { w: number; h: number }; t: number; time: number; tick: number }) {
+    const dt = Math.min(0.1, Math.max(0, o.time - this.herdLast));
+    this.herdLast = o.time;
+    const size = list[0]?.size ?? 5;
+    while (this.herd.length < of) {
+      const b = this.makeIt(size);
+      b.root.visible = false;
+      this.herd.push(b);
+    }
+    this.herd.forEach((b, i) => {
+      const f = list.find((h) => h.slot === i);
+      if (!f) return void ((b.root.visible = false), (b.seen = -1));
+      this.moveBody(b, { ...f, after: null } as NonNullable<Wayside["it"]>, { w: { it: f } as unknown as Wayside, ...o }, dt);
+    });
+  }
+
+  private makeIt(size: number): Body {
     const root = new THREE.Group();
     // Until the model is in: a dark, low body with one pale eye on its front edge.
     const body = new THREE.Mesh(new THREE.BoxGeometry(size * 0.9, 1.1, size * 0.9), new THREE.MeshStandardMaterial({ color: "#14121a", roughness: 0.9 }));
@@ -362,7 +389,7 @@ export class WaysideFx {
    * StoryView.dusk (the border run, the wreck city): dark over everything but these pools (board tiles; the board's
    * half-size puts them in the world). Nothing else of the wayside fires is drawn.
    */
-  stepPools(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }, it?: { it: NonNullable<Wayside["it"]>; t: number; time: number; tick: number }) {
+  stepPools(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }, it?: { it: NonNullable<Wayside["it"]>; t: number; time: number; tick: number }, herd?: { list: readonly { slot: number; x: number; y: number; face: number; size: number; eating?: true }[]; of: number; t: number; time: number; tick: number }) {
     const u = this.mat.uniforms;
     u.uHalf!.value = -99;
     u.uZoneMode!.value = 0;
@@ -374,6 +401,8 @@ export class WaysideFx {
     // The open walk's yard: an offspring on the dark board, drawn as run 6's.
     if (it) this.stepIt({ w: { it: it.it } as Wayside, half, t: it.t, time: it.time, tick: it.tick });
     else if (this.it) this.it.root.visible = false;
+    if (herd) this.stepHerd(herd.list, herd.of, { half, t: herd.t, time: herd.time, tick: herd.tick });
+    else for (const b of this.herd) (b.root.visible = false), (b.seen = -1);
     if (this.cone) this.cone.mesh.visible = this.cone.lens.visible = false;
     if (this.tear) this.tear.visible = false;
   }

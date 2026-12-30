@@ -81,6 +81,26 @@ export const ROADWALK = {
    * turn for the first; at the second she walks at once, and the boy goes with her.
    */
   attentionLines: { warn: "Keep that open and the two at the yard will come for it.", full: "One of them has turned. We're leaving." },
+  /**
+   * The full meter (Ladi, 30 Dec): it brings offspring out of the dark, `first` at once and one more for every `every` s the shard
+   * stays open after, up to `most`. They walk in from `enter` tiles off, out of every light (never seen to appear), and one more
+   * than `far` tiles from him, out of the light, is taken off and another walks in nearer (as the nightshades). Shard open within
+   * `see`, they turn on him (`fast`); shut, they hunt the lights he has woken, nearest first, and eat each in `eat` s (his lit path
+   * eaten, Ladi: "adds to the horror"); with none left they come on (`slow`) and within `nose` the covered shard is the brightest
+   * thing they can find (Ladi, 29 Dec 11:25 PM). One that reaches him (its edge and `reach`) drinks the shard's light: `sap`.
+   * Their size, speeds, turn and body are the yard's (`it`). `enter` is past the view's corner (22 tiles across its short side, a
+   * phone held either way), so further than `unseen` tiles off they close at the `fast` pace, where he can't see them do it.
+   * The gameplay thread's readings, not yet ruled, each a switch: `sapCatch`, the yard's offspring saps the shard too, in place of
+   * the black and the restart; sapped, they leave (and none comes again); `hideFull`, the meter goes once it is full (Ladi, 29 Dec:
+   * the bar goes once the offspring it warned of are out); `ear`, her "too much" line is said once he is within this many tiles of
+   * her, and that ends the stretch: run 5 opens (`hold` s after it). `on: false` puts back the old full (she says it and walks on).
+   */
+  herd: { on: true, first: 1, every: 3, most: 5, enter: [22, 26] as const, far: 30, unseen: 14, eat: 2, nose: 6, sapCatch: true, hideFull: true, ear: 6, hold: 3 },
+  /**
+   * The sapped shard: empty for the rest of the stretch (run 5's room gives it back, nothing said). `hint`: Ladi's words (30 Dec),
+   * both sentences everywhere. `button`: the story thread's draft for the greyed button, not yet judged.
+   */
+  sap: { hint: "The offspring drank the shard's light. Get to another light source quickly.", button: "The shard is empty." },
 };
 
 /** The road's middle column and its half-width. */

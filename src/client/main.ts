@@ -2111,6 +2111,24 @@ let waysideHeard = -1;
 let waysideGather = -1;
 let waysideLeap = -1;
 let waysideEating = false;
+/** The open walk's full meter (R.herd): the nearest one or two eating are heard; the shard drunk is run 4's catch, a flash and a jolt, and the hint. */
+let roadSapped = -1, roadEating = 0;
+function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, dusk: NonNullable<RoomView["story"]>["dusk"]) {
+  const sap = w.shard.sapped ?? -1;
+  if (sap !== roadSapped) {
+    roadSapped = sap;
+    if (sap >= 0) {
+      fightSounds(["catch"]);
+      for (const [el, cls] of [[$("flash"), "hit"], [$("board"), "jolt"]] as const) (el.classList.remove("go", cls), void el.offsetWidth, el.classList.add(cls));
+      showHint("sapped", ROADWALK.sap.hint, $("shard"), true);
+    }
+  }
+  const mine = snap?.players.find((p) => p.id === me);
+  const near = (dusk?.herd ?? []).filter((h) => h.eating && (!mine || Math.hypot(h.x - mine.x, h.y - mine.y) <= 16)).length;
+  if (near > roadEating) fightSounds(["eat"]);
+  roadEating = Math.min(2, near);
+}
+
 function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>) {
   if (w.heard && w.heard.tick !== waysideHeard) (waysideHeard = w.heard.tick), playFightSound("wake");
   if (!w.heard) waysideHeard = -1;
@@ -2266,7 +2284,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (!st.camp?.day) lapseHeard = false;
   runTuneTick(st);
   // The open walk's rescue film, while the room waits for it.
-  if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined);
+  if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined), roadHerd(st.roadwalk, st.dusk);
   // The hub's first night: her hand, filmed, while the room waits for it.
   else if (st.hub) campFilm(st.hub.film);
   if (st.dying) dyingSound(st.dying, s);
@@ -3015,7 +3033,10 @@ function renderPad(s: GameSnapshot | null) {
     $("shard").classList.toggle("meter", fill !== undefined);
     $("shard").classList.toggle("low", low);
     if (fill !== undefined) $("shard").style.setProperty("--fill", `${Math.round(fill * 100)}%`);
-    const label = city9Key(room?.story?.city, sh.shown) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") ? "" : "Space";
+    // The open walk: an offspring drank it (R.herd), and it is greyed out for the rest of the stretch.
+    const empty = room?.story?.roadwalk?.shard.sapped !== undefined;
+    $("shard").classList.toggle("empty", empty);
+    const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
     if ($("shard").dataset.label !== label + key) {
       $("shard").dataset.label = label + key;
       $("shard").innerHTML = key ? `${label}<small class="key">${key}</small>` : label;
@@ -4595,6 +4616,7 @@ let shardNudge = 0;
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
   if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.roadwalk)) return;
+  if (room.story?.roadwalk?.shard.sapped !== undefined) return;
   link?.send({ t: "fight", shard: true });
 }
 $("shard").onclick = shardToggle;
@@ -7451,7 +7473,7 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
 // ------------------------------------------------------------------ control hints
 // One line of help at a time, with the button it is about pulsing. Play never stops for one.
 
-type HintId = "focus" | "run" | "walking" | "rescue" | "fight" | "lantern";
+type HintId = "focus" | "run" | "walking" | "rescue" | "fight" | "lantern" | "sapped";
 /** Run 9: the beam hint has been shown this visit to the run (once, while the lantern is first open and nothing is banked). */
 let lanternHinted = false;
 let hintUp: { id: HintId; until: number; btn: HTMLElement | null } | null = null;

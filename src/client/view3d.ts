@@ -11023,7 +11023,7 @@ export class World {
     if (dk && !wy) {
       // (The border road's own materials take the dark, so the flat plane is not drawn there.)
       if (!this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === BORDER.shrine)), this.scene.add(this.waysideFx.all);
-      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 }, dk.it ? { it: { ...dk.it, after: null }, t: st.t, time, tick: st.snap.tick } : undefined);
+      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 }, dk.it ? { it: { ...dk.it, after: null }, t: st.t, time, tick: st.snap.tick } : undefined, dk.herdOf ? { list: dk.herd ?? [], of: dk.herdOf, t: st.t, time, tick: st.snap.tick } : undefined);
       this.hemi.intensity = this.dayLight.hemi * (dk.sky ?? 0.5);
       this.sun.intensity = this.dayLight.sun * (dk.sky ?? 0.5) * 0.6;
     }

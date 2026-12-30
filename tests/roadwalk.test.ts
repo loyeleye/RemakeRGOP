@@ -15,6 +15,8 @@ const room = (seed = 3) => {
  * light toward the fire, then goes round it by the west and out the gate; on the road, the shard open, it walks stop to stop.
  */
 function standIn(): (v: RoadBotView) => { to?: { x: number; y: number }; pull?: number; shard?: boolean } | null {
+  // On the road the shard stays shut, open only to warm him, and never so long the meter fills (R.herd).
+  let warming = false;
   // The yard: stand off the gate's light to the south-east and pull it; the offspring follows it off the gate; round it by the south and west, and out.
   const way = [{ x: 17, y: 68 }, { x: 17, y: 62 }, { x: 20, y: YARD.y0 - 2 }];
   let step = 0, k = 0;
@@ -39,7 +41,8 @@ function standIn(): (v: RoadBotView) => { to?: { x: number; y: number }; pull?: 
       return { to: way[k]!, shard: k === way.length - 1 && v.rook.y <= 61 };
     }
     const next = SITES.find((s) => s.stop[1] < v.rook.y - 1);
-    return { to: next ? { x: next.stop[0], y: next.stop[1] } : { x: COLD.at[0], y: COLD.at[1] + 3 }, shard: true };
+    warming = v.attention < 0.85 && (v.warmth < 0.45 || (warming && v.warmth < 0.95));
+    return { to: next ? { x: next.stop[0], y: next.stop[1] } : { x: COLD.at[0], y: COLD.at[1] + 3 }, shard: warming };
   };
 }
 
@@ -68,11 +71,28 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.state.end).toBeNull();
   });
 
-  it("opening the shard by the offspring turns it on him, and it has him", () => {
+  it("opening the shard by the offspring turns it on him, and it drinks the shard's light: greyed for the rest of the stretch", () => {
     const r = room();
     r.bot = (v) => (v.rook.y > 67 ? { to: { x: 20, y: 67 }, shard: false } : { shard: true });
-    for (let i = 0; i < 120 && r.state.closing < 0; i++) r.onTick();
-    expect(r.state.closing).toBeGreaterThanOrEqual(0);
+    for (let i = 0; i < 120 && !r.state.sapped; i++) r.onTick();
+    expect(r.state.sapped).toBe(true);
+    expect(r.state.closing).toBe(-1);
+    expect(r.storyView().roadwalk!.shard).toMatchObject({ shown: false, sapped: expect.any(Number) });
+    // It can't be opened again, by the button or otherwise.
+    r.connect(() => {}).message(JSON.stringify({ t: "fight", shard: true }));
+    r.onTick();
+    expect(r.storyView().roadwalk!.shard.shown).toBe(false);
+    // The old catch, with the switch off: black, and again from the edge.
+    const H = ROADWALK.herd as { sapCatch: boolean };
+    H.sapCatch = false;
+    try {
+      const q = room();
+      q.bot = (v) => (v.rook.y > 67 ? { to: { x: 20, y: 67 }, shard: false } : { shard: true });
+      for (let i = 0; i < 120 && q.state.closing < 0; i++) q.onTick();
+      expect(q.state.closing).toBeGreaterThanOrEqual(0);
+    } finally {
+      H.sapCatch = true;
+    }
   });
 
   it("the stand-in gets out of the yard and down the road to the cold fire without jamming, on several seeds", () => {
@@ -128,20 +148,56 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < 3; i++) r.onTick();
     expect(r.storyView().roadwalk!.attention).toBeLessThan(at);
     r.bot = () => ({ shard: true });
-    const leg = r.state.leg;
-    for (let i = 0; i < ticks(R.fill) + 2 && !said.includes(ROADWALK.attentionLines.full); i++) r.onTick();
-    expect(said).toContain(ROADWALK.attentionLines.full);
+    for (let i = 0; i < ticks(R.fill) + 2 && !r.state.toldFull; i++) r.onTick();
+    // Full (R.herd): the bar goes, one offspring walks in out of the dark, and her line waits until he is by her.
+    expect(r.state.toldFull).toBe(true);
+    expect(r.storyView().roadwalk!.attention).toBeUndefined();
     r.onTick();
-    expect(r.state.leg).toBe(leg + 1);
-    expect(r.state.waiting).toBe(false);
-    // Full once, it stays full: shut, it doesn't drain, and her lines don't come again.
-    r.bot = () => ({ shard: false });
-    for (let i = 0; i < 60; i++) r.onTick();
-    expect(r.storyView().roadwalk!.attention).toBe(1);
-    r.bot = () => ({ shard: true });
-    for (let i = 0; i < 60; i++) r.onTick();
-    expect(said.filter((t) => t === ROADWALK.attentionLines.full)).toHaveLength(1);
+    expect(r.state.herd).toHaveLength(1);
+    const me = r.botView().rook, h0 = r.state.herd[0]!;
+    expect(Math.hypot(h0.x - me.x, h0.y - me.y)).toBeGreaterThanOrEqual(ROADWALK.herd.enter[0] - 1);
+    expect(said).not.toContain(ROADWALK.attentionLines.full);
+    // One more for each 3 s it stays open.
+    for (let i = 0; i < ticks(ROADWALK.herd.every) + 1; i++) r.onTick();
+    expect(r.state.herd.length).toBe(2);
     expect(said.filter((t) => t === ROADWALK.attentionLines.warn)).toHaveLength(1);
+  });
+
+  it("full: shut, they eat the lights he has woken; open, one that reaches him drinks the shard; sapped, they leave", () => {
+    const r = room();
+    (r as unknown as { it: null }).it = null;
+    const st = r as unknown as { attention: number; toldFull: boolean };
+    (st.attention = 1), (st.toldFull = true);
+    // Shut, in the yard by the gate's light: they come for the light, and eat it.
+    r.bot = () => ({ shard: false });
+    const lit = () => r.botView().gateLight;
+    for (let i = 0; i < 400 && lit(); i++) r.onTick();
+    expect(lit()).toBeNull();
+    // Open: they turn on him, and the first to reach him drinks the shard's light.
+    r.bot = () => ({ shard: true });
+    for (let i = 0; i < 400 && !r.state.sapped; i++) r.onTick();
+    expect(r.state.sapped).toBe(true);
+    expect(r.state.herd.every((h) => h.after === "leave")).toBe(true);
+    for (let i = 0; i < 200 && r.state.herd.length; i++) r.onTick();
+    expect(r.state.herd).toHaveLength(0);
+    // None comes again.
+    for (let i = 0; i < 30; i++) r.onTick();
+    expect(r.state.herd).toHaveLength(0);
+  });
+
+  it("full: once he is by her she says it to his face, and that ends the stretch", () => {
+    const said: string[] = [];
+    const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
+    r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
+    (r as unknown as { it: null }).it = null;
+    const st = r as unknown as { attention: number; toldFull: boolean };
+    (st.attention = 1), (st.toldFull = true);
+    r.bot = (v) => ({ to: { x: Math.round(v.her.x), y: Math.round(v.her.y) + 2 }, shard: false });
+    for (let i = 0; i < 300 && !r.state.end; i++) r.onTick();
+    expect(said.filter((t) => t === ROADWALK.attentionLines.full)).toHaveLength(1);
+    expect(r.state.end).not.toBeNull();
+    for (let i = 0; i < 20 && !r.state.end?.done; i++) r.onTick();
+    expect(r.state.end?.done).toBe(true);
   });
 
   it("the walk's edges are physical: he walks off the causeway into the dark, as far as the board's own edge", () => {
@@ -158,7 +214,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < 9; i++) r.onTick();
     (r as unknown as { it: null }).it = null;
     r.bot = (v) => (v.rook.y > 52 ? { to: { x: 20, y: 52 }, shard: true } : { shard: true });
-    for (let i = 0; i < 40; i++) r.onTick();
+    for (let i = 0; i < 40; i++) r.onTick(), ((r as unknown as { attention: number }).attention = 0);
     expect(r.storyView().roadwalk!.warmth).toBe(1);
     r.bot = () => ({ shard: false });
     for (let i = 0; i < 4; i++) r.onTick();
