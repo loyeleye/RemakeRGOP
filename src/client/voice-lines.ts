@@ -630,6 +630,7 @@ export const VOICE_LINES: Record<string, string> = {
   "Outrider|Eat. Nobody down here eats alone twice.": "pack:music/p2-outrider-voice.pack.json#outrider-eat",
   "Outrider|Can a man buy a place on it, friend? He cannot. I asked what it would cost and they laughed, and I've a good face for asking.": "pack:music/p2-outrider-voice.pack.json#outrider-buy-a-place",
   "Outrider|A week that's been cold. They come closer every night.": "pack:music/p2-outrider-voice.pack.json#outrider-week-cold",
+  "Outrider|One fire, friend. You've the hands for it. Then you sleep warm.": "pack:music/p2-outrider-voice.pack.json#outrider-one-fire",
   "Outrider|Oh, that's lovely. Do that again.": "pack:music/p2-outrider-voice.pack.json#outrider-lovely",
   "Outrider|A week, and we never got it warmer than this. The rest is on you, friend.": "pack:music/p2-outrider-voice.pack.json#outrider-a-week-never-warmer",
   "Outrider|Go on, friend. Finish it.": "pack:music/p2-outrider-voice.pack.json#outrider-finish-it",
