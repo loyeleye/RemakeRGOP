@@ -26,7 +26,7 @@ await build({
   bundle: true,
   format: "esm",
   target: "es2022",
-  minify: true,
+  minify: process.env.NOMIN ? false : true,
   sourcemap: true,
   outfile: join(dist, "app.js"),
   define: {

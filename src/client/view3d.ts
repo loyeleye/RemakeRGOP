@@ -2,6 +2,7 @@
 // fire and the wisps' own glow. Three.js with bloom. Game state comes in as snapshots; this
 // file only draws them.
 
+import { lowgroundsBlocks } from "./lowgrounds-dress.js";
 import { VALLEY_REACH, makeValley } from "./valley.js";
 import { SluiceView, meadow, sluiceDrawBoard, sluiceWater } from "./sluiceView.js";
 import { PutOut, PUT_OUT_LOOK } from "./putOutFx";
@@ -7843,6 +7844,8 @@ export class World {
     }
     // The day walk (Part 2, between runs 5 and 6): its land, road, wrecks and houses are walk-ground.ts's.
     if (shrine.id.startsWith("daywalk-") || shrine.id === HUB.shrine) island.visible = floor.visible = false;
+    // Part 3's lowgrounds city (the rough walk): its blocks, one instanced mesh (lowgrounds-dress.ts); no island under it.
+    if (shrine.id.startsWith("lowgrounds@")) (island.visible = false), g.add(lowgroundsBlocks(b, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), duskify));
     // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
     this.cityFx = null;
     if (shrine.id === CITY.shrine) {
@@ -8503,6 +8506,7 @@ export class World {
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
         if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue;
+        if (t === Tile.Wall && shrine.id.startsWith("lowgrounds@")) continue; // Part 3's rough city: lowgrounds-dress.ts
         if (t === Tile.Wall && shrine.id.startsWith("daywalk-")) continue; // the wrecks: walk-ground.ts // the waystation's wall, the rubble and the milestone: wayside-ground.ts
         if ((t === Tile.Wall || t === Tile.Rock) && shrine.id === BORDER.shrine) continue; // the posts, the rubble and the ruin stubs: border-dress.ts
         // The fort draws every tile itself (bastion.ts).
