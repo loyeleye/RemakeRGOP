@@ -674,9 +674,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 | Lumi is alive | Hesta, Corvin | the courier, end of Arc 1 Part 3; shown in Arc 3 | any hint in Arc 1 Part 2 |
 | The Fixer rewinds with her light | the Fixer | Arc 4 | a wink, a sly aside; only his use of Rook's name, and his skiff answer at the hub, which "can be read as a tell to the astute audience member" [L, 5 Dec] |
 | Hesta pushed Solenne and harvests Offerings | Hesta, Solenne | Arc 3 | destiny talk or sadism from Hesta |
-| The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D] |
+| The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D]; in Part 3 the one thing from his sky on the wreck field is not a brazier and has no marks to read [D, 30 Dec] |
 | The ranking house is there to protect the lift | the order's main unit [D]; not the three on the roof [L] | Arc 2 [L, 30 Dec] | any line or thought in Arc 1 that says so; Rook only sees one thing that doesn't fit |
-| There is a better way than the house (a light can be taught to hide) | the hiding families, Fen | Arc 2 [L, 30 Dec] | anything in Arc 1 that shows hiding a light working |
+| There is a better way than the house (a light can be taught to hide) | the hiding families, Fen | Arc 2 [L, 30 Dec] | anything in Arc 1 that shows hiding a light working; the hunters' leader is hooded and unfound [L] only because his yard is beside the house, where any leak is lost in its glow [D mend, 30 Dec] |
 
 ## World facts the lines must respect (started 2 Dec)
 - **Tone rule: no bagged or hooded captives [L, 26 Dec 10:52 PM].** "That's a bit too dark and not what we're going for in this game. It's in the same vein as burning Fen." No one is shown with a bag or hood forced over their head as a captive. The end-credits hostage (Solenne's daughter) is held with her face uncovered and can see Rook coming. Same family as Fen's "No burn scars, ever" [L]. Hoods people choose to wear (Solenne, Fen, Lumi on the team) are not affected.
