@@ -226,7 +226,7 @@ export const RUN6 = {
   under: 1,
   strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 1, again: 6, far: 9, away: 4, wide: 0.5, wideTicks: 2 },
   /**
-   * `?r6=pull`, off by default (the rework: Ladi picked "Pull the light out while it eats", 31 Dec 9:27 AM; the gameplay thread
+   * The fight (Ladi, 31 Dec 11:16 AM: "just replace the old version, no need for a switch"; `on: 0` is the old fight, kept only for its tests). The rework: Ladi picked "Pull the light out while it eats", 31 Dec 9:27 AM; the gameplay thread
    * settled the rules at 9:45 AM, every number its draft). It comes in carrying `carry` lights. The strike is opening the shard
    * in its back half (`behind` degrees or more round from its face) within `reach` of its back edge while it eats: its meal
    * breaks and it turns on him as an open shard does, and run 4's loose wound is open. A tap on its back in `reach` pulls
@@ -242,7 +242,7 @@ export const RUN6 = {
    * `turn`: its turn (degrees a tick) with the wound open, as it turns on him. At its usual 45 (offspring.turn) its eye caught
    * every stand-in before a second pull (31 Dec), so 20 here, my stand-in for the gameplay thread's call.
    */
-  pull: { on: 0, carry: 5, behind: 90, reach: 8.5, pull: 2, tears: 3, away: 18, start: 0.9, step: 0.05, cap: 0.95, turn: 20, loose: 0, draw: 6 },
+  pull: { on: 1, carry: 5, behind: 90, reach: 8.5, pull: 2, tears: 3, away: 18, start: 0.9, step: 0.05, cap: 0.95, turn: 20, loose: 0, draw: 6 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
