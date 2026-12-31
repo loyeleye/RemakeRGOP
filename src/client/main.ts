@@ -853,7 +853,7 @@ function edgeHud(c: NonNullable<RoomView["story"]>["edge"] | undefined) {
     };
   }
   const n = (i: number) => ["first", "second", "third", "fourth", "fifth", "sixth"][i] ?? `${i + 1}th`;
-  const line = c.lost ? "Two missed. The watchman takes the stretch back." : c.end ? (c.missed ? "Round done, one lamp missed. The edge watch counts as helped." : "Round done, none missed. The edge watch counts as helped.") : c.note ?? `Keep each lamp between its two marks. Missed: ${c.missed} (one is allowed).`;
+  const line = c.lost ? (c.note ?? "Two missed. The watchman takes the stretch back.") : c.end ? (c.missed ? "Round done, one lamp missed. The edge watch counts as helped." : "Round done, none missed. The edge watch counts as helped.") : c.note ?? `Keep each lamp between its two marks. Missed: ${c.missed} (one is allowed).`;
   const warns = c.lamps.map((l, i) => (l.state === "low" ? `The watchman calls out the ${n(i)} lamp: it's sinking too low.` : l.state === "over" ? `The ${n(i)} lamp is too high: something out there has turned toward it.` : "")).filter(Boolean);
   const set = (sel: string, html: string) => {
     const e = el!.querySelector<HTMLElement>(sel)!;
@@ -5494,7 +5494,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
-  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen)) shardToggle();
+  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) shardToggle();
   else if (room.story?.city?.lantern && (k === "a" || k === "d" || k === "e")) link?.send({ t: "aim", turn: k === "a" ? -1 : 1 });
   else if (room.story?.city?.lantern && e.shiftKey && k.startsWith("arrow")) link?.send({ t: "aim", x: k === "arrowleft" ? -1 : k === "arrowright" ? 1 : 0, y: k === "arrowup" ? -1 : k === "arrowdown" ? 1 : 0 });
   else if (k === "q") act({ toggleMode: true });
