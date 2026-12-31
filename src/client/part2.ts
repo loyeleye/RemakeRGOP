@@ -11,6 +11,7 @@
 import { OFFSPRING } from "../engine/offspring.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
+import type { StoryView } from "../engine/protocol.js";
 import type { Held, Piece } from "./part1.js";
 import type { FbSound } from "./fb-sfx.js";
 
@@ -755,4 +756,17 @@ export function savePlace2(i: number) {
   } catch {
     /* storage blocked: the place lasts this page only */
   }
+}
+
+/**
+ * Part 2: the name shown for her and the boy. She is "???" and he is "The boy" until Fen says both at camp 2, after run 6
+ * (Ladi, 2 and 3 Dec). Undefined for anyone else, and once the names are out. Every caption and every tag asks here.
+ * `unsaid`: the part is being played through and has not reached camp 2, whatever the room.
+ */
+export function unsaidName(who: string, st: Partial<Pick<StoryView, "wayside" | "fight" | "daywalk" | "roadwalk">> | null | undefined, unsaid: boolean): string | undefined {
+  if (who !== "Solenne" && who !== "Fen") return undefined;
+  const her = who === "Solenne", hidden = her ? "???" : "The boy";
+  // Runs 5 and 6 with their camps: each name shows from the line that says it.
+  if (st?.wayside) return (her ? st.wayside.camp?.her : st.wayside.camp?.fen) ? undefined : hidden;
+  return unsaid || st?.daywalk || st?.roadwalk || (her && st?.fight) ? hidden : undefined;
 }
