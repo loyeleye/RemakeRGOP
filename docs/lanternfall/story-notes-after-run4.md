@@ -5098,3 +5098,13 @@ All six of my points are in its two night briefs, marked as mine. Not ruled by L
 - Asked of the gameplay thread: what the fight can carry out of (a) she holds wherever her light is, (b) the tap reads as him showing the shard at a place and she goes where it shows, (c) she picks her own spot and "his call" is only when the lure is sprung.
 - Still open as well: whether she shuts his lantern with one finger after the fight.
 - A lesson for me: when a ruling removes the reason for a beat, check what else stood on that reason.
+
+## 31 Dec 2026, 12:16 AM PT: what the street fight can carry [G], and the card to Ladi
+
+The gameplay thread's answer, all its draft. The fight can carry all three.
+- **(a) She holds where her light is.** Cheapest, and its pick. He already brings the offspring to her spot himself, so the tap only ever named a place he was about to stand. She keeps a few steps from the lantern all fight, and the hold starts where he shuts it with the offspring turned on him. No new input. Costs: she is beside him throughout, which has to be judged against "never reads as care for Rook"; the ward's drawn cone has to carry "not here" alone; the build's proofs get run again. He should not set the lantern down, because his pull goes with it and that is how he clears nightshades off his people.
+- **(b) The tap stays and is called showing the shard.** Costs nothing and does not answer Ladi: a shard can't show at a place he isn't standing, and on screen it is still him pointing and her going.
+- **(c) She picks her own spot.** Fits the earlier fights and suits her. With one fixed spot the fight plays the same every time. It has more bite if her spot serves her, on the lift's side by her own way out and far from his doorway. It undoes half of Ladi's 2 Dec pick, so it is Ladi's to undo.
+- (a) and (c) change the built rough. (b) does not.
+
+Put to Ladi as a card at 12:17 AM, "Choose why Solenne stands where she does in the street fight": she stays by her light (my pick), she picks her own spot, or Rook points and she goes.
