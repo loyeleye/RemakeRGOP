@@ -4858,3 +4858,10 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - What that makes of the history [D, my reading]: on that night Solenne's light brought offspring in, a district burned, and the lift was nearly reached. The order built the house afterwards. The burnt streets, the house and Solenne are one history, and none of it is said before late Arc 2 (the guard on "The one Solenne left").
 - It fits my drafts: the man by the door has stood there eleven years, and every bell in his time has been a drill.
 - The gameplay thread reads this as covering idea 1 only. Not ruled: idea 2 (the warning and lighting the beacon), and whether the two turn for the lift once the lens is shut.
+
+## 30 Dec 2026, 4:48 PM PT: Ladi on my holes in idea 2 [L, gameplay thread]
+- **Ladi:** "Light the beacon - Yes make it brighter not start lighting it up" / "Done feeding - I was just stating the purpose of the house. What is the hole here? Are you saying when Rook triggers the night he is basically killing everyone in the house?" / "If the order does it, Rook is carried - can you explain what you mean by this?"
+- So [L]: on the alarm the order makes the beacon brighter; it is never lit from dark. "Done feeding" states the house's purpose (it is what they come to first) and is not a plan for everyone in it to be eaten.
+- My answer to Ladi, 4:50 PM: the hole was the wording only. Nobody in the hall is taken on screen in the draft; Rook is the first step without knowing (his empty place makes the child ring the bell), Solenne's light is the cause, and shutting the lens is fully his. "Carried" meant the night would end without him if the order brightened the beacon, so tonight the order fails to do its part (the main unit stays at the lift's foot [G]).
+- The gameplay thread treats idea 2 as standing on that basis [G]: the house buys time, the order would brighten the beacon, and tonight it doesn't.
+- Not ruled: whether the two turn for the lift once the lens is shut.
