@@ -5116,7 +5116,7 @@ function playPiece(i: number) {
   // The yard's film is fetched during run 2, which it ends.
   if (p.run2) filmAhead("yard");
   // A picture scene shown as its film (the glow test, Part 2's wake): fetched during the piece before it.
-  const nx = chain[i + 1], nxFilm = nx?.kind !== "card" ? undefined : nx.scene === "glow" ? ("glow" as const) : nx.scene === "held" ? heldFor(nx)?.film : undefined;
+  const nx = chain[i + 1], nxFilm = nx?.kind !== "card" ? undefined : nx.scene === "glow" ? ("glow" as const) : nx.scene === "held" ? heldFor(nx)?.film ?? heldFor(nx)?.before : undefined;
   if (nxFilm) filmAhead(nxFilm);
   // And its voices, so none starts late over its picture.
   if (p.camp === true || chain[i + 1]?.camp === true) for (const l of FILMS["camp-welcome"].lines) sound.preloadClip(l.who, l.text);
@@ -5669,6 +5669,8 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }, stillsOnly?: 
   // `over`: these pictures held over a room that is still running (the second night's), which is told when they are done, in place of the chain going on.
   // `stillsOnly`: the pictures, because the scene's film could not play.
   if (!over && !stillsOnly && heldFor(p)?.film && filmsOn()) return sceneFilm(p, heldFor(p)!.film!, () => heldScene(p, undefined, true));
+  const pictures = () => heldScene(p, undefined, true);
+  if (!over && !stillsOnly && heldFor(p)?.before && filmsOn()) return sceneFilm(p, heldFor(p)!.before!, pictures, pictures);
   const H = over?.H ?? heldFor(p)!, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = H.shape ? `morning ${H.shape}` : "morning";
@@ -5916,9 +5918,9 @@ function pastScene(p: Piece) {
 
 /**
  * A picture scene shown as its film (engine/film.ts): the clip carries all its sound, so only its captions come from here.
- * If it can't play (`live`), `stills` plays the scene's pictures in its place.
+ * If it can't play (`live`), `stills` plays the scene's pictures in its place. `then`: what follows it, in place of the next piece.
  */
-function sceneFilm(p: Piece, id: FilmId, stills: () => void) {
+function sceneFilm(p: Piece, id: FilmId, stills: () => void, then = chainOn) {
   const el = document.createElement("div");
   el.id = "gap-scene";
   el.innerHTML = `<button class="ghost small out" aria-label="Leave">✕</button>`;
@@ -5931,7 +5933,7 @@ function sceneFilm(p: Piece, id: FilmId, stills: () => void) {
     done: (live) => {
       if (!here()) return el.remove();
       if (live) return el.remove(), stills();
-      chainOn();
+      then();
       window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
     },
   });
