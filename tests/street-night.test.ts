@@ -56,7 +56,7 @@ describe("the street outside the house at night (rough)", () => {
 
   it("left alone the nightshades press them, they shine and are taken, and more than three taken starts it again", () => {
     const r = room();
-    const v = play(r);
+    const v = play(r, 2000);
     expect(v.losses).toEqual(["taken"]);
     expect(r.times.shone).toBeGreaterThan(0);
   });
@@ -80,16 +80,25 @@ describe("the street outside the house at night (rough)", () => {
         const v = play(r);
         expect(v.end, `${brought} ${park}`).toBe(true);
         expect(r.storyView().streetNight!.kept).toBeGreaterThan(0);
-        // Her hold begins, and nobody is across before it ends (the 15 s is short of the walk, see the report).
+        // Her hold begins, and (22 s, the gameplay thread's of 31 Dec) everyone not taken is across before it ends.
         expect(r.times.hold).toBeGreaterThan(0);
-        expect(r.times["first-safe"]!).toBeGreaterThan(r.times.hold! + T(S.solenne.hold) - 1);
+        expect(r.times.end!).toBeLessThanOrEqual(r.times.hold! + T(S.solenne.hold) + 1);
       }
   });
 
-  it("a parked light in the doorway keeps the nightshades off", () => {
+  it("the first nightshade comes 20 s in; a parked light in the doorway keeps them off, and the view draws the line it is seen from", () => {
     const r = room();
-    r.bot = streetStandIn({ spot: { x: 10, y: 5 }, park: true, relure: false });
-    play(r);
-    expect(r.times.cleared).toBeGreaterThan(0);
+    for (let i = 0; i < T(S.shades.first) - 1; i++) r.onTick();
+    expect(r.times.shade).toBeUndefined();
+    r.onTick();
+    expect(r.times.shade).toBe(T(S.shades.first));
+    const q = room();
+    q.bot = streetStandIn({ spot: { x: 10, y: 5 }, park: true, relure: false });
+    expect(q.storyView().streetNight!.notice).toBeUndefined();
+    for (let i = 0; i < 60 && !q.storyView().streetNight!.notice; i++) q.onTick();
+    expect(q.storyView().streetNight!.notice?.r).toBe(S.offspring.see * 2 + S.offspring.size / 2);
+    play(q);
+    expect(q.times.shade).toBeUndefined();
+    expect(q.botView().end).toBe(true);
   });
 });

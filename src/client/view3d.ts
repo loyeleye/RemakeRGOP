@@ -67,6 +67,7 @@ import { EggFx } from "./roadwalk-egg.js";
 import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
 import { BeaconFx } from "./beacon-dress.js";
+import { StreetNightFx } from "./street-night-dress.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -172,6 +173,8 @@ export interface DrawState {
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
   /** Part 3's beacon (server/beacon.ts): the ring's path, the post and the road's lamp posts. */
   beacon?: NonNullable<import("../engine/protocol.js").StoryView["beacon"]>;
+  /** Part 3's street at night (server/street-night.ts): the ward's cone, her spot, the doorway's notice line. */
+  streetNight?: NonNullable<import("../engine/protocol.js").StoryView["streetNight"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -11077,6 +11080,10 @@ export class World {
       if (!this.beaconFx) (this.beaconFx = new BeaconFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.beaconFx.all);
       this.beaconFx.step(st.beacon, time);
     } else if (this.beaconFx) (this.scene.remove(this.beaconFx.all), this.beaconFx.dispose(), (this.beaconFx = null));
+    if (st.streetNight) {
+      if (!this.streetFx) (this.streetFx = new StreetNightFx({ w: b.width / 2, h: b.height / 2 }, st.streetNight.ward)), this.scene.add(this.streetFx.all);
+      this.streetFx.step(st.streetNight);
+    } else if (this.streetFx) (this.scene.remove(this.streetFx.all), this.streetFx.dispose(), (this.streetFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
@@ -11104,6 +11111,7 @@ export class World {
   private houseFx: HouseFx | null = null;
   private trailFx: TrailFx | null = null;
   private beaconFx: BeaconFx | null = null;
+  private streetFx: StreetNightFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {

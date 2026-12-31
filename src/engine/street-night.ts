@@ -41,10 +41,11 @@ export const STREET_NIGHT = {
   },
   /**
    * Solenne [S: all but spent]: she comes in from the lift's side (the west end) `after` s in, at `walk` tiles a tick, to the spot
-   * he picks (one pick, before a hold). With it within `reach` of her she holds its eye `hold` s [D]. Her hold is light in use, so
+   * he picks (one pick, before a hold). With it within `reach` of her she holds its eye `hold` s [D; 15 s was short of the walk,
+   * the gameplay thread moved it to 22 on 31 Dec]. Her hold is light in use, so
    * the spot can't be in the ward's cone.
    */
-  solenne: { from: [0, 12] as XY, after: 3, walk: 0.8, reach: 4, hold: 15 },
+  solenne: { from: [0, 12] as XY, after: 3, walk: 0.8, reach: 4, hold: 22 },
   /** His people leave the doorway one every `gap` ticks once her hold begins, and walk west at `walk` tiles a tick. */
   people: { gap: 1, walk: 1, most: 8 },
   /** The places beside the house that take people in before it starts [S], and how many each takes [D]. */
@@ -52,9 +53,10 @@ export const STREET_NIGHT = {
   /**
    * The doorway's nightshades [D, 2 Dec]: one comes about every `every` ticks and presses a person. Pressed `press` ticks, the
    * person shines: the nightshade is gone, the ward sees them, and guards with hand lamps take them. A lit loose light within
-   * `clear` of one clears it. More than `taken` taken, and it starts again.
+   * `clear` of one clears it. More than `taken` taken, and it starts again. The first comes `first` s in [D, 31 Dec: so the lure
+   * can be under way before anyone is pressed].
    */
-  shades: { every: 15, press: 12, clear: 1.5, taken: 3 },
+  shades: { first: 20, every: 15, press: 12, clear: 1.5, taken: 3 },
   /** His lantern, and the lights asleep in the gutters (`wake` from them). His staff reaches `pullReach`. */
   lantern: { pool: 2, wake: 2.5 },
   pullReach: 6,

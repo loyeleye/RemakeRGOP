@@ -79,6 +79,8 @@ export interface StreetNightView {
   people: { x: number; y: number; state: Person["state"]; press?: number }[];
   shades: { x: number; y: number }[];
   ward: { x: number; y: number; dir: number; half: number; reach: number; flare?: true };
+  /** While a lit light is in the doorway: how near the offspring must come to notice his people (twice as far), round the doorway. */
+  notice?: { x: number; y: number; r: number };
   solenne: { x: number; y: number; spot?: XY; hold?: number };
   kept: number;
   of: number;
@@ -186,7 +188,7 @@ export class StreetNightRoom {
     const n = Math.min(S.people.most, inDoorway(this.day));
     this.people = Array.from({ length: n }, (_, i) => ({ i, x: S.doorway.x + (i % S.doorway.w), y: S.h - 2 - Math.floor(i / S.doorway.w), state: "in" as const, at: -1 }));
     this.shades = [];
-    this.shadeAt = g.tick + S.shades.every;
+    this.shadeAt = g.tick + secs(S.shades.first);
     const [ox, oy] = O.start;
     this.off = { x: ox, y: oy, face: 0, state: "walk", target: -1, eye: -1, until: 0, to: { x: ox, y: oy } };
     this.pickWay();
@@ -566,6 +568,7 @@ export class StreetNightRoom {
       }),
       shades: this.shades.map((s) => ({ x: s.x, y: s.y })),
       ward: { x: S.ward.at[0], y: S.ward.at[1], dir: S.ward.dir, half: S.ward.half, reach: S.ward.reach, ...(g.tick - this.wardFlare < secs(2) ? { flare: true as const } : {}) },
+      ...(this.doorLit() ? { notice: { x: DOOR.x, y: DOOR.y, r: O.see * 2 + O.size / 2 } } : {}),
       solenne: { x: this.sol.x, y: this.sol.y, ...(this.sol.spot ? { spot: this.sol.spot } : {}), ...(this.holding() ? { hold: Math.round(((this.sol.holdEnd - g.tick) / secs(S.solenne.hold)) * 100) / 100 } : {}) },
       kept,
       of: this.people.length,
