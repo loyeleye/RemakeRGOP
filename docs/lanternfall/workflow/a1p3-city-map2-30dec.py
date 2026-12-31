@@ -247,7 +247,7 @@ ROWS = [
      "Doors shut on him until Fen speaks for him. He goes out on the wreck field and sees his own sky for sale.",
      "The drain. \"Mister?\"",
      "Ladi, 9 Dec: Fen's district is the one drained, and it is not the Fixer's street."),
-    (10, EDGE, "The hunters' yard", "The crew Solenne blinded, their bright leader, his wife and child.",
+    (10, EDGE, "The hunters' yard", "The crew Solenne blinded for several days and barred from her ground, their bright leader, his wife and child. They can see again.",
      "How hated she is, told by people with a reason.",
      "The bounty buys a betrayal. They have the motive.",
      "Ladi's lore, 28 Nov and 3 Dec. The betrayal being theirs is my draft."),
