@@ -4851,3 +4851,10 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   - The one thing that doesn't fit [D]: when the bell is real, every one of the main unit's men goes to the lift's foot, and none goes to the streets or the beacon.
 - **The three on the roof, checked by the gameplay thread [G]:** it stands. They draw the two only once the lights he laid are spent, which covers his way down the stair. They buy him the stair and not the door; the last pin is his. They out-pull the rows because the rows have broken the drill and they have not [my pick], so the child is still the brightest in the house.
 - Asked of Ladi by the gameplay thread, not ruled: with the lens shut, do the two turn for the lift. I hold the lever beat's wording on the cost until then.
+
+## 30 Dec 2026, 4:44 PM PT: idea 1 ruled, with two of my holes answered [L, gameplay thread]
+- **Ladi:** "Let's go with Idea 1: I think the most natural answer is they eat the lift. I think having it built as a reaction to the night 20 years ago makes sense."
+- So [L]: the house is insurance for the lift. The worst case is that offspring eat the lift. The house was built as a reaction to the night twenty years ago.
+- What that makes of the history [D, my reading]: on that night Solenne's light brought offspring in, a district burned, and the lift was nearly reached. The order built the house afterwards. The burnt streets, the house and Solenne are one history, and none of it is said before late Arc 2 (the guard on "The one Solenne left").
+- It fits my drafts: the man by the door has stood there eleven years, and every bell in his time has been a drill.
+- The gameplay thread reads this as covering idea 1 only. Not ruled: idea 2 (the warning and lighting the beacon), and whether the two turn for the lift once the lens is shut.

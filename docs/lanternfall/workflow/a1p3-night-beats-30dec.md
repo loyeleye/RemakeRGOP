@@ -56,7 +56,8 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 - As ruled. "You left me." "Yes." "You'll do it again." "Yes." [Bible] He says how he fell and says Hesta's name for the first time. "That bitch- Granny Hesta is still alive?" [L, final] The courier: his daughter is waiting, and he should come alone [L]. Last, the order: unsigned, a lamplighter with no glow and a lantern with one pane missing, who must come willingly [L]. End of Arc 1.
 
 ## What this does
-- **The same night twice.** Twenty years ago Solenne's light brought offspring in, a district burned, and a child went up the lift anyway. Tonight is the same, and nobody on screen says so. It is there for Arc 2.
+- **The same night twice.** Twenty years ago Solenne's light brought offspring in, a district burned, and a child went up the lift anyway. The house was built as a reaction to that night [L, 30 Dec 4:44 PM]. Tonight is the same night again, and nobody on screen says so. It is there for Arc 2.
+- **What the house protects [L, 30 Dec].** The lift. If offspring reach it, "they eat the lift".
 - **Rook against Hesta.** The house spends a few people for the many, calmly, which is Hesta's reasoning in small. Rook refuses it and the many pay. In Arc 2 he does the opposite at the drain, knowing.
 - **Solenne stays callous.** She never comes to the hall. She is there for the order, and afterwards for her light.
 
