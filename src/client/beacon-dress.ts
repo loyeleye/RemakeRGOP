@@ -26,6 +26,8 @@ export class BeaconFx {
   private r = -1;
   private posts: { cap: THREE.Mesh; lit: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial }[] = [];
   private flame: THREE.Mesh;
+  /** The way back to the ring of each that has eaten: a band like the path's, its edges at their bodies' reach. */
+  private ways: { g: THREE.Group; band: THREE.Mesh; l: THREE.Mesh; r: THREE.Mesh }[] = [];
 
   constructor(private half: { w: number; h: number }) {
     const at = (x: number, y: number) => [x + 0.5 - half.w, y + 0.5 - half.h] as const;
@@ -46,6 +48,22 @@ export class BeaconFx {
     this.smell.position.set(px, 0.034, pz);
     this.next.position.set(px, 0.036, pz);
     this.all.add(this.edge, this.smell, this.next);
+    const edgeMat = (this.edge.material as THREE.MeshBasicMaterial).clone();
+    for (let i = 0; i < BEACON.hungry.count; i++) {
+      const g = new THREE.Group(), plane = (w: number, m: THREE.Material) => {
+        const q = new THREE.Mesh(new THREE.PlaneGeometry(1, w), m);
+        q.rotation.x = -Math.PI / 2;
+        return q;
+      };
+      const band = plane(0.9, this.pathMat), l = plane(0.12, edgeMat), r = plane(0.12, edgeMat);
+      band.position.y = 0.03;
+      (l.position.y = 0.032), (r.position.y = 0.032);
+      (l.position.z = -BEACON.hungry.body), (r.position.z = BEACON.hungry.body);
+      g.add(band, l, r);
+      g.visible = false;
+      this.all.add(g);
+      this.ways.push({ g, band, l, r });
+    }
     this.dashes.position.set(px, 0.035, pz);
     this.all.add(this.path, this.dashes);
     // The beacon's post: a tall iron mast with its basket, the glow on it the dusk's pool.
@@ -109,6 +127,17 @@ export class BeaconFx {
         }
       }
     }
+    // The way back of each that has eaten, from it to the ring.
+    this.ways.forEach((w, i) => {
+      const b = v.hungry[i]?.back;
+      w.g.visible = !!b;
+      if (!b) return;
+      const [x0, z0] = [b.x0 + 0.5 - this.half.w, b.y0 + 0.5 - this.half.h], [x1, z1] = [b.x1 + 0.5 - this.half.w, b.y1 + 0.5 - this.half.h];
+      const len = Math.max(0.1, Math.hypot(x1 - x0, z1 - z0));
+      w.g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+      w.g.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+      for (const m of [w.band, w.l, w.r]) m.scale.x = len + 0.9;
+    });
     // A slow pulse on the band, so it reads as a thing to keep off.
     this.pathMat.opacity = 0.3 + 0.1 * Math.sin(time * 2);
     v.posts.forEach((p, i) => {

@@ -43,6 +43,11 @@ import { CROSSING, CROSSING_ROWS } from "./crossing.js";
 import { STREET_NIGHT, STREET_NIGHT_ROWS } from "./street-night.js";
 import { PICKERS, PICKERS_ROWS } from "./pickers.js";
 import { HUNTERS, HUNTERS_ROWS } from "./hunters.js";
+import { BAZAAR, BAZAAR_ROWS } from "./bazaar.js";
+import { COVERED, coveredRows } from "./town.js";
+import { EDGE, EDGE_ROWS } from "./edge.js";
+import { HALLS, HALLS_ROWS } from "./halls.js";
+import { FALLEN, FALLEN_ROWS, onBoard as fallenAt } from "./fallen.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3231,6 +3236,14 @@ export function storyShrines(): Shrine[] {
   pickersQuarter(),
   // Part 3, the town: the hunters' yard (see hunters.ts).
   huntersYard(),
+  theBazaar(),
+  coveredWay(),
+  // Part 3, the town: the edge watch (see edge.ts).
+  edgeWatch(),
+  // Part 3, the town: the growing halls (see halls.ts).
+  growingHalls(),
+  // Part 3, the town: the fallen (see fallen.ts).
+  theFallen(),
   beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
@@ -3338,6 +3351,27 @@ function pickersQuarter(): Shrine {
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
+/** Part 3's Bazaar (engine/bazaar.ts): a covered market street, lit, stalls down both sides, a cart stop at the west end. */
+function theBazaar(): Shrine {
+  const def: ShrineDef = { id: BAZAAR.shrine, name: BAZAAR.title, blurb: "A covered market street, lit and crowded, stalls down both sides, a cart stop at the west end.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: BAZAAR_ROWS };
+  const sh = finish({ ...def, story: true }, BAZAAR_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[BAZAAR_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(BAZAAR.start[0], BAZAAR.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's covered way from the small gate to the house (engine/town.ts): a light-tight corridor, a led stretch. */
+function coveredWay(): Shrine {
+  const rows = coveredRows();
+  const def: ShrineDef = { id: COVERED.shrine, name: COVERED.title, blurb: "A long blind gallery with no windows.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
+  const sh = finish({ ...def, story: true }, rows, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[rows[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(COVERED.start[0], COVERED.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
 /** Part 3's hunters' yard (engine/hunters.ts): a walled yard with a brazier at its middle, a line of posts, and a second, smaller fire. */
 function huntersYard(): Shrine {
   const def: ShrineDef = { id: HUNTERS.shrine, name: HUNTERS.title, blurb: "A walled yard, lit, with a brazier at its middle and marks painted on the ground.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: HUNTERS_ROWS };
@@ -3345,6 +3379,36 @@ function huntersYard(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[HUNTERS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(HUNTERS.start[0], HUNTERS.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's edge watch (engine/edge.ts): a stretch of the low city's edge, its six outer lamps, the dark ground north of them. */
+function edgeWatch(): Shrine {
+  const def: ShrineDef = { id: EDGE.shrine, name: EDGE.title, blurb: "A stretch of the low city's edge: six outer lamps, the streets behind them and the dark beyond.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: EDGE_ROWS };
+  const sh = finish({ ...def, story: true }, EDGE_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[EDGE_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(EDGE.start[0], EDGE.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's growing halls (engine/halls.ts): one sealed hull, its ribs and their sliding panels, eight beds, a rationed lamp. */
+function growingHalls(): Shrine {
+  const def: ShrineDef = { id: HALLS.shrine, name: HALLS.title, blurb: "One sealed hull, ribs across it, eight beds and a rationed lamp at the middle.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: HALLS_ROWS };
+  const sh = finish({ ...def, story: true }, HALLS_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[HALLS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(HALLS.start[0], HALLS.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's fallen (engine/fallen.ts): a wreck on its end, five decks laid out up the page, the hoist shaft through them all. */
+function theFallen(): Shrine {
+  const def: ShrineDef = { id: FALLEN.shrine, name: FALLEN.title, blurb: "Inside a wreck standing on its end: five decks, ladders, one open hoist shaft, the fallen's fire at its foot.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: FALLEN_ROWS };
+  const sh = finish({ ...def, story: true }, FALLEN_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[FALLEN_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const [sx, sy] = fallenAt(1, FALLEN.start), seat = pt(sx, sy);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
@@ -3509,7 +3573,7 @@ function homeIsland(): Shrine {
 
 export function shrineById(id: string): Shrine {
   const win = parseWindowId(id);
-  if (win) return lowgroundsShrine(id, win.ox, win.oy);
+  if (win) return lowgroundsShrine(id, win.ox, win.oy, win.town);
   const def = SHRINE_DEFS.find((d) => d.id === id);
   if (!def) {
     const story = storyShrines().find((s) => s.id === id);
@@ -3520,10 +3584,10 @@ export function shrineById(id: string): Shrine {
 
 /** Part 3's lowgrounds city, a window of it (engine/lowgrounds.ts): built when asked for, the last few kept. */
 const LOWGROUNDS_BUILT = new Map<string, Shrine>();
-function lowgroundsShrine(id: string, ox: number, oy: number): Shrine {
+function lowgroundsShrine(id: string, ox: number, oy: number, town = false): Shrine {
   let s = LOWGROUNDS_BUILT.get(id);
   if (s) return s;
-  const rows = windowRows(ox, oy);
+  const rows = windowRows(ox, oy, town);
   const def: ShrineDef = { id, name: LOWGROUNDS.title, blurb: "The lowgrounds city, rough: streets and blocks at full size.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
   s = { ...finish({ ...def, story: true }, rows, 2, null), noHearth: true };
   LOWGROUNDS_BUILT.set(id, s);

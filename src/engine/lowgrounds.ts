@@ -27,6 +27,10 @@ export const LOWGROUNDS = {
 };
 
 const PREFIX = "lowgrounds@";
+/** Part 3's town plays the same windows with some of the city shut (engine/town.ts: SHUT). */
+const TOWN_PREFIX = "town@";
+/** The city's rectangles that are solid in the town's windows (city tiles, corners inclusive). Set by engine/town.ts. */
+export const SHUT_RECTS: [number, number, number, number][] = [];
 const W = LOWGROUNDS_FRAME.size[0], H = LOWGROUNDS_FRAME.size[1];
 
 /** The city's tiles as char codes, row by row from y0 (decoded the first time they are asked for). */
@@ -74,20 +78,25 @@ export function windowFor(x: number, y: number): { ox: number; oy: number } {
   const L = LOWGROUNDS, F = LOWGROUNDS_FRAME, snap = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, lo + Math.round((v - L.win / 2 - lo) / L.snap) * L.snap));
   return { ox: snap(x, F.x0, F.x1 + 1 - L.win), oy: snap(y, F.y0, F.y1 + 1 - L.win) };
 }
-export function windowId(ox: number, oy: number): string {
-  return `${PREFIX}${ox},${oy}`;
+export function windowId(ox: number, oy: number, town = false): string {
+  return `${town ? TOWN_PREFIX : PREFIX}${ox},${oy}`;
 }
-export function parseWindowId(id: string): { ox: number; oy: number } | null {
-  if (!id.startsWith(PREFIX)) return null;
-  const [a, b] = id.slice(PREFIX.length).split(",").map(Number);
-  return Number.isFinite(a) && Number.isFinite(b) ? { ox: a!, oy: b! } : null;
+export function parseWindowId(id: string): { ox: number; oy: number; town: boolean } | null {
+  const town = id.startsWith(TOWN_PREFIX);
+  if (!town && !id.startsWith(PREFIX)) return null;
+  const [a, b] = id.slice((town ? TOWN_PREFIX : PREFIX).length).split(",").map(Number);
+  return Number.isFinite(a) && Number.isFinite(b) ? { ox: a!, oy: b!, town } : null;
 }
-/** The window's rows in the story board's legend. */
-export function windowRows(ox: number, oy: number): string[] {
+/** Whether a city tile lies in one of the town's shut rectangles. */
+export function shutAt(x: number, y: number): boolean {
+  return SHUT_RECTS.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+}
+/** The window's rows in the story board's legend (the town's: its shut rectangles solid). */
+export function windowRows(ox: number, oy: number, town = false): string[] {
   const n = LOWGROUNDS.win, rows: string[] = [];
   for (let y = 0; y < n; y++) {
     let r = "";
-    for (let x = 0; x < n; x++) r += boardChar(cityChar(ox + x, oy + y));
+    for (let x = 0; x < n; x++) r += town && shutAt(ox + x, oy + y) ? "#" : boardChar(cityChar(ox + x, oy + y));
     rows.push(r);
   }
   // The board wants a start for each side: the open ground nearest its middle (the room puts him where he belongs).

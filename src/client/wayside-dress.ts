@@ -372,6 +372,8 @@ export class WaysideFx {
   /** The open walk's full meter: its offspring's bodies, all made at the start (`herdOf`) and reused, so none is built mid-walk. */
   private herd: Body[] = [];
   private herdLast = 0;
+  /** Each one's meal of a loose light (engine/meal.ts), on the ground round it: a faint whole ring and, over it, what is left. */
+  private meals = new Map<number, { g: THREE.Group; left: THREE.Mesh; at: number }>();
   /** The open walk's easter egg: the fight's two bodies, each made at its own size the first time it shows. */
   private egg = new Map<number, Body>();
   private eggLast = 0;
@@ -392,7 +394,7 @@ export class WaysideFx {
       if (f.dead && died !== undefined) b.root.scale.set(1, Math.max(0.05, 1 - (o.time - died) * 0.3), 1);
     }
   }
-  private stepHerd(list: readonly { slot: number; x: number; y: number; face: number; size: number; eating?: true }[], of: number, o: { half: { w: number; h: number }; t: number; time: number; tick: number }) {
+  private stepHerd(list: readonly { slot: number; x: number; y: number; face: number; size: number; eating?: true; meal?: number }[], of: number, o: { half: { w: number; h: number }; t: number; time: number; tick: number }) {
     const dt = Math.min(0.1, Math.max(0, o.time - this.herdLast));
     this.herdLast = o.time;
     const size = list[0]?.size ?? 5;
@@ -403,9 +405,37 @@ export class WaysideFx {
     }
     this.herd.forEach((b, i) => {
       const f = list.find((h) => h.slot === i);
+      const m = this.meals.get(i);
+      if (m) m.g.visible = f?.meal !== undefined;
       if (!f) return void ((b.root.visible = false), (b.seen = -1));
       this.moveBody(b, { ...f, after: null } as NonNullable<Wayside["it"]>, { w: { it: f } as unknown as Wayside, ...o }, dt);
+      if (f.meal !== undefined) this.stepMeal(i, f.size, f.meal, b.root.position);
     });
+  }
+
+  private stepMeal(slot: number, size: number, left: number, at: THREE.Vector3) {
+    const r0 = size * 0.62, r1 = size * 0.62 + 0.35;
+    let m = this.meals.get(slot);
+    if (!m) {
+      const g = new THREE.Group();
+      const mat = (o: number) => new THREE.MeshBasicMaterial({ color: "#ffd27a", transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+      const whole = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 64), mat(0.18));
+      const part = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 64), mat(0.85));
+      for (const q of [whole, part]) (q.rotation.x = -Math.PI / 2), (q.renderOrder = 9);
+      part.position.y = 0.01;
+      g.add(whole, part);
+      this.all.add(g);
+      m = { g, left: part, at: -1 };
+      this.meals.set(slot, m);
+    }
+    if (Math.abs(m.at - left) >= 0.01) {
+      m.left.geometry.dispose();
+      // From the top (its far side on the page), running down the other way round as the meal goes.
+      m.left.geometry = new THREE.RingGeometry(r0, r1, 64, 1, Math.PI / 2, Math.max(0.001, left) * 2 * Math.PI);
+      m.at = left;
+    }
+    m.g.visible = true;
+    m.g.position.set(at.x, 0.12, at.z);
   }
 
   private makeIt(size: number): Body {
