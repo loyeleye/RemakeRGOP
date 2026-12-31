@@ -14,7 +14,7 @@ beats=[
  "the way up that he learned in peace, with offspring in the house. Then the roof room, and the three who serve it standing at the frame.",
  "One of them tells him plainly what it costs, as they understand it: with the glow off the streets, the offspring go to the safe-lights by the doors, street by street. Then they step back. The player pulls the lever, held. The house's glow goes off the city. What nobody told him is that the lift is now the strongest pull left, and the lift is his only way home."),
 ("4","Out of the hall",G+D,
- "the rows in the dark. For the first time the ranked can see an offspring inside the walls they were holding.",
+ "the rows in the dark. For the first time the ranked can see the thing they were told they kept out.",
  "That sight moves them, where his word could not. The hall empties two ways. Some go with Rook through the dark ring to the cellar and out: the newest first, with the hood back on, then mostly the low rows, and the man by the door last. The cellar is barred from inside, so he has to put his light on its door first, which calls the two. In my draft it is Maren who unbars it, without a word. The rest go with the main unit's guards through the barred door and down the covered way to the lift. They are the ones who trusted the house, and the child at the head is taken from the rope with them. With the hall empty, the two offspring go out to the door-lights."),
 ("5","Second fight · the street",G+D+B,
  "a dark street, and the people he brought out hidden in one dark doorway. Off the lens each of them is faint, seen only from close by, which Ladi agreed to.",

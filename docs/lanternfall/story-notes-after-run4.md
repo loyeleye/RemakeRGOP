@@ -4984,3 +4984,17 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - The lantern gesture is marked as my unjudged draft of 2 Dec.
 - The hunters' yard beside the house goes in the roof view, as something to notice that nobody says.
 - All of it is draft, mine or the gameplay thread's. My night beats carry it now.
+
+## 30 Dec 2026, 8:09 PM PT: nobody in the low city says "wall" [L, gameplay thread]
+- **Ladi, 8:07 PM: "Where did the phrase "the wall" come from then?"** The gameplay thread answered: from the December plan, where the house stood inside the order's wall, and from the afternoon's draft of what the ranked are told. It put two ways forward: my draft (the ring of outer lamps called "the wall") or dropping the word.
+- **Ladi, 8:09 PM: "Drop the word... it can create unnecessary confusion as to what "wall" you mean for no real gain".** [L] So my draft is dropped. "The wall" only ever means the order's real one round the lift.
+- **What I changed [D, lines never judged]:**
+  - What the ranked are told: their light keeps the dark out of the city, and the brightest earn the lift. This replaces "makes the city's walls hold", which was Ladi's yes of 3:46 PM to the gameplay thread's wording. The new wording is mine and needs Ladi's yes. The gameplay thread's own wording was "their light holds the dark back from the city".
+  - The child: "You can't keep the dark out, so you carry the glass for the ones who can."
+  - The man: "Eleven years I've stood by this door, and in all of them nothing has got in."
+  - Rook's thought: "Every shutter is tipped down at the streets, and not one of them faces out."
+  - A top rank: "When one gets into the city it comes to us first, and the streets have that long to go dark."
+  - Beat 4 is now "The keepers' ring". A gap in the rows "lets the dark in". On the night the ranked see "the thing they were told they kept out". "Inside the wall the house is the stronger pull" now reads "inside the city".
+  - The map's beacon note reads "out from the city". Uses that mean the order's wall stay.
+- The gameplay thread changed "marks over the wall" to marks over the outer lamps, and the glow stops at the outer lamps. The edge watch still keep each outer lamp between two marks, as the house's glass does.
+- A lesson for me: I offered a new meaning for a word to save it, when the plainer fix was to drop it. Ladi asked first where the word came from.

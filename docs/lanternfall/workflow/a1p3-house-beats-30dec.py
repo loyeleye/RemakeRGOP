@@ -11,15 +11,15 @@ beats=[
 ("2","The glass",L+G,
  "the glass, with two marks on it.",
  "A man with no glow doesn't spoil a reading, so he is given the glass to carry. He reads the hall down the rows and it is under the low mark. The child at the head calls a lesson, everyone shines harder, and he calls out when it is enough.",
- "the two marks, each person's place, and what they are told. The child tells him kindly, as a fact: their light is what makes the city's walls hold, and the brightest earn the lift."),
+ "the two marks, each person's place, and what they are told. The child tells him kindly, as a fact: their light keeps the dark out of the city, and the brightest earn the lift."),
 ("3","By the door",L+D,
  "the two people nearest his place.",
  "The grown man has stood near the bottom for eleven years. In his time every bell has been a drill and two people have gone up the lift. The newest still has a hood on its peg. Years under it left them poor at shining, and they think their mother was wrong to hide them.",
  "the lift goes by brightness. The deal that got him through the gate is worth nothing in here, so he has to find his own way back to the lift. The only way he knows is the covered way he was walked down."),
-("4","Behind the wall",G+D,
- "the keepers' ring, kept dark. From this side the hall's wall is full of shutters, and the hall's light pours out through them.",
- "A keeper sends him to the store with the lesson lights, because he throws no light into the ring. By an open shutter a light he pushes sails out through the wall and over the city. He looks at the shutters as a lamplighter looks at any lamp, to see where it is aimed.",
- "every shutter is tilted down at the streets. None of them faces the wall."),
+("4","The keepers' ring",G+D,
+ "the keepers' ring, kept dark. From this side the hall is all shutters, and the hall's light pours out through them.",
+ "A keeper sends him to the store with the lesson lights, because he throws no light into the ring. By an open shutter a light he pushes sails out through the shutter and over the city. He looks at the shutters as a lamplighter looks at any lamp, to see where it is aimed.",
+ "every shutter is tilted down at the streets. None of them faces out, at the dark they are told they keep off."),
 ("5","The shutter and the hatch",G+D,
  "a keeper's lamp filling the west passage, on the way back to the door he was brought in by. The keeper is Maren.",
  "He closes one shutter. Its small bell sounds, she goes to open it again, and he slips by in the dark. The hatch stops lights and the stair's door can't be worked unlit, so he sends a light round through another shutter and she walks down a second time.",
@@ -38,26 +38,26 @@ beats=[
  "when an offspring gets in, everyone in the city hides except the ranked."),
 ("9","The ones who know",L+D,
  "three grown people of the top ranks at the frame. They serve the roof room and don't go below on a bell.",
- "They find him and are not alarmed. He is the lowest in the house and has no glow to spoil anything. One of them answers what he asks: when one gets inside the wall it comes here first, and the streets have that long to go dark. They chose to stay.",
+ "They find him and are not alarmed. He is the lowest in the house and has no glow to spoil anything. One of them answers what he asks: when one gets into the city it comes here first, and the streets have that long to go dark. They chose to stay.",
  "it is known and chosen by a few, it has kept the streets, and none of them has a better way. Neither has he."),
 ("10","Back in his place",L+D,
  "the stair down with every lamp still out, and then the hall after the drill.",
- "On the stair he meets Maren coming up from the cellar. She has walked down to the same shutters twice this evening, so she knows someone was about. She sees where he has been and lets him pass without a word. In the hall the child is pleased with the drill and the man says the wall held again. Rook tells one person, the newest, in one sentence. They don't answer.",
+ "On the stair he meets Maren coming up from the cellar. She has walked down to the same shutters twice this evening, so she knows someone was about. She sees where he has been and lets him pass without a word. In the hall the child is pleased with the drill and the man says nothing got in again. Rook tells one person, the newest, in one sentence. They don't answer.",
  "nothing new. This is the beat where he carries it."),
 ("11","The waking",L+D,
  "the hall asleep, and two hands at the pegs.",
- "He takes his lantern down, so he has the shard again, and the newest takes their hood. He means to try the barred door at the head of the covered way. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she pulls the rope of the great bell, which hangs at the head of the hall. It is the same bell for a drill and for the real thing, so the house does its drill. The great bell carries across the city. At the lift's foot the main unit shuts the foot, with Solenne inside the strong room. She opens her light to get out, knowing what it brings.",
+ "He takes his lantern down, so he has the shard again, and the newest takes their hood. He means to try the barred door at the head of the covered way. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows lets the dark in, so she pulls the rope of the great bell, which hangs at the head of the hall. It is the same bell for a drill and for the real thing, so the house does its drill. The great bell carries across the city. At the lift's foot the main unit shuts the foot, with Solenne inside the strong room. She opens her light to get out, knowing what it brings.",
  "the house is shining at full strength, with every shutter open and every street dark, when the offspring arrive. The bell the child rang by mistake is true within minutes."),
 ]
 cards=''.join(f'<div><span class="eyebrow">Beat {n}</span><b>{t}</b><span style="display:flex;gap:6px;flex-wrap:wrap">{w}</span><span>{lab("You see:")}{see}</span><span>{lab("What happens:")}{do}</span><span>{lab("He learns:" if n!="11" else "What it sets up:")}{learn}</span></div>' for n,t,w,see,do,learn in beats)
 lines=[("The unit man, at the glass","The glass shows nothing off you, so you can carry it down the rows."),
-("The child, to Rook","You can't hold the wall, so you carry the glass for the ones who can."),
-("The man by the door","Eleven years I've stood by this door, and the wall's never come down in any of them."),
+("The child, to Rook","You can't keep the dark out, so you carry the glass for the ones who can."),
+("The man by the door","Eleven years I've stood by this door, and in all of them nothing has got in."),
 ("The newest","My mother kept me under that hood for six years. Anything could have come for our street."),
-("Rook, in the ring (a thought)","Every shutter is tipped down at the streets, and not one of them faces the wall."),
+("Rook, in the ring (a thought)","Every shutter is tipped down at the streets, and not one of them faces out."),
 ("Rook, on the roof (a thought)","That's the frame off the beacon, and the same glass."),
 ("Rook, aloud","Do they know, down there?"),
-("A top rank","When one gets inside the wall it comes to us first, and the streets have that long to go dark."),
+("A top rank","When one gets into the city it comes to us first, and the streets have that long to go dark."),
 ("The same","They know their light keeps the city safe. It does.")]
 lh=''.join(f'<li><span class="muted">{html.escape(a)}:</span> "{html.escape(b)}"</li>' for a,b in lines)
 sec=f'''<!--HOUSE-->
@@ -70,7 +70,7 @@ sec=f'''<!--HOUSE-->
   <div class="three">
     <div class="box"><h3>Settled by Ladi</h3><ul>
       <li>Rook discovers that the house uses the ranked as targets for offspring. He does not discover a better way. The house seems a necessary evil, and Arc 2 is where the truth is found.</li>
-      <li>The ranked are tricked. They are told their light makes the city's walls hold, and that the brightest earn the lift.</li>
+      <li>The ranked are tricked. They are told their light keeps the dark out of the city, and that the brightest earn the lift. That wording is my draft: you dropped the word "wall" for the low city at 8:09 PM on 30 Dec.</li>
       <li>They are insurance for when an offspring gets into the city. Anyone much brighter is sent up the lift, which is rare.</li>
       <li>The lift is the most notable light in the city. The hall is "the beacon that offspring will flock to first", and that is on purpose: the house is "an insurance policy for the lift". Nobody says so in Arc 1. The three on the roof believe it protects the streets.</li>
       <li>The house stands in the low city, on the beacon's side (your pick at 7:00 PM on 30 Dec). Rook is sold at the small gate, within sight of the lift's foot, and walked down a covered way to the house. The lift is far across the city, and on the night the two cross the town's streets to reach it.</li>
