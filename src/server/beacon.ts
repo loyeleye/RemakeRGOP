@@ -10,11 +10,18 @@
 //
 // No loss comes without a warning the player can see (Ladi, 31 Dec): the ring's path is drawn on the ground, a knock-down in it
 // sends him back without his light being taken, and a hunting one turns and holds its gaze first.
+//
+// The lantern (Ladi, 31 Dec: "Real light, and always seen"): open, it warms him, wakes a light and snuffs nightshades, and the
+// staff never needs it. In the gathering a hungry one its beam falls on comes at once. On the road nothing sees it at once, so the
+// open road's meter fills while it is open (engine/seen.ts); full, something is seen coming, then it walks in from the dark, and
+// if it reaches him he is back at the last lit post. The road is his trade now: in each dark gap one woken light is a stepping
+// stone on the road and the other goes into the post.
 
 import { Board, Mover, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { MEAL, mealLeft } from "../engine/meal.js";
 import { BEACON, CITY_EDGE, CITY_LAMPS, GATHER_LIGHTS, ROAD_LIGHTS, inGathering } from "../engine/beacon.js";
+import { Comer, SeenMeter } from "../engine/seen.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -33,7 +40,7 @@ const wrap = (a: number) => {
 type XY = { x: number; y: number };
 export type Level = "low" | "steady" | "high";
 /** Why a try was lost: knocked down in the ring's path, caught by a hunting one's gaze, the fire out, or out of warmth. */
-export type Loss = "knocked" | "caught" | "out" | "cold";
+export type Loss = "knocked" | "caught" | "out" | "cold" | "seen";
 
 interface Hungry {
   slot: number;
@@ -66,6 +73,12 @@ interface Shade {
 
 export interface BeaconBotView {
   tick: number;
+  /** The road's meter (0 to 1), whether something is coming for the lantern, and where it is once out. */
+  seen: number;
+  /** The road's nightshades up now: where, and whether one is on him. */
+  shades: { x: number; y: number; on: boolean }[];
+  coming: boolean;
+  comer: XY | null;
   rook: XY;
   face: XY;
   shard: boolean;
@@ -98,6 +111,12 @@ export class BeaconRoom {
   private lines: StoryLine[] = [];
   private s = 1;
   private shard = false;
+  /** The road's meter, and what comes when it is full (Ladi's lantern rule). */
+  readonly seen = new SeenMeter();
+  private comer: Comer | null = null;
+  /** The longest stretch, in ticks, he has spent on the road out of every light (the lantern's included), and the one he is in. */
+  darkMost = 0;
+  private darkNow = 0;
   private warmth = 1;
   private hintAt = -1;
   private shades: Shade[] = [];
@@ -235,6 +254,10 @@ export class BeaconRoom {
   private again() {
     const g = this.game, ring = this.ringR();
     this.shard = false;
+    // After what came has had him, the meter is empty again [B].
+    if (this.comer || this.lost?.why === "seen") this.seen.reset();
+    this.comer = null;
+    this.darkNow = 0;
     this.warmth = 1;
     this.flights.clear();
     for (const w of g.wisps) if (w.holder !== null || w.target) (w.holder = null), (w.target = null);
@@ -277,6 +300,7 @@ export class BeaconRoom {
     if (!this.lost) this.hungryStep(before);
     if (!this.lost) this.hunt();
     if (!this.lost) this.chill();
+    if (!this.lost) this.attend();
     const me = this.rook().pos;
     this.restock(me);
     if (this.fed >= 0 && this.leftAt === null && !inGathering(me)) (this.leftAt = this.glow), this.mark("left");
@@ -327,7 +351,7 @@ export class BeaconRoom {
     if (why !== "cold") this.glow = this.atFeed;
     (this.flareUntil = -1), (this.ringGlow = this.glow);
     this.fullAwake = false;
-    if (why === "cold" && !inGathering(me)) {
+    if ((why === "cold" || why === "seen") && !inGathering(me)) {
       // Back to the last lit post behind him (west), or the city's edge.
       const back = B.posts.map((p, i) => ({ p, i })).filter(({ p, i }) => this.lit[i] && p[0] <= me.x + 1).pop();
       this.put(back ? [back.p[0], B.road.mid] : B.start);
@@ -372,6 +396,10 @@ export class BeaconRoom {
       lost: this.lost?.why ?? null,
       losses: [...this.losses],
       end: !!this.end,
+      seen: this.seen.level,
+      shades: this.shades.filter((q) => q.gone < 0).map((q) => ({ x: q.x, y: q.y, on: q.on })),
+      coming: this.seen.fullAt >= 0,
+      comer: this.comer ? { x: this.comer.x, y: this.comer.y } : null,
     };
   }
 
@@ -779,6 +807,28 @@ export class BeaconRoom {
   }
 
   /** The dark is cold [L]: off lit ground his warmth goes in 6 s, faster for each nightshade on him; lit, it comes back. */
+  /**
+   * The lantern is always seen (Ladi's lantern rule). On the road nothing answers it at once, so the meter fills while it is open
+   * (not in the gathering, where a hungry one its beam falls on answers it). Full: for a moment something is seen coming, then
+   * it walks in from the dark and comes for him; if it reaches him, he is back at the last lit post [B].
+   */
+  private attend() {
+    const g = this.game, me = this.rook().pos;
+    if (!inGathering(me)) {
+      this.darkNow = this.inLight(me) ? 0 : this.darkNow + 1;
+      this.darkMost = Math.max(this.darkMost, this.darkNow);
+    } else this.darkNow = 0;
+    if (this.seen.step(g.tick, this.shard, inGathering(me))) this.mark("seen-full");
+    if (!this.seen.comes(g.tick)) return;
+    if (!this.comer) {
+      const b = this.game.board;
+      this.comer = new Comer((x, y) => b.passable(pt(x, y), Mover.Walker), B.w, B.h);
+      this.comer.enterAt(me, (x, y) => this.inLight({ x, y }), () => this.rand());
+      this.mark("comer");
+    }
+    if (this.comer.step(me)) this.lose("seen");
+  }
+
   private chill() {
     const C = B.cold, per = TICK_MS / 1000, me = this.rook().pos;
     // No cold on the gathering's ground (the gameplay thread, 31 Dec): the hungry ones are the only danger there.
@@ -810,6 +860,8 @@ export class BeaconRoom {
     return {
       shard: { shown: this.shard },
       warmth: Math.round(this.warmth * 100) / 100,
+      ...(!inGathering(this.rook().pos) || this.seen.level > 0 ? { attention: Math.round(this.seen.level * 100) / 100 } : {}),
+      ...(this.seen.fullAt >= 0 ? { coming: { out: !!this.comer } } : {}),
       fire: { glow: Math.round(this.glow * 10) / 10, level: this.level(), of: B.fire.most, steady: B.fire.steady, high: B.fire.high, ...(g.tick < this.flareUntil ? { flare: true as const } : {}) },
       ring: { x: B.post[0], y: B.post[1], r: Math.round(this.ringR() * 10) / 10, ...(this.ringGlow < this.glow ? { next: Math.round(this.ringR(this.glow) * 10) / 10 } : {}) },
       post: { x: B.post[0], y: B.post[1] },
@@ -833,7 +885,8 @@ export class BeaconRoom {
       warmth: Math.ceil(this.warmth * 3),
       of3: 3,
       dark: !this.inLight(me) && !this.inGlow(me),
-      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
+      // What comes, drawn as a nightshade on him for now (a stand-in look).
+      shades: [...up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })), ...(this.comer ? [{ id: 90, x: this.comer.x, y: this.comer.y, on: true }] : [])],
       near: Math.min(99, ...up.map((s) => Math.hypot(s.x - me.x, s.y - me.y))),
       ...(this.snuffed ? { snuffed: this.snuffed } : {}),
       ...(this.marked >= 0 ? { marked: this.marked } : {}),

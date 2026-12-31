@@ -521,8 +521,10 @@ function beaconHud(b: NonNullable<RoomView["story"]>["beacon"] | undefined) {
   el.querySelector<HTMLElement>(".bh-high")!.style.left = pc(f.high);
   el.querySelector<HTMLElement>(".bh-read")!.textContent = (f.level === "high" ? "High" : f.level === "steady" ? "Steady" : "Low") + (f.flare ? ", flaring" : "") + ` · fed ${b.feeds}`;
   // Rough words, not the story thread's: the cold's hint is the brief's; the rest only say what happened.
-  const why = b.lost === "out" ? "The beacon went out." : b.lost === "cold" ? "Too cold." : b.lost === "knocked" ? "Knocked down in their path." : b.lost === "caught" ? "Its gaze caught him." : "";
-  const hint = el.querySelector<HTMLElement>(".bh-hint")!, text = why || (b.hint !== undefined && b.warmth < 1 ? BEACON.hint : "");
+  const why = b.lost === "out" ? "The beacon went out." : b.lost === "cold" ? "Too cold." : b.lost === "knocked" ? "Knocked down in their path." : b.lost === "caught" ? "Its gaze caught him." : b.lost === "seen" ? "It had him. Back at the last lit post." : "";
+  // The lantern rule: the road's meter is full and something is coming (the build's words).
+  const coming = b.coming && !b.lost ? (b.coming.out ? "Something has come out of the dark for the lantern." : "Something out in the dark saw the lantern.") : "";
+  const hint = el.querySelector<HTMLElement>(".bh-hint")!, text = why || coming || (b.hint !== undefined && b.warmth < 1 ? BEACON.hint : "");
   hint.style.display = text ? "block" : "none";
   hint.textContent = text;
   if (b.left) {
@@ -3907,7 +3909,7 @@ function renderPad(s: GameSnapshot | null) {
   walkMeter("cwarmth", "Warmth", room?.story?.crossing && room.story.crossing.warmth < 1 ? room.story.crossing.warmth : undefined, true);
   document.body.classList.toggle("camp-walk", !!room?.story?.citywalk || !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
-  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention ?? room?.story?.pickers?.attention);
+  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention ?? room?.story?.pickers?.attention ?? room?.story?.beacon?.attention);
   const warm = room?.story?.roadwalk?.warmth ?? room?.story?.beacon?.warmth ?? room?.story?.pickers?.warmth;
   walkMeter("warmth", "Warmth", warm !== undefined && warm < 1 ? warm : undefined, true);
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard ?? room?.story?.pickers?.shard ?? room?.story?.hunters?.shard ?? room?.story?.edge?.shard ?? room?.story?.fallen?.shard;

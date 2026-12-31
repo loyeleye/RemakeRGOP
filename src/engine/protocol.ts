@@ -434,6 +434,9 @@ export interface StoryView {
   beacon?: {
     shard: { shown: boolean };
     warmth: number;
+    /** The road's meter (Ladi's lantern rule), shown on the road; and once full, that something is coming (`out`, it has come). */
+    attention?: number;
+    coming?: { out: boolean };
     fire: { glow: number; level: "low" | "steady" | "high"; of: number; steady: number; high: number; flare?: true };
     /** `next`: while the fire flares, where the ring (and the line where they notice a light) will be once the flare ends. */
     ring: { x: number; y: number; r: number; next?: number };
@@ -442,7 +445,7 @@ export interface StoryView {
     feeds: number;
     fed?: true;
     hint?: number;
-    lost?: "knocked" | "caught" | "out" | "cold";
+    lost?: "knocked" | "caught" | "out" | "cold" | "seen";
     left?: { glow: number; level: "low" | "steady" | "high"; posts: boolean[] };
     end?: { at: number; done?: true };
     /** `back`: one that has eaten, walking back to the ring: its way (board tiles), drawn on the ground as the ring's path is. */

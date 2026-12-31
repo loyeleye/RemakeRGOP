@@ -42,14 +42,61 @@ describe("the beacon (rough)", () => {
     expect(r.botView().posts.every((l) => !l)).toBe(true);
   });
 
-  it("the stand-in lights all six road posts with no loss, in under two and a half minutes", () => {
+  it("the stand-in lights all six road posts with no loss, in under three and a half minutes, a stepping stone set in each gap", () => {
     const r = room();
-    r.bot = standIn("push");
-    for (let i = 0; i < 400 && !r.botView().posts.every(Boolean); i++) r.onTick();
+    const bot = standIn("push");
+    r.bot = bot;
+    for (let i = 0; i < 600 && !bot.roadDone(r.botView()); i++) r.onTick();
     const v = r.botView();
     expect(v.posts.every(Boolean)).toBe(true);
+    expect(bot.roadDone(v)).toBe(true);
     expect(v.losses).toEqual([]);
-    expect(r.times["post-5"]! * 0.6).toBeLessThan(150);
+    expect(r.times["post-5"]! * 0.6).toBeLessThan(210);
+  });
+
+  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: the old play, the lantern open as his warmth the whole road, is caught before the road is lit", () => {
+    const r = room();
+    r.bot = standIn("push", 3, false, true, { oldRoad: true });
+    for (let i = 0; i < 600 && !r.botView().posts.every(Boolean); i++) r.onTick();
+    expect(r.botView().losses).toContain("seen");
+    expect(r.times["seen-full"]! * 0.6).toBeLessThan(31);
+  });
+
+  it("the lantern rule, proofs 2 and 3: the trade on the road still finishes at three speeds, the lantern open briefly and no dark stretch over 5 s", () => {
+    const rows: string[] = [];
+    for (const lag of [0, 2, 3]) {
+      const r = room(), bot = spotStandIn(3, 0, -1, { lag });
+      let road = 0, gather = 0;
+      r.bot = (v) => {
+        const a = bot(v);
+        if (v.shard) v.rook.x <= B.road.x1 ? road++ : gather++;
+        return a;
+      };
+      let t = 0;
+      for (; t < 6000 && !r.botView().end; t++) r.onTick();
+      const v = r.botView();
+      expect(v.end).toBe(true);
+      expect(r.darkMost * 0.6).toBeLessThanOrEqual(5);
+      if (lag === 0) expect(v.losses).toEqual([]);
+      rows.push(`lag ${lag}: ${((t * 0.6) / 60).toFixed(1)} min; lantern open ${(road * 0.6).toFixed(0)} s on the road, ${(gather * 0.6).toFixed(0)} s in the gathering; meter ${Math.round(v.seen * 100)}%; longest dark ${(r.darkMost * 0.6).toFixed(1)} s; lost ${v.losses.join(", ") || "none"}`);
+    }
+    console.log("[beacon] lantern rule\n  " + rows.join("\n  "));
+  });
+
+  it("the lantern rule, proof 4: on the road the meter shows all the way, then something is seen coming before it comes", () => {
+    const r = room();
+    r.bot = () => ({ shard: true });
+    let shown = true, tellAt = -1, outAt = -1;
+    for (let t = 0; t < 200 && !r.botView().losses.length; t++) {
+      r.onTick();
+      const b = r.storyView().beacon!;
+      if (typeof b.attention !== "number") shown = false;
+      if (b.coming && tellAt < 0) tellAt = t;
+      if (b.coming?.out && outAt < 0) outAt = t;
+    }
+    expect(shown).toBe(true);
+    expect(r.botView().losses).toEqual(["seen"]);
+    expect(outAt - tellAt).toBeGreaterThanOrEqual(4);
   });
 
   it("the ring can't be crossed by a push with no bait: one of them gets to it first, at every angle", () => {
