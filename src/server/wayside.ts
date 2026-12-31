@@ -74,7 +74,7 @@ export interface WaysideBotView {
   /** Run 6: the offspring once it is in (board tiles, what it is after), and the boy. */
   it?: { x: number; y: number; after: string | null; face?: number; eating?: boolean };
   /** `?r6=pull` (RUN6.pull): what it carries, its wound, a pull under way, the ring on its back, its eye, a leap under way, away after one, bolting. */
-  r6?: { carry: number; wound: boolean; torn: number; pulling: number; ring: 0 | 1 | 2; look: boolean; leap: boolean; away: boolean; bolt: boolean };
+  r6?: { carry: number; wound: boolean; torn: number; pulling: number; ring: 0 | 1 | 2; look: boolean; leap: boolean; away: boolean; /** Ticks left of its rest after a leap (-1, none). */ restLeft: number; bolt: boolean };
   /** Run 6, v5: the fire's size (banks), the tears in its back, and what it is going for now ("hide", "fire", "light", "rook"; null before it is in, or bolting). */
   fireLevel?: number;
   tears?: number;
@@ -752,7 +752,7 @@ export class WaysideRoom {
       shades: this.shades.map((s) => ({ x: s.x, y: s.y, on: s.on })),
       ...(it ? { it: { x: it.x, y: it.y, after: it.after, face: it.face, eating: it.eat >= 0 } } : {}),
       ...(this.run === 6 ? { fireLevel: g.scores[0]!, tears: this.v5.tears, target: this.target() } : {}),
-      ...(this.run === 6 && RUN6.pull.on ? { r6: { carry: this.v5.carry, wound: this.v5.wound, torn: this.v5.woundTorn, pulling: this.v5.pulling, ring: this.pullRing(), look: this.v5.look > 0 || this.v5.gaze > 0, leap: !!this.v5.leap || this.v5.gather >= 0, away: this.v5.rest >= 0, bolt: this.v5.bolt >= 0 } } : {}),
+      ...(this.run === 6 && RUN6.pull.on ? { r6: { carry: this.v5.carry, wound: this.v5.wound, torn: this.v5.woundTorn, pulling: this.v5.pulling, ring: this.pullRing(), look: this.v5.look > 0 || this.v5.gaze > 0, leap: !!this.v5.leap || this.v5.gather >= 0, away: this.v5.rest >= 0, restLeft: this.v5.rest >= 0 ? this.v5.rest - g.tick : -1, bolt: this.v5.bolt >= 0 } } : {}),
       fen: { ...this.player(FEN_ID).pos } as Pt,
       game: g,
     };
@@ -1322,6 +1322,15 @@ export class WaysideRoom {
     const food: { key: string; at: { x: number; y: number } }[] = [];
     for (const w of this.live()) if (!this.asleep.has(w.id) && !this.inFlight(w.id)) food.push({ key: w.id === this.carry ? "fen" : String(w.id), at: w.pos });
     const banks = g.scores[0]!, big = banks >= O.big;
+    // `?r6=pull`: the canon order (the gameplay thread, 31 Dec 9:58 AM; Ladi: a lit loose light it can see is always food): the
+    // nearest lit loose light it can see comes before the fire, however near or big the fire is.
+    if (RUN6.pull.on) {
+      const at = pt(Math.round(it.x), Math.round(it.y)), seen = food.filter((f) => g.board.canSee(at, pt(Math.round(f.at.x), Math.round(f.at.y))));
+      // It keeps to the light it is after while that one is still there (two lights either side had it turning between them for good).
+      const kept = seen.find((f) => f.key === it.after);
+      if (kept) return kept;
+      if (seen.length) return seen.sort((a, b) => Math.hypot(a.at.x - it.x, a.at.y - it.y) - Math.hypot(b.at.x - it.x, b.at.y - it.y))[0]!;
+    }
     if (banks > 0 && (g.tick - this.fed < O.flare || big)) food.push({ key: "brazier", at: c });
     if (!food.length) return { key: "hide", at: this.hideAt() };
     // `?r6=pull`: the big fire's draw is its own dial (RUN6.pull.draw).

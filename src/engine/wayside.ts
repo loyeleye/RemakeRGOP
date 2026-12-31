@@ -237,7 +237,8 @@ export const RUN6 = {
    * light comes back (the supply closes): idle, it eats the fire down, then goes for the light by the hide.
    * Its back opens only while it drinks at the fire (the gameplay thread's change, 31 Dec 9:52 AM, a draft: never banking won
    * as often as banking). `loose`: lights a loose meal's opening allows (0, none; the story thread's middle way is 1). `draw`:
-   * how much nearer a big fire seems to it than it is (offspring.draw, 6).
+   * how much nearer a big fire seems to it than it is (offspring.draw, 6); only with no lit loose light in its sight, since
+   * such a light always comes first in pull mode (the canon order, the gameplay thread 31 Dec 9:58 AM).
    * `turn`: its turn (degrees a tick) with the wound open, as it turns on him. At its usual 45 (offspring.turn) its eye caught
    * every stand-in before a second pull (31 Dec), so 20 here, my stand-in for the gameplay thread's call.
    */

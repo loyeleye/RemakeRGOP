@@ -57,7 +57,9 @@ function pullStandIn(kind: Kind) {
     }
     // It is well off: bank the lights lying out, the shard open (they are heavy).
     const loose = v.wisps.filter((w) => !w.asleep && !w.carried && !w.flying);
-    if (kind !== "nobank" && loose.length && d > 12) return standIn({ ...v, it: undefined });
+    // Away after its far leap: bank while it rests, and shut the shard before it starts back (its glow lingers RUN6.shard.dim ticks).
+    const resting = r6.restLeft > RUN6.shard.dim + 1;
+    if (kind !== "nobank" && loose.length && (resting || (!r6.away && d > 16))) return standIn({ ...v, it: undefined });
     if (v.shard) return { shard: true };
     // Otherwise keep well off it, the shard shut.
     if (d < 7) {
@@ -76,11 +78,16 @@ function play(kind: Kind, seed: number) {
   const c = r.connect(() => {});
   c.message(JSON.stringify({ t: "hello" }));
   r.bot = pullStandIn(kind);
-  let inAt = -1, caughtPulling = false, phase: string | null = null;
+  let inAt = -1, caughtPulling = false, phase: string | null = null, awayFrom: number | null = null;
+  const banked: number[] = [];
   for (let i = 0; i < 3000 && !r.state.end && !r.state.why; i++) {
     if (r.state.panels) c.message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
     r.onTick();
     if (inAt < 0 && r.state.v5.inAt >= 0) inAt = r.state.v5.inAt;
+    // Lights banked in each time it is away after a far leap.
+    const away = r.state.v5.rest >= 0;
+    if (away && awayFrom === null) awayFrom = r.state.game.scores[0]!;
+    else if (!away && awayFrom !== null) banked.push(r.state.game.scores[0]! - awayFrom), (awayFrom = null);
     if (r.state.v5.eye >= 0 && r.state.v5.wound) caughtPulling = true;
     // Where he was when its eye took him: pulling (the wound open), carrying (the shard open, a light on his staff), or elsewhere.
     if (phase === null && r.state.v5.eye >= 0) {
@@ -89,7 +96,7 @@ function play(kind: Kind, seed: number) {
     }
   }
   const v5 = r.state.v5;
-  return { won: !!r.state.end && !r.state.why, why: r.state.why, end: !!r.state.end || !!r.state.why, ticks: r.state.game.tick - inAt, strikes: v5.strikes, carry: v5.carry, fire: r.state.game.scores[0]!, caughtPulling, eye: v5.eye >= 0, phase, it: r.state.it ? { after: r.state.it.after, eat: r.state.it.eat } : null, loose: r.botView().wisps.filter((w) => !w.asleep).length, seed };
+  return { won: !!r.state.end && !r.state.why, why: r.state.why, end: !!r.state.end || !!r.state.why, ticks: r.state.game.tick - inAt, strikes: v5.strikes, carry: v5.carry, fire: r.state.game.scores[0]!, caughtPulling, eye: v5.eye >= 0, phase, it: r.state.it ? { after: r.state.it.after, eat: r.state.it.eat } : null, loose: r.botView().wisps.filter((w) => !w.asleep).length, seed, banked };
 }
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -119,6 +126,8 @@ describe("run 6, the rework behind ?r6=pull", () => {
       const strikes = rs.flatMap((x) => x.strikes);
       const t = (xs: typeof rs) => (xs.length ? xs.map((x) => sec(x.ticks)).sort((a, b) => a - b) : []);
       const med = (a: number[]) => (a.length ? a[a.length >> 1] : NaN);
+      const bk = rs.flatMap((x) => x.banked), hist = bk.reduce<Record<number, number>>((a, n) => ((a[n] = (a[n] ?? 0) + 1), a), {});
+      lines.push(`${k}: lights banked in each time away ${JSON.stringify(hist)}`);
       lines.push(
         `${k}: losses by where ${JSON.stringify(lost.reduce<Record<string, number>>((a, x) => ((a[x.phase ?? "no eye"] = (a[x.phase ?? "no eye"] ?? 0) + 1), a), {}))}; unfinished ${JSON.stringify(rs.filter((x) => !x.end).map((x) => ({ seed: x.seed, it: x.it, fire: x.fire, loose: x.loose, carry: x.carry })))}\n${k}: won ${won.length}/20 (median ${med(t(won))} s, ${t(won)[0] ?? "-"} to ${t(won).at(-1) ?? "-"}), lost ${lost.length} ${JSON.stringify(whys)} (median ${med(t(lost))} s), unfinished ${rs.filter((x) => !x.end).length}; strikes ${strikes.length}, torn ${strikes.reduce((a, s) => a + s.torn, 0)}; eye while pulling ${rs.filter((x) => x.caughtPulling).length}`,
       );
