@@ -49,9 +49,9 @@ He lures to her, and nothing that reaches her place gets past her. Shadows press
 9. A guard, to the one who shone: "You're bright enough. Come to the lift."
 The street empties. She comes down it to him.
 10. Solenne: "I came back for my light. You were next to it." [Bible]
-She goes on up the street.
+She shuts his lantern with one finger, leaves it on his hip, and goes on up the street. [Ladi, 31 Dec 12:18 AM, card: "Shuts his lantern, one finger"]
 - **Settled [Ladi, 31 Dec 12:16 AM, card: "She picks her own spot"].** The card's text: "Solenne chooses her own place, near the lift and away from Rook's doorway, and Rook lures to her. It undoes part of your 2 Dec pick, and the built fight changes." It followed Ladi's question on my line for Rook, "Rook gives Solenne orders? How does that make sense?" That line is cut.
-- **Open.** Whether she shuts his lantern with one finger after her line. With Ladi as a card.
+- **Rules from Ladi, 31 Dec 12:18 AM.** "It's too early in the story for Rook to be giving Solenne orders or for him to say or do something to influence her decisions. She wouldn't need to follow him around either. If she's worried about her light, she will just take it." So she leaves the light with him because she is not worried about it [my reading], and she shuts it because it is hers to shut.
 
 **Third fight: the door-lights.** Two offspring loose in the streets. One finishes a door's lamp and, with lit doors to either side of it, goes straight on.
 11. Rook (thought): "They're only eating what's on the way to the lift."
