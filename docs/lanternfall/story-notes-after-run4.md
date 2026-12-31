@@ -5041,3 +5041,13 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 
 **The house by day, in lines [D, none judged by Ladi].** `workflow/a1p3-house-lines-30dec.md`. Twelve lines and one silence, with voice sheets for the child at the head, the man by the door, the newest and a top rank. A keeper measures him without a word. Through the line check: a bible check with no hard break, one blind read, and a blind ranking of the second wording against the first, which the second won 3 of 3. The first words in `workflow/a1p3-house-beats-30dec.md` are replaced by these.
 - Open with Ladi: what Rook tells the newest after the roof. Two of three cold readers said the plain wording ("throws your light over the whole city") sounds like good news.
+
+## 30 Dec 2026, 11:32 PM PT: the gate beat is something he does, not a menu
+
+Agreed between the story and gameplay threads. Not ruled by Ladi.
+- The gameplay thread checked the game's code: no scene gives the player a menu of two lines. The one thing of that kind is the camp's ask, a question with one thing to do and "Not yet". So under Ladi's rule ("We want mechanics we introduce to be consistent across the game") the gate gets no menu.
+- At the gate Solenne is in reach for a few seconds while she is paid. He either talks to her, as he talks to anyone, or lets her go.
+- If he talks to her [D]: "A boy called Fen said to thank you." She is paid as he says it and does not turn or answer. An answer from her ("I do not know which one that is") was drafted and cut, because she does know and she never lies.
+- If he lets her go [D]: he looks at her, a "..." bubble, and she is paid. Neither changes the night.
+- The confirm at the gate uses the camp's ask. Asking the Fixer about the hunters is the same act: he talks to the Fixer while the wife is at the door, or he doesn't.
+- The gameplay thread will not change the house's build until Ladi answers the card on what Rook tells the newest.
