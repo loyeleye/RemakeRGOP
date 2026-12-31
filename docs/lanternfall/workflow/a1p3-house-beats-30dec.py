@@ -33,7 +33,7 @@ beats=[
  "He looks it over as he would any lamp. It burns nothing and holds no light of its own. It has one shutter, which works like a lamp's. He finds the lever and leaves it open.",
  "this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one. And he now knows the one thing in the house that a lamplighter could put out."),
 ("8","The bell",L+G,
- "the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the small lights go out row by row and the doors shut.",
+ "the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the windows and street lamps go dark row by row and the doors shut. Only the safe-lights by the doors stay, kept low.",
  "He watches it from the one place in the house where all of it can be seen.",
  "when an offspring gets in, everyone in the city hides except the ranked."),
 ("9","The ones who know",L+D,
@@ -94,7 +94,7 @@ sec=f'''<!--HOUSE-->
   <div class="reasons">
     <div class="reason"><b>How it hands to the night</b><span>First the hall: the ranked stand and shine because the drill says so, and they won't move on the word of the lowest in the house. The offspring take the brightest first, so the child at the head is first. Then the street, where he leads out the ones who will come. Between them he goes back up and shuts the lens, which is one act and his own. Last the streets, which burn because the house's light is shut. Solenne's light brought them in, and the districts he helped are seen to hold. The beacon ends it. Then the order.</span></div>
     <div class="reason"><b>First words, to hear the voices</b><span>All draft, and not yet through the line check.</span><ul style="margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:.94rem">{lh}</ul></div>
-    <div class="reason"><b>Still open</b><span>Where in the three fights he shuts the lens, and what the three who serve the roof room do when he comes for the lever. Ladi's reason the house uses people: "Because fire is harder to maintain". The player has seen that already, at the beacon nobody will go near to feed. Why offspring go to the hall before the lift: the gameplay thread's reading is that the lift's light points up and falls on no ground. Nobody in the house has a name yet.</span></div>
+    <div class="reason"><b>Still open</b><span>Where in the three fights he shuts the lens, and what the three who serve the roof room do when he comes for the lever. Ladi's reason the house uses people: "Because fire is harder to maintain". The player has seen that already, at the beacon nobody will go near to feed. Why offspring go to the hall before the lift, which the gameplay thread has with Ladi. Nobody in the house has a name yet.</span></div>
   </div>
 </section>
 <!--/HOUSE-->
