@@ -119,6 +119,9 @@ export const PART2: Piece[] = [
   // Part 3's lowgrounds city, a rough walk at full size to feel the scale (Ladi, 30 Dec: "Okay looks good to start building"):
   // past the end, reached from the list in debug. Bare: no people, lights, quests or fights (server/citywalk.ts).
   { id: "p3city", name: "Part 3: the lowgrounds city (rough walk)", kind: "walk", citywalk: true },
+  // Part 3, slice 1: the ranking house by day (Ladi, 30 Dec: "Okay let's start building Part 3"), a rough on its own board:
+  // past the end, reached from the list in debug (server/house.ts; the gameplay thread's brief).
+  { id: "p3house", name: "Part 3: the ranking house by day (rough)", kind: "walk", house: true },
   // Part 3: the beacon at the gathering (the gameplay thread's brief, after Ladi's "Okay let's start building Part 3"), a rough on
   // its own board: past the end, reached from the list in debug (server/beacon.ts).
   { id: "p3beacon", name: "Part 3: the beacon (rough)", kind: "walk", beacon: true },
