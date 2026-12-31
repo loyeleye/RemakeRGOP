@@ -7,6 +7,7 @@
 // Built in only by `npm run dev` (tools/build.ts --dev sets __DEV_NOTES__). Every other build
 // sees `if (__DEV_NOTES__)` as `if (false)`, so esbuild drops this whole module.
 
+import { toolsOn } from "./menus.js";
 import { noteName } from "./devnote-name.js";
 
 export interface DevNotesHooks {
@@ -201,6 +202,10 @@ export function installDevNotes(hooks: DevNotesHooks) {
 #devnote .msg { flex: 1; font-size: 12px; opacity: 0.8; align-self: center; }
 #devnote .mic { min-width: 40px; }
 #devnote-bug { position: fixed; left: 8px; top: calc(56px + env(safe-area-inset-top)); z-index: 30; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #ffffff44; background: #0b0a10b0; font-size: 18px; line-height: 1; opacity: 0.75; }
+#devnote-skip { position: fixed; left: 8px; top: calc(100px + env(safe-area-inset-top)); z-index: 30; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #ffffff44; background: #0b0a10b0; font-size: 18px; line-height: 1; opacity: 0.75; }
+#devnote-skip.on { opacity: 1; border-color: #ffd27a; }
+#devnote-tools { position: fixed; left: 52px; top: calc(56px + env(safe-area-inset-top)); z-index: 31; width: min(560px, calc(100vw - 64px)); max-height: calc(100vh - 72px - env(safe-area-inset-top)); overflow: auto; background: #14121cf2; border: 1px solid #ffffff33; border-radius: 10px; padding: 8px 12px; box-shadow: 0 8px 30px #000a; }
+#devnote-tools > #progress { margin: 0; }
 #devnote .mic.on { background: #c0392b; color: #fff; border-color: #ff8a8a; animation: devnote-pulse 1.2s ease-in-out infinite; }
 @keyframes devnote-pulse { 50% { opacity: 0.65; } }`;
   document.head.append(style);
@@ -429,6 +434,44 @@ ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at t
   bug.setAttribute("aria-label", "Bug note");
   bug.addEventListener("click", begin);
   document.body.append(bug);
+
+  // The testing panel (Jump to and every run's options, client/testing.ts) from anywhere, not only the Story Mode
+  // home screen (Ladi, 28 Dec): the panel itself is borrowed into a floating box and put back on close.
+  const panel = document.getElementById("progress") as HTMLDetailsElement | null;
+  if (panel && toolsOn()) {
+    const home = { parent: panel.parentElement!, next: panel.nextSibling };
+    let wasOff = false;
+    let box: HTMLDivElement | null = null;
+    const skip = document.createElement("button");
+    skip.id = "devnote-skip";
+    skip.type = "button";
+    skip.textContent = "🗺️";
+    skip.title = "Debug menu: jump to a part of the story";
+    skip.setAttribute("aria-label", "Debug menu");
+    const shut = () => {
+      if (!box) return;
+      home.parent.insertBefore(panel, home.next);
+      panel.classList.toggle("v-off", wasOff);
+      box.remove();
+      box = null;
+      skip.classList.remove("on");
+    };
+    skip.addEventListener("click", () => {
+      if (box) return shut();
+      box = document.createElement("div");
+      box.id = "devnote-tools";
+      wasOff = panel.classList.contains("v-off");
+      box.append(panel);
+      panel.classList.remove("v-off");
+      panel.open = true;
+      document.body.append(box);
+      skip.classList.add("on");
+    });
+    window.addEventListener("keydown", (e) => box && e.key === "Escape" && shut(), true);
+    // Keys typed into the panel's fields are not game keys.
+    panel.addEventListener("keydown", (e) => e.stopPropagation());
+    document.body.append(skip);
+  }
 
   // Capture phase on window runs before the game's own key handler, so nothing leaks through.
   window.addEventListener(
