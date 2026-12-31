@@ -401,6 +401,8 @@ export interface StoryView {
    * the lesson climbs), each shutter (open or shut, and the way through it), the hall's and the stair's doors, lights in the store and
    * sent out over the city, the people he has met, caught (the beat before he is back in his place), the drill bell's tick, the end.
    */
+  /** Part 3, the night's third fight: the crossing (server/crossing.ts; a rough). */
+  crossing?: import("../server/crossing.js").CrossingView;
   house?: { step: import("../server/house.js").HouseStep; /** No name tag over these (the ranked, a crowd). */ untagged: number[]; gauge?: { needle: number; low: number; top: number; call?: true }; shutters: { x: number; y: number; open: boolean; axis: "x" | "y" }[]; doors: { x: number; y: number; open: boolean }[]; /** The keepers' lit lamps (where he is seen). */ lamps: { x: number; y: number }[]; stored: number; out: number; met: string[]; caught?: true; bell?: number; end?: { at: number; done?: true };
     /** The night (server/house-night.ts): the fight's part, the marks over the outer lamps (0 to 1), the lens shut, the lever held (0 to 1), the lights asleep in the hall (wisp ids: drawn low), his lantern (the page's shard button), seconds the two are away (D), his followers (E), tries, and why the last was lost while it fades. */
     night?: { part: import("../server/house-night.js").NightPart; marks: number; lensShut?: true; lever?: number; asleep: number[]; shard: { shown: boolean }; away?: number; follow?: { of: number; through: number }; tries: number; lost?: import("../server/house-night.js").NightLoss } };
