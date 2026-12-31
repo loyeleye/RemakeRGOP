@@ -16,7 +16,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { COLD, EGG, MILESTONE, MILESTONE_TILES, ROADWALK_ROWS, ROAD_X, SITES, YARD } from "../engine/roadwalk.js";
 import { borderTiles } from "../engine/border.js";
-import { borderLand, dressRuts, flatTiles, streetMat } from "./border-dress.js";
+import { BORDER_LOOK, borderLand, dressRuts, flatTiles, streetMat } from "./border-dress.js";
 import { borderRuins } from "./border-ruins.js";
 import { dressed } from "./camp-dress.js";
 import { canvasTex, rng, roughStone, stoneTex } from "./wayside-ground.js";
@@ -28,17 +28,24 @@ export const ROADWALK_LOOK = {
    * The night over it: how much of the sky's light is left, and how deep the dark lies off lit ground (the wayside's is 0.86). Up
    * from the board's 0.16 and 0.86, at which nothing unlit in his 10 tiles could be made out.
    */
-  night: { sky: 2.4, dark: 0.45 },
+  night: { sky: 1.9, dark: 0.35 },
+  /**
+   * Lamplight, as on the border road, whose stone and street look as they do because its lamps light them from the side. `see`: a
+   * light over him that shows what is in his 10 tiles (its height, how far south of him it hangs, power and reach), well under a
+   * lamp's, so lit ground still stands out. `pools`: every other pool of light on the walk (Solenne's, the boy's, a woken light's)
+   * throws a border lamp's light: this many at once (fewer on a phone), this strong, this far past its circle.
+   */
+  lamps: { see: { h: 4.6, south: 2, power: 85, reach: 26 }, pools: { most: 6, low: 3, power: 20, beyond: 4 } },
   /** The egg's flooded gap and pool: still and black (0 the bright water of the islands, 1 flat and dark; a little past it takes the last of the blue). */
   water: 1.2,
   /** The wrecks' rust, and how high their walls stand (the milestone's and the one with the broken door). */
   rust: "#cda592", hull: [0.75, 1.35] as [number, number],
   /** The old camp's broken stone walls. */
-  camp: [0.8, 1.3] as [number, number],
+  camp: [1.5, 2.4] as [number, number],
   /** How many tiles deep the fallen houses stand where the ground stops. */
   edge: 2.3,
-  /** Loose stone, and how much paler the border road's ruins are here, with no lamps on them. */
-  stone: "#cfc8b8", ruins: 3.4,
+  /** Loose stone, and how much paler the border road's ruins are here, where the light is lower. */
+  stone: "#cfc8b8", ruins: 1.9,
 };
 
 const COLS = ROADWALK_ROWS[0]!.length, ROWS = ROADWALK_ROWS.length;
@@ -265,6 +272,35 @@ function loadPieces(tweak: (m: THREE.Material) => void) {
       return Object.fromEntries(es);
     });
   return packs;
+}
+
+/** The walk's lamplight (ROADWALK_LOOK.lamps), stepped each frame. Every light is made once, so the scene's lights never change in number. */
+export class RoadLamps {
+  readonly all = new THREE.Group();
+  private see = new THREE.PointLight(BORDER_LOOK.lamp.color, 0, 1, 1.5);
+  private lamps: THREE.PointLight[];
+  constructor(low: boolean) {
+    const P = ROADWALK_LOOK.lamps.pools;
+    this.lamps = Array.from({ length: low ? P.low : P.most }, () => new THREE.PointLight(BORDER_LOOK.lamp.color, 0, 1, 1.5));
+    this.all.add(this.see, ...this.lamps);
+  }
+  /** `pools`: the room's (board tiles), the yard's fire first and his own second; `rook`: where he is drawn. */
+  step(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }, rook: { x: number; z: number } | null, time: number) {
+    const { see: S, pools: P } = ROADWALK_LOOK.lamps, ex = rook?.x ?? 0, ez = rook?.z ?? 0;
+    this.see.position.set(ex, S.h, ez + S.south);
+    this.see.intensity = rook ? S.power : 0;
+    this.see.distance = S.reach;
+    const near = pools.slice(2).map((p) => ({ x: p.x + 0.5 - half.w, z: p.y + 0.5 - half.h, r: p.r })).map((p) => ({ ...p, d: Math.hypot(p.x - ex, p.z - ez) })).sort((a, b) => a.d - b.d);
+    this.lamps.forEach((l, i) => {
+      const p = near[i];
+      l.intensity = p ? P.power * (1 + 0.05 * Math.sin(time * 9 + p.r * 2.1)) : 0;
+      if (p) l.position.set(p.x, BORDER_LOOK.lamp.h + 0.3, p.z), (l.distance = p.r + P.beyond);
+    });
+  }
+  dispose() {
+    this.all.removeFromParent();
+    for (const l of [this.see, ...this.lamps]) l.dispose();
+  }
 }
 
 /** Draws the walk's ground and all that stands on it into `group`. `tweak` lays the dark on what stands above the flat plane of it. */

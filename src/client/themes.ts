@@ -186,8 +186,8 @@ export const THEMES: Record<string, Theme> = {
   },
   // The open walk out of that yard (Part 2, after run 4): the same night and the same earth; roadwalk-ground.ts draws the land.
   get roadwalk() {
-    // The light from over his shoulder, so what faces the eye is not in its own shade.
-    return { ...THEMES["solenne-yard"]!, name: "The road out", hemi: ["#cfc4b4", "#6a5a48", 0.95] as [string, string, number], sun: ["#d8ccb8", 1.1] as [string, number], sunAt: [-15, 26, 17] as [number, number, number] };
+    // (The border road's night, RoadLamps lighting it; what moonlight there is comes from over his shoulder.)
+    return { ...THEMES["border-road"]!, name: "The road out", sunAt: [-15, 26, 17] as [number, number, number] };
   },
   // The wreck (Part 2, run 1): old ship planks under a cold blue-grey cloud; run 1 takes the light down to the dark (wreck-dress.ts).
   get wreck() {
