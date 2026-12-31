@@ -48,11 +48,11 @@ export const BEACON = {
   fire: { start: 7, feed: 2, most: 19, steady: 13, high: 17, flare: 10 },
   /**
    * The hungry ones [D, E]: four, 5 across, walking a ring `inside` tiles inside the glow's edge at `pace` tiles a tick (each meal
-   * `faster` more). `see`: the open shard's beam on one from this far turns it on him. `smell`: a lit loose light this near draws
+   * `faster` more, and no pace past `cap` against Rook's 1 [L, 31 Dec 1:53 AM: "Same rules, small step, limited"; was 0.1, no cap]). `see`: the open shard's beam on one from this far turns it on him. `smell`: a lit loose light this near draws
    * the nearest one. `fast`: hunting him. `body`: within this of its middle he is in its path (knocked down). Its eye is the
    * road's (run 4's), the warning before a hunting one has him.
    */
-  hungry: { count: 4, size: 5, inside: 2, pace: 0.45, faster: 0.1, see: 20, smell: 6, fast: 0.8, body: 2.8, eat: 0.8, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
+  hungry: { count: 4, size: 5, inside: 2, pace: 0.45, faster: 0.05, cap: 0.95, see: 20, smell: 6, fast: 0.8, body: 2.8, eat: 0.8, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
   /** The full ones: three asleep at the post's foot. They sense nothing while it burns [D]. */
   full: [[123, 28], [123, 32], [117, 33]] as XY[],
   /** The cold [L]: alone in the dark his warmth goes in `alone` s, faster for each nightshade on him; lit, back in `warm` s. The hint at `hint`. */

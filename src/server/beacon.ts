@@ -541,7 +541,7 @@ export class BeaconRoom {
         } else {
           const seen = this.look(h);
           if (seen === "caught") return this.lose("caught");
-          if (seen === "free") this.walk(h, me, H.fast + h.meals * H.faster, H.size / 2 + 0.6);
+          if (seen === "free") this.walk(h, me, this.sp(h, H.fast), H.size / 2 + 0.6);
           continue;
         }
       }
@@ -549,7 +549,7 @@ export class BeaconRoom {
         h.state = "flare";
         const d = Math.hypot(h.x - B.post[0], h.y - B.post[1]);
         if (d <= H.size / 2 + 1) (h.flareAte = this.flareN), (h.meals++), (h.state = "back");
-        else this.walk(h, { x: B.post[0], y: B.post[1] }, h.speed + h.meals * H.faster, 0);
+        else this.walk(h, { x: B.post[0], y: B.post[1] }, this.sp(h, h.speed), 0);
         continue;
       }
       if (h.state === "flare") h.state = "back";
@@ -566,7 +566,7 @@ export class BeaconRoom {
           h.meals++;
           (h.state = "back"), (h.food = -1);
           this.mark("eaten");
-        } else this.walk(h, p, h.speed + h.meals * H.faster, 0);
+        } else this.walk(h, p, this.sp(h, h.speed), 0);
         continue;
       }
       if (h.state === "food") (h.state = "back"), (h.food = -1);
@@ -576,11 +576,11 @@ export class BeaconRoom {
         h.angle = Math.atan2(h.y - B.post[1], h.x - B.post[0]);
         const to = { x: B.post[0] + Math.cos(h.angle) * ring, y: B.post[1] + Math.sin(h.angle) * ring };
         if (Math.hypot(to.x - h.x, to.y - h.y) <= h.speed) (h.x = to.x), (h.y = to.y), (h.state = "ring");
-        else this.walk(h, to, h.speed + h.meals * H.faster, 0);
+        else this.walk(h, to, this.sp(h, h.speed), 0);
         continue;
       }
       // On the ring: round it, and out or in with the glow.
-      h.angle += (h.speed + h.meals * H.faster) / ring;
+      h.angle += (this.sp(h, h.speed)) / ring;
       const to = { x: B.post[0] + Math.cos(h.angle) * ring, y: B.post[1] + Math.sin(h.angle) * ring };
       h.face = Math.atan2(to.y - h.y, to.x - h.x);
       const d = Math.hypot(to.x - h.x, to.y - h.y), k = Math.min(d, Math.max(h.speed * 2, 0.5));
@@ -599,6 +599,11 @@ export class BeaconRoom {
       }
       return this.lose("knocked");
     }
+  }
+
+  /** A pace, with the step each meal adds, never past the limit (Ladi, 31 Dec: small step, limited). */
+  private sp(h: Hungry, base: number) {
+    return Math.min(Math.max(base, B.hungry.cap), base + h.meals * B.hungry.faster);
   }
 
   private walk(h: Hungry, to: XY, speed: number, stopAt: number) {

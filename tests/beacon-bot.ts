@@ -27,7 +27,7 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
   let waitTill = -1;
   let warming = false;
   let lastPull: { id: number; d: number } | null = null;
-  return (v0) => {
+  const decide = (v0: BeaconBotView): Act => {
     // It reads the dashed line: it plans by the ring as it will be once a flare ends.
     const v = { ...v0, ringR: Math.max(v0.ringR, v0.ringNext) };
     if (v.lost || v.end) return (carrying = null), null;
@@ -162,6 +162,19 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
       if (step.x === me.x && step.y === me.y) return { to, shard: open(sh) };
       return { to: step, shard: open(sh) };
     }
+  };
+  // Whatever it means to do, it never steps into one of their paths: a step that would bring it nearer than a body and a tile to
+  // one of them is turned into a step away from that one (the stand-in walked a bunched pair down once the step went to 0.05).
+  return (v0) => {
+    const a = decide(v0);
+    if (!a?.to) return a;
+    const me = v0.rook, d = dist(me, a.to);
+    if (d < 0.5) return a;
+    const step = { x: me.x + (a.to.x - me.x) / d, y: me.y + (a.to.y - me.y) / d };
+    const near = v0.hungry.filter((h) => dist(step, h) < B.hungry.body + 1 && dist(step, h) < dist(me, h)).sort((p, q) => dist(me, p) - dist(me, q))[0];
+    if (!near) return a;
+    const out = unit(near, me);
+    return { ...a, to: tile({ x: me.x + out.x * 2, y: me.y + out.y * 2 }) };
   };
 }
 

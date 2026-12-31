@@ -572,8 +572,9 @@ export class HouseNightRoom {
     return this.eAt >= 0 ? Math.min(cap, this.eAt + secs(N.awayAfter)) : cap;
   }
 
+  /** A pace, with the step each light eaten adds and the roof's, never past the limit (Ladi, 31 Dec: small step, limited). */
   private speed(o: Offspring, base: number) {
-    return base + o.meals * O.faster + o.plus;
+    return Math.min(Math.max(base, O.cap), base + o.meals * O.faster + o.plus);
   }
 
   private offStep(before: Pt) {

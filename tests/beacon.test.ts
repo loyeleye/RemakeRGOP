@@ -113,7 +113,8 @@ describe("the beacon (rough)", () => {
     expect(v.level).toBe("steady");
     expect(v.losses).toEqual([]);
     expect(v.end).toBe(true);
-    expect(r.times.steady! * 0.6).toBeLessThan(13 * 60);
+    // 11.5 min at +0.1 a meal with no limit; 13.6 min at Ladi's small step (31 Dec), the ring coming round slower to its gaps.
+    expect(r.times.steady! * 0.6).toBeLessThan(14 * 60);
   });
 
   it("the fire never burns down: it is as it was a minute later", () => {
@@ -156,5 +157,13 @@ describe("the beacon (rough)", () => {
     for (let i = 0; i < 60; i++) r.onTick();
     expect(r.botView().warmth).toBe(1);
     expect(r.botView().losses).toEqual([]);
+  });
+  it("each meal adds 0.05 to a hungry one's paces, never past 0.95 (Ladi, 31 Dec: small step, limited)", () => {
+    const r = room();
+    const q = r as unknown as { sp(h: { meals: number }, base: number): number };
+    expect(q.sp({ meals: 0 }, B.hungry.pace)).toBe(B.hungry.pace);
+    expect(q.sp({ meals: 2 }, B.hungry.pace)).toBeCloseTo(B.hungry.pace + 0.1);
+    expect(q.sp({ meals: 3 }, B.hungry.fast)).toBe(0.95);
+    expect(q.sp({ meals: 20 }, B.hungry.pace)).toBe(0.95);
   });
 });
