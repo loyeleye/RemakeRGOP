@@ -2,9 +2,9 @@
 // reaches it, a pickup until he takes it. Stand-in looks (small shapes in the story thread's colours) until the maps thread
 // dresses them: the Lode Fragments, a bright luck ribbon on a hulk, glass pieces, the trimming tool in its wrap at the top of the
 // milestone wreck, the old camp's lamp, three bedrolls, the broken door's scratches and its empty hook. And, always there, the
-// rope lashing the wreck's ladder. And the lightning far off, seen on the lookout's black water until he has been out there (LOOKOUT).
+// rope lashing the wreck's ladder.
 import * as THREE from "three";
-import { LOOKOUT, MILESTONE, MILESTONE_TILES, ROADWALK, TRAIL, type TrailFind } from "../engine/roadwalk.js";
+import { MILESTONE, MILESTONE_TILES, ROADWALK, TRAIL, type TrailFind } from "../engine/roadwalk.js";
 import { duskify } from "./wayside-dress.js";
 
 type Trail = NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
@@ -110,8 +110,6 @@ export class TrailFx {
   readonly all = new THREE.Group();
   private finds = new Map<string, THREE.Group>();
   private rope: THREE.Group;
-  /** Lightning on the water by the lookout: a sheet of violet light, dark but for a short stutter every few seconds. */
-  private sheet: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
   /** `high`: how high the board's high ground stands (the view's HIGH_Y), for the find on the wreck's top deck. */
   constructor(half: { w: number; h: number }, high: number) {
@@ -139,19 +137,9 @@ export class TrailFx {
       this.rope.add(rung, lash, lash2);
     }
     this.all.add(this.rope);
-    const W = LOOKOUT.water, w = W.x1 - W.x0 + 1, h = W.y1 - W.y0 + 1, [x0, z0] = at(W.x0, W.y0);
-    this.sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: "#9a7cff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-    this.sheet.rotation.x = -Math.PI / 2;
-    this.sheet.position.set(x0 - 0.5 + w / 2, 0.02, z0 - 0.5 + h / 2);
-    this.all.add(this.sheet);
   }
 
-  step(trail: Trail, time: number, flicker = false) {
-    // Two or three quick beats, then dark: each round a little different, none of them bright.
-    const n = Math.floor(time / 5.5), t = time - n * 5.5, beat = (at: number, g: number) => (t < at ? 0 : g * Math.exp(-(t - at) * 9));
-    const glow = flicker ? beat(0.2, 0.3) + beat(0.42 + (n % 3) * 0.06, 0.45) + (n % 2 ? beat(1.05, 0.22) : 0) : 0;
-    this.sheet.visible = glow > 0.01;
-    this.sheet.material.opacity = Math.min(0.5, glow);
+  step(trail: Trail, time: number) {
     const lit = new Set(trail.lit);
     for (const [id, g] of this.finds) {
       g.visible = lit.has(id);

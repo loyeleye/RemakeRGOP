@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
-import { COLD, EAST, EGG, EGG_X, eggAt, HER_WAY, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, LOOKOUT, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { COLD, EAST, EGG, EGG_X, eggAt, HER_WAY, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
-import { TICK_MS, type Game } from "../src/engine/game.js";
+import { TICK_MS } from "../src/engine/game.js";
 
 const room = (seed = 3) => {
   const r = new RoadWalkRoom({ every: () => () => {} }, () => seed);
@@ -975,54 +975,5 @@ describe("Solenne's and the boy's own light (Ladi, 31 Dec)", () => {
     q.warmth = 0.5;
     r.onTick();
     expect(q.warmth).toBeGreaterThan(0.5);
-  });
-});
-
-describe("the lookout over the meres (Ladi, 31 Dec: \"find the depths on the walk\")", () => {
-  const open = () => {
-    const r = new RoadWalkRoom({ every: () => () => {} }, () => 3), sock = r.connect(() => {});
-    sock.message(JSON.stringify({ t: "hello" }));
-    (r as unknown as { it: null }).it = null;
-    return { r, sock };
-  };
-  const out = { x: LOOKOUT.end[0], y: LOOKOUT.end[1] };
-  /** From the field's edge, out along the bank with the shard open. */
-  const walk = (r: RoadWalkRoom) => {
-    const p = (r as unknown as { game: Game }).game.players[0]!;
-    p.pos = p.prev = pt(LOOKOUT.water.x1 + 4, 47);
-    r.bot = () => ({ to: out, shard: true });
-  };
-
-  it("a bank through black water, open to the wreck field, the water no way round", () => {
-    const b = shrineById(ROADWALK.shrine)!.board, W = LOOKOUT.water;
-    for (const [y, x0, x1] of LOOKOUT.bank) for (let x = x0; x <= x1 + 1; x++) expect(b.passable(pt(x, y), Mover.Walker), `${x},${y}`).toBe(true);
-    for (const y of [W.y0, W.y1]) for (let x = W.x0; x <= W.x1; x++) expect(b.passable(pt(x, y), Mover.Walker)).toBe(false);
-    expect(b.passable(pt(W.x0, 47), Mover.Walker)).toBe(false);
-  });
-
-  it("at its end the film plays once, the whole walk holding for it, and then he walks on", () => {
-    const { r, sock } = open();
-    walk(r);
-    for (let i = 0; i < 200 && !r.storyView().roadwalk!.lookout!.film; i++) r.onTick();
-    expect(r.storyView().roadwalk!.lookout).toEqual({ seen: true, film: "meres" });
-    const tick = r.state.tick, her = { ...r.state.her };
-    for (let i = 0; i < 100; i++) r.onTick();
-    expect(r.state.tick).toBe(tick);
-    expect(r.state.her).toEqual(her);
-    sock.message(JSON.stringify({ t: "on" }));
-    expect(r.storyView().roadwalk!.lookout).toEqual({ seen: true });
-    for (let i = 0; i < 10; i++) r.onTick();
-    expect(r.state.tick).toBe(tick + 10);
-    expect(r.storyView().roadwalk!.lookout).toEqual({ seen: true });
-  });
-
-  it("where it can't be shown, the walk just goes on", () => {
-    const { r, sock } = open();
-    walk(r);
-    for (let i = 0; i < 200 && !r.storyView().roadwalk!.lookout!.film; i++) r.onTick();
-    sock.message(JSON.stringify({ t: "on", live: true }));
-    const tick = r.state.tick;
-    r.onTick();
-    expect(r.state.tick).toBe(tick + 1);
   });
 });

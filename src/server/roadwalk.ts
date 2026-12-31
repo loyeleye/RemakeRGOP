@@ -15,7 +15,7 @@ import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { EggFight } from "./roadwalk-fight.js";
-import { COLD, EGG, LOOKOUT, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
+import { COLD, EGG, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -123,8 +123,6 @@ export class RoadWalkRoom {
   private warned = false;
   /** The rescue at no warmth (R.rescue): when it began, when she reached him, and the beat they came up the road to the cold fire. */
   private rescue: { at: number; met: number; arrive: number; /** The film is up, and the room waits for the page. */ filming: boolean } | null = null;
-  /** The lookout over the meres (LOOKOUT): seen this walk, and its film up now (the room holds until the page says it is over). */
-  private lookout = { seen: false, filming: false };
   private toldFull = false;
   /** The full meter's offspring (R.herd), the shard's open seconds since it filled, whether the shard is sapped, and her "too much" line waiting for him to be by her. */
   private herd: Hunter[] = [];
@@ -199,8 +197,6 @@ export class RoadWalkRoom {
         if (msg.hit && this.playing() && this.egg.fight) this.egg.fight.strike();
         return;
       case "on": {
-        // The lookout's film is over, or couldn't be shown: he is where he was.
-        if (this.lookout.filming) return (this.lookout.filming = false), this.broadcast();
         // The rescue's film is over: on to the walk in line. Or it couldn't be shown: the scene plays on the board.
         const r = this.rescue;
         if (!r?.filming) return;
@@ -285,7 +281,6 @@ export class RoadWalkRoom {
     for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
     if (R.trail.on && R.trail.shades) for (const [x, y] of TRAIL_SHADES) this.shades.push({ id: this.nextShade++, x, y, next: g.tick + 3, on: false, grip: 0, gone: -1, bed: true });
     if (!again) for (const id of this.trailKept) this.finds.found.add(id);
-    if (!again) this.lookout = { seen: false, filming: false };
     this.marked = -1;
     this.snuffed = null;
     this.closing = -1;
@@ -295,14 +290,12 @@ export class RoadWalkRoom {
   }
 
   private playing() {
-    return !!this.game && this.closing < 0 && !this.end && !this.rescue && !this.lookout.filming;
+    return !!this.game && this.closing < 0 && !this.end && !this.rescue;
   }
 
   onTick() {
     const g = this.game;
     if (!g || this.end?.done) return;
-    // The lookout's film: the whole walk holds, her wait with it.
-    if (this.lookout.filming) return this.broadcast();
     if (this.closing >= 0) {
       g.tick++;
       if ((g.tick - this.closing) * TICK_MS >= R.closeSec * 1000) (this.tries++, this.start(true));
@@ -336,11 +329,6 @@ export class RoadWalkRoom {
     if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, arrive: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false), (this.herd = []);
     if (this.end) this.herd = [];
     const me = this.rook().pos;
-    // The bank's far end: the depths, once a walk. Not while the full meter's offspring are out.
-    if (LOOKOUT.on && !this.lookout.seen && this.playing() && !this.herd.length && Math.hypot(me.x - LOOKOUT.end[0], me.y - LOOKOUT.end[1]) <= LOOKOUT.reach) {
-      this.lookout = { seen: true, filming: true };
-      this.rook().action = { kind: "idle" };
-    }
     // The road ends by the cold fire, once she is there waiting for him (Ladi: she waits at the cold fire until he comes);
     // before she has come, walking past it does nothing.
     if (this.herAtFire() && Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
@@ -1230,7 +1218,6 @@ export class RoadWalkRoom {
       ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit || this.egg.fight ? {} : { attention: Math.round(this.attention * 100) / 100 }),
       ...(R.egg.on ? { egg: this.eggView() } : {}),
       ...(R.trail.on ? { trail: this.trailView() } : {}),
-      ...(LOOKOUT.on ? { lookout: { ...(this.lookout.seen ? { seen: true as const } : {}), ...(this.lookout.filming ? { film: LOOKOUT.film } : {}) } } : {}),
       see: { box: R.see, reach: R.pullReach, asleep: [...this.sleeping.values()].filter((p) => this.inSight(p)).map((p) => ({ x: p.x, y: p.y })) },
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),

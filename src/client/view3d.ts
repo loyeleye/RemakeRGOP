@@ -171,8 +171,6 @@ export interface DrawState {
   house?: NonNullable<import("../engine/protocol.js").StoryView["house"]>;
   /** The open walk's trail (roadwalk-trail.ts): the finds lit now. */
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
-  /** Lightning still flickers on the lookout's water (engine/roadwalk.ts LOOKOUT): he hasn't been out there this walk. */
-  roadFlicker?: boolean;
   /** The open walk: his shard is shown (its glow in his hand, as on the wayside road, lit ground or not). */
   roadShard?: boolean;
   /** The open walk's sight in the dark (ROADWALK.see): its box drawn round him, the staff's real reach, and the lights asleep in it. */
@@ -11139,7 +11137,7 @@ export class World {
     } else if (this.streetFx) (this.scene.remove(this.streetFx.all), this.streetFx.dispose(), (this.streetFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
-      this.trailFx.step(st.roadTrail, time, st.roadFlicker);
+      this.trailFx.step(st.roadTrail, time);
     } else if (this.trailFx) (this.scene.remove(this.trailFx.all), this.trailFx.dispose(), (this.trailFx = null));
     // The border run: the posts' lamps, the camp's and the yard's lights, Fen's spark.
     const bd = st.border;
