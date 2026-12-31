@@ -54,6 +54,8 @@ interface Offspring {
   until: number;
   /** The opening of his lantern it last hunted him on: it won't turn on him again until he shuts it and opens it again. */
   hunted: number;
+  /** Door-lights eaten down and loose lights eaten (each adds `perMeal` to its paces while `meals` is on). */
+  meals: number;
 }
 
 export interface CrossBotView {
@@ -100,6 +102,11 @@ export class CrossingRoom {
   private s = 1;
   day: CrossDay = structuredClone(NO_DAY);
   private lantern = false;
+  /** Ladi's small step a meal, limited (31 Dec). On; the testing panel's "meals" turns it off to compare. */
+  meals = true;
+  /** The meal step and cap in use (the engine's by default; the tests try others). */
+  perMeal: number = O.perMeal;
+  mealCap: number = O.mealCap;
   private warmth = 1;
   private sleeping = new Map<number, Pt>();
   private flights = new Map<number, { x: number; y: number; dx: number; dy: number; left: number }>();
@@ -196,7 +203,7 @@ export class CrossingRoom {
     });
     const full = startsFull(this.day);
     this.doors = DOOR_LIGHTS.map((d, i) => ({ x: d.x, y: d.y, level: full[i] ? 1 : C.door.low / C.door.full, state: "burn", since: -1, flare: -1 }));
-    this.off = O.starts.map(([x, y], slot) => ({ slot, x, y, face: Math.PI, state: slot === 0 ? "west" : "wait", target: -1, eye: -1, until: 0, hunted: -1 }));
+    this.off = O.starts.map(([x, y], slot) => ({ slot, x, y, face: Math.PI, state: slot === 0 ? "west" : "wait", target: -1, eye: -1, until: 0, hunted: -1, meals: 0 }));
     this.huntersDone = false;
     this.thought = -1;
     this.lantern = false;
@@ -438,7 +445,7 @@ export class CrossingRoom {
       if (d.level > 0) return;
       (d.state = "gutter"), (d.since = g.tick);
       for (const o of eaters) {
-        (o.state = "west"), (o.target = -1);
+        (o.state = "west"), (o.target = -1), o.meals++;
         // Rook's thought, the first time one leaves a door-light that still burns (guttering).
         if (this.thought < 0) (this.thought = g.tick), this.say("Rook", C.thought);
       }
@@ -446,6 +453,13 @@ export class CrossingRoom {
   }
 
   // ------------------------------------------------------------------ the offspring
+
+  /** A pace, with what its meals add while `meals` is on. */
+  private sp(o: Offspring, base: number) {
+    if (!this.meals) return base;
+    const v = base + this.perMeal * o.meals;
+    return this.mealCap > 0 ? Math.min(this.mealCap, Math.max(base, v)) : v;
+  }
 
   private walk(o: Offspring, to: XY, speed: number, stopAt: number) {
     const dx = to.x - o.x, dy = to.y - o.y, d = Math.hypot(dx, dy);
@@ -512,7 +526,7 @@ export class CrossingRoom {
         continue;
       }
       if (o.state === "home") {
-        this.walk(o, { x: C.w + 6, y: MID }, O.home, 0);
+        this.walk(o, { x: C.w + 6, y: MID }, this.sp(o, O.home), 0);
         if (o.x >= C.w + 3) (o.state = "gone"), this.mark(`gone-${o.slot}`), this.mark(`gone${this.off.filter((q) => q.state === "gone").length}`);
         continue;
       }
@@ -529,7 +543,7 @@ export class CrossingRoom {
         }
         const seen = this.look(o);
         if (seen === "caught") return this.lose("caught", o.x);
-        if (seen === "free") this.walk(o, me, O.hunt, O.size / 2 + 0.6);
+        if (seen === "free") this.walk(o, me, this.sp(o, O.hunt), O.size / 2 + 0.6);
         continue;
       }
       if (o.state === "lost") {
@@ -554,16 +568,16 @@ export class CrossingRoom {
           g.away.set(id, 1e9);
           this.flights.delete(id);
           if (this.held(id)) this.rook().action = { kind: "idle" };
-          (o.state = "west"), (o.target = -1), this.mark("ate-loose");
-        } else this.walk(o, p, O.pace * 1.5, 0);
+          (o.state = "west"), (o.target = -1), o.meals++, this.mark("ate-loose");
+        } else this.walk(o, p, this.sp(o, O.pace * 1.5), 0);
       } else if (f >= 0) {
         const d = this.doors[f]!;
         (o.state = "food"), (o.target = f);
         if (Math.hypot(d.x - o.x, d.y - o.y) <= O.size / 2 + O.reach) (o.state = "eat"), this.mark("eat");
-        else this.walk(o, d, O.pace * 1.5, O.size / 2 + O.reach - 0.2);
+        else this.walk(o, d, this.sp(o, O.pace * 1.5), O.size / 2 + O.reach - 0.2);
       } else {
         (o.state = "west"), (o.target = -1);
-        this.walk(o, { x: o.x - 2, y: o.y + Math.sign(MID - o.y) * Math.min(1, Math.abs(MID - o.y)) }, O.pace, 0);
+        this.walk(o, { x: o.x - 2, y: o.y + Math.sign(MID - o.y) * Math.min(1, Math.abs(MID - o.y)) }, this.sp(o, O.pace), 0);
       }
       this.nearest = Math.min(this.nearest, o.x - O.size / 2);
       if (o.x - O.size / 2 <= C.gate.x) return this.lose("gate", o.x);
@@ -674,6 +688,7 @@ export class CrossingRoom {
   /** The testing panel and debug: `restart`, `fire:steady|high`, `post:0|1`, `help:<place>`, `help:all`, `help:none`, `end`. */
   debug(cmd: string) {
     if (cmd === "restart") return void (this.losses.length = 0, this.lossAt.length = 0, this.start());
+    if (cmd === "meals") return void ((this.meals = !this.meals), (this.losses.length = 0), (this.lossAt.length = 0), this.start());
     if (cmd === "fire:steady" || cmd === "fire:high") return this.setDay({ fire: cmd.slice(5) as CrossDay["fire"] });
     if (cmd.startsWith("post:")) {
       const i = Number(cmd.slice(5)), posts = [...this.day.posts] as [boolean, boolean];
