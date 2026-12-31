@@ -175,6 +175,10 @@ export interface DrawState {
   house?: NonNullable<import("../engine/protocol.js").StoryView["house"]>;
   /** The open walk's trail (roadwalk-trail.ts): the finds lit now. */
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
+  /** The open walk: his shard is shown (its glow in his hand, as on the wayside road, lit ground or not). */
+  roadShard?: boolean;
+  /** The open walk's sight in the dark (ROADWALK.see): its box drawn round him, the staff's real reach, and the lights asleep in it. */
+  roadSee?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["see"]>;
   /** Part 3's beacon (server/beacon.ts): the ring's path, the post and the road's lamp posts. */
   beacon?: NonNullable<import("../engine/protocol.js").StoryView["beacon"]>;
   /** Part 3's street at night (server/street-night.ts): the ward's cone, her spot, the doorway's notice line. */
@@ -3082,6 +3086,9 @@ export class World {
   private brazierLight = new THREE.PointLight("#ff9a4a", 60, 30, 1.6);
   private rim: THREE.LineSegments | null = null;
   private reach: THREE.LineLoop;
+  /** The open walk's sight box (ROADWALK.see), drawn as the reach square is, and the dim glows of the lights asleep inside it. */
+  private seeBox: THREE.LineLoop | null = null;
+  private asleepGlows: THREE.Sprite[] = [];
   private walkMark: THREE.Mesh;
   /** The camp walk: his place by the fire, a gold ring on the ground with a pointer bobbing over it (Ladi, 2 Dec). */
   private seatMark: THREE.Group;
@@ -6404,6 +6411,50 @@ export class World {
     pf.stream.geometry.dispose();
     (pf.stream.material as THREE.Material).dispose();
     for (const s of [...pf.flares, ...pf.head, ...pf.sparks.map((e) => e.s), ...pf.embers.map((e) => e.s), ...pf.ash.map((a) => a.s)]) (this.scene.remove(s), s.material.dispose());
+  }
+
+  /**
+   * The open walk (Ladi, 31 Dec): the box he can see lights and drops in, drawn round him as the reach square is (fainter, cool),
+   * and a dim glow at each light asleep inside it. The room decides what is in it; this only draws it.
+   */
+  private drawSight(st: DrawState, b: Board, time: number) {
+    const s = st.roadSee, me = st.snap.players.find((p) => p.id === st.me);
+    if (!s || !me) {
+      if (this.seeBox) this.seeBox.visible = false;
+      for (const g of this.asleepGlows) g.visible = false;
+      return;
+    }
+    if (!this.seeBox) {
+      this.seeBox = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]),
+        new THREE.LineDashedMaterial({ color: "#fff3c4", dashSize: 0.5, gapSize: 0.35, transparent: true, opacity: 0.6, depthTest: false }),
+      );
+      this.seeBox.frustumCulled = false;
+      this.seeBox.renderOrder = 61;
+      this.scene.add(this.seeBox);
+    }
+    const mx = me.px + (me.x - me.px) * st.t, my = me.py + (me.y - me.py) * st.t, r = s.box, ox = b.width / 2, oy = b.height / 2;
+    const x0 = Math.max(0, mx - r), y0 = Math.max(0, my - r), x1 = Math.min(b.width, mx + r + 1), y1 = Math.min(b.height, my + r + 1);
+    const pos = this.seeBox.geometry.getAttribute("position") as THREE.BufferAttribute, h = this.groundY(b, Math.round(mx), Math.round(my)) + 0.06;
+    pos.setXYZ(0, x0 - ox, h, y0 - oy);
+    pos.setXYZ(1, x1 - ox, h, y0 - oy);
+    pos.setXYZ(2, x1 - ox, h, y1 - oy);
+    pos.setXYZ(3, x0 - ox, h, y1 - oy);
+    pos.needsUpdate = true;
+    this.seeBox.computeLineDistances();
+    this.seeBox.visible = true;
+    while (this.asleepGlows.length < s.asleep.length) {
+      const g = glowSprite("#ffe6b0", 1.6, 0.8);
+      this.scene.add(g);
+      this.asleepGlows.push(g);
+    }
+    this.asleepGlows.forEach((g, i) => {
+      const p = s.asleep[i];
+      g.visible = !!p;
+      if (!p) return;
+      g.position.set(this.worldX(b, p.x), this.groundY(b, p.x, p.y) + 0.35, this.worldZ(b, p.y));
+      (g.material as THREE.SpriteMaterial).opacity = 0.65 + 0.2 * Math.sin(time * 1.3 + i);
+    });
   }
 
   private drawPorts(time: number) {
@@ -11111,7 +11162,7 @@ export class World {
       if (!this.borderFx) (this.borderFx = new BorderFx(glowSprite)), this.scene.add(this.borderFx.all);
       this.borderFx.step({ b: bd, half: { w: b.width / 2, h: b.height / 2 }, time, tick: st.snap.tick, t: st.t, fen: this.players.get(bd.fen)?.root ?? null, eye: st.camAt });
     }
-    if (!wy && !st.city && this.fistGlow) this.fistGlow.visible = false;
+    if (!wy && !st.city && !st.roadShard && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
       const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
@@ -11276,14 +11327,16 @@ export class World {
       this.fistGlow = glowSprite(WAYSIDE_LOOK.shard.color, 0.55, 0.95);
       this.scene.add(this.fistGlow);
     }
-    const sh = st.wayside?.shard ?? st.city?.shard, g = this.fistGlow;
+    // The open walk keeps his staff, but the shard still glows in his hand while it is shown (Ladi, 31 Dec: by the brazier, where
+    // its pool lights nothing new, there was nothing to see).
+    const sh = st.wayside?.shard ?? st.city?.shard ?? (st.roadShard ? { shown: true, glow: 1 } : undefined), g = this.fistGlow;
     // Covered in run 6 its glow takes a moment to go: it shows, fading, until it has.
     const fade = sh && !sh.shown && st.wayside?.run === 6 ? sh.glow : 0;
-    g.visible = fist && (!!sh?.shown || fade > 0) && !!u.hand;
+    g.visible = (fist || !!st.roadShard) && (!!sh?.shown || fade > 0) && !!u.hand;
     g.material.opacity = sh?.shown ? 0.95 : 0.95 * fade;
     if (g.visible) {
       u.hand!.getWorldPosition(g.position);
-      g.scale.setScalar(0.45 + 0.12 * Math.sin(performance.now() / 260));
+      g.scale.setScalar((st.roadShard ? 0.8 : 0.45) + 0.12 * Math.sin(performance.now() / 260));
     }
     // Seated (the camp fire), only the glow: the hip lanterns are placed for him standing.
     if (glowOnly) return;
@@ -14334,6 +14387,7 @@ export class World {
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
     if (st.daywalk || st.hub || st.hunters) this.reach.visible = false;
+    this.drawSight(st, b, time);
 
     this.drawPorts(time);
     if (this.maze || st.shrine.gimmicks.nightfall || st.snap.harvest) this.drawShroud(st, time);
