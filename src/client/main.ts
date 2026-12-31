@@ -123,6 +123,7 @@ import { filmRound, ReelLife, type FilmRound, type ReelLifeKind } from "./reelLi
 import { reelVideo } from "./reelVideo.js";
 import { othersWaited, startLabel, waitingLine } from "./muster.js";
 import { dump, installDevNotes } from "./devnotes.js";
+import { closeInventory, inventoryOpen, openInventory, pickupName, pickupNote, toggleInventory } from "./inventory.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 // Which home menu this link opens: multiplayer only (/) or the full game (/full). See client/menus.ts.
@@ -434,13 +435,18 @@ let trailHad: Set<string> | null = null;
 function trailKeep(found: readonly string[]) {
   const had = (trailHad ??= new Set(trailKept()));
   if (found.every((id) => had.has(id))) return;
-  for (const id of found) had.add(id);
+  for (const id of found) if (!had.has(id)) had.add(id), pickupName(id) && pickupNote(pickupName(id)!);
   try {
     localStorage.setItem(TRAIL_KEY, JSON.stringify([...had]));
   } catch {
     // (Private browsing: nothing kept.)
   }
 }
+
+/** What Rook carries, for the inventory (client/inventory.ts): the road's trail and the border's coin, as kept on this device. */
+const carriedNow = () => ({ trail: trailKept(), coin: borderKept().found, perPile: ROADWALK.trail.fragments });
+/** The Items button and I: story mode only, while a room is in play. */
+const itemsUp = () => !!storyRoom && !!room?.story && room.phase === "playing";
 
 function roadWalkRoom() {
   const r = new RoadWalkRoom();
@@ -939,6 +945,7 @@ function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "p
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
   if (run === 5 && chainPart === 1 && chainAt > 0 && PART1[chainAt - 1]?.id.startsWith("4-5")) (r as RaceRoom).openSaid = true;
   storyRoom = r;
+  closeInventory();
   runHints = { walkSince: 0, reminded: false, misses: 0, rescued: false };
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   panelsFresh();
@@ -3227,6 +3234,8 @@ function renderPad(s: GameSnapshot | null) {
     $(id).classList.toggle("walking", walking);
     $(id).setAttribute("aria-label", walking ? "Walking. Press to run" : "Running. Press to walk");
   }
+  $("items").hidden = !itemsUp();
+  if (!itemsUp() && inventoryOpen()) closeInventory();
   const staff = $("staff");
   staff.textContent = p?.mode === "push" ? "Push" : "Pull";
   staff.classList.toggle("push", p?.mode === "push");
@@ -4778,6 +4787,13 @@ window.addEventListener("keydown", (e) => {
   endLook();
   if (room?.phase !== "playing" || (e.target as HTMLElement).tagName === "INPUT") return;
   const k = e.key.toLowerCase();
+  // The inventory: I opens and closes it, Esc closes it, and while it is open no other key reaches the game.
+  if (inventoryOpen()) {
+    if (k === "i" || k === "escape") closeInventory(), e.preventDefault();
+    else if (k !== "tab" && k !== "enter" && k !== " ") e.preventDefault();
+    return;
+  }
+  if (k === "i" && itemsUp() && !e.repeat) return void (openInventory(carriedNow), e.preventDefault());
   if (k === "`" && (toolsOn() || !room.story)) return void (toggleDebug(), e.preventDefault());
   if (pickOpen()) {
     // Inside the arch the keys are the picker's: 1 to 4 or the arrows take a mask in hand, Enter wears it, Escape steps out.
@@ -4859,6 +4875,7 @@ $("shard").onclick = shardToggle;
 $("use").onclick = () => useItem(0);
 $("use2").onclick = () => useItem(1);
 $("run").onclick = () => act({ toggleRun: true });
+$("items").onclick = () => itemsUp() && toggleInventory(carriedNow);
 $("run2").onclick = () => act({ toggleRun: true });
 
 // ------------------------------------------------------------------ music that rises with the action
@@ -5378,7 +5395,7 @@ function chainWatch() {
   // Part 2's border run: no results screen; once Fen has looked back up the lit road, on.
   if (st.border && !st.border.walk) {
     const b = st.border, kept = borderKept();
-    if (b.found.some((id) => !kept.found.includes(id))) borderKeep({ found: [...new Set([...kept.found, ...b.found])] });
+    if (b.found.some((id) => !kept.found.includes(id))) borderKeep({ found: [...new Set([...kept.found, ...b.found])] }), pickupNote("Coin");
     if (b.end && !chainDone) {
       const route = BORDER.posts.flatMap((P, i) => ((b.lamps[i]?.fed ?? 0) >= (b.lamps[i]?.of ?? 1) ? [P.id] : []));
       if (route.join() !== kept.route.join()) borderKeep({ route });
