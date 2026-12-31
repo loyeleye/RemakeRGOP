@@ -37,6 +37,7 @@ import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
 import { BORDER, BORDER_ROWS } from "./border.js";
 import { MILESTONE_TILES, ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
+import { BEACON, BEACON_ROWS } from "./beacon.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3216,6 +3217,7 @@ export function storyShrines(): Shrine[] {
   borderRoad(),
   // Part 2, the open walk from the yard to run 5: a plain board, rough (see roadwalk.ts).
   roadWalk(),
+  beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
   // Part 2, run 6: the second wayside fire, in a ruined culvert off the road (see wayside.ts).
@@ -3290,6 +3292,16 @@ function roadWalk(): Shrine {
   b.raised = new Set(M.hatch.map(at));
   b.version++;
   return sh;
+}
+
+/** Part 3's beacon quest (engine/beacon.ts): the unlit road east from the city's edge into the gathering round the beacon. No brazier. */
+function beaconQuest(): Shrine {
+  const def: ShrineDef = { id: BEACON.shrine, name: BEACON.title, blurb: "An unlit road of dead lamp posts out to the beacon, and the gathering round its fire.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: BEACON_ROWS };
+  const sh = finish({ ...def, story: true }, BEACON_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[BEACON_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(BEACON.start[0], BEACON.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
 /** The first wayside fire (Part 2, run 5): a dead brazier at an old waystation by the road, the maps thread's draft. */

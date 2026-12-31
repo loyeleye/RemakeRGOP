@@ -1,0 +1,123 @@
+// Arc 1 Part 3: the beacon, the one required town quest (the gameplay thread's brief, gameplay/part3/beacon-build-brief.md,
+// 30 Dec). A rough on one plain board, stand-in looks, no final lines.
+//
+// One board, two parts. The unlit road runs east from the city's edge: six dead lamp posts 14 tiles apart, the dark between
+// them cold, with nightshades and sleeping lights lying off the road in wreckage, two to a stretch. A light banked into a post
+// lights it for good. The road runs into the gathering: the beacon on its iron post, its fire's glow, three full ones asleep at
+// its foot, four hungry ones walking a ring two tiles inside the glow's edge, and eight sleeping lights out in the wreckage.
+//
+// [L] Ladi's own: beacons are great lights kept away from people so offspring gather at them; an offspring sees a bright light
+// from far off; warmth in the dark is 6 s, the hint at 75%; and (31 Dec, from the road) no offspring takes his light or
+// catches him without a warning the player can see. The rest is the gameplay thread's draft [D] or the build's.
+
+type XY = readonly [number, number];
+
+export const BEACON = {
+  shrine: "beacon",
+  title: "The beacon",
+  /** The board: the road (x 0 to 89) and the gathering (x 90 to 150, its post at the middle). */
+  w: 151,
+  h: 61,
+  /** Where he starts: the city's edge, the west end of the road. */
+  start: [2, 30] as XY,
+  /** The road's band (y), its middle line, and where the gathering begins (x). */
+  road: { y0: 15, y1: 45, mid: 30, x1: 89 },
+  /** The beacon's iron post. */
+  post: [120, 30] as XY,
+  /** The six dead lamp posts by the road, 14 tiles apart [D], and the glow of a lit one (tiles). Within `bank` of one, a loose light lights it. */
+  posts: [[9, 27], [23, 27], [37, 27], [51, 27], [65, 27], [79, 27]] as XY[],
+  postGlow: 3,
+  bank: 1.5,
+  /** The shard (the road's): his light round him open (`pool`), and the beam he faces with (`reach` tiles, `cone` degrees each side). */
+  shard: { pool: 2, reach: 7, cone: 28 },
+  /** A loose light's own glow, and how far his staff reaches. */
+  glow: 2,
+  pullReach: 6,
+  /**
+   * A push: the light flies straight on from him through it, `speed` tiles a tick, up to `far` tiles (the build's; the engine's
+   * push stops after two ticks). He pushes from within `reach`. Aimed within `aim` degrees of the beacon, it flies to the beacon (as
+   * the engine's push home).
+   */
+  push: { reach: 3, speed: 1.5, far: 32, aim: 25 },
+  /**
+   * The fire [D]. Its glow's radius: it starts `start`, burns down a tile every `burn` s, and each light banked raises it `feed`
+   * tiles, up to `most`. Under `out` it has gone out: the full ones wake and the try is lost. Named levels by the glow: `low`
+   * under `steady`, `steady` from 13, `high` from 17.
+   */
+  fire: { start: 9, burn: 60, feed: 3, most: 19, out: 4, steady: 13, high: 17, flare: 10 },
+  /**
+   * The hungry ones [D, E]: four, 5 across, walking a ring `inside` tiles inside the glow's edge at `pace` tiles a tick (each meal
+   * `faster` more). `see`: the open shard's beam on one from this far turns it on him. `smell`: a lit loose light this near draws
+   * the nearest one. `fast`: hunting him. `body`: within this of its middle he is in its path (knocked down). Its eye is the
+   * road's (run 4's), the warning before a hunting one has him.
+   */
+  hungry: { count: 4, size: 5, inside: 2, pace: 0.45, faster: 0.1, see: 20, smell: 6, fast: 0.8, body: 2.8, eat: 0.8, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
+  /** The full ones: three asleep at the post's foot. They sense nothing while it burns [D]. */
+  full: [[123, 28], [123, 32], [117, 33]] as XY[],
+  /** The cold [L]: alone in the dark his warmth goes in `alone` s, faster for each nightshade on him; lit, back in `warm` s. The hint at `hint`. */
+  cold: { alone: 6, perShade: 6, warm: 3, hint: 0.75 },
+  hint: "The dark is draining your warmth. Stand in light or show the shard to warm up.",
+  /** The road's nightshades, as the road's. */
+  shades: { count: 5, near: 7, far: 13, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, back: 4 },
+  /** Lost: this long black, then again from the edge (tiles out past the glow) with the fire as it was at the last feed. */
+  lost: { sec: 2, edge: 3 },
+  /** The end: back at the city's edge (x at most `home`) with the fire steady or better, and this beat after. */
+  home: 3,
+  endBeat: 2,
+};
+
+/** The wreckage on the road: boxes [x0, y0, x1, y1], never on the road's middle (y 26 to 34). */
+const ROAD_WRECK: [number, number, number, number][] = [
+  [4, 17, 7, 19], [13, 40, 16, 42], [17, 18, 19, 20], [27, 39, 30, 41], [31, 17, 34, 19], [42, 41, 44, 43], [45, 18, 47, 20],
+  [56, 39, 59, 41], [58, 17, 61, 18], [70, 40, 72, 42], [72, 18, 75, 20], [84, 38, 86, 40], [86, 19, 88, 21],
+];
+
+/** The road's sleeping lights: two in each stretch (before the first post, and between posts), in the wreckage's lee off the road. */
+export const ROAD_LIGHTS: XY[] = [[5, 21], [14, 39], [17, 22], [28, 38], [32, 21], [43, 40], [46, 22], [57, 38], [59, 20], [71, 39], [73, 22], [85, 37]];
+
+/**
+ * The gathering's eight sleeping lights. The first (the plant, [S]) lies on the road's line in front of the ring, at the inner end
+ * of a channel of wreckage, so the only line to wake it runs on past it into the ring. The other seven lie 22 to 27 out.
+ */
+export const PLANT: XY = [107, 30];
+export const GATHER_LIGHTS: XY[] = [PLANT, ...[[60, 24], [105, 26], [150, 22], [200, 25], [240, 27], [295, 23], [330, 26]].map(([deg, r]) => {
+  const a = (deg! * Math.PI) / 180;
+  return [Math.round(BEACON.post[0] + Math.cos(a) * r!), Math.round(BEACON.post[1] + Math.sin(a) * r!)] as XY;
+})];
+
+/** The city's outer lamps, small far off past the road's west end, and the ranking house's glow just inside them [L, 30 Dec]. */
+/** The city's last lamp, at the road's west end: he starts in its light. */
+export const CITY_EDGE = { x: 0, y: 30, r: 4.5 };
+export const CITY_LAMPS: { x: number; y: number; r: number }[] = [{ x: 0, y: 18, r: 0.7 }, { x: 0, y: 24, r: 0.7 }, { x: 0, y: 36, r: 0.7 }, { x: 0, y: 42, r: 0.7 }, { x: 1, y: 30, r: 1.4 }];
+
+export const inGathering = (p: { x: number; y: number }) => p.x > BEACON.road.x1;
+
+export function beaconRows(): string[] {
+  const { w: W, h: H } = BEACON;
+  const g: string[][] = Array.from({ length: H }, () => Array.from({ length: W }, () => " "));
+  const put = (x: number, y: number, c: string) => x >= 0 && x < W && y >= 0 && y < H && (g[y]![x] = c);
+  const box = (x0: number, y0: number, x1: number, y1: number, c: string) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c);
+  };
+  const R = BEACON.road;
+  // The road's ground, its edges ragged by a tile.
+  for (let x = 0; x <= R.x1; x++) box(x, R.y0 + ((x * 7) % 3 === 0 ? 1 : 0), x, R.y1 - ((x * 5) % 4 === 0 ? 1 : 0), ".");
+  for (const b of ROAD_WRECK) box(...b, "#");
+  for (const [x, y] of BEACON.posts) put(x, y, "#");
+  // The gathering: open ground all round the post, its corners cut.
+  for (let y = 0; y < H; y++) for (let x = R.x1 + 1; x < W; x++) if (Math.hypot(x - BEACON.post[0], y - BEACON.post[1]) <= 33) put(x, y, ".");
+  // Wreckage out past the glow, each light's lee, and the plant's channel (y 28 and 32, x 100 to 108, open at both ends).
+  box(100, 28, 108, 28, "#");
+  box(100, 32, 108, 32, "#");
+  GATHER_LIGHTS.slice(1).forEach(([x, y]) => {
+    const dx = Math.sign(x - BEACON.post[0]), dy = Math.sign(y - BEACON.post[1]);
+    // A hulk on the far side of each light from the post, 3 long, across the line out.
+    if (Math.abs(x - BEACON.post[0]) >= Math.abs(y - BEACON.post[1])) box(x + dx * 2, y - 1, x + dx * 2, y + 1, "#");
+    else box(x - 1, y + dy * 2, x + 1, y + dy * 2, "#");
+  });
+  for (const b of [[134, 8, 136, 9], [100, 48, 102, 49], [139, 47, 140, 49], [96, 12, 97, 14], [145, 30, 146, 32]] as [number, number, number, number][]) box(...b, "#");
+  put(BEACON.post[0], BEACON.post[1], "#");
+  return g.map((r) => r.join(""));
+}
+
+export const BEACON_ROWS = beaconRows();
