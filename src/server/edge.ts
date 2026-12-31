@@ -7,10 +7,15 @@
 // watchman walks ahead of him with a hand lamp and is at the far end as it finishes. Two missed and the watchman takes the stretch
 // back: again from the start. The first time he overfeeds a lamp, the watchman corrects him (his words are the story thread's).
 
+//
+// The lantern (Ladi, 31 Dec: "Real light, and always seen"): nothing on the edge answers it at once, so the open road's meter fills
+// while it is open (engine/seen.ts), banking included. Full, the far thing that turns its head for an overfull lamp turns it toward
+// him, a moment, and the watchman takes the stretch back (again from the start). No change to the round itself.
 import { Board, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
+import { SeenMeter, SEEN } from "../engine/seen.js";
 import { EDGE, EDGE_LIGHTS } from "../engine/edge.js";
 import { storyRoomBase } from "../engine/story-view.js";
 import { cleanAction } from "./granny.js";
@@ -43,11 +48,15 @@ export interface EdgeBotView {
   lost: boolean;
   losses: number;
   end: boolean;
+  seen: number;
 }
 export type EdgeAct = { to?: XY; pull?: number; lantern?: boolean } | null;
 
 export interface EdgeView {
   shard: { shown: boolean };
+  /** The road's meter (0 to 1); `turned`, it is full and the far thing has turned toward him. */
+  attention: number;
+  turned?: true;
   /** Each lamp: its level and marks (0 to `most`), and its warning while out of its marks (how far into the 10 s, 0 to 1). */
   lamps: { x: number; y: number; level: number; low: number; top: number; most: number; state: LampState; warn?: number; missed: number }[];
   /** The watchman with his hand lamp. */
@@ -69,6 +78,9 @@ export class EdgeRoom {
   private lines: StoryLine[] = [];
   private s = 1;
   private lantern = false;
+  /** The road's meter (Ladi's lantern rule); `lostBy` what ended the last try. */
+  readonly seen = new SeenMeter();
+  readonly lostBy: ("missed" | "seen")[] = [];
   private sleeping = new Map<number, Pt>();
   private lamps: Lamp[] = [];
   private corrected = false;
@@ -154,6 +166,7 @@ export class EdgeRoom {
     });
     this.lamps = L.x.map((x, i) => ({ x, y: E.edgeY, level: L.level[i]!, since: -1, missed: 0 }));
     this.lantern = false;
+    this.seen.reset();
     this.corrected = false;
     this.note = null;
     this.lost = null;
@@ -188,6 +201,8 @@ export class EdgeRoom {
     g.step();
     this.wake();
     this.banks();
+    this.attend();
+    if (this.lost) return this.broadcast();
     this.lampStep();
     this.figures();
     if (!this.lost && g.tick - this.t0 >= secs(E.round)) {
@@ -269,13 +284,24 @@ export class EdgeRoom {
     }
   }
 
-  private lose() {
+  private lose(by: "missed" | "seen" = "missed") {
     if (this.lost || this.end) return;
     this.lost = { at: this.game.tick };
     this.losses.push(this.game.tick - this.t0);
+    this.lostBy.push(by);
     this.mark("lost");
     this.rook().action = { kind: "idle" };
-    this.flash("Two missed. The watchman takes the stretch back. (Ask him again.)");
+    this.flash(by === "seen" ? "It saw the lantern. The watchman takes the stretch back. (Ask him again.)" : "Two missed. The watchman takes the stretch back. (Ask him again.)");
+  }
+
+  /**
+   * The lantern is always seen (Ladi's lantern rule): the meter fills while it is open. Full, far out in the dark the thing turns
+   * its head toward him (the note says so), and after the tell the watchman takes the stretch back.
+   */
+  private attend() {
+    const g = this.game;
+    if (this.seen.step(g.tick, this.lantern)) this.mark("seen-full"), this.flash("Far out in the dark, something turns its head toward your lantern.");
+    if (this.seen.fullAt >= 0 && g.tick - this.seen.fullAt >= secs(SEEN.tell)) this.lose("seen");
   }
 
   // ------------------------------------------------------------------ the stand-in
@@ -303,6 +329,7 @@ export class EdgeRoom {
       lost: !!this.lost,
       losses: this.losses.length,
       end: !!this.end,
+      seen: this.seen.level,
     };
   }
 
@@ -366,6 +393,8 @@ export class EdgeRoom {
     const g = this.game;
     return {
       shard: { shown: this.lantern },
+      attention: Math.round(this.seen.level * 100) / 100,
+      ...(this.seen.fullAt >= 0 ? { turned: true as const } : {}),
       lamps: this.lamps.map((l) => {
         const st = this.state(l);
         return { x: l.x, y: l.y, level: Math.round(l.level * 100) / 100, low: L.low, top: L.top, most: L.most, state: st, ...(st !== "ok" && l.since >= 0 ? { warn: Math.min(1, Math.round(((g.tick - l.since) / secs(E.warn)) * 100) / 100) } : {}), missed: l.missed };
