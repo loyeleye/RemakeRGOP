@@ -4920,3 +4920,11 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   - Holes I named: the covered way is new and long and needs a rule for why nothing attacks it; he can walk up to the house by day, so its door stays shut until he is sold; the fights leave the December boards' quarter; I rewrite house beats 6 and 11 once Ladi picks.
 - The gameplay thread is taking the three ways to Ladi with a map. The second gap by the fallen waits on it.
 - Map: the hunters' yard label now reads "the crew she once blinded".
+
+## 30 Dec 2026, 6:55 PM PT: B is on a card to Ladi; what "the wall" is if the low city has none [G, my draft D]
+- **The gameplay thread agrees with B** and with how the sale survives it. It is on a card to Ladi with a map at the top of its town board. Not ruled yet.
+- **If B is picked, from the play side [G]:** there is no wall round the low city to come over, only its outer lamps. The night's first picture is a dark shape between two of them, and the lure goes out the same way. The breach goes, and so does the second gap by the fallen. The covered way is light-tight: nothing can be seen through it, so nothing goes for it.
+- **It accepted my two drafts as playable [G]:** the leader hooded on the night, with a ward seeing him if he shines; the feeding crew called in to guard the lift's foot.
+- **A clash I raised.** What the ranked are told is Ladi's [L, 30 Dec 3:46 PM]: their light is what makes the city's walls hold. With no wall, the lie has nothing to point at. **My draft [D]:** the low city calls its ring of outer lamps the wall, a wall of low light tended by the edge watch, and the ranked are told the lens carries their light out to it. The edge watch keep each lamp between two marks, as the measuring glass does. It changes what a word of Ladi's points at, so it needs Ladi's yes. Asked the gameplay thread to put it to Ladi with B.
+- **Put to Ladi in my thread, 6:54 PM, four lines to keep or strike:** the hunters can see again; the house never found their bright leader; Fen stays home and the pickers are grown; the beacon is low because its feeding crew was called in to guard the lift. Not answered yet.
+- House beats 6 and 11 wait on Ladi's pick.
