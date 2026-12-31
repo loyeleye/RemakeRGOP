@@ -74,6 +74,8 @@ import { StreetNightFx } from "./street-night-dress.js";
 import { PickersFx } from "./pickers-dress.js";
 import { HuntersFx } from "./hunters-dress.js";
 import { BazaarFx } from "./bazaar-dress.js";
+import { EdgeFx } from "./edge-dress.js";
+import { EDGE } from "../engine/edge.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -191,6 +193,8 @@ export interface DrawState {
   hunters?: NonNullable<import("../engine/protocol.js").StoryView["hunters"]>;
   /** Part 3's Bazaar (server/bazaar.ts): the stalls, the lamps, the stall game's mats, the voices not yet heard. */
   bazaar?: NonNullable<import("../engine/protocol.js").StoryView["bazaar"]>;
+  /** Part 3's edge watch (server/edge.ts): the lamps' levels and marks, and their warnings. */
+  edge?: NonNullable<import("../engine/protocol.js").StoryView["edge"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -7882,7 +7886,7 @@ export class World {
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
     // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
     // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
-    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id === BAZAAR.shrine || shrine.id.startsWith("lowgrounds@");
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id === BAZAAR.shrine || shrine.id === EDGE.shrine || shrine.id.startsWith("lowgrounds@");
     const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
@@ -11159,6 +11163,10 @@ export class World {
       if (!this.bazaarFx) (this.bazaarFx = new BazaarFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.bazaarFx.all);
       this.bazaarFx.step(st.bazaar, time);
     } else if (this.bazaarFx) (this.bazaarFx.dispose(), (this.bazaarFx = null));
+    if (st.edge) {
+      if (!this.edgeFx) (this.edgeFx = new EdgeFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.edgeFx.all);
+      this.edgeFx.step(st.edge, time);
+    } else if (this.edgeFx) (this.scene.remove(this.edgeFx.all), this.edgeFx.dispose(), (this.edgeFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
@@ -11190,6 +11198,7 @@ export class World {
   private pickersFx: PickersFx | null = null;
   private huntersFx: HuntersFx | null = null;
   private bazaarFx: BazaarFx | null = null;
+  private edgeFx: EdgeFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {

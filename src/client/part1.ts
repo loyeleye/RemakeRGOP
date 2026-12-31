@@ -41,6 +41,8 @@ export interface Piece {
   hunters?: true;
   /** Part 3's town: the Bazaar, a rough (server/bazaar.ts). */
   bazaar?: true;
+  /** Part 3's town: the edge watch, a rough (server/edge.ts). */
+  edge?: true;
   /** Part 2's hub, the Fixer's place (server/hub.ts): which visit. */
   hub?: 1 | 2 | 3 | 4;
   /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): which stretch. */
