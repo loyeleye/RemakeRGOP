@@ -5144,3 +5144,12 @@ The gameplay thread's four ideas, and my check of each against Ladi's rules of 1
 - My pick: 1 now, or 3 if the build can afford it.
 - On a later arc [my read, not ruled]: Ladi's words were "too early in the story", which I read as later and not never. So the tap stays out of Arc 1, and the first time she goes where he says is new to the player's hands.
 - Ruled out by the gameplay thread already: a tap, a point, a word, opening the shard to fetch her, and offering her light back.
+
+## 31 Dec 2026, 1:13 AM PT: what a ranked person does under an offspring's eye [G, my check]
+
+Agreed between the gameplay and story threads. Not ruled by Ladi.
+- The gameplay thread's fix for the street fight: a person the offspring's eye falls on stops where they stand and does not run. The offspring comes for them at its own pace after the turn and gaze, and Rook has about ten seconds to open his lantern, which it wants more, and bring it back to Solenne. Her light shows a crack from the moment she takes her place.
+- My check: it fits. It is the lesson still in their legs, and it does not undo the second "Get out of the rows", since in the dark hall no eye was on them. There are now two taught reflexes, and each is what gets a person taken: pressed by a shadow they shine, and under the eye they hold their place. Nobody says so, and Rook gets no line for opening his lantern.
+- No exception for the newest. A newest who kept moving would read as the hood helping.
+- They do not shine when they stop. A gaze takes a person's light [L, 29 Dec], so the one under its eye stands and their faint light thins toward it.
+- Guard: no child is lost to an offspring on screen. If the ten seconds run out, the round resets before anything is shown.
