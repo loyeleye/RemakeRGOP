@@ -105,6 +105,8 @@ export class HouseNightRoom {
   private leverFrom = -1;
   private check: Snapshot | null = null;
   private awayUntil = -1;
+  /** When the lens shut on this try (the lever, or the restore at it): the stair's cap counts from here. */
+  private leverAt = -1;
   /** E: his followers in their order, the main unit's, who is through (the cellar, the lift), the cellar door, his trail. */
   private followers: number[] = [];
   private mainUnit: number[] = [];
@@ -508,6 +510,7 @@ export class HouseNightRoom {
     if (this.game.tick - this.leverFrom < secs(N.lever)) return;
     this.lensShut = true;
     this.leverFrom = -1;
+    this.leverAt = this.game.tick;
     this.mark("lens");
     this.say("", "The lens shuts. The beams from the shutters go out, and the marks stop. Below, the city: the house's glow gone, the lift bright, the low lights by the doors.");
     this.say("", "(One of the three says what it will cost the streets, and they step back. The line is the story thread's, not final.)");
@@ -560,6 +563,13 @@ export class HouseNightRoom {
     (o.x += (dx / d) * k), (o.y += (dy / d) * k);
   }
 
+  /** When the two on the roof come down: N.awayAfter after he is back in the hall (E begun), and never later than
+   *  N.awayCap after the lever, so the stair can't be waited out. */
+  private stairBack() {
+    const cap = this.leverAt + secs(N.awayCap);
+    return this.eAt >= 0 ? Math.min(cap, this.eAt + secs(N.awayAfter)) : cap;
+  }
+
   private speed(o: Offspring, base: number) {
     return base + o.meals * O.faster + o.plus;
   }
@@ -569,6 +579,8 @@ export class HouseNightRoom {
     // They come in at the south end a beat after the start; back from the roof when D's time is up.
     for (const o of this.off) {
       if (o.where === "out" && g.tick >= (this.times.A ?? 0) + secs(O.enterAfter)) (o.where = "in"), this.mark("in");
+      // Up there they wait for him: a beat after he steps back into the hall, or at the cap (D, 31 Dec).
+      if (o.where === "away") o.back = Math.min(o.back, this.stairBack());
       if (o.where === "away" && g.tick >= o.back) {
         const [x, y] = O.enter[o.slot]!;
         Object.assign(o, { where: "in", x, y, state: "idle", target: -1, eye: -1, plus: o.plus + N.backFaster });
@@ -582,7 +594,7 @@ export class HouseNightRoom {
       for (const o of this.off) {
         if (o.up || o.where !== "in" || o.state === "eat") continue;
         if (this.live().some((w) => this.food(w.id) && !this.off.some((q) => q !== o && q.state === "eat" && q.target === w.id))) continue;
-        Object.assign(o, { where: "away", state: "idle", target: -1, eye: -1, up: true, back: g.tick + secs(N.away) });
+        Object.assign(o, { where: "away", state: "idle", target: -1, eye: -1, up: true, back: this.stairBack() });
         this.awayUntil = Math.max(this.awayUntil, o.back);
         this.mark("away");
         this.say("", "One of them leaves the hall upward, toward the three on the roof.");
@@ -843,6 +855,7 @@ export class HouseNightRoom {
     }
     this.asleep = new Set(s.asleep);
     this.eatSecs = new Map(s.eat);
+    this.leverAt = g.tick;
     // Never a try he can't win: at least NIGHT.keepAtLeast asleep in the hall, put back in their places (D, 31 Dec).
     for (const w of g.wisps) if (this.asleep.size < N.keepAtLeast && g.away.has(w.id)) this.toBed(w.id);
     this.flashFrom = this.overAt = -1;
@@ -960,7 +973,7 @@ export class HouseNightRoom {
         ...(this.leverFrom >= 0 ? { lever: Math.round(Math.min(1, (g.tick - this.leverFrom) / secs(N.lever)) * 100) / 100 } : {}),
         asleep: [...this.asleep],
         shard: { shown: this.lantern },
-        ...(this.awayUntil > g.tick ? { away: Math.ceil(((this.awayUntil - g.tick) * TICK_MS) / 1000) } : {}),
+        ...(this.off.some((o) => o.where === "away") ? { away: Math.ceil(((Math.min(...this.off.filter((o) => o.where === "away").map((o) => o.back)) - g.tick) * TICK_MS) / 1000) } : {}),
         ...(this.eAt >= 0 ? { follow: { of: this.followers.length, through: this.followers.filter((id) => this.through.has(id)).length } } : {}),
         tries: this.losses.length,
         ...(this.lost ? { lost: this.lost.why } : {}),
@@ -1014,9 +1027,10 @@ export class HouseNightRoom {
       leave(N.keepAtLeast);
       this.leftHall = true;
       if (!this.lensShut) (this.lensShut = true), this.mark("lens"), (this.check = this.snapshot());
+      this.leverAt = g.tick;
       this.put(ROOK_ID, [H.door[0], H.door[1] - 1]);
       // D just begun: the two are away, drawn up by the three on the roof.
-      this.awayUntil = g.tick + secs(N.away);
+      this.awayUntil = this.stairBack();
       for (const o of this.off) Object.assign(o, { where: "away", state: "idle", target: -1, eye: -1, up: true, back: this.awayUntil });
       this.mark("away");
     }

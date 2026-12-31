@@ -220,8 +220,10 @@ export const NIGHT = {
   marks: { first: 120, open: 4 },
   /** The lever: held this long (s). */
   lever: 2,
-  /** D: the three at the roof's edge draw the two up and away this long (s, D 31 Dec: 35), and they come back this much faster. */
-  away: 35,
+  /** D: the three at the roof's edge draw the two up and away. They stay until he steps back into the hall and come down
+   *  `awayAfter` s later, or at the latest `awayCap` s after the lever (D, 31 Dec), and they come back this much faster. */
+  awayAfter: 6,
+  awayCap: 45,
   backFaster: 0.1,
   /** E: up to this many follow him to the cellar. His lantern held open at the cellar door longer than `flash` s brings one over the
    *  roof and down into the south ring (D, 31 Dec), where it hunts him (turn and gaze first) and goes for his people. */

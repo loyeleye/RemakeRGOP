@@ -109,7 +109,8 @@ describe("the house at night (rough)", () => {
   it("the stand-in wins it waking any 4 to 8 before the climb, with 10 seconds spare at the lever at 6", () => {
     for (const wake of [4, 5, 6, 7, 8]) {
       const r = play({ bait: true, wake });
-      expect(r.losses).toEqual([]);
+      // Eight woken leaves two for E: thin, and the first try may go; the try from the lever has four.
+      expect(r.losses.length).toBeLessThanOrEqual(wake === 8 ? 1 : 0);
       expect(r.botView().end).toBe(true);
       expect(r.botView().through).toBe(NIGHT.follow);
     }
@@ -124,6 +125,27 @@ describe("the house at night (rough)", () => {
     const r = play({ bait: true, wake: 0 }, 600, 2);
     expect(r.times.lens).toBeUndefined();
     expect(r.lossAt.every((l) => l.part === "A")).toBe(true);
+  });
+
+  it("the two wait on the roof until he is back in the hall, so E needs its lights", () => {
+    for (const wake of [6, 7]) expect(play({ bait: true, wake }).losses).toEqual([]);
+    const none = play({ bait: true, wake: 6, wakeE: 0 }, 1500, 2);
+    expect(none.botView().end).toBe(false);
+    expect(none.lossAt.every((l) => l.part === "E")).toBe(true);
+    // They come down a beat after he steps into the hall, not before.
+    const r = play({ bait: true, wake: 6 });
+    expect(r.times.back! - r.times.E!).toBe(secs(NIGHT.awayAfter));
+  });
+
+  it("the stair can't be waited out: they come back at the cap if he stays on the roof", () => {
+    const r = room();
+    r.bot = nightStandIn({ bait: true, wake: 6 });
+    for (let i = 0; i < 600 && !r.botView().lensShut; i++) r.onTick();
+    const lever = r.botView().tick;
+    r.bot = () => ({});
+    for (let i = 0; i < secs(NIGHT.awayCap + 5) && r.times.back === undefined; i++) r.onTick();
+    expect(r.times.E).toBeUndefined();
+    expect(r.times.back).toBe(lever + secs(NIGHT.awayCap));
   });
 
   it("a try from the lever always has at least four asleep in the hall", () => {

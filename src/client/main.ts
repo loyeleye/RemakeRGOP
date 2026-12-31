@@ -492,7 +492,7 @@ function nightHud(el: HTMLElement, n: NonNullable<NonNullable<NonNullable<RoomVi
   box.querySelector<HTMLElement>(".hn-marks")!.style.opacity = n.lensShut ? "0.45" : "1";
   box.querySelector<HTMLElement>(".hn-lever")!.style.display = n.lever !== undefined ? "block" : "none";
   if (n.lever !== undefined) box.querySelector<HTMLElement>(".hn-lfill")!.style.width = `${n.lever * 100}%`;
-  const line = n.lost ? NIGHT_LOSS[n.lost] : n.away !== undefined ? `They are up with the three on the roof: about ${n.away} s.` : n.follow ? `${n.follow.through} of ${n.follow.of} through the cellar.` : `${n.asleep.length} light${n.asleep.length === 1 ? "" : "s"} still asleep in the hall.` + (n.tries ? ` Tries: ${n.tries + 1}.` : "");
+  const line = n.lost ? NIGHT_LOSS[n.lost] : n.away !== undefined ? "They are up with the three on the roof." : n.follow ? `${n.follow.through} of ${n.follow.of} through the cellar.` : `${n.asleep.length} light${n.asleep.length === 1 ? "" : "s"} still asleep in the hall.` + (n.tries ? ` Tries: ${n.tries + 1}.` : "");
   const ln = box.querySelector<HTMLElement>(".hn-line")!;
   if (ln.textContent !== line) ln.textContent = line;
 }
