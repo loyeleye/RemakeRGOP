@@ -444,10 +444,10 @@ export const CAMPS = {
   ] as CampStep[],
 };
 
-/** The rework's placeholder hints (RUN6.pull): the story thread's drafts for Ladi, 31 Dec, each once a round. */
+/** The rework's placeholder hints (RUN6.pull): the story thread's drafts for Ladi (kept or worded 31 Dec 10:17 AM), each once a round. */
 export const RUN6_PULL_HINTS = {
   drink: "Its back is open while it drinks. From behind it, uncover the shard and pull the lights from its back.",
   torn: "Get the torn lights into the fire before it eats them back.",
-  /** The gameplay thread's placeholder (31 Dec 10:11 AM), for the story thread to word. */
-  boy: "It wants the light the boy dropped. Uncover the shard to draw it off, then get that light to the fire.",
+  /** The gameplay thread's placeholder (31 Dec 10:11 AM), worded by the story thread (10:17 AM). */
+  boy: "It is going for the light the boy dropped. Uncover the shard to draw it off, then get that light into the fire.",
 };
