@@ -29,6 +29,8 @@ import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shri
 import { ROADWALK } from "../engine/roadwalk.js";
 import { BEACON } from "../engine/beacon.js";
 import { HOUSE } from "../engine/house.js";
+import { CROSSING } from "../engine/crossing.js";
+import { STREET_NIGHT } from "../engine/street-night.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
@@ -7814,7 +7816,7 @@ export class World {
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
     // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
     // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
-    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id.startsWith("lowgrounds@");
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id.startsWith("lowgrounds@");
     const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
