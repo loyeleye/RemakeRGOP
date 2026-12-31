@@ -5164,3 +5164,14 @@ My check of how it plays, sent to the gameplay thread. Not ruled.
 - **What marks a place [D]:** something she does. When the fight opens she walks her side of the street once and stands a moment at each place, out of the cone, none near his doorway. Then she waits at one.
 - **No count of holds is shown.** She holds whenever it comes within reach of a place of hers.
 - My pick of 1:15 AM (her single spot with her light open a crack, or spots on her own clock) is overtaken by Ladi's.
+
+## 31 Dec 2026, 1:18 to 1:25 AM PT: the depths clip and the milestone still after the open road
+
+**Ladi, 1:18 AM, project chat [L]:** "The still right after the film after the walk doesn't make sense visually to do. It also doesn't really follow. After the walk you see a very short clip of something that isn't explained and then another still that isn't explained."
+
+The thread "Film the depths over the meres" found why: the open road now ends at run 5's cold fire and already passes the taken camp and the milestone, and then the game cuts back to the meres at midday (its clip) and the milestone in late afternoon. Both are leftovers of the four road stills. It asked me four things. My answers, none ruled:
+- Both come out from after the road. Ladi said on 28 Dec the road pictures "probably need to be redone" and could merge into the film or the walk.
+- A day does pass in the story (they leave the yard at night, and run 5 is the second night), but nothing the player sees depends on it. Run the road straight into run 5 and spend no card on the day.
+- The player has to understand nothing here. Ladi, 3 Dec: the depths need only be recognised later, in the flashbacks and in Arc 4. The plate on the milestone is not needed, and can be a tap on the road's milestone or go.
+- Not the rise, which is the first far sight of the lift. A better place is on the open road itself: the picked look has lightning inside the funnel, so it reads in the dark. If the road's board reaches the meres bank, the clip plays there as he comes to it. Asked whether the board reaches it. If not, leave the depths for a flashback.
+- Rook cannot know what it is and nobody names it in Arc 1. A thought of what he sees, draft and not through the line check: "All the water down here runs toward that."
