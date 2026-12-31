@@ -15,7 +15,7 @@ export interface StreetPlan {
   relure: boolean;
   /** Lead it the straight way to her, through the ward's cone, lantern open (to show what that costs). */
   straight?: boolean;
-  /** Which of her places he brings it to (0 A, 1 B, 2 C); she walks there once it is committed. Default A. */
+  /** Which of her places he brings it to (0 A, 1 B); she walks there once it is committed. Default A. */
   place?: number;
 }
 
@@ -25,7 +25,7 @@ const WARD = { x: S.ward.at[0], y: S.ward.at[1] };
 const WAIT = { x: 16, y: 9 };
 const ROUND = [{ x: WARD.x + 3, y: S.house.y1 + 2 }, { x: WARD.x - 3, y: S.house.y1 + 2 }];
 /** On from the way round to each of her places, wide of the others (A and C by the west, where B's reach isn't). */
-const ON: XY[][] = [[{ x: 10, y: 7 }], [], [{ x: 10, y: 7 }, { x: 10, y: 18 }]];
+const ON: XY[][] = [[{ x: 10, y: 7 }], []];
 
 /**
  * A careful player. Park (if asked): wake the gutter light nearest the doorway and pull it into the doorway. Then lure: walk up
@@ -62,7 +62,6 @@ export function streetStandIn(plan: StreetPlan): (v: StreetBotView) => StreetAct
     }
     // 1. Park a light in the doorway.
     // (Only while it is well away from the doorway: a lit light there lets it see them from twice as far.)
-    if (plan.park && !parked && !v.solenne.held && dist(o, DOOR) - O.size / 2 < O.see * 2 + 1 && !v.lights.some((l) => dist(l, DOOR) <= 2.4)) parked = true;
     if (plan.park && !parked && !v.solenne.held) {
       const lit = [...v.lights].sort((a, b) => dist(a, DOOR) - dist(b, DOOR))[0];
       if (lit && !lit.held && dist(lit, DOOR) <= 2.4) parked = true;

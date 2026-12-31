@@ -473,11 +473,11 @@ export class StreetNightRoom {
         else if (g.tick >= sol.pauseUntil) (sol.tour = H.tour.length), this.mark("waits");
       }
     } else if (o.state === "hunt" && !this.holding()) {
-      // Committed: he has brought it to one of her places (he is at it, the nearest of hers to him) and it follows within `commit`.
-      const me = this.rook().pos;
-      const near = PLACES.map((p, i) => ({ i, d: Math.hypot(p.x - me.x, p.y - me.y) })).sort((a, b) => a.d - b.d)[0]!;
-      const p = PLACES[near.i]!, its = Math.hypot(p.x - o.x, p.y - o.y) - O.size / 2;
-      if (near.d <= H.at && its <= H.commit && near.i !== sol.at) (sol.at = near.i), (sol.armed = true), (this.moving = true), this.mark("moves");
+      // Committed: it is within `commit` of one of her places and heading for it. Keyed to it alone, never to him [S].
+      const to = PLACES.map((p, i) => ({ i, d: Math.hypot(p.x - o.x, p.y - o.y) - O.size / 2, off: Math.abs(wrap(Math.atan2(p.y - o.y, p.x - o.x) - o.face)) }))
+        .filter((q) => q.d <= H.commit && q.off <= (H.heading * Math.PI) / 180)
+        .sort((a, b) => a.d - b.d)[0];
+      if (to && to.i !== sol.at) (sol.at = to.i), (sol.armed = true), (this.moving = true), this.mark("moves");
     }
     const to = this.place(), dx = to.x - sol.x, dy = to.y - sol.y, d = Math.hypot(dx, dy);
     if (d > 0.05) {

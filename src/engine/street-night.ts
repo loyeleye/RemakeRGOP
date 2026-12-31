@@ -50,13 +50,13 @@ export const STREET_NIGHT = {
   },
   /**
    * Solenne [S: all but spent]. She offers, he takes it [L, 31 Dec: "4 is fine", my list's "she offers, he takes it"]: she has
-   * three places of her own, `places`, out of the ward's cone and none near his doorway [S], and he picks one by where he brings
+   * two places of her own, `places`, out of the ward's cone and none near his doorway [S], and he picks one by where he brings
    * the offspring. A, the side street's mouth: the long way round the ward. B, beside his people's lane near its middle: a short
-   * lure, and when she lets go it is beside the stragglers. C, on the straight way from the doorway just past the cone's edge: the
-   * shortest lure [the gameplay thread's draft, 31 Dec]. She comes in from the lift's side as the fight opens, at `walk` tiles a
+   * lure, and when she lets go it is beside the stragglers [the gameplay thread's draft, 31 Dec; C dropped the same day, 7 tiles
+   * from A and no different]. She comes in from the lift's side as the fight opens, at `walk` tiles a
    * tick, walks her side once and stands `pause` s at each place in `tour` order, then waits at the last [S]. She moves between her
-   * places only once the offspring, hunting him, has committed to one: he has brought it there (he is within `at` tiles of the
-   * place, the nearest of hers to him) and it follows within `commit` tiles of it (its edge); never at his approach alone [S]. Each time it comes within `reach` of her (its edge) while she stands at a place, she holds its eye
+   * places only once the offspring, hunting him, has committed to one: it is within `commit` tiles of it (its edge) and heading for
+   * it, within `heading` degrees; never at his approach [S]. `commit` gets her there before it is within her reach. Each time it comes within `reach` of her (its edge) while she stands at a place, she holds its eye
    * `hold` s [D, 22 s from 31 Dec], and then turns her light down at once; another hold needs it `rearm` tiles farther off first.
    * No count is shown and none is spent [S]. Her light shows a crack while she waits, so when he shuts his lantern while it hunts
    * him within `turnOn` tiles of her (its edge), it turns on hers and walks to her [S; the distance mine].
@@ -65,12 +65,12 @@ export const STREET_NIGHT = {
     from: [0, 12] as XY,
     after: 0,
     walk: 1,
-    places: [[9, 21], [19, 16], [16, 20]] as XY[],
-    names: ["A", "B", "C"],
-    tour: [0, 2, 1],
+    places: [[9, 21], [19, 16]] as XY[],
+    names: ["A", "B"],
+    tour: [0, 1],
     pause: 1.5,
-    commit: 10,
-    at: 4,
+    commit: 12,
+    heading: 30,
     turnOn: 10,
     reach: 5,
     hold: 22,

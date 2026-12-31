@@ -43,7 +43,7 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().people).toHaveLength(4);
   });
 
-  it("her three places are her own: out of the ward's cone, none near the doorway; she walks her side once, a moment at each, and waits at the last", () => {
+  it("her two places are her own: out of the ward's cone, none near the doorway; she walks her side once, a moment at each, and waits at the last", () => {
     const door = { x: S.doorway.x + (S.doorway.w - 1) / 2, y: S.h - 2.5 };
     for (const [x, y] of S.solenne.places) {
       expect(STREET_NIGHT_ROWS[y]![x], `${x},${y}`).toBe(".");
@@ -68,24 +68,28 @@ describe("the street outside the house at night (rough)", () => {
     expect(seen).toEqual(S.solenne.tour);
     const last = S.solenne.tour[S.solenne.tour.length - 1]!, [px, py] = S.solenne.places[last]!;
     expect(r.botView().solenne).toMatchObject({ x: px, y: py, at: last, waiting: true });
-    expect(r.storyView().streetNight!.solenne.places).toHaveLength(3);
+    expect(r.storyView().streetNight!.solenne.places).toHaveLength(2);
   });
 
-  it("she moves only once it has committed to one of her places, and gets there before it is within her reach", () => {
+  it("she moves only once it is heading for another of her places, never at his approach", () => {
     const r = room();
-    const q = r as unknown as { off: { x: number; y: number; state: string }; game: { players: { pos: { x: number; y: number }; prev: { x: number; y: number } }[] } };
+    const q = r as unknown as { off: { x: number; y: number; state: string; face: number }; game: { players: { pos: { x: number; y: number }; prev: { x: number; y: number } }[] } };
     const last = S.solenne.tour[S.solenne.tour.length - 1]!;
     r.bot = () => ({ to: { x: 44, y: 10 }, lantern: false });
     for (let i = 0; i < 80; i++) r.onTick();
     expect(r.botView().solenne).toMatchObject({ waiting: true, at: last });
-    // He walks to A with his lantern open, and it isn't following: she stays.
+    // He walks to A with his lantern open: she stays.
     const [ax, ay] = S.solenne.places[0]!;
     q.game.players[0]!.pos = q.game.players[0]!.prev = { x: ax + 1, y: ay - 2 };
     r.bot = () => ({ lantern: true });
     r.onTick();
     expect(r.botView().solenne.at).toBe(last);
-    // He has brought it there, hunting him: she walks to A, and is there before it is within her reach.
-    Object.assign(q.off, { x: ax + 10, y: ay - 5, state: "hunt" });
+    // Hunting, near A but heading away from it: she stays.
+    Object.assign(q.off, { x: ax + 3, y: ay - 11, state: "hunt", face: 0 });
+    r.onTick();
+    expect(r.botView().solenne.at).toBe(last);
+    // Within 12 of A and heading for it: she walks to A.
+    Object.assign(q.off, { x: ax + 3, y: ay - 11, state: "hunt", face: Math.atan2(11, -3) });
     r.onTick();
     expect(r.botView().solenne.at).toBe(0);
     expect(r.times.moves).toBeDefined();
@@ -182,21 +186,23 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().losses).toEqual([]);
   });
 
-  it("the stand-in wins at each of her places with 8 and with 4 in the doorway, round the ward to her (brief, proof 6)", () => {
-    for (const place of [0, 1, 2])
-      for (const brought of [8, 4]) {
+  it("the stand-in wins at each of her places with 8 and with 4 in the doorway, with and without a parked light (brief, proof 6)", () => {
+    for (const place of [0, 1])
+      for (const park of [false, true])
+        for (const brought of [8, 4]) {
         const r = room();
         r.setDay({ brought });
-        r.bot = streetStandIn({ park: false, relure: true, place });
+        r.bot = streetStandIn({ park, relure: true, place });
         const v = play(r, 1200);
-        const at = `${S.solenne.names[place]} ${brought}`;
+        const at = `${S.solenne.names[place]} ${park} ${brought}`;
         expect(v.end, at).toBe(true);
         expect(v.losses, at).toEqual([]);
         expect(r.storyView().streetNight!.kept, at).toBeGreaterThan(0);
         expect(r.times[`hold-${S.solenne.names[place]}`], at).toBeGreaterThan(0);
         expect(r.times.flare, at).toBeUndefined();
-        // B is the short lure: it costs fewer at the doorway than the long ways round to A and C.
-        if (place === 1) expect(r.storyView().streetNight!.taken, at).toBeLessThan(3);
+        // The parked light keeps the nightshades off; without it, B (the short lure) costs fewer at the doorway than A.
+        if (park) expect(r.storyView().streetNight!.taken, at).toBe(0);
+        else if (place === 1) expect(r.storyView().streetNight!.taken, at).toBeLessThan(3);
       }
   });
 
