@@ -19,7 +19,7 @@ D = [
     (7, EDGE, (-532, 92, -292, 262), "Dye works", ["washers and dyers", "of hood cloth"], False),
     (8, LIVE, (-262, 122, -72, 272), "Road mouth", ["carters, crews, inns"], False),
     (9, EDGE, (202, 172, 422, 322), "Pickers' quarter", ["Fen's people", "they work the wreck field"], False),
-    (10, EDGE, (442, -172, 612, -22), "Hunters' yard", ["the crew she blinded"], False),
+    (10, EDGE, (442, -172, 612, -22), "Hunters' yard", ["the crew she once blinded"], False),
     (11, SCAR, (449, 42, 628, 202), "Drained district", ["its light already taken"], False),
     (12, LIVE, (-42, 112, 162, 272), "Low rows", ["where most people live"], False),
     (13, LIVE, (272, -252, 432, -102), "Edge watch", ["tenders of the", "outer lamps"], False),
