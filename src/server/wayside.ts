@@ -1328,8 +1328,9 @@ export class WaysideRoom {
     // nearest lit loose light it can see comes before the fire, however near or big the fire is.
     if (RUN6.pull.on) {
       const at = pt(Math.round(it.x), Math.round(it.y)), seen = food.filter((f) => g.board.canSee(at, pt(Math.round(f.at.x), Math.round(f.at.y))));
-      // It keeps to the light it is after while that one is still there (two lights either side had it turning between them for good).
-      const kept = seen.find((f) => f.key === it.after);
+      // It keeps to the light it is after for as long as that light is lit and loose, seen or not (two lights either side, or going in
+      // and out of its sight, had it turning between them for good; the gameplay thread, 31 Dec 10:17 AM).
+      const kept = food.find((f) => f.key === it.after);
       if (kept) return kept;
       const next = seen.sort((a, b) => Math.hypot(a.at.x - it.x, a.at.y - it.y) - Math.hypot(b.at.x - it.x, b.at.y - it.y))[0];
       // The opening move's hint, the first time it turns for the light the boy dropped.
@@ -1427,7 +1428,8 @@ export class WaysideRoom {
       it.eat = -1;
       // A light eaten puts one back in it, never past what it came with (RUN6.pull).
       if (RUN6.pull.on && it.after !== null && it.after !== "rook" && it.after !== "hide") (v.carry = Math.min(RUN6.pull.carry, v.carry + 1)), (v.tears = RUN6.pull.carry - v.carry);
-      if (it.after === "brazier") g.scores[0] = Math.max(0, g.scores[0]! - 1);
+      // `?r6=pull`: the fire paid at the drink's start (above), so not again here.
+      if (it.after === "brazier") RUN6.pull.on || (g.scores[0] = Math.max(0, g.scores[0]! - 1));
       else if (it.after !== null && it.after !== "rook" && it.after !== "fen" && it.after !== "hide") {
         const id = Number(it.after), w = g.wisps[id];
         if (w && !g.away.has(id)) {
@@ -1464,11 +1466,10 @@ export class WaysideRoom {
       it.face = Math.atan2(goal.at.y - it.y, goal.at.x - it.x);
       it.eat = g.tick + (goal.key === "brazier" ? O.eatBanked : O.eatLoose);
       if (RUN6.pull.on && goal.key === "brazier") {
-        // The drink takes first (the gameplay thread, 31 Dec 10:11 AM): one light leaves the fire and goes into it on the drink's
-        // first tick, so no strike at the fire is free. At `carry` it is taken all the same and gains it nothing.
+        // The fire pays first and it is paid last (the gameplay thread, 31 Dec 10:17 AM): one light leaves the fire on the drink's
+        // first tick (the gold mote), and reaches it only at the drink's end; a strike before then puts the mote out. So no strike
+        // at the fire is free, and a full drink costs the fire one, as it always did.
         g.scores[0] = Math.max(0, g.scores[0]! - 1);
-        v.carry = Math.min(RUN6.pull.carry, v.carry + 1);
-        v.tears = RUN6.pull.carry - v.carry;
         v.sip = { tick: g.tick, x: c.x, y: c.y };
         if (!this.shard) this.pullHint("drink");
       }

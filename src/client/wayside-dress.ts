@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { StoryView } from "../engine/protocol.js";
+import { RUN6 } from "../engine/wayside.js";
 import { FIGHT_LOOK, gazeLens, offspringModel } from "./offspring-dress.js";
 
 type Wayside = NonNullable<StoryView["wayside"]>;
@@ -281,10 +282,13 @@ export class WaysideFx {
     this.tear.material.opacity = 1 - k;
   }
 
-  /** `?r6=pull`: the drink's first light, a gold mote from the fire into its body over about a second (the gameplay thread: the player sees it go). */
+  /**
+   * `?r6=pull`: the drink's light, a gold mote that leaves the fire on its first tick and reaches its body at the drink's end
+   * (the gameplay thread: the player sees it go). A strike before then breaks the drink and puts the mote out.
+   */
   private stepSip(o: { w: Wayside; half: { w: number; h: number }; t: number; tick: number }) {
-    const S = o.w.v5?.sip, it = o.w.it, k = S ? (o.tick - S.tick + o.t) / 2 : 9;
-    if (!S || !it || k > 1) return void (this.sip && (this.sip.visible = false));
+    const S = o.w.v5?.sip, it = o.w.it, k = S ? (o.tick - S.tick + o.t) / RUN6.offspring.eatBanked : 9;
+    if (!S || !it || k > 1 || (k > 0.2 && !it.eating)) return void (this.sip && (this.sip.visible = false));
     if (!this.sip) {
       const cv = document.createElement("canvas");
       cv.width = cv.height = 64;
