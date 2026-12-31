@@ -17,8 +17,6 @@ export const STREET_NIGHT = {
   start: [38, 5] as XY,
   /** The dark doorway on the south side that holds his people (the recess, and where they stand in it). */
   doorway: { x: 30, y: 21, w: 4 },
-  /** The street's west end: a person past this x has crossed. */
-  west: 2,
   /**
    * The ward on its post, and its reach on the ground: a cone `reach` tiles long, `half` degrees each side of `dir` (degrees, 0
    * east, 90 south). It stands so its cone lies across the straight way from the doorway to her spot, down to the fronts [D, 31 Dec],
@@ -31,12 +29,15 @@ export const STREET_NIGHT = {
    * The offspring [D]: it walks the street between `range` x, from one point to the next. Within `see` of the doorway it sees
    * the people there [L: one off the lens is faint, seen only from close by], and turns and holds its gaze `turn` ticks before it
    * goes for them. His open lantern within `lure` turns it on him, with the road's eye. Shut while it hunts, it stands `lose` ticks.
+   * Let go by Solenne, it walks back up the street toward the doorway, where it was heading, along his people's lane, at `back`
+   * [D, 31 Dec; the pace its hunt's, mine], and sees anyone still in the open within `see`.
    */
   offspring: {
     start: [45, 7] as XY,
     size: 5,
     pace: 0.3,
     hunt: 0.55,
+    back: 0.55,
     rush: 0.7,
     range: [6, 46] as [number, number],
     see: 6,
@@ -56,10 +57,11 @@ export const STREET_NIGHT = {
   /** The side street's mouth on the south side, where she stands (open in the fronts, x0..x1). */
   sideStreet: { x0: 8, x1: 10 },
   /**
-   * His people leave the doorway one every `gap` ticks while she holds it, and walk west at `walk` tiles a tick along the north
-   * side, behind it [D, 31 Dec]: up out of the doorway to the row `y`, then west.
+   * His people leave the doorway one every `gap` ticks while she holds it, and walk at `walk` tiles a tick straight to `to`, an
+   * alley in the house's wall on the north side, behind it [D, 31 Dec: about 15 tiles off, so the 4th is across about 20 s into
+   * the hold and the 8th about 28 s]. It is 22 tiles from the doorway's mouth as they walk it.
    */
-  people: { gap: 1, walk: 1, most: 8, y: 5 },
+  people: { gap: 3.5, walk: 1, most: 8, to: [17, 3] as XY },
   /** The places beside the house that take people in before it starts [S], and how many each takes [D]. */
   takeIn: { hunters: 2, edge: 2 },
   /**
@@ -100,6 +102,8 @@ export function streetNightRows(): string[] {
   for (let x = S.doorway.x; x < S.doorway.x + S.doorway.w; x++) put(x, S.h - 3, "."), put(x, S.h - 2, ".");
   // The side street's mouth, where Solenne stands.
   for (let x = S.sideStreet.x0; x <= S.sideStreet.x1; x++) put(x, S.h - 3, "."), put(x, S.h - 2, ".");
+  // The alley in the house's wall his people go to.
+  for (let y = 1; y <= S.house.y1; y++) put(S.people.to[0], y, ".");
   // The ward's post.
   put(S.ward.at[0], S.ward.at[1], "#");
   // The east end closed by the house's corner.

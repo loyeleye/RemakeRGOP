@@ -23,6 +23,7 @@ import { realClock, type Clock } from "./room.js";
 const S = STREET_NIGHT, O = STREET_NIGHT.offspring;
 const ROOK_ID = 1, SOL_ID = 2, PEOPLE0 = 3;
 const SPOT: XY = { x: S.solenne.spot[0], y: S.solenne.spot[1] };
+const ALLEY: XY = { x: S.people.to[0], y: S.people.to[1] };
 const secs = (s: number) => Math.max(1, Math.round((s * 1000) / TICK_MS));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const DOOR = { x: S.doorway.x + (S.doorway.w - 1) / 2, y: S.h - 2.5 };
@@ -57,6 +58,8 @@ interface Offspring {
   eye: number;
   until: number;
   to: XY;
+  /** Let go by Solenne: walking back toward the doorway along his people's lane, at `back`. */
+  back?: boolean;
 }
 
 export interface StreetBotView {
@@ -451,7 +454,7 @@ export class StreetNightRoom {
     }
   }
 
-  /** While she holds it they leave the doorway one by one, and cross along the north side, behind it: up to its row, then west. */
+  /** While she holds it they leave the doorway one by one, and cross behind it, straight to the alley on the north side. */
   private peopleStep() {
     const g = this.game;
     if (this.sol.holdFrom < 0) return;
@@ -460,10 +463,10 @@ export class StreetNightRoom {
       if (p.state === "in" && this.holding() && g.tick >= this.sol.holdFrom + k * S.people.gap) (p.state = "walk"), (p.at = g.tick);
       if (p.state === "in" || p.state === "walk") k++;
       if (p.state !== "walk") continue;
-      const to = p.y > S.people.y + 0.5 && p.x > S.doorway.x - 1 ? { x: p.x, y: S.people.y } : { x: S.west - 1, y: S.people.y }, dx = to.x - p.x, dy = to.y - p.y, d = Math.hypot(dx, dy);
+      const to = ALLEY, dx = to.x - p.x, dy = to.y - p.y, d = Math.hypot(dx, dy);
       const step = Math.min(S.people.walk, d);
       if (d > 0) (p.x += (dx / d) * step), (p.y += (dy / d) * step);
-      if (p.x <= S.west) p.state = "safe";
+      if (d <= step + 0.01) p.state = "safe";
     }
     if (this.people.some((p) => p.state === "safe")) this.mark("first-safe");
   }
@@ -513,7 +516,8 @@ export class StreetNightRoom {
     const g = this.game, o = this.off, me = this.rook().pos;
     if (o.state === "held") {
       o.face = Math.atan2(this.sol.y - o.y, this.sol.x - o.x);
-      if (g.tick >= this.sol.holdEnd) (o.state = "walk"), this.pickWay(), this.mark("released");
+      // Let go, it walks back up the street along their lane, and sees anyone still in the open.
+      if (g.tick >= this.sol.holdEnd) (o.state = "walk"), (o.back = true), (o.to = { x: DOOR.x, y: S.h - 3 - O.size / 2 }), this.mark("released");
       return;
     }
     const dMe = Math.hypot(me.x - o.x, me.y - o.y);
@@ -555,7 +559,7 @@ export class StreetNightRoom {
       this.mark("saw");
       return;
     }
-    if (this.walk(o.to, O.pace, 0.5)) this.pickWay();
+    if (this.walk(o.to, o.back ? O.back : O.pace, 0.5)) (o.back = false), this.pickWay();
   }
 
   // ------------------------------------------------------------------ views
