@@ -134,7 +134,7 @@ a('<g class="inset"><rect x="586" y="-504" width="256" height="104" rx="8"/></g>
 a('<circle cx="638" cy="-452" r="40" fill="url(#glow2)"/><circle cx="638" cy="-452" r="28" class="ring"/><circle cx="638" cy="-452" r="5" class="lift"/>')
 text(690, -468, "The beacon ★", "t")
 text(690, -448, "about 400 tiles", "s")
-text(690, -432, "beyond the wall", "s")
+text(690, -432, "out from the city", "s")
 text(690, -412, "not to scale", "s")
 a('<path class="bearing" d="M520 -256 L596 -420" marker-end="url(#arr2)"/>')
 a('<path class="bearing" d="M-768 -296 L-826 -318" marker-end="url(#arr2)"/>')
