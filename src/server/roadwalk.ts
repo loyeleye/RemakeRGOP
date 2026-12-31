@@ -15,7 +15,7 @@ import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { EggFight } from "./roadwalk-fight.js";
-import { COLD, EGG, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
+import { COLD, EGG, inEggArea, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -518,12 +518,12 @@ export class RoadWalkRoom {
   }
 
   /**
-   * Ladi (30 Dec): the egg was the most visible thing on the map. Its lights and the ruins' glow are hidden until he comes to it:
-   * within `R.egg.near` tiles of its ground, they are there, and stay there for the rest of the walk.
+   * Ladi (30 Dec): the egg was the most visible thing on the map. Its lights and the ruins' glow are hidden until he walks into its
+   * area (Ladi, 31 Dec), the waste past the wide ground, shard open or not: then they are there, and stay for the rest of the walk.
    */
   private eggArrive() {
-    const E = this.egg, n = R.egg.near, p = this.rook().pos, g = this.game;
-    if (E.seen || p.x < EGG.ruins.x0 - n || p.y < EGG.camp.y0 - n || p.y > EGG.camp.y1 + n) return;
+    const E = this.egg, p = this.rook().pos, g = this.game;
+    if (E.seen || !inEggArea(p.x, p.y)) return;
     E.seen = true;
     EGG_WISPS.forEach((at, i) => {
       const w = g.wisps[EGG0 + i]!;

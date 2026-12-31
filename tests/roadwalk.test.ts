@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
-import { COLD, EGG, EGG_X, eggAt, HER_WAY, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { COLD, EAST, EGG, EGG_X, eggAt, HER_WAY, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
@@ -472,13 +472,13 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       for (let i = 0; i < 5; i++) r.onTick();
       expect(ids.every((id) => q.game.away.get(id) === 1e9)).toBe(true);
       expect(glow()).toBe(false);
-      // Out on the waste, short of it: still nothing.
-      place(r, EGG.ruins.x0 - ROADWALK.egg.near - 4, 42);
+      // Out at the wide ground's east edge, short of its area: still nothing.
+      place(r, EAST.x1, 42);
       r.onTick();
       expect(ids.every((id) => q.game.away.has(id))).toBe(true);
       expect(glow()).toBe(false);
-      // At its edge: the lights are there, where they lie, and the ruins glow.
-      place(r, EGG.ruins.x0 - 1, 42);
+      // A step into its area, the waste past the wide ground, shard shut: the lights are there, where they lie, and the ruins glow.
+      place(r, EAST.x1 + 1, 42);
       r.onTick();
       expect(ids.some((id) => q.game.away.has(id))).toBe(false);
       expect(glow()).toBe(true);
