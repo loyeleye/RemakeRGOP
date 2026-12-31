@@ -5108,3 +5108,13 @@ The gameplay thread's answer, all its draft. The fight can carry all three.
 - (a) and (c) change the built rough. (b) does not.
 
 Put to Ladi as a card at 12:17 AM, "Choose why Solenne stands where she does in the street fight": she stays by her light (my pick), she picks her own spot, or Rook points and she goes.
+
+## 31 Dec 2026, 12:16 AM PT: in the street fight Solenne picks her own spot [L]
+
+On a card asking "Choose why Solenne stands where she does in the street fight", Ladi chose "She picks her own spot". The card's text: "Solenne chooses her own place, near the lift and away from Rook's doorway, and Rook lures to her. It undoes part of your 2 Dec pick, and the built fight changes."
+- Not chosen: she stays by her light (my pick and the gameplay thread's), and Rook points and she goes (as built).
+- It undoes the "he picks her spot" half of the 2 Dec "His call" run card. The fight keeps its name until Ladi says otherwise. What is still his call is when and how he brings the offspring to her.
+- "Near the lift" was my wording on the card. The street is beside the house and far from the lift, so it means the lift's side of that street, by her own way out, as the gameplay thread put it. It has more bite that way: her spot serves her.
+- In the lines: she takes her place up the street without a look at his doorway and without a line. He lures to her. After the fight she comes down to him and says "I came back for my light. You were next to it." [Bible] The night has eleven lines.
+- Still open: whether she then shuts his lantern with one finger. With Ladi as a card.
+- The built rough changes. The gameplay thread is told.
