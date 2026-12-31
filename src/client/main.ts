@@ -710,6 +710,7 @@ function fallenHud(c: NonNullable<RoomView["story"]>["fallen"] | undefined) {
         <div style="display:flex;flex-wrap:wrap;gap:4px">
           <button data-d="up" style="padding:3px 7px;border:0;border-radius:6px;background:#3a332b;color:#f3ead8">Up a deck</button>
           <button data-d="restart" style="padding:3px 7px;border:0;border-radius:6px;background:#3a332b;color:#f3ead8">From the top</button>
+          <button data-d="lantern" class="fa-lantern" style="padding:3px 7px;border:0;border-radius:6px;background:#3a332b;color:#f3ead8">Lantern as light: off</button>
         </div>
       </div>`;
     document.body.append(el);
@@ -722,6 +723,7 @@ function fallenHud(c: NonNullable<RoomView["story"]>["fallen"] | undefined) {
     const n = el!.querySelector<HTMLElement>(sel)!;
     if (n.textContent !== text) n.textContent = text;
   };
+  set(".fa-lantern", `Lantern as light: ${c.lanternLight ? "on" : "off"}`);
   const deck = c.decks[c.deck - 1];
   set(".fa-deck", c.end ? "The top." : c.deck === 1 ? "The foot" : `Deck ${c.deck} of ${c.decks.length}` + (c.backs ? ` · sent back ${c.backs}` : ""));
   set(".fa-line", c.end ? "Through the top deck's door. The fallen count as helped." : c.note ?? (c.cold ? "Cold. Get to a light." : c.climbing ? "Climbing in the dark…" : deck?.adds ?? ""));

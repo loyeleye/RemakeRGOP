@@ -46,6 +46,8 @@ export type FallenAct = { to?: XY; pull?: number; push?: number; lever?: true; l
 
 export interface FallenView {
   shard: { shown: boolean };
+  /** The lantern-as-light test is on (FallenRoom.lanternLight). */
+  lanternLight?: true;
   warmth: number;
   /** "Cold": shown once 75% of his warmth is gone [L]. */
   cold?: true;
@@ -85,6 +87,15 @@ export class FallenRoom {
   private back: { at: number } | null = null;
   private going: { kind: "lever" } | null = null;
   private ladderAim: Pt | null = null;
+  /**
+   * The lantern as light (the gameplay thread's test, 31 Dec; the panel's "lantern", off by default). Open, it warms him, opens a
+   * grate and works a lever like any light; but while it is open every hatch above his deck is held shut, the shaft's (seen closing)
+   * and the ladder's (he can't climb on up), with a call from the foot the first time. Shut, the ladders let go; a shaft hatch it
+   * shut stays shut until he works its lever. Deck 3's stuck hatch stays stuck. No timers.
+   */
+  lanternLight = false;
+  private called = false;
+  private ladderHeld = -9;
   private note: { text: string; at: number } | null = null;
   private end: { at: number; done?: true } | null = null;
   readonly times: Partial<Record<string, number>> = {};
@@ -174,6 +185,8 @@ export class FallenRoom {
     this.gratesOpen = F.deckDefs.map(() => true);
     for (let d = 1; d <= F.decks; d++) this.setGrate(d, false);
     this.lantern = false;
+    this.called = false;
+    this.ladderHeld = -9;
     this.warmth = 1;
     this.door = 0;
     this.climb = null;
@@ -230,6 +243,7 @@ export class FallenRoom {
     this.flight();
     this.grates();
     this.wake();
+    this.holdHatches();
     this.arrive();
     this.ladders(before);
     this.doors();
@@ -317,7 +331,8 @@ export class FallenRoom {
   private grates() {
     for (let d = 1; d <= F.decks; d++) {
       const y0 = deckY0(d);
-      const lit = this.live().some((w) => F.grate.some((y) => Math.hypot(w.pos.x - F.partX, w.pos.y - (y0 + y)) <= F.doorLit));
+      const me = this.rook().pos;
+      const lit = this.live().some((w) => F.grate.some((y) => Math.hypot(w.pos.x - F.partX, w.pos.y - (y0 + y)) <= F.doorLit)) || (this.ownLight() && !this.climb && F.grate.some((y) => Math.hypot(me.x - F.partX, me.y - (y0 + y)) <= F.doorLit));
       this.setGrate(d, lit);
     }
   }
@@ -344,6 +359,12 @@ export class FallenRoom {
   private ladders(before: Pt) {
     const me = this.rook(), d = deckOf(me.pos.y), aim = this.ladderAim;
     if (!d || !aim || me.pos.x !== aim.x || me.pos.y !== aim.y) return;
+    // The ladder's hatch is held shut over him while his lantern is open as light: he climbs the moment he shuts it.
+    if (this.ownLight() && d < F.decks && me.pos.x === onBoard(d, F.ladder)[0] && me.pos.y === onBoard(d, F.ladder)[1]) {
+      if (this.ladderHeld !== this.game.tick - 1) this.flash("The hatch over the ladder is held shut while your lantern is open.");
+      this.ladderHeld = this.game.tick;
+      return;
+    }
     this.ladderAim = null;
     void before;
     const [lx, ly] = [me.pos.x, me.pos.y - deckY0(d)];
@@ -377,7 +398,7 @@ export class FallenRoom {
     const d = this.leverDeck();
     if (!d || d === F.decks) return;
     const lv = P(onBoard(d, F.lever));
-    if (!this.live().some((w) => Math.hypot(w.pos.x - lv.x, w.pos.y - lv.y) <= F.leverLit)) return this.flash("It's too dark here to work the lever.");
+    if (!this.ownLight() && !this.live().some((w) => Math.hypot(w.pos.x - lv.x, w.pos.y - lv.y) <= F.leverLit)) return this.flash("It's too dark here to work the lever.");
     if (F.deckDefs[d - 1]!.hatch === "stuck") return this.flash("The hatch above is stuck open. The lever won't move it.");
     this.hatchOpen[d - 1] = !this.hatchOpen[d - 1];
     this.mark(`hatch-${d}-${this.hatchOpen[d - 1] ? "open" : "shut"}`);
@@ -409,9 +430,29 @@ export class FallenRoom {
     return this.live().some((w) => deckOf(w.pos.y) === d && Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= F.glow);
   }
 
+  /** His open lantern, as light (lanternLight). */
+  private ownLight() {
+    return this.lanternLight && this.lantern;
+  }
+  /** While his lantern is open as light: every shaft hatch above his deck shuts and is held (the stuck one stays as it is). */
+  private holdHatches() {
+    if (!this.ownLight() || this.climb) return;
+    const d = deckOf(this.rook().pos.y);
+    if (!d) return;
+    let shut = false;
+    for (let i = d - 1; i < F.decks - 1; i++) {
+      if (F.deckDefs[i]!.hatch !== "shut" || !this.hatchOpen[i]) continue;
+      this.hatchOpen[i] = false;
+      this.mark(`held-${i + 1}`);
+      shut = true;
+    }
+    if (!shut && this.called) return;
+    if (!this.called) (this.called = true), this.mark("call"), this.say("(A call from the foot as the hatches above slam shut: the story thread's line.)");
+  }
+
   private warm() {
     const g = this.game, me = this.rook().pos, per = TICK_MS / 1000;
-    const lit = !this.climb && this.litAt(me);
+    const lit = !this.climb && (this.litAt(me) || this.ownLight());
     if (lit) {
       if (this.darkSince >= 0) {
         const to = deckOf(me.y);
@@ -562,6 +603,7 @@ export class FallenRoom {
     const lights = [...this.live().map((w) => ({ x: w.pos.x, y: w.pos.y, asleep: false })), ...[...this.sleeping.values()].map((p) => ({ x: p.x, y: p.y, asleep: true }))];
     return {
       shard: { shown: this.lantern },
+      ...(this.lanternLight ? { lanternLight: true as const } : {}),
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.warmth <= 1 - F.warmth.hint ? { cold: true as const } : {}),
       decks: F.deckDefs.map((d, i) => ({ y0: deckY0(i + 1), grate: this.gratesOpen[i]!, hatch: d.hatch === null ? null : d.hatch === "stuck" ? "stuck" : this.hatchOpen[i] ? "open" : "shut", adds: d.adds })),
@@ -625,6 +667,7 @@ export class FallenRoom {
   /** The testing panel: `restart`; `up` (to the next deck, by its door, with the deck's own light woken beside him). */
   debug(cmd: string) {
     if (cmd === "restart") return this.start();
+    if (cmd === "lantern") return void ((this.lanternLight = !this.lanternLight), this.start());
     if (cmd === "up" && !this.end) {
       const d = Math.min(F.decks, Math.max(1, deckOf(this.rook().pos.y)) + 1);
       this.door = Math.max(this.door, d - 1);
