@@ -142,9 +142,7 @@ export class TrailFx {
     const W = LOOKOUT.water, w = W.x1 - W.x0 + 1, h = W.y1 - W.y0 + 1, [x0, z0] = at(W.x0, W.y0);
     this.sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: "#9a7cff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.sheet.rotation.x = -Math.PI / 2;
-    // Over the water, which is drawn late itself.
-    this.sheet.renderOrder = 50;
-    this.sheet.position.set(x0 - 0.5 + w / 2, 0.05, z0 - 0.5 + h / 2);
+    this.sheet.position.set(x0 - 0.5 + w / 2, 0.02, z0 - 0.5 + h / 2);
     this.all.add(this.sheet);
   }
 
