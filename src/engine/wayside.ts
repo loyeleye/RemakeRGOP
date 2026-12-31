@@ -232,7 +232,7 @@ export const RUN6 = {
    * breaks and it turns on him as an open shard does, and run 4's loose wound is open. A tap on its back in `reach` pulls
    * (`pull` ticks a light, run 4's), and the light settles a tile or two off him, lit (a pulled light comes to the one
    * pulling; the gameplay thread, 31 Dec 10:03 AM), a heavy light of this board. The wound shuts at `tears` torn or when he covers, and it leaps far (the strike's far
-   * leap), away `away` ticks (run 4's 12). Each light it eats puts one back, never past `carry`; empty, it bolts. Its pace is
+   * leap), away `away` ticks (18: the smallest at which a steady stand-in banked both torn lights in 3 of 4 times away; 31 Dec). Each light it eats puts one back, never past `carry`; empty, it bolts. Its pace is
    * Ladi's step and limit: `start`, `step` more a light eaten, never past `cap` of his (1 tile a tick). Once it is in, no
    * light comes back (the supply closes): idle, it eats the fire down, then goes for the light by the hide.
    * Its back opens only while it drinks at the fire (the gameplay thread's change, 31 Dec 9:52 AM, a draft: never banking won
@@ -242,7 +242,7 @@ export const RUN6 = {
    * `turn`: its turn (degrees a tick) with the wound open, as it turns on him. At its usual 45 (offspring.turn) its eye caught
    * every stand-in before a second pull (31 Dec), so 20 here, my stand-in for the gameplay thread's call.
    */
-  pull: { on: 0, carry: 5, behind: 90, reach: 8.5, pull: 2, tears: 3, away: 12, start: 0.9, step: 0.05, cap: 0.95, turn: 20, loose: 0, draw: 6 },
+  pull: { on: 0, carry: 5, behind: 90, reach: 8.5, pull: 2, tears: 3, away: 18, start: 0.9, step: 0.05, cap: 0.95, turn: 20, loose: 0, draw: 6 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
@@ -448,4 +448,6 @@ export const CAMPS = {
 export const RUN6_PULL_HINTS = {
   drink: "Its back is open while it drinks. From behind it, uncover the shard and pull the lights from its back.",
   torn: "Get the torn lights into the fire before it eats them back.",
+  /** The gameplay thread's placeholder (31 Dec 10:11 AM), for the story thread to word. */
+  boy: "It wants the light the boy dropped. Uncover the shard to draw it off, then get that light to the fire.",
 };

@@ -11,7 +11,7 @@ const ROOK = 1;
 /** Whether the steady stand-ins make the opening move (on unless R6OPEN=0). */
 const OPENING = { on: !!Number(process.env.R6OPEN ?? 1) };
 
-type Kind = "careful" | "fire" | "nobank" | "circle" | "greedy" | "idle";
+type Kind = "careful" | "fire" | "nobank" | "nobankOpen" | "circle" | "greedy" | "idle";
 
 /** Where it stands with its back to us: `back` tiles behind its back edge. */
 function behindIt(v: WaysideBotView, back: number) {
@@ -31,6 +31,7 @@ function behindIt(v: WaysideBotView, back: number) {
 /** A stand-in for one of the six. Its counts: strikes, lights torn, and the tick it struck each time. */
 function pullStandIn(kind: Kind) {
   let ang = 0;
+  const held = { at: -99, open: false };
   const bot: WaysideBot = (v) => {
     const g = v.game, me = g.players.find((p) => p.id === ROOK)!, r6 = v.r6;
     if (kind === "idle") return v.shard ? { shard: true } : null;
@@ -73,7 +74,12 @@ function pullStandIn(kind: Kind) {
     const loose = v.wisps.filter((w) => !w.asleep && !w.carried && !w.flying);
     // Away after its far leap: bank while it rests, and shut the shard before it starts back (its glow lingers RUN6.shard.dim ticks).
     const resting = r6.restLeft > RUN6.shard.dim + 1 || (r6.leap && !r6.away);
-    if (kind !== "nobank" && loose.length && (resting || (!r6.away && d > 16))) return standIn({ ...v, it: undefined });
+    // Off its rest it banks only when it is 16 or more off, and once it has had to cover for it coming, it leaves it be for a while
+    // (without that, opening at 16 and covering at once held it off for good on one seed).
+    const far = !r6.away && d > 16 && v.tick - held.at > 15;
+    if (kind !== "nobank" && kind !== "nobankOpen" && loose.length && (resting || far)) return (held.open = true), standIn({ ...v, it: undefined });
+    if (held.open && v.shard && !resting) held.at = v.tick;
+    held.open = false;
     if (v.shard) return { shard: true };
     // Otherwise keep well off it, the shard shut.
     if (d < 7) {
@@ -143,7 +149,7 @@ describe("run 6, the rework behind ?r6=pull", () => {
 
   it("the six stand-ins: the numbers the gameplay thread asked for", () => {
     const out: Record<string, ReturnType<typeof play>[]> = {};
-    for (const k of ["careful", "fire", "nobank", "circle", "greedy", "idle"] as Kind[]) out[k] = SEEDS.map((s) => play(k, s));
+    for (const k of ["careful", "fire", "nobank", "nobankOpen", "circle", "greedy", "idle"] as Kind[]) out[k] = SEEDS.map((s) => play(k, s));
     const lines: string[] = [];
     for (const [k, rs] of Object.entries(out)) {
       const won = rs.filter((x) => x.won), lost = rs.filter((x) => x.end && !x.won);

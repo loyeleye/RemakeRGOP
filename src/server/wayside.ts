@@ -308,9 +308,11 @@ interface V5 {
   strikes: { d: number; off: number; torn: number }[];
   /** The rework's hints given this round. */
   hinted: string[];
+  /** The drink's first light, from the fire into it (RUN6.pull), for the picture. */
+  sip: { tick: number; x: number; y: number } | null;
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null, rest: -1, restLook: false, carry: RUN6.pull.carry, wound: false, woundMax: 0, woundTorn: 0, pulling: 0, strikes: [], hinted: [] };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null, rest: -1, restLook: false, carry: RUN6.pull.carry, wound: false, woundMax: 0, woundTorn: 0, pulling: 0, strikes: [], hinted: [], sip: null };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -1329,7 +1331,10 @@ export class WaysideRoom {
       // It keeps to the light it is after while that one is still there (two lights either side had it turning between them for good).
       const kept = seen.find((f) => f.key === it.after);
       if (kept) return kept;
-      if (seen.length) return seen.sort((a, b) => Math.hypot(a.at.x - it.x, a.at.y - it.y) - Math.hypot(b.at.x - it.x, b.at.y - it.y))[0]!;
+      const next = seen.sort((a, b) => Math.hypot(a.at.x - it.x, a.at.y - it.y) - Math.hypot(b.at.x - it.x, b.at.y - it.y))[0];
+      // The opening move's hint, the first time it turns for the light the boy dropped.
+      if (next && this.v5.dropped !== null && next.key === String(this.v5.dropped)) this.pullHint("boy");
+      if (next) return next;
     }
     if (banks > 0 && (g.tick - this.fed < O.flare || big)) food.push({ key: "brazier", at: c });
     if (!food.length) return { key: "hide", at: this.hideAt() };
@@ -1458,7 +1463,15 @@ export class WaysideRoom {
       }
       it.face = Math.atan2(goal.at.y - it.y, goal.at.x - it.x);
       it.eat = g.tick + (goal.key === "brazier" ? O.eatBanked : O.eatLoose);
-      if (RUN6.pull.on && goal.key === "brazier" && !this.shard) this.pullHint("drink");
+      if (RUN6.pull.on && goal.key === "brazier") {
+        // The drink takes first (the gameplay thread, 31 Dec 10:11 AM): one light leaves the fire and goes into it on the drink's
+        // first tick, so no strike at the fire is free. At `carry` it is taken all the same and gains it nothing.
+        g.scores[0] = Math.max(0, g.scores[0]! - 1);
+        v.carry = Math.min(RUN6.pull.carry, v.carry + 1);
+        v.tears = RUN6.pull.carry - v.carry;
+        v.sip = { tick: g.tick, x: c.x, y: c.y };
+        if (!this.shard) this.pullHint("drink");
+      }
       return;
     }
     // Faster the more it has eaten (offspring.slow to offspring.speed; Ladi may want it faster after play).
@@ -1591,7 +1604,7 @@ export class WaysideRoom {
 
   /** The strike: the shard opened in its back half, in reach of its back edge, while it eats. Its meal breaks (it turns on him) and run 4's loose wound opens. */
   /** The story thread's placeholder hints (drafts for Ladi), each once a round. */
-  private pullHint(k: "drink" | "torn") {
+  private pullHint(k: keyof typeof RUN6_PULL_HINTS) {
     const v = this.v5;
     if (v.hinted.includes(k)) return;
     v.hinted.push(k);
@@ -2034,6 +2047,7 @@ export class WaysideRoom {
               of: RUN6.strike.tears,
               ...(this.ring() ? { ring: this.ring() as 1 | 2 } : {}),
               ...(v.torn ? { torn: { ...v.torn } } : {}),
+              ...(v.sip ? { sip: { ...v.sip } } : {}),
               ...(v.bolt >= 0 ? { bolt: v.bolt } : {}),
               ...(v.eye >= 0 ? { eye: v.eye, ...(v.caught ? { caught: true as const } : {}) } : {}),
               ...(v.look > 0 || v.gaze > 0 ? { stare: { left: v.look, of: RUN6.eye.ticks, cone: RUN6.eye.cone, r: RUN6.eye.range + RUN6.eye.slack, ...(v.look === 0 ? { gaze: v.gaze, hold: RUN6.eye.hold } : {}) } } : {}),

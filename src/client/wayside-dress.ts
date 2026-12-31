@@ -128,6 +128,7 @@ export class WaysideFx {
   private last = 0;
   /** Run 6, v5: a burst of her sunlight where his strike tore its back. */
   private tear: THREE.Sprite | null = null;
+  private sip: THREE.Sprite | null = null;
   /** Run 6, v5: its eye's cone on the ground while the eye turns and its gaze holds (run 4's eye). */
   private cone: { mesh: THREE.Mesh; lens: THREE.Mesh; key: string } | null = null;
 
@@ -180,6 +181,7 @@ export class WaysideFx {
     });
     this.stepIt(o);
     this.stepTear(o);
+    this.stepSip(o);
     this.stepCone(o);
     // The board's centre tile sits at world (0.5, 0.5) from its corner; the brazier is the origin of the dusk's own frame.
     let n = 0;
@@ -277,6 +279,29 @@ export class WaysideFx {
     this.tear.position.set(T.x + 0.5 - o.half.w, 1.3, T.y + 0.5 - o.half.h);
     this.tear.scale.setScalar(1.2 + 2.4 * k);
     this.tear.material.opacity = 1 - k;
+  }
+
+  /** `?r6=pull`: the drink's first light, a gold mote from the fire into its body over about a second (the gameplay thread: the player sees it go). */
+  private stepSip(o: { w: Wayside; half: { w: number; h: number }; t: number; tick: number }) {
+    const S = o.w.v5?.sip, it = o.w.it, k = S ? (o.tick - S.tick + o.t) / 2 : 9;
+    if (!S || !it || k > 1) return void (this.sip && (this.sip.visible = false));
+    if (!this.sip) {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 64;
+      const x = cv.getContext("2d")!, gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "#fff6d8");
+      gr.addColorStop(0.4, "#ffc95acc");
+      gr.addColorStop(1, "#ff9a2000");
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 64, 64);
+      this.sip = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      this.all.add(this.sip);
+    }
+    const e = Math.min(1, Math.max(0, k)), x = S.x + (it.x - S.x) * e, y = S.y + (it.y - S.y) * e;
+    this.sip.visible = true;
+    this.sip.position.set(x + 0.5 - o.half.w, 0.8 + 1.4 * Math.sin(Math.PI * e), y + 0.5 - o.half.h);
+    this.sip.scale.setScalar(1.1);
+    this.sip.material.opacity = 1 - 0.6 * e;
   }
 
   private hitEye = -1;
