@@ -178,7 +178,12 @@ describe("the open walk from the yard to run 5 (rough)", () => {
       const r = room(seed);
       r.bot = standIn();
       let t = 0;
-      for (; t < 1500 && !r.state.end; t++) r.onTick();
+      // Its warmth gone, the rescue's film plays; the page says when it's over (here, at once).
+      for (; t < 3000 && !r.state.end; t++) {
+        r.onTick();
+        const q = r as unknown as { rescue: { filming: boolean } | null };
+        if (q.rescue?.filming) q.rescue.filming = false;
+      }
       expect(r.state.end, `seed ${seed}: site ${r.state.site}, tries ${r.state.tries}`).not.toBeNull();
       expect(r.state.site).toBe(SITES.length - 1);
     }
@@ -207,7 +212,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.botView().rook.y).toBeLessThan(52);
   });
 
-  it("the shard's price: the meter fills open, she warns at a third, and at full she walks on from the site at once", () => {
+  it("the shard's price: the meter fills open and never drains, she warns at a third, and at full she walks on from the site at once", () => {
     const said: string[] = [];
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
     r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
@@ -221,11 +226,11 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < ticks(R.fill * R.warn) + 1; i++) r.onTick();
     expect(said).toContain(ROADWALK.attentionLines.warn);
     expect(r.storyView().roadwalk!.attention).toBeGreaterThanOrEqual(R.warn);
-    // Below full, shut, it drains.
+    // Below full, shut, it stays where it is (Ladi, 31 Dec: "not go down").
     r.bot = () => ({ shard: false });
     const at = r.storyView().roadwalk!.attention!;
     for (let i = 0; i < 3; i++) r.onTick();
-    expect(r.storyView().roadwalk!.attention).toBeLessThan(at);
+    expect(r.storyView().roadwalk!.attention).toBe(at);
     r.bot = () => ({ shard: true });
     for (let i = 0; i < ticks(R.fill) + 2 && !r.state.toldFull; i++) r.onTick();
     // Full (R.herd): the bar goes, one offspring walks in out of the dark, and her line waits until he is by her.
