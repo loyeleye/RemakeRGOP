@@ -168,4 +168,10 @@ describe("the house at night (rough)", () => {
     expect(long.times.over).toBeDefined();
     expect(long.losses.length).toBe(1);
   });
+  it("each light eaten adds 0.05 to its paces, never past 0.95 (Ladi, 31 Dec: small step, limited)", () => {
+    const r = room();
+    const q = r as unknown as { speed(o: { meals: number; plus: number }, base: number): number };
+    expect(q.speed({ meals: 2, plus: 0 }, NIGHT.offspring.pace)).toBeCloseTo(NIGHT.offspring.pace + 0.1);
+    expect(q.speed({ meals: 7, plus: 0.1 }, NIGHT.offspring.hunt)).toBe(0.95);
+  });
 });

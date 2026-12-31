@@ -12,6 +12,7 @@
 import { Board, Mover, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { CROSSING, DOOR_LIGHTS, GUTTER_LIGHTS, NO_DAY, PLACES, freeAt, quarterAt, startsFull, type CrossDay, type PlaceId } from "../engine/crossing.js";
+import { MEAL, mealLeft } from "../engine/meal.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -54,6 +55,8 @@ interface Offspring {
   until: number;
   /** The opening of his lantern it last hunted him on: it won't turn on him again until he shuts it and opens it again. */
   hunted: number;
+  /** Door-lights eaten down and loose lights eaten (each adds `perMeal` to its paces while `meals` is on). */
+  meals: number;
 }
 
 export interface CrossBotView {
@@ -100,6 +103,11 @@ export class CrossingRoom {
   private s = 1;
   day: CrossDay = structuredClone(NO_DAY);
   private lantern = false;
+  /** Ladi's small step a meal, limited (31 Dec). On; the testing panel's "meals" turns it off to compare. */
+  meals = true;
+  /** The meal step and cap in use (the engine's by default; the tests try others). */
+  perMeal: number = O.perMeal;
+  mealCap: number = O.mealCap;
   private warmth = 1;
   private sleeping = new Map<number, Pt>();
   private flights = new Map<number, { x: number; y: number; dx: number; dy: number; left: number }>();
@@ -167,6 +175,8 @@ export class CrossingRoom {
     const action = cleanAction(msg.action, g);
     if (!action) return;
     const mode = msg.toggleMode ? (this.rook().mode === "pull" ? "push" : "pull") : this.rook().mode;
+    // A light being eaten is held where it is (MEAL): the staff can't take it.
+    if (action.kind === "staff" && this.eaten(action.wisp)) return;
     if (action.kind === "staff" && mode === "push") return void this.push(action.wisp);
     g.command(ROOK_ID, { action });
   }
@@ -196,7 +206,8 @@ export class CrossingRoom {
     });
     const full = startsFull(this.day);
     this.doors = DOOR_LIGHTS.map((d, i) => ({ x: d.x, y: d.y, level: full[i] ? 1 : C.door.low / C.door.full, state: "burn", since: -1, flare: -1 }));
-    this.off = O.starts.map(([x, y], slot) => ({ slot, x, y, face: Math.PI, state: slot === 0 ? "west" : "wait", target: -1, eye: -1, until: 0, hunted: -1 }));
+    this.leftover.clear();
+    this.off = O.starts.map(([x, y], slot) => ({ slot, x, y, face: Math.PI, state: slot === 0 ? "west" : "wait", target: -1, eye: -1, until: 0, hunted: -1, meals: 0 }));
     this.huntersDone = false;
     this.thought = -1;
     this.lantern = false;
@@ -266,7 +277,7 @@ export class CrossingRoom {
     if (!a) return;
     if (a.lantern !== undefined && a.lantern !== this.lantern) this.setLantern(a.lantern);
     if (a.push !== undefined) this.push(a.push);
-    else if (a.pull !== undefined) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull }, ...(this.rook().mode !== "pull" ? { toggleMode: true } : {}) });
+    else if (a.pull !== undefined && !this.eaten(a.pull)) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull }, ...(this.rook().mode !== "pull" ? { toggleMode: true } : {}) });
     else if (a.to) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
   }
 
@@ -306,6 +317,43 @@ export class CrossingRoom {
   }
   private live() {
     return this.game.wisps.filter((w) => !this.game.away.has(w.id));
+  }
+  /** A loose light one of them is eating now (MEAL). */
+  private eaten(id: number) {
+    return this.off.some((o) => o.state === "eat" && o.target === id + 1000);
+  }
+  /** What is left of a meal of a loose light it was made to leave (ticks), by light (as in the hall). */
+  private leftover = new Map<number, number>();
+  private leaveMeal(o: Offspring) {
+    if (o.state === "eat" && o.target >= 1000) this.leftover.set(o.target - 1000, Math.max(1, o.until - this.game.tick));
+  }
+  /** With MEAL on, the food each free one goes for this tick (by slot): one going for food keeps to it while it can sense it,
+   *  and the rest are matched nearest pair first. */
+  private claims = new Map<number, number>();
+  private claim() {
+    const g = this.game, out = new Map<number, number>(), taken = new Set<number>();
+    const free = this.off.filter((o) => o.state === "west" || o.state === "food" || (o.state === "eat" && o.target >= 1000));
+    const opts = (o: Offspring) => {
+      const ahead = (x: number) => x <= o.x + 1;
+      // A door's call comes first (as before), then loose lights and burning door-lights by distance.
+      const flares = this.doors.map((d, i) => ({ i, d: Math.hypot(d.x - o.x, d.y - o.y) - 1000 })).filter(({ i, d }) => g.tick < this.doors[i]!.flare && d + 1000 <= O.call);
+      const loose = this.live().map((w) => ({ i: w.id + 1000, p: this.at(w.id) })).filter(({ p }) => ahead(p.x) && Math.hypot(p.x - o.x, p.y - o.y) <= O.smell).map(({ i, p }) => ({ i, d: Math.hypot(p.x - o.x, p.y - o.y) }));
+      const doors = this.doors.map((d, i) => ({ i, d, far: Math.hypot(d.x - o.x, d.y - o.y) })).filter(({ d, far }) => d.state === "burn" && ahead(d.x) && far <= O.smell).map(({ i, far }) => ({ i, d: far }));
+      return [...flares, ...loose, ...doors];
+    };
+    // Keeping to it: an eater keeps its light; one going for food keeps it while it is still there to sense.
+    for (const o of free) {
+      if (o.state === "eat") (out.set(o.slot, o.target), taken.add(o.target));
+      else if (o.state === "food" && o.target >= 0 && !taken.has(o.target)) {
+        // (A door's call still comes first, as before: it turns one that is on its way to other food.)
+        const q = opts(o), kept = q.find((x) => x.i === o.target);
+        if (kept && !q.some((x) => x.d < 0 && x.i !== o.target)) (out.set(o.slot, o.target), taken.add(o.target));
+      }
+    }
+    const pairs = free.filter((o) => !out.has(o.slot)).flatMap((o) => opts(o).map((q) => ({ slot: o.slot, i: q.i, d: q.d })));
+    pairs.sort((a, b) => a.d - b.d);
+    for (const q of pairs) if (!out.has(q.slot) && !taken.has(q.i)) (out.set(q.slot, q.i), taken.add(q.i));
+    this.claims = out;
   }
   private held(id: number) {
     const a = this.rook().action;
@@ -438,7 +486,7 @@ export class CrossingRoom {
       if (d.level > 0) return;
       (d.state = "gutter"), (d.since = g.tick);
       for (const o of eaters) {
-        (o.state = "west"), (o.target = -1);
+        (o.state = "west"), (o.target = -1), o.meals++;
         // Rook's thought, the first time one leaves a door-light that still burns (guttering).
         if (this.thought < 0) (this.thought = g.tick), this.say("Rook", C.thought);
       }
@@ -446,6 +494,13 @@ export class CrossingRoom {
   }
 
   // ------------------------------------------------------------------ the offspring
+
+  /** A pace, with what its meals add while `meals` is on. */
+  private sp(o: Offspring, base: number) {
+    if (!this.meals) return base;
+    const v = base + this.perMeal * o.meals;
+    return this.mealCap > 0 ? Math.min(this.mealCap, Math.max(base, v)) : v;
+  }
 
   private walk(o: Offspring, to: XY, speed: number, stopAt: number) {
     const dx = to.x - o.x, dy = to.y - o.y, d = Math.hypot(dx, dy);
@@ -475,6 +530,7 @@ export class CrossingRoom {
    *  smell, west of it or beside it, that the other isn't eating. */
   private food(o: Offspring): number {
     const g = this.game;
+    if (MEAL.on) return this.claims.get(o.slot) ?? -1;
     const taken = (i: number) => this.off.some((q) => q !== o && (q.state === "eat" || q.state === "food") && q.target === i);
     const flare = this.doors
       .map((d, i) => ({ i, d: Math.hypot(d.x - o.x, d.y - o.y) }))
@@ -495,6 +551,7 @@ export class CrossingRoom {
 
   private offStep(before: Pt) {
     const g = this.game, me = this.rook().pos, free = freeAt(this.day);
+    if (MEAL.on) this.claim();
     for (const o of this.off) {
       if (o.state === "gone") continue;
       if (o.state === "wait") {
@@ -512,14 +569,14 @@ export class CrossingRoom {
         continue;
       }
       if (o.state === "home") {
-        this.walk(o, { x: C.w + 6, y: MID }, O.home, 0);
+        this.walk(o, { x: C.w + 6, y: MID }, this.sp(o, O.home), 0);
         if (o.x >= C.w + 3) (o.state = "gone"), this.mark(`gone-${o.slot}`), this.mark(`gone${this.off.filter((q) => q.state === "gone").length}`);
         continue;
       }
       // His open lantern near enough: it turns on him (it leaves what it was eating). One at a time [D]: while one hunts him the
       // other doesn't turn on him, and goes on eating its way west. One hunt for each opening of the lantern.
       const dMe = Math.hypot(me.x - o.x, me.y - o.y);
-      if (this.lantern && o.state !== "hunt" && o.hunted !== this.opening && dMe <= O.see && !this.off.some((q) => q !== o && q.state === "hunt") && g.board.canSee(pt(Math.round(o.x), Math.round(o.y)), me)) (o.state = "hunt"), (o.hunted = this.opening), (o.eye = -1), (o.target = -1), this.mark("lured");
+      if (this.lantern && o.state !== "hunt" && o.hunted !== this.opening && dMe <= O.see && !this.off.some((q) => q !== o && q.state === "hunt") && g.board.canSee(pt(Math.round(o.x), Math.round(o.y)), me)) this.leaveMeal(o), (o.state = "hunt"), (o.hunted = this.opening), (o.eye = -1), (o.target = -1), this.mark("lured");
       if (o.state === "hunt") {
         if (!this.lantern) {
           // Past the lamps and far enough out, with his lantern shut: the beacon's glow or a lit post is the brightest thing it sees.
@@ -529,12 +586,23 @@ export class CrossingRoom {
         }
         const seen = this.look(o);
         if (seen === "caught") return this.lose("caught", o.x);
-        if (seen === "free") this.walk(o, me, O.hunt, O.size / 2 + 0.6);
+        if (seen === "free") this.walk(o, me, this.sp(o, O.hunt), O.size / 2 + 0.6);
         continue;
       }
       if (o.state === "lost") {
         if (g.tick >= o.until) o.state = "west";
         continue;
+      }
+      if (o.state === "eat" && o.target >= 1000) {
+        // A meal of a loose light (MEAL): it holds it there for the hall's time, and takes nothing else.
+        const id = o.target - 1000;
+        if (g.away.has(id)) (o.state = "west"), (o.target = -1);
+        else if (g.tick < o.until) continue;
+        else {
+          g.away.set(id, 1e9);
+          (o.state = "west"), (o.target = -1), o.meals++, this.mark("ate-loose");
+          continue;
+        }
       }
       if (o.state === "eat") {
         const d = this.doors[o.target];
@@ -550,20 +618,30 @@ export class CrossingRoom {
       if (f >= 1000) {
         const id = f - 1000, p = this.at(id);
         (o.state = "food"), (o.target = f);
-        if (Math.hypot(p.x - o.x, p.y - o.y) <= O.size / 2 + O.eatLoose) {
+        if (MEAL.on && Math.hypot(p.x - o.x, p.y - o.y) <= O.size / 2 + O.eatLoose) {
+          const fl = this.flights.get(id);
+          if (fl) {
+            const w = g.wisps[id]!;
+            (w.prev = w.pos), (w.pos = pt(Math.round(fl.x), Math.round(fl.y)));
+            this.flights.delete(id);
+          }
+          if (this.held(id)) this.rook().action = { kind: "idle" };
+          (o.state = "eat"), (o.until = g.tick + (this.leftover.get(id) ?? secs(MEAL.secs))), this.leftover.delete(id), this.mark("meal");
+          o.face = Math.atan2(p.y - o.y, p.x - o.x);
+        } else if (Math.hypot(p.x - o.x, p.y - o.y) <= O.size / 2 + O.eatLoose) {
           g.away.set(id, 1e9);
           this.flights.delete(id);
           if (this.held(id)) this.rook().action = { kind: "idle" };
-          (o.state = "west"), (o.target = -1), this.mark("ate-loose");
-        } else this.walk(o, p, O.pace * 1.5, 0);
+          (o.state = "west"), (o.target = -1), o.meals++, this.mark("ate-loose");
+        } else this.walk(o, p, this.sp(o, O.pace * 1.5), 0);
       } else if (f >= 0) {
         const d = this.doors[f]!;
         (o.state = "food"), (o.target = f);
         if (Math.hypot(d.x - o.x, d.y - o.y) <= O.size / 2 + O.reach) (o.state = "eat"), this.mark("eat");
-        else this.walk(o, d, O.pace * 1.5, O.size / 2 + O.reach - 0.2);
+        else this.walk(o, d, this.sp(o, O.pace * 1.5), O.size / 2 + O.reach - 0.2);
       } else {
         (o.state = "west"), (o.target = -1);
-        this.walk(o, { x: o.x - 2, y: o.y + Math.sign(MID - o.y) * Math.min(1, Math.abs(MID - o.y)) }, O.pace, 0);
+        this.walk(o, { x: o.x - 2, y: o.y + Math.sign(MID - o.y) * Math.min(1, Math.abs(MID - o.y)) }, this.sp(o, O.pace), 0);
       }
       this.nearest = Math.min(this.nearest, o.x - O.size / 2);
       if (o.x - O.size / 2 <= C.gate.x) return this.lose("gate", o.x);
@@ -638,7 +716,7 @@ export class CrossingRoom {
     const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: this.losses.length };
     const herd = this.off
       .filter((o) => o.state !== "gone" && o.state !== "wait" && o.state !== "off")
-      .map((o) => ({ slot: o.slot, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "eat" ? { eating: true as const } : {}), ...(o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}) }));
+      .map((o) => ({ slot: o.slot, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "eat" ? { eating: true as const } : {}), ...(o.state === "eat" && o.target >= 1000 ? { meal: mealLeft(o.until, this.game.tick, secs(MEAL.secs)) } : {}), ...(o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}) }));
     return { run: C.title, movement: 0, title: C.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.12, herd, herdOf: this.off.length }, crossing: this.crossingView() };
   }
 
@@ -674,6 +752,8 @@ export class CrossingRoom {
   /** The testing panel and debug: `restart`, `fire:steady|high`, `post:0|1`, `help:<place>`, `help:all`, `help:none`, `end`. */
   debug(cmd: string) {
     if (cmd === "restart") return void (this.losses.length = 0, this.lossAt.length = 0, this.start());
+    if (cmd === "meal") return void ((MEAL.on = !MEAL.on), (this.losses.length = 0), (this.lossAt.length = 0), this.start());
+    if (cmd === "meals") return void ((this.meals = !this.meals), (this.losses.length = 0), (this.lossAt.length = 0), this.start());
     if (cmd === "fire:steady" || cmd === "fire:high") return this.setDay({ fire: cmd.slice(5) as CrossDay["fire"] });
     if (cmd.startsWith("post:")) {
       const i = Number(cmd.slice(5)), posts = [...this.day.posts] as [boolean, boolean];

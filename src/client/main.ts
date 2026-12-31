@@ -131,6 +131,10 @@ import { reelVideo } from "./reelVideo.js";
 import { othersWaited, startLabel, waitingLine } from "./muster.js";
 import { dump, installDevNotes } from "./devnotes.js";
 import { closeInventory, inventoryOpen, openInventory, pickupName, pickupNote, toggleInventory } from "./inventory.js";
+import { MEAL } from "../engine/meal.js";
+
+// One way of eating for every offspring (engine/meal.ts), on by default: `?meal=0` turns it off to compare.
+if (new URLSearchParams(location.search).get("meal") === "0") MEAL.on = false;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 // Which home menu this link opens: multiplayer only (/) or the full game (/full). See client/menus.ts.

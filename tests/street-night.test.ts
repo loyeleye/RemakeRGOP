@@ -169,6 +169,33 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().people.filter((p) => p.state === "shine")).toHaveLength(1);
   });
 
+  it("a lit loose light is food: it goes for one it can see before people, eats it where it lies, it is gone, and its paces go up 0.05", () => {
+    const r = room();
+    const q = r as unknown as { off: { x: number; y: number; state: string; meals: number }; game: { wisps: { id: number; pos: { x: number; y: number } }[]; away: Map<number, number> }; sp(b: number): number };
+    expect(r.lightsFood).toBe(true);
+    expect(q.sp(STREET_NIGHT.offspring.hunt)).toBe(STREET_NIGHT.offspring.hunt);
+    r.bot = () => ({ lantern: false });
+    // Wake one gutter light by hand, where it lies.
+    const w = q.game.wisps[3]!;
+    q.game.away.delete(w.id);
+    (r as unknown as { sleeping: Map<number, unknown> }).sleeping.delete(w.id);
+    r.onTick();
+    expect(q.off.state).toBe("food");
+    let ate = false;
+    for (let i = 0; i < 200 && !ate; i++) r.onTick(), (ate = r.times["ate-light"] !== undefined);
+    expect(r.times.eat).toBeDefined();
+    expect(ate).toBe(true);
+    expect(q.game.away.has(w.id)).toBe(true);
+    expect(q.off.meals).toBe(1);
+    expect(q.sp(STREET_NIGHT.offspring.hunt)).toBeCloseTo(STREET_NIGHT.offspring.hunt + 0.05);
+    // Never past 0.95, against Rook's 1.
+    q.off.meals = 30;
+    expect(q.sp(STREET_NIGHT.offspring.hunt)).toBe(0.95);
+    // The panel's "food" turns it off to compare.
+    r.debug("food");
+    expect(r.lightsFood).toBe(false);
+  });
+
   it("left alone the nightshades press them, they shine and are taken, and more than three taken starts it again", () => {
     const r = room();
     const v = play(r, 2000);

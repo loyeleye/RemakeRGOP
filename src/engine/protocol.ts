@@ -389,7 +389,7 @@ export interface StoryView {
     /** An offspring on the dark board (the open walk's yard): drawn with run 6's model. */
     it?: { x: number; y: number; face: number; size: number; eating?: true; /** Its eye on him: turned this far (0 to 1); `gaze` while it holds. */ eye?: number; gaze?: true };
     /** The open walk's full meter: its offspring (each keeps its `slot`, a body on the page, while it lives), and how many bodies to make at the start (`herdOf`). */
-    herd?: { slot: number; x: number; y: number; face: number; size: number; eating?: true; eye?: number; gaze?: true }[];
+    herd?: { slot: number; x: number; y: number; face: number; size: number; eating?: true; /** How much of its meal of a loose light is left (0..1) while it eats one (engine/meal.ts), drawn as it runs down. */ meal?: number; eye?: number; gaze?: true }[];
     herdOf?: number;
   };
   /**
@@ -440,7 +440,8 @@ export interface StoryView {
     lost?: "knocked" | "caught" | "out" | "cold";
     left?: { glow: number; level: "low" | "steady" | "high"; posts: boolean[] };
     end?: { at: number; done?: true };
-    hungry: { slot: number; state: string; eye?: number; gaze?: true }[];
+    /** `back`: one that has eaten, walking back to the ring: its way (board tiles), drawn on the ground as the ring's path is. */
+    hungry: { slot: number; state: string; eye?: number; gaze?: true; back?: { x0: number; y0: number; x1: number; y1: number } }[];
   };
   run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean; /** A bedroll's own, fading in light: how far, 0 to 1. */ fade?: number }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; /** The scene on the board (RUN1.end.scene): who faces where, and who has no name tag. */ looks?: { id: number; x: number; y: number }[]; untagged?: number[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */

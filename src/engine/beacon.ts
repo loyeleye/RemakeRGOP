@@ -36,9 +36,10 @@ export const BEACON = {
   /**
    * A push: the light flies straight on from him through it, `speed` tiles a tick, up to `far` tiles (the build's; the engine's
    * push stops after two ticks). He pushes from within `reach`. Aimed within `aim` degrees of the beacon, it flies to the beacon (as
-   * the engine's push home).
+   * the engine's push home). Aimed off it, it goes `slant` tiles and stops: a bait sent in at a slant, a few tiles to one side
+   * of the line and inside where they notice it (the gameplay thread, 31 Dec: one spot, two lights).
    */
-  push: { reach: 3, speed: 1.5, far: 32, aim: 25 },
+  push: { reach: 3, speed: 1.5, far: 32, aim: 25, slant: 5 },
   /**
    * The fire [D]. Its glow's radius: it starts `start`, and each light banked raises it `feed` tiles, up to `most`. It does not
    * burn down (the gameplay thread, 31 Dec: the one required quest must not get harder the longer he takes), so it never goes
@@ -48,11 +49,11 @@ export const BEACON = {
   fire: { start: 7, feed: 2, most: 19, steady: 13, high: 17, flare: 10 },
   /**
    * The hungry ones [D, E]: four, 5 across, walking a ring `inside` tiles inside the glow's edge at `pace` tiles a tick (each meal
-   * `faster` more). `see`: the open shard's beam on one from this far turns it on him. `smell`: a lit loose light this near draws
+   * `faster` more, and no pace past `cap` against Rook's 1 [L, 31 Dec 1:53 AM: "Same rules, small step, limited"; was 0.1, no cap]). `see`: the open shard's beam on one from this far turns it on him. `smell`: a lit loose light this near draws
    * the nearest one. `fast`: hunting him. `body`: within this of its middle he is in its path (knocked down). Its eye is the
    * road's (run 4's), the warning before a hunting one has him.
    */
-  hungry: { count: 4, size: 5, inside: 2, pace: 0.45, faster: 0.1, see: 20, smell: 6, fast: 0.8, body: 2.8, eat: 0.8, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
+  hungry: { count: 4, size: 5, inside: 2, pace: 0.45, faster: 0.05, cap: 0.95, see: 20, smell: 6, fast: 0.8, body: 2.8, eat: 0.8, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
   /** The full ones: three asleep at the post's foot. They sense nothing while it burns [D]. */
   full: [[123, 28], [123, 32], [117, 33]] as XY[],
   /** The cold [L]: alone in the dark his warmth goes in `alone` s, faster for each nightshade on him; lit, back in `warm` s. The hint at `hint`. */
@@ -77,14 +78,18 @@ const ROAD_WRECK: [number, number, number, number][] = [
 export const ROAD_LIGHTS: XY[] = [[5, 21], [14, 39], [17, 22], [28, 38], [32, 21], [43, 40], [46, 22], [57, 38], [59, 20], [71, 39], [73, 22], [85, 37]];
 
 /**
- * The gathering's sleeping lights, twelve with the mouth's (the gameplay thread, 31 Dec: high stays optional but within reach). The
+ * The gathering's sleeping lights, thirteen with the mouth's two (the gameplay thread, 31 Dec: high stays optional but within reach). The
  * first (the plant, [S]) lies on the road's line in front of the ring, at the inner end of a channel of wreckage, so the only line
  * to wake it runs on past it into the ring. Seven lie 22 to 27 out, and three more 29 to 30 out.
  */
 export const PLANT: XY = [107, 30];
-/** A ninth, asleep at the gathering's mouth on the road's line, so the walk in has a light near it (the gameplay thread, 31 Dec). */
-export const MOUTH: XY = [92, 30];
-export const GATHER_LIGHTS: XY[] = [PLANT, MOUTH, ...[[60, 24], [105, 26], [150, 22], [200, 25], [240, 27], [295, 23], [330, 26], [30, 30], [120, 29], [285, 29]].map(([deg, r]) => {
+/**
+ * Two asleep together where he comes in, on a line to the post, just outside the drawn line (where they notice a light) as it is
+ * when he first comes: the lesson's pair, to bait with the first and push the second (the gameplay thread, 31 Dec; was one, on
+ * the road's line at the mouth). Off the road's line, so the plant's channel stays as it is.
+ */
+export const MOUTH: XY[] = [[108, 26], [107, 28]];
+export const GATHER_LIGHTS: XY[] = [PLANT, ...MOUTH, ...[[60, 24], [105, 26], [150, 22], [200, 25], [240, 27], [295, 23], [330, 26], [30, 30], [120, 29], [285, 29]].map(([deg, r]) => {
   const a = (deg! * Math.PI) / 180;
   return [Math.round(BEACON.post[0] + Math.cos(a) * r!), Math.round(BEACON.post[1] + Math.sin(a) * r!)] as XY;
 })];
@@ -114,7 +119,7 @@ export function beaconRows(): string[] {
   // light's lee, and the plant's channel (y 28 and 32, x 100 to 103, open at both ends).
   box(100, 28, 103, 28, "#");
   box(100, 32, 103, 32, "#");
-  GATHER_LIGHTS.slice(2).forEach(([x, y]) => {
+  GATHER_LIGHTS.slice(1 + MOUTH.length).forEach(([x, y]) => {
     const dx = Math.sign(x - BEACON.post[0]), dy = Math.sign(y - BEACON.post[1]);
     // A hulk on the far side of each light from the post, 3 long, across the line out.
     if (Math.abs(x - BEACON.post[0]) >= Math.abs(y - BEACON.post[1])) box(x + dx * 2, y - 1, x + dx * 2, y + 1, "#");
