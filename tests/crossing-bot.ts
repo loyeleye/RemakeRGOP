@@ -73,8 +73,11 @@ export function crossStandIn(plan: CrossPlan): (v: CrossBotView) => CrossAct {
       return dist(L, me) <= O.see - 0.5 ? { to: me, lantern: true } : { to: spot, lantern: false };
     }
 
-    // Between lures: feed a door-light on the way.
+    // Between lures: hold back the one nearest the gate from a distance (a door-light behind it, fed, calls it back and holds it),
+    // then feed a door-light on the way.
     if (plan.feed) {
+      const h = feeding ? null : holdBack();
+      if (h) return h;
       const f = feed();
       if (f) return f;
     }
@@ -90,6 +93,24 @@ export function crossStandIn(plan: CrossPlan): (v: CrossBotView) => CrossAct {
     }
     // Nothing to do: wait out of the dark strip, by the lamps.
     return { to: me.x > C.lamps.x ? { x: C.lamps.x - 1, y: 10 } : me, lantern: false };
+
+    function holdBack(): CrossAct {
+      const F = active.filter((o) => o.state !== "off" && o.state !== "hunt").sort((a, b) => a.x - b.x)[0];
+      if (!F || dist(F, me) <= O.see + 5) return null;
+      // Already held: going for or eating a door-light that flares or is well up.
+      const t = F.target >= 0 && F.target < 1000 ? v.doors[F.target] : undefined;
+      if ((F.state === "eat" || F.state === "food") && t && (t.flare || t.level > 0.5)) return null;
+      const back = v.doors
+        .filter((d) => d.state !== "dead" && d.level < 0.99 && d.x > F.x + 1 && dist(d, F) <= O.call - 1 && dist(d, F) > O.see + 1 && !d.eaten)
+        .sort((a, b) => dist(a, me) - dist(b, me));
+      for (const d of back) {
+        const near = [...v.lights.filter((l) => !l.flying), ...v.sleeping].filter((l) => dist(l, d) <= 6 && dist(l, F) > O.see + 0.5).sort((a, b) => dist(a, d) - dist(b, d))[0];
+        if (!near) continue;
+        feeding = { door: d.i, light: near.id };
+        return feed();
+      }
+      return null;
+    }
 
     function feed(): CrossAct {
       if (feeding) {

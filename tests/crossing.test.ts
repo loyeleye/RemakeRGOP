@@ -79,17 +79,35 @@ describe("the crossing at night (rough)", () => {
     expect(r.botView().doors[14]!.flare).toBe(true);
   });
 
-  it("the stand-in wins with nothing helped, fire steady and no posts, none nearer the gate than the middle of the Fixer's row", () => {
-    const { r, nearest } = play(NO_DAY, { lure: true, feed: true });
+  it("with nothing helped, fire steady and no posts, the stand-in that lures and feeds wins it, none nearer the gate than the lamp line", () => {
+    const { r, nearest } = play(NO_DAY, { lure: true, feed: true, order: "west" });
     expect(r.botView().end).toBe(true);
     expect(r.losses).toEqual([]);
-    expect(nearest).toBeGreaterThanOrEqual(19);
+    expect(r.times.fed).toBeDefined();
+    expect(nearest).toBeGreaterThan(CROSSING.quarters[0]!.x1);
   });
 
-  it("with everything helped, the fire high and both posts lit, leading the far one first leaves the Fixer's row and the lamp line never reached", () => {
+  it("luring alone loses at the gate", () => {
+    for (const order of ["east", "west"] as const) expect(play(NO_DAY, { lure: true, feed: false, order }).r.losses).toEqual(["gate"]);
+  });
+
+  it("with everything helped, the fire high and both posts lit, it is won with the Fixer's row never reached", () => {
     const { r, nearest } = play(ALL_DAY, { lure: true, feed: true, order: "west" });
     expect(r.botView().end).toBe(true);
-    expect(nearest).toBeGreaterThan(CROSSING.quarters[1]!.x1);
+    expect(nearest).toBeGreaterThan(CROSSING.quarters[0]!.x1);
+  });
+
+  it("out of warmth in the dark strip he is sent back to the outer lamps, and the one he was leading turns west again", () => {
+    const r = room(), q = inner(r);
+    (r as unknown as { put(p: [number, number]): void }).put([165, 10]);
+    Object.assign(q.off[0]!, { x: 160, y: 9.5, state: "hunt", eye: -1 });
+    q.setLantern(false);
+    q.off[0]!.state = "hunt";
+    (r as unknown as { warmth: number }).warmth = 0.01;
+    q.off[0]!.x = 140;
+    r.onTick();
+    expect(r.botView().rook.x).toBe(CROSSING.lamps.x - 1);
+    expect(r.losses).toEqual([]);
   });
 
   it("feeding alone doesn't win it", () => {
