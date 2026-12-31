@@ -12,7 +12,7 @@
 // gameplay thread's draft (gameplay/part3/house-day-build-brief.md) or the build's, and the night (the next slice) will set the
 // same state: the shutters, the keepers, the store's lights and the lens's lever.
 
-import { Board, DIRS, Mover, Tile, cheb, pt, type Pt } from "../engine/board.js";
+import { Board, DIRS, Mover, Tile, cheb, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { HALL, HOUSE, HOUSE_ROWS, RANKS_ON_ROOF, SHUTTERS, TOP_RANKS, inHall, inHouse, onRoof, rankedPlaces, type Shutter } from "../engine/house.js";
 import { shrineById } from "../engine/maps.js";
@@ -175,6 +175,8 @@ export class HouseRoom {
       ...ranked.map((_, i) => ({ id: RANKED0 + i, guild: 0 as Guild, name: `One of the ranked` })),
     ];
     this.game = new Game({ ...shrine, board }, roster, this.seedN, [H.lesson.length, 0], { roundTicks: 1e9 });
+    // No bank here: the board's middle is moved off open ground, where it would hold a light still (engine/board.ts).
+    buryBank(this.game.board);
     const g = this.game;
     g.pullReach = H.pullReach;
     g.respawnPause = 1e9;

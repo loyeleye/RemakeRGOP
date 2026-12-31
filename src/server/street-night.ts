@@ -11,7 +11,7 @@
 //
 // Lost at once if it reaches a person, or him (each only after its turn and gaze); more than three taken starts it again too.
 
-import { Board, pt, type Pt } from "../engine/board.js";
+import { Board, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
@@ -172,6 +172,8 @@ export class StreetNightRoom {
     // Solenne and his people are figures on the board, put where the room has them each tick (they never act for themselves).
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, { id: SOL_ID, guild: 0 as Guild, name: "Solenne" }, ...Array.from({ length: S.people.most }, (_, i) => ({ id: PEOPLE0 + i, guild: 0 as Guild, name: "One of yours" }))];
     this.game = new Game({ ...shrine, board }, roster, this.s, [STREET_LIGHTS.length, 0], { roundTicks: 1e9 });
+    // No bank here: the board's middle is moved off open ground, where it would hold a light still (engine/board.ts).
+    buryBank(this.game.board);
     const g = this.game;
     g.pullReach = S.pullReach;
     g.respawnPause = 1e9;
