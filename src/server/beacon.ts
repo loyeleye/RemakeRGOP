@@ -103,6 +103,9 @@ export class BeaconRoom {
   private snuffed: { tick: number; x: number; y: number } | null = null;
   private field: Pt[] = [];
   private sleeping = new Map<number, Pt>();
+  /** The gathering's lights' own places, and whether he has been in the gathering since they were last put back. */
+  private home = new Map<number, Pt>();
+  private beenIn = false;
   /** Pushed lights in the air: where (a fraction of a tile), which way, and how far they may still go. */
   private flights = new Map<number, { x: number; y: number; dx: number; dy: number; left: number }>();
   private lit: boolean[] = B.posts.map(() => false);
@@ -196,7 +199,9 @@ export class BeaconRoom {
       g.away.set(w.id, 1e9);
       g.noBank.add(w.id);
       this.sleeping.set(w.id, w.pos);
+      if (i >= ROAD_LIGHTS.length) this.home.set(w.id, w.pos);
     });
+    this.beenIn = false;
     this.field = [];
     for (let y = 0; y < board.height; y++) for (let x = 0; x < board.width; x++) if (!inGathering({ x, y }) && board.passable(pt(x, y), Mover.Walker)) this.field.push(pt(x, y));
     this.put(B.start);
@@ -209,6 +214,8 @@ export class BeaconRoom {
     this.leftAt = null;
     this.fullAwake = false;
     this.losses.length = 0;
+    this.restocks = 0;
+    this.eats = 0;
     this.end = null;
     this.hintAt = -1;
     for (const k of Object.keys(this.times)) delete this.times[k];
@@ -265,10 +272,38 @@ export class BeaconRoom {
     if (!this.lost) this.hunt();
     if (!this.lost) this.chill();
     const me = this.rook().pos;
+    this.restock(me);
     if (this.fed >= 0 && this.leftAt === null && !inGathering(me)) (this.leftAt = this.glow), this.mark("left");
     if (this.fed >= 0 && me.x <= B.home && !this.lost) (this.end = { at: g.tick }), this.mark("end"), (this.rook().action = { kind: "idle" });
     this.broadcast();
   }
+
+  /**
+   * Out of the gathering and back on the road past its last lamp post, the gathering's lights are all back asleep where they lay
+   * at first, the fire as it is: the one required quest can't run out of lights (the gameplay thread, 31 Dec). Not one he holds.
+   */
+  private restock(me: XY) {
+    if (inGathering(me)) return void (this.beenIn = true);
+    if (!this.beenIn || me.x > B.posts[B.posts.length - 1]![0]) return;
+    this.beenIn = false;
+    const g = this.game;
+    let n = 0;
+    for (const [id, p] of this.home) {
+      if (this.held(id) || this.sleeping.has(id)) continue;
+      const w = g.wisps[id]!;
+      w.pos = w.prev = p;
+      (w.target = null), (w.holder = null);
+      g.away.set(id, 1e9);
+      this.flights.delete(id);
+      this.sleeping.set(id, p);
+      n++;
+    }
+    for (const h of this.hungry) if (h.state === "food") (h.state = "back"), (h.food = -1);
+    if (n) this.mark("restock"), this.restocks++;
+  }
+  /** How many times the gathering's lights were put back, and how many lights the hungry ones have eaten. */
+  restocks = 0;
+  eats = 0;
 
   /** A try lost: a beat of black, then again from the edge, with the fire as it was at the last feed (out of warmth: as it is). */
   private lose(why: Loss) {
@@ -442,9 +477,11 @@ export class BeaconRoom {
     if (!dx && !dy) ({ x: dx, y: dy } = this.facing());
     // Near enough the beacon's line, it goes to the beacon.
     const px = B.post[0] - w.pos.x, py = B.post[1] - w.pos.y;
-    if (Math.hypot(px, py) > 0 && Math.abs(wrap(Math.atan2(dy, dx) - Math.atan2(py, px))) <= (B.push.aim * Math.PI) / 180) (dx = px), (dy = py);
+    const home = Math.hypot(px, py) > 0 && Math.abs(wrap(Math.atan2(dy, dx) - Math.atan2(py, px))) <= (B.push.aim * Math.PI) / 180;
+    if (home) (dx = px), (dy = py);
     const d = Math.hypot(dx, dy);
-    this.flights.set(id, { x: w.pos.x, y: w.pos.y, dx: dx / d, dy: dy / d, left: B.push.far });
+    // Off the beacon's line it goes a few tiles and stops (a bait sent in at a slant).
+    this.flights.set(id, { x: w.pos.x, y: w.pos.y, dx: dx / d, dy: dy / d, left: home ? B.push.far : B.push.slant });
     (w.target = null), (w.holder = null);
     if (this.held(id)) this.rook().action = { kind: "idle" };
     this.mark("push");
@@ -519,16 +556,25 @@ export class BeaconRoom {
     const g = this.game, H = B.hungry, me = this.rook().pos, ring = this.ringR(), flare = g.tick < this.flareUntil;
     // The lit loose lights each one would go for: the nearest within its smell, each light to the one nearest it.
     const claims = new Map<number, number>();
+    // One already going for a light keeps to it while it can still smell it (a light flying past doesn't turn it).
+    for (const h of this.hungry) {
+      if (h.state !== "food" || h.food < 0 || this.game.away.has(h.food) || (flare && h.flareAte !== this.flareN)) continue;
+      const p = this.at(h.food);
+      if (Math.hypot(p.x - h.x, p.y - h.y) <= H.smell) claims.set(h.food, h.slot);
+    }
+    // The rest, nearest pair first: a light is the food of the free one nearest it, whichever light came first.
+    const pairs: { id: number; slot: number; d: number }[] = [];
     for (const w of this.live()) {
+      if (claims.has(w.id)) continue;
       const p = this.at(w.id);
-      let best = -1, bd = H.smell;
       for (const h of this.hungry) {
         if (h.state === "hunt" || (flare && h.state === "flare")) continue;
         const d = Math.hypot(p.x - h.x, p.y - h.y);
-        if (d <= bd && ![...claims.values()].includes(h.slot)) (bd = d), (best = h.slot);
+        if (d <= H.smell) pairs.push({ id: w.id, slot: h.slot, d });
       }
-      if (best >= 0) claims.set(w.id, best);
     }
+    pairs.sort((p, q) => p.d - q.d);
+    for (const { id, slot } of pairs) if (!claims.has(id) && ![...claims.values()].includes(slot)) claims.set(id, slot);
     for (const h of this.hungry) {
       // The beam falls on it: it breaks from whatever it is doing, and hunts him.
       if (h.state !== "hunt" && this.inBeam(h, H.see, H.size / 2)) (h.state = "hunt"), (h.eye = -1), (h.food = -1), this.mark("broke");
@@ -566,6 +612,7 @@ export class BeaconRoom {
           h.meals++;
           (h.state = "back"), (h.food = -1);
           this.mark("eaten");
+          this.eats++;
         } else this.walk(h, p, this.sp(h, h.speed), 0);
         continue;
       }
@@ -599,6 +646,12 @@ export class BeaconRoom {
       }
       return this.lose("knocked");
     }
+  }
+
+  /** Where one walking back goes: from where it is to the nearest point of the ring (drawn on the ground as the ring's path is). */
+  private wayBack(h: Hungry) {
+    const r = this.ringR(), a = Math.atan2(h.y - B.post[1], h.x - B.post[0]), r2 = (n: number) => Math.round(n * 100) / 100;
+    return { x0: r2(h.x), y0: r2(h.y), x1: r2(B.post[0] + Math.cos(a) * r), y1: r2(B.post[1] + Math.sin(a) * r) };
   }
 
   /** A pace, with the step each meal adds, never past the limit (Ladi, 31 Dec: small step, limited). */
@@ -730,7 +783,7 @@ export class BeaconRoom {
       ...(this.lost ? { lost: this.lost.why } : {}),
       ...(this.leftAt !== null ? { left: { glow: Math.round(this.leftAt * 10) / 10, level: this.level(this.leftAt), posts: [...this.lit] } } : {}),
       ...(this.end ? { end: { at: this.end.at, ...(this.end.done ? { done: true as const } : {}) } } : {}),
-      hungry: this.hungry.map((h) => ({ slot: h.slot, state: h.state, ...(h.eye > 0 ? { eye: Math.min(1, Math.round((h.eye / H.eye.ticks) * 100) / 100), ...(h.eye > H.eye.ticks ? { gaze: true as const } : {}) } : {}) })),
+      hungry: this.hungry.map((h) => ({ slot: h.slot, state: h.state, ...(h.state === "back" ? { back: this.wayBack(h) } : {}), ...(h.eye > 0 ? { eye: Math.min(1, Math.round((h.eye / H.eye.ticks) * 100) / 100), ...(h.eye > H.eye.ticks ? { gaze: true as const } : {}) } : {}) })),
     };
   }
 

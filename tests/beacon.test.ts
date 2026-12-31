@@ -1,9 +1,9 @@
 // Part 3's beacon, a rough (server/beacon.ts; the gameplay thread's brief). The stand-in player is tests/beacon-bot.ts.
 import { describe, expect, it } from "vitest";
-import { BEACON } from "../src/engine/beacon.js";
+import { BEACON, MOUTH } from "../src/engine/beacon.js";
 import { storyShrines } from "../src/engine/maps.js";
 import { BeaconRoom } from "../src/server/beacon.js";
-import { standIn } from "./beacon-bot.js";
+import { spotStandIn, standIn } from "./beacon-bot.js";
 
 const B = BEACON;
 const P = { x: B.post[0], y: B.post[1] };
@@ -103,18 +103,69 @@ describe("the beacon (rough)", () => {
     if (caught >= 0) expect(caught - firstEye).toBeGreaterThanOrEqual(H.eye.ticks);
   });
 
-  it("the stand-in brings it to steady with no losses, with a bait and a push, and goes home", () => {
-    const r = room();
-    // A player after steady and no more: the nearest lights first, and without the flare trick (the stand-in's flare play catches
-    // lights on the plant's channel, a fault of its own).
-    r.bot = standIn("push", 3, false, true);
-    for (let i = 0; i < 1600 && !r.botView().end; i++) r.onTick();
-    const v = r.botView();
-    expect(v.level).toBe("steady");
-    expect(v.losses).toEqual([]);
-    expect(v.end).toBe(true);
-    // 11.5 min at +0.1 a meal with no limit; 13.6 min at Ladi's small step (31 Dec), the ring coming round slower to its gaps.
-    expect(r.times.steady! * 0.6).toBeLessThan(14 * 60);
+  it("one spot, two lights: from ten starts the stand-in comes to steady within a minute of itself, no bait wasted, no loss", () => {
+    // The gameplay thread (31 Dec): two side by side just outside the drawn line; the first pushed in at a slant draws the nearest
+    // one off the ring; the second pushed straight through. Starts 0 to 27 s late, so the ring is somewhere else each time.
+    const steady: number[] = [], rows: string[] = [];
+    for (let k = 0; k < 10; k++) {
+      const r = room(), bot = spotStandIn(3, Math.round((k * 3) / 0.6));
+      r.bot = bot;
+      for (let i = 0; i < 4000 && !r.botView().end; i++) r.onTick();
+      const v = r.botView();
+      expect(v.end).toBe(true);
+      expect(v.losses).toEqual([]);
+      // Each payload fed the fire, and no bait went without a payload after it.
+      expect(v.feeds).toBe(bot.pushes);
+      expect(bot.baits).toBe(bot.pushes);
+      steady.push(r.times.steady! * 0.6 - k * 3);
+      rows.push(`+${k * 3}s: steady ${(steady.at(-1)! / 60).toFixed(1)} min, ${bot.baits} baits, ${r.eats} eaten`);
+    }
+    expect(Math.max(...steady) - Math.min(...steady)).toBeLessThan(60);
+    console.log("[beacon] one spot, two lights\n  " + rows.join("\n  "));
+  });
+
+  it("a push off the beacon's line goes a few tiles and stops; on it, all the way in", () => {
+    const r = room(), q = inner(r);
+    r.debug("road");
+    const id = lightAt(r, 100, 40);
+    q.put([99, 39]);
+    // From the north-west, so it goes south-east, well off the post's line.
+    q.push(id);
+    for (let i = 0; i < 10; i++) r.onTick();
+    const l = r.botView().lights.find((w) => w.id === id)!;
+    expect(l.flying).toBe(false);
+    expect(Math.hypot(l.x - 100, l.y - 40)).toBeLessThanOrEqual(B.push.slant + 0.8);
+    expect(Math.hypot(l.x - 100, l.y - 40)).toBeGreaterThanOrEqual(B.push.slant - 1.5);
+  });
+
+  it("out of the gathering and back down the road past its last post, its lights are all back asleep, the fire as it was", () => {
+    const r = room(), q = inner(r);
+    r.debug("road");
+    // Some woken, one fed in.
+    lightAt(r, P.x - 1, P.y);
+    lightAt(r, 130, 50);
+    q.put([B.road.x1 + 4, B.road.mid]);
+    for (let i = 0; i < 3; i++) r.onTick();
+    const glow = r.botView().glow;
+    expect(r.botView().sleeping.filter((s) => s.x > B.road.x1).length).toBeLessThan(13);
+    q.put([B.posts.at(-1)![0] - 1, B.road.mid]);
+    r.onTick();
+    expect(r.botView().sleeping.filter((s) => s.x > B.road.x1)).toHaveLength(13);
+    expect(r.botView().glow).toBe(glow);
+    expect(r.restocks).toBe(1);
+  });
+
+  it("one that has eaten shows its way back to the ring", () => {
+    const r = room(), q = inner(r);
+    r.debug("road");
+    q.put([B.road.x1 + 4, 10]);
+    const h = r.botView().hungry[0]!;
+    // A light at its side: it eats, and walks back.
+    lightAt(r, Math.round(h.x + (h.x - P.x) / 2), Math.round(h.y + (h.y - P.y) / 2));
+    let way: { x0: number; y0: number; x1: number; y1: number } | undefined;
+    for (let i = 0; i < 20 && !way; i++) (r.onTick(), (way = r.storyView().beacon!.hungry.find((x) => x.back)?.back));
+    expect(way).toBeDefined();
+    expect(Math.hypot(way!.x1 - P.x, way!.y1 - P.y)).toBeCloseTo(r.botView().ringR, 1);
   });
 
   it("the fire never burns down: it is as it was a minute later", () => {
@@ -146,8 +197,15 @@ describe("the beacon (rough)", () => {
     expect(r.storyView().beacon!.ring.next).toBeUndefined();
   });
 
-  it("twelve lights sleep in the gathering", () => {
-    expect(room().botView().sleeping.filter((s) => s.x > B.road.x1)).toHaveLength(12);
+  it("thirteen lights sleep in the gathering, two of them together at the mouth just outside the drawn line, on a line to the post", () => {
+    const v = room().botView();
+    expect(v.sleeping.filter((s) => s.x > B.road.x1)).toHaveLength(13);
+    const line = v.ringR + B.hungry.smell;
+    for (const [x, y] of MOUTH) {
+      expect(v.sleeping.some((s) => s.x === x && s.y === y)).toBe(true);
+      expect(Math.hypot(x - P.x, y - P.y)).toBeGreaterThan(line + 0.5);
+      expect(Math.hypot(x - P.x, y - P.y)).toBeLessThan(line + 3);
+    }
   });
 
   it("no cold on the gathering's ground", () => {
