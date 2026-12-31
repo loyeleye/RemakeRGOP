@@ -4785,3 +4785,14 @@ Passed to the gameplay thread with Ladi's message attached. Next from me: the ho
 - Bells [G]: each shutter has a small bell that calls one keeper. The house has one great bell for the drill and the alarm alike, its rope at the head of the hall where the child stands.
 - Beat 11 [G]: taking the lantern off the peg gives him the shard again, so the night's rules start there.
 - On an object [G agrees with my answer]: a lens that gathers is what the rooms assume. One that holds or feeds on light would become what the offspring come for, and the first fight needs them to come for the rows. **My correction:** I told Ladi at 3:51 PM that the offspring would go to the lens first. With a lens that holds no light they come for the rows. I edited that message.
+
+## 30 Dec 2026, 4:12 PM PT: the lens, and three drafts of the house, settled [L, in the project chat]
+The coordinator put my question and three drafts to Ladi in one post (3:54 PM), in its own words:
+- "should the house have a lens that gathers the ranked's light and throws it over the streets, without taking anything from them? Rook could then shut off one light, and that would send the offspring into the streets."
+- "The hidden one sides with the house and thinks their mother was wrong to hide them."
+- "Maren, a keeper, meets Rook on the stairs after the drill and silently lets him pass."
+- "The child rings the alarm after seeing two gaps in the rows, left by Rook's lantern and the newest one's hood."
+Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure / Maren: sure / Child: sure" (4:12:32 PM).
+- So all four are [L] as worded above. Ladi's yes is to those one-line wordings, not to every detail in my beats.
+- Still [D] around them: the lens's lever and that he leaves it open on the roof; that the lens holds no light, so the offspring come for the rows [G]; that Maren is the west keeper who walked to the shutters twice [G suggestion]; that he tells the newest; the great bell's rope at the head of the hall [G]; eleven years and two gone up.
+- Still open: why the house uses people and not a fire; where in the three fights he shuts the lens, and what the three who serve the roof room do then; names.
