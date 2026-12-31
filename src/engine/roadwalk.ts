@@ -274,6 +274,23 @@ export const EAST = {
   ] as [number, number, number, number][],
 };
 
+/**
+ * More fallen houses, along the street and out on the field, so the walk is as built up as Fen's (Ladi, 31 Dec: "we can try blocking
+ * ground a bit ... as long as you can still reach areas 10 tiles around you with at most 5 extra tiles to traverse", then "5 tile
+ * rule just a guideline"). [x0, y0, x1, y1], inclusive; some take in a hulk that stood there. Off the street, the ways to the sites,
+ * the lights, the finds and the open ground before the gate. tests/roadwalk-ground.test.ts measures the detours.
+ */
+export const HOUSES: readonly (readonly [number, number, number, number])[] = (
+  [
+    // West of the street, north to south.
+    [13, 2, 16, 4], [7, 7, 12, 10], [12, 13, 17, 18], [14, 40, 17, 45], [14, 48, 17, 52],
+    // East of it.
+    [23, 10, 25, 12], [23, 24, 24, 27], [23, 30, 26, 32], [23, 35, 27, 38], [29, 6, 33, 9],
+    // The wide ground east.
+    [37, 6, 42, 9], [38, 15, 43, 18], [38, 25, 43, 28], [42, 35, 45, 39], [50, 37, 53, 40], [46, 47, 51, 50],
+  ] as const
+).map(([x0, y0, x1, y1]) => [x0 + E, y0, x1 + E, y1] as const);
+
 /** The plain board: ' ' open sky, '.' ground, '#' solid (walls, hulks, the fire ring, the milestone, the cold fire), 'B' the yard's fire, '1' his start. */
 export function roadwalkRows(): string[] {
   const g: string[][] = Array.from({ length: H }, () => Array.from({ length: W }, () => " "));
@@ -296,6 +313,7 @@ export function roadwalkRows(): string[] {
   // The wide ground east (EAST), its edge ragged, its own hulks.
   for (let y = EAST.y0; y <= EAST.y1; y++) fill(EAST.x0, y, EAST.edge.find(([a, b]) => y >= a && y <= b)?.[2] ?? EAST.x1, y, ".");
   for (const [x0, y0, x1, y1] of EAST.hulks) fill(x0, y0, x1, y1, "#");
+  for (const [x0, y0, x1, y1] of HOUSES) fill(x0, y0, x1, y1, "#");
   // On past the wide ground east, the waste that runs out to the egg (EGG_WASTE), its edges ragged.
   for (const [y, x0, x1] of EGG_WASTE) fill(x0, y, x1, y, ".");
   // Site 1, the camp taken long ago (east): a pocket walled by wreck, open to the road at y 47 to 49; its fire ring inside.

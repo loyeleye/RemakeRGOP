@@ -379,7 +379,11 @@ export function dressRoadwalk(group: THREE.Group, tweak: (m: THREE.Material) => 
       cart = { x: wx((h.x0 + h.x1) / 2), z: wz((h.y0 + h.y1) / 2) };
       continue;
     }
-    const into = h.x1 - h.x0 < 2 && h.y1 - h.y0 < 2 ? heaps : houses;
+    // (A small piece against a bigger one is part of that house.)
+    let alone = h.x1 - h.x0 < 2 && h.y1 - h.y0 < 2;
+    for (let y = h.y0; y <= h.y1; y++) if (at(h.x0 - 1, y) === "#" || at(h.x1 + 1, y) === "#") alone = false;
+    for (let x = h.x0; x <= h.x1; x++) if (at(x, h.y0 - 1) === "#" || at(x, h.y1 + 1) === "#") alone = false;
+    const into = alone ? heaps : houses;
     for (let y = h.y0; y <= h.y1; y++) for (let x = h.x0; x <= h.x1; x++) into.push([wx(x), wz(y)]);
   }
   // The walk's edge: more of the same houses, where the ground stops.
