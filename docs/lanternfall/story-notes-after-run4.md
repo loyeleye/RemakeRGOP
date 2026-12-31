@@ -4886,3 +4886,9 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   - A draft thought in the third fight: "They're going past the doors. They want the lift."
   - The gameplay thread's night pictures have the people he leads go out through the cellar, which the keepers barred from inside on the bell. My draft: Maren unbars it, without a word.
 - Checked the gameplay thread's eight night pictures against my beats. Nothing else contradicts.
+
+## 30 Dec 2026, 5:26 PM PT: two small rules for the house and the night [L, gameplay thread]
+- **Ladi: "1. Sure 2. Sure"** to the gameplay thread's two rules, as that thread words them: one ranked person off the lens is faint and seen only from close by, and a door only works when light is on it. [L] Both lose their not-ruled marks in the beats.
+- **The cellar door on the night.** The keepers bar it on the bell. From the gameplay thread [G]: Rook has to put his light on the cellar door first, which is the lit-door rule and a risk, because an open lantern calls the two. The light shows the keepers inside who is at the door. My draft [D]: Maren unbars it, without a word.
+- **Rook's thought in the third fight [D]:** "They're going past the doors. They want the lift." The gameplay thread's timing [G]: it shows the first time one of them walks past a lit door without stopping.
+- The gameplay thread says nothing on the house is waiting on Ladi from its side.

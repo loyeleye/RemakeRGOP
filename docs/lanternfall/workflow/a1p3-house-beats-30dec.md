@@ -46,7 +46,7 @@ Each beat says what the player sees first.
 - **You see:** a keeper's lamp filling the west passage, on the way he thinks the lift must be. The keeper is Maren.
 - **What happens:** he closes one shutter. Its small bell sounds, she goes to open it again, and he slips by in the dark. The hatch stops lights and the stair's door can't be worked unlit, so he goes back to the hall, pushes a light through the north-west shutter into the passage, and she walks down a second time. He comes round again.
 - **He learns:** the house wants every street lit, and a closed shutter moves a keeper.
-- [G] the shutter, the hatch and the keeper. [D] that the west keeper is Maren, which was the gameplay thread's suggestion for my Maren beat.
+- [L, 30 Dec 5:26 PM, "Sure" to the gameplay thread's rule] a door only works when light is on it. [G] the shutter, the hatch and the keeper. [D] that the west keeper is Maren, which was the gameplay thread's suggestion for my Maren beat.
 
 ### 6. Looking for the lift
 - **You see:** past the hatch, a dark passage cut in two by a well. Across it, a fixed lamp, a barred door, and the lift's column going up behind. The strong room is beside it.
