@@ -150,6 +150,40 @@ describe("Part 3's fallen (rough)", () => {
     console.log("[fallen]\n  " + rows.join("\n  "));
   });
 
+  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: the lantern alone can't leave deck 1", () => {
+    const r = room();
+    expect(r.lanternLight && r.laddersLock).toBe(true);
+    // Open: to the lever and work it, then to the ladder; shut at the ladder and try again. The lantern is his only light.
+    let worked = 0;
+    const lever = at(1, F.lever), ladder = at(1, F.ladder);
+    r.bot = (v) => {
+      if (v.climbing) return null;
+      const me = v.rook;
+      if (worked < 3) {
+        if (Math.max(Math.abs(me.x - lever.x), Math.abs(me.y - lever.y)) > 1) return { to: lever, lantern: true };
+        return worked++, { lever: true, lantern: true };
+      }
+      return { to: ladder, lantern: v.tick % 40 < 20 };
+    };
+    let most = 1;
+    for (let t = 0; t < 600 && !r.botView().end; t++) r.onTick(), (most = Math.max(most, r.botView().deck));
+    expect(most).toBe(1);
+  });
+
+  it("the lantern rule, proofs 2 and 3: the normal climb still finishes, and how long the lantern is open in it", () => {
+    const rows: string[] = [];
+    for (const lag of [0, 2, 3]) {
+      const r = room();
+      const bot = fallenStandIn({ lag });
+      let open = 0;
+      const t = play(r, (v) => ((open += v.lantern ? 1 : 0), bot(v)));
+      expect(r.botView().end).toBe(true);
+      expect(r.backs).toEqual([]);
+      rows.push(`lag ${lag}: ${((t * 0.6) / 60).toFixed(1)} min, lantern open ${(open * 0.6).toFixed(0)} s`);
+    }
+    console.log("[fallen] lantern rule\n  " + rows.join("\n  "));
+  });
+
   it("proof 3: a first-time player who goes for the light sent up is sent back most from deck 5, where the ladder comes up far from the shaft", () => {
     const by: Record<number, number> = {};
     const rows: string[] = [];

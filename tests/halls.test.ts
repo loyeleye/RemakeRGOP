@@ -128,6 +128,64 @@ describe("Part 3's growing halls (rough)", () => {
     console.log(`[halls] as they come: ${res.unlitAtFirstOut} unlit when the first ration went out; all eight in the second`);
   });
 
+  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: his lantern alone can't grow them: the ward by the lamp stirs a second, flares, and the hall is shut to him", () => {
+    const r = room();
+    // Open at each bed in turn, the lamp never asked for.
+    let i = 0;
+    r.bot = (v) => {
+      const b = v.beds.find((q) => q.grown < A.grow);
+      if (!b) return null;
+      const at = Math.hypot(v.rook.x - b.x, v.rook.y - b.y) <= 1.5;
+      if (v.tick % 40 === 0) i++;
+      return at ? { lantern: true } : { to: { x: b.x + (b.x > 20 ? -1 : 1), y: b.y }, lantern: i % 2 === 0 };
+    };
+    for (let t = 0; t < T(600) && !r.botView().end; t++) r.onTick();
+    const v = r.botView();
+    expect(v.end).toBe(false);
+    expect(v.roused).toBe(true);
+    // At most the one second of stir grew anything.
+    expect(v.beds.reduce((n, b) => n + b.grown, 0)).toBeLessThanOrEqual(1.21);
+    expect(r.flares).toBeGreaterThanOrEqual(1);
+  });
+
+  it("the lantern rule: his lantern grows a bed while the ward stirs; it flares after a second, a burning ration is over, and the hall is shut to him (nothing grows, no panel slides, what grew stays) until he asks for the next ration", () => {
+    const r = room();
+    const bed = A.beds[0]!;
+    // The lamp lit, then the lantern opened by a bed.
+    r.bot = (v) => (v.rations === 0 ? { ask: true } : null);
+    for (let t = 0; t < 40 && !r.botView().burning; t++) r.onTick();
+    expect(r.botView().burning).toBe(true);
+    (r as unknown as { put(id: number, p: readonly [number, number]): void }).put(1, [bed[0] - 1, bed[1]]);
+    r.bot = () => ({ lantern: true });
+    r.onTick();
+    expect(r.botView().stir).toBeGreaterThan(0);
+    expect(r.botView().burning).toBe(true);
+    for (let t = 0; t < 3; t++) r.onTick();
+    expect(r.botView().roused).toBe(true);
+    expect(r.botView().burning).toBe(false);
+    expect(r.flaredOut).toBe(1);
+    expect(r.storyView().halls!.note).toMatch(/ward by the lamp flared/);
+    expect(r.storyView().halls!.note).toMatch(/Ask the tender for the next ration/);
+    // Shut: the lantern open grows nothing, it doesn't flare again, and a panel won't slide.
+    const grown = r.botView().beds[0]!.grown, flares = r.flares;
+    for (let t = 0; t < 10; t++) r.onTick();
+    expect(r.botView().beds[0]!.grown).toBe(grown);
+    expect(r.flares).toBe(flares);
+    expect(grown).toBeGreaterThan(0);
+    const rib = Object.keys(A.ribs)[0] as keyof typeof A.ribs, ribs0 = JSON.stringify(r.botView().open);
+    const shutRow = A.ribs[rib].rows.find((y) => !r.botView().open[rib]!.includes(y));
+    if (shutRow !== undefined) {
+      r.bot = (v) => (v.tick < 0 ? null : { lantern: false, slide: { rib, row: shutRow } });
+      for (let t = 0; t < 40; t++) r.onTick();
+      expect(JSON.stringify(r.botView().open)).toBe(ribs0);
+      expect(r.storyView().halls!.note).toMatch(/shut to you/);
+    }
+    r.bot = () => ({ lantern: false, ask: true });
+    for (let t = 0; t < 40 && !r.botView().burning; t++) r.onTick();
+    expect(r.botView().roused).toBe(false);
+    expect(r.botView().rations).toBe(2);
+  });
+
   it("random play never breaks it: panels slide, rations go out and are lit again, and it ends", () => {
     for (let seed = 1; seed <= 4; seed++) {
       let s = seed * 7919;

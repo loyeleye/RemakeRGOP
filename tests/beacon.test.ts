@@ -42,14 +42,133 @@ describe("the beacon (rough)", () => {
     expect(r.botView().posts.every((l) => !l)).toBe(true);
   });
 
-  it("the stand-in lights all six road posts with no loss, in under two and a half minutes", () => {
+  it("the stand-in lights all six road posts with no loss, in under three and a half minutes, a stepping stone set in each gap", () => {
     const r = room();
-    r.bot = standIn("push");
-    for (let i = 0; i < 400 && !r.botView().posts.every(Boolean); i++) r.onTick();
+    const bot = standIn("push");
+    r.bot = bot;
+    for (let i = 0; i < 600 && !bot.roadDone(r.botView()); i++) r.onTick();
     const v = r.botView();
     expect(v.posts.every(Boolean)).toBe(true);
+    expect(bot.roadDone(v)).toBe(true);
     expect(v.losses).toEqual([]);
-    expect(r.times["post-5"]! * 0.6).toBeLessThan(150);
+    expect(r.times["post-5"]! * 0.6).toBeLessThan(210);
+  });
+
+  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: the old play, the lantern open as his warmth the whole road, has its light drunk before the road is lit", () => {
+    const r = room();
+    r.bot = standIn("push", 3, false, true, { oldRoad: true });
+    for (let i = 0; i < 600 && !r.botView().posts.every(Boolean); i++) r.onTick();
+    expect(r.sapped).toBeGreaterThanOrEqual(1);
+    expect(r.times.sapped!).toBeLessThan(r.times["post-5"] ?? Infinity);
+    expect(r.times["seen-full"]! * 0.6).toBeLessThan(31);
+    console.log(`[beacon] the old play: meter full at ${(r.times["seen-full"]! * 0.6).toFixed(0)} s, light drunk at ${(r.times.sapped! * 0.6).toFixed(0)} s, lost ${r.botView().losses.join(", ") || "none"}`);
+  });
+
+  it("the lantern rule, proofs 2 and 3: the trade on the road still finishes at three speeds, the lantern open briefly and no dark stretch over 5 s", () => {
+    const rows: string[] = [];
+    for (const lag of [0, 2, 3]) {
+      const r = room(), bot = spotStandIn(3, 0, -1, { lag });
+      let road = 0, gather = 0;
+      r.bot = (v) => {
+        const a = bot(v);
+        if (v.shard) v.rook.x <= B.road.x1 ? road++ : gather++;
+        return a;
+      };
+      let t = 0;
+      for (; t < 6000 && !r.botView().end; t++) r.onTick();
+      const v = r.botView();
+      expect(v.end).toBe(true);
+      expect(r.darkMost * 0.6).toBeLessThanOrEqual(5);
+      if (lag === 0) expect(v.losses).toEqual([]);
+      rows.push(`lag ${lag}: ${((t * 0.6) / 60).toFixed(1)} min; lantern open ${(road * 0.6).toFixed(0)} s on the road, ${(gather * 0.6).toFixed(0)} s in the gathering; meter ${Math.round(v.seen * 100)}%; longest dark ${(r.darkMost * 0.6).toFixed(1)} s; lost ${v.losses.join(", ") || "none"}`);
+    }
+    console.log("[beacon] lantern rule\n  " + rows.join("\n  "));
+  });
+
+  it("the lantern rule, proof 4: on the road the meter shows all the way, something is seen coming before it comes, and one turns and holds its gaze before it drinks the light; he isn't sent back by it", () => {
+    const r = room();
+    r.bot = () => ({ shard: true });
+    let shown = true, tellAt = -1, outAt = -1, gaze = -1;
+    for (let t = 0; t < 400 && !r.sapped; t++) {
+      r.onTick();
+      const b = r.storyView().beacon!, herd = (r.storyView().dusk!.herd ?? []).filter((h) => h.slot >= B.hungry.count + B.full.length);
+      if (typeof b.attention !== "number") shown = false;
+      if (b.coming && tellAt < 0) tellAt = t;
+      if (b.coming?.out && outAt < 0) outAt = t;
+      if (herd.some((h) => h.gaze) && gaze < 0) gaze = t;
+    }
+    expect(shown).toBe(true);
+    expect(r.sapped).toBe(1);
+    expect(outAt - tellAt).toBeGreaterThanOrEqual(4);
+    expect(gaze).toBeGreaterThanOrEqual(0);
+    const v = r.botView();
+    expect(v.losses).toEqual([]);
+    expect(v.shard).toBe(false);
+    r.bot = () => ({ shard: true });
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(r.botView().shard).toBe(false);
+    expect(r.storyView().beacon!.shard.sapped).toBeGreaterThanOrEqual(0);
+    // The cold does the rest: out of warmth (stood out in the dark), back at the last lit post (the city's edge here), his light his
+    // again and the meter empty.
+    const inner2 = r as unknown as { put(p: readonly [number, number]): void; darkness(p: { x: number; y: number }): number };
+    let dark: [number, number] = [0, 0];
+    for (let x = 20; x < B.road.x1 && !dark[0]; x++) for (let y = B.road.mid - 4; y <= B.road.mid + 4 && !dark[0]; y++) if (inner2.darkness({ x, y }) > 3 && Math.hypot(x - v.rook.x, y - v.rook.y) > 8) dark = [x, y];
+    inner2.put(dark);
+    r.bot = () => null;
+    for (let i = 0; i < 300 && !r.botView().losses.length; i++) r.onTick();
+    expect(r.botView().losses).toEqual(["cold"]);
+    for (let i = 0; i < 40 && r.botView().lost; i++) r.onTick();
+    const w = r.botView();
+    expect(w.sapped).toBe(false);
+    expect(w.seen).toBe(0);
+    expect(w.herd).toEqual([]);
+    r.bot = () => ({ shard: true });
+    r.onTick();
+    expect(r.botView().shard).toBe(true);
+  });
+
+  it("drunk on the road and into the gathering, where the cold can't reach him: his light comes back at its fire, not on its edge", () => {
+    const r = room(), q = r as unknown as { put(p: readonly [number, number]): void; glow: number };
+    r.bot = () => ({ shard: true });
+    for (let t = 0; t < 400 && !r.sapped; t++) r.onTick();
+    expect(r.sapped).toBe(1);
+    r.bot = () => null;
+    q.put([B.road.x1 + 2, B.post[1]]);
+    for (let t = 0; t < 3; t++) r.onTick();
+    expect(r.botView().sapped).toBe(true);
+    q.put([Math.round(B.post[0] - q.glow + 1), B.post[1]]);
+    r.onTick();
+    expect(r.botView().sapped).toBe(false);
+    expect(r.botView().seen).toBe(0);
+    console.log(`[beacon] drunk: back at the fire, ${(B.post[0] - q.glow - B.road.x1).toFixed(0)} tiles in from the gathering's edge at its starting glow`);
+  });
+
+  it("light snuffs the road's nightshades: none steps onto lit ground, and one on him is gone the moment he steps onto a woken light's ground", () => {
+    const r = room(), q = r as unknown as { put(p: readonly [number, number]): void; shades: { x: number; y: number; on: boolean; gone: number }[] };
+    // Wake the second road light where it lies.
+    const inside = r as unknown as { sleeping: Map<number, { x: number; y: number }>; game: { away: Map<number, number> } };
+    inside.game.away.delete(1);
+    inside.sleeping.delete(1);
+    const l = r.botView().lights.find((x) => x.id === 1)!;
+    // Out in the dark, a little off the light, with the lantern shut, and a shade holding on to him.
+    q.put([Math.round(l.x) + B.glow + 3, Math.round(l.y)]);
+    r.bot = () => null;
+    const me = r.botView().rook, s0 = q.shades.find((x) => x.gone < 0)!;
+    Object.assign(s0, { x: me.x + 0.8, y: me.y, on: true });
+    r.onTick();
+    expect(r.botView().shades.some((s) => s.on)).toBe(true);
+    // None of them stands on the light's ground, however long they hunt round it.
+    const warm = r as unknown as { warmth: number };
+    for (let i = 0; i < 6; i++) {
+      warm.warmth = 1;
+      r.onTick();
+      for (const s of q.shades.filter((x) => x.gone < 0)) expect(Math.hypot(s.x - l.x, s.y - l.y)).toBeGreaterThan(B.glow - 0.5);
+    }
+    expect(r.botView().lost).toBe(null);
+    // He steps onto the light's ground: the one on him is gone that tick.
+    q.put([Math.round(l.x) + 1, Math.round(l.y)]);
+    r.onTick();
+    expect(r.botView().shades.some((s) => s.on)).toBe(false);
   });
 
   it("the ring can't be crossed by a push with no bait: one of them gets to it first, at every angle", () => {

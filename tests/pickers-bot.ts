@@ -107,7 +107,7 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
     const ok = (id: number) => (bad.get(id) ?? 0) <= v.tick;
     const walk = (to: XY, darkOk = 0): PickersAct => {
       const n = route(room, v, to, darkOk);
-      return Math.round(me.x) === Math.round(n.x) && Math.round(me.y) === Math.round(n.y) ? { stop: true, lantern: true } : { to: n, lantern: true };
+      return Math.round(me.x) === Math.round(n.x) && Math.round(me.y) === Math.round(n.y) ? { stop: true, lantern: false } : { to: n, lantern: false };
     };
     if (v.mode === "wait" || v.mode === "back") return job && v.mode === "back" ? ((job = null), walk(lead)) : walk({ x: lead.x + 1, y: lead.y });
     // The goal: the next find out along the field, or across to the rack lamp with all of it.
@@ -239,12 +239,13 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
     const s = v.sleeping.find((q) => q.id === j.light);
     if (s) {
       // Over lit ground, then the dark leg if the warmth will carry him to it (waking it lights him).
-      return { to: route(room, v, { x: s.x, y: s.y }, P.light.wake), lantern: true };
+      // The lantern only to wake it (Ladi's lantern rule: always seen, and the road's meter fills while it's open).
+      return { to: route(room, v, { x: s.x, y: s.y }, P.light.wake), lantern: d2(me, s) <= P.light.wake + 1 };
     }
     const l = v.lights.find((q) => q.id === j.light);
     if (!l) return (job = null), null;
     // A pulled light stops beside him: beside its spot is close enough.
-    if (d2(l, j.to) <= 1.6) return (job = null), { stop: true, lantern: true };
+    if (d2(l, j.to) <= 1.6) return (job = null), { stop: true, lantern: false };
     // Where to stand: on the way from the light to its spot, as far on as the staff reaches it with a clear line.
     const T = geoTo(j.to.x, j.to.y), at = (p: XY) => T[Math.round(p.y) * W + Math.round(p.x)]!;
     if (!j.stand || (d2(l, j.stand) <= 1.5 && !(j.stand.x === j.to.x && j.stand.y === j.to.y))) {
@@ -261,16 +262,26 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
       // No better place to pull it from: it is as near its spot as it gets.
       // No better place to pull it from: from its spot itself, and if that is where he already is, it is as near as it gets.
       if (j.stand && next.x === j.stand.x && next.y === j.stand.y) {
-        if (j.stand.x === j.to.x && j.stand.y === j.to.y) return (job = null), { stop: true, lantern: true };
+        if (j.stand.x === j.to.x && j.stand.y === j.to.y) return (job = null), { stop: true, lantern: false };
         j.stand = { ...j.to };
       } else j.stand = next;
     }
     const st = j.stand;
-    if (Math.round(me.x) !== st.x || Math.round(me.y) !== st.y) return { to: st, lantern: true };
+    if (Math.round(me.x) !== st.x || Math.round(me.y) !== st.y) return { to: st, lantern: false };
     // Pulling in the dark with the warmth running low: let go and warm up first.
-    return v.held === j.light ? { lantern: true } : { pull: j.light, lantern: true };
+    return v.held === j.light ? { lantern: false } : { pull: j.light, lantern: false };
   }
-  return { bot, stats, job: () => job };
+  /**
+   * The lantern rule (Ladi, 31 Dec): his open lantern warms him. A careful player shuts it as soon as he can (the meter fills
+   * while it's open), but opens it in the dark when he is running cold, rather than be taken by it.
+   */
+  const play = (v: PickersBotView, room: PickersRoom): PickersAct => {
+    const a = bot(v, room);
+    if (v.end || v.lost) return a;
+    const cold = !room.litAt(v.rook.x, v.rook.y) && v.warmth < 0.5;
+    return cold ? { ...(a ?? {}), lantern: true } : a;
+  };
+  return { bot: play, stats, job: () => job };
 }
 
 function nearestLit(room: PickersRoom, me: XY): XY {

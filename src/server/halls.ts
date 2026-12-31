@@ -8,6 +8,12 @@
 // the rest. All eight in one ration and the halls count as helped. If the ration ends first, what grew stays grown and the tender
 // lights another when he asks: the tender's own household's, and their window, on the hull's south side, stays dark from then on [S].
 
+//
+// The lantern (Ladi, 31 Dec: "Real light, and always seen"): he has it here, and its light grows a bed like any other. A ward
+// stands by the lamp [S: the order takes its share of that lamp]. Light in use in the sealed hull rouses it: for a second it is
+// seen to stir, then it flares, the order's man shutters the hall's lamp, and the hall is shut to him until he asks for the next
+// ration (the gameplay thread, 31 Dec: the ward takes no light, since nothing else in the game does and that light is Solenne's).
+// Shut, nothing grows and no panel slides; what grew stays grown. So the lantern alone grows a bed a second a ration [B].
 import { Board, DIRS, Mover, Tile, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
@@ -18,7 +24,12 @@ import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 
 const A = HALLS;
-const ROOK_ID = 1, TENDER_ID = 2;
+const ROOK_ID = 1, TENDER_ID = 2, WARD_ID = 3;
+/** The lantern here [B]: its pool grows a bed within `pool`; the ward stirs `stir` s before it flares. Where the ward stands. */
+const LANTERN = { pool: 2, stir: 1 };
+const WARD: readonly [number, number] = [A.lamp[0] + 1, A.lamp[1] - 1];
+/** The ward's flare on screen (the story thread's tightening of my note, 31 Dec; a note, not a spoken line). */
+const SHUT_NOTE = "The ward by the lamp flared at your lantern, and the order's man has shuttered the hall's lamp. Ask the tender for the next ration. What grew stays grown.";
 const RIBS = Object.keys(A.ribs) as RibId[];
 const secs = (s: number) => Math.max(1, Math.round((s * 1000) / TICK_MS));
 const cheb = (a: Pt, b: Pt) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -36,9 +47,13 @@ export interface HallsBotView {
   rations: number;
   walking: boolean;
   end: boolean;
+  lantern: boolean;
+  /** The ward: stirring (0 to 1 of its second), and roused (it has flared, and the hall is shut to him until the next ration). */
+  stir: number;
+  roused: boolean;
 }
 /** A stand-in's act: walk to a tile, slide a rib's panel to open a row, or ask for the lamp. */
-export type HallsAct = { to?: XY; slide?: { rib: RibId; row: number }; ask?: true } | null;
+export type HallsAct = { to?: XY; slide?: { rib: RibId; row: number }; ask?: true; lantern?: boolean } | null;
 
 export interface HallsView {
   /** The ribs: each opening (x, y) and whether it is open. */
@@ -55,6 +70,9 @@ export interface HallsView {
   rations: number;
   /** The tender's household's window: dark once their ration is burned. */
   window: XY & { dark: boolean };
+  shard: { shown: boolean };
+  /** The ward by the lamp: where, how far into its stir (0 to 1), and roused once it has flared. */
+  ward: XY & { stir: number; roused?: true };
   note?: string;
   end?: { at: number; helped: boolean; done?: true };
 }
@@ -69,6 +87,12 @@ export class HallsRoom {
   /** The ration burning: the tick it was lit, or -1 with the lamp out. */
   private lit = -1;
   private rations = 0;
+  private lantern = false;
+  private stir = 0;
+  private roused = false;
+  /** Times the ward flared, and how many of those put out a burning ration. */
+  flares = 0;
+  flaredOut = 0;
   private going: { kind: "slide"; rib: RibId; row: number } | { kind: "ask" } | null = null;
   private note: { text: string; at: number } | null = null;
   private end: { at: number; helped: boolean; done?: true } | null = null;
@@ -113,6 +137,10 @@ export class HallsRoom {
       this.stop = this.clock.every(TICK_MS, () => this.onTick());
       return;
     }
+    if (msg.t === "fight") {
+      if (msg.shard && this.playing()) this.lantern = !this.lantern;
+      return;
+    }
     if (!this.playing() || msg.t !== "act") return;
     const action = cleanAction(msg.action, this.game);
     if (action?.kind === "walk") this.tap(pt(action.to.x, action.to.y));
@@ -122,7 +150,7 @@ export class HallsRoom {
     const shrine = shrineById(A.shrine), b0 = shrine.board;
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
     board.raised = b0.raised;
-    const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, { id: TENDER_ID, guild: 0 as Guild, name: "The tender" }];
+    const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, { id: TENDER_ID, guild: 0 as Guild, name: "The tender" }, { id: WARD_ID, guild: 0 as Guild, name: "A ward" }];
     this.game = new Game({ ...shrine, board }, roster, this.seed() || 1, [0, 0], { roundTicks: 1e9 });
     buryBank(this.game.board);
     const g = this.game;
@@ -132,6 +160,10 @@ export class HallsRoom {
     this.grown = A.beds.map(() => 0);
     this.lit = -1;
     this.rations = 0;
+    this.lantern = false;
+    this.stir = 0;
+    this.roused = false;
+    this.flares = this.flaredOut = 0;
     this.going = null;
     this.note = null;
     this.end = null;
@@ -141,6 +173,7 @@ export class HallsRoom {
     for (const k of Object.keys(this.times)) delete this.times[k];
     this.put(ROOK_ID, A.start);
     this.put(TENDER_ID, A.tender);
+    this.put(WARD_ID, WARD);
     this.mark("start");
     // Here the tender shows him one bed and one shutter [S for who]: the story thread's lines, not written here.
     this.say("(The tender's lines showing a bed and a shutter are the story thread's.)");
@@ -162,7 +195,9 @@ export class HallsRoom {
     this.drive();
     g.step();
     this.put(TENDER_ID, A.tender);
+    this.put(WARD_ID, WARD);
     this.arrive();
+    this.ward();
     this.grow();
     this.broadcast();
   }
@@ -203,9 +238,34 @@ export class HallsRoom {
     return litBy(this.open);
   }
 
+  /**
+   * The ward by the lamp (Ladi's lantern rule: anything in sight answers at once). His open lantern stirs it, a second it can be
+   * seen to; then it flares, the order's man shutters the hall's lamp (a burning ration is over), and the hall is shut to him until
+   * he asks for the next ration. It takes nothing of his lantern's (the gameplay thread, 31 Dec).
+   */
+  private ward() {
+    if (!this.lantern || this.roused) return void (this.stir = 0);
+    if (++this.stir === 1) this.mark("stir");
+    if (this.stir < secs(LANTERN.stir)) return;
+    this.roused = true;
+    this.stir = 0;
+    this.mark("flare");
+    this.flare();
+  }
+  private flare() {
+    this.flares++;
+    if (this.burning()) (this.lit = -1), this.flaredOut++, this.mark("flared-out");
+    this.flash(SHUT_NOTE);
+  }
+  /** His open lantern's pool, while the hall is open to him. */
+  private lanternOn(x: number, y: number) {
+    const me = this.rook().pos;
+    return this.lantern && !this.roused && Math.hypot(x - me.x, y - me.y) <= LANTERN.pool;
+  }
+
   private grow() {
-    if (!this.burning()) return;
-    const g = this.game, on = this.lightOn();
+    if (!this.burning() && !this.lantern) return;
+    const g = this.game, lampOn = this.lightOn(), on = (x: number, y: number) => (this.burning() && lampOn(x, y)) || this.lanternOn(x, y);
     A.beds.forEach(([x, y], i) => {
       if (on(x, y) && this.grown[i]! < A.grow) {
         this.grown[i] = Math.min(A.grow, this.grown[i]! + TICK_MS / 1000);
@@ -223,7 +283,7 @@ export class HallsRoom {
       this.say("(The tender's lines at the last bed are the story thread's.)");
       return;
     }
-    if (g.tick - this.lit >= secs(A.ration)) {
+    if (this.burning() && g.tick - this.lit >= secs(A.ration)) {
       this.lit = -1;
       this.mark("ration-out");
       this.flash(this.rations === 1 ? "The ration's burned out. What grew stays grown. The tender will light another if you ask." : "The ration's burned out. What grew stays grown.");
@@ -239,6 +299,8 @@ export class HallsRoom {
     if (this.burning() || this.end) return;
     this.rations++;
     this.lit = this.ration0 = this.game.tick;
+    // A new ration: the ward settles.
+    (this.roused = false), (this.stir = 0);
     if (this.firstLit < 0) this.firstLit = this.game.tick;
     this.mark(`ration${this.rations}`);
     if (this.rations === 2) this.flash("The tender lights another ration: the tender's own household's. Their window stays dark tonight.");
@@ -278,6 +340,8 @@ export class HallsRoom {
 
   private answer(j: NonNullable<HallsRoom["going"]>) {
     if (j.kind === "ask") return this.ask();
+    // Shut to him since the ward flared: no panel slides until the next ration.
+    if (this.roused) return void this.flash("The hall is shut to you until you ask for the next ration.");
     this.slide(j.rib, j.row);
   }
 
@@ -301,6 +365,7 @@ export class HallsRoom {
     if (!this.bot) return;
     const a = this.bot(this.botView());
     if (!a) return;
+    if (a.lantern !== undefined) this.lantern = a.lantern;
     if (a.ask) this.goTo({ kind: "ask" }, this.tenderAt());
     else if (a.slide) this.goTo({ kind: "slide", rib: a.slide.rib, row: a.slide.row }, pt(A.ribs[a.slide.rib].x, a.slide.row));
     else if (a.to) (this.going = null), this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
@@ -318,6 +383,9 @@ export class HallsRoom {
       rations: this.rations,
       walking: this.rook().action.kind === "walk" || !!this.going,
       end: !!this.end,
+      lantern: this.lantern,
+      stir: this.roused ? 1 : this.stir / secs(LANTERN.stir),
+      roused: this.roused,
     };
   }
 
@@ -342,7 +410,7 @@ export class HallsRoom {
   }
   private put(id: number, p: readonly [number, number]) {
     const q = this.game.players.find((x) => x.id === id)!;
-    if (id === TENDER_ID) {
+    if (id !== ROOK_ID) {
       q.prev = q.pos;
       q.pos = pt(p[0], p[1]);
       q.action = { kind: "idle" };
@@ -392,6 +460,8 @@ export class HallsRoom {
       ration: this.burning() ? Math.max(0, 1 - (g.tick - this.lit) / secs(A.ration)) : 0,
       rations: this.rations,
       window: { x: A.window[0], y: A.window[1], dark: this.rations >= 2 },
+      shard: { shown: this.lantern },
+      ward: { x: WARD[0], y: WARD[1], stir: this.roused ? 1 : Math.round((this.stir / secs(LANTERN.stir)) * 100) / 100, ...(this.roused ? { roused: true as const } : {}) },
       ...(this.note && g.tick - this.note.at < secs(5) ? { note: this.note.text } : {}),
       ...(this.end ? { end: { ...this.end } } : {}),
     };

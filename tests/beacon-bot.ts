@@ -21,8 +21,16 @@ const tile = (p: XY) => ({ x: Math.round(p.x), y: Math.round(p.y) });
  * walk, crossing the ring in a gap. It goes round the ring on a safe circle, never across it. Feeds until `feeds`, then home.
  */
 /** `nearest`: a player after steady and no more, who wakes the lights nearest the post first (the far three are for high). */
-export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = true, nearest = false): (v: BeaconBotView) => Act {
+export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = true, nearest = false, opts: { lag?: number; oldRoad?: boolean } = {}): ((v: BeaconBotView) => Act) & { roadDone: (v: BeaconBotView) => boolean; cold: (v: BeaconBotView, a: Act) => Act } {
   let carrying: number | null = null;
+  /**
+   * The road as a trade (the lantern rule, Ladi 31 Dec): for each post, of the two lights by it, one is banked into the post and the
+   * other is set on the road as a stepping stone in the dark gap ahead of it (`stones`: post index to the light's id). The lantern
+   * is open only to wake a light. `oldRoad`: the play before the rule, the shard open the whole road.
+   */
+  const stones = new Map<number, number>();
+  const stoneAt = (i: number) => ({ x: Math.min(B.posts[i]![0] + 7, B.road.x1 - 2), y: B.road.mid });
+  const roadDone = (v: BeaconBotView) => v.posts.every(Boolean) && (opts.oldRoad || stones.size >= B.posts.length);
   let plantDone = false;
   let waitTill = -1;
   let warming = false;
@@ -37,7 +45,7 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
     const safeR = v.ringR + B.hungry.body + 3;
     // ---------------------------------------------------------------- the road
     const next = v.posts.findIndex((l) => !l);
-    if (next >= 0) {
+    if (opts.oldRoad && next >= 0) {
       const [px, py] = B.posts[next]!;
       const live = v.lights.find((l) => l.x < px + 4 && !inGatherX(l.x));
       if (!live) {
@@ -49,11 +57,40 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
       const side = live.y < py ? 1 : -1, spot = { x: px, y: py + side * 2 };
       return carry(live, spot, true);
     }
+    // The first post not lit, or lit with its stepping stone not yet set.
+    const k = B.posts.findIndex((_, i) => !v.posts[i] || !stones.has(i));
+    if (!opts.oldRoad && k >= 0) {
+      const [px, py] = B.posts[k]!;
+      const set = new Set(stones.values());
+      const byPost = (l: XY) => l.x >= px - 6 && l.x <= px + 7 && !inGatherX(l.x);
+      const live = v.lights.filter((l) => !set.has(l.id) && byPost(l)).sort((a, b) => dist(a, me) - dist(b, me));
+      const wake = (): Act => {
+        const s = v.sleeping.filter(byPost).sort((a, b) => dist(a, me) - dist(b, me))[0];
+        if (!s) return null;
+        // Toward it, and once its beam would reach it, stand and turn to it with the lantern open: a moment's light.
+        if (dist(me, s) > B.shard.reach - 0.5) return { to: s, shard: false };
+        const u = unit(me, s), fl = Math.hypot(v.face.x, v.face.y) || 1, facing = (v.face.x * u.x + v.face.y * u.y) / fl >= Math.cos((22 * Math.PI) / 180);
+        return facing ? { shard: true } : { to: tile({ x: me.x + u.x * 1.2, y: me.y + u.y * 1.2 }), shard: true };
+      };
+      if (!v.posts[k]) {
+        const l = live[0];
+        if (!l) return wake() ?? { to: { x: px, y: B.road.mid }, shard: false };
+        const side = l.y < py ? 1 : -1, spot = { x: px, y: py + side * 2 };
+        return carry(l, spot, false);
+      }
+      // The post is lit: the other light by it to the gap ahead, on the road's middle.
+      const l = live[0];
+      if (!l) return wake() ?? (stones.set(k, -1), null);
+      const spot = stoneAt(k);
+      if (dist(l, spot) <= 1 && !l.held) return stones.set(k, l.id), null;
+      if (dist(me, spot) <= 0.5 && dist(l, me) <= 1.6) return stones.set(k, l.id), { to: { x: spot.x + 2, y: spot.y }, shard: false };
+      return carry(l, spot, false);
+    }
     // ---------------------------------------------------------------- the gathering
     // Done (or out of lights): home, the shard shut on the gathering's ground (no cold there), open on the road.
     const outOf = !v.sleeping.some((q) => inGatherX(q.x)) && !v.lights.some((l) => inGatherX(l.x));
-    if (v.fed && (v.feeds >= feeds || outOf)) return { to: { x: 1, y: B.road.mid }, shard: !inGather };
-    if (!inGather) return { to: { x: B.road.x1 + 3, y: B.road.mid }, shard: true };
+    if (v.fed && (v.feeds >= feeds || outOf)) return { to: opts.oldRoad ? { x: 1, y: B.road.mid } : inGather ? { x: B.road.x1, y: B.road.mid - 2 } : { x: 1, y: B.road.mid - 2 }, shard: !!opts.oldRoad && !inGather };
+    if (!inGather) return { to: { x: B.road.x1 + 3, y: B.road.mid }, shard: !!opts.oldRoad };
     const warm = (w: boolean) => (w && facingOut) || (v.warmth < 0.55 && facingOut);
     // Cold out here: stand, turn out (a step away from the post), and open until warm.
     const dark = fromPost(me) > v.glow + 0.5 && !v.lights.some((l) => dist(l, me) <= B.glow);
@@ -165,7 +202,30 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
   };
   // Whatever it means to do, it never steps into one of their paths: a step that would bring it nearer than a body and a tile to
   // one of them is turned into a step away from that one (the stand-in walked a bunched pair down once the step went to 0.05).
-  return (v0) => {
+  let lastAct = -99, coldOpen = false;
+  /** Running cold on the road, the lantern open until he is warm again (it warms him), then shut. */
+  const roadCold = (v: BeaconBotView, a: Act): Act => {
+    if (opts.oldRoad || v.lost || v.end || v.rook.x > B.road.x1) return (coldOpen = false), a;
+    if (v.warmth < 0.35) coldOpen = true;
+    else if (v.warmth >= 0.7) coldOpen = false;
+    // A nightshade at him: lit ground snuffs it the moment he steps onto it (the gameplay thread, 31 Dec), so he steps into the
+    // nearest woken light or lit post if one is close; the lantern only when he is caught between lights.
+    if (v.shades.some((q) => q.on) && !coldOpen) {
+      const me = v.rook, pools = [...v.lights.filter((l) => !l.flying).map((l) => ({ x: l.x, y: l.y, r: B.glow })), ...B.posts.flatMap(([x, y], i) => (v.posts[i] ? [{ x, y: B.road.mid, r: B.postGlow }] : []))];
+      const near = pools.map((p) => ({ p, d: Math.hypot(p.x - me.x, p.y - me.y) - p.r })).sort((x, y) => x.d - y.d)[0];
+      if (near && near.d <= 4) return { ...(a ?? {}), to: { x: Math.round(near.p.x), y: Math.round(near.p.y) }, shard: false };
+      return { ...(a ?? {}), shard: true };
+    }
+    return coldOpen ? { ...(a ?? {}), shard: true } : a;
+  };
+  const out = (v0: BeaconBotView): Act => {
+    // A slower player: acts only every `lag` ticks, on the road (in the gathering the stand-in plays at its own pace).
+    if (opts.lag && v0.rook.x <= B.road.x1 && v0.tick - lastAct < opts.lag) return null;
+    lastAct = v0.tick;
+    return roadCold(v0, inner(v0));
+  };
+  return Object.assign(out, { roadDone, cold: roadCold });
+  function inner(v0: BeaconBotView): Act {
     const a = decide(v0);
     if (!a?.to) return a;
     const me = v0.rook, d = dist(me, a.to);
@@ -243,8 +303,8 @@ function gapAt(v: BeaconBotView, a: number) {
  * edge first, so the ring is somewhere else when it comes. Out of lights, it goes back up the road to have them put back.
  */
 /** `late`: for the window's measure, the payload goes this many ticks after the bait, clear or not. */
-export function spotStandIn(feeds = 3, delay = 0, late = -1): ((v: BeaconBotView) => Act) & { baits: number; pushes: number } {
-  const road = standIn("push", feeds, false, true);
+export function spotStandIn(feeds = 3, delay = 0, late = -1, opts: { lag?: number } = {}): ((v: BeaconBotView) => Act) & { baits: number; pushes: number } {
+  const road = standIn("push", feeds, false, true, opts);
   let bait: number | null = null;
   let restock = false;
   let lastPull: { id: number; d: number; at: XY } | null = null;
@@ -258,8 +318,8 @@ export function spotStandIn(feeds = 3, delay = 0, late = -1): ((v: BeaconBotView
   let landWithin = 0;
   const self = Object.assign((v0: BeaconBotView): Act => {
     if (v0.tick < delay) return null;
-    if (v0.posts.some((l) => !l)) return road(v0);
-    const a = decide(v0);
+    if (!road.roadDone(v0)) return road(v0);
+    const a = road.cold(v0, decide(v0));
     if (!a?.to) return a;
     // Never a step into one of their paths (as the careful player).
     const me = v0.rook, d = dist(me, a.to);
@@ -278,14 +338,14 @@ export function spotStandIn(feeds = 3, delay = 0, late = -1): ((v: BeaconBotView
     const ringR = Math.max(v.ringR, v.ringNext), line = ringR + B.hungry.smell, safeR = ringR + B.hungry.body + 3;
     const out = unit(P, me), facingOut = v.face.x * out.x + v.face.y * out.y >= -0.2;
     // Done: home, the shard open on the road.
-    if (v.fed && v.feeds >= feeds) return { to: { x: 1, y: B.road.mid }, shard: !inGather };
+    if (v.fed && v.feeds >= feeds) return { to: inGather ? { x: B.road.x1, y: B.road.mid - 2 } : { x: 1, y: B.road.mid - 2 }, shard: false };
     const sleepingHere = v.sleeping.filter((q) => inGatherX(q.x));
     const awake = v.lights.filter((l) => inGatherX(l.x));
     // Out of lights: back up the road past the last post, so they are put back.
     if (restock && !inGather && me.x <= B.posts[B.posts.length - 1]![0]) restock = false;
     if (!restock && !sleepingHere.length && awake.length < 2 && !awake.some((l) => l.flying)) restock = true;
-    if (restock) return { to: { x: B.posts[B.posts.length - 1]![0] - 1, y: B.road.mid }, shard: !inGather };
-    if (!inGather) return { to: { x: B.road.x1 + 3, y: B.road.mid }, shard: true };
+    if (restock) return { to: { x: B.posts[B.posts.length - 1]![0] - 1, y: B.road.mid }, shard: false };
+    if (!inGather) return { to: { x: B.road.x1 + 3, y: B.road.mid }, shard: false };
     if (v.hungry.some((h) => h.state === "hunt")) return { to: tile({ x: me.x + out.x * 3, y: me.y + out.y * 3 }), shard: false };
     if (awake.some((l) => l.flying && l.id !== bait)) return { shard: false };
     // The bait, once sent: from behind the payload, push it straight when its way is clear.
