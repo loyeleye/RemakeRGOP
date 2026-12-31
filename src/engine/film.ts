@@ -117,11 +117,12 @@ export const FILMS = {
     lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
   },
   /**
-   * Part 2, the depths seen over the meres: midday on the bank, Rook stops and looks back, and lightning shows the eyes. The meres
-   * film thread's second cut, approved by Ladi on 30 Dec. Not played for now: it is to be found on the open walk instead, filmed
-   * again at night (Ladi, 31 Dec). No words and no music; its wind and thunder are in it.
+   * Part 2, between the open walk and run 5 (client/part2.ts HELD2["1-2d"]): the night going by. The three leave with the camp a
+   * small red glow far behind, cross the dead camp among the hulls, and at first light Rook looks back over the meres to the depths.
+   * The meres film thread's cut "meres-road-1", approved by Ladi on 31 Dec ("Looks good"). No words and no music; its wind,
+   * steps and thunder are in it.
    */
-  meres: { src: "meres", sec: 5.17, sound: true, lines: [] },
+  road: { src: "road", sec: 15.54, sound: true, lines: [] },
   /**
    * Part 2's hub, the first night (server/hub.ts, HUB.film, in place of the walk-up, her hand, the Fixer's ask, her answer and
    * her exit): the hand film thread's third cut, approved by Ladi on 30 Dec ("Yes this is good", then "Put this in the game").

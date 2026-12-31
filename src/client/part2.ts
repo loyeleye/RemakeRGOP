@@ -349,7 +349,9 @@ export const HELD2: Record<string, Held> = {
   // Ladi's idea, 3 Dec 12:19 AM, and "Yes draw the stills", 1:51 AM): four full-screen stills, a night and a day going by,
   // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's second
   // versions (road-s1-v2 to road-s4-v2), locked by Ladi on 3 Dec ("Locked them both in"), so the scene has no draft mark.
-  // Not played while the road is walked (PASSED2).
+  // While the road is walked, its film plays instead (Ladi, 31 Dec: "bring back the other stills as clips - with a redesign"), after
+  // a black in which the night passes. These pictures don't stand in for it if it can't play: Ladi calls them "pretty low quality",
+  // and the walk has covered their ground, so the story goes straight on into run 5.
   "1-2d": {
     tag: "",
     shape: "full",
@@ -357,13 +359,18 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
+    film: ROAD_WALK ? "road" : undefined,
+    black: 1.2,
+    get pictures() {
+      return ROAD_WALK ? [] : this.stills;
+    },
+    stills: [
       { slot: "part2-road-s1", hold: 4.5, ph: "Night. Three small figures on open ground, walking away in a line: her, the boy close behind her, Rook well back. Far behind them the yard is a dull red spot, and two huge shapes are closing on it from either side. Only the boy is looking back." },
       { slot: "part2-road-s2", hold: 5, ph: "Grey dawn. The same three threading between hulks far bigger than they are, straight through an old camp taken long ago: a fire ring with grass grown through it, a cart on its side, bedrolls, boots, a coat lying flat with its sleeves out. She does not turn her head. The boy watches her heels. Rook has slowed, looking down at the coat." },
       { slot: "part2-road-s3", hold: 5, ph: "Midday. A bank with black water on both sides. Rook has stopped and turned to look back the way they came. Far off behind them, past a smear of grey smoke, a black funnel stands from the cloud lid down to the ground, small in the frame." },
       { slot: "part2-road-s4", hold: 5, ph: "Late afternoon. A stone milestone by the road, a worn metal plate set into it: a line with notches, a mark at the far end. Rook has stopped in front of it. The boy stands beside him with one finger on a notch near the near end. She is already walking past." },
     ],
-  },
+  } as Held & { stills: Held["pictures"] },
   "1-2c": {
     // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the squeezebox goes down over the first picture, then silence and the gate bar.
     tune: "out",
@@ -696,12 +703,8 @@ export const PASTS: Record<string, Past> = {
   }),
 };
 
-/**
- * Pieces the story goes straight past. "On the road": its lines moved to the day walk. "The road", while the road is walked: the walk
- * ends at run 5's cold fire, so its pictures went back over ground he had just covered (Ladi, 31 Dec, of the last of them and the
- * meres clip: "doesn't really follow"; then "Cut both, find the depths on the walk").
- */
-export const PASSED2: ReadonlySet<string> = new Set(["1-2f", ...(ROAD_WALK ? ["1-2d"] : [])]);
+/** Pieces the story goes straight past. "On the road": its lines moved to the day walk. */
+export const PASSED2: ReadonlySet<string> = new Set(["1-2f"]);
 export const piece2Index = (id: string) => PART2.findIndex((p) => p.id === id);
 
 /** The fight's piece by its run's title (OFFSPRING.run3 and run4), or -1. */
