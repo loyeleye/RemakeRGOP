@@ -4977,3 +4977,10 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   4. One offspring on the street while the other eats ahead: yes. The thought's timing: yes.
   5. "She shuts his lantern with one finger and leaves it on his hip" is my unjudged draft of 2 Dec, and only the line "I came back for my light. You were next to it." is the bible's. It has to play as her checking her property.
   6. The hunters' yard is next door to the house that never found their leader.
+
+## 30 Dec 2026, 7:14 PM PT: the gameplay thread took my four points on the street fights [G]
+- Fen is not shown on the night and no door is marked as his. Nobody stands at a door; a burning door-light is the sign of people behind it.
+- Only the hunters' yard and the edge watch take people in before the street fight, 2 each, so the doorway holds 4 to 8. The pickers, the growing halls and the fallen pay on the Fixer's row. The fallen take his people in the next morning.
+- The lantern gesture is marked as my unjudged draft of 2 Dec.
+- The hunters' yard beside the house goes in the roof view, as something to notice that nobody says.
+- All of it is draft, mine or the gameplay thread's. My night beats carry it now.
