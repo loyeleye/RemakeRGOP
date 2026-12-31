@@ -85,3 +85,36 @@ What Part 3 does for the main plot [D]: it shows the line Rook holds (he will no
 - Fen's thanks, owed since Part 2, has no place yet.
 - The 2 Dec ruling that the unit's house is a plain walk is replaced by Ladi's 30 Dec direction.
 - The old run cards had the beacon as contract work for the Fixer. That frame is out; the beacon itself stays.
+
+---
+
+## Update, 30 Dec 2026, 4:45 PM PT: what the day settled
+Everything above this line is the shape as Ladi read it at 2:30 AM. Where it differs from this section, this section is newer. The full record is in `../story-notes-after-run4.md`.
+
+### The town [L]
+- The city on the second map is "a good size". Size is tuned later. It has fifteen districts, optional places, travel stops, and "a small buffer outside the city to travel for extra quests". District 15 is the Bazaar, loud but dimly lit.
+- The beacon is the only required town quest. Everything else is optional and makes the night easier.
+- The night spills into the town. The player is warned in the first scene that such a night could come.
+- Five or six districts carry a story in Part 3 and the rest are kept for Arc 2. Which six is still my suggestion [D]: the pickers' quarter, the hunters' yard, the fallen, the growing halls, the Bazaar, the edge watch.
+
+### The house [L unless marked]
+- Rook discovers that the house uses the ranked as targets for offspring, and does not discover a better way. Nothing in Arc 1 shows hiding a light working.
+- The ranked are tricked: their light makes the city's walls hold, and the brightest earn the lift. They are insurance for when an offspring gets in, and anyone much brighter is sent up the lift, which is rare.
+- The house uses people "because fire is harder to maintain".
+- A lens in the roof room gathers the light of the ranked and throws it over the streets, taking nothing from them. Rook can shut it.
+- How it plays: he follows the light; his first minutes are the measuring glass; one drill bell rings while he is on the roof.
+- He meets the child at the head, the man by the door, and the one kept hooded by family and found anyway, who takes the house's side. The few who know are top ranks who serve the roof room, calm and convinced. Maren, a keeper, lets him pass on the stair.
+- Eleven beats: `a1p3-house-beats-30dec.md`. This replaces "Section 2", items 1 to 3 above, and the third of my "three people worth meeting".
+
+### The night [L unless marked]
+- The child at the head rings the bell on seeing two gaps in the rows. Solenne's light is the cause.
+- If the house's light is shut, the offspring go to the streets, and that is Rook's doing.
+- The child at the head goes up the lift, proud.
+- Eight beats: `a1p3-night-beats-30dec.md` [D, with the gameplay thread's check]. This replaces "Section 2", items 4 to 6 above.
+- Withdrawn from the text above: "the other way, if he found a hiding family in the town", the hiding family's door, and the door that opens a crack. They show the better way and wait for Arc 2.
+
+### Still open
+- Which six districts; how callous Solenne is at the gate; one city or two; the premise; Fen's thanks; the water side's story.
+- Why offspring go to the hall before the lift (with the gameplay thread and Ladi).
+- My drafts for the man by the door and the three on the roof.
+- The lines for the house, which have not been through the line check.

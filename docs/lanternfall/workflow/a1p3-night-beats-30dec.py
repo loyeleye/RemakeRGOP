@@ -41,7 +41,8 @@ sec=f'''<!--NIGHT-->
   <div class="reasons">
     <div class="reason"><b>The same night twice</b><span>Twenty years ago Solenne's light brought offspring in, a district burned, and a child went up the lift anyway. Tonight is the same, and nobody on screen says so. It is there for Arc 2.</span></div>
     <div class="reason"><b>Rook against Hesta</b><span>The house spends a few people for the many, calmly, which is Hesta's reasoning in small. Rook refuses it and the many pay. In Arc 2 he does the opposite at the drain, knowing.</span></div>
-    <div class="reason"><b>Settled, and still open</b><span>Ladi chose on 30 Dec that the child at the head goes up the lift, proud. No child is lost to an offspring on screen, and the player learns in Arc 3 what going up means. Still open: the man by the door has no ending yet, and whether the three on the roof come down.</span></div>
+    <div class="reason"><b>Settled by Ladi</b><span>Ladi chose on 30 Dec that the child at the head goes up the lift, proud. No child is lost to an offspring on screen, and the player learns in Arc 3 what going up means. </span></div>
+    <div class="reason"><b>Two endings, both draft</b><span><b style="color:var(--ink);text-transform:none;letter-spacing:0;font-size:1rem">The man by the door</b> comes out last and ends the night at the Fixer's row. The next morning he is standing by the Fixer's door, as he stood by the hall's. <b style="color:var(--ink);text-transform:none;letter-spacing:0;font-size:1rem">The three on the roof</b> don't come down. With the lens shut they walk to the roof's edge and shine, as they taught the others to, because someone has to be seen. That is the time the hall empties in. They are not seen again in Arc 1.</span></div>
   </div>
 </section>
 <!--/NIGHT-->
