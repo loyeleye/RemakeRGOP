@@ -72,7 +72,7 @@ sec=f'''<!--HOUSE-->
       <li>Rook discovers that the house uses the ranked as targets for offspring. He does not discover a better way. The house seems a necessary evil, and Arc 2 is where the truth is found.</li>
       <li>The ranked are tricked. They are told their light makes the city's walls hold, and that the brightest earn the lift.</li>
       <li>They are insurance for when an offspring gets into the city. Anyone much brighter is sent up the lift, which is rare.</li>
-      <li>The lift is the most notable light in the city. The hall is "the beacon that offspring will flock to first".</li>
+      <li>The lift is the most notable light in the city. The hall is "the beacon that offspring will flock to first", and that is on purpose: the house is "an insurance policy for the lift". Nobody says so in Arc 1. The three on the roof believe it protects the streets.</li>
       <li>The few who know are top ranks who serve in the roof room, calm and convinced.</li>
       <li>The child at the head raises the alarm in the night, believing she is saving the city. She rings it on seeing two gaps in the rows.</li>
       <li>Maren, a keeper, meets him on the stair after the drill and silently lets him pass.</li>
