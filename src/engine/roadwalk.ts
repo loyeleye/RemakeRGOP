@@ -21,8 +21,11 @@ export const ROADWALK = {
   darkBlocks: false,
   /** His pull (run 5's reach). Ordinary lights: they pull with the shard shut too (Ladi, 5 Dec). */
   pullReach: 6,
-  /** Solenne's and the boy's own light (Ladi, 31 Dec: "Solenne and Fen should emit their own light in the walk"): a small pool round each, seen, not lit ground. */
-  theirLight: 1.8,
+  /**
+   * Solenne's and the boy's own light (Ladi, 31 Dec: "Solenne and Fen should emit their own light in the walk"; "They can warm
+   * Rook ... You can make their light a 3 tile radius each"): a pool round each, and within it his warmth comes back.
+   */
+  theirLight: 3,
   /**
    * What he makes out in the dark (Ladi, 31 Dec: "give a 10 tile radius where he can see every wisp in that radius or you can do
    * a 10 tile box. Show the range with the regular affordance box", and "Same with any drops"): every light, asleep or not, and
