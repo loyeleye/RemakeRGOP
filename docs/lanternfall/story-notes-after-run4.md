@@ -5235,3 +5235,18 @@ File: `workflow/a1p3-town-lines-31dec.md`. Forty-eight entries (forty-seven line
   - It fits. Ladi's 24 Dec rule is only that it reflects what it eats; "kept in its lit back" and the back opening are readings. The reason a player can see: a loose light is swallowed in one go, a fire has to be drunk, so it stays and its back opens. Same picture as run 4's kill and the egg. A wayside fire burns what it is fed and never holds light the way a brazier does, so my draft of why an emptied one leaves still holds.
   - Two cautions. Ladi's card said "He baits it" and "as it eats"; if the only window is the fire, the bait is the fire, which narrows the pick and should be said plainly with the rough. And Ladi's complaint was "rigid": one window in one place could be the same five rounds again. A middle way offered: a loose light opens it for a single pull, the fire's long drink for up to three.
   - Hint drafts for Ladi, shown once: "Its back is open while it drinks. From behind it, uncover the shard and pull the lights from its back." Optional second, the first time a torn light lands: "Get the torn lights into the fire before it eats them back." Solenne's line does not carry it, because she never explains.
+
+## 31 Dec 2026, 10:17 AM PT: three hints for run 6's rework [story thread's wording, D, for Ladi]
+Wired by the build on PR 178 behind `?r6=pull`, each shown once a round, marked draft:
+1. The first time it drinks at the fire with his shard covered: "Its back is open while it drinks. From behind it, uncover the shard and pull the lights from its back."
+2. The first time a torn light lands: "Get the torn lights into the fire before it eats them back."
+3. The first time it turns for the light the boy dropped by the hide: "It is going for the light the boy dropped. Uncover the shard to draw it off, then get that light into the fire." (the gameplay thread's placeholder said "It wants"; changed to what the player sees)
+
+## 31 Dec 2026, 3:21 PM PT: should Fen and his mother's reunion be a film? [L asks, project chat; my answer, D]
+- **[L, 3:21 PM, project chat, cited to me]** "Okay can we fix Solenne's rescue scene. And also what does the story thread think about filming Fen and his mother's reuniting scene?"
+- **My answer, sent to the coordinator [D]:** yes, and short. A boy running to his mother is motion, which stills do badly; Ladi said of this scene on 4 Dec "Make it emotional"; it is the one place Part 2 pays out; and it explains itself, unlike the clip after the open road.
+  - Where: the arrival in the city, beat 2 of the scene of record of 4 Dec 11:44 PM. After the Fixer's "Ah, so you made it out." and before "You're bleeding...", so every settled line plays as now.
+  - What we'd see [D]: Fen breaks from between Rook and Solenne and runs. His mother comes out of the one lit door on a dark street. "Fen!" is the only word. She holds him tight, hood up, old blood on his cloak. Then Rook watching, held in. Solenne is already looking at the Fixer.
+  - Guards: no flashback and nothing of Lumi; nothing ties the blood to one night [L, 4 Dec]; Solenne shows no warmth.
+  - Not ruled: whether the film replaces the hug still and the still of Rook's face or sits with them; his fist at the empty hook (Ladi's "maybe"); the mother's look (cast, not judged, and she needs an approved picture in the character dictionary first); whether "Fen!" is voiced inside the film; whether it ends on the hug or on Rook's face (my pick: Rook).
+- Solenne's rescue scene is being fixed by another thread. Nothing was asked of me on it.
