@@ -9,7 +9,7 @@ import { VOICE_LINES } from "../src/client/voice-lines.js";
 const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
 describe("the picture scenes shown as films", () => {
-  for (const id of ["wake", "glow", "after", "sendoff", "offering", "meres"] as const) {
+  for (const id of ["wake", "glow", "after", "sendoff", "offering", "meres", "holds"] as const) {
     it(`${id}: its clip is in the game, as long as the film says, its captions in order and inside it`, () => {
       const F = FILMS[id], file = `public/film/${F.src}.mp4`;
       expect(existsSync(file)).toBe(true);
