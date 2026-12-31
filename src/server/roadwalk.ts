@@ -121,8 +121,8 @@ export class RoadWalkRoom {
   /** The attention meter (0 to 1), and whether her warning and her "too much" are said (each once a walk; full, it stays full). */
   private attention = 0;
   private warned = false;
-  /** The rescue at no warmth (R.rescue): when it began, when she reached him, and the beat they came up the road to the cold fire. */
-  private rescue: { at: number; met: number; arrive: number; /** The film is up, and the room waits for the page. */ filming: boolean } | null = null;
+  /** The rescue at no warmth (R.rescue): when it began, when she reached him, and whether it is over (the walk ends with it). */
+  private rescue: { at: number; met: number; over?: true; /** The film is up, and the room waits for the page. */ filming: boolean } | null = null;
   private toldFull = false;
   /** The full meter's offspring (R.herd), the shard's open seconds since it filled, whether the shard is sapped, and her "too much" line waiting for him to be by her. */
   private herd: Hunter[] = [];
@@ -197,12 +197,12 @@ export class RoadWalkRoom {
         if (msg.hit && this.playing() && this.egg.fight) this.egg.fight.strike();
         return;
       case "on": {
-        // The rescue's film is over: on to the walk in line. Or it couldn't be shown: the scene plays on the board.
+        // The rescue's film is over, and the walk with it. Or it couldn't be shown: the scene plays on the board.
         const r = this.rescue;
         if (!r?.filming) return;
         r.filming = false;
         if (msg.live) r.at = this.game.tick;
-        else this.toLine(), this.broadcast();
+        else this.endRescue(), this.broadcast();
         return;
       }
       case "act": {
@@ -326,7 +326,7 @@ export class RoadWalkRoom {
     this.chill();
     this.trailStep();
     if (this.warmth <= 0 && R.cold.atZero === "catch") (this.closing = g.tick), (this.rook().action = { kind: "idle" });
-    if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, arrive: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false), (this.herd = []);
+    if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false), (this.herd = []);
     if (this.end) this.herd = [];
     const me = this.rook().pos;
     // The road ends by the cold fire, once she is there waiting for him (Ladi: she waits at the cold fire until he comes);
@@ -1123,63 +1123,40 @@ export class RoadWalkRoom {
   private stepRescue() {
     const g = this.game, Q = R.rescue, r = this.rescue!, me = this.rook(), sec = (from: number) => ((g.tick - from) * TICK_MS) / 1000;
     g.tick++;
-    if (r.arrive < 0) {
-      // The nightshades are off him: it is her he sees.
-      for (const s of this.shades) if (s.gone < 0) (s.gone = g.tick + 999), (s.on = false);
-      // The film is up: the room holds until the page says it's over (handle, "on").
-      if (r.filming) return this.broadcast();
-      if (r.met < 0) {
-        // Down, then she comes out of the dark up the road, and stops before him.
-        if (sec(r.at) >= Q.down) {
-          // From wherever she was: out of the dark `from` tiles up the road from him (unseen until she is by him).
-          if (this.her.y > me.pos.y - Q.front || Math.hypot(this.her.x - me.pos.x, this.her.y - me.pos.y) > Q.from + 0.5) (this.her = { x: me.pos.x, y: me.pos.y - Q.from }), (this.trail = [{ ...this.her }]);
-          const to = { x: me.pos.x, y: me.pos.y - Q.front }, dx = to.x - this.her.x, dy = to.y - this.her.y, d = Math.hypot(dx, dy);
-          if (d <= Q.pace) {
-            this.her = to;
-            r.met = g.tick;
-            this.lines.push({ who: "Solenne", text: Q.line, player: SOLENNE_ID, quiet: true });
-          } else this.her = { x: this.her.x + (dx / d) * Q.pace, y: this.her.y + (dy / d) * Q.pace };
-          this.trail.push({ ...this.her });
-          this.waitTill = -1;
-          this.placeBoth();
-        }
-      } else if (sec(r.met) < Q.hold + Q.up + Q.black) {
-        // Her line said, she is already walking away up the road, not looking back; the boy goes after her.
-        this.her = { x: this.her.x, y: this.her.y - R.her.pace };
-        this.trail.push({ ...this.her });
-        this.placeBoth();
-      } else this.toLine();
-      return this.broadcast();
-    }
-    this.walkInLine();
-  }
-
-  /** After the cut: on his feet, last in line behind the boy, coming up the road to the cold fire. */
-  private toLine() {
-    const g = this.game, Q = R.rescue, r = this.rescue!, y0 = COLD.at[1] + Q.arrive;
-    this.her = { x: ROAD_X, y: y0 };
-    this.trail = [{ x: ROAD_X, y: y0 + 2 }, { ...this.her }];
-    this.leg = HER_WAY.length - 1;
-    this.waitTill = -1;
-    this.put(SOLENNE_ID, [ROAD_X, y0]);
-    this.put(FEN_ID, [ROAD_X, y0 + 2]);
-    this.put(ROOK_ID, [ROAD_X, y0 + 4]);
-    this.site = SITES.length - 1;
-    (this.warmth = 1), (this.shard = false);
+    // The nightshades are off him: it is her he sees.
     for (const s of this.shades) if (s.gone < 0) (s.gone = g.tick + 999), (s.on = false);
-    r.arrive = g.tick;
+    // The film is up: the room holds until the page says it's over (handle, "on").
+    if (r.filming) return this.broadcast();
+    if (r.met < 0) {
+      // Down, then she comes out of the dark up the road, and stops before him.
+      if (sec(r.at) >= Q.down) {
+        // From wherever she was: out of the dark `from` tiles up the road from him (unseen until she is by him).
+        if (this.her.y > me.pos.y - Q.front || Math.hypot(this.her.x - me.pos.x, this.her.y - me.pos.y) > Q.from + 0.5) (this.her = { x: me.pos.x, y: me.pos.y - Q.from }), (this.trail = [{ ...this.her }]);
+        const to = { x: me.pos.x, y: me.pos.y - Q.front }, dx = to.x - this.her.x, dy = to.y - this.her.y, d = Math.hypot(dx, dy);
+        if (d <= Q.pace) {
+          this.her = to;
+          r.met = g.tick;
+          this.lines.push({ who: "Solenne", text: Q.line, player: SOLENNE_ID, quiet: true });
+        } else this.her = { x: this.her.x + (dx / d) * Q.pace, y: this.her.y + (dy / d) * Q.pace };
+        this.trail.push({ ...this.her });
+        this.waitTill = -1;
+        this.placeBoth();
+      }
+    } else if (sec(r.met) < Q.hold + Q.up + Q.black) {
+      // Her line said, she is already walking away up the road, not looking back; the boy goes after her.
+      this.her = { x: this.her.x, y: this.her.y - R.her.pace };
+      this.trail.push({ ...this.her });
+      this.placeBoth();
+    } else this.endRescue();
+    return this.broadcast();
   }
 
-  private walkInLine() {
-    const g = this.game, r = this.rescue!, me = this.rook(), sec = (from: number) => ((g.tick - from) * TICK_MS) / 1000;
-    // Coming up to the fire: she walks to her place by it, the boy after her, he after the boy; then run 5 as written.
-    this.walkHer();
-    const fen = this.player(FEN_ID).pos;
-    g.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(fen.x), Math.round(fen.y + 2)) } });
-    g.step();
-    const p = me.pos;
-    if (Math.hypot(p.x - COLD.at[0], p.y - COLD.at[1]) <= R.meet + 1.5 || sec(r.arrive) > 15) (this.rescue = null), (this.end = { at: g.tick }), (me.action = { kind: "idle" });
-    this.broadcast();
+  /** The rescue is over: the walk ends there, under its black, and the page goes on to run 5 (Ladi, 31 Dec: "just skip to run 5. Don't show them walking out of the map"). */
+  private endRescue() {
+    const g = this.game, r = this.rescue!;
+    r.over = true;
+    this.end = { at: g.tick, done: true };
+    this.rook().action = { kind: "idle" };
   }
 
   /** A nightshade's touch: marked, for the picture; its cold is in chill(). */
@@ -1204,7 +1181,7 @@ export class RoadWalkRoom {
     const pulled = me.action.kind === "staff" ? this.game.wisps[me.action.wisp]?.pos : undefined;
     // She watches the road ahead (at the end, him); the boy looks at whatever Rook is looking at (the light he is pulling, else Rook).
     // In the rescue, coming to him, she looks at him; her line said, she looks up the road and never back.
-    const herLook = this.end || (this.rescue && this.rescue.arrive < 0 && this.rescue.met < 0) ? me.pos : { x: this.her.x, y: this.her.y - 6 };
+    const herLook = this.end || (this.rescue && !this.rescue.over && this.rescue.met < 0) ? me.pos : { x: this.her.x, y: this.her.y - 6 };
     return [
       { id: SOLENNE_ID, ...herLook },
       { id: FEN_ID, ...(pulled ?? (Math.hypot(me.pos.x - fen.x, me.pos.y - fen.y) > 0.5 ? me.pos : { x: fen.x, y: fen.y - 3 })) },
@@ -1220,7 +1197,7 @@ export class RoadWalkRoom {
       ...(R.trail.on ? { trail: this.trailView() } : {}),
       see: { box: R.see, reach: R.pullReach, asleep: [...this.sleeping.values()].filter((p) => this.inSight(p)).map((p) => ({ x: p.x, y: p.y })) },
       warmth: Math.round(this.warmth * 100) / 100,
-      ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
+      ...(this.rescue && !this.rescue.over ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
       site: this.site,
       looks: this.looks(),
       tries: this.tries,
@@ -1264,18 +1241,18 @@ export class RoadWalkRoom {
     };
   }
 
-  /** In the rescue she is seen once she stands before him (his shut fist lights almost nothing), until she has walked off; and the three in line after. */
+  /** In the rescue she is seen once she stands before him (his shut fist lights almost nothing), until she has walked off. */
   private herBy(id: number) {
     const r = this.rescue, me = this.rook().pos, her = this.player(SOLENNE_ID).pos;
-    // Walking in line to the cold fire after the cut, all three are seen.
-    if (r && r.arrive >= 0) return true;
-    return id === SOLENNE_ID && !!r && r.arrive < 0 && !R.rescue.film && Math.hypot(her.x - me.x, her.y - me.y) <= R.rescue.from - 2;
+    return id === SOLENNE_ID && !!r && !r.over && !R.rescue.film && Math.hypot(her.x - me.x, her.y - me.y) <= R.rescue.from - 2;
   }
 
-  /** The rescue's cut to black: the beat it began, or -1. */
+  /** The rescue's cut to black: the beat it began, or -1. Under the film the board goes black once the film covers it, and stays so until the next piece is up. */
   private blackAt() {
     const r = this.rescue;
-    if (!r || r.arrive >= 0 || r.met < 0) return -1;
+    if (r?.over) return this.end!.at;
+    if (r?.filming) return this.game.tick >= r.at + 2 ? r.at + 2 : -1;
+    if (!r || r.met < 0) return -1;
     const at = r.met + Math.ceil(((R.rescue.hold + R.rescue.up) * 1000) / TICK_MS);
     return this.game.tick >= at ? at : -1;
   }
@@ -1283,7 +1260,7 @@ export class RoadWalkRoom {
   /** Down on one knee: from no warmth until he is up, `hold` s after her line. */
   private kneeling() {
     const r = this.rescue;
-    return !!r && !r.filming && r.arrive < 0 && (r.met < 0 || ((this.game.tick - r.met) * TICK_MS) / 1000 < R.rescue.hold);
+    return !!r && !r.filming && !r.over && (r.met < 0 || ((this.game.tick - r.met) * TICK_MS) / 1000 < R.rescue.hold);
   }
 
   private dusk(): NonNullable<StoryView["dusk"]> {

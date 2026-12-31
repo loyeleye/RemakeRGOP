@@ -2745,7 +2745,7 @@ function storyTickSound(s: GameSnapshot) {
   // The wreck city (runs 7 to 9): run 1's dark and nightshades, and run 5's bell for the curfew.
   else if (st.city) run1Sfx(st.run1, false), cityBell(st.city, s.tick, (level) => p2CurfewBell(level / 0.6));
   // Run 1: no music, no bell; only the wreck and what moves on it.
-  else if (st.run1) run1Sfx(st.run1, air.creak), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
+  else if (st.run1) run1Sfx(st.run1, air.creak, !!st.roadwalk?.rescue?.film), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
   else if (room!.phase === "playing" && musicFor !== st.movement) {
     musicFor = st.movement;
     sound.playMusic(st.movement); // starts on a tick, so the beat lines up with the 600 ms steps
