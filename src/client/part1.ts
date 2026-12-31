@@ -119,8 +119,6 @@ export interface Held {
   shape?: "four3" | "full";
   /** Shown as this film (engine/film.ts) in place of the pictures, which play only if it can't. */
   film?: FilmId;
-  /** A film that plays first, and the pictures after it. If it can't play, the pictures come straight away. */
-  before?: FilmId;
   /**
    * `shake`: a layer (the same picture, alpha only where it moves) flicked on and off with a small
    * offset while the picture is up; `cut`: in without a cross-fade; `fade`: its own cross-fade, in seconds;

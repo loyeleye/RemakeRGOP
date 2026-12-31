@@ -78,7 +78,7 @@ import { RUN9_WORDS } from "../engine/city9.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2, run2Lights } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
-import { p2Bed, p2CurfewBell, p2RoadWarn, p2Rush } from "./part2-beds.js";
+import { p2AirOf, p2Bed, p2CurfewBell, p2RoadWarn, p2Rush } from "./part2-beds.js";
 import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, p2YardFire, run1Sfx, run2Sfx } from "./part2-sfx.js";
 import { PART2_MUSIC, campMusic, heldLow, run2Music, sceneDuck, sceneLevel, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
@@ -104,7 +104,7 @@ import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { dreamEdge } from "./dream-edge.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, finishPlace, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
-import { HELD2, PASTS, PART2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { HELD2, PASTS, PART2, PASSED2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, eyesDrawn, run2SceneEye } from "./run2-scene.js";
@@ -2665,7 +2665,8 @@ function storyTickSound(s: GameSnapshot) {
   // Part 2's air after the wreck: the city, the wayside, the road and the camp each have their own (no creak past run 1).
   // Under a pass through black (passOver) the air is silent, and comes back a second before the picture does.
   const hush = performance.now() < bedQuietUntil;
-  p2Bed(hush ? null : st.city || st.arrival || st.hub || st.street ? "city" : st.wayside ? "dusk" : st.border || st.camp || st.roadwalk ? "road" : null);
+  const air = p2AirOf(st);
+  p2Bed(hush ? null : air.bed);
   // The afternoon going by at the camp: one rush of air with the cloud's shadows.
   if (st.camp?.day?.lapse !== undefined && st.camp.day.dusk === undefined) lapseHeard || ((lapseHeard = true), p2Rush(DAY.lapse.sec));
   else if (!st.camp?.day) lapseHeard = false;
@@ -2692,7 +2693,7 @@ function storyTickSound(s: GameSnapshot) {
   // The wreck city (runs 7 to 9): run 1's dark and nightshades, and run 5's bell for the curfew.
   else if (st.city) run1Sfx(st.run1, false), cityBell(st.city, s.tick, (level) => p2CurfewBell(level / 0.6));
   // Run 1: no music, no bell; only the wreck and what moves on it.
-  else if (st.run1) run1Sfx(st.run1, !st.wayside && !st.border), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
+  else if (st.run1) run1Sfx(st.run1, air.creak), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
   else if (room!.phase === "playing" && musicFor !== st.movement) {
     musicFor = st.movement;
     sound.playMusic(st.movement); // starts on a tick, so the beat lines up with the 600 ms steps
@@ -4962,6 +4963,8 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (k === "i" && itemsUp() && !e.repeat) return void (openInventory(carriedNow), e.preventDefault());
+  // The open walk's shard: Space or H, as its button says (Ladi, 31 Dec: it did nothing there).
+  if ((k === " " || k === "h") && room.story?.roadwalk && !e.repeat) return void (shardToggle(), e.preventDefault());
   if (k === "`" && (toolsOn() || !room.story)) return void (toggleDebug(), e.preventDefault());
   if (pickOpen()) {
     // Inside the arch the keys are the picker's: 1 to 4 or the arrows take a mask in hand, Enter wears it, Escape steps out.
@@ -5388,14 +5391,14 @@ function playPiece(i: number) {
   // The yard's film is fetched during run 2, which it ends, and the short clip that closes it.
   if (p.run2) filmAhead("yard"), filmAhead("holds");
   // A picture scene shown as its film (the glow test, Part 2's wake): fetched during the piece before it.
-  const nx = chain[i + 1], nxFilm = nx?.kind !== "card" ? undefined : nx.scene === "glow" ? ("glow" as const) : nx.scene === "held" ? heldFor(nx)?.film ?? heldFor(nx)?.before : undefined;
+  const nx = chain[i + 1], nxFilm = nx?.kind !== "card" ? undefined : nx.scene === "glow" ? ("glow" as const) : nx.scene === "held" ? heldFor(nx)?.film : undefined;
   if (nxFilm) filmAhead(nxFilm);
   // And its voices, so none starts late over its picture.
   if (p.camp === true || chain[i + 1]?.camp === true) for (const l of FILMS["camp-welcome"].lines) sound.preloadClip(l.who, l.text);
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
   if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
-  // The camps play on their runs' own boards now (CAMPS), and the road's lines moved to the day walk: their words cards are passed over.
-  if (p.kind === "card" && ((CAMPS.on && (p.id === "5e" || p.id === "6e")) || (ARRIVAL.on && p.id === "c1") || p.id === "1-2f" || (RUN7.crack && p.id === "7e"))) return playPiece(i + 1);
+  // The camps play on their runs' own boards now (CAMPS), and the road's lines moved to the day walk: their words cards are passed over. So are the road's pictures, now that the road is walked (PASSED2).
+  if (p.kind === "card" && ((CAMPS.on && (p.id === "5e" || p.id === "6e")) || (ARRIVAL.on && p.id === "c1") || (chainPart === 2 && PASSED2.has(p.id)) || (RUN7.crack && p.id === "7e"))) return playPiece(i + 1);
   // The piece this one follows straight on from, if any.
   const from = chainAt;
   // Straight on from another piece: the menu stays out of sight while the next one opens (it showed for a moment between run 2 and run 3).
@@ -5946,8 +5949,6 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }, stillsOnly?: 
   // `over`: these pictures held over a room that is still running (the second night's), which is told when they are done, in place of the chain going on.
   // `stillsOnly`: the pictures, because the scene's film could not play.
   if (!over && !stillsOnly && heldFor(p)?.film && filmsOn()) return sceneFilm(p, heldFor(p)!.film!, () => heldScene(p, undefined, true));
-  const pictures = () => heldScene(p, undefined, true);
-  if (!over && !stillsOnly && heldFor(p)?.before && filmsOn()) return sceneFilm(p, heldFor(p)!.before!, pictures, pictures);
   const H = over?.H ?? heldFor(p)!, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = H.shape ? `morning ${H.shape}` : "morning";
@@ -6195,9 +6196,9 @@ function pastScene(p: Piece) {
 
 /**
  * A picture scene shown as its film (engine/film.ts): the clip carries all its sound, so only its captions come from here.
- * If it can't play (`live`), `stills` plays the scene's pictures in its place. `then`: what follows it, in place of the next piece.
+ * If it can't play (`live`), `stills` plays the scene's pictures in its place.
  */
-function sceneFilm(p: Piece, id: FilmId, stills: () => void, then = chainOn) {
+function sceneFilm(p: Piece, id: FilmId, stills: () => void) {
   const el = document.createElement("div");
   el.id = "gap-scene";
   el.innerHTML = `<button class="ghost small out" aria-label="Leave">✕</button>`;
@@ -6210,7 +6211,7 @@ function sceneFilm(p: Piece, id: FilmId, stills: () => void, then = chainOn) {
     done: (live) => {
       if (!here()) return el.remove();
       if (live) return el.remove(), stills();
-      then();
+      chainOn();
       window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
     },
   });
@@ -7321,7 +7322,7 @@ function draw(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, pickers: room?.story?.pickers, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, pickers: room?.story?.pickers, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
