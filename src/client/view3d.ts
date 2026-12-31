@@ -3109,6 +3109,9 @@ export class World {
   private reach: THREE.LineLoop;
   /** The open walk's sight box (ROADWALK.see), drawn as the reach square is, and the dim glows of the lights asleep inside it. */
   private seeBox: THREE.LineLoop | null = null;
+  /** The open walk's cover (Ladi, 31 Dec): the dark over everything past his box, but for Solenne's and Fen's light and the lights he has woken. */
+  private walkCover: { mesh: THREE.Mesh; tex: THREE.DataTexture; key: string; w: number; h: number } | null = null;
+
   private asleepGlows: THREE.Sprite[] = [];
   private walkMark: THREE.Mesh;
   /** The camp walk: his place by the fire, a gold ring on the ground with a pointer bobbing over it (Ladi, 2 Dec). */
@@ -6438,6 +6441,46 @@ export class World {
    * The open walk (Ladi, 31 Dec): the box he can see lights and drops in, drawn round him as the reach square is (fainter, cool),
    * and a dim glow at each light asleep inside it. The room decides what is in it; this only draws it.
    */
+  /**
+   * The open walk (Ladi, 31 Dec: "completely hide the map including all the sprites in the dark that are past 10 tiles radius. The
+   * only thing we show is Solenne and Fen's light and the 10 tile radius around Rook", and "We can also show the wisps that we have
+   * woken"): a dark sheet over the whole board, over every sprite, open only on his sight box (the drawn one), on Solenne's and
+   * Fen's pools of light, and on each light he has woken, wherever they are.
+   */
+  private drawWalkCover(st: DrawState, b: Board) {
+    const s = st.roadSee, me = st.snap.players.find((p) => p.id === st.me), W = b.width, H = b.height;
+    let c = this.walkCover;
+    if (!s || !me) return void (c && (c.mesh.visible = false));
+    if (!c || c.w !== W || c.h !== H) {
+      if (c) this.scene.remove(c.mesh), c.tex.dispose(), c.mesh.geometry.dispose(), (c.mesh.material as THREE.Material).dispose();
+      const tex = new THREE.DataTexture(new Uint8Array(W * H * 4), W, H, THREE.RGBAFormat);
+      tex.magFilter = tex.minFilter = THREE.LinearFilter;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = 0.7;
+      // Over every sprite and glow; only his sight box's line goes over it.
+      mesh.renderOrder = 60;
+      this.scene.add(mesh);
+      c = this.walkCover = { mesh, tex, key: "", w: W, h: H };
+    }
+    c.mesh.visible = true;
+    const mx = Math.round(me.x), my = Math.round(me.y), r = s.box, pools = walkPools(st);
+    const key = `${mx},${my},${r}|${pools.map((q) => `${q.x},${q.y}`).join(";")}`;
+    if (key === c.key) return;
+    c.key = key;
+    const data = c.tex.image.data as Uint8Array;
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const o = ((H - 1 - y) * W + x) * 4;
+        const open = (Math.abs(x - mx) <= r && Math.abs(y - my) <= r) || pools.some((q) => Math.hypot(x - q.x, y - q.y) <= q.r);
+        data[o] = 3;
+        data[o + 1] = 4;
+        data[o + 2] = 9;
+        data[o + 3] = open ? 0 : 255;
+      }
+    c.tex.needsUpdate = true;
+  }
+
   private drawSight(st: DrawState, b: Board, time: number) {
     const s = st.roadSee, me = st.snap.players.find((p) => p.id === st.me);
     if (!s || !me) {
@@ -14446,6 +14489,7 @@ export class World {
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
     if (st.daywalk || st.hub || st.hunters || st.bazaar || st.town) this.reach.visible = false;
     this.drawSight(st, b, time);
+    this.drawWalkCover(st, b);
 
     this.drawPorts(time);
     if (this.maze || st.shrine.gimmicks.nightfall || st.snap.harvest) this.drawShroud(st, time);
@@ -14691,6 +14735,22 @@ function drawRescueHud(g: CanvasRenderingContext2D, cam: Camera, st: DrawState, 
   g.restore();
 }
 
+/** The open walk's cover's holes past his box: Solenne's and Fen's light, and each light he has woken. */
+function walkPools(st: DrawState) {
+  const pools: { x: number; y: number; r: number }[] = [];
+  for (const p of st.snap.players) if (p.id === 2 || p.id === 3) pools.push({ x: p.x, y: p.y, r: ROADWALK.theirLight + 0.5 });
+  for (const w of st.snap.wisps) if (!w.away) pools.push({ x: w.x, y: w.y, r: ROADWALK.glow + 0.5 });
+  return pools;
+}
+/** Under the open walk's cover: nothing there is drawn, its name included. */
+function walkCovers(st: DrawState, x: number, y: number) {
+  const s = st.roadSee, me = st.snap.players.find((p) => p.id === st.me);
+  if (!s || !me) return false;
+  const tx = Math.round(x), ty = Math.round(y);
+  if (Math.abs(tx - Math.round(me.x)) <= s.box && Math.abs(ty - Math.round(me.y)) <= s.box) return false;
+  return !walkPools(st).some((q) => Math.hypot(tx - q.x, ty - q.y) <= q.r);
+}
+
 export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawState, footY: (id: number) => number = () => 0) {
   g.clearRect(0, 0, cam.w, cam.h);
   const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, st.t);
@@ -14714,6 +14774,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     // Run 9: inside the patch her name is not seen either. His always is: it does nothing to him.
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
+    if (pl.id !== st.me && walkCovers(st, pl.x, pl.y)) continue;
     if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.dusk?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id) || st.house?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
