@@ -4948,3 +4948,12 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   - So: Fen introduces Rook to the pickers' quarter and stays off the wreck field, because his mother is against it. The pickers Rook leads are adults. Fen can be featured in Part 3 and the player can find him. This replaces "his part in Arc 1 is done" [9 Dec] for Part 3.
   - My mistake on the way: after the 7:01 message I told Ladi and the gameplay thread that Fen would go out on the field. Ladi corrected it a minute later, and I corrected the gameplay thread.
   - Still mine [D]: he is never the stake on the night; his mother's no is seen in the scene; where else he turns up in the town.
+
+## 30 Dec 2026, 7:10 PM PT: where the player finds Fen in the town [D, put to Ladi]
+- Three drafts, put to Ladi to keep or strike, not answered yet:
+  1. In his own quarter. He introduces Rook to the neighbours and wants to come out on the field. His mother says no in front of everyone. (The introducing and his staying off the field are Ladi's. The no said on screen is mine.)
+  2. At the Bazaar, at the stall games with the other street children. He explains the rules to Rook, sincerely and wrongly. The light scene of the town, and a face for the Bazaar, which the gameplay thread called the thin one.
+  3. On the Fixer's row before the gate, with his mother, and only if the player helped his quarter. The last friendly face before Rook is sold. The gameplay thread offered the last face [G]. His mother beside him is by Ladi's own test, and tying it to the quarter makes him one of the people who fill the row.
+- Guards from the bible: nobody says a word about his hood or how he hides (kept for Arc 2); his mother never asks Rook's business; he is never the stake on the night [D]. I dropped an idea of him misreading the sale at the gate, because his misreadings are not for a beat that should hurt.
+- The thanks owed in Part 3 [Bible, from an accepted line of 9 Dec] is Fen's thanks to Solenne, carried by Rook. It is not placed by any of the three.
+- The gameplay thread's boards are redrawn for B and carry Ladi's four town rulings. Its captions still say "marks over the wall" in two places, held like mine.
