@@ -20,6 +20,7 @@ export interface Carried {
 
 interface Thing {
   id: string;
+  /** "" for a count at the top (Lode Fragments and coin), not a card in a group. */
   group: string;
   name: string;
   pic: string;
@@ -27,6 +28,15 @@ interface Thing {
   does: string;
   where: string;
 }
+
+/** The design thread's drawn pictures (drafts), public/icons/inventory/. */
+const picture = (name: string, cls: string) => {
+  const img = document.createElement("img");
+  img.src = `icons/inventory/${name}.svg`;
+  img.alt = "";
+  img.className = cls;
+  return img;
+};
 
 const where = (bits: string[]) => (bits.length > 1 ? `${bits.slice(0, -1).join(", ")} and ${bits.at(-1)}` : bits[0] ?? "");
 
@@ -36,11 +46,12 @@ export function carried(k: Carried): Thing[] {
   const piles = TRAIL.filter((f) => f.kind === "fragments" && has(f.id)).length;
   const glass = TRAIL.filter((f) => f.kind === "glass" && has(f.id)).map((f) => (f.id === "glass-camp" ? "at the old camp" : "behind the broken door"));
   const out: Thing[] = [];
-  if (k.coin.length) out.push({ id: "coin", group: "Coin", name: "Coin", pic: "🪙", n: k.coin.length, does: "Spare coin someone dropped.", where: "Found on the floor past the dead ends, at the border." });
-  if (piles) out.push({ id: "fragments", group: "Upgrades", name: "Lode Fragments", pic: "🪨", n: piles * k.perPile, does: "Pieces of lode, broken off the wrecks.", where: "Found in the lee of the wrecks, on the road out." });
-  if (glass.length) out.push({ id: "glass", group: "Upgrades", name: "Glass piece", pic: "🔷", n: glass.length, does: "Three make a pane.", where: `Found ${where(glass)}.` });
-  if (has("keepsake")) out.push({ id: "tool", group: "Quest items", name: "Trimming tool", pic: "✂️", n: 1, does: "Belongs to someone who trims lamps the way they do at home.", where: "Found where the ladder stops, on the milestone wreck." });
-  if (has("ribbon")) out.push({ id: "ribbon", group: "For Lumi", name: "Luck ribbon", pic: "🎀", n: 1, does: "The kind children tie on the statue for test day.", where: "Found caught on a wreck, on the road out." });
+  // Lode Fragments are for multiplayer (Ladi), and with the coin they are counts at the top, as in the mockup.
+  if (piles) out.push({ id: "fragments", group: "", name: "Lode Fragments", pic: "lode", n: piles * k.perPile, does: "Pieces of lode, broken off the wrecks.", where: "Found in the lee of the wrecks, on the road out." });
+  if (k.coin.length) out.push({ id: "coin", group: "", name: "Coin", pic: "brass", n: k.coin.length, does: "Spare coin someone dropped.", where: "Found on the floor past the dead ends, at the border." });
+  if (glass.length) out.push({ id: "glass", group: "Upgrades", name: "Glass piece", pic: "glass", n: glass.length, does: "A piece of smoked glass.", where: `Found ${where(glass)}.` });
+  if (has("keepsake")) out.push({ id: "tool", group: "Quest items", name: "Trimming tool", pic: "tool", n: 1, does: "Belongs to someone who trims lamps the way they do at home.", where: "Found where the ladder stops, on the milestone wreck." });
+  if (has("ribbon")) out.push({ id: "ribbon", group: "For Lumi", name: "Luck ribbon", pic: "ribbon", n: 1, does: "The kind children tie on the statue for test day.", where: "Found caught on a wreck, on the road out." });
   return out;
 }
 
@@ -88,9 +99,10 @@ export function toggleInventory(read: () => Carried) {
 function render() {
   if (!el || !getCarried) return;
   const things = carried(getCarried());
-  const groups = [...new Set(things.map((t) => t.group))];
+  const counts = things.filter((t) => !t.group);
+  const groups = [...new Set(things.flatMap((t) => (t.group ? [t.group] : [])))];
   if (tab !== "Everything" && !groups.includes(tab)) tab = "Everything";
-  const shown = things.filter((t) => tab === "Everything" || t.group === tab);
+  const shown = [...things.filter((t) => t.group && (tab === "Everything" || t.group === tab)), ...counts];
   if (!shown.some((t) => t.id === sel)) sel = shown[0]?.id ?? "";
   const pick = things.find((t) => t.id === sel);
   const head = document.createElement("header");
@@ -102,7 +114,22 @@ function render() {
   x.setAttribute("aria-label", "Close");
   x.textContent = "✕";
   x.onclick = closeInventory;
-  head.append(h, x);
+  const tops = document.createElement("div");
+  tops.className = "inv-counts";
+  for (const t of counts) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "inv-count";
+    b.setAttribute("aria-pressed", String(t.id === sel));
+    const n = document.createElement("b");
+    n.textContent = String(t.n);
+    const nm = document.createElement("span");
+    nm.textContent = t.name;
+    b.append(picture(t.pic, "inv-count-pic"), n, nm);
+    b.onclick = () => ((sel = t.id), render());
+    tops.append(b);
+  }
+  head.append(h, tops, x);
   const body = document.createElement("div");
   body.className = "inv-body";
   const tabs = document.createElement("nav");
@@ -130,9 +157,7 @@ function render() {
       b.type = "button";
       b.className = "inv-thing";
       b.setAttribute("aria-pressed", String(t.id === sel));
-      const pic = document.createElement("span");
-      pic.className = "inv-pic";
-      pic.textContent = t.pic;
+      const pic = picture(t.pic, "inv-pic");
       const nm = document.createElement("span");
       nm.className = "inv-name";
       nm.textContent = t.name;
@@ -152,9 +177,7 @@ function render() {
   const side = document.createElement("aside");
   side.className = "inv-detail";
   if (pick) {
-    const pic = document.createElement("span");
-    pic.className = "inv-big";
-    pic.textContent = pick.pic;
+    const pic = picture(pick.pic, "inv-big");
     const nm = document.createElement("h2");
     nm.textContent = pick.n > 1 ? `${pick.name} (${pick.n})` : pick.name;
     const does = document.createElement("p");

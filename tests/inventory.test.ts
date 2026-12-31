@@ -11,11 +11,14 @@ describe("story mode's inventory (a rough)", () => {
     const sights = TRAIL.filter((f) => f.sight).map((f) => f.id);
     expect(carried({ trail: sights, coin: [], perPile: 3 })).toEqual([]);
     const all = carried({ trail: TRAIL.map((f) => f.id), coin: ["A4", "C8"], perPile: 3 });
-    expect(all.map((t) => t.name)).toEqual(["Coin", "Lode Fragments", "Glass piece", "Trimming tool", "Luck ribbon"]);
+    expect(all.map((t) => t.name)).toEqual(["Lode Fragments", "Coin", "Glass piece", "Trimming tool", "Luck ribbon"]);
     const piles = TRAIL.filter((f) => f.kind === "fragments").length;
     expect(all.find((t) => t.id === "fragments")!.n).toBe(piles * 3);
     expect(all.find((t) => t.id === "coin")!.n).toBe(2);
     for (const t of all) expect(t.does.length && t.where.length).toBeTruthy();
+    // Lode Fragments and coin are counts at the top, not cards in a group.
+    expect(all.filter((t) => !t.group).map((t) => t.id)).toEqual(["fragments", "coin"]);
+    expect(all.find((t) => t.id === "glass")!.does).toBe("A piece of smoked glass.");
     expect(all.some((t) => /light|lamp\b|wisp/i.test(t.name))).toBe(false);
   });
 
