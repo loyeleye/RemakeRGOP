@@ -104,6 +104,9 @@ export class CrossingRoom {
   private lantern = false;
   /** The gameplay thread's +0.1 a meal (the testing panel's "meals"), off by default. */
   meals = false;
+  /** The meal step and cap in use (the engine's by default; the tests try others). */
+  perMeal: number = O.perMeal;
+  mealCap: number = O.mealCap;
   private warmth = 1;
   private sleeping = new Map<number, Pt>();
   private flights = new Map<number, { x: number; y: number; dx: number; dy: number; left: number }>();
@@ -453,7 +456,9 @@ export class CrossingRoom {
 
   /** A pace, with what its meals add while `meals` is on. */
   private sp(o: Offspring, base: number) {
-    return base + (this.meals ? O.perMeal * o.meals : 0);
+    if (!this.meals) return base;
+    const v = base + this.perMeal * o.meals;
+    return this.mealCap > 0 ? Math.min(this.mealCap, Math.max(base, v)) : v;
   }
 
   private walk(o: Offspring, to: XY, speed: number, stopAt: number) {

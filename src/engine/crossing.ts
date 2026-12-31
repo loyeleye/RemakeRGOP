@@ -63,6 +63,8 @@ export const CROSSING = {
      * "+0.1 a meal"]. Behind a flag, off by default: the testing panel's "meals" turns it on.
      */
     perMeal: 0.1,
+    /** With `meals` on, no pace goes past this [the gameplay thread's test, 31 Dec: 0.95, a man carrying a light but not one with empty hands]. 0: no cap. */
+    mealCap: 0,
     reach: 1.2,
     lose: 3,
     turn: 3,

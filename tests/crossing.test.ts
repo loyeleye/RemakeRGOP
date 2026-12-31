@@ -119,6 +119,10 @@ describe("the crossing at night (rough)", () => {
     expect(r.meals).toBe(true);
     q.off[0]!.meals = 3;
     expect(q.sp(q.off[0]!, CROSSING.offspring.hunt)).toBeCloseTo(CROSSING.offspring.hunt + 0.3);
+    // The capped step the gameplay thread tried: +0.05 a meal, never past 0.95.
+    Object.assign(r, { perMeal: 0.05, mealCap: 0.95 });
+    q.off[0]!.meals = 20;
+    expect(q.sp(q.off[0]!, CROSSING.offspring.hunt)).toBe(0.95);
   });
 
   it("feeding alone doesn't win it", () => {
