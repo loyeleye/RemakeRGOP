@@ -121,6 +121,6 @@ A handful, to hear the voices. None is approved.
 - Settled 4:12 PM: the lens [L]. It gathers and never feeds. It holds no light of its own, so the offspring follow its glow to the house and come for the rows, brightest first [G].
 - Settled 4:12 PM [L]: the hidden one takes the house's side, Maren lets him pass on the stair, and the child rings the bell on seeing two gaps in the rows. Ladi's yes was to the coordinator's one-line wording of each.
 - Where in the three fights he shuts the lens, and what the three who serve the roof room do then.
-- Why people and not a fire.
+- Settled 4:14 PM [L, gameplay thread]: "Why it uses people: Because fire is harder to maintain". The player has already seen it: the beacon in the town is burning low because nobody will go near enough to feed it [G/D]. My own suggestion (the bright are a danger wherever they live, so the house gathers the danger) was sent a few seconds earlier and is not ruled.
 - Why offspring go to the hall before the lift. The gameplay thread's reading, for Ladi: the lift's light points up and falls on no ground, and the hall's glow is thrown onto the streets.
 - Names. Nobody in the house is named yet.

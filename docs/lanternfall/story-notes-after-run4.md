@@ -4796,3 +4796,8 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - So all four are [L] as worded above. Ladi's yes is to those one-line wordings, not to every detail in my beats.
 - Still [D] around them: the lens's lever and that he leaves it open on the roof; that the lens holds no light, so the offspring come for the rows [G]; that Maren is the west keeper who walked to the shutters twice [G suggestion]; that he tells the newest; the great bell's rope at the head of the hall [G]; eleven years and two gone up.
 - Still open: why the house uses people and not a fire; where in the three fights he shuts the lens, and what the three who serve the roof room do then; names.
+
+## 30 Dec 2026, 4:14 PM PT: why the house uses people [L, gameplay thread]
+- **Ladi:** "Why it uses people: Because fire is harder to maintain".
+- It fits what the player has seen: the beacon in the town, the one required quest, is burning low because the feeding crews will not go near it [G/D, run cards]. A fire has to be fed and tended; the ranked shine every night for nothing.
+- My own suggestion, sent to Ladi a few seconds before this arrived and not ruled: the bright are a danger wherever they live (Ladi, 29 Dec: they "know that they are they're a danger to their families, so they agree to the ranking system"), so the house gathers that danger into one known place. It can stand beside Ladi's reason as what the ranked believe; it does not replace it.
