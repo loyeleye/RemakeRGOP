@@ -37,6 +37,7 @@ import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
 import { BORDER, BORDER_ROWS } from "./border.js";
 import { MILESTONE_TILES, ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
+import { BEACON, BEACON_ROWS } from "./beacon.js";
 import { HOUSE, houseRows } from "./house.js";
 import { CROSSING, CROSSING_ROWS } from "./crossing.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
@@ -3222,6 +3223,7 @@ export function storyShrines(): Shrine[] {
   rankingHouse(),
   // Part 3, the night's third fight: the crossing, one long street (see crossing.ts).
   crossingStreet(),
+  beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
   // Part 2, run 6: the second wayside fire, in a ruined culvert off the road (see wayside.ts).
@@ -3305,6 +3307,16 @@ function crossingStreet(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[CROSSING_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(CROSSING.start[0], CROSSING.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's beacon quest (engine/beacon.ts): the unlit road east from the city's edge into the gathering round the beacon. No brazier. */
+function beaconQuest(): Shrine {
+  const def: ShrineDef = { id: BEACON.shrine, name: BEACON.title, blurb: "An unlit road of dead lamp posts out to the beacon, and the gathering round its fire.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: BEACON_ROWS };
+  const sh = finish({ ...def, story: true }, BEACON_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[BEACON_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(BEACON.start[0], BEACON.start[1]);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 

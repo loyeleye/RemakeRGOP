@@ -403,7 +403,9 @@ export interface StoryView {
    */
   /** Part 3, the night's third fight: the crossing (server/crossing.ts; a rough). */
   crossing?: import("../server/crossing.js").CrossingView;
-  house?: { step: import("../server/house.js").HouseStep; /** No name tag over these (the ranked, a crowd). */ untagged: number[]; gauge?: { needle: number; low: number; top: number; call?: true }; shutters: { x: number; y: number; open: boolean; axis: "x" | "y" }[]; doors: { x: number; y: number; open: boolean }[]; /** The keepers' lit lamps (where he is seen). */ lamps: { x: number; y: number }[]; stored: number; out: number; met: string[]; caught?: true; bell?: number; end?: { at: number; done?: true } };
+  house?: { step: import("../server/house.js").HouseStep; /** No name tag over these (the ranked, a crowd). */ untagged: number[]; gauge?: { needle: number; low: number; top: number; call?: true }; shutters: { x: number; y: number; open: boolean; axis: "x" | "y" }[]; doors: { x: number; y: number; open: boolean }[]; /** The keepers' lit lamps (where he is seen). */ lamps: { x: number; y: number }[]; stored: number; out: number; met: string[]; caught?: true; bell?: number; end?: { at: number; done?: true };
+    /** The night (server/house-night.ts): the fight's part, the marks over the outer lamps (0 to 1), the lens shut, the lever held (0 to 1), the lights asleep in the hall (wisp ids: drawn low), his lantern (the page's shard button), seconds the two are away (D), his followers (E), tries, and why the last was lost while it fades. */
+    night?: { part: import("../server/house-night.js").NightPart; marks: number; lensShut?: true; lever?: number; asleep: number[]; shard: { shown: boolean }; away?: number; follow?: { of: number; through: number }; tries: number; lost?: import("../server/house-night.js").NightLoss } };
   roadwalk?: { shard: { shown: boolean; /** The tick an offspring drank its light (R.herd): empty for the rest of the stretch. */ sapped?: number }; /** The trail's finds (ROADWALK.trail, TRAIL ids): lit now (shown), taken (kept on the device too), and the sights he has seen lit. */ trail?: { lit: string[]; found: string[]; seen: string[] }; /** The easter egg (R.egg): the shard's charge, the water frozen and the hedges standing (board tiles), the frosted and ember lights (wisp ids), the old brazier lit. */ egg?: { charge?: { elem: "frost" | "fire"; uses: number }; rime: [number, number][]; hedges: [number, number][]; frosted: number[]; ember: number[]; lit?: true; /** The round at the old brazier: lights banked, the bar to beat, seconds left, how it ended. */ round?: { score: number; bar: number; left: number; end?: "pass" | "fail" }; /** Lights in the fire for the fight. */ fire?: number; /** The fight (server/roadwalk-fight.ts): the two bodies, their bars, and how it ended. */ fight?: import("../server/roadwalk-fight.js").FightView; /** The carved stone on the ground (after the win, once she has pointed it out), and that he has it. */ prize?: { x: number; y: number }; found?: true }; /** The attention meter, 0 to 1 (absent when the meter is off). */ attention?: number; /** His warmth, 0 to 1: the dark is cold. */ warmth?: number; /** The tick the cold's hint was given (once a play). */ coldHint?: number; /** The rescue at no warmth, while it plays: `film`, the film up in place of the in-engine scene (engine/film.ts), while the room waits for it. */ rescue?: { film: FilmId | null }; site: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; done?: true } };
   /**
    * Part 2's border run (server/border.ts; sent beside `run1` and `dusk`): each post down the road (board tiles: where
@@ -418,6 +420,23 @@ export interface StoryView {
   border?: { walk?: true; lamps: { x: number; y: number; r: number; fed: number; of: number; small?: true }[]; at: number; fork?: true; /** While the choice is his: the open posts. */ open?: number[]; /** Coin on the floor in sight (board tiles), `got` once picked up; and every coin found, by its dead end's post. */ coins: { id: string; x: number; y: number; got?: true }[]; found: string[]; fen: number; spark?: { tick: number; x: number; y: number; post: number; ticks: number }; banks: number; song: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; look?: number; done?: true } };
   /** Part 2, runs 7 to 9: the wreck city (engine/city.ts CityView), beside `run1` and `dusk`. */
   city?: import("./city.js").CityView;
+  /** Part 3's beacon quest (server/beacon.ts): the shard, his warmth, the fire, the ring's path, the road's posts, a loss, and what the night reads once he has left it. */
+  beacon?: {
+    shard: { shown: boolean };
+    warmth: number;
+    fire: { glow: number; level: "low" | "steady" | "high"; of: number; steady: number; high: number; flare?: true };
+    /** `next`: while the fire flares, where the ring (and the line where they notice a light) will be once the flare ends. */
+    ring: { x: number; y: number; r: number; next?: number };
+    post: { x: number; y: number };
+    posts: { x: number; y: number; lit: boolean }[];
+    feeds: number;
+    fed?: true;
+    hint?: number;
+    lost?: "knocked" | "caught" | "out" | "cold";
+    left?: { glow: number; level: "low" | "steady" | "high"; posts: boolean[] };
+    end?: { at: number; done?: true };
+    hungry: { slot: number; state: string; eye?: number; gaze?: true }[];
+  };
   run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean; /** A bedroll's own, fading in light: how far, 0 to 1. */ fade?: number }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; /** The scene on the board (RUN1.end.scene): who faces where, and who has no name tag. */ looks?: { id: number; x: number; y: number }[]; untagged?: number[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
