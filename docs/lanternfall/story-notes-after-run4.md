@@ -5061,7 +5061,7 @@ On a card asking "Choose what Rook tells the newest after he comes down from the
 - This also settles one of my open drafts: he does tell the newest, and only the newest.
 - The other eleven lines of the house by day are still my drafts. In the bible under the ranking house.
 
-## 31 Dec 2026, 12:05 to 12:45 AM PT: the night in lines
+## 31 Dec 2026, 12:00 to 12:10 AM PT: the night in lines
 
 `workflow/a1p3-night-lines-31dec.md`. Twelve lines from the waking to Ash: eleven my drafts [D, none judged by Ladi] and the bible's "I came back for my light. You were next to it." The last scene (the name, the courier, the order) keeps its lines in `workflow/a1p3-lines-v2.md`.
 
@@ -5077,3 +5077,12 @@ On a card asking "Choose what Rook tells the newest after he comes down from the
 - "Get out of the rows" is said twice. In the lit hall nobody moves. In the dark they do.
 
 **Open with Ladi (a card):** where Solenne's line goes on the street and whether she touches his lantern. All three ranking readers said she reads colder with the finger on his lantern. The bible checker and the blind reader both said that leaving her light on his hip, after saying she came back for it, can read as caring.
+
+## 31 Dec 2026, 12:10 AM PT: the gameplay thread's answers on the night's lines [G]
+
+All six of my points are in its two night briefs, marked as mine. Not ruled by Ladi.
+- **The thought in the third fight.** As built, the two never pass a door-light on their way: each drains the door it is at and turns for the next to the west. So "They're only eating what's on the way to the lift." fits the fight. For "lit doors to either side" there are now two or three door-lights down side streets in each quarter, in sight of the main street. The two don't turn aside for those unless he feeds one, since a fed light's flare calls them from far off.
+- **Solenne on the street.** The fight does not need her weak. Her hold is 22 seconds because she chooses to keep her light all but shut: more of it would bring more of the gathering onto that street. Nothing shows on her body. My guard: when the hold ends it has to look like her turning the light down, and never like it giving out.
+- **The lever.** The player's hold begins before the top rank's line and has to outlast it. Letting go while she speaks is how a player backs out. After the three step back he holds about 2 seconds more.
+- **The hood.** The newest is pressed by a nightshade like anyone, so the hood is never seen to help.
+- The build gets these when it next touches the night, and not before Ladi answers the card on the street.
