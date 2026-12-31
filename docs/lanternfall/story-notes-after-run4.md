@@ -5131,3 +5131,16 @@ On a card asking "Choose why Solenne stands where she does in the street fight",
 - The gameplay thread's street fight after Ladi's "She picks her own spot" [G]: no tap; her spot is the mouth of a side street on the south side near the west end, well away from his doorway; her hold starts by itself when the offspring he brings comes within 5 tiles of her; his people cross along the north side behind its back. The choice is now his route, since the ward's cone lies across the straight way to her. She walks to her spot when the fight opens and never comes to fetch the offspring, and she holds each time he brings one.
 - My check of that against her rules: it stands. Two guards: she never signals to him or looks for him while she waits, and each hold plays as her dealing with what is in her own way out.
 - In the bible under Solenne's voice rules. The night has eleven lines, and the street is settled.
+
+## 31 Dec 2026, 1:08 to 1:15 AM PT: a call to Solenne that is not an order
+
+**Ladi, 1:08 AM, in the build thread, as relayed by the gameplay thread (not seen by me):** "I think the caveat or exception to allowing the player to make calls to Solenne is if it isn't portrayed as Rook giving Solenne an order. Do you have any ideas for how we could do that?" Ladi wants ideas and has not picked.
+
+The gameplay thread's four ideas, and my check of each against Ladi's rules of 12:18 AM. Sent to the build thread and the gameplay thread. Nothing here is ruled.
+1. **He shuts the lantern near her spot, and the offspring turns on her light, open a crack.** Passes, with a condition: she is seen to open her light a crack as she takes her place, before he comes. Then it is her trap and he feeds it. It is the exact form of the card Ladi picked, "Rook lures to her".
+2. **Bait names the place: she takes the offspring wherever it stops to eat his light.** Fails. He is choosing for her, she is following his lights around, and it undoes "She picks her own spot".
+3. **Two or three spots on her own clock, and his call is which to bring it to and when.** Passes, and is the richest. Her reason needs no inventing: the order's men are sweeping that street, she has their stolen order on her, and her hold flares the ward, so she shifts to stay clear of the sweep. The hand lamps are the tell.
+4. **The player picks as her, through her eyes.** Not in Arc 1, in my view. The player still places her, and her eyes give away an inside she never shows.
+- My pick: 1 now, or 3 if the build can afford it.
+- On a later arc [my read, not ruled]: Ladi's words were "too early in the story", which I read as later and not never. So the tap stays out of Arc 1, and the first time she goes where he says is new to the player's hands.
+- Ruled out by the gameplay thread already: a tap, a point, a word, opening the shard to fetch her, and offering her light back.
