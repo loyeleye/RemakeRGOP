@@ -959,3 +959,21 @@ describe("the trail on the road (rough)", () => {
     expect(at()).toEqual(home);
   });
 });
+
+describe("Solenne's and the boy's own light (Ladi, 31 Dec)", () => {
+  it("is 3 tiles round each, drawn, and warms him", () => {
+    const r = new RoadWalkRoom({ every: () => () => {} } as never, () => 7);
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    const q = r as unknown as { it: unknown; warmth: number; shard: boolean; put(id: number, at: readonly [number, number]): void; game: { players: { id: number; pos: { x: number; y: number } }[] }; storyView(): { dusk: { pools: { x: number; y: number; r: number }[] } } };
+    q.it = null;
+    expect(ROADWALK.theirLight).toBe(3);
+    for (let i = 0; i < 3; i++) r.onTick();
+    const her = q.game.players.find((p) => p.id === 2)!.pos;
+    expect(r.storyView().dusk!.pools.some((p) => p.x === her.x && p.y === her.y && p.r === 3)).toBe(true);
+    r.bot = () => ({ shard: false });
+    q.put(1, [her.x + 2, her.y]);
+    q.warmth = 0.5;
+    r.onTick();
+    expect(q.warmth).toBeGreaterThan(0.5);
+  });
+});

@@ -410,6 +410,14 @@ export class RoadWalkRoom {
     return this.live().some((w) => Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= R.glow + slack);
   }
 
+  /** Within Solenne's or the boy's own light (R.theirLight): it warms him (Ladi, 31 Dec). */
+  private byTheirLight(p: XY) {
+    return [SOLENNE_ID, FEN_ID].some((id) => {
+      const q = this.player(id).pos;
+      return Math.hypot(p.x - q.x, p.y - q.y) <= R.theirLight;
+    });
+  }
+
   /** How far p is from lit ground, not counting his open shard (that pool goes with him): 0 or less is lit. */
   private darkness(p: XY) {
     let d = Math.min(...this.world().map((q) => Math.hypot(p.x - q.x, p.y - q.y) - q.r));
@@ -468,7 +476,7 @@ export class RoadWalkRoom {
 
   private pools(): { x: number; y: number; r: number }[] {
     const me = this.rook().pos, out = [{ x: MID.x, y: MID.y, r: R.fire }, { x: me.x, y: me.y, r: this.shard ? R.shard.open : R.shard.shut }, ...this.world().slice(1).map((q) => ({ ...q, r: q.r - 0.5 }))];
-    // Solenne and the boy carry a light of their own (Ladi, 31 Dec), so they are always seen.
+    // Solenne and the boy carry a light of their own (Ladi, 31 Dec), so they are always seen, and it warms him.
     for (const id of [SOLENNE_ID, FEN_ID]) {
       const p = this.player(id).pos;
       out.push({ x: p.x, y: p.y, r: R.theirLight });
@@ -1182,7 +1190,7 @@ export class RoadWalkRoom {
   /** The dark is cold: off lit ground his warmth drains, faster for each nightshade on him; on lit ground it comes back. */
   private chill() {
     const C = R.cold, per = TICK_MS / 1000, me = this.rook().pos;
-    const lit = C.shardWarms ? this.inLight(me) : this.darkness(me) <= 0;
+    const lit = (C.shardWarms ? this.inLight(me) : this.darkness(me) <= 0) || this.byTheirLight(me);
     if (lit) return void (this.warmth = Math.min(1, this.warmth + per / C.warm));
     const on = this.shades.filter((s) => s.gone < 0 && s.on).length;
     this.warmth = Math.max(0, this.warmth - per / C.alone - (on * per) / C.perShade);
