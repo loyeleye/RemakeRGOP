@@ -4811,3 +4811,12 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   - Two readings of mine: tonight repeats the night of twenty years ago (a district burned, a child went up anyway), unsaid; and the house is Hesta's reasoning in small, which Rook refuses here and follows at the drain in Arc 2.
   - Replaced: the walk where he carries a child to a door that opens a crack (it showed the better way).
 - Asked Ladi on a card: where the child at the head ends the night.
+
+## 30 Dec 2026, 4:20 PM PT: the gameplay thread's check of the night beats [G], applied
+- Holds: the three pictures, the held lever, her spot, the sweep, the lure to the beacon, the lift.
+- **Nobody can stay shining in the hall [G].** The lens holds no light, so the two inside come for whoever stays. The hall empties two ways: with Rook to the street, or with the main unit's guards to the lift's foot. That takes the child from the rope without a fight and fills the lift with the ones who trusted the house. With the hall empty the two go to the door-lights. This matches the first option on my card to Ladi (the child goes up the lift); the card is still open.
+- **The first fight's clock [G]:** marks over the wall count more on their way. He lays out the store's lights and climbs on the time they buy.
+- **On the street [G, not ruled]:** off the lens, one ranked person is faint, seen only from close by. I rewrote "the brightest things on it".
+- **Pressed by a nightshade, a ranked person shines as taught [G].** That brings the ward and the guards. It replaces the hood coming off. The lesson is what gets them taken.
+- **No helped door is required [G].** The street always has one dark doorway; helped districts take people in beforehand, leaving fewer to guard. Unhelped door-lights start low, not dark.
+- **The door he is sure of [D, my answer]:** the Fixer's row. It is home from Part 2 and needs no quest. Beat 7 ends there.

@@ -19,9 +19,9 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 
 ### 2. First fight: the rows
 - **You see:** two offspring in the hall. The ranked stand where they were taught to stand. The child at the head still has her hand on the bell rope.
-- **What happens:** they won't move on the word of the lowest in the house. The offspring go for the brightest first, which is the head of the hall. Rook has his lantern and the store's lesson lights, and can only buy time. Solenne is not in the hall. She is at the lift's foot with the main unit's men, with her light shut again.
+- **What happens:** they won't move on the word of the lowest in the house. The offspring go for the brightest first, which is the head of the hall. Rook has his lantern and the store's lesson lights, and can only buy time. Marks over the wall count more offspring on their way, which is why he needs the lever. Nobody can hold the hall while he climbs, so he lays out the store's lights first and climbs on the time they buy. Solenne is not in the hall. She is at the lift's foot with the main unit's men, with her light shut again.
 - **It is lost if** one reaches the rows.
-- [G] the fight. [D] where everyone is.
+- [G] the fight and its clock. [D] where everyone is.
 
 ### 3. The lever
 - **You see:** the way up that he learned in peace, with the keepers gone and offspring in the house. Then the roof room, and the three who serve it standing at the frame.
@@ -32,24 +32,24 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 
 ### 4. Out of the hall
 - **You see:** the rows in the dark. For the first time the ranked can see an offspring inside the walls they were holding.
-- **What happens:** that sight moves them, where his word could not. The newest comes first, with the hood back on. Others follow, mostly the low rows. The man by the door is the last out, and shuts the door behind him out of habit. The child at the head will not leave the rope.
-- [G] the two in the hall are pinned with the store's lights while he leads people out. [D] who comes, and why.
+- **What happens:** that sight moves them, where his word could not. The hall empties two ways. Some go with Rook to the street: the newest first, with the hood back on, then mostly the low rows, and the man by the door last, shutting the door behind him out of habit. The rest go with the main unit's guards to the lift's foot. They are the ones who trusted the house, and the child at the head is taken from the rope with them, without a fight. Nobody can stay shining in the hall, because the two inside would come for them. With the hall empty, those two go out to the door-lights.
+- [G] the hall emptying two ways, and the two pinned with the store's lights meanwhile. [D] who goes which way. Where the child ends is on a card with Ladi.
 
 ### 5. Second fight: the street
-- **You see:** a dark street, and the people he brought out, who are the brightest things on it.
-- **What happens:** Solenne is there, all but spent, and for the first time he picks her spot. The main unit's guards sweep the street with hand lamps and take any of the ranked they find. The ones they take ride the lift. The districts he helped in the town open a door: a roof and a shut door, with nobody hidden and nobody taught.
+- **You see:** a dark street, and the people he brought out hidden in one dark doorway. Off the lens each of them is faint, seen only from close by.
+- **What happens:** Solenne is there, all but spent, and for the first time he picks her spot. Shadows press in on the doorway. A ranked person pressed by one does what they were taught and shines, and that brings the ward and the main unit's guards with hand lamps. The ones they take ride the lift. The lesson is what gets them taken. Districts he helped in the town take some of the people in beforehand, so there are fewer in the doorway to guard: a roof and a shut door, with nobody hidden and nobody taught. No helped district is needed, since only the beacon is required.
 - **After:** "I came back for my light. You were next to it." [Bible] She shuts his lantern with one finger and leaves it on his hip.
-- [G] the fight and the sweep. [D] the shelter.
+- [G] the fight, the sweep, the faint glow off the lens, and shining when pressed (which replaces the hood coming off). [D] the shelter.
 
 ### 6. Third fight: the door-lights
 - **You see:** two offspring loose in the streets, eating the safe-lights one by one. A door whose light dies goes dark, and nobody comes out of it.
-- **What happens:** this is his doing, and the game does not soften it. He lures them out through the wall, one at a time, to the beacon he built up, and feeds what lights he can between. In the districts he helped, the lights he sited start full and hold. The ones he never reached are dark.
+- **What happens:** this is his doing, and the game does not soften it. He lures them out through the wall, one at a time, to the beacon he built up, and feeds what lights he can between. In the districts he helped, the lights he sited start full and hold. The ones he never reached start low [G: not dark, because a dead light spreads cold ground and a dead quarter couldn't be walked].
 - [L] he lures them out; the streets are his doing. [G] the fight. [D] the districts.
 
 ### 7. Ash
 - **You see:** the lift rising, lit, over dark streets with a few small points still burning.
 - **Who is on it [D]:** the ones the guards took, and the child from the head of the hall. She rang the bell, held her place and was the brightest in the house, so she has earned the lift, as she was always told she would. She goes up proud.
-- **Then:** he walks the newest to a district that will have them. Solenne walks through and keeps walking. No lines.
+- **Then:** he walks the newest to the one door he is sure of, which is the Fixer's row. It is home from Part 2 and needs no quest. A district he helped can stand in for it. Solenne walks through and keeps walking. No lines.
 - [Bible] the lift rises with those who did not get out. [D] that the child is one of them.
 
 ### 8. The name, the courier, the order
