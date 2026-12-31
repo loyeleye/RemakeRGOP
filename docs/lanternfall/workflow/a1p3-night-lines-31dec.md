@@ -1,6 +1,6 @@
 # Arc 1 Part 3: lines for the night (story thread, 31 Dec 2026, 12:10 AM PT)
 
-Through the line check once. The scene runs from the waking (house beat 11) to Ash (night beat 7) of `a1p3-night-beats-30dec.md`. The last scene, with the name, the courier and the order, already has lines in `a1p3-lines-v2.md` and is not touched here. Every line is [Draft] except the one marked [Bible].
+Through the line check once. The scene runs from the waking (house beat 11) to Ash (night beat 7) of `a1p3-night-beats-30dec.md`. The last scene, with the name, the courier and the order, already has lines in `a1p3-lines-v2.md` and is not touched here. Every line is [Draft] except the one marked [Bible]. The street is open again after Ladi's question of 12:14 AM.
 
 ## Rulings gathered
 - [L] Three fights. The child at the head raises the alarm, after seeing two gaps in the rows. Nobody in the house is a villain.
@@ -46,27 +46,28 @@ She goes with the guards. At the cellar he opens his lantern on the door, and Ma
 
 **Second fight: the street.** A dark street. The people he brought out are in one dark doorway. Solenne comes out of the dark with her light shut. He looks at her.
 9. Solenne: "I came back for my light. You were next to it." [Bible]
-10. Rook: "Hold the far corner of that doorway."
-She takes it, and nothing that comes at that corner gets past her. Shadows press in at the rest. One of the ranked, pressed, does what they were taught and shines. Hand lamps come down the street.
-11. A guard, to the one who shone: "You're bright enough. Come to the lift."
-The street empties. She shuts his lantern with one finger, leaves it on his hip, and goes on up the street. No line. [Draft, and with Ladi as a card: where her line goes, and whether she touches the lantern.]
+She takes her place, and nothing that comes at it gets past her. Shadows press in at the rest. One of the ranked, pressed, does what they were taught and shines. Hand lamps come down the street.
+10. A guard, to the one who shone: "You're bright enough. Come to the lift."
+The street empties. She goes on up it.
+- **Open, 31 Dec 12:14 AM.** I had Rook say "Hold the far corner of that doorway." and Solenne take it in silence. Ladi: "Who is he? Rook gives Solenne orders? How does that make sense?" The line is cut. The fight is "His call", which Ladi picked on a card on 2 Dec, and its run card has him pick her spot, so what is missing is a reason she stands there that is not obedience. My suggestion to Ladi: she holds wherever her light is, which is in his lantern. The gameplay thread is asked what the fight can carry.
+- **Also open.** Whether she shuts his lantern with one finger after the fight. The three ranking readers said she reads colder with it. The bible checker and the blind reader said leaving her light on his hip can read as caring. The card that asked this is withdrawn, because every option on it had the order in it.
 
 **Third fight: the door-lights.** Two offspring loose in the streets. One finishes a door's lamp and, with lit doors to either side of it, goes straight on.
-12. Rook (thought): "They're only eating what's on the way to the lift."
+11. Rook (thought): "They're only eating what's on the way to the lift."
 He lures them out past the outer lamps to the beacon he built up by hand. No more lines.
 
 **Ash.** The lift rising, lit, over dark streets with a few small points still burning. The child is on it. He brings the newest and the man by the door to the Fixer's row. Solenne walks through and keeps walking. No lines.
 
 ## The scene check
-Twelve lines: eleven drafts and one from the bible.
+Eleven lines: ten drafts and one from the bible.
 - **Kicker:** line 9, which is the bible's. No other.
 - **One sentence joined by "and":** none now.
-- **An order, then what the speaker will do:** line 6. **Two clipped sentences, the second an order:** line 11.
+- **An order, then what the speaker will do:** line 6. **Two clipped sentences, the second an order:** line 10.
 - **A taught rule, said flat:** lines 1 and 3, both the child's, with Rook between. It is her sheet.
 - **The same line twice:** lines 2 and 7, on purpose. The first time nobody moves and the second time they do.
 - **Sayings, lists of three, negated tails, "so" that answers itself:** none.
-- **Comebacks:** line 3 answers line 2. Line 10 answers line 9 by ignoring it. Two.
-- **How the exchanges end:** on the rope pulled, on nobody moving, on the three shining, on the rows moving, on the child going with the guards, on Solenne taking the corner, on her going up the street.
+- **Comebacks:** line 3 answers line 2. One.
+- **How the exchanges end:** on the rope pulled, on nobody moving, on the three shining, on the rows moving, on the child going with the guards, on Solenne taking her place, on her going up the street.
 - **Words used more than twice:** "rows", three times, two of them the repeated order. "The lift" twice, "doors" once and "doorway" once.
 - **Lines over twelve words:** line 5.
 - **Exclamation marks:** one, Rook's, in line 2.
@@ -95,6 +96,5 @@ Two rounds of fixes are done, which is where the method stops.
 
 ## Nearest a limit, and weakest
 - Line 4 is there so the player knows to climb. It is the nearest thing to a hint, and the gameplay thread may want it worded for play.
-- Line 10 is the first time he gives her an order, straight after she has dismissed him.
 - Line 8 depends on the player remembering that the brightest earn the lift.
-- Line 12 has to tell the player where the last fight is lost without saying what the house is for.
+- Line 11 has to tell the player where the last fight is lost without saying what the house is for.

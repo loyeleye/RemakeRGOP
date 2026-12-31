@@ -5086,3 +5086,15 @@ All six of my points are in its two night briefs, marked as mine. Not ruled by L
 - **The lever.** The player's hold begins before the top rank's line and has to outlast it. Letting go while she speaks is how a player backs out. After the three step back he holds about 2 seconds more.
 - **The hood.** The newest is pressed by a nightshade like anyone, so the hood is never seen to help.
 - The build gets these when it next touches the night, and not before Ladi answers the card on the street.
+
+## 31 Dec 2026, 12:14 AM PT: Rook gives Solenne no order
+
+**Ladi, on my card and my line for the street fight [L]:** "Who is he? Rook gives Solenne orders? How does that make sense?"
+
+- My mistakes. The card said "He" without naming Rook. And I had Rook say "Hold the far corner of that doorway." with Solenne taking the corner in silence. A cold reader had already called that deferential, and I kept it.
+- Where it came from. The 2 Dec outline: "Run 5, His call, is for: desperation, and his first time leading her. She is spent; he picks her spot." "His call" was one of three fights Ladi picked on a card on 2 Dec, and its run card has "He picks her spot, now, under pressure; she goes." The "spent" went when I applied Ladi's 5 Dec ruling that she never shows a limit, and I left the order standing with nothing under it.
+- Done: the card is withdrawn, since every option had the order in it. The line is cut from `workflow/a1p3-night-lines-31dec.md` (eleven lines now) and from the page. The bible has the guard under Solenne's voice rules.
+- My suggestion to Ladi [D]: nobody orders anybody. She came back for her light, which is in his lantern, so she holds wherever the lantern is. The player still decides where she fights, by where Rook stands, and "I came back for my light. You were next to it." becomes literally true.
+- Asked of the gameplay thread: what the fight can carry out of (a) she holds wherever her light is, (b) the tap reads as him showing the shard at a place and she goes where it shows, (c) she picks her own spot and "his call" is only when the lure is sprung.
+- Still open as well: whether she shuts his lantern with one finger after the fight.
+- A lesson for me: when a ruling removes the reason for a beat, check what else stood on that reason.
