@@ -1,4 +1,4 @@
-// The run 6 rework behind `?r6=pull` (RUN6.pull), off by default. The gameplay thread's six stand-ins, written before any
+// Run 6's fight (RUN6.pull; Ladi made it the default on 31 Dec, replacing the old fight). The gameplay thread's six stand-ins, written before any
 // numbers were reported (31 Dec): a careful player, one who strikes only at the fire, one who never banks, one who circles
 // with the shard open, a greedy one, and one who does nothing after her line.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -132,8 +132,8 @@ function play(kind: Kind, seed: number) {
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 const sec = (t: number) => Math.round((t * 600) / 1000);
 
-describe("run 6, the rework behind ?r6=pull", () => {
-  const was = { line: RUN5.lineSec, camps: CAMPS.on };
+describe("run 6, the fight (the rework)", () => {
+  const was = { camps: CAMPS.on, on: RUN6.pull.on };
   beforeAll(() => {
     RUN6.pull.on = 1;
     if (process.env.R6TURN) RUN6.pull.turn = Number(process.env.R6TURN);
@@ -143,7 +143,7 @@ describe("run 6, the rework behind ?r6=pull", () => {
     (CAMPS as { on: number }).on = 0;
   });
   afterAll(() => {
-    RUN6.pull.on = 0;
+    RUN6.pull.on = was.on;
     (CAMPS as { on: number }).on = was.camps;
   });
 

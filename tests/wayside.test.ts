@@ -11,6 +11,8 @@ const LINE_SEC = RUN5.lineSec;
 RUN5.lineSec = 0;
 // The camps after each run have their own tests; everywhere else the run is done when its ending is.
 (CAMPS as { on: number }).on = 0;
+// Run 6's old fight, which these tests were written for; the fight Ladi made the default (RUN6.pull) has tests/run6-pull.test.ts.
+RUN6.pull.on = 0;
 
 /** A run 5 room with the shard open, as these tests were written (the first round now starts covered, which has its own test: `covered`). */
 function room(seed: number, covered = false) {

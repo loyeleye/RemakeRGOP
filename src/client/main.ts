@@ -1291,8 +1291,6 @@ function waysideRoom(run: 5 | 6) {
   const q = new URLSearchParams(location.search);
   // ?leap=0: run 6's leap off for this session (Ladi, to record the circling juke).
   if (run === 6 && q.get("leap") === "0") RUN6.leap.on = 0;
-  // The run 6 rework, off by default (RUN6.pull): `?r6=pull`.
-  if (run === 6 && q.get("r6") === "pull") RUN6.pull.on = 1;
   // Every wayside run is recorded (seeds, dials, every command, a frame a tick; the debug page's "Save recording");
   // ?rec=1 also puts a "Save recording" button on screen, and saves it once when the run ends.
   r.record();
