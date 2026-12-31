@@ -15,6 +15,8 @@ export interface StreetPlan {
   relure: boolean;
   /** Lead it the straight way to her, through the ward's cone, lantern open (to show what that costs). */
   straight?: boolean;
+  /** Which of her places he brings it to (0 A, 1 B, 2 C); she walks there once it is committed. Default A. */
+  place?: number;
 }
 
 const WARD = { x: S.ward.at[0], y: S.ward.at[1] };
@@ -22,6 +24,8 @@ const WARD = { x: S.ward.at[0], y: S.ward.at[1] };
 /** Where he waits during a hold to bring it back after (out of the ward's cone, off its path). */
 const WAIT = { x: 16, y: 9 };
 const ROUND = [{ x: WARD.x + 3, y: S.house.y1 + 2 }, { x: WARD.x - 3, y: S.house.y1 + 2 }];
+/** On from the way round to each of her places, wide of the others (A and C by the west, where B's reach isn't). */
+const ON: XY[][] = [[{ x: 10, y: 7 }], [], [{ x: 10, y: 7 }, { x: 10, y: 18 }]];
 
 /**
  * A careful player. Park (if asked): wake the gutter light nearest the doorway and pull it into the doorway. Then lure: walk up
@@ -34,7 +38,7 @@ export function streetStandIn(plan: StreetPlan): (v: StreetBotView) => StreetAct
   return (v) => {
     if (v.lost || v.end) return null;
     if (v.losses.length !== tries) (tries = v.losses.length), (parked = false), (leg = 0), (away = false);
-    const me = v.rook, o = v.off, spot = v.solenne.spot;
+    const me = v.rook, o = v.off, spot = v.solenne.places[plan.place ?? 0]!, route = [...ROUND, ...ON[plan.place ?? 0]!];
     const dOff = dist(o, me);
     const leading = o.state === "hunt";
     const crossing = v.people.some((p) => p.state === "walk" || p.state === "in");
@@ -49,10 +53,10 @@ export function streetStandIn(plan: StreetPlan): (v: StreetBotView) => StreetAct
         // After a hold: first a few tiles off, east of her, so she can hold it again.
         goal = { x: spot.x + 14, y: spot.y - 8 };
         if (gapToHer > S.solenne.reach + S.solenne.rearm + 1) away = true;
-      } else if (!plan.straight && me.x > WARD.x - 3 && leg < ROUND.length) {
-        goal = ROUND[leg]!;
+      } else if (!plan.straight && !v.solenne.held && leg < route.length) {
+        goal = route[leg]!;
         if (dist(me, goal) < 1.5) leg++;
-      } else goal = { x: spot.x, y: spot.y - 1 };
+      } else goal = { x: spot.x, y: Math.min(spot.y, S.h - 4) - 1 };
       if (dOff < 6) return { to: step(me, o, goal), lantern: true };
       return { to: me, lantern: true };
     }
@@ -77,10 +81,21 @@ export function streetStandIn(plan: StreetPlan): (v: StreetBotView) => StreetAct
         }
       }
     }
-    // 2. Lure it to her (or, after a hold, back to her while people are still crossing).
+    // 2. Its eye on one of them: his lantern is the answer. Open it within its lure, and lead it off.
+    if (o.state === "turn" || o.state === "rush") {
+      if (dOff <= O.lure - 0.5 && dOff >= 4.8 && !inWard(me)) return (leg = me.x > WARD.x - 3 ? 0 : ROUND.length), (away = true), { to: me, lantern: true };
+      return { to: step(me, o, tile(o)), lantern: false };
+    }
+    // 3. Lure it to her (or, after a hold, back to her while people are still crossing).
     if (v.solenne.held && (!plan.relure || !crossing)) return { to: me, lantern: false };
-    if (dOff <= O.lure - 0.5 && dOff >= 4.8 && !inWard(me)) return (leg = me.x > WARD.x - 3 ? 0 : ROUND.length), { to: me, lantern: true };
-    return { to: tile(o), lantern: false };
+    // Come at it from the side he will lead it to (the next point on the way), so he never has to pass it.
+    const first = plan.straight ? ROUND.length : ROUND.findIndex((p) => p.x < o.x - 2);
+    const wl = first < 0 ? ROUND.length : first;
+    const wp = wl < ROUND.length ? ROUND[wl]! : { x: spot.x, y: Math.min(spot.y, S.h - 4) - 1 };
+    const du = dist(wp, o) || 1, u = { x: (wp.x - o.x) / du, y: (wp.y - o.y) / du };
+    const ahead = (me.x - o.x) * u.x + (me.y - o.y) * u.y > 3;
+    if (dOff <= O.lure - 0.5 && dOff >= 4.8 && !inWard(me) && ahead) return (leg = wl), { to: me, lantern: true };
+    return { to: step(me, o, tile({ x: o.x + u.x * 6, y: o.y + u.y * 6 })), lantern: false };
   };
 }
 

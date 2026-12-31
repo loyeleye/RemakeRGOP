@@ -43,21 +43,113 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().people).toHaveLength(4);
   });
 
-  it("her spot is her own: a side street's mouth on the south side, near the west end, 20 or more from the doorway, out of the ward's cone; she walks there and stays", () => {
-    const [sx, sy] = S.solenne.spot;
-    expect(STREET_NIGHT_ROWS[sy]![sx]).toBe(".");
-    expect(STREET_NIGHT_ROWS[sy + 1]![sx]).toBe(".");
-    expect(sy).toBeGreaterThanOrEqual(S.h - 3);
-    expect(Math.hypot(sx - (S.doorway.x + (S.doorway.w - 1) / 2), sy - (S.h - 2.5))).toBeGreaterThanOrEqual(20);
-    expect(inWard({ x: sx, y: sy })).toBe(false);
+  it("her three places are her own: out of the ward's cone, none near the doorway; she walks her side once, a moment at each, and waits at the last", () => {
+    const door = { x: S.doorway.x + (S.doorway.w - 1) / 2, y: S.h - 2.5 };
+    for (const [x, y] of S.solenne.places) {
+      expect(STREET_NIGHT_ROWS[y]![x], `${x},${y}`).toBe(".");
+      expect(inWard({ x, y }), `${x},${y}`).toBe(false);
+      expect(Math.hypot(x - door.x, y - door.y), `${x},${y}`).toBeGreaterThanOrEqual(12);
+    }
+    // B lies beside his people's lane, near its middle (6 to 7 tiles off it).
+    const [bx, by] = S.solenne.places[1]!, [ax, ay] = S.people.to, dx = ax - door.x, dy = ay - door.y, L = Math.hypot(dx, dy);
+    const off = Math.abs((dx * (by - door.y) - dy * (bx - door.x)) / L), along = ((bx - door.x) * dx + (by - door.y) * dy) / L / L;
+    expect(off).toBeGreaterThan(5);
+    expect(off).toBeLessThan(7.5);
+    expect(along).toBeGreaterThan(0.35);
+    expect(along).toBeLessThan(0.65);
     const r = room();
     r.bot = () => ({ to: { x: 44, y: 10 }, lantern: false });
-    for (let i = 0; i < 60; i++) r.onTick();
-    expect(r.botView().solenne).toMatchObject({ x: sx, y: sy, spot: { x: sx, y: sy } });
+    const seen: number[] = [];
+    for (let i = 0; i < 120 && r.times.waits === undefined; i++) {
+      r.onTick();
+      const s = r.botView().solenne;
+      if (s.x === s.spot.x && s.y === s.spot.y && seen[seen.length - 1] !== s.at) seen.push(s.at);
+    }
+    expect(seen).toEqual(S.solenne.tour);
+    const last = S.solenne.tour[S.solenne.tour.length - 1]!, [px, py] = S.solenne.places[last]!;
+    expect(r.botView().solenne).toMatchObject({ x: px, y: py, at: last, waiting: true });
+    expect(r.storyView().streetNight!.solenne.places).toHaveLength(3);
   });
 
-  it("the ward's cone lies across the straight way from the doorway to her, and his open lantern in it flares it and costs a person", () => {
-    const [sx, sy] = S.solenne.spot, d = { x: S.doorway.x + 1.5, y: S.h - 4 };
+  it("she moves only once it has committed to one of her places, and gets there before it is within her reach", () => {
+    const r = room();
+    const q = r as unknown as { off: { x: number; y: number; state: string }; game: { players: { pos: { x: number; y: number }; prev: { x: number; y: number } }[] } };
+    const last = S.solenne.tour[S.solenne.tour.length - 1]!;
+    r.bot = () => ({ to: { x: 44, y: 10 }, lantern: false });
+    for (let i = 0; i < 80; i++) r.onTick();
+    expect(r.botView().solenne).toMatchObject({ waiting: true, at: last });
+    // He walks to A with his lantern open, and it isn't following: she stays.
+    const [ax, ay] = S.solenne.places[0]!;
+    q.game.players[0]!.pos = q.game.players[0]!.prev = { x: ax + 1, y: ay - 2 };
+    r.bot = () => ({ lantern: true });
+    r.onTick();
+    expect(r.botView().solenne.at).toBe(last);
+    // He has brought it there, hunting him: she walks to A, and is there before it is within her reach.
+    Object.assign(q.off, { x: ax + 10, y: ay - 5, state: "hunt" });
+    r.onTick();
+    expect(r.botView().solenne.at).toBe(0);
+    expect(r.times.moves).toBeDefined();
+  });
+
+  it("the one its eye falls on stops where they stand, and it comes at its hunting pace, lost before it touches them", () => {
+    const r = room();
+    const q = r as unknown as { off: { x: number; y: number; state: string; target: number; until: number; eye: number }; people: { x: number; y: number; state: string }[]; game: { tick: number } };
+    r.bot = () => ({ to: { x: 44, y: 5 }, lantern: false });
+    for (let i = 0; i < 3; i++) r.onTick();
+    const p = q.people[0]!;
+    p.state = "walk";
+    (p.x = 26), (p.y = 14);
+    Object.assign(q.off, { x: 30, y: 9, state: "turn", target: 0, eye: 0, until: q.game.tick + S.offspring.turn });
+    const at = { x: p.x, y: p.y };
+    let reached = -1, last = { x: q.off.x, y: q.off.y }, fastest = 0;
+    for (let i = 0; i < 40 && reached < 0; i++) {
+      r.onTick();
+      if (r.botView().lost) reached = i;
+      else {
+        expect(r.storyView().streetNight!.people[0]!.still).toBe(true);
+        fastest = Math.max(fastest, Math.hypot(q.off.x - last.x, q.off.y - last.y));
+        last = { x: q.off.x, y: q.off.y };
+      }
+    }
+    expect({ x: p.x, y: p.y }).toEqual(at);
+    expect(r.botView().lost).toBe("reached");
+    expect(fastest).toBeLessThanOrEqual(S.offspring.hunt + 0.01);
+    // Never touched: its edge is still `reach` off.
+    expect(Math.hypot(p.x - q.off.x, p.y - q.off.y) - S.offspring.size / 2).toBeGreaterThan(S.offspring.reach - 0.05);
+  });
+
+  it("his lantern outranks a person: open near it, it turns on him and the person walks on", () => {
+    const r = room();
+    const q = r as unknown as { off: { x: number; y: number; state: string; target: number; until: number; eye: number }; people: { x: number; y: number; state: string }[]; game: { tick: number; players: { pos: { x: number; y: number }; prev: { x: number; y: number } }[] } };
+    r.bot = () => ({ lantern: false });
+    for (let i = 0; i < 3; i++) r.onTick();
+    const p = q.people[0]!;
+    (p.state = "walk"), (p.x = 26), (p.y = 14);
+    Object.assign(q.off, { x: 30, y: 9, state: "turn", target: 0, eye: 0, until: q.game.tick + S.offspring.turn });
+    q.game.players[0]!.pos = q.game.players[0]!.prev = { x: 35, y: 8 };
+    r.bot = () => ({ lantern: true });
+    r.onTick();
+    expect(q.off.state).toBe("hunt");
+    expect(r.storyView().streetNight!.people[0]!.still).toBeUndefined();
+  });
+
+  it("shut while it hunts him near her waiting light, it turns on hers and she holds it", () => {
+    const r = room();
+    const q = r as unknown as { off: { x: number; y: number; state: string }; game: { players: { pos: { x: number; y: number }; prev: { x: number; y: number } }[] } };
+    r.bot = () => ({ to: { x: 44, y: 10 }, lantern: false });
+    for (let i = 0; i < 80; i++) r.onTick();
+    const [ax, ay] = S.solenne.places[S.solenne.tour[S.solenne.tour.length - 1]!]!;
+    Object.assign(q.off, { x: ax + 9, y: ay - 3, state: "hunt" });
+    q.game.players[0]!.pos = q.game.players[0]!.prev = { x: ax + 15, y: ay - 6 };
+    r.bot = () => ({ lantern: false });
+    r.onTick();
+    expect(q.off.state).toBe("toher");
+    for (let i = 0; i < 30 && !r.botView().solenne.holding; i++) r.onTick();
+    expect(r.botView().solenne.holding).toBe(true);
+  });
+
+  it("the ward's cone lies across the straight way from the doorway to her side street, and his open lantern in it flares it and costs a person", () => {
+    const [sx, sy] = S.solenne.places[0]!, d = { x: S.doorway.x + 1.5, y: S.h - 4 };
     let crossed = false;
     for (let k = 0; k <= 40; k++) if (inWard({ x: d.x + ((sx - d.x) * k) / 40, y: d.y + ((sy - 1 - d.y) * k) / 40 })) crossed = true;
     expect(crossed).toBe(true);
@@ -90,20 +182,21 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().losses).toEqual([]);
   });
 
-  it("the stand-in wins with 8 and with 4 in the doorway, with and without a parked light: round the ward to her, and her hold (brief, proof 6)", () => {
-    for (const brought of [8, 4])
-      for (const park of [false, true]) {
+  it("the stand-in wins at each of her places with 8 and with 4 in the doorway, round the ward to her (brief, proof 6)", () => {
+    for (const place of [0, 1, 2])
+      for (const brought of [8, 4]) {
         const r = room();
         r.setDay({ brought });
-        r.bot = streetStandIn({ park, relure: true });
-        const v = play(r);
-        expect(v.end, `${brought} ${park}`).toBe(true);
-        expect(v.losses, `${brought} ${park}`).toEqual([]);
-        expect(r.storyView().streetNight!.kept).toBeGreaterThan(0);
-        expect(r.times.hold).toBeGreaterThan(0);
-        expect(r.times.flare).toBeUndefined();
-        // The way round costs time at the doorway: without the parked light the nightshades take some while he is away.
-        if (!park) expect(r.storyView().streetNight!.taken).toBeGreaterThan(0);
+        r.bot = streetStandIn({ park: false, relure: true, place });
+        const v = play(r, 1200);
+        const at = `${S.solenne.names[place]} ${brought}`;
+        expect(v.end, at).toBe(true);
+        expect(v.losses, at).toEqual([]);
+        expect(r.storyView().streetNight!.kept, at).toBeGreaterThan(0);
+        expect(r.times[`hold-${S.solenne.names[place]}`], at).toBeGreaterThan(0);
+        expect(r.times.flare, at).toBeUndefined();
+        // B is the short lure: it costs fewer at the doorway than the long ways round to A and C.
+        if (place === 1) expect(r.storyView().streetNight!.taken, at).toBeLessThan(3);
       }
   });
 

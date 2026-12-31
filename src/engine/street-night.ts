@@ -19,16 +19,18 @@ export const STREET_NIGHT = {
   doorway: { x: 30, y: 21, w: 4 },
   /**
    * The ward on its post, and its reach on the ground: a cone `reach` tiles long, `half` degrees each side of `dir` (degrees, 0
-   * east, 90 south). It stands so its cone lies across the straight way from the doorway to her spot, down to the fronts [D, 31 Dec],
+   * east, 90 south). It stands so its cone lies across the straight way from the doorway to her side street, down to the fronts [D,
+   * 31 Dec; moved 4 tiles east so her place B, beside his people's lane, is out of it],
    * so he brings the offspring round it by the north, between the post and the house. His open lantern in the cone flares it, and
    * a flare sends the guards to take one person still in the doorway, once each `flareGap` s [B: the brief leaves what a flare
    * costs open].
    */
-  ward: { at: [20, 7] as XY, dir: 90, half: 25, reach: 14, flareGap: 5 },
+  ward: { at: [24, 7] as XY, dir: 90, half: 25, reach: 14, flareGap: 5 },
   /**
    * The offspring [D]: it walks the street between `range` x, from one point to the next. Within `see` of the doorway it sees
    * the people there [L: one off the lens is faint, seen only from close by], and turns and holds its gaze `turn` ticks before it
-   * goes for them. His open lantern within `lure` turns it on him, with the road's eye. Shut while it hunts, it stands `lose` ticks.
+   * comes for them at its hunting pace; the one its eye falls on stops where they stand, as the house taught them [the gameplay
+   * thread, the story thread's pass, 31 Dec]. It is lost when it comes within `reach` of them (its edge), before it touches them. His open lantern within `lure` turns it on him, with the road's eye. Shut while it hunts, it stands `lose` ticks.
    * Let go by Solenne, it walks back up the street toward the doorway, where it was heading, along his people's lane, at `back`
    * [D, 31 Dec; the pace its hunt's, mine], and sees anyone still in the open within `see`.
    */
@@ -38,30 +40,51 @@ export const STREET_NIGHT = {
     pace: 0.3,
     hunt: 0.55,
     back: 0.55,
-    rush: 0.7,
     range: [6, 46] as [number, number],
     see: 6,
     lure: 7,
     lose: 3,
     turn: 4,
+    reach: 1.2,
     eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 },
   },
   /**
-   * Solenne [S: all but spent]. She picks her own spot [L, 31 Dec: "She picks her own spot"]: the mouth of a side street on the
-   * south side near the west end, `spot`, at least 20 tiles from his doorway and out of the ward's cone [D]. She comes in from the
-   * lift's side (the west end) as the fight opens, at `walk` tiles a tick, and stands there; nothing he does moves her [L]. Each
-   * time it comes within `reach` of her (its edge) she holds its eye `hold` s [D, 22 s from 31 Dec], turned to face her, and then
-   * turns her light down at once. Another hold needs it to have gone `rearm` tiles farther off first.
+   * Solenne [S: all but spent]. She offers, he takes it [L, 31 Dec: "4 is fine", my list's "she offers, he takes it"]: she has
+   * three places of her own, `places`, out of the ward's cone and none near his doorway [S], and he picks one by where he brings
+   * the offspring. A, the side street's mouth: the long way round the ward. B, beside his people's lane near its middle: a short
+   * lure, and when she lets go it is beside the stragglers. C, on the straight way from the doorway just past the cone's edge: the
+   * shortest lure [the gameplay thread's draft, 31 Dec]. She comes in from the lift's side as the fight opens, at `walk` tiles a
+   * tick, walks her side once and stands `pause` s at each place in `tour` order, then waits at the last [S]. She moves between her
+   * places only once the offspring, hunting him, has committed to one: he has brought it there (he is within `at` tiles of the
+   * place, the nearest of hers to him) and it follows within `commit` tiles of it (its edge); never at his approach alone [S]. Each time it comes within `reach` of her (its edge) while she stands at a place, she holds its eye
+   * `hold` s [D, 22 s from 31 Dec], and then turns her light down at once; another hold needs it `rearm` tiles farther off first.
+   * No count is shown and none is spent [S]. Her light shows a crack while she waits, so when he shuts his lantern while it hunts
+   * him within `turnOn` tiles of her (its edge), it turns on hers and walks to her [S; the distance mine].
    */
-  solenne: { from: [0, 12] as XY, after: 0, walk: 0.8, spot: [9, 21] as XY, reach: 5, hold: 22, rearm: 2 },
+  solenne: {
+    from: [0, 12] as XY,
+    after: 0,
+    walk: 1,
+    places: [[9, 21], [19, 16], [16, 20]] as XY[],
+    names: ["A", "B", "C"],
+    tour: [0, 2, 1],
+    pause: 1.5,
+    commit: 10,
+    at: 4,
+    turnOn: 10,
+    reach: 5,
+    hold: 22,
+    rearm: 2,
+  },
   /** The side street's mouth on the south side, where she stands (open in the fronts, x0..x1). */
   sideStreet: { x0: 8, x1: 10 },
   /**
    * His people leave the doorway one every `gap` ticks while she holds it, and walk at `walk` tiles a tick straight to `to`, an
-   * alley in the house's wall on the north side, behind it [D, 31 Dec: about 15 tiles off, so the 4th is across about 20 s into
-   * the hold and the 8th about 28 s]. It is 22 tiles from the doorway's mouth as they walk it.
+   * alley in the house's wall on the north side, behind it [D, 31 Dec]. It is 22 tiles from the doorway's mouth as they walk it, so
+   * the first is across about 14 s into the hold, and the 4th with 3 s of the hold to spare [D, 31 Dec: "the 4th across with 3
+   * seconds to spare"; 3 ticks apart left 2.2 s].
    */
-  people: { gap: 3.5, walk: 1, most: 8, to: [17, 3] as XY },
+  people: { gap: 2.2, walk: 1, most: 8, to: [17, 3] as XY },
   /** The places beside the house that take people in before it starts [S], and how many each takes [D]. */
   takeIn: { hunters: 2, edge: 2 },
   /**
@@ -88,7 +111,7 @@ export const STREET_NIGHT = {
 const S = STREET_NIGHT;
 
 /** The gutters' sleeping lights, along both edges of the street. */
-export const STREET_LIGHTS: XY[] = [[6, 5], [14, 19], [22, 5], [27, 19], [34, 5], [42, 19], [45, 6], [10, 19]];
+export const STREET_LIGHTS: XY[] = [[6, 5], [14, 19], [22, 5], [36, 19], [34, 5], [42, 19], [45, 6], [10, 19]];
 
 export function streetNightRows(): string[] {
   const g: string[][] = Array.from({ length: S.h }, () => Array.from({ length: S.w }, () => "."));

@@ -22,7 +22,7 @@ import { realClock, type Clock } from "./room.js";
 
 const S = STREET_NIGHT, O = STREET_NIGHT.offspring;
 const ROOK_ID = 1, SOL_ID = 2, PEOPLE0 = 3;
-const SPOT: XY = { x: S.solenne.spot[0], y: S.solenne.spot[1] };
+const PLACES: XY[] = S.solenne.places.map(([x, y]) => ({ x, y }));
 const ALLEY: XY = { x: S.people.to[0], y: S.people.to[1] };
 const secs = (s: number) => Math.max(1, Math.round((s * 1000) / TICK_MS));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -52,7 +52,7 @@ interface Offspring {
   x: number;
   y: number;
   face: number;
-  state: "walk" | "turn" | "rush" | "hunt" | "lost" | "held";
+  state: "walk" | "turn" | "rush" | "hunt" | "lost" | "held" | "toher";
   /** The person it saw (turn, rush), -1 none. */
   target: number;
   eye: number;
@@ -67,8 +67,9 @@ export interface StreetBotView {
   rook: XY;
   lantern: boolean;
   off: { x: number; y: number; state: Offspring["state"]; eye: number; target: number };
-  /** Her fixed spot; `holding` while she holds its eye; `held` once a hold has ended; `holds` how many she has made. */
-  solenne: { x: number; y: number; spot: XY; holding: boolean; held: boolean; holds: number };
+  /** The place she stands at or walks to (`spot`, its index `at`); `waiting` once her opening walk is done and she stands; her
+   * `places`; `holding` while she holds its eye; `held` once a hold has ended; `holds` how many she has made. */
+  solenne: { x: number; y: number; spot: XY; at: number; waiting: boolean; places: XY[]; holding: boolean; held: boolean; holds: number };
   people: { i: number; x: number; y: number; state: Person["state"] }[];
   shades: { id: number; x: number; y: number; on: number; press: number }[];
   sleeping: { id: number; x: number; y: number }[];
@@ -81,12 +82,14 @@ export type StreetAct = { to?: XY; pull?: number; lantern?: boolean } | null;
 
 export interface StreetNightView {
   shard: { shown: boolean };
-  people: { x: number; y: number; state: Person["state"]; press?: number }[];
+  /** `still`: its eye is on them, and they stand where they are. */
+  people: { x: number; y: number; state: Person["state"]; press?: number; still?: true }[];
   shades: { x: number; y: number }[];
   ward: { x: number; y: number; dir: number; half: number; reach: number; flare?: true };
   /** While a lit light is in the doorway: how near the offspring must come to notice his people (twice as far), round the doorway. */
   notice?: { x: number; y: number; r: number };
-  solenne: { x: number; y: number; spot: XY; hold?: number };
+  /** Her places (a faint ring in her colour at each), the one she stands at or walks to, whether she waits there, and her hold. */
+  solenne: { x: number; y: number; places: XY[]; at: number; waiting?: true; hold?: number };
   kept: number;
   of: number;
   taken: number;
@@ -112,8 +115,11 @@ export class StreetNightRoom {
   private nextShade = 0;
   private shadeAt = 0;
   private off!: Offspring;
-  private sol = { x: S.solenne.from[0], y: S.solenne.from[1], spot: SPOT, holdFrom: -1, holdEnd: -1, came: false, holds: 0, armed: true };
+  private sol = { x: S.solenne.from[0], y: S.solenne.from[1], at: S.solenne.tour[0]!, tour: 0, pauseUntil: -1, holdFrom: -1, holdEnd: -1, came: false, holds: 0, armed: true };
   private note: { text: string; at: number } | null = null;
+  private moving = false;
+  /** Each time she moved to the place it had committed to: how far off it was (its edge) when she got there. */
+  readonly arrivals: number[] = [];
   private wardFlare = -1;
   private lost: { at: number; why: StreetLoss } | null = null;
   readonly losses: StreetLoss[] = [];
@@ -199,8 +205,9 @@ export class StreetNightRoom {
     const [ox, oy] = O.start;
     this.off = { x: ox, y: oy, face: 0, state: "walk", target: -1, eye: -1, until: 0, to: { x: ox, y: oy } };
     this.pickWay();
-    this.sol = { x: S.solenne.from[0], y: S.solenne.from[1], spot: SPOT, holdFrom: -1, holdEnd: -1, came: false, holds: 0, armed: true };
+    this.sol = { x: S.solenne.from[0], y: S.solenne.from[1], at: S.solenne.tour[0]!, tour: 0, pauseUntil: -1, holdFrom: -1, holdEnd: -1, came: false, holds: 0, armed: true };
     this.lantern = false;
+    this.moving = false;
     this.note = null;
     this.wardFlare = -1;
     this.lost = null;
@@ -285,7 +292,7 @@ export class StreetNightRoom {
       rook: { ...this.rook().pos },
       lantern: this.lantern,
       off: { x: o.x, y: o.y, state: o.state, eye: o.eye, target: o.target },
-      solenne: { x: this.sol.x, y: this.sol.y, spot: { ...this.sol.spot }, holding: this.holding(), held: this.sol.holdEnd >= 0 && g.tick >= this.sol.holdEnd, holds: this.sol.holds },
+      solenne: { x: this.sol.x, y: this.sol.y, spot: { ...this.place() }, at: this.sol.at, waiting: this.waiting(), places: PLACES.map((p) => ({ ...p })), holding: this.holding(), held: this.sol.holdEnd >= 0 && g.tick >= this.sol.holdEnd, holds: this.sol.holds },
       people: this.people.map((p) => ({ i: p.i, x: p.x, y: p.y, state: p.state })),
       shades: this.shades.map((s) => ({ ...s })),
       sleeping: [...this.sleeping].map(([id, p]) => ({ id, x: p.x, y: p.y })),
@@ -348,6 +355,11 @@ export class StreetNightRoom {
   }
   private say(who: string, text: string) {
     this.lines.push({ who, text });
+  }
+  /** The person its eye is on (turned to them, or coming for them), -1 none. */
+  private eyed() {
+    const o = this.off;
+    return o.state === "turn" || o.state === "rush" ? o.target : -1;
   }
   private holding() {
     const t = this.game.tick;
@@ -429,28 +441,61 @@ export class StreetNightRoom {
 
   // ------------------------------------------------------------------ Solenne and his people
 
+  /** Where she stands, or is walking to. */
+  private place() {
+    return PLACES[this.sol.at]!;
+  }
+  /** Standing at one of her places (not walking between them). */
+  private atPlace() {
+    const p = this.place();
+    return Math.hypot(p.x - this.sol.x, p.y - this.sol.y) <= 0.05;
+  }
+  /** Waiting at a place, her light a crack: the opening walk done, standing, not holding. */
+  private waiting() {
+    return this.sol.tour >= S.solenne.tour.length && this.atPlace() && !this.holding();
+  }
+
   /**
-   * She walks to her own spot as the fight opens and stands there; nothing he does moves her [L]. Each time it comes within her
-   * reach she holds its eye, then turns her light down at once; it has to go a little farther off before she can hold it again.
+   * As the fight opens she walks her side once and stands a moment at each of her places, then waits at the last [S]. She moves
+   * between them only once the offspring, hunting him, has committed to one [S]. Each time it comes within her reach while she
+   * stands at a place she holds its eye, then turns her light down at once; it has to go a little farther off before she can hold
+   * it again.
    */
   private solenneStep() {
-    const g = this.game, sol = this.sol;
-    if (g.tick - this.t0 < secs(S.solenne.after)) return;
+    const g = this.game, sol = this.sol, H = S.solenne, o = this.off;
+    if (g.tick - this.t0 < secs(H.after)) return;
     if (!sol.came) (sol.came = true), this.mark("solenne");
-    const to = sol.spot;
-    const dx = to.x - sol.x, dy = to.y - sol.y, d = Math.hypot(dx, dy);
-    if (d > 0.05) {
-      const k = Math.min(S.solenne.walk, d);
-      (sol.x += (dx / d) * k), (sol.y += (dy / d) * k);
-      return;
+    if (sol.tour < H.tour.length) {
+      sol.at = H.tour[sol.tour]!;
+      if (this.atPlace()) {
+        if (sol.pauseUntil < 0) sol.pauseUntil = g.tick + secs(H.pause);
+        if (g.tick >= sol.pauseUntil && sol.tour < H.tour.length - 1) (sol.tour++, (sol.pauseUntil = -1));
+        else if (g.tick >= sol.pauseUntil) (sol.tour = H.tour.length), this.mark("waits");
+      }
+    } else if (o.state === "hunt" && !this.holding()) {
+      // Committed: he has brought it to one of her places (he is at it, the nearest of hers to him) and it follows within `commit`.
+      const me = this.rook().pos;
+      const near = PLACES.map((p, i) => ({ i, d: Math.hypot(p.x - me.x, p.y - me.y) })).sort((a, b) => a.d - b.d)[0]!;
+      const p = PLACES[near.i]!, its = Math.hypot(p.x - o.x, p.y - o.y) - O.size / 2;
+      if (near.d <= H.at && its <= H.commit && near.i !== sol.at) (sol.at = near.i), (sol.armed = true), (this.moving = true), this.mark("moves");
     }
-    const o = this.off, gap = Math.hypot(o.x - sol.x, o.y - sol.y) - O.size / 2;
+    const to = this.place(), dx = to.x - sol.x, dy = to.y - sol.y, d = Math.hypot(dx, dy);
+    if (d > 0.05) {
+      const k = Math.min(H.walk, d);
+      (sol.x += (dx / d) * k), (sol.y += (dy / d) * k);
+      if (d <= k + 0.01) (sol.x = to.x), (sol.y = to.y);
+      else return;
+      // There: how far off it was when she got there (it must not be within her reach yet).
+      if (this.moving) (this.moving = false), this.arrivals.push(Math.round((Math.hypot(o.x - sol.x, o.y - sol.y) - O.size / 2) * 10) / 10);
+    }
+    const gap = Math.hypot(o.x - sol.x, o.y - sol.y) - O.size / 2;
     if (this.holding() || o.state === "held") return;
-    if (!sol.armed) return void (gap > S.solenne.reach + S.solenne.rearm && (sol.armed = true));
-    if (gap <= S.solenne.reach) {
-      (sol.holdFrom = g.tick), (sol.holdEnd = g.tick + secs(S.solenne.hold)), sol.holds++, (sol.armed = false);
+    if (!sol.armed) return void (gap > H.reach + H.rearm && (sol.armed = true));
+    if (gap <= H.reach) {
+      (sol.holdFrom = g.tick), (sol.holdEnd = g.tick + secs(H.hold)), sol.holds++, (sol.armed = false);
       Object.assign(o, { state: "held", eye: -1, target: -1 });
       this.mark("hold");
+      this.mark(`hold-${H.names[sol.at]}`);
     }
   }
 
@@ -459,7 +504,13 @@ export class StreetNightRoom {
     const g = this.game;
     if (this.sol.holdFrom < 0) return;
     let k = 0;
+    const eyed = this.eyed();
     for (const p of this.people) {
+      // The one its eye is on stands where they are, as the house taught them [S].
+      if (p.i === eyed) {
+        if (p.state === "in" || p.state === "walk") k++;
+        continue;
+      }
       if (p.state === "in" && this.holding() && g.tick >= this.sol.holdFrom + k * S.people.gap) (p.state = "walk"), (p.at = g.tick);
       if (p.state === "in" || p.state === "walk") k++;
       if (p.state !== "walk") continue;
@@ -523,7 +574,12 @@ export class StreetNightRoom {
     const dMe = Math.hypot(me.x - o.x, me.y - o.y);
     if (this.lantern && o.state !== "hunt" && dMe <= O.lure) (o.state = "hunt"), (o.eye = -1), (o.target = -1), this.mark("lured");
     if (o.state === "hunt") {
-      if (!this.lantern) return void ((o.state = "lost"), (o.until = g.tick + O.lose), (o.eye = -1));
+      if (!this.lantern) {
+        // Shut, and her light a crack near enough: it turns on hers [S].
+        const toHer = this.waiting() && this.sol.armed && Math.hypot(this.sol.x - o.x, this.sol.y - o.y) - O.size / 2 <= S.solenne.turnOn;
+        if (toHer) return void ((o.state = "toher"), (o.eye = -1), this.mark("to-her"));
+        return void ((o.state = "lost"), (o.until = g.tick + O.lose), (o.eye = -1));
+      }
       const seen = this.look();
       if (seen === "caught") return this.lose("caught");
       if (seen === "free") this.walk(me, O.hunt, O.size / 2 + 0.6);
@@ -539,6 +595,12 @@ export class StreetNightRoom {
       if (g.tick >= o.until) (o.state = "walk"), this.pickWay();
       return;
     }
+    if (o.state === "toher") {
+      // To her light; she holds it once it is within her reach (solenneStep). If she has walked off, it loses the light.
+      if (!this.waiting() && !this.holding()) return void ((o.state = "lost"), (o.until = g.tick + O.lose));
+      this.walk(this.sol, O.hunt, 0.5);
+      return;
+    }
     if (o.state === "turn") {
       // It has seen them: it turns to face them and holds its gaze, then goes for them.
       const p = this.people[o.target]!;
@@ -550,7 +612,8 @@ export class StreetNightRoom {
     if (o.state === "rush") {
       const p = this.people[o.target]!;
       if (p.state !== "in" && p.state !== "walk") return void ((o.state = "walk"), this.pickWay());
-      if (this.walk(p, O.rush, O.size / 2 + 0.4)) return this.lose("reached");
+      // At its hunting pace; lost before it touches them, so no frame shows a person reached [S].
+      if (this.walk(p, O.hunt, O.size / 2 + O.reach)) return this.lose("reached");
       return;
     }
     const p = this.seen();
@@ -569,7 +632,10 @@ export class StreetNightRoom {
     return [
       { x: me.x, y: me.y, r: this.lantern ? S.lantern.pool : 0.6 },
       { x: S.ward.at[0], y: S.ward.at[1], r: g.tick - this.wardFlare < secs(2) ? 3 : 1.2 },
-      ...(this.holding() ? [{ x: this.sol.x, y: this.sol.y, r: 2.5 }] : [{ x: this.sol.x, y: this.sol.y, r: 0.5 }]),
+      // Hers: full while she holds, a crack while she waits, and down while she walks.
+      { x: this.sol.x, y: this.sol.y, r: this.holding() ? 2.5 : this.waiting() ? 0.9 : 0.4 },
+      // Theirs, faint; the one its eye is on thins as it comes [S].
+      ...this.people.filter((p) => p.state === "in" || p.state === "walk").map((p) => ({ x: p.x, y: p.y, r: this.eyed() === p.i ? 0.6 * Math.max(0.15, Math.min(1, (Math.hypot(p.x - this.off.x, p.y - this.off.y) - O.size / 2 - O.reach) / O.see)) : 0.6 })),
       ...this.live().map((w) => ({ x: w.pos.x, y: w.pos.y, r: S.lightGlow })),
       ...[...this.sleeping.values()].map((p) => ({ x: p.x, y: p.y, r: 0.4 })),
       ...this.people.filter((p) => p.state === "shine").map((p) => ({ x: p.x, y: p.y, r: 2 })),
@@ -584,12 +650,12 @@ export class StreetNightRoom {
       shard: { shown: this.lantern },
       people: this.people.map((p) => {
         const s = this.shades.find((q) => q.on === p.i);
-        return { x: p.x, y: p.y, state: p.state, ...(s ? { press: Math.round((s.press / S.shades.press) * 100) / 100 } : {}) };
+        return { x: p.x, y: p.y, state: p.state, ...(s ? { press: Math.round((s.press / S.shades.press) * 100) / 100 } : {}), ...(this.eyed() === p.i ? { still: true as const } : {}) };
       }),
       shades: this.shades.map((s) => ({ x: s.x, y: s.y })),
       ward: { x: S.ward.at[0], y: S.ward.at[1], dir: S.ward.dir, half: S.ward.half, reach: S.ward.reach, ...(g.tick - this.wardFlare < secs(2) ? { flare: true as const } : {}) },
       ...(this.doorLit() ? { notice: { x: DOOR.x, y: DOOR.y, r: O.see * 2 + O.size / 2 } } : {}),
-      solenne: { x: this.sol.x, y: this.sol.y, spot: { ...this.sol.spot }, ...(this.holding() ? { hold: Math.round(((this.sol.holdEnd - g.tick) / secs(S.solenne.hold)) * 100) / 100 } : {}) },
+      solenne: { x: this.sol.x, y: this.sol.y, places: PLACES.map((p) => ({ ...p })), at: this.sol.at, ...(this.waiting() ? { waiting: true as const } : {}), ...(this.holding() ? { hold: Math.round(((this.sol.holdEnd - g.tick) / secs(S.solenne.hold)) * 100) / 100 } : {}) },
       kept,
       of: this.people.length,
       taken: this.people.filter((p) => p.state === "taken").length,
