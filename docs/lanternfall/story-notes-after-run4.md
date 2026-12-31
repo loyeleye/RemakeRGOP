@@ -5118,3 +5118,16 @@ On a card asking "Choose why Solenne stands where she does in the street fight",
 - In the lines: she takes her place up the street without a look at his doorway and without a line. He lures to her. After the fight she comes down to him and says "I came back for my light. You were next to it." [Bible] The night has eleven lines.
 - Still open: whether she then shuts his lantern with one finger. With Ladi as a card.
 - The built rough changes. The gameplay thread is told.
+
+## 31 Dec 2026, 12:18 AM PT: three rules for Rook and Solenne, and the finger on his lantern [L]
+
+**Ladi, 12:18 AM [L]:** "It's too early in the story for Rook to be giving Solenne orders or for him to say or do something to influence her decisions. She wouldn't need to follow him around either. If she's worried about her light, she will just take it."
+
+**Ladi, 12:18 AM, on a card asking "Choose what Solenne does after telling Rook she came back for her light" [L]:** "Shuts his lantern, one finger". The card's text: "After the fight Solenne comes down to Rook, says it, shuts his lantern with one finger, leaves it on his hip and goes on. Three test readers found her coldest this way." Not chosen: she goes without touching it.
+
+- The message was written about 45 seconds before the tap. I read the two together as: she is not worried about her light, so she does not take it, and she shuts it because it is hers to shut [my reading].
+- My mistake in between. I took the message to rule the finger out, tried to withdraw the card, and told Ladi it was withdrawn and that a hand on the lantern would mean taking it. The card had already been answered. I corrected the message and told Ladi so.
+- This also sinks my own suggestion of 12:14 AM, that she holds wherever her light is: "She wouldn't need to follow him around either."
+- The gameplay thread's street fight after Ladi's "She picks her own spot" [G]: no tap; her spot is the mouth of a side street on the south side near the west end, well away from his doorway; her hold starts by itself when the offspring he brings comes within 5 tiles of her; his people cross along the north side behind its back. The choice is now his route, since the ward's cone lies across the straight way to her. She walks to her spot when the fight opens and never comes to fetch the offspring, and she holds each time he brings one.
+- My check of that against her rules: it stands. Two guards: she never signals to him or looks for him while she waits, and each hold plays as her dealing with what is in her own way out.
+- In the bible under Solenne's voice rules. The night has eleven lines, and the street is settled.
