@@ -483,6 +483,26 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     }
   });
 
+  it("the ruins' light takes in all six stones: beside each one, shard shut, he warms up (Ladi, 31 Dec)", () => {
+    const { r, off } = on();
+    try {
+      const L = EGG.ruinLight, q = r as unknown as { warmth: number; shades: unknown[]; shard: boolean };
+      for (const [x, y] of EGG.stones) {
+        expect(Math.hypot(x - L.x, y - L.y)).toBeLessThanOrEqual(L.r);
+        // The tile beside it, toward the middle (the middle stone: the tile south of it).
+        place(r, x + Math.sign(L.x - x), y === L.y ? y + 1 : y + Math.sign(L.y - y));
+        r.onTick();
+        q.shard = false;
+        q.shades = [];
+        q.warmth = 0.5;
+        r.onTick();
+        expect(q.warmth, `${x},${y}`).toBeGreaterThan(0.5);
+      }
+    } finally {
+      off();
+    }
+  });
+
   it("it lies far out east, off the path and off the map's edge, and its lights and the ruins' glow show only once within his sight (Ladi, 30 and 31 Dec)", () => {
     const W = ROADWALK_ROWS[0]!.length;
     expect(EGG.ruins.x0 - ROAD_X).toBeGreaterThanOrEqual(40);
