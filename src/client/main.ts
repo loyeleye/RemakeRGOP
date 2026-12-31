@@ -45,6 +45,7 @@ import { HouseRoom } from "../server/house.js";
 import { HouseNightRoom } from "../server/house-night.js";
 import { CrossingRoom } from "../server/crossing.js";
 import { StreetNightRoom } from "../server/street-night.js";
+import { PickersRoom } from "../server/pickers.js";
 import { CROSSING, PLACES } from "../engine/crossing.js";
 import { HOUSE } from "../engine/house.js";
 import { LOWGROUNDS, jumpList } from "../engine/lowgrounds.js";
@@ -282,7 +283,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | RoadWalkRoom | ArrivalRoom | HubRoom | StreetRoom | CityWalkRoom | HouseRoom | BeaconRoom | StreetNightRoom | HouseNightRoom | CrossingRoom | StreetLampRoom | TeaserRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | RoadWalkRoom | ArrivalRoom | HubRoom | StreetRoom | CityWalkRoom | HouseRoom | BeaconRoom | StreetNightRoom | PickersRoom | HouseNightRoom | CrossingRoom | StreetLampRoom | TeaserRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -633,6 +634,54 @@ function streetNightHud(c: NonNullable<RoomView["story"]>["streetNight"] | undef
   set(".sn-line", line.replace(/[<>&]/g, ""));
   const btn = (d: string, label: string, on: boolean) => `<button data-d="${d}" style="padding:3px 7px;border:0;border-radius:6px;background:${on ? "#e7b45a" : "#3a332b"};color:${on ? "#2a1d0b" : "#f3ead8"}">${label}</button>`;
   set(".sn-test", btn("brought:-", "−", false) + `<span style="align-self:center">Brought out: ${c.day.brought}</span>` + btn("brought:+", "+", false) + btn("hunters", "Hunters helped", c.day.hunters) + btn("edge", "Edge watch helped", c.day.edge) + btn("restart", "From the top", false));
+}
+/** Part 3's town, the pickers' quarter (server/pickers.ts), a rough. */
+let pickersR: PickersRoom | null = null;
+function pickersRoom() {
+  const r = new PickersRoom();
+  (window as unknown as { lfPickers: PickersRoom }).lfPickers = pickersR = r;
+  return r;
+}
+const PICKERS_MODE = { wait: "At the lamp, waiting for him.", follow: "Following him over lit ground.", load: "Loading.", frozen: "Frozen on dark ground!", back: "Going back to the last find they loaded." } as const;
+/** The quarter's panel: the loads, what the three are doing (with the ring while they are frozen), and a testing row. */
+function pickersHud(c: NonNullable<RoomView["story"]>["pickers"] | undefined) {
+  let el = document.getElementById("pq-hud");
+  if (!c) return void el?.remove();
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "pq-hud";
+    el.style.cssText = "position:fixed;left:16px;bottom:110px;z-index:30;display:flex;flex-direction:column;gap:6px;font:13px system-ui,sans-serif;color:#f3ead8;pointer-events:none";
+    el.innerHTML = `<div style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);display:flex;flex-direction:column;gap:6px">
+        <div class="pq-count" style="opacity:.85"></div>
+        <div class="pq-line" style="opacity:.85"></div>
+        <div class="pq-ring" style="height:6px;border-radius:3px;background:#3a332b;overflow:hidden"><div style="height:100%;width:0;background:#e7b45a"></div></div>
+      </div>
+      <div style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);pointer-events:auto;display:flex;flex-direction:column;gap:6px">
+        <div style="opacity:.7">Testing</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          <button data-d="wake" style="padding:3px 7px;border:0;border-radius:6px;background:#3a332b;color:#f3ead8">Wake every light</button>
+          <button data-d="restart" style="padding:3px 7px;border:0;border-radius:6px;background:#3a332b;color:#f3ead8">From the top</button>
+        </div>
+      </div>`;
+    document.body.append(el);
+    el.onclick = (e) => {
+      const d = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-d]")?.dataset.d;
+      if (d) pickersR?.debug(d);
+    };
+  }
+  const set = (sel: string, html: string) => {
+    const n = el!.querySelector<HTMLElement>(sel)!;
+    if (n.dataset.h !== html) (n.dataset.h = html), (n.innerHTML = html);
+  };
+  set(".pq-count", `Loads: ${c.carrying + c.home} of ${c.of} · then across to the rack lamp`);
+  const line = c.lost ? "Too cold. Back to where the pickers are, to warm up." : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
+  set(".pq-line", line.replace(/[<>&]/g, ""));
+  const fill = c.ring ?? c.load;
+  const bar = el.querySelector<HTMLElement>(".pq-ring")!;
+  bar.style.visibility = fill === undefined ? "hidden" : "visible";
+  const inner = bar.firstElementChild as HTMLElement;
+  inner.style.width = `${Math.round((fill ?? 0) * 100)}%`;
+  inner.style.background = c.ring !== undefined ? "#d9634c" : "#e7b45a";
 }
 /** Part 3's ranking house at night (server/house-night.ts), a rough. */
 let houseNR: HouseNightRoom | null = null;
@@ -1047,14 +1096,14 @@ function night2Room() {
   (window as unknown as { lfNight2Room: Night2Room }).lfNight2Room = r;
   return r;
 }
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run8l" | "teaserc" | "run9c" | "trialc" | "borderc" | "borderw" | "roadw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" | "cityw" | "house" | "beacon" | "housen" | "crossing" | "street" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run8l" | "teaserc" | "run9c" | "trialc" | "borderc" | "borderw" | "roadw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" | "cityw" | "house" | "beacon" | "housen" | "crossing" | "street" | "pickers" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
   // Run 9's dials are its own again, whatever the street's lamp room left on them (server/street-lamp.ts).
   streetLampDialsOff();
-  const r = run === "street" ? streetNightRoom() : run === "crossing" ? crossingRoom() : run === "beacon" ? beaconRoom() : run === "housen" ? houseNightRoom() : run === "house" ? houseRoom() : run === "cityw" ? cityWalkRoom() : run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "roadw" ? roadWalkRoom() : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run8l" ? cityRun(8, true) : run === "teaserc" ? teaserRoom() : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "street" ? streetNightRoom() : run === "pickers" ? pickersRoom() : run === "crossing" ? crossingRoom() : run === "beacon" ? beaconRoom() : run === "housen" ? houseNightRoom() : run === "house" ? houseRoom() : run === "cityw" ? cityWalkRoom() : run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "roadw" ? roadWalkRoom() : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run8l" ? cityRun(8, true) : run === "teaserc" ? teaserRoom() : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -3370,13 +3419,14 @@ function renderPad(s: GameSnapshot | null) {
   houseHud(room?.story?.house);
   crossingHud(room?.story?.crossing);
   streetNightHud(room?.story?.streetNight);
+  pickersHud(room?.story?.pickers);
   walkMeter("cwarmth", "Warmth", room?.story?.crossing && room.story.crossing.warmth < 1 ? room.story.crossing.warmth : undefined, true);
   document.body.classList.toggle("camp-walk", !!room?.story?.citywalk || !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
   walkMeter("attention", "Attention", room?.story?.roadwalk?.attention);
-  const warm = room?.story?.roadwalk?.warmth ?? room?.story?.beacon?.warmth;
+  const warm = room?.story?.roadwalk?.warmth ?? room?.story?.beacon?.warmth ?? room?.story?.pickers?.warmth;
   walkMeter("warmth", "Warmth", warm !== undefined && warm < 1 ? warm : undefined, true);
-  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard;
+  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard ?? room?.story?.pickers?.shard;
   $("shard").hidden = !sh;
   if (sh) {
     // The key on the button, on a keyboard (Space; H as well).
@@ -3393,7 +3443,7 @@ function renderPad(s: GameSnapshot | null) {
     const charge = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charge : undefined, ch = charge?.elem;
     $("shard").classList.toggle("frost", ch === "frost");
     $("shard").classList.toggle("fire", ch === "fire");
-    const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (room?.story?.house?.night || room?.story?.crossing || room?.story?.streetNight ? (sh.shown ? "Shut lantern" : "Open lantern") : undefined) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
+    const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (room?.story?.house?.night || room?.story?.crossing || room?.story?.streetNight || room?.story?.pickers ? (sh.shown ? "Shut lantern" : "Open lantern") : undefined) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
     const pips = charge ? Array.from({ length: ROADWALK.egg.uses }, (_, i) => `<i${i < charge.uses ? ' class="lit"' : ""}></i>`).join("") : "";
     if ($("shard").dataset.label !== label + key + (ch ?? "") + (charge?.uses ?? "")) {
       $("shard").dataset.label = label + key + (ch ?? "") + (charge?.uses ?? "");
@@ -4958,7 +5008,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
-  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight)) shardToggle();
+  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers)) shardToggle();
   else if (room.story?.city?.lantern && (k === "a" || k === "d" || k === "e")) link?.send({ t: "aim", turn: k === "a" ? -1 : 1 });
   else if (room.story?.city?.lantern && e.shiftKey && k.startsWith("arrow")) link?.send({ t: "aim", x: k === "arrowleft" ? -1 : k === "arrowright" ? 1 : 0, y: k === "arrowup" ? -1 : k === "arrowdown" ? 1 : 0 });
   else if (k === "q") act({ toggleMode: true });
@@ -4988,7 +5038,7 @@ $("mode").onclick = () => act({ toggleMode: true });
 let shardNudge = 0;
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
-  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.roadwalk || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight)) return;
+  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.roadwalk || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers)) return;
   if (room.story?.roadwalk?.shard.sapped !== undefined) return;
   link?.send({ t: "fight", shard: true });
 }
@@ -5375,6 +5425,7 @@ function playPiece(i: number) {
   if (p.kind === "walk" && p.houseNight) return connectStory(playerName(), "housen");
   if (p.kind === "walk" && p.crossing) return connectStory(playerName(), "crossing");
   if (p.kind === "walk" && p.street) return connectStory(playerName(), "street");
+  if (p.kind === "walk" && p.pickers) return connectStory(playerName(), "pickers");
   if (p.kind === "walk" && p.house) return connectStory(playerName(), "house");
   if (p.kind === "walk" && p.arrival) return connectStory(playerName(), "arrivalc");
   // The hub: a visit to the Fixer's place between the city's jobs.
@@ -7271,7 +7322,7 @@ function draw(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, pickers: room?.story?.pickers, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
