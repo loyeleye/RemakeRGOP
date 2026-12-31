@@ -4820,3 +4820,9 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - **Pressed by a nightshade, a ranked person shines as taught [G].** That brings the ward and the guards. It replaces the hood coming off. The lesson is what gets them taken.
 - **No helped door is required [G].** The street always has one dark doorway; helped districts take people in beforehand, leaving fewer to guard. Unhelped door-lights start low, not dark.
 - **The door he is sure of [D, my answer]:** the Fixer's row. It is home from Part 2 and needs no quest. Beat 7 ends there.
+
+## 30 Dec 2026, 4:35 PM PT: the child at the head goes up the lift [L, card]
+- My card: "Choose where the child at the head of the hall ends the night". Ladi chose **"She goes up the lift, proud"** ("The main unit takes her up as the brightest. She thinks she earned it, and Arc 3 shows what going up means.").
+- Not taken: "She gets out with Rook"; "An offspring takes her, unseen".
+- It fits the gameplay thread's draft that the hall empties two ways, with the ones who trusted the house going to the lift's foot with the main unit's guards.
+- Still open on the night: the man by the door's ending; whether the three on the roof come down.

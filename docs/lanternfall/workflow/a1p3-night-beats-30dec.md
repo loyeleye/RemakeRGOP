@@ -33,7 +33,7 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 ### 4. Out of the hall
 - **You see:** the rows in the dark. For the first time the ranked can see an offspring inside the walls they were holding.
 - **What happens:** that sight moves them, where his word could not. The hall empties two ways. Some go with Rook to the street: the newest first, with the hood back on, then mostly the low rows, and the man by the door last, shutting the door behind him out of habit. The rest go with the main unit's guards to the lift's foot. They are the ones who trusted the house, and the child at the head is taken from the rope with them, without a fight. Nobody can stay shining in the hall, because the two inside would come for them. With the hall empty, those two go out to the door-lights.
-- [G] the hall emptying two ways, and the two pinned with the store's lights meanwhile. [D] who goes which way. Where the child ends is on a card with Ladi.
+- [G] the hall emptying two ways, and the two pinned with the store's lights meanwhile. [D] who goes which way. The child going up the lift is Ladi's [30 Dec 4:35 PM].
 
 ### 5. Second fight: the street
 - **You see:** a dark street, and the people he brought out hidden in one dark doorway. Off the lens each of them is faint, seen only from close by.
@@ -48,9 +48,9 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 
 ### 7. Ash
 - **You see:** the lift rising, lit, over dark streets with a few small points still burning.
-- **Who is on it [D]:** the ones the guards took, and the child from the head of the hall. She rang the bell, held her place and was the brightest in the house, so she has earned the lift, as she was always told she would. She goes up proud.
+- **Who is on it [L, 30 Dec 4:35 PM, card: "She goes up the lift, proud"]:** the ones the guards took, and the child from the head of the hall. She rang the bell, held her place and was the brightest in the house, so she has earned the lift, as she was always told she would. She goes up proud.
 - **Then:** he walks the newest to the one door he is sure of, which is the Fixer's row. It is home from Part 2 and needs no quest. A district he helped can stand in for it. Solenne walks through and keeps walking. No lines.
-- [Bible] the lift rises with those who did not get out. [D] that the child is one of them.
+- [Bible] the lift rises with those who did not get out. [L] the child is one of them, and goes up proud. [D] why she thinks she earned it.
 
 ### 8. The name, the courier, the order
 - As ruled. "You left me." "Yes." "You'll do it again." "Yes." [Bible] He says how he fell and says Hesta's name for the first time. "That bitch- Granny Hesta is still alive?" [L, final] The courier: his daughter is waiting, and he should come alone [L]. Last, the order: unsigned, a lamplighter with no glow and a lantern with one pane missing, who must come willingly [L]. End of Arc 1.
@@ -61,6 +61,6 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 - **Solenne stays callous.** She never comes to the hall. She is there for the order, and afterwards for her light.
 
 ## Open
-1. **Does the child at the head go up the lift?** My pick: yes. No child is lost to an offspring on screen, and the player learns in Arc 3 what going up means.
+1. Settled 4:35 PM [L, card]: the child at the head goes up the lift, proud. The options not taken: she gets out with Rook; an offspring takes her, unseen.
 2. The man by the door has no ending yet.
 3. Whether the three on the roof come down.
