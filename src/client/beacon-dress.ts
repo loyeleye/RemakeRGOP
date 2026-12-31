@@ -18,6 +18,7 @@ export class BeaconFx {
   private path: THREE.Mesh;
   private pathMat: THREE.MeshBasicMaterial;
   private edge: THREE.Mesh;
+  private smell: THREE.Mesh;
   private dashes: THREE.Group;
   private r = -1;
   private posts: { cap: THREE.Mesh; lit: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial }[] = [];
@@ -29,13 +30,18 @@ export class BeaconFx {
     this.pathMat = new THREE.MeshBasicMaterial({ color: "#d9b27a", transparent: true, opacity: 0.35, depthWrite: false });
     this.edge = new THREE.Mesh(new THREE.RingGeometry(1, 1.1, 96), new THREE.MeshBasicMaterial({ color: "#e86a4a", transparent: true, opacity: 0.35, depthWrite: false }));
     this.edge.rotation.x = -Math.PI / 2;
+    // The line inside which one of them notices a lit light (their smell): inside it a light is bait, outside it is safe until he
+    // sends it. Drawn as the house draws its keepers' lamps' reach: a faint warm ring on the ground.
+    this.smell = new THREE.Mesh(new THREE.RingGeometry(1, 1.1, 128), new THREE.MeshBasicMaterial({ color: "#ffd27a", transparent: true, opacity: 0.4, depthWrite: false }));
+    this.smell.rotation.x = -Math.PI / 2;
     this.path = new THREE.Mesh(new THREE.RingGeometry(1, 2, 96), this.pathMat);
     this.path.rotation.x = -Math.PI / 2;
     this.dashes = new THREE.Group();
     const [px, pz] = at(BEACON.post[0], BEACON.post[1]);
     this.path.position.set(px, 0.03, pz);
     this.edge.position.set(px, 0.032, pz);
-    this.all.add(this.edge);
+    this.smell.position.set(px, 0.034, pz);
+    this.all.add(this.edge, this.smell);
     this.dashes.position.set(px, 0.035, pz);
     this.all.add(this.path, this.dashes);
     // The beacon's post: a tall iron mast with its basket, the glow on it the dusk's pool.
@@ -69,6 +75,8 @@ export class BeaconFx {
       this.path.geometry = new THREE.RingGeometry(Math.max(0.2, this.r - 0.45), this.r + 0.45, 96);
       this.edge.geometry.dispose();
       this.edge.geometry = new THREE.RingGeometry(this.r + BEACON.hungry.body - 0.06, this.r + BEACON.hungry.body + 0.06, 96);
+      this.smell.geometry.dispose();
+      this.smell.geometry = new THREE.RingGeometry(this.r + BEACON.hungry.smell - 0.08, this.r + BEACON.hungry.smell + 0.08, 128);
       for (const d of this.dashes.children) (d as THREE.Mesh).geometry.dispose();
       this.dashes.clear();
       const n = Math.max(12, Math.round(this.r * 4)), m = new THREE.MeshBasicMaterial({ color: "#e8c890", transparent: true, opacity: 0.4, depthWrite: false });

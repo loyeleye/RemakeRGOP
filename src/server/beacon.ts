@@ -491,15 +491,13 @@ export class BeaconRoom {
     }
   }
 
-  /** The fire burns down a tile every `burn` s from when he first comes into the gathering, until he has left it steady; under `out` it has gone out. */
+  /** The fire does not burn down (B.fire); this only marks when he first comes into the gathering, for the stand-in's times. */
   private burn() {
     if (this.leftAt !== null) return;
     if (this.times.gathering === undefined) {
       if (!inGathering(this.rook().pos)) return;
       this.mark("gathering");
     }
-    this.glow -= TICK_MS / 1000 / B.fire.burn;
-    if (this.glow < B.fire.out) this.lose("out");
   }
 
   // ------------------------------------------------------------------ the hungry ones
@@ -675,7 +673,8 @@ export class BeaconRoom {
   /** The dark is cold [L]: off lit ground his warmth goes in 6 s, faster for each nightshade on him; lit, it comes back. */
   private chill() {
     const C = B.cold, per = TICK_MS / 1000, me = this.rook().pos;
-    if (this.inLight(me) || this.inGlow(me)) return void (this.warmth = Math.min(1, this.warmth + per / C.warm));
+    // No cold on the gathering's ground (the gameplay thread, 31 Dec): the hungry ones are the only danger there.
+    if (inGathering(me) || this.inLight(me) || this.inGlow(me)) return void (this.warmth = Math.min(1, this.warmth + per / C.warm));
     const on = this.shades.filter((s) => s.gone < 0 && s.on).length;
     this.warmth = Math.max(0, this.warmth - per / C.alone - (on * per) / C.perShade);
     if (this.hintAt < 0 && this.warmth <= C.hint) this.hintAt = this.game.tick;

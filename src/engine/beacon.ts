@@ -40,11 +40,12 @@ export const BEACON = {
    */
   push: { reach: 3, speed: 1.5, far: 32, aim: 25 },
   /**
-   * The fire [D]. Its glow's radius: it starts `start`, burns down a tile every `burn` s, and each light banked raises it `feed`
-   * tiles, up to `most`. Under `out` it has gone out: the full ones wake and the try is lost. Named levels by the glow: `low`
-   * under `steady`, `steady` from 13, `high` from 17.
+   * The fire [D]. Its glow's radius: it starts `start`, and each light banked raises it `feed` tiles, up to `most`. It does not
+   * burn down (the gameplay thread, 31 Dec: the one required quest must not get harder the longer he takes), so it never goes
+   * out and the full ones never wake. Named levels by the glow: `low` under `steady`, `steady` from 13 (three feeds), `high`
+   * from 17 (five). `flare`: s the flare draws every hungry one in to the post.
    */
-  fire: { start: 9, burn: 60, feed: 3, most: 19, out: 4, steady: 13, high: 17, flare: 10 },
+  fire: { start: 7, feed: 2, most: 19, steady: 13, high: 17, flare: 10 },
   /**
    * The hungry ones [D, E]: four, 5 across, walking a ring `inside` tiles inside the glow's edge at `pace` tiles a tick (each meal
    * `faster` more). `see`: the open shard's beam on one from this far turns it on him. `smell`: a lit loose light this near draws
@@ -80,7 +81,9 @@ export const ROAD_LIGHTS: XY[] = [[5, 21], [14, 39], [17, 22], [28, 38], [32, 21
  * of a channel of wreckage, so the only line to wake it runs on past it into the ring. The other seven lie 22 to 27 out.
  */
 export const PLANT: XY = [107, 30];
-export const GATHER_LIGHTS: XY[] = [PLANT, ...[[60, 24], [105, 26], [150, 22], [200, 25], [240, 27], [295, 23], [330, 26]].map(([deg, r]) => {
+/** A ninth, asleep at the gathering's mouth on the road's line, so the walk in has a light near it (the gameplay thread, 31 Dec). */
+export const MOUTH: XY = [92, 30];
+export const GATHER_LIGHTS: XY[] = [PLANT, MOUTH, ...[[60, 24], [105, 26], [150, 22], [200, 25], [240, 27], [295, 23], [330, 26]].map(([deg, r]) => {
   const a = (deg! * Math.PI) / 180;
   return [Math.round(BEACON.post[0] + Math.cos(a) * r!), Math.round(BEACON.post[1] + Math.sin(a) * r!)] as XY;
 })];
@@ -106,16 +109,18 @@ export function beaconRows(): string[] {
   for (const [x, y] of BEACON.posts) put(x, y, "#");
   // The gathering: open ground all round the post, its corners cut.
   for (let y = 0; y < H; y++) for (let x = R.x1 + 1; x < W; x++) if (Math.hypot(x - BEACON.post[0], y - BEACON.post[1]) <= 33) put(x, y, ".");
-  // Wreckage out past the glow, each light's lee, and the plant's channel (y 28 and 32, x 100 to 108, open at both ends).
-  box(100, 28, 108, 28, "#");
-  box(100, 32, 108, 32, "#");
-  GATHER_LIGHTS.slice(1).forEach(([x, y]) => {
+  // Wreckage out past the ground the ring covers at its widest (the glow at most, less `inside`, and their bodies' reach), each
+  // light's lee, and the plant's channel (y 28 and 32, x 100 to 103, open at both ends).
+  box(100, 28, 103, 28, "#");
+  box(100, 32, 103, 32, "#");
+  GATHER_LIGHTS.slice(2).forEach(([x, y]) => {
     const dx = Math.sign(x - BEACON.post[0]), dy = Math.sign(y - BEACON.post[1]);
     // A hulk on the far side of each light from the post, 3 long, across the line out.
     if (Math.abs(x - BEACON.post[0]) >= Math.abs(y - BEACON.post[1])) box(x + dx * 2, y - 1, x + dx * 2, y + 1, "#");
     else box(x - 1, y + dy * 2, x + 1, y + dy * 2, "#");
   });
-  for (const b of [[134, 8, 136, 9], [100, 48, 102, 49], [139, 47, 140, 49], [96, 12, 97, 14], [145, 30, 146, 32]] as [number, number, number, number][]) box(...b, "#");
+  // Two more hulks out on the east side (the west's were taken out: a light pulled in from there caught on them).
+  for (const b of [[134, 8, 136, 9], [139, 47, 140, 49], [145, 30, 146, 32]] as [number, number, number, number][]) box(...b, "#");
   put(BEACON.post[0], BEACON.post[1], "#");
   return g.map((r) => r.join(""));
 }

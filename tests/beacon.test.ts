@@ -103,10 +103,32 @@ describe("the beacon (rough)", () => {
     if (caught >= 0) expect(caught - firstEye).toBeGreaterThanOrEqual(H.eye.ticks);
   });
 
-  it("the stand-in feeds it three times with a bait and a push (slowly)", () => {
+  it("the stand-in brings it to steady with no losses, with a bait and a push, and goes home", () => {
     const r = room();
     r.bot = standIn("push", 3);
-    for (let i = 0; i < 2700 && r.botView().feeds < 3; i++) r.onTick();
-    expect(r.botView().feeds).toBe(3);
+    for (let i = 0; i < 1500 && !r.botView().end; i++) r.onTick();
+    const v = r.botView();
+    expect(v.level).toBe("steady");
+    expect(v.losses).toEqual([]);
+    expect(v.end).toBe(true);
+    expect(r.times.steady! * 0.6).toBeLessThan(12 * 60);
+  });
+
+  it("the fire never burns down: it is as it was a minute later", () => {
+    const r = room();
+    r.debug("road");
+    const g0 = r.botView().glow;
+    for (let i = 0; i < 100; i++) r.onTick();
+    expect(r.botView().glow).toBe(g0);
+    expect(g0).toBe(B.fire.start);
+  });
+
+  it("no cold on the gathering's ground", () => {
+    const r = room();
+    r.debug("road");
+    inner(r).put([B.road.x1 + 6, 10]);
+    for (let i = 0; i < 60; i++) r.onTick();
+    expect(r.botView().warmth).toBe(1);
+    expect(r.botView().losses).toEqual([]);
   });
 });

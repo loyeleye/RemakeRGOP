@@ -20,7 +20,7 @@ const tile = (p: XY) => ({ x: Math.round(p.x), y: Math.round(p.y) });
  * `push`: stand outside it and push it at the beacon when the ring's gap at its line is wide; or `carry`: bring it in by pull and
  * walk, crossing the ring in a gap. It goes round the ring on a safe circle, never across it. Feeds until `feeds`, then home.
  */
-export function standIn(mode: "push" | "carry" = "push", feeds = 3): (v: BeaconBotView) => Act {
+export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = true): (v: BeaconBotView) => Act {
   let carrying: number | null = null;
   let plantDone = false;
   let waitTill = -1;
@@ -47,7 +47,9 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3): (v: BeaconB
       return carry(live, spot, true);
     }
     // ---------------------------------------------------------------- the gathering
-    if (v.fed && v.feeds >= feeds) return { to: { x: 1, y: B.road.mid }, shard: !inGather || facingOut };
+    // Done (or out of lights): home, the shard shut on the gathering's ground (no cold there), open on the road.
+    const outOf = !v.sleeping.some((q) => inGatherX(q.x)) && !v.lights.some((l) => inGatherX(l.x));
+    if (v.fed && (v.feeds >= feeds || outOf)) return { to: { x: 1, y: B.road.mid }, shard: !inGather };
     if (!inGather) return { to: { x: B.road.x1 + 3, y: B.road.mid }, shard: true };
     const warm = (w: boolean) => (w && facingOut) || (v.warmth < 0.55 && facingOut);
     // Cold out here: stand, turn out (a step away from the post), and open until warm.
@@ -67,7 +69,8 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3): (v: BeaconB
     if (awake.some((l) => l.flying)) return { shard: false };
     // The payload is the one he is on; a bait, the one nearest the ring of the others.
     const pay = awake.find((a) => a.id === carrying) ?? awake.sort((a, b) => fromPost(b) - fromPost(a))[0];
-    if (!pay || (awake.length < 2 && v.sleeping.some((q) => inGatherX(q.x)) && gapAt(v, Math.atan2(pay.y - P.y, pay.x - P.x)) < 9 && !plantFirst())) {
+    // Fewer than two awake and no clear line yet: wake another (the plant first), to have a bait.
+    if (!pay || (awake.length < (flarePush ? 3 : 2) && v.sleeping.some((q) => inGatherX(q.x)) && !clearPush(v, pay))) {
       if (plantFirst()) {
         // Along the channel from the west, as a first player would: his beam wakes it, and runs on into the ring.
         if (me.y !== B.road.mid || me.x < 99 || me.x > 101) return { to: { x: 100, y: B.road.mid }, shard: false };
@@ -85,8 +88,22 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3): (v: BeaconB
     carrying = pay.id;
     const ua = Math.atan2(pay.y - P.y, pay.x - P.x), u = unit(P, pay);
     if (mode === "push") {
+      // On a flare they are all at the post: a second light sent now goes in untouched (the gameplay thread's trick for high).
+      if (flarePush && v.flare) {
+        const near = awake.filter((a) => !a.flying && dist(me, a) <= B.push.reach && dist(me, a) >= 0.9 && fromPost(me) > fromPost(a) + 0.5)[0];
+        if (near) return (carrying = null), { push: near.id, shard: false };
+        // Or get behind the nearest one while it lasts.
+        const n2 = awake.filter((a) => !a.flying).sort((a, b) => dist(a, me) - dist(b, me))[0];
+        if (n2 && dist(me, n2) < 7) {
+          const un = unit(P, n2);
+          return go(tile({ x: n2.x + un.x * 1.5, y: n2.y + un.y * 1.5 }), false);
+        }
+      }
       // The payload staged out of their smell on its line.
-      const bait = awake.filter((a) => a.id !== pay.id).sort((a, b) => fromPost(a) - fromPost(b))[0];
+      // With the flare trick, a spare: the other nearest the payload, kept beside it to send on the flare. The bait: the rest's nearest the ring.
+      const others = awake.filter((a) => a.id !== pay.id);
+      const spare = flarePush && others.length >= 2 ? others.sort((a, b) => dist(a, pay) - dist(b, pay))[0] : undefined;
+      const bait = others.filter((a) => a.id !== spare?.id).sort((a, b) => fromPost(a) - fromPost(b))[0];
       const clear = clearPush(v, pay), baited = v.hungry.some((h) => h.state === "food" && h.food === bait?.id);
       // The bait, if no line is clear: brought in to the edge of their smell, a little round from the payload's line.
       if (!clear && bait && !baited && fromPost(bait) - v.ringR > B.hungry.smell - 0.5) {
@@ -96,6 +113,8 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3): (v: BeaconB
       }
       // The payload staged on its line, a short flight out.
       if (fromPost(pay) - v.ringR < 6.5) return carry(pay, tile({ x: P.x + u.x * (v.ringR + 8), y: P.y + u.y * (v.ringR + 8) }), warm(false));
+      // The spare kept within a few tiles of the payload, so it can be reached on the flare.
+      if (spare && !baited && dist(spare, pay) > 5) return carry(spare, tile({ x: pay.x + u.x * 2, y: pay.y + u.y * 2 }), false);
       const stand = tile({ x: pay.x + u.x * 1.5, y: pay.y + u.y * 1.5 });
       // Behind it from the beacon, so the push goes the beacon's way.
       if (dist(me, pay) > 3 || dist(me, pay) < 0.9 || fromPost(me) < fromPost(pay) + 0.5) return go(stand, warm(false));
@@ -167,7 +186,7 @@ function clearPush(v: BeaconBotView, l: XY) {
       } else (a += pace / v.ringR), (hx = P.x + Math.cos(a) * v.ringR), (hy = P.y + Math.sin(a) * v.ringR);
       d = Math.hypot(at.x - hx, at.y - hy);
       if (d <= reach) return false;
-      if (fromPost(at) < B.fire.out) break;
+      if (fromPost(at) < 1.5) break;
     }
   }
   return true;
