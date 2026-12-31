@@ -111,6 +111,12 @@ export const FILMS = {
     lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
   },
   /**
+   * Part 2, the road from the yard to run 5 (client/part2.ts HELD2["1-2d"], before the milestone picture): midday on the bank
+   * through the meres, Rook stops and looks back, and lightning shows the eyes in the depths. The meres film thread's second cut,
+   * approved by Ladi on 30 Dec. No words and no music; its wind and thunder are in it.
+   */
+  meres: { src: "meres", sec: 5.17, sound: true, lines: [] },
+  /**
    * Part 2's hub, the first night (server/hub.ts, HUB.film, in place of the walk-up, her hand, the Fixer's ask, her answer and
    * her exit): the hand film thread's third cut, approved by Ladi on 30 Dec ("Yes this is good", then "Put this in the game").
    * Both voices and all its sounds are in it, and no music. The captions are HUB_SCENE's own words. A new cut is due after 7 Jan.

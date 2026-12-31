@@ -9,7 +9,7 @@ import { VOICE_LINES } from "../src/client/voice-lines.js";
 const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
 describe("the picture scenes shown as films", () => {
-  for (const id of ["wake", "glow", "after", "sendoff", "offering"] as const) {
+  for (const id of ["wake", "glow", "after", "sendoff", "offering", "meres"] as const) {
     it(`${id}: its clip is in the game, as long as the film says, its captions in order and inside it`, () => {
       const F = FILMS[id], file = `public/film/${F.src}.mp4`;
       expect(existsSync(file)).toBe(true);
@@ -36,6 +36,13 @@ describe("the picture scenes shown as films", () => {
     expect(HELD2["4e"]!.pictures.length).toBeGreaterThan(0);
     const said = HELD2["4e"]!.pictures.flatMap((p) => p.lines ?? []).map((l) => `${l.who[0]}|${l.text}`);
     expect(FILMS.after.lines.map((l) => `${l.who}|${l.text}`)).toEqual(said);
+  });
+
+  it("the road's meres play as a film before the milestone, which is still the scene's one picture", () => {
+    expect(HELD2["1-2d"]!.before).toBe("meres");
+    expect(HELD2["1-2d"]!.film).toBeUndefined();
+    expect(HELD2["1-2d"]!.pictures.map((p) => p.slot)).toEqual(["part2-road-s4"]);
+    expect(FILMS.meres.lines).toEqual([]);
   });
 
   for (const [name, at, id] of [["send-off", "8-9b", "sendoff"], ["Offering", "11", "offering"]] as const) {

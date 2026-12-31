@@ -325,7 +325,9 @@ export const HELD2: Record<string, Held> = {
   // Ladi's idea, 3 Dec 12:19 AM, and "Yes draw the stills", 1:51 AM): four full-screen stills, a night and a day going by,
   // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's second
   // versions (road-s1-v2 to road-s4-v2), locked by Ladi on 3 Dec ("Locked them both in"), so the scene has no draft mark.
+  // Since the road became playable, the meres are a film before the milestone (Ladi, 30 Dec: "Yes the Meres clip is good").
   "1-2d": {
+    ...(ROAD_WALK ? { before: "meres" as const } : {}),
     tag: "",
     shape: "full",
     fade: 1.2,
