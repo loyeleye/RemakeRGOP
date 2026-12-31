@@ -116,9 +116,9 @@ At the small gate, the first time he asks:
 44. The gate's guard: "The small gate stays shut to all trade while the beacon burns low."
 With the beacon steady, on the Fixer's row before the gate. For each place he helped, its people stand along the row. If he helped the pickers' quarter, Fen and his mother are the last of them, nearest the gate. She nods to him.
 45. Fen: "Mister, when you see Miss Solenne, say thank you, I never got to."
-At the gate a unit man puts a purse in Solenne's hand without a word. If Rook goes to her while she is paid:
+At the gate a unit man puts a purse in Solenne's hand without a word. If Rook goes to her while she is paid, and Fen's line 45 has played [gameplay thread's rule, 31 Dec 5:15 AM, agreed by me, not ruled]:
 46. Rook: "A boy called Fen said to thank you."
-She does not turn or answer. If he does not go to her:
+She does not turn or answer. If he does not go to her, or goes to her with nothing of Fen's to pass on:
 47. Rook: "..."
 48. The unit man, to a guard: "Take him along the covered way."
 
