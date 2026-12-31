@@ -26,6 +26,7 @@ import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { Blowholes, flyLift } from "./blowholes.js";
 import { blowholesOf, TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
+import { ROADWALK } from "../engine/roadwalk.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
@@ -11056,6 +11057,11 @@ export class World {
       if (!this.houseFx) (this.houseFx = new HouseFx(glowSprite, { w: b.width / 2, h: b.height / 2 })), this.scene.add(this.houseFx.all);
       this.houseFx.step(st.house, time);
     } else if (this.houseFx) (this.houseFx.dispose(), (this.houseFx = null));
+    // The open walk's offspring: each one's eye on him, as it turns and then holds (the road's and the egg fight's share run 4's numbers).
+    if (dk && !wy && this.waysideFx && (dk.it || dk.herd || st.roadEgg?.fight)) {
+      const E = ROADWALK.it.eye, list = [...(dk.it ? [dk.it] : []), ...(dk.herd ?? []), ...(st.roadEgg?.fight?.bodies.filter((f) => !f.dead) ?? [])];
+      this.waysideFx.stepEyes(list, { cone: E.cone, r: E.range + E.slack, half: { w: b.width / 2, h: b.height / 2 }, t: time });
+    }
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
