@@ -13,6 +13,7 @@
 
 import { Board, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
+import { MEAL, mealLeft } from "../engine/meal.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { STREET_DAY, STREET_LIGHTS, STREET_NIGHT, inDoorway, inWard, type StreetDay } from "../engine/street-night.js";
@@ -176,6 +177,8 @@ export class StreetNightRoom {
     if (msg.toggleMode) g.command(ROOK_ID, { toggleMode: true });
     const action = cleanAction(msg.action, g);
     if (!action) return;
+    // A light being eaten is held where it is (MEAL): the staff can't take it.
+    if (MEAL.on && action.kind === "staff" && this.off.state === "eat" && this.off.target === action.wisp) return;
     g.command(ROOK_ID, { action });
   }
 
@@ -285,7 +288,7 @@ export class StreetNightRoom {
     const a = this.bot(this.botView());
     if (!a) return;
     if (a.lantern !== undefined) this.lantern = a.lantern;
-    if (a.pull !== undefined) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull }, ...(this.rook().mode !== "pull" ? { toggleMode: true } : {}) });
+    if (a.pull !== undefined && !(MEAL.on && this.off.state === "eat" && this.off.target === a.pull)) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull }, ...(this.rook().mode !== "pull" ? { toggleMode: true } : {}) });
     else if (a.to) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
   }
 
@@ -653,15 +656,19 @@ export class StreetNightRoom {
       }
       return true;
     }
-    const w = this.live()
-      .filter((q) => !this.held(q.id) && Math.hypot(q.pos.x - o.x, q.pos.y - o.y) - O.size / 2 <= F.see)
-      .sort((a, b) => Math.hypot(a.pos.x - o.x, a.pos.y - o.y) - Math.hypot(b.pos.x - o.x, b.pos.y - o.y))[0];
+    const seen = this.live().filter((q) => !this.held(q.id) && Math.hypot(q.pos.x - o.x, q.pos.y - o.y) - O.size / 2 <= F.see);
+    // With MEAL on, one going for a light keeps to it while it can still see it.
+    const kept = MEAL.on && o.state === "food" ? seen.find((q) => q.id === o.target) : undefined;
+    const w = kept ?? seen.sort((a, b) => Math.hypot(a.pos.x - o.x, a.pos.y - o.y) - Math.hypot(b.pos.x - o.x, b.pos.y - o.y))[0];
     if (!w) {
       if (o.state === "food") (o.state = "walk"), (o.target = -1), this.pickWay();
       return false;
     }
     (o.state = "food"), (o.target = w.id), this.mark("food");
-    if (this.walk(w.pos, this.sp(F.pace), O.size / 2 + F.reach)) (o.state = "eat"), (o.until = g.tick + secs(F.eat)), this.mark("eat");
+    if (this.walk(w.pos, this.sp(F.pace), O.size / 2 + F.reach)) {
+      (o.state = "eat"), (o.until = g.tick + secs(F.eat)), this.mark("eat");
+      if (MEAL.on && this.held(w.id)) this.rook().action = { kind: "idle" };
+    }
     return true;
   }
 
@@ -712,7 +719,7 @@ export class StreetNightRoom {
     const o = this.off, E = O.eye;
     const me = this.rook().pos;
     const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: this.shades.map((q) => ({ id: q.id, x: q.x, y: q.y, on: true })), near: Math.min(99, ...this.shades.map((q) => Math.hypot(q.x - me.x, q.y - me.y))), tries: this.losses.length };
-    const herd = [{ slot: 0, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "hunt" && o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}), ...(o.state === "turn" ? { eye: 1, gaze: true as const } : {}) }];
+    const herd = [{ slot: 0, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "eat" ? { eating: true as const, ...(MEAL.on ? { meal: mealLeft(o.until, this.game.tick, secs(O.food.eat)) } : {}) } : {}), ...(o.state === "hunt" && o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}), ...(o.state === "turn" ? { eye: 1, gaze: true as const } : {}) }];
     return { run: S.title, movement: 0, title: S.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.12, gone: this.hidden(), herd, herdOf: 1 }, streetNight: this.streetView() };
   }
 
@@ -747,6 +754,7 @@ export class StreetNightRoom {
 
   /** The testing panel: `restart`, `brought:+` / `brought:-`, `hunters`, `edge`. */
   debug(cmd: string) {
+    if (cmd === "meal") return void ((MEAL.on = !MEAL.on), (this.losses.length = 0), this.start());
     if (cmd === "restart") return void ((this.losses.length = 0), this.start());
     if (cmd === "brought:+" || cmd === "brought:-") return this.setDay({ brought: this.day.brought + (cmd.endsWith("+") ? 1 : -1) });
     if (cmd === "hunters" || cmd === "edge") return this.setDay({ [cmd]: !this.day[cmd] });

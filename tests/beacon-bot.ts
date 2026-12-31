@@ -196,10 +196,13 @@ export function clearPush(v: BeaconBotView, l: XY, skip = -1, lead = 0) {
     // from now). One going for other food goes on to it, eats, and only then is free to smell this one.
     const pace = H.pace + 0.15, food = h.state === "food" ? v.lights.find((q) => q.id === h.food) : undefined;
     let hx = h.x, hy = h.y, smelt = false, a = Math.atan2(h.y - P.y, h.x - P.x) + (lead * pace) / v.ringR, eating = !!food;
-    if (lead && !food) (hx = P.x + Math.cos(a) * v.ringR), (hy = P.y + Math.sin(a) * v.ringR);
+    if (lead && !food && h.state !== "eat") (hx = P.x + Math.cos(a) * v.ringR), (hy = P.y + Math.sin(a) * v.ringR);
+    // One at a meal (MEAL) stays where it is until the meal is done.
+    const busy = h.state === "eat" ? h.until - v.tick - lead : 0;
     for (let t = 1; t * B.push.speed < d0 + 1; t++) {
       const at = { x: l.x + u.x * B.push.speed * t, y: l.y + u.y * B.push.speed * t };
       let d = Math.hypot(at.x - hx, at.y - hy);
+      if (t < busy) continue;
       if (eating && food) {
         const df = Math.hypot(food.x - hx, food.y - hy);
         if (df <= H.size / 2 + H.eat) eating = false;
