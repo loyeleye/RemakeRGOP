@@ -52,8 +52,8 @@ interface Offspring {
   x: number;
   y: number;
   face: number;
-  state: "walk" | "turn" | "rush" | "hunt" | "lost" | "held" | "toher";
-  /** The person it saw (turn, rush), -1 none. */
+  state: "walk" | "turn" | "rush" | "hunt" | "lost" | "held" | "toher" | "food" | "eat";
+  /** The person it saw (turn, rush), or the light it goes for or eats (food, eat; a wisp id), -1 none. */
   target: number;
   eye: number;
   until: number;
@@ -109,6 +109,8 @@ export class StreetNightRoom {
   private s = 1;
   day: StreetDay = { ...STREET_DAY };
   private lantern = false;
+  /** A lit loose light is food (the testing panel's "food"), off by default. */
+  lightsFood = false;
   private sleeping = new Map<number, Pt>();
   private people: Person[] = [];
   private shades: Shade[] = [];
@@ -616,6 +618,7 @@ export class StreetNightRoom {
       if (this.walk(p, O.hunt, O.size / 2 + O.reach)) return this.lose("reached");
       return;
     }
+    if (this.lightsFood && this.feed()) return;
     const p = this.seen();
     if (p) {
       Object.assign(o, { state: "turn", target: p.i, eye: 0, until: g.tick + O.turn });
@@ -623,6 +626,35 @@ export class StreetNightRoom {
       return;
     }
     if (this.walk(o.to, o.back ? O.back : O.pace, 0.5)) (o.back = false), this.pickWay();
+  }
+
+  /**
+   * With `lightsFood`: before people, the nearest lit loose light it can see (not in his staff) draws it; it eats it where it lies,
+   * as in the hall, and the light is gone. True while it goes for one or eats.
+   */
+  private feed() {
+    const g = this.game, o = this.off, F = O.food;
+    if (o.state === "eat") {
+      const w = g.wisps[o.target];
+      if (!w || g.away.has(w.id)) return void ((o.state = "walk"), (o.target = -1), this.pickWay()), false;
+      if (g.tick >= o.until) {
+        g.away.set(w.id, 1e9);
+        (w.target = null), (w.holder = null);
+        if (this.held(w.id)) this.rook().action = { kind: "idle" };
+        (o.state = "walk"), (o.target = -1), this.mark("ate-light"), this.pickWay();
+      }
+      return true;
+    }
+    const w = this.live()
+      .filter((q) => !this.held(q.id) && Math.hypot(q.pos.x - o.x, q.pos.y - o.y) - O.size / 2 <= F.see)
+      .sort((a, b) => Math.hypot(a.pos.x - o.x, a.pos.y - o.y) - Math.hypot(b.pos.x - o.x, b.pos.y - o.y))[0];
+    if (!w) {
+      if (o.state === "food") (o.state = "walk"), (o.target = -1), this.pickWay();
+      return false;
+    }
+    (o.state = "food"), (o.target = w.id), this.mark("food");
+    if (this.walk(w.pos, F.pace, O.size / 2 + F.reach)) (o.state = "eat"), (o.until = g.tick + secs(F.eat)), this.mark("eat");
+    return true;
   }
 
   // ------------------------------------------------------------------ views
@@ -710,5 +742,6 @@ export class StreetNightRoom {
     if (cmd === "restart") return void ((this.losses.length = 0), this.start());
     if (cmd === "brought:+" || cmd === "brought:-") return this.setDay({ brought: this.day.brought + (cmd.endsWith("+") ? 1 : -1) });
     if (cmd === "hunters" || cmd === "edge") return this.setDay({ [cmd]: !this.day[cmd] });
+    if (cmd === "food") return void ((this.lightsFood = !this.lightsFood), (this.losses.length = 0), this.start());
   }
 }

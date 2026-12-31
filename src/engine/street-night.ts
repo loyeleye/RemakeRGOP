@@ -47,6 +47,12 @@ export const STREET_NIGHT = {
     turn: 4,
     reach: 1.2,
     eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 },
+    /**
+     * A lit loose light as food, behind a flag (the testing panel's "food"), off by default [the gameplay thread's test, 31 Dec:
+     * the canon's order, his open lantern, then the nearest lit loose light, then people]. It goes for one it can see within `see`
+     * tiles (the hall's: every light in the hall, 22 by 14, so its diagonal), at `pace`, and eats it `eat` s, as in the hall.
+     */
+    food: { see: 26, pace: 0.55, eat: 10.5, reach: 0.6 },
   },
   /**
    * Solenne [S: all but spent]. She offers, he takes it [L, 31 Dec: "4 is fine", my list's "she offers, he takes it"]: she has

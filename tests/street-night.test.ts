@@ -169,6 +169,25 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().people.filter((p) => p.state === "shine")).toHaveLength(1);
   });
 
+  it("behind the panel's \"food\": it goes for a lit loose light it can see before people, eats it where it lies, and it is gone", () => {
+    const r = room();
+    const q = r as unknown as { off: { x: number; y: number; state: string }; game: { wisps: { id: number; pos: { x: number; y: number } }[]; away: Map<number, number> } };
+    r.debug("food");
+    expect(r.lightsFood).toBe(true);
+    r.bot = () => ({ lantern: false });
+    // Wake one gutter light by hand, where it lies.
+    const w = q.game.wisps[3]!;
+    q.game.away.delete(w.id);
+    (r as unknown as { sleeping: Map<number, unknown> }).sleeping.delete(w.id);
+    r.onTick();
+    expect(q.off.state).toBe("food");
+    let ate = false;
+    for (let i = 0; i < 200 && !ate; i++) r.onTick(), (ate = r.times["ate-light"] !== undefined);
+    expect(r.times.eat).toBeDefined();
+    expect(ate).toBe(true);
+    expect(q.game.away.has(w.id)).toBe(true);
+  });
+
   it("left alone the nightshades press them, they shine and are taken, and more than three taken starts it again", () => {
     const r = room();
     const v = play(r, 2000);
