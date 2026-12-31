@@ -2,9 +2,8 @@
 // no lines.
 //
 // Six outer lamps sink, each at its own speed. He wakes the gutters' lights with his lantern, pulls them to a lamp with his staff,
-// and banks them into it with his lantern open: each bank adds 2. Below its low mark a lamp shows its warning (the ground to the
-// next lamp goes cold, and the watchman calls it); over its top mark, its own warning (something far out in the dark turns its head
-// toward it). Left out of its marks for 10 s, a lamp is missed and set back just over its low mark. One round of about 3 minutes; the
+// and banks them into it with his lantern open: each bank adds 2. Below its low mark a lamp shows its warning (it dims, and the
+// watchman calls it); over its top mark, its own warning (something far out in the dark turns its head toward it). Left out of its marks for 10 s, a lamp is missed and set back just over its low mark. One round of about 3 minutes; the
 // watchman walks ahead of him with a hand lamp and is at the far end as it finishes. Two missed and the watchman takes the stretch
 // back: again from the start. The first time he overfeeds a lamp, the watchman corrects him (his words are the story thread's).
 
@@ -232,7 +231,7 @@ export class EdgeRoom {
       l.level = L.low + E.reset;
       l.since = -1;
       this.mark(`missed-${i}`);
-      this.flash(st === "over" ? "The watchman shutters that lamp down himself. It counts as missed." : "That lamp went out. The watchman lights it again, low. It counts as missed.");
+      this.flash(st === "over" ? "The watchman shutters that lamp down himself. It counts as missed." : "That lamp went out. The watchman relights it himself, low. It counts as missed.");
       if (this.missedCount() > E.missable) this.lose();
     });
   }
@@ -356,8 +355,8 @@ export class EdgeRoom {
     return [
       { x: me.x, y: me.y, r: this.lantern ? E.lantern.pool : 0.6 },
       { x: w.x, y: w.y, r: 1.4 },
-      // Each lamp's light, by its level: below the low mark too small to be seen from the next.
-      ...this.lamps.map((l) => ({ x: l.x, y: l.y + 1, r: 1 + l.level * 0.75 })),
+      // Each lamp's light, by its level; below the low mark it dims sharply (the warning), too small to be seen from the next.
+      ...this.lamps.map((l) => ({ x: l.x, y: l.y + 1, r: l.level < L.low ? 0.6 + l.level * 0.4 : 1 + l.level * 0.75 })),
       ...this.live().map((q) => ({ x: q.pos.x, y: q.pos.y, r: E.lightGlow })),
       ...[...this.sleeping.values()].map((p) => ({ x: p.x, y: p.y, r: 0.4 })),
     ];

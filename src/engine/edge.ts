@@ -3,8 +3,8 @@
 //
 // It rehearses two things [D]: keeping a light between two marks (the measuring glass in the house), and feeding lamps that are
 // sinking (the door-lights on the crossing). Six outer lamps stand along the low city's edge, each sinking at its own speed. Below
-// its low mark a lamp can't be seen from the next one and the ground between goes cold, and the watchman calls it out; over its top
-// mark something far out in the dark turns its head toward it. Either way, left 10 s, that lamp is missed. He keeps all six between
+// its low mark a lamp dims, too far down to be seen from the next one, and the watchman calls it out (no cold ground: the gameplay
+// thread, 31 Dec); over its top mark something far out in the dark turns its head toward it. Either way, left 10 s, that lamp is missed. He keeps all six between
 // their marks for one round; two missed and the watchman takes the stretch back.
 //
 // Nothing in the low city is called a wall [L, 30 Dec]: its edge is the ring of outer lamps. No hint or line says "walk" or
@@ -45,10 +45,10 @@ export const EDGE = {
   add: 2,
   /**
    * Out of its marks, the warning shows [L, 30 Dec 7:06 PM: no loss without a warning the player can see]: over the top, far out in
-   * the dark something turns its head toward that lamp; under the low mark, the ground to the next lamp goes cold and the watchman
-   * calls it. Left `warn` s, the lamp is missed: over the top the watchman shutters it down to its low mark himself [D]; under, it
-   * goes dark and he relights it at its low mark [B: the brief says only that the watchman calls it out]. He sets it `reset` over
-   * the mark [B], so it doesn't drop straight under and start a second warning on the next tick.
+   * the dark something turns its head toward that lamp; under the low mark, the lamp dims and the watchman calls it. Left `warn` s,
+   * the lamp is missed: over the top the watchman shutters it down himself [D]; under, it goes dark and he relights it himself, not
+   * Rook (the gameplay thread, 31 Dec: Rook's hands only ever feed). Both end the same way: `reset` over the low mark [the gameplay
+   * thread, 31 Dec], so it doesn't drop straight under and start a second warning on the next tick.
    */
   warn: 10,
   reset: 0.5,

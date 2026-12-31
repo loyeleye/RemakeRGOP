@@ -720,7 +720,7 @@ function edgeHud(c: NonNullable<RoomView["story"]>["edge"] | undefined) {
   }
   const n = (i: number) => ["first", "second", "third", "fourth", "fifth", "sixth"][i] ?? `${i + 1}th`;
   const line = c.lost ? "Two missed. The watchman takes the stretch back." : c.end ? (c.missed ? "Round done, one lamp missed. The edge watch counts as helped." : "Round done, none missed. The edge watch counts as helped.") : c.note ?? `Keep each lamp between its two marks. Missed: ${c.missed} (one is allowed).`;
-  const warns = c.lamps.map((l, i) => (l.state === "low" ? `The ${n(i)} lamp is too low: the ground past it is going cold.` : l.state === "over" ? `The ${n(i)} lamp is too high: something out there has turned toward it.` : "")).filter(Boolean);
+  const warns = c.lamps.map((l, i) => (l.state === "low" ? `The watchman calls out the ${n(i)} lamp: it's sinking too low.` : l.state === "over" ? `The ${n(i)} lamp is too high: something out there has turned toward it.` : "")).filter(Boolean);
   const set = (sel: string, html: string) => {
     const e = el!.querySelector<HTMLElement>(sel)!;
     if (e.textContent !== html) e.textContent = html;

@@ -1,7 +1,7 @@
 // Part 3's edge watch (server/edge.ts), stand-in looks: each outer lamp's level as a bar laid on the ground beside its post (it
 // fills northward, out toward the dark) with its two plain marks,
-// and the warnings. Over the top mark, a pair of eyes far out on the dark ground turns toward that lamp; under the low mark, a cold
-// strip on the ground to the next lamp. Both brighten as the 10 s run out.
+// and the warnings. Over the top mark, a pair of eyes far out on the dark ground turns toward that lamp, nearer and brighter as the
+// 10 s run out. Under the low mark, the lamp itself dims (its pool, server/edge.ts) and its bar flickers; the watchman calls it.
 
 import * as THREE from "three";
 import type { EdgeView } from "../server/edge.js";
@@ -10,7 +10,7 @@ const H = 3;
 
 export class EdgeFx {
   readonly all = new THREE.Group();
-  private lamps: { bar: THREE.Mesh; fill: THREE.Mesh; eyes: THREE.Group; cold: THREE.Mesh }[] = [];
+  private lamps: { bar: THREE.Mesh; fill: THREE.Mesh; eyes: THREE.Group }[] = [];
   private at: (x: number, y: number) => readonly [number, number];
 
   constructor(half: { w: number; h: number }) {
@@ -50,13 +50,7 @@ export class EdgeFx {
     eyes.position.set(x, 0.9, z - 6);
     eyes.visible = false;
     this.all.add(eyes);
-    // The cold strip, from this lamp halfway to each neighbour.
-    const cold = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.4), this.mat("#7fb6e0", 0));
-    cold.rotation.x = -Math.PI / 2;
-    cold.position.set(x, 0.03, z + 1);
-    cold.visible = false;
-    this.all.add(cold);
-    return { bar, fill, eyes, cold };
+    return { bar, fill, eyes };
   }
 
   step(v: EdgeView, time: number) {
@@ -76,8 +70,7 @@ export class EdgeFx {
         m.eyes.children.forEach((e) => ((e as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.5 * w);
         m.eyes.lookAt(m.eyes.position.x, 0.9, z);
       }
-      m.cold.visible = l.state === "low";
-      if (m.cold.visible) (m.cold.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.25 * w * pulse;
+      fm.opacity = l.state === "low" ? 0.35 + 0.6 * pulse : 0.95;
     });
   }
 
