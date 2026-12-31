@@ -112,7 +112,7 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
     if (v.mode === "wait" || v.mode === "back") return job && v.mode === "back" ? ((job = null), walk(lead)) : walk({ x: lead.x + 1, y: lead.y });
     // The goal: the next thing to load (piles first, then the finds out along the field), or home with all of it.
     const pile = v.piles[0], find = v.finds[0];
-    const goal: XY = pile ? { x: pile.x, y: pile.y } : find && v.carrying + v.home < PICKER_FINDS.length ? { x: find.x, y: find.y } : { x: P.lamp.at[0], y: P.lamp.at[1] };
+    const goal: XY = pile ? { x: pile.x, y: pile.y } : find && v.carrying + v.home < PICKER_FINDS.length ? { x: find.x, y: find.y } : { x: P.rack.at[0], y: P.rack.at[1] };
     const homeward = !pile && !(find && v.carrying + v.home < PICKER_FINDS.length);
     const G = geoTo(Math.round(goal.x), Math.round(goal.y));
     const gd = (p: XY) => G[Math.round(p.y) * W + Math.round(p.x)]!;
@@ -121,9 +121,9 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
     let front = -1;
     for (let i = 0; i < W * H; i++) if (from[i] !== -2 && (front < 0 || G[i]! < G[front]!)) front = i;
     const F = { x: front % W, y: (front - (front % W)) / W };
-    const there = homeward ? gd(F) <= P.lamp.r - 1 : gd(F) <= 1;
+    const there = homeward ? gd(F) <= P.rack.r - 1 : gd(F) <= 1;
     // Loading or frozen: keep the ground under them lit (a frozen one: bring the nearest light that isn't under another to it).
-    if (v.mode === "load") return job ? carry(v, room) : walk(me.x === lead.x && me.y === lead.y ? { x: lead.x + 1, y: lead.y } : me);
+    if (v.mode === "load") return job ? carry(v, room) : walk(!room.litAt(me.x, me.y) ? nearestLit(room, me) : me.x === lead.x && me.y === lead.y ? { x: lead.x + 1, y: lead.y } : me);
     if (v.mode === "frozen") {
       const cold = v.pickers.find((p) => !room.litAt(p.x, p.y)) ?? lead;
       const spare = v.lights.filter((l) => !v.pickers.some((p) => p !== cold && d2(p, l) <= P.light.r + 0.5)).sort((a, b) => d2(a, cold) - d2(b, cold))[0];
@@ -141,11 +141,29 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
           job = { light: bridge.id, sleeping: false, to: { x: edge % W, y: (edge - (edge % W)) / W }, stand: null, since: v.tick };
           return carry(v, room);
         }
+        // Or wake a sleeping one where it lies, one he can reach, the nearest to them: it lights his way on.
+        const mine = room.litWay(me.x, me.y), E = { x: edge % W, y: (edge - (edge % W)) / W };
+        let wake: { id: number; x: number; y: number } | null = null, wd = Infinity;
+        for (const sl of v.sleeping) {
+          if (!ok(sl.id)) continue;
+          const S = geoTo(sl.x, sl.y);
+          let leg = Infinity;
+          for (let i = 0; i < W * H; i++) if (mine[i] !== -2 && S[i]! < leg) leg = S[i]!;
+          if (leg - P.light.wake > 8.5) continue;
+          const dd = d2(sl, E);
+          if (dd < wd) (wd = dd), (wake = sl);
+        }
+        if (wake) {
+          job = { light: wake.id, sleeping: true, to: { x: wake.x, y: wake.y }, stand: null, since: v.tick };
+          return carry(v, room);
+        }
       }
     }
     // Lead them on: to the goal if their way reaches it, else to its front.
     stats.why = `F=${F.x},${F.y} gdF=${gd(F)} gdLead=${gd(lead)} there=${there}`;
-    if (there) return walk(goal);
+    // Their way reaches it: he waits on its lit edge by the goal (they come to the edge nearest him), not out in the dark.
+    // Once they are at that edge and still short of it, he steps out onto it for them to come the last bit.
+    if (there) return walk(room.litAt(goal.x, goal.y) || d2(lead, F) <= 1.5 ? goal : F);
     if (gd(lead) > gd(F) + 2.5) return walk(F);
     // Light the way on: a spot past the front, toward the goal, whose circle meets the way.
     // A light there joins their way: some tile of its circle is next to a tile of the way.
@@ -172,7 +190,7 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
     // A light for it: one that no picker stands in, and whose going doesn't cut their way to the front (or a sleeping one).
     // A light is under them if one of them stands where only it lights the ground (a second light on the same ground is spare).
     const litBut = (x: number, y: number, but: number) =>
-      (x <= P.quarter && y >= P.q0 && y <= P.q1) || Math.hypot(x - P.lamp.at[0], y - P.lamp.at[1]) <= P.lamp.r || v.lights.some((o) => o.id !== but && Math.hypot(x - o.x, y - o.y) <= P.light.r);
+      (x <= P.quarter && y >= P.q0 && y <= P.q1) || Math.hypot(x - P.lamp.at[0], y - P.lamp.at[1]) <= P.lamp.r || Math.hypot(x - P.rack.at[0], y - P.rack.at[1]) <= P.rack.r || v.lights.some((o) => o.id !== but && Math.hypot(x - o.x, y - o.y) <= P.light.r);
     const under = (l: XY & { id: number }) =>
       v.pickers.some((p) => {
         // With a step's slack round each of them: they are walking.

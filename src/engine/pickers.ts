@@ -25,18 +25,23 @@ export const PICKERS = {
   start: [3, 20] as XY,
   /** The quarter's last lamp at the field's edge, and its lit circle [D: 5]. */
   lamp: { at: [31, 20] as XY, r: 5 },
+  /**
+   * The rack lamp, the quarter's second lamp, on the field's far side [D, 31 Dec: the field is crossed, not gone out into and
+   * back]. It ends when the three reach it with all three loads.
+   */
+  rack: { at: [93, 16] as XY, r: 5 },
   /** Fen and his mother, at the lamp [L: Fen stays at the lamp; his mother said no in front of everyone]. Figures only. */
   fen: [28, 18] as XY,
   mother: [27, 19] as XY,
   /** The three pickers, at the lamp, waiting [S: nobody has gone past it since the boy was lost out there]. */
   pickers: [[32, 19], [32, 21], [33, 20]] as XY[],
-  /** Woken, a light lights a circle of `r` tiles and stays lit [D]. His staff reaches `pullReach` [E]. He wakes one from `wake`. */
   /**
-   * A woken light lights `r` tiles round it; an open lantern wakes one within `wake`. A light left `stray` seconds out on
+   * A woken light lights `r` tiles round it [D, 31 Dec: 4, was 3]; an open lantern wakes one within `wake`. His staff reaches
+   * `pullReach` [E], and a push sends a light on down a clear lane [D, 31 Dec: the quick way, for a player who sees it]. A light left `stray` seconds out on
    * its own (its ground joined neither to the lamp nor to where a picker stands, and him not by it) goes back to sleep
    * where it first lay [D: so the field can't be left unfinishable].
    */
-  light: { r: 3, wake: 2.5, stray: 20 },
+  light: { r: 4, wake: 2.5, stray: 20 },
   pullReach: 6,
   /**
    * The pickers [D]: `walk` tiles a tick empty, `laden` carrying; they come with him once he is within `meet` of them at the lamp,
@@ -60,20 +65,23 @@ export const PICKERS = {
 
 const P = PICKERS;
 
-/** The three finds [D: about 20, 40 and 60 tiles out]. The far one has the lamplighter's pole from his own sky among it [L]. */
+/**
+ * The three finds, on the way across [D]: north, south, north again, so the way zigzags and is about 90 tiles long. The far
+ * one has the lamplighter's pole from his own sky among it [L].
+ */
 export const PICKER_FINDS: readonly { id: string; at: XY; name: string }[] = [
-  { id: "near", at: [51, 14], name: "Wreckage" },
-  { id: "mid", at: [70, 26], name: "Wreckage" },
-  { id: "far", at: [90, 18], name: "Wreckage, and a lamplighter's pole with its hook" },
+  { id: "near", at: [46, 8], name: "Wreckage" },
+  { id: "mid", at: [62, 32], name: "Wreckage" },
+  { id: "far", at: [78, 8], name: "Wreckage, and a lamplighter's pole with its hook" },
 ];
 
 /** The seven sleeping lights [D: 7], lying in the wreckage off the straight way. */
-export const PICKER_LIGHTS: readonly XY[] = [[41, 24], [45, 16], [54, 22], [60, 13], [66, 24], [78, 16], [84, 21]];
+export const PICKER_LIGHTS: readonly XY[] = [[40, 13], [46, 11], [50, 16], [55, 23], [60, 29], [68, 24], [73, 15]];
 
 /** The wreck field's wreckage [B]: boxes that block straight lines, never shutting a way. */
 export const PICKER_WRECKS: readonly Box[] = [
-  [38, 16, 40, 21], [44, 26, 49, 28], [47, 8, 49, 12], [55, 16, 58, 18], [58, 24, 60, 30], [64, 12, 66, 19], [66, 30, 72, 32],
-  [74, 18, 76, 24], [80, 25, 84, 27], [82, 8, 84, 13], [88, 22, 90, 26], [92, 12, 95, 14], [35, 30, 37, 34], [52, 32, 54, 36], [70, 4, 72, 8], [86, 32, 88, 36],
+  [38, 17, 40, 22], [44, 26, 49, 28], [49, 4, 51, 9], [55, 16, 58, 18], [58, 22, 60, 27], [64, 12, 66, 19], [66, 30, 72, 32],
+  [74, 18, 76, 24], [80, 25, 84, 27], [82, 6, 84, 11], [86, 30, 88, 34], [42, 10, 44, 12], [35, 30, 37, 34], [52, 33, 54, 37], [70, 3, 72, 6], [88, 12, 90, 14],
 ];
 
 export function pickersRows(): string[] {

@@ -60,6 +60,7 @@ export interface PickersView {
   warmth: number;
   hint?: number;
   lamp: { x: number; y: number; r: number };
+  rack: { x: number; y: number; r: number };
   finds: { id: string; x: number; y: number; name: string; taken?: true }[];
   piles: { x: number; y: number; n: number }[];
   pickers: { x: number; y: number }[];
@@ -279,6 +280,7 @@ export class PickersRoom {
     };
     for (let y = P.q0; y <= P.q1; y++) for (let x = 1; x <= P.quarter; x++) if (pickersOpen(x, y)) L[y * W + x] = 1;
     disc(P.lamp.at[0], P.lamp.at[1], P.lamp.r);
+    disc(P.rack.at[0], P.rack.at[1], P.rack.r);
     for (const w of this.live()) disc(w.pos.x, w.pos.y, P.light.r);
     this.litTick = g.tick;
     return L;
@@ -292,14 +294,15 @@ export class PickersRoom {
     const me = this.rook().pos;
     if (this.lantern && Math.hypot(p.x - me.x, p.y - me.y) <= P.lantern.pool + slack) return true;
     if (Math.hypot(p.x - P.lamp.at[0], p.y - P.lamp.at[1]) <= P.lamp.r + slack) return true;
+    if (Math.hypot(p.x - P.rack.at[0], p.y - P.rack.at[1]) <= P.rack.r + slack) return true;
     if (p.x <= P.quarter + slack) return true;
     return this.live().some((w) => Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= P.light.r + slack);
   }
   private warmAt(p: XY) {
     return this.litAt(p.x, p.y);
   }
-  private atLamp(p: XY) {
-    return Math.hypot(p.x - P.lamp.at[0], p.y - P.lamp.at[1]) <= P.lamp.r || p.x <= P.quarter;
+  private atRack(p: XY) {
+    return Math.hypot(p.x - P.rack.at[0], p.y - P.rack.at[1]) <= P.rack.r;
   }
 
   // ------------------------------------------------------------------ the pickers
@@ -334,6 +337,7 @@ export class PickersRoom {
       if (L[i] === 1 && !k[i]) (k[i] = 1), q.push(i);
     };
     seed(P.lamp.at[0], P.lamp.at[1]);
+    seed(P.rack.at[0], P.rack.at[1]);
     for (const p of this.pickers) seed(p.x, p.y);
     for (let i = 0; i < q.length; i++) {
       const c = q[i]!, cx = c % W, cy = (c - cx) / W;
@@ -419,8 +423,8 @@ export class PickersRoom {
       this.mark(`loaded-${this.taken.size}`);
       return;
     }
-    // Following. Home with what they carry: it is counted.
-    if (this.carrying && this.pickers.every((p) => this.atLamp(p))) {
+    // Following. Across at the rack lamp with all three loads: done.
+    if (this.carrying >= PICKER_FINDS.length && this.pickers.every((p) => this.atRack(p))) {
       this.home += this.carrying;
       this.carrying = 0;
       this.mark(`home-${this.home}`);
@@ -659,6 +663,7 @@ export class PickersRoom {
     const me = this.rook().pos;
     const fixed = [
       { x: P.lamp.at[0], y: P.lamp.at[1], r: P.lamp.r },
+      { x: P.rack.at[0], y: P.rack.at[1], r: P.rack.r },
       // The quarter's own lamps: it is lit all through.
       ...[5, 12, 19, 25].map((x) => ({ x, y: 20, r: 6 })),
     ];
@@ -673,6 +678,7 @@ export class PickersRoom {
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.hintAt >= 0 ? { hint: this.hintAt } : {}),
       lamp: { x: P.lamp.at[0], y: P.lamp.at[1], r: P.lamp.r },
+      rack: { x: P.rack.at[0], y: P.rack.at[1], r: P.rack.r },
       finds: PICKER_FINDS.map((f) => ({ id: f.id, x: f.at[0], y: f.at[1], name: f.name, ...(this.taken.has(f.id) ? { taken: true as const } : {}) })),
       piles: this.piles.map((p) => ({ ...p })),
       pickers: this.pickers.map((p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 })),

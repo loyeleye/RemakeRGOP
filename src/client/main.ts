@@ -673,8 +673,8 @@ function pickersHud(c: NonNullable<RoomView["story"]>["pickers"] | undefined) {
     const n = el!.querySelector<HTMLElement>(sel)!;
     if (n.dataset.h !== html) (n.dataset.h = html), (n.innerHTML = html);
   };
-  set(".pq-count", `Loads home: ${c.home} of ${c.of}` + (c.carrying ? ` · carrying ${c.carrying}` : "") + (c.piles.length ? ` · dropped on the field: ${c.piles.length}` : ""));
-  const line = c.lost ? "Too cold. Back to the lamp to warm up." : c.end ? `All ${c.of} loads home. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
+  set(".pq-count", `Loads: ${c.carrying + c.home} of ${c.of}` + (c.piles.length ? ` · dropped on the field: ${c.piles.length}` : "") + " · then across to the rack lamp");
+  const line = c.lost ? "Too cold. Back to the lamp to warm up." : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
   set(".pq-line", line.replace(/[<>&]/g, ""));
   const fill = c.ring ?? c.load;
   const bar = el.querySelector<HTMLElement>(".pq-ring")!;
