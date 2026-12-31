@@ -2,6 +2,7 @@
 // fire and the wisps' own glow. Three.js with bloom. Game state comes in as snapshots; this
 // file only draws them.
 
+import { lowgroundsBlocks } from "./lowgrounds-dress.js";
 import { VALLEY_REACH, makeValley } from "./valley.js";
 import { SluiceView, meadow, sluiceDrawBoard, sluiceWater } from "./sluiceView.js";
 import { PutOut, PUT_OUT_LOOK } from "./putOutFx";
@@ -58,6 +59,7 @@ import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
 import { EggFx } from "./roadwalk-egg.js";
+import { TrailFx } from "./roadwalk-trail.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -157,6 +159,8 @@ export interface DrawState {
   dusk?: NonNullable<import("../engine/protocol.js").StoryView["dusk"]>;
   /** The open walk's easter egg (roadwalk-egg.ts): the hedges, the frozen lanes, the charged lights, the old brazier. */
   roadEgg?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["egg"]>;
+  /** The open walk's trail (roadwalk-trail.ts): the finds lit now. */
+  roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -7843,6 +7847,8 @@ export class World {
     }
     // The day walk (Part 2, between runs 5 and 6): its land, road, wrecks and houses are walk-ground.ts's.
     if (shrine.id.startsWith("daywalk-") || shrine.id === HUB.shrine) island.visible = floor.visible = false;
+    // Part 3's lowgrounds city (the rough walk): its blocks, one instanced mesh (lowgrounds-dress.ts); no island under it.
+    if (shrine.id.startsWith("lowgrounds@")) (island.visible = false), g.add(lowgroundsBlocks(b, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), duskify));
     // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
     this.cityFx = null;
     if (shrine.id === CITY.shrine) {
@@ -8503,6 +8509,7 @@ export class World {
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
         if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue;
+        if (t === Tile.Wall && shrine.id.startsWith("lowgrounds@")) continue; // Part 3's rough city: lowgrounds-dress.ts
         if (t === Tile.Wall && shrine.id.startsWith("daywalk-")) continue; // the wrecks: walk-ground.ts // the waystation's wall, the rubble and the milestone: wayside-ground.ts
         if ((t === Tile.Wall || t === Tile.Rock) && shrine.id === BORDER.shrine) continue; // the posts, the rubble and the ruin stubs: border-dress.ts
         // The fort draws every tile itself (bastion.ts).
@@ -11042,6 +11049,10 @@ export class World {
       this.eggFx.step(st.roadEgg, at, { w: b.width / 2, h: b.height / 2 }, time);
       if (this.waysideFx) this.waysideFx.stepEggBodies(st.roadEgg.fight?.bodies ?? [], { half: { w: b.width / 2, h: b.height / 2 }, t: st.t, time, tick: st.snap.tick });
     } else if (this.eggFx) (this.eggFx.dispose(), (this.eggFx = null));
+    if (st.roadTrail) {
+      if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
+      this.trailFx.step(st.roadTrail, time);
+    } else if (this.trailFx) (this.scene.remove(this.trailFx.all), this.trailFx.dispose(), (this.trailFx = null));
     // The border run: the posts' lamps, the camp's and the yard's lights, Fen's spark.
     const bd = st.border;
     if (!bd && this.borderFx) (this.borderFx.dispose(), (this.borderFx = null));
@@ -11062,6 +11073,7 @@ export class World {
   }
   private waysideFx: WaysideFx | null = null;
   private eggFx: EggFx | null = null;
+  private trailFx: TrailFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {

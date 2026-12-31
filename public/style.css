@@ -1675,3 +1675,9 @@ canvas#board.picking { cursor: pointer; }
 .walk-meter.high .att-fill { background: #e0603a; }
 .walk-meter.warmth .att-fill { background: #f0a24a; }
 .walk-meter.warmth.high .att-fill { background: #7fb2e0; }
+/* Part 3's lowgrounds city, the rough walk (client/main.ts cityWalkHud): where he is, a jump list and his pace. */
+#city-hud { position: fixed; left: 12px; top: 60px; z-index: 40; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; background: #0b1420cc; color: #e9eef5; font: 600 13px/1.2 "Alegreya Sans", system-ui, sans-serif; pointer-events: auto; max-width: 260px; }
+#city-hud select { font: inherit; background: #1b2636; color: inherit; border: 1px solid #ffffff33; border-radius: 6px; padding: 3px 4px; }
+#city-hud .paces { display: flex; gap: 4px; align-items: center; }
+#city-hud .paces button { font: inherit; padding: 2px 8px; border-radius: 6px; border: 1px solid #ffffff33; background: #1b2636; color: inherit; }
+#city-hud .paces button.on { background: #d9b45a; color: #0b1420; }

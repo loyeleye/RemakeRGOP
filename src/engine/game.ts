@@ -1564,6 +1564,7 @@ export class Game {
     this.board.gentle = shrine.board.gentle;
     this.board.glide = shrine.board.glide;
     this.board.beds = shrine.board.beds;
+    this.board.raised = shrine.board.raised;
     this.board.torches = shrine.board.torches;
     if (shrine.tidal) (this.board.deep = shrine.board.deep), (this.board.frame = shrine.board.frame), (this.board.phoneSpan = shrine.board.phoneSpan);
     if (gm.glyphs) this.flow = this.board.bankFlow();
@@ -1604,7 +1605,8 @@ export class Game {
     }
     if (gm.stags) this.stags = gm.stags.course.starts.map((i) => ({ i, line: [] }));
     if (gm.sandbars) this.floats = floatSpots(shrine.board);
-    if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
+    // (A raised hatch, Board.raised, is moss that never tears away.)
+    if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && !this.board.raised?.has(i) && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gm.steam) {
       this.steamAt = steamVents(this.board.center, gm.steam, shrine.teams);
@@ -2484,6 +2486,7 @@ export class Game {
     for (const t of this.sluice!.tiles.values()) tiles[t.i] = sluiceTile(this.sluiceEnds[t.end]!.open === t.side);
     const settled = new Board(b.width, b.height, tiles);
     settled.beds = b.beds;
+    settled.raised = b.raised;
     settled.torches = b.torches;
     const way = settled.walkPath(from, to), end = way.at(-1);
     return end && samePt(end, to) ? way : b.walkPath(from, to);

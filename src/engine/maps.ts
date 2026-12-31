@@ -36,7 +36,7 @@ import { RUN2, RUN2_ROWS } from "./run2.js";
 import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
 import { BORDER, BORDER_ROWS } from "./border.js";
-import { ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
+import { MILESTONE_TILES, ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -58,6 +58,7 @@ import { ANGLE_MARKS } from "./angleMarks.js";
 import { BONFIRE, mazePlan } from "./game.js";
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
 import { LIGHTHOUSE, LIGHTHOUSE_ISLES, LIGHTHOUSE_SETS, lighthouseLayout, lighthouseSet, type LighthouseLayout } from "./lighthousePlan.js";
+import { LOWGROUNDS, parseWindowId, windowRows } from "./lowgrounds.js";
 
 /** A set piece from a shrine's model kit. */
 export interface Dress {
@@ -3279,7 +3280,16 @@ function dayStretch(n: Stretch): Shrine {
 /** The open walk from the yard to run 5 (Part 2): a plain board, a rough first version (roadwalk.ts). The yard's fire is the board's middle. */
 function roadWalk(): Shrine {
   const def: ShrineDef = { id: ROADWALK.shrine, name: ROADWALK.title, blurb: "The ruined yard at night, and a causeway of wreckage north to a cold fire.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: ROADWALK_ROWS };
-  return finish({ ...def, story: true }, ROADWALK_ROWS, 2, null);
+  const sh = finish({ ...def, story: true }, ROADWALK_ROWS, 2, null), b = sh.board, at = ([x, y]: readonly [number, number]) => y * b.width + x;
+  // The milestone wreck's hulk (MILESTONE): its upper level, the ladder and back stair, the drop, and the hatch on the back walk (raised moss).
+  const M = MILESTONE_TILES;
+  for (const p of M.high) b.tiles[at(p)] = Tile.High;
+  for (const p of M.stair) b.tiles[at(p)] = Tile.Stair;
+  for (const p of M.drop) b.tiles[at(p)] = Tile.Rift;
+  for (const p of M.hatch) b.tiles[at(p)] = Tile.Moss;
+  b.raised = new Set(M.hatch.map(at));
+  b.version++;
+  return sh;
 }
 
 /** The first wayside fire (Part 2, run 5): a dead brazier at an old waystation by the road, the maps thread's draft. */
@@ -3421,12 +3431,27 @@ function homeIsland(): Shrine {
 }
 
 export function shrineById(id: string): Shrine {
+  const win = parseWindowId(id);
+  if (win) return lowgroundsShrine(id, win.ox, win.oy);
   const def = SHRINE_DEFS.find((d) => d.id === id);
   if (!def) {
     const story = storyShrines().find((s) => s.id === id);
     if (story) return story;
   }
   return builtShrine(def ?? SHRINE_DEFS[0]!);
+}
+
+/** Part 3's lowgrounds city, a window of it (engine/lowgrounds.ts): built when asked for, the last few kept. */
+const LOWGROUNDS_BUILT = new Map<string, Shrine>();
+function lowgroundsShrine(id: string, ox: number, oy: number): Shrine {
+  let s = LOWGROUNDS_BUILT.get(id);
+  if (s) return s;
+  const rows = windowRows(ox, oy);
+  const def: ShrineDef = { id, name: LOWGROUNDS.title, blurb: "The lowgrounds city, rough: streets and blocks at full size.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
+  s = { ...finish({ ...def, story: true }, rows, 2, null), noHearth: true };
+  LOWGROUNDS_BUILT.set(id, s);
+  if (LOWGROUNDS_BUILT.size > 4) LOWGROUNDS_BUILT.delete(LOWGROUNDS_BUILT.keys().next().value!);
+  return s;
 }
 
 /** A shrine from its def, built the first time it is asked for. */

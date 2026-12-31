@@ -15,7 +15,7 @@ import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { EggFight } from "./roadwalk-fight.js";
-import { COLD, EGG, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
+import { COLD, EGG, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, HER_WAY, IT_START, MID, ROADWALK, ROAD_X, ROOK_START, SITES, SLEEPERS, YARD, siteReached, inBounds } from "../engine/roadwalk.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -44,6 +44,15 @@ interface Shade {
   on: boolean;
   grip: number;
   gone: number;
+  /**
+   * One of the bedrolls' own (R.trail.shades; Ladi, 30 Dec): it never leaves its bedroll. Light on it fades it out over
+   * R.trail.fade s (`fade`, the tick it began; it can't touch him meanwhile), and it is back R.trail.back s after the light there
+   * has gone (`out`, the tick it went; `dark`, the tick the light left).
+   */
+  bed?: boolean;
+  fade?: number;
+  out?: number;
+  dark?: number;
 }
 interface It {
   x: number;
@@ -94,6 +103,10 @@ export class RoadWalkRoom {
   /** Lights asleep where they lie (id to tile). A light that is away and not here has gone into the fire. */
   private sleeping = new Map<number, Pt>();
   private shades: Shade[] = [];
+  /** The trail's finds (R.trail, TRAIL): what he has taken (with what the device kept from earlier plays) and the sights he has seen lit. A restart or the rescue keeps both. */
+  private finds = { found: new Set<string>(), seen: new Set<string>(), lit: [] as string[] };
+  /** What the device kept from earlier plays: those finds are taken already and don't lie there again (set before connect). */
+  trailKept: string[] = [];
   private nextShade = 0;
   /** His warmth, 0 to 1 (R.cold). */
   private warmth = 1;
@@ -205,6 +218,7 @@ export class RoadWalkRoom {
     const shrine = shrineById(R.shrine), b0 = shrine.board;
     // Its own copy of the board: the egg's hedges burn and its water freezes (the shrine's board is the view's, drawn as it was).
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
+    board.raised = b0.raised;
     if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0, fight: null, hand: null, found: false };
     // A round cut short (he was caught) is lost, and the fire sinks.
     if (this.egg.round && !this.egg.round.end) (this.egg.round = null), (this.egg.lit = false);
@@ -252,6 +266,8 @@ export class RoadWalkRoom {
     this.warmth = 1;
     this.shades = [];
     for (let i = 0; i < R.shades.count; i++) this.addShade(3 + i);
+    if (R.trail.on && R.trail.shades) for (const [x, y] of TRAIL_SHADES) this.shades.push({ id: this.nextShade++, x, y, next: g.tick + 3, on: false, grip: 0, gone: -1, bed: true });
+    if (!again) for (const id of this.trailKept) this.finds.found.add(id);
     this.marked = -1;
     this.snuffed = null;
     this.closing = -1;
@@ -295,11 +311,14 @@ export class RoadWalkRoom {
     this.hunt();
     this.site = Math.max(this.site, siteReached(this.rook().pos.y));
     this.chill();
+    this.trailStep();
     if (this.warmth <= 0 && R.cold.atZero === "catch") (this.closing = g.tick), (this.rook().action = { kind: "idle" });
     if (this.warmth <= 0 && R.cold.atZero === "rescue") (this.rescue = { at: g.tick, met: -1, arrive: -1, filming: !!R.rescue.film }), (this.rook().action = { kind: "idle" }), (this.shard = false), (this.herd = []);
     if (this.end) this.herd = [];
     const me = this.rook().pos;
-    if (Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
+    // The road ends by the cold fire, once she is there waiting for him (Ladi: she waits at the cold fire until he comes);
+    // before she has come, walking past it does nothing.
+    if (this.herAtFire() && Math.hypot(me.x - COLD.at[0], me.y - COLD.at[1]) <= R.meet + 1.5) (this.end = { at: g.tick }), (this.rook().action = { kind: "idle" });
     this.broadcast();
   }
 
@@ -702,6 +721,11 @@ export class RoadWalkRoom {
     this.placeBoth();
   }
 
+  /** She has come to her place by the cold fire, the road's last stop. */
+  herAtFire() {
+    return this.leg >= HER_WAY.length - 1 && Math.hypot(this.her.x - COLD.her[0], this.her.y - COLD.her[1]) < 0.01;
+  }
+
   private placeBoth() {
     this.place(SOLENNE_ID, this.her);
     // Waiting, the boy stands at her side; walking, `fenBack` back along her trail.
@@ -874,6 +898,29 @@ export class RoadWalkRoom {
     }
   }
 
+  // ------------------------------------------------------------------ the trail
+
+  /** The trail's finds: each shows only while lit ground reaches it; a pickup is his once he stands within R.trail.reach of it, a sight is seen once lit. */
+  private trailStep() {
+    const F = this.finds;
+    F.lit = [];
+    if (!R.trail.on) return;
+    const me = this.rook().pos;
+    for (const f of TRAIL) {
+      if (F.found.has(f.id) || !this.inLight({ x: f.at[0], y: f.at[1] })) continue;
+      F.lit.push(f.id);
+      if (f.sight) F.seen.add(f.id);
+      else {
+        const t = f.take ?? f.at;
+        if (Math.max(Math.abs(t[0] - me.x), Math.abs(t[1] - me.y)) <= R.trail.reach && this.game.board.level(me) === this.game.board.level(pt(t[0], t[1]))) F.found.add(f.id), (F.lit = F.lit.filter((i) => i !== f.id));
+      }
+    }
+  }
+  /** What the trail has to show: for the view, and for tests. */
+  trailView(): NonNullable<RoadView["trail"]> {
+    return { lit: [...this.finds.lit], found: [...this.finds.found], seen: [...this.finds.seen] };
+  }
+
   // ------------------------------------------------------------------ the nightshades
 
   private placeShade(): XY {
@@ -881,10 +928,15 @@ export class RoadWalkRoom {
     for (let k = 0; k < 60; k++) {
       const q = this.field[Math.floor(this.rand() * this.field.length)]!;
       const d = Math.hypot(q.x - me.x, q.y - me.y);
-      if (d >= S.near && d <= S.far && !this.inLight(q, 1)) return { x: q.x, y: q.y };
+      if (d >= S.near && d <= S.far && !this.inLight(q, 1) && !this.nearBeds(q)) return { x: q.x, y: q.y };
     }
     const q = this.field[Math.floor(this.rand() * this.field.length)]!;
     return { x: q.x, y: q.y };
+  }
+  /** Inside the ground the road's own nightshades keep off, round the bedrolls (R.trail.clear; 0: none). */
+  private nearBeds(p: XY, slack = 0) {
+    const T = R.trail;
+    return T.on && T.shades && T.clear > 0 && Math.hypot(p.x - TRAIL_CLEAR_AT[0], p.y - TRAIL_CLEAR_AT[1]) < T.clear + slack;
   }
   private addShade(still: number) {
     this.shades.push({ id: this.nextShade++, ...this.placeShade(), next: this.game.tick + still, on: false, grip: 0, gone: -1 });
@@ -897,10 +949,23 @@ export class RoadWalkRoom {
         if (g.tick >= s.gone) Object.assign(s, this.placeShade(), { gone: -1, on: false, next: g.tick + 1 });
         continue;
       }
+      if (s.bed) {
+        this.bedShade(s, lit, Math.hypot(me.pos.x - s.x, me.pos.y - s.y));
+        continue;
+      }
       // Light came over where it stood (his pool opened on it, or a light woke by it): it is gone, and comes back off in the dark.
       if (this.inLight(s, -0.5)) {
         this.snuffed = { tick: g.tick, x: s.x, y: s.y };
         (s.gone = g.tick + S.back), (s.on = false);
+        continue;
+      }
+      // The bedrolls' ground is the three's: a road one inside it drifts out, a jump at a time, and takes nothing from him there.
+      if (this.nearBeds(s)) {
+        s.on = false;
+        if (g.tick < s.next) continue;
+        s.next = g.tick + S.hold[0];
+        const ox = s.x - TRAIL_CLEAR_AT[0], oy = s.y - TRAIL_CLEAR_AT[1], o = Math.hypot(ox, oy) || 1, k = S.jump[1];
+        (s.x += (ox / o) * k), (s.y += (oy / o) * k);
         continue;
       }
       const dx = me.pos.x - s.x, dy = me.pos.y - s.y, d = Math.hypot(dx, dy);
@@ -923,7 +988,7 @@ export class RoadWalkRoom {
         let k = step, moved = false;
         for (; k > 0.2; k -= 0.5) {
           const nx = s.x + Math.cos(a0 + da) * k, ny = s.y + Math.sin(a0 + da) * k;
-          if (!this.inLight({ x: nx, y: ny }) && ny < YARD.y0) {
+          if (!this.inLight({ x: nx, y: ny }) && ny < YARD.y0 && !this.nearBeds({ x: nx, y: ny })) {
             (s.x = nx), (s.y = ny), (moved = true);
             break;
           }
@@ -931,6 +996,33 @@ export class RoadWalkRoom {
         if (moved) break;
       }
     }
+  }
+
+  /**
+   * A bedroll's own (Ladi, 30 Dec): "They stick to their bedrolls even when they see the light but eventually dissipate (over 2
+   * seconds) with a weird scream and reappear if the light there goes out for at least 3 seconds", and "They can't hurt you if the
+   * light is shown". Light is the finds' test (lit ground on its tile). Light that leaves before it is gone lets it come back to
+   * itself (the build's reading). In the dark it stands where it is and takes from him only if he comes within its reach.
+   */
+  private bedShade(s: Shade, lit: boolean, d: number) {
+    const g = this.game, T = R.trail, S = R.shades, sec = (t: number) => ((g.tick - t) * TICK_MS) / 1000, here = this.inLight(s);
+    if (s.out !== undefined) {
+      if (here) s.dark = undefined;
+      else if (s.dark === undefined) s.dark = g.tick;
+      else if (sec(s.dark) >= T.back) s.out = s.dark = s.fade = undefined;
+      return;
+    }
+    if (here) {
+      s.on = false;
+      if (s.fade === undefined) s.fade = g.tick;
+      else if (sec(s.fade) >= T.fade) (s.out = g.tick), (s.fade = undefined);
+      return;
+    }
+    s.fade = undefined;
+    if (!lit && d <= S.hold1) {
+      if (!s.on) (s.on = true), (s.grip = S.again), this.mark();
+      else if (--s.grip <= 0) (s.grip = S.again), this.mark();
+    } else if (d > S.free) s.on = false;
   }
 
   /** The rescue (R.rescue), beat by beat. */
@@ -1031,6 +1123,7 @@ export class RoadWalkRoom {
       ...(this.coldHintAt >= 0 ? { coldHint: this.coldHintAt } : {}),
       ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit || this.egg.fight ? {} : { attention: Math.round(this.attention * 100) / 100 }),
       ...(R.egg.on ? { egg: this.eggView() } : {}),
+      ...(R.trail.on ? { trail: this.trailView() } : {}),
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
       site: this.site,
@@ -1058,7 +1151,7 @@ export class RoadWalkRoom {
   }
 
   run1View(): Run1 {
-    const me = this.rook().pos, up = this.shades.filter((s) => s.gone < 0);
+    const me = this.rook().pos, up = this.shades.filter((s) => s.gone < 0 && s.out === undefined);
     return {
       // The yard's fire, as the board's brazier: lit, its circle the yard's.
       banks: 1,
@@ -1067,7 +1160,7 @@ export class RoadWalkRoom {
       warmth: Math.ceil(this.warmth * R.warmth),
       of3: R.warmth,
       dark: !this.inLight(me),
-      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
+      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on, ...(s.fade !== undefined ? { fade: Math.min(1, ((this.game.tick - s.fade) * TICK_MS) / 1000 / R.trail.fade) } : {}) })),
       near: Math.min(99, ...up.map((s) => Math.hypot(s.x - me.x, s.y - me.y))),
       ...(this.snuffed ? { snuffed: this.snuffed } : {}),
       ...(this.marked >= 0 ? { marked: this.marked } : {}),
