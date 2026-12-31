@@ -27,6 +27,7 @@ export class FallenFx {
     return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false, fog: false });
   }
 
+  private ladderPlates: THREE.Mesh[] = [];
   /** The things that never move: ladders, the fire, the rail, the lamp. */
   private build(v: FallenView) {
     this.built = true;
@@ -40,6 +41,8 @@ export class FallenFx {
     v.decks.forEach((d, i) => {
       // The ladder on up (not on the top deck), and where the one from below comes up.
       if (i < v.decks.length - 1) add(new THREE.BoxGeometry(0.8, 0.06, 0.8), "#c8a46a", v.ladder.x, d.y0 + v.ladder.y, 0.06);
+      // Its hatch (the lantern test): a plate over it while it is shut.
+      if (i < v.decks.length - 1) (this.ladderPlates[i] = add(new THREE.BoxGeometry(1, 0.08, 1), "#4a4a52", v.ladder.x, d.y0 + v.ladder.y, 1.6)).visible = false;
       const up = v.ups[i];
       if (up) add(new THREE.BoxGeometry(0.8, 0.06, 0.8), "#9a8a6a", up.x, d.y0 + up.y, 0.06);
       // The lever beside the shaft.
@@ -79,6 +82,7 @@ export class FallenFx {
       this.bars.count = b;
       this.bars.instanceMatrix.needsUpdate = true;
     }
+    this.ladderPlates.forEach((p, i) => p && (p.visible = !!v.ladderShut?.includes(i)));
     v.decks.forEach((d, i) => {
       const p = this.plates[i];
       if (!p) return;

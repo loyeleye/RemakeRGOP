@@ -68,6 +68,19 @@ export function fallenStandIn(opts: { lag?: number; first?: boolean } = {}) {
       return carry(l, L(10, 5));
     }
     if (d === F.decks) return null;
+    // The ladder's hatch shut (the lantern test's laddersLock): a light to the lever first, waking the deck's own if none is here.
+    if (v.hatches[d - 1]?.ladderShut) {
+      const lever = L(F.lever[0], F.lever[1]), l = mine[0];
+      if (!l) {
+        const own = v.lights.find((q) => q.asleep && q.deck === d);
+        if (!own) return null;
+        return dist(own, me) <= F.wake - 0.5 ? { lantern: true } : { to: wakeSpot(own, me, v.grates), lantern: true };
+      }
+      if (l.flying) return null;
+      if (dist(l, lever) <= F.leverLit && cheb(me, lever) <= 1) return { lever: true, lantern: false };
+      if (dist(l, lever) <= F.leverLit) return { to: L(12, 4), lantern: false };
+      return carry(l, L(12, 4));
+    }
     // The deck above already has a light: up.
     const above = v.lights.some((q) => !q.asleep && q.deck === d + 1);
     if (above) return { to: L(F.ladder[0], F.ladder[1]), lantern: false };

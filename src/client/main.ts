@@ -723,7 +723,7 @@ function fallenHud(c: NonNullable<RoomView["story"]>["fallen"] | undefined) {
     const n = el!.querySelector<HTMLElement>(sel)!;
     if (n.textContent !== text) n.textContent = text;
   };
-  set(".fa-lantern", `Lantern as light: ${c.lanternLight ? "on" : "off"}`);
+  set(".fa-lantern", `Lantern as light: ${c.laddersLock ? "on, ladders on levers" : c.lanternLight ? "on" : "off"}`);
   const deck = c.decks[c.deck - 1];
   set(".fa-deck", c.end ? "The top." : c.deck === 1 ? "The foot" : `Deck ${c.deck} of ${c.decks.length}` + (c.backs ? ` · sent back ${c.backs}` : ""));
   set(".fa-line", c.end ? "Through the top deck's door. The fallen count as helped." : c.note ?? (c.cold ? "Cold. Get to a light." : c.climbing ? "Climbing in the dark…" : deck?.adds ?? ""));

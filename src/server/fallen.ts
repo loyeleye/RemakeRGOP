@@ -33,7 +33,7 @@ export interface FallenBotView {
   held: number | null;
   lights: { id: number; x: number; y: number; deck: number; flying: boolean; asleep: boolean }[];
   /** Each deck's hatch (in its ceiling): open, and stuck. */
-  hatches: { open: boolean; stuck: boolean }[];
+  hatches: { open: boolean; stuck: boolean; ladderShut?: boolean }[];
   /** Each deck's grate: open now. */
   grates: boolean[];
   /** The last deck whose door he opened (0: none yet). */
@@ -48,6 +48,9 @@ export interface FallenView {
   shard: { shown: boolean };
   /** The lantern-as-light test is on (FallenRoom.lanternLight). */
   lanternLight?: true;
+  /** With it, the ladders' hatches obey the levers too; and which decks' ladder hatches are shut (indices). */
+  laddersLock?: true;
+  ladderShut?: number[];
   warmth: number;
   /** "Cold": shown once 75% of his warmth is gone [L]. */
   cold?: true;
@@ -94,6 +97,14 @@ export class FallenRoom {
    * shut stays shut until he works its lever. Deck 3's stuck hatch stays stuck. No timers.
    */
   lanternLight = false;
+  /**
+   * The second test (the gameplay thread, 31 Dec): with lanternLight, the ladder's hatch obeys the deck's lever too. Any hatch the
+   * lantern shut, shaft or ladder, stays shut after he closes it, until he works that deck's lever with one of the wreck's lights on
+   * it (lantern light on a lever doesn't count).
+   */
+  laddersLock = false;
+  /** Each deck's ladder hatch (over its ladder on up), shut by the lantern (laddersLock). */
+  private ladderShut: boolean[] = [];
   private called = false;
   private ladderHeld = -9;
   private note: { text: string; at: number } | null = null;
@@ -187,6 +198,7 @@ export class FallenRoom {
     this.lantern = false;
     this.called = false;
     this.ladderHeld = -9;
+    this.ladderShut = F.deckDefs.map(() => false);
     this.warmth = 1;
     this.door = 0;
     this.climb = null;
@@ -360,8 +372,8 @@ export class FallenRoom {
     const me = this.rook(), d = deckOf(me.pos.y), aim = this.ladderAim;
     if (!d || !aim || me.pos.x !== aim.x || me.pos.y !== aim.y) return;
     // The ladder's hatch is held shut over him while his lantern is open as light: he climbs the moment he shuts it.
-    if (this.ownLight() && d < F.decks && me.pos.x === onBoard(d, F.ladder)[0] && me.pos.y === onBoard(d, F.ladder)[1]) {
-      if (this.ladderHeld !== this.game.tick - 1) this.flash("The hatch over the ladder is held shut while your lantern is open.");
+    if ((this.ownLight() || (this.laddersLock && this.ladderShut[d - 1])) && d < F.decks && me.pos.x === onBoard(d, F.ladder)[0] && me.pos.y === onBoard(d, F.ladder)[1]) {
+      if (this.ladderHeld !== this.game.tick - 1) this.flash(this.ownLight() ? "The hatch over the ladder is held shut while your lantern is open." : "The hatch over the ladder is shut. Its lever, with a light on it, opens it.");
       this.ladderHeld = this.game.tick;
       return;
     }
@@ -398,7 +410,10 @@ export class FallenRoom {
     const d = this.leverDeck();
     if (!d || d === F.decks) return;
     const lv = P(onBoard(d, F.lever));
-    if (!this.ownLight() && !this.live().some((w) => Math.hypot(w.pos.x - lv.x, w.pos.y - lv.y) <= F.leverLit)) return this.flash("It's too dark here to work the lever.");
+    const real = this.live().some((w) => Math.hypot(w.pos.x - lv.x, w.pos.y - lv.y) <= F.leverLit);
+    if (!this.ownLight() && !real) return this.flash("It's too dark here to work the lever.");
+    // A wreck light on it opens the ladder's hatch too (laddersLock); lantern light alone doesn't hold it open.
+    if (this.laddersLock && real && !this.ownLight() && this.ladderShut[d - 1]) (this.ladderShut[d - 1] = false), this.mark(`ladder-open-${d}`);
     if (F.deckDefs[d - 1]!.hatch === "stuck") return this.flash("The hatch above is stuck open. The lever won't move it.");
     this.hatchOpen[d - 1] = !this.hatchOpen[d - 1];
     this.mark(`hatch-${d}-${this.hatchOpen[d - 1] ? "open" : "shut"}`);
@@ -441,6 +456,7 @@ export class FallenRoom {
     if (!d) return;
     let shut = false;
     for (let i = d - 1; i < F.decks - 1; i++) {
+      if (this.laddersLock && !this.ladderShut[i]) (this.ladderShut[i] = true), this.mark(`ladder-held-${i + 1}`), (shut = true);
       if (F.deckDefs[i]!.hatch !== "shut" || !this.hatchOpen[i]) continue;
       this.hatchOpen[i] = false;
       this.mark(`held-${i + 1}`);
@@ -557,7 +573,7 @@ export class FallenRoom {
         const p = s ?? w.pos;
         return { id: w.id, x: p.x, y: p.y, deck: deckOf(p.y), flying: this.flights.has(w.id), asleep: !!s };
       }),
-      hatches: this.hatchOpen.map((open, i) => ({ open, stuck: F.deckDefs[i]!.hatch === "stuck" })),
+      hatches: this.hatchOpen.map((open, i) => ({ open, stuck: F.deckDefs[i]!.hatch === "stuck", ...(this.ladderShut[i] ? { ladderShut: true } : {}) })),
       grates: [...this.gratesOpen],
       door: this.door,
       backs: this.backs.length,
@@ -603,7 +619,7 @@ export class FallenRoom {
     const lights = [...this.live().map((w) => ({ x: w.pos.x, y: w.pos.y, asleep: false })), ...[...this.sleeping.values()].map((p) => ({ x: p.x, y: p.y, asleep: true }))];
     return {
       shard: { shown: this.lantern },
-      ...(this.lanternLight ? { lanternLight: true as const } : {}),
+      ...(this.lanternLight ? { lanternLight: true as const, ...(this.laddersLock ? { laddersLock: true as const } : {}), ladderShut: this.ladderShut.map((x, i) => (x || (this.ownLight() && i >= deckOf(this.rook().pos.y) - 1 && i < F.decks - 1) ? i : -1)).filter((i) => i >= 0) } : {}),
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.warmth <= 1 - F.warmth.hint ? { cold: true as const } : {}),
       decks: F.deckDefs.map((d, i) => ({ y0: deckY0(i + 1), grate: this.gratesOpen[i]!, hatch: d.hatch === null ? null : d.hatch === "stuck" ? "stuck" : this.hatchOpen[i] ? "open" : "shut", adds: d.adds })),
@@ -667,7 +683,8 @@ export class FallenRoom {
   /** The testing panel: `restart`; `up` (to the next deck, by its door, with the deck's own light woken beside him). */
   debug(cmd: string) {
     if (cmd === "restart") return this.start();
-    if (cmd === "lantern") return void ((this.lanternLight = !this.lanternLight), this.start());
+    // The panel's button goes off, then the lantern as light, then with the ladders on the levers too, then off.
+    if (cmd === "lantern") return void (this.lanternLight && !this.laddersLock ? (this.laddersLock = true) : ((this.lanternLight = !this.lanternLight), (this.laddersLock = false)), this.start());
     if (cmd === "up" && !this.end) {
       const d = Math.min(F.decks, Math.max(1, deckOf(this.rook().pos.y)) + 1);
       this.door = Math.max(this.door, d - 1);
