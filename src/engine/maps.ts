@@ -46,6 +46,7 @@ import { HUNTERS, HUNTERS_ROWS } from "./hunters.js";
 import { BAZAAR, BAZAAR_ROWS } from "./bazaar.js";
 import { EDGE, EDGE_ROWS } from "./edge.js";
 import { HALLS, HALLS_ROWS } from "./halls.js";
+import { FALLEN, FALLEN_ROWS, onBoard as fallenAt } from "./fallen.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3239,6 +3240,8 @@ export function storyShrines(): Shrine[] {
   edgeWatch(),
   // Part 3, the town: the growing halls (see halls.ts).
   growingHalls(),
+  // Part 3, the town: the fallen (see fallen.ts).
+  theFallen(),
   beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
@@ -3383,6 +3386,16 @@ function growingHalls(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[HALLS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(HALLS.start[0], HALLS.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's fallen (engine/fallen.ts): a wreck on its end, five decks laid out up the page, the hoist shaft through them all. */
+function theFallen(): Shrine {
+  const def: ShrineDef = { id: FALLEN.shrine, name: FALLEN.title, blurb: "Inside a wreck standing on its end: five decks, ladders, one open hoist shaft, the fallen's fire at its foot.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: FALLEN_ROWS };
+  const sh = finish({ ...def, story: true }, FALLEN_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[FALLEN_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const [sx, sy] = fallenAt(1, FALLEN.start), seat = pt(sx, sy);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
