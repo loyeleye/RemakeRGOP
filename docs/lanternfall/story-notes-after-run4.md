@@ -4957,3 +4957,10 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - Guards from the bible: nobody says a word about his hood or how he hides (kept for Arc 2); his mother never asks Rook's business; he is never the stake on the night [D]. I dropped an idea of him misreading the sale at the gate, because his misreadings are not for a beat that should hurt.
 - The thanks owed in Part 3 [Bible, from an accepted line of 9 Dec] is Fen's thanks to Solenne, carried by Rook. It is not placed by any of the three.
 - The gameplay thread's boards are redrawn for B and carry Ladi's four town rulings. Its captions still say "marks over the wall" in two places, held like mine.
+
+## 30 Dec 2026, 7:09 PM PT: Fen's three places in the town [L]
+- **Ladi: "All 3 sgtm".** As I worded them to Ladi:
+  1. "In his own quarter. He introduces Rook to the neighbours and wants to come out on the field. His mother says no in front of everyone."
+  2. "At the Bazaar, at the stall games with the other street children. He explains the rules to Rook, sincerely and wrongly. It is the light scene of the town."
+  3. "On the Fixer's row, before the gate, with his mother, and only if the player helped his quarter. He is the last friendly face before Rook is sold."
+- Passed to the gameplay thread with Ladi's message attached. No lines are written for any of them yet.
