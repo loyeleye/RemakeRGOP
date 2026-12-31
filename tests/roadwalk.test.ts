@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RoadWalkRoom, type RoadBotView } from "../src/server/roadwalk.js";
-import { COLD, EGG, HER_WAY, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
+import { COLD, EGG, EGG_X, eggAt, HER_WAY, MILESTONE, MILESTONE_TILES, TRAIL, TRAIL_CLEAR_AT, TRAIL_SHADES, GATE_LIGHT, IT_START, MID, ROADWALK, ROADWALK_ROWS, ROAD_X, SITES, SLEEPERS, YARD } from "../src/engine/roadwalk.js";
 import { shrineById } from "../src/engine/maps.js";
 import { Mover, pt } from "../src/engine/board.js";
 import { BOT_HARD, botCommand } from "../src/engine/bot.js";
@@ -458,6 +458,35 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     }
   });
 
+  it("it lies far out east, off the path and off the map's edge, and its lights and the ruins' glow stay hidden until he comes to it (Ladi, 30 Dec)", () => {
+    const W = ROADWALK_ROWS[0]!.length;
+    expect(EGG.ruins.x0 - ROAD_X).toBeGreaterThanOrEqual(40);
+    expect(W - 1 - EGG.camp.x1).toBeGreaterThanOrEqual(12);
+    expect(EGG.camp.x0).toBeGreaterThan(EGG.water.x1);
+    expect(EGG.water.x0).toBeGreaterThan(EGG.ruins.x1);
+    const { r, off } = on();
+    try {
+      const q = r as unknown as { world: () => { x: number; y: number }[]; game: { away: Map<number, number> } };
+      const ids = [...Array(EGG.rocks.length + 2 + EGG.loose.length).keys()].map((i) => EGG0 + i);
+      const glow = () => q.world().some((l) => l.x === EGG.ruinLight.x && l.y === EGG.ruinLight.y);
+      for (let i = 0; i < 5; i++) r.onTick();
+      expect(ids.every((id) => q.game.away.get(id) === 1e9)).toBe(true);
+      expect(glow()).toBe(false);
+      // Out on the waste, short of it: still nothing.
+      place(r, EGG.ruins.x0 - ROADWALK.egg.near - 4, 42);
+      r.onTick();
+      expect(ids.every((id) => q.game.away.has(id))).toBe(true);
+      expect(glow()).toBe(false);
+      // At its edge: the lights are there, where they lie, and the ruins glow.
+      place(r, EGG.ruins.x0 - 1, 42);
+      r.onTick();
+      expect(ids.some((id) => q.game.away.has(id))).toBe(false);
+      expect(glow()).toBe(true);
+    } finally {
+      off();
+    }
+  });
+
   it("frost: held to the frost stone 5 s; each pull spends one; the water freezes to Rime under the light as it comes; a frosted light never sleeps", () => {
     const { r, off } = on();
     try {
@@ -469,13 +498,13 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       for (let i = 0; i < T(1.5); i++) r.onTick();
       expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 5 });
       // On the bank, he pulls the first rock's light: the water freezes, the light comes over it, and he can walk the ice.
-      const rock = EGG.rocks[0]!, bank = { x: EGG.water.x1 + 1, y: rock[1] };
+      const rock = EGG.rocks[0]!, bank = { x: EGG.water.x0 - 1, y: rock[1] };
       place(r, bank.x, bank.y);
       r.bot = () => ({ pull: EGG0, shard: false });
       for (let i = 0; i < 20; i++) r.onTick();
       expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 4 });
       expect(r.state.egg.frosted.has(EGG0)).toBe(true);
-      for (let x = rock[0] + 1; x <= EGG.water.x1; x++) expect(tile(r, x, rock[1]), `${x}`).toBe(9);
+      for (let x = EGG.water.x0; x < rock[0]; x++) expect(tile(r, x, rock[1]), `${x}`).toBe(9);
       r.bot = () => ({ to: { x: rock[0], y: rock[1] }, shard: false });
       for (let i = 0; i < 12; i++) r.onTick();
       expect(r.botView().rook).toEqual({ x: rock[0], y: rock[1] });
@@ -501,14 +530,14 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       expect(r.botView().attention).toBe(was);
       // Ladi (30 Dec): a pull can't burn a hedge. Aimed through one at a light beyond it, the staff can't grip: nothing burns, no use goes.
       const g = wisp(r, 0), inside = EGG0 + EGG.rocks.length + 4; // the loose light at [4, 50], inside the ring
-      place(r, 1, 48);
+      place(r, ...eggAt(1, 48));
       r.bot = () => ({ pull: inside, shard: false });
       for (let i = 0; i < 8; i++) r.onTick();
       expect(r.state.egg.burnt).toEqual([]);
       expect(r.state.egg.charge).toEqual({ elem: "fire", uses: 5 });
       // He pushes a loose light outside the ring into its north hedge: the hedge burns, all of it, for one use.
       const lo = EGG0 + EGG.rocks.length + 2; // the loose light at [2, 43], two tiles off the hedge
-      place(r, 0, 43);
+      place(r, ...eggAt(0, 43));
       r.bot = () => ({ push: lo, shard: false });
       for (let i = 0; i < 40 && r.state.egg.burnt.length === 0; i++) r.onTick();
       expect(r.state.egg.burnt).toEqual([0]);
@@ -516,10 +545,10 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       for (const [x, y] of EGG.hedges[0]!) expect(tile(r, x, y)).toBe(0);
       expect(r.storyView().roadwalk!.egg!.hedges).not.toContainEqual(EGG.hedges[0]![0]);
       // Every hedge has a loose light outside it, two tiles or less from it, to push.
-      const outside = EGG.loose.filter(([x, y]) => !(x > 3 && x < 11 && y > 44 && y < 52));
+      const outside = EGG.loose.filter(([x, y]) => !(EGG_X - x > 3 && EGG_X - x < 11 && y > 44 && y < 52));
       for (const h of EGG.hedges) expect(outside.some(([x, y]) => h.some(([hx, hy]) => Math.max(Math.abs(hx - x), Math.abs(hy - y)) <= 2))).toBe(true);
       // Then, with the north side open, he stands south of the old brazier and pulls it in over the rim (the same pull, no new use).
-      place(r, 7, 51);
+      place(r, ...eggAt(7, 51));
       r.bot = () => ({ pull: lo, shard: false });
       // Into the old brazier's rim: it is lit, and the meter's bar is gone.
       for (let i = 0; i < 40 && !r.state.egg.lit; i++) r.onTick();
@@ -539,14 +568,16 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     G.on = true;
     const r = new RoadWalkRoom({ every: () => () => {} }, () => seed);
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
-    const q = r as unknown as { it: null; game: { players: { id: number; pos: { x: number; y: number }; prev: { x: number; y: number } }[]; wisps: { id: number; pos: { x: number; y: number } }[]; away: Map<number, number>; board: { version: number }; command: (id: number, c: unknown) => void }; burn: (x: number, y: number) => boolean; egg: { lit: boolean }; roundStart: () => void };
+    const q = r as unknown as { it: null; game: { players: { id: number; pos: { x: number; y: number }; prev: { x: number; y: number } }[]; wisps: { id: number; pos: { x: number; y: number } }[]; away: Map<number, number>; board: { version: number }; command: (id: number, c: unknown) => void }; burn: (x: number, y: number) => boolean; egg: { lit: boolean }; roundStart: () => void; eggArrive: () => void };
     q.it = null;
     EGG.hedges.forEach((h) => q.burn(h[0]![0], h[0]![1]));
     q.game.board.version++;
     const C = EGG.camp, inCamp = (p: { x: number; y: number }) => p.x >= C.x0 && p.x <= C.x1 && p.y >= C.y0 && p.y <= C.y1;
-    for (const w of q.game.wisps) if (!inCamp(w.pos)) q.game.away.set(w.id, 1e9);
     const me = q.game.players.find((p) => p.id === 1)!;
-    me.pos = me.prev = pt(10, 48);
+    me.pos = me.prev = pt(...eggAt(10, 48));
+    // He has come to the egg: its lights are out (they hide until he does).
+    q.eggArrive();
+    for (const w of q.game.wisps) if (!inCamp(w.pos)) q.game.away.set(w.id, 1e9);
     q.egg.lit = true;
     q.roundStart();
     return { r, q, off: () => (G.on = true) };
@@ -583,8 +614,8 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       expect(r.storyView().roadwalk!.egg!.round).toMatchObject({ score: 0, bar, left: ROADWALK.egg.roundSec });
       // From the brazier's far side he pulls a camp light across its rim: it banks, scores, and turns up again on a camp spot.
       const me = q.game.players.find((p) => p.id === 1)!;
-      me.pos = me.prev = pt(4, 48);
-      const id = q.game.wisps.find((w) => !q.game.away.has(w.id) && w.pos.x === 12 && w.pos.y === 47)!.id;
+      me.pos = me.prev = pt(...eggAt(4, 48));
+      const id = q.game.wisps.find((w) => !q.game.away.has(w.id) && w.pos.x === eggAt(12, 47)[0] && w.pos.y === 47)!.id;
       r.bot = () => ({ pull: id, shard: false });
       for (let i = 0; i < 20 && r.state.egg.round!.score === 0; i++) r.onTick();
       expect(r.state.egg.round!.score).toBe(1);
@@ -660,8 +691,8 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       const live = q.game.wisps.filter((w) => !q.game.away.has(w.id));
       for (const w of live.slice(1)) q.game.away.set(w.id, 1e9);
       const w = live[0]!;
-      (big.x = 7), (big.y = 41), (big.bars = 5), free(big);
-      (w as { pos: { x: number; y: number } }).pos = pt(7, 44);
+      (big.x = EGG_X - 7), (big.y = 41), (big.bars = 5), free(big);
+      (w as { pos: { x: number; y: number } }).pos = pt(...eggAt(7, 44));
       r.bot = () => ({ shard: false });
       for (let i = 0; i < T(3) + 8 && !q.game.away.has(w.id); i++) r.onTick();
       expect(q.game.away.has(w.id)).toBe(true);
@@ -686,9 +717,9 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     try {
       const [big, small] = f.bodies as [Fighter, Fighter];
       hold(big), hold(small);
-      (small.x = 7), (small.y = 56);
-      me.pos = me.prev = pt(7, 53); // north of it, by its back
-      toward(small, 7, 60); // it faces away, south
+      (small.x = EGG_X - 7), (small.y = 56);
+      me.pos = me.prev = pt(...eggAt(7, 53)); // north of it, by its back
+      toward(small, EGG_X - 7, 60); // it faces away, south
       r.bot = () => ({ shard: false });
       r.onTick();
       expect(r.storyView().roadwalk!.egg!.fight!.bodies.find((b) => b.slot === 1)!.strike).toBe(2);
@@ -716,8 +747,8 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       const [big, small] = f.bodies as [Fighter, Fighter];
       hold(big);
       (small.bars = 0), free(small);
-      (small.x = 7), (small.y = 56);
-      me.pos = me.prev = pt(12, 46); // in the brazier's light, out of its way
+      (small.x = EGG_X - 7), (small.y = 56);
+      me.pos = me.prev = pt(...eggAt(12, 46)); // in the brazier's light, out of its way
       r.bot = () => ({ shard: false });
       for (let i = 0; i < 60 && small.drinkAt < 0; i++) r.onTick();
       expect(small.drinkAt).toBeGreaterThanOrEqual(0);
@@ -746,9 +777,9 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       const [big, small] = f.bodies as [Fighter, Fighter];
       hold(big);
       for (const w of q.game.wisps) q.game.away.set(w.id, 1e9);
-      (small.x = 7), (small.y = 40), free(small);
-      me.pos = me.prev = pt(7, 44);
-      toward(small, 7, 44);
+      (small.x = EGG_X - 7), (small.y = 40), free(small);
+      me.pos = me.prev = pt(...eggAt(7, 44));
+      toward(small, EGG_X - 7, 44);
       r.bot = () => ({ shard: true });
       for (let i = 0; i < 30 && !f.end; i++) r.onTick();
       expect(f.end).toBe("lost");
@@ -767,7 +798,7 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     try {
       (r as unknown as { send: (m: { t: string; lines?: typeof said }) => void }).send = (m) => void (m.t === "say" && said.push(...(m.lines ?? [])));
       for (const b of f.bodies) b.dead = 0;
-      me.pos = me.prev = pt(10, 50);
+      me.pos = me.prev = pt(...eggAt(10, 50));
       r.bot = () => ({ shard: false });
       // Hidden until she comes out.
       for (let i = 0; i < 10 && !f.end; i++) r.onTick();
@@ -786,7 +817,7 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       r.onTick();
       expect(r.state.egg.found).toBe(true);
       expect(r.state.end).toBeNull();
-      me.pos = me.prev = pt(10, 50); // back in the light
+      me.pos = me.prev = pt(...eggAt(10, 50)); // back in the light
       for (let i = 0; i < 60 && said.filter((l) => l.who === "The lamp hand").length < 4; i++) r.onTick();
       expect(said.filter((l) => l.who === "The lamp hand").map((l) => l.text)[3]).toBe(H.lines[3]);
       // Her last said: his thought, and the end.
@@ -861,7 +892,7 @@ describe("the trail on the road (rough)", () => {
   it("the road's own nightshades keep off the bedrolls' ground (R.trail.clear)", () => {
     const { r, q } = room();
     const Q = q as unknown as { shades: { x: number; y: number; bed?: boolean; gone: number }[]; waitTill: number; her: { x: number; y: number } };
-    (q.it = null), (Q.waitTill = 1e9), (Q.her = { x: 50, y: 20 });
+    (q.it = null), (Q.waitTill = 1e9), (Q.her = { x: ROAD_X, y: 20 });
     q.put(1, [TRAIL_CLEAR_AT[0] - 1, TRAIL_CLEAR_AT[1]]);
     r.bot = () => ({ shard: true });
     q.warmth = 1;
@@ -874,7 +905,7 @@ describe("the trail on the road (rough)", () => {
   it("the bedrolls' nightshades never leave them, fade in light without touching him, and come back after the dark", () => {
     const { r, q } = room();
     const Q = q as unknown as { shades: { id: number; x: number; y: number; on: boolean; bed?: boolean; fade?: number; out?: number }[]; waitTill: number; her: { x: number; y: number } };
-    (q.it = null), (Q.waitTill = 1e9), (Q.her = { x: 50, y: 20 });
+    (q.it = null), (Q.waitTill = 1e9), (Q.her = { x: ROAD_X, y: 20 });
     const beds = () => Q.shades.filter((s) => s.bed), at = () => beds().map((s) => [s.x, s.y]);
     const home = TRAIL_SHADES.map(([x, y]) => [x, y]);
     expect(beds().length).toBe(3);
