@@ -66,7 +66,57 @@ describe("Part 2, the hub", () => {
     expect(ids(3, []).length + 1).toBeLessThanOrEqual(7);
   });
 
+  it("the first night's film: up after the coin, the room held until the page says it has ended, then the Fixer's offer with her gone", () => {
+    const { r, said, send, run, at } = open(1), ids = r.state.ids, X = HUB_SCENE;
+    expect(HUB.film).toBe("hand");
+    let coin = false;
+    run(() => ((coin ||= !!r.storyView().hub!.coin), !!r.storyView().hub!.film));
+    // He is paid in the room first.
+    expect(coin).toBe(true);
+    expect(r.storyView().hub!.film).toBe("hand");
+    expect(r.storyView().hub!.coin).toBeUndefined();
+    // Nothing is said in the room while it is up, the strip never goes up, and it waits as long as the film runs.
+    for (let i = 0; i < 40; i++) r.onTick();
+    expect(r.storyView().hub!.film).toBe("hand");
+    expect(r.storyView().panels).toBeUndefined();
+    expect(said).toEqual([]);
+    send({ t: "on" });
+    r.onTick();
+    expect(r.storyView().hub!.film).toBeUndefined();
+    // Where the film leaves them: the Fixer at his counter, Rook where he stood to her, and she has gone.
+    expect(r.state.gone).toEqual([ids.her]);
+    expect(at(ids.fixer)).toEqual(hubTile(HUB.spots.fixer));
+    expect(at(ids.rook)).toEqual(hubTile(HUB.spots.rookFirst));
+    run(() => !r.state.held);
+    expect(said.map((l) => l.text)).toEqual([X.offer, X.walk].map((l) => l.text));
+    expect(r.storyView().hub!.fixer.live).toBe(true);
+  });
+
+  it("the first night's film missing: the page says so, and the scene plays in the room with the strip", () => {
+    const { r, said, send, run } = open(1), X = HUB_SCENE;
+    run(() => !!r.storyView().hub!.film);
+    r.onTick();
+    send({ t: "on", live: true });
+    const strips: string[] = [];
+    run(() => {
+      const up = r.storyView().panels?.id ?? "";
+      if (up && strips[strips.length - 1] !== up) strips.push(up);
+      return !r.state.held;
+    });
+    expect(strips).toEqual(["hub-hand"]);
+    expect(said.map((l) => l.text)).toEqual([X.stay, X.later, X.offer, X.walk].map((l) => l.text));
+  });
+
   it("the first night: her hand, the Fixer's ask, she leaves by the street door, his offer, \"I'll walk them.\"; then the list, and \"I'm ready.\" starts the job", () => {
+    const H = HUB as { film: "hand" | null }, film = H.film;
+    H.film = null;
+    try {
+      firstNight();
+    } finally {
+      H.film = film;
+    }
+  });
+  function firstNight() {
     const { r, said, send, run, at, toFixer, pick } = open(1), ids = r.state.ids, X = HUB_SCENE;
     expect(r.storyView().hub!.held).toBe(true);
     // His controls are held through the scene.
@@ -123,7 +173,7 @@ describe("Part 2, the hub", () => {
     run(() => r.state.done);
     expect(r.storyView().hub!.done).toBe(true);
     expect(r.state.asked).toEqual(["way", "fell", "her"]);
-  });
+  }
 
   it("the second visit: the gate exchange is asked before the list; unasked rows carried; \"Is there more work?\" and the bargain start the job", () => {
     const { r, said, run, toFixer, pick, send } = open(2, { asked: ["way", "fell", "her"], gate: true, sign: true });

@@ -57,6 +57,7 @@ import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
+import { EggFx } from "./roadwalk-egg.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -154,6 +155,8 @@ export interface DrawState {
   border?: NonNullable<import("../engine/protocol.js").StoryView["border"]>;
   /** The dark with pools of light (the border run, the wreck city), drawn over run 1's nightshades. */
   dusk?: NonNullable<import("../engine/protocol.js").StoryView["dusk"]>;
+  /** The open walk's easter egg (roadwalk-egg.ts): the hedges, the frozen lanes, the charged lights, the old brazier. */
+  roadEgg?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["egg"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -11023,11 +11026,22 @@ export class World {
     if (dk && !wy) {
       // (The border road's own materials take the dark, so the flat plane is not drawn there.)
       if (!this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === BORDER.shrine)), this.scene.add(this.waysideFx.all);
-      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 });
+      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 }, dk.it ? { it: { ...dk.it, after: null }, t: st.t, time, tick: st.snap.tick } : undefined, dk.herdOf ? { list: dk.herd ?? [], of: dk.herdOf, t: st.t, time, tick: st.snap.tick } : undefined);
       this.hemi.intensity = this.dayLight.hemi * (dk.sky ?? 0.5);
       this.sun.intensity = this.dayLight.sun * (dk.sky ?? 0.5) * 0.6;
     }
     if (!wy && !dk && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+    if (st.roadEgg) {
+      if (!this.eggFx) (this.eggFx = new EggFx(glowSprite)), this.scene.add(this.eggFx.all);
+      this.eggFx.camQ.copy(this.cam.three.quaternion);
+      // Where the lights are drawn this frame (between ticks), for their tint.
+      const at = st.snap.wisps.map((w) => {
+        const p = st.prev?.wisps.find((q) => q.id === w.id);
+        return p ? { id: w.id, x: p.x + (w.x - p.x) * st.t, y: p.y + (w.y - p.y) * st.t } : w;
+      });
+      this.eggFx.step(st.roadEgg, at, { w: b.width / 2, h: b.height / 2 }, time);
+      if (this.waysideFx) this.waysideFx.stepEggBodies(st.roadEgg.fight?.bodies ?? [], { half: { w: b.width / 2, h: b.height / 2 }, t: st.t, time, tick: st.snap.tick });
+    } else if (this.eggFx) (this.eggFx.dispose(), (this.eggFx = null));
     // The border run: the posts' lamps, the camp's and the yard's lights, Fen's spark.
     const bd = st.border;
     if (!bd && this.borderFx) (this.borderFx.dispose(), (this.borderFx = null));
@@ -11047,6 +11061,7 @@ export class World {
     }
   }
   private waysideFx: WaysideFx | null = null;
+  private eggFx: EggFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {
@@ -13775,6 +13790,8 @@ export class World {
       if (st.arrival) rig.root.visible = !st.arrival.gone?.includes(p.id);
       // The hub: whoever has left by the street door, or has not come in yet.
       if (st.hub) rig.root.visible = !st.hub.gone?.includes(p.id);
+      // The open walk: she and the boy walk dark, unseen out of every pool.
+      if (st.dusk?.gone) rig.root.visible = !st.dusk.gone.includes(p.id);
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
       if (p.hv && (p.hv.role === "picking" || p.hv.role === "choosing" || p.hv.role === "landing" || p.hv.role === "down" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
       if (car) {
@@ -13867,6 +13884,12 @@ export class World {
         // A wayside fire's stone is a little higher than a sitting figure's own seat.
         const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
         rig.root.position.set(wx, sitLift + stoneLift, wz);
+        // The open walk's rescue: down on one knee, bent over the shut fist (a rough pose on his own clip; Ladi, 28 Dec).
+        if (st.dusk?.kneel) {
+          const down = st.dusk.kneel.includes(p.id);
+          rig.root.position.y -= down ? 0.32 : 0;
+          if (rig.body) rig.body.rotation.x = down ? 0.38 : 0;
+        }
         this.stepSnack(rig, anim.at("snack"));
         if ((rig.cast === "rook" || rig.cast === "rook-catch" || rig.cast === "rook-sit") && rig.body) this.stepFist(rig.body, st, rig.cast === "rook-sit");
         if (rig.cast?.startsWith("outrider") && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);
@@ -14511,7 +14534,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     // Run 9: inside the patch her name is not seen either. His always is: it does nothing to him.
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
-    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
+    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.dusk?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     // Their name sits over their head wherever their feet are: up a hill, down in a hollow, or hanging from a lantern line.

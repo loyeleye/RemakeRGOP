@@ -36,6 +36,7 @@ import { RUN2, RUN2_ROWS } from "./run2.js";
 import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
 import { BORDER, BORDER_ROWS } from "./border.js";
+import { ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3212,6 +3213,8 @@ export function storyShrines(): Shrine[] {
   wreck(),
   // Part 2, the border run: the road from the camp to the brazier yard, lit post by post (see border.ts).
   borderRoad(),
+  // Part 2, the open walk from the yard to run 5: a plain board, rough (see roadwalk.ts).
+  roadWalk(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
   // Part 2, run 6: the second wayside fire, in a ruined culvert off the road (see wayside.ts).
@@ -3271,6 +3274,12 @@ function dayStretch(n: Stretch): Shrine {
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[rows[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(DAYWALK.startX, roadY(n, DAYWALK.startX));
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** The open walk from the yard to run 5 (Part 2): a plain board, a rough first version (roadwalk.ts). The yard's fire is the board's middle. */
+function roadWalk(): Shrine {
+  const def: ShrineDef = { id: ROADWALK.shrine, name: ROADWALK.title, blurb: "The ruined yard at night, and a causeway of wreckage north to a cold fire.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: ROADWALK_ROWS };
+  return finish({ ...def, story: true }, ROADWALK_ROWS, 2, null);
 }
 
 /** The first wayside fire (Part 2, run 5): a dead brazier at an old waystation by the road, the maps thread's draft. */

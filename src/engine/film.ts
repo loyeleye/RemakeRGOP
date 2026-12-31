@@ -5,6 +5,7 @@
 // for the page's `on`: with `live` the film could not be shown, and the room plays the scene on the board instead.
 
 import { CAMP } from "./camp.js";
+import { HUB_SCENE } from "./hub.js";
 import { OFFSPRING } from "./offspring.js";
 import { RUN2_YARD } from "./run2-scene.js";
 
@@ -31,6 +32,8 @@ export interface Film {
   lines: FilmLine[];
   /** The clip carries all its sound, its voices with it: a line is only its caption. Left out: the clip is silent and the game says the lines. */
   sound?: true;
+  /** It ends on white, and the room goes on from the white: it stays up, all white, until the room stops asking for it, so nothing of the board shows between. */
+  white?: true;
   /** A line's caption and panel go so long after it has been said (s). Left out: they stay until the next line, or the end. */
   clear?: number;
 }
@@ -75,6 +78,7 @@ export const FILMS = {
     src: "yard",
     sec: 143.2,
     sound: true,
+    white: true,
     clear: 0.4,
     lines: [
       yardLine(2.2, yard.seen[0]!),
@@ -95,6 +99,31 @@ export const FILMS = {
    * thread's cut, accepted by Ladi on 27 Dec ("Passable yes"), all its sound in it. His two thoughts are captions only, as they
    * have always been (Ladi, 5 Dec: "Let's keep rooks thoughts unvoiced"), each up for as long as the cut gives it.
    */
+  /**
+   * Part 2's open walk, at no warmth (server/roadwalk.ts, R.rescue.film, in place of the in-engine rescue): the rescue film
+   * thread's third cut, accepted by Ladi on 29 Dec ("This will work... we don't need to make any changes to this until January
+   * 7th"). All its sound is in it, her line with it (Gemini reading A), and no music. It plays whole every time.
+   */
+  rescue: {
+    src: "rescue",
+    sec: 25.71,
+    sound: true,
+    lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
+  },
+  /**
+   * Part 2's hub, the first night (server/hub.ts, HUB.film, in place of the walk-up, her hand, the Fixer's ask, her answer and
+   * her exit): the hand film thread's third cut, approved by Ladi on 30 Dec ("Yes this is good", then "Put this in the game").
+   * Both voices and all its sounds are in it, and no music. The captions are HUB_SCENE's own words. A new cut is due after 7 Jan.
+   */
+  hand: {
+    src: "hand",
+    sec: 42.58,
+    sound: true,
+    lines: [
+      { at: 15.36, until: 23.45, who: HUB_SCENE.stay.who, text: HUB_SCENE.stay.text },
+      { at: 24.97, until: 26.7, who: HUB_SCENE.later.who, text: HUB_SCENE.later.text },
+    ],
+  },
   wake: {
     src: "wake",
     sec: 29.25,

@@ -302,7 +302,7 @@ export class Run2SceneFx {
     const hf = s.her?.fig && !o.anim?.(s.her.id) ? s.her : null;
     this.fig.root.visible = !!hf;
     if (hf) {
-      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), ["p2-ending-hood", "p2-ending-leap", "part2-yard-close-v6", "part2-yard-close-v5-rays"].forEach((n) => (new Image().src = `story/${n}.webp`));
+      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), ["p2-ending-hood", "p2-ending-leap", "part2-yard-close-v6", "part2-yard-close-v8-glow", "part2-yard-close-v8-rays", "part2-yard-close-v8-rays2"].forEach((n) => (new Image().src = `story/${n}.webp`));
       const dx = hf.x - hf.px, dy = hf.y - hf.py, turn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * K.her.turn;
       if (dx || dy) this.figYaw = turn(this.figYaw, Math.atan2(dx, dy));
       this.fig.root.position.set(wx(lerp(hf.px, hf.x)), 0, wz(lerp(hf.py, hf.y)));
@@ -442,7 +442,11 @@ let eyeFrom: { scale: number; follow: boolean; cx: number; cy: number; small: bo
  * Her blast blinds him (gate.after.white): the screen goes white, then his eyes open: dark lids part over the map, with a half-blink,
  * while the map's blur clears. A screen effect only; the room says when each starts.
  */
-let blindEl: { el: HTMLElement; top: HTMLElement; bot: HTMLElement; white: number | null; lids: number | null; t0: number } | null = null;
+let blindEl: { el: HTMLElement; top: HTMLElement; bot: HTMLElement; white: number | null; lids: number | null; t0: number; /** Frames drawn with his eyes shut. */ shut: number } | null = null;
+/** His eyes are opening, with the board drawn behind them: the film's white may go. */
+export const eyesDrawn = () => !!blindEl && blindEl.lids !== null && blindEl.shut > SHUT;
+/** His eyes stay shut this many frames: the first ones, with everyone new on the board, can take long, and would use up the opening. */
+const SHUT = 3;
 function blind(s: End | undefined) {
   if (typeof document === "undefined") return;
   const W = RUN2.end.yard.gate.after.white, board = document.getElementById("board"), now = performance.now();
@@ -456,11 +460,12 @@ function blind(s: End | undefined) {
     (top.className = "lid top"), (bot.className = "lid bot");
     el.append(top, bot);
     document.body.append(el);
-    blindEl = { el, top, bot, white: null, lids: null, t0: now };
+    blindEl = { el, top, bot, white: null, lids: null, t0: now, shut: 0 };
   }
   const B = blindEl;
   if (s.lids !== undefined) {
-    if (B.lids !== s.lids) (B.lids = s.lids), (B.t0 = now);
+    if (B.lids !== s.lids) (B.lids = s.lids), (B.shut = 0);
+    if (++B.shut <= SHUT) B.t0 = now;
     const k = Math.min(1, (now - B.t0) / 1000 / W.lidsSec);
     if (k >= 1) return void ((B.el.style.display = "none"), board && (board.style.filter = ""));
     // Open a little, a half-blink, then fully.
@@ -500,7 +505,7 @@ export function run2SceneEye(cam: Camera, s: End | undefined) {
     return;
   }
   // The hand-off: under the white the view is put straight on him, and it keeps up with the pan east.
-  const W = RUN2.end.yard.gate.after.white, blindNow = s.white !== undefined && s.eye.span === W.rookSpan;
+  const W = RUN2.end.yard.gate.after.white, blindNow = (s.white !== undefined || s.lids !== undefined) && s.eye.span === W.rookSpan;
   const E = RUN2.end.yard.eye, ease = blindNow ? 1 : s.lids !== undefined ? W.ease : follow ? RUN2.end.yard.gate.eyeEase : E.ease, want = follow ? cam.w / s.eye.span : Math.min(cam.scale, cam.w / s.eye.span);
   cam.scale += (want - cam.scale) * ease;
   cam.cx += (s.eye.x + 0.5 - cam.cx) * ease;

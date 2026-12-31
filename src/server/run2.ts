@@ -112,7 +112,8 @@ export class Run2Room {
         if (this.panels && msg.done === this.panels.n) this.panels = null;
         return;
       case "on":
-        return this.yard?.filmed(!!msg.live);
+        // Shown at once, not on the next tick: the page holds the film's white until it hears.
+        return this.yard?.filmed(!!msg.live) ? this.broadcast() : undefined;
       case "act": {
         // Once it is full he is not the player's any more.
         if (this.end || this.inn?.locked) return;

@@ -56,7 +56,7 @@ export function hasDebugRun(run: number | string) {
 }
 /**
  * ?p2=key:value,key:value onto a run's dials (dots for nested keys; run<key>.path names one run, so a link can carry
- * several runs' numbers). Only numbers that exist are set. Returns the keys it did not know (auto and the like), for the
+ * several runs' numbers). Only numbers and switches that exist are set. Returns the keys it did not know (auto and the like), for the
  * caller: [key, value].
  */
 export function applyP2(key: string, dials: object): [string, string][] {
@@ -70,6 +70,8 @@ export function applyP2(key: string, dials: object): [string, string][] {
     let at = dials as Record<string, unknown>;
     for (const step of path) at = (at?.[step] ?? {}) as Record<string, unknown>;
     if (typeof at[last] === "number" && Number.isFinite(Number(v))) at[last] = Number(v);
+    // A switch (such as egg.on): 1 or true turns it on, 0 or false off.
+    else if (typeof at[last] === "boolean" && /^(1|0|true|false)$/.test(v)) at[last] = v === "1" || v === "true";
     else rest.push([k, v]);
   }
   return rest;
