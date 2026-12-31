@@ -203,6 +203,8 @@ export const NIGHT = {
     food: 0.55,
     hunt: 0.6,
     faster: 0.05,
+    /** No pace of its goes past this, against Rook's 1 [L, 31 Dec 1:53 AM: "Same rules, small step, limited"]. */
+    cap: 0.95,
     /** How near (past its body's edge) it has a person or a light. */
     reach: 0.6,
     /** A light holds one this long (s): "a few seconds", as the jars did in the 2 December plan. */

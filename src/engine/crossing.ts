@@ -58,6 +58,13 @@ export const CROSSING = {
     call: 25,
     see: 7,
     eatLoose: 0.8,
+    /**
+     * Each meal (a door-light eaten down, or a loose light) adds this to every pace [L, 31 Dec 1:53 AM: "Same rules, small step,
+     * limited", for every offspring in the game]. On by default; the testing panel's "meals" turns it off to compare.
+     */
+    perMeal: 0.05,
+    /** No pace goes past this, against Rook's 1 [L, 31 Dec, the same ruling]. 0: no cap. */
+    mealCap: 0.95,
     reach: 1.2,
     lose: 3,
     turn: 3,

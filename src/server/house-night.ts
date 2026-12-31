@@ -15,6 +15,7 @@
 import { Board, DIRS, Mover, Tile, cheb, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { HALL, HOUSE, HOUSE_ROWS, NIGHT, RANKS_ON_ROOF, SHUTTERS, TOP_RANKS, byBrightness, inHall, inHouse, onRoof, rankedPlaces, type Shutter } from "../engine/house.js";
+import { MEAL, mealLeft } from "../engine/meal.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction } from "./granny.js";
@@ -572,8 +573,9 @@ export class HouseNightRoom {
     return this.eAt >= 0 ? Math.min(cap, this.eAt + secs(N.awayAfter)) : cap;
   }
 
+  /** A pace, with the step each light eaten adds and the roof's, never past the limit (Ladi, 31 Dec: small step, limited). */
   private speed(o: Offspring, base: number) {
-    return base + o.meals * O.faster + o.plus;
+    return Math.min(Math.max(base, O.cap), base + o.meals * O.faster + o.plus);
   }
 
   private offStep(before: Pt) {
@@ -958,7 +960,7 @@ export class HouseNightRoom {
     const g = this.game, b = g.board, E = O.eye;
     const gone = [...this.through];
     const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: this.losses.length };
-    const herd = this.off.filter((o) => o.where === "in" || o.where === "ring").map((o) => ({ slot: o.slot, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "eat" ? { eating: true as const } : {}), ...(o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}) }));
+    const herd = this.off.filter((o) => o.where === "in" || o.where === "ring").map((o) => ({ slot: o.slot, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "eat" ? { eating: true as const, ...(MEAL.on ? { meal: mealLeft(o.until, g.tick, secs(O.eat)) } : {}) } : {}), ...(o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}) }));
     const house: NonNullable<StoryView["house"]> = {
       step: "bell",
       untagged: g.players.filter((p) => p.id >= RANKED0 || p.id === NEWEST_ID).map((p) => p.id),

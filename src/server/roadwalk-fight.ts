@@ -48,6 +48,8 @@ export interface Body {
   frozenTill: number;
   /** The tick it last ate a frosted light (the trick: a fire strike at once takes three). */
   frostAt: number;
+  /** Lights it has eaten off the ground (G.meals). */
+  meals?: number;
   /** At the fire, drinking: the tick of the next mouthful. */
   drinkAt: number;
   /** Its eye on him: ticks since it began to turn (-1: not looking). */
@@ -149,6 +151,7 @@ export class EggFight {
     g.away.set(w.id, 1e9);
     w.target = null;
     for (const p of g.players) if (p.action.kind === "staff" && p.action.wisp === w.id) p.action = { kind: "idle" };
+    b.meals = (b.meals ?? 0) + 1;
     if (this.h.frosted.has(w.id)) (b.rootTill = this.tick + secs(G.root)), (b.frostAt = this.tick);
     else b.bars = Math.min(b.max, b.bars + 1);
     this.h.frosted.delete(w.id), this.h.ember.delete(w.id);
@@ -235,7 +238,8 @@ export class EggFight {
     if (this.angleOff(b, x, y) > 45) return;
     const d = Math.hypot(x - b.x, y - b.y) - b.size / 2 - stop;
     if (d <= 0) return;
-    const s = Math.min(G.speed, d);
+    const M = G.meals, pace = M.on ? Math.min(Math.max(G.speed, M.cap), G.speed + M.per * (b.meals ?? 0)) : G.speed;
+    const s = Math.min(pace, d);
     b.x += Math.cos(b.face) * s;
     b.y += Math.sin(b.face) * s;
     // Never over the fire itself: it stands at the rim.
