@@ -5153,3 +5153,14 @@ Agreed between the gameplay and story threads. Not ruled by Ladi.
 - No exception for the newest. A newest who kept moving would read as the hood helping.
 - They do not shine when they stop. A gaze takes a person's light [L, 29 Dec], so the one under its eye stands and their faint light thins toward it.
 - Guard: no child is lost to an offspring on screen. If the ten seconds run out, the round resets before anything is shown.
+
+## 31 Dec 2026, 1:12 to 1:20 AM PT: "She offers, he takes it" [L, as relayed]
+
+**Ladi, 1:12 AM, in the build thread, as relayed by the gameplay thread (not seen by me):** "4 is fine". The 4 was the build thread's own list: "She offers, he takes it". She marks two or three places she is willing to hold from, and the player picks which one Rook leads it to. It refines the 12:16 AM card: the places are hers, and which one is used is his.
+
+My check of how it plays, sent to the gameplay thread. Not ruled.
+- **The build's reading** (she sets a small light of her own at two or three places out of the ward's cone, and goes to the one the offspring nears): passes on two conditions. Her marks are not lit, since a loose lit light is food. And she moves only between her own places, only once the offspring has committed to one, never at his approach, never with a look his way.
+- **The gameplay thread's variant** (she stays in one place and opens one of three set-down lights from where she stands, each spent by its hold): I advised against it. Holding through a set-down light from a distance is a power the bible does not give her, and it asks why she ever needed an unseen man to carry her shard. "Spent by its hold" shows a limit, against Ladi's 5 Dec ruling. And pieces of her light left about the street would be taken back by Ladi's rule of 12:18 AM, which makes leaving Rook's look like a favour.
+- **What marks a place [D]:** something she does. When the fight opens she walks her side of the street once and stands a moment at each place, out of the cone, none near his doorway. Then she waits at one.
+- **No count of holds is shown.** She holds whenever it comes within reach of a place of hers.
+- My pick of 1:15 AM (her single spot with her light open a crack, or spots on her own clock) is overtaken by Ladi's.
