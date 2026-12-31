@@ -1,4 +1,4 @@
-# Arc 1 Part 3: lines for the night (story thread, 31 Dec 2026, 12:40 AM PT)
+# Arc 1 Part 3: lines for the night (story thread, 31 Dec 2026, 12:10 AM PT)
 
 Through the line check once. The scene runs from the waking (house beat 11) to Ash (night beat 7) of `a1p3-night-beats-30dec.md`. The last scene, with the name, the courier and the order, already has lines in `a1p3-lines-v2.md` and is not touched here. Every line is [Draft] except the one marked [Bible].
 
