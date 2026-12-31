@@ -642,7 +642,7 @@ function pickersRoom() {
   (window as unknown as { lfPickers: PickersRoom }).lfPickers = pickersR = r;
   return r;
 }
-const PICKERS_MODE = { wait: "At the lamp, waiting for him.", follow: "Following him over lit ground.", load: "Loading.", frozen: "Frozen on dark ground!", back: "Going back to the lamp." } as const;
+const PICKERS_MODE = { wait: "At the lamp, waiting for him.", follow: "Following him over lit ground.", load: "Loading.", frozen: "Frozen on dark ground!", back: "Going back to the last find they loaded." } as const;
 /** The quarter's panel: the loads, what the three are doing (with the ring while they are frozen), and a testing row. */
 function pickersHud(c: NonNullable<RoomView["story"]>["pickers"] | undefined) {
   let el = document.getElementById("pq-hud");
@@ -673,8 +673,8 @@ function pickersHud(c: NonNullable<RoomView["story"]>["pickers"] | undefined) {
     const n = el!.querySelector<HTMLElement>(sel)!;
     if (n.dataset.h !== html) (n.dataset.h = html), (n.innerHTML = html);
   };
-  set(".pq-count", `Loads: ${c.carrying + c.home} of ${c.of}` + (c.piles.length ? ` · dropped on the field: ${c.piles.length}` : "") + " · then across to the rack lamp");
-  const line = c.lost ? "Too cold. Back to the lamp to warm up." : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
+  set(".pq-count", `Loads: ${c.carrying + c.home} of ${c.of} · then across to the rack lamp`);
+  const line = c.lost ? "Too cold. Back to where the pickers are, to warm up." : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
   set(".pq-line", line.replace(/[<>&]/g, ""));
   const fill = c.ring ?? c.load;
   const bar = el.querySelector<HTMLElement>(".pq-ring")!;

@@ -1,5 +1,6 @@
 // Part 3's pickers' quarter (server/pickers.ts), stand-in looks: a ring on the ground at each find still to load (the far one,
-// with the pole from his sky, a shade warmer), a ring at each dropped pile, and while the three are frozen on dark ground, a red
+// with the pole from his sky, a shade warmer), a ring where a light was lit for them when they were sent back, and while the
+// three are frozen on dark ground, a red
 // ring round them that fills as the 6 seconds run. The bodies, the lit ground and the cold are the dusk's.
 import * as THREE from "three";
 
@@ -8,7 +9,7 @@ type View = NonNullable<NonNullable<import("../engine/protocol.js").StoryView["p
 export class PickersFx {
   readonly all = new THREE.Group();
   private finds = new Map<string, THREE.Mesh>();
-  private piles: THREE.Mesh[] = [];
+  private camp: THREE.Mesh;
   private ring: THREE.Mesh;
   private ringFill = -1;
   private at: (x: number, y: number) => readonly [number, number];
@@ -19,6 +20,8 @@ export class PickersFx {
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.visible = false;
     this.all.add(this.ring);
+    this.camp = this.disc("#f0c070", 0.6);
+    this.camp.visible = false;
   }
 
   private disc(color: string, r: number) {
@@ -37,15 +40,11 @@ export class PickersFx {
       m.visible = !f.taken;
       (m.material as THREE.MeshBasicMaterial).opacity = 0.4 + 0.2 * Math.sin(time * 2);
     }
-    while (this.piles.length < v.piles.length) this.piles.push(this.disc("#c9a46a", 0.7));
-    this.piles.forEach((m, i) => {
-      const p = v.piles[i];
-      m.visible = !!p;
-      if (p) {
-        const [x, z] = this.at(p.x, p.y);
-        m.position.set(x, 0.035, z);
-      }
-    });
+    this.camp.visible = !!v.camp;
+    if (v.camp) {
+      const [x, z] = this.at(v.camp.x, v.camp.y);
+      this.camp.position.set(x, 0.04, z);
+    }
     this.ring.visible = v.ring !== undefined;
     if (v.ring !== undefined) {
       const fill = Math.max(0.02, v.ring);

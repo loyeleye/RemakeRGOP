@@ -6,9 +6,9 @@
 // of every woken light (held or lying). His open lantern lights a little round him, but it is not lit ground for them [B].
 //
 // Pull the light out from under them and they freeze and call out: a ring fills over them for 6 s. Relight their ground in that
-// time and nothing is lost; if not, they drop what they carry where they stand (a pile to load again) and go back to the lamp,
-// and he leads them out again [B: my reading of "he starts again from the last find they loaded"]. Out of warmth, he is back
-// at the lamp, warm; the lights and the pickers stay where they are. Nothing restarts the whole field.
+// time and nothing is lost; if not, they go back to the last find they loaded (or the lamp, if none), keeping their loads, and
+// a light is lit there for them [D, 31 Dec]. Out of warmth, he is back on the lit ground where they stand, warm; the lights and
+// the pickers stay where they are. A mistake costs one stretch; nothing restarts the whole field.
 
 import { Board, pt, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
@@ -44,9 +44,9 @@ export interface PickersBotView {
   mode: PickersMode;
   carrying: number;
   home: number;
-  /** Finds still to load (their spot), and dropped piles. */
+  /** Finds still to load (their spot), and the light lit for them where they went back to, if any. */
   finds: { id: string; x: number; y: number }[];
-  piles: { x: number; y: number; n: number }[];
+  camp: XY | null;
   sleeping: { id: number; x: number; y: number }[];
   lights: { id: number; x: number; y: number; held: boolean }[];
   held: number | null;
@@ -62,7 +62,8 @@ export interface PickersView {
   lamp: { x: number; y: number; r: number };
   rack: { x: number; y: number; r: number };
   finds: { id: string; x: number; y: number; name: string; taken?: true }[];
-  piles: { x: number; y: number; n: number }[];
+  /** The light lit for them at the last find they loaded, once they have been sent back to it. */
+  camp?: { x: number; y: number; r: number };
   pickers: { x: number; y: number }[];
   mode: PickersMode;
   /** While frozen: how much of the ring has filled (0 to 1). While loading: how far along. */
@@ -71,9 +72,9 @@ export interface PickersView {
   carrying: number;
   home: number;
   of: number;
-  /** Times they froze, and times they went back to the lamp, this play. */
+  /** Times they froze, and times they went back (to the last find they loaded, or the lamp), this play. */
   froze: number;
-  dropped: number;
+  sentBack: number;
   lost?: true;
   end?: { at: number; pay: number; done?: true };
 }
@@ -104,14 +105,17 @@ export class PickersRoom {
   private before: PickersMode = "follow";
   private freezeAt = -1;
   private loadLeft = 0;
-  private loading: { find?: string; pile?: number } | null = null;
+  private loading: string | null = null;
+  /** The last find they loaded, in order. */
+  private loaded: string[] = [];
+  /** The light lit for them where they were last sent back to. */
+  camp: XY | null = null;
   private backAt = -1;
   carrying = 0;
   home = 0;
   private taken = new Set<string>();
-  piles: { x: number; y: number; n: number }[] = [];
   froze = 0;
-  dropped = 0;
+  sentBack = 0;
   /** Where the pickers stood each time they froze (for the stand-in's report). */
   readonly freezes: XY[] = [];
   private lost: { at: number } | null = null;
@@ -202,11 +206,12 @@ export class PickersRoom {
     this.mode = "wait";
     this.freezeAt = this.backAt = -1;
     this.loading = null;
-    this.carrying = this.home = this.froze = this.dropped = this.slept = 0;
+    this.carrying = this.home = this.froze = this.sentBack = this.slept = 0;
     this.lone.clear();
     this.freezes.length = 0;
     this.taken.clear();
-    this.piles = [];
+    this.loaded = [];
+    this.camp = null;
     this.lantern = false;
     this.warmth = 1;
     this.hintAt = -1;
@@ -242,7 +247,7 @@ export class PickersRoom {
       if (g.tick - this.lost.at >= secs(P.lost)) {
         this.lost = null;
         this.warmth = 1;
-        this.put([P.lamp.at[0] + 1, P.lamp.at[1]]);
+        this.put(this.byThem());
       }
       return this.broadcast();
     }
@@ -266,6 +271,48 @@ export class PickersRoom {
     this.broadcast();
   }
 
+  /**
+   * Sent back [D, 31 Dec]: to the last find they loaded, with a light lit there for them, or to the lamp if they have loaded
+   * none. They keep what they carry. He leads them on again from there.
+   */
+  private sendBack() {
+    const last = PICKER_FINDS.find((f) => f.id === this.loaded[this.loaded.length - 1]);
+    if (!last) {
+      this.pickers = P.pickers.map(([x, y]) => ({ x, y }));
+      this.mode = "wait";
+    } else {
+      this.camp = { x: last.at[0], y: last.at[1] };
+      this.pickers = this.openNear(this.camp, this.pickers.length, P.people.relight - 1);
+      this.mode = "follow";
+    }
+    this.litTick = -1;
+  }
+  /** `n` open tiles nearest `at`, within `r` of it, nearest first. */
+  private openNear(at: XY, n: number, r: number): XY[] {
+    const out: (XY & { d: number })[] = [];
+    for (let y = Math.floor(at.y - r); y <= Math.ceil(at.y + r); y++)
+      for (let x = Math.floor(at.x - r); x <= Math.ceil(at.x + r); x++) {
+        const d = Math.hypot(x - at.x, y - at.y);
+        if (d <= r && pickersOpen(x, y)) out.push({ x, y, d });
+      }
+    out.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
+    return out.slice(0, n).map(({ x, y }) => ({ x, y }));
+  }
+  /** Out of warmth, he comes to on the lit ground nearest where the pickers stand, off their tiles. */
+  private byThem(): readonly [number, number] {
+    const L = this.litGround(), c = this.pickers[0]!, taken = new Set(this.pickers.map((p) => Math.round(p.y) * W + Math.round(p.x)));
+    taken.add(P.fen[1] * W + P.fen[0]).add(P.mother[1] * W + P.mother[0]);
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < W * H; i++) {
+      if (L[i] !== 1 || taken.has(i)) continue;
+      const x = i % W, y = (i - x) / W, d = Math.hypot(x - c.x, y - c.y);
+      if (d < bd - 1e-9) (bd = d), (best = i);
+    }
+    if (best < 0) return [P.lamp.at[0] + 1, P.lamp.at[1]];
+    const x = best % W;
+    return [x, (best - x) / W];
+  }
+
   // ------------------------------------------------------------------ lit ground
 
   /** The pickers' lit ground, this tick: the quarter's floor, the lamp's circle, every woken light's circle (open tiles only). */
@@ -281,6 +328,7 @@ export class PickersRoom {
     for (let y = P.q0; y <= P.q1; y++) for (let x = 1; x <= P.quarter; x++) if (pickersOpen(x, y)) L[y * W + x] = 1;
     disc(P.lamp.at[0], P.lamp.at[1], P.lamp.r);
     disc(P.rack.at[0], P.rack.at[1], P.rack.r);
+    if (this.camp) disc(this.camp.x, this.camp.y, P.people.relight);
     for (const w of this.live()) disc(w.pos.x, w.pos.y, P.light.r);
     this.litTick = g.tick;
     return L;
@@ -295,6 +343,7 @@ export class PickersRoom {
     if (this.lantern && Math.hypot(p.x - me.x, p.y - me.y) <= P.lantern.pool + slack) return true;
     if (Math.hypot(p.x - P.lamp.at[0], p.y - P.lamp.at[1]) <= P.lamp.r + slack) return true;
     if (Math.hypot(p.x - P.rack.at[0], p.y - P.rack.at[1]) <= P.rack.r + slack) return true;
+    if (this.camp && Math.hypot(p.x - this.camp.x, p.y - this.camp.y) <= P.people.relight + slack) return true;
     if (p.x <= P.quarter + slack) return true;
     return this.live().some((w) => Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= P.light.r + slack);
   }
@@ -338,6 +387,7 @@ export class PickersRoom {
     };
     seed(P.lamp.at[0], P.lamp.at[1]);
     seed(P.rack.at[0], P.rack.at[1]);
+    if (this.camp) seed(this.camp.x, this.camp.y);
     for (const p of this.pickers) seed(p.x, p.y);
     for (let i = 0; i < q.length; i++) {
       const c = q[i]!, cx = c % W, cy = (c - cx) / W;
@@ -378,10 +428,7 @@ export class PickersRoom {
   private pickersStep() {
     const g = this.game, me = this.rook().pos, lead = this.pickers[0]!, R = P.people;
     if (this.mode === "back") {
-      if (g.tick >= this.backAt) {
-        this.pickers = P.pickers.map(([x, y]) => ({ x, y }));
-        this.mode = "wait";
-      }
+      if (g.tick >= this.backAt) this.sendBack();
       return;
     }
     // Off lit ground (the light pulled from under them): they freeze and call out, and the ring fills.
@@ -395,14 +442,11 @@ export class PickersRoom {
     if (this.mode === "frozen") {
       if (!dark) return void ((this.mode = this.before), this.mark("relit"));
       if (g.tick - this.freezeAt < secs(R.freeze)) return;
-      // Too long in the dark: they drop what they carry where they stand, and go back to the lamp.
-      if (this.carrying) this.piles.push({ x: Math.round(lead.x), y: Math.round(lead.y), n: this.carrying });
-      if (this.loading?.find) this.loading = null;
-      this.carrying = 0;
-      this.dropped++;
+      // Too long in the dark: they go back to the last find they loaded (or the lamp), with what they carry.
+      this.sentBack++;
       this.loading = null;
       (this.mode = "back"), (this.backAt = g.tick + secs(R.back));
-      this.mark("dropped");
+      this.mark("sent-back");
       return;
     }
     if (this.mode === "wait") {
@@ -411,13 +455,8 @@ export class PickersRoom {
     }
     if (this.mode === "load") {
       if (--this.loadLeft > 0) return;
-      const l = this.loading!;
-      if (l.find) this.taken.add(l.find), this.carrying++;
-      if (l.pile !== undefined) {
-        const pile = this.piles[l.pile]!;
-        this.carrying += pile.n;
-        this.piles.splice(l.pile, 1);
-      }
+      const id = this.loading!;
+      this.taken.add(id), this.loaded.push(id), this.carrying++;
       this.loading = null;
       this.mode = "follow";
       this.mark(`loaded-${this.taken.size}`);
@@ -429,12 +468,10 @@ export class PickersRoom {
       this.carrying = 0;
       this.mark(`home-${this.home}`);
     }
-    // A find (or a dropped pile) within reach: they stop and load.
-    const near = (x: number, y: number) => Math.hypot(lead.x - x, lead.y - y) <= R.reach;
-    const f = PICKER_FINDS.find((q) => !this.taken.has(q.id) && near(q.at[0], q.at[1]));
-    const pi = this.piles.findIndex((q) => near(q.x, q.y));
-    if (f || pi >= 0) {
-      this.loading = f ? { find: f.id } : { pile: pi };
+    // A find within reach: they stop and load.
+    const f = PICKER_FINDS.find((q) => !this.taken.has(q.id) && Math.hypot(lead.x - q.at[0], lead.y - q.at[1]) <= R.reach);
+    if (f) {
+      this.loading = f.id;
       this.mode = "load";
       this.loadLeft = secs(R.load);
       return;
@@ -605,8 +642,8 @@ export class PickersRoom {
       mode: this.mode,
       carrying: this.carrying,
       home: this.home,
-      finds: PICKER_FINDS.filter((f) => !this.taken.has(f.id) && this.loading?.find !== f.id).map((f) => ({ id: f.id, x: f.at[0], y: f.at[1] })),
-      piles: this.piles.map((p) => ({ ...p })),
+      finds: PICKER_FINDS.filter((f) => !this.taken.has(f.id) && this.loading !== f.id).map((f) => ({ id: f.id, x: f.at[0], y: f.at[1] })),
+      camp: this.camp ? { ...this.camp } : null,
       sleeping: [...this.sleeping].map(([id, p]) => ({ id, x: p.x, y: p.y })),
       lights: this.live().map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, held: this.held(w.id) })),
       held: a.kind === "staff" ? a.wisp : null,
@@ -664,6 +701,7 @@ export class PickersRoom {
     const fixed = [
       { x: P.lamp.at[0], y: P.lamp.at[1], r: P.lamp.r },
       { x: P.rack.at[0], y: P.rack.at[1], r: P.rack.r },
+      ...(this.camp ? [{ x: this.camp.x, y: this.camp.y, r: P.people.relight }] : []),
       // The quarter's own lamps: it is lit all through.
       ...[5, 12, 19, 25].map((x) => ({ x, y: 20, r: 6 })),
     ];
@@ -680,7 +718,7 @@ export class PickersRoom {
       lamp: { x: P.lamp.at[0], y: P.lamp.at[1], r: P.lamp.r },
       rack: { x: P.rack.at[0], y: P.rack.at[1], r: P.rack.r },
       finds: PICKER_FINDS.map((f) => ({ id: f.id, x: f.at[0], y: f.at[1], name: f.name, ...(this.taken.has(f.id) ? { taken: true as const } : {}) })),
-      piles: this.piles.map((p) => ({ ...p })),
+      ...(this.camp ? { camp: { x: this.camp.x, y: this.camp.y, r: P.people.relight } } : {}),
       pickers: this.pickers.map((p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 })),
       mode: this.mode,
       ...(this.mode === "frozen" ? { ring: Math.min(1, Math.round(((g.tick - this.freezeAt) / secs(R.freeze)) * 100) / 100) } : {}),
@@ -689,7 +727,7 @@ export class PickersRoom {
       home: this.home,
       of: PICKER_FINDS.length,
       froze: this.froze,
-      dropped: this.dropped,
+      sentBack: this.sentBack,
       ...(this.lost ? { lost: true as const } : {}),
       ...(this.end ? { end: { at: this.end.at, pay: P.pay, ...(this.end.done ? { done: true as const } : {}) } } : {}),
     };

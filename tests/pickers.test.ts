@@ -119,7 +119,7 @@ describe("the pickers' quarter (rough)", () => {
     expect(s.stats.fromBehind).toBeGreaterThanOrEqual(2);
     // The gameplay thread's aim: 7 to 9 minutes for the stand-in, 3 to 5 moves from behind (it lands near that: see the log).
     expect((s.t * TICK_MS) / 60000).toBeLessThan(12);
-    console.log(`pickers: ${((s.t * TICK_MS) / 60000).toFixed(1)} min; loads at ${["loaded-1", "loaded-2", "loaded-3", "home-3"].map((k) => ((r.times[k]! * TICK_MS) / 60000).toFixed(1)).join(", ")} min; froze ${r.froze}, dropped ${r.dropped}, cold ${r.losses.length}, lights back to sleep ${r.slept}, moved from behind ${s.stats.fromBehind} (${s.stats.fromBehindOut} before the third find)`);
+    console.log(`pickers: ${((s.t * TICK_MS) / 60000).toFixed(1)} min; loads at ${["loaded-1", "loaded-2", "loaded-3", "home-3"].map((k) => ((r.times[k]! * TICK_MS) / 60000).toFixed(1)).join(", ")} min; froze ${r.froze}, sent back ${r.sentBack}, cold ${r.losses.length}, lights back to sleep ${r.slept}, moved from behind ${s.stats.fromBehind} (${s.stats.fromBehindOut} before the third find)`);
   });
 
   it("the pickers never stand on dark ground unless frozen, and keep together", () => {
@@ -144,7 +144,7 @@ describe("the pickers' quarter (rough)", () => {
       for (let t = 0; t < rand; t++) r.onTick();
       const s = finish(r);
       expect(r.botView().end, `seed ${seed}`).toBe(true);
-      console.log(`pickers random ${seed}: ${first} stand-in, ${rand} random, then done in ${s.t} ticks; froze ${r.froze}, dropped ${r.dropped}, freezes at ${JSON.stringify(r.freezes)}`);
+      console.log(`pickers random ${seed}: ${first} stand-in, ${rand} random, then done in ${s.t} ticks; froze ${r.froze}, sent back ${r.sentBack}, freezes at ${JSON.stringify(r.freezes)}`);
     }
   });
 
@@ -180,23 +180,63 @@ describe("the pickers' quarter (rough)", () => {
     expect(r.slept).toBeGreaterThanOrEqual(1);
   });
 
-  it("a light pulled from under them freezes them; relit within the ring nothing is lost, else they drop the load and go back", () => {
+  it("a light pulled from under them freezes them; left dark, they go back to the last find they loaded, with their load, and a light is lit there", () => {
     const r = room(7), s = pickersStandIn();
     r.bot = s.bot;
     for (let t = 0; t < 3000 && !r.times["loaded-1"]; t++) r.onTick();
     expect(r.botView().carrying).toBe(1);
-    // Every light under them goes to sleep: they are on dark ground.
+    // Every light under them goes back to sleep where it lies, as a stray would: they are on dark ground.
     r.bot = () => ({ stop: true });
-    const g = (r as unknown as { game: { away: Map<number, number> } }).game;
-    for (const l of r.botView().lights) g.away.set(l.id, 1e9);
+    const inner = r as unknown as { game: { away: Map<number, number> }; sleeping: Map<number, { x: number; y: number }> };
+    for (const l of r.botView().lights) inner.game.away.set(l.id, 1e9), inner.sleeping.set(l.id, { x: l.x, y: l.y });
     (r as unknown as { litTick: number }).litTick = -1;
     r.onTick();
     expect(r.botView().mode).toBe("frozen");
     for (let t = 0; t < T(P.people.freeze) + 2; t++) r.onTick();
+    expect(r.botView().mode).toBe("back");
+    for (let t = 0; t < T(P.people.back) + 1; t++) r.onTick();
+    const v = r.botView(), first = PICKER_FINDS[0]!;
+    expect(v.mode).toBe("follow");
+    expect(v.carrying).toBe(1);
+    expect(v.camp).toEqual({ x: first.at[0], y: first.at[1] });
+    expect(r.sentBack).toBe(1);
+    for (const p of v.pickers) {
+      expect(Math.hypot(p.x - first.at[0], p.y - first.at[1])).toBeLessThanOrEqual(P.people.relight);
+      expect(r.litAt(p.x, p.y)).toBe(true);
+    }
+    // And the stand-in can lead them on from there to the end.
+    r.bot = s.bot;
+    for (let t = 0; t < 4000 && !r.botView().end; t++) r.onTick();
+    expect(r.botView().end).toBe(true);
+    expect(r.home).toBe(PICKER_FINDS.length);
+  });
+
+  it("frozen before any find is loaded, they go back to the first lamp", () => {
+    const r = room(9);
+    r.bot = () => ({ stop: true });
+    r.onTick();
+    (r as unknown as { mode: string }).mode = "follow";
+    (r as unknown as { pickers: { x: number; y: number }[] }).pickers = [{ x: 50, y: 20 }, { x: 50, y: 21 }, { x: 51, y: 20 }];
+    for (let t = 0; t < T(P.people.freeze) + T(P.people.back) + 4; t++) r.onTick();
     const v = r.botView();
-    expect(v.mode).toBe("back");
-    expect(v.carrying).toBe(0);
-    expect(v.piles).toHaveLength(1);
-    expect(r.dropped).toBe(1);
+    expect(v.camp).toBeNull();
+    expect(v.pickers[0]).toEqual({ x: P.pickers[0]![0], y: P.pickers[0]![1] });
+  });
+
+  it("out of warmth, he comes to on the lit ground where the pickers stand", () => {
+    const r = room(11), s = pickersStandIn();
+    r.bot = s.bot;
+    for (let t = 0; t < 3000 && !r.times["loaded-1"]; t++) r.onTick();
+    // Off into the dark on his own, lantern shut, until the cold takes him.
+    const q = (r as unknown as { game: { players: { pos: { x: number; y: number }; prev: { x: number; y: number } }[] } }).game.players[0]!;
+    q.pos = q.prev = { x: 88, y: 37 };
+    r.bot = () => ({ stop: true, lantern: false });
+    for (let t = 0; t < T(P.cold.alone) + T(P.lost) + 4 && !r.times["cold"]; t++) r.onTick();
+    expect(r.times["cold"]).toBeDefined();
+    for (let t = 0; t < T(P.lost) + 2; t++) r.onTick();
+    const v = r.botView(), lead = v.pickers[0]!;
+    expect(v.lost).toBe(false);
+    expect(r.litAt(v.rook.x, v.rook.y)).toBe(true);
+    expect(Math.hypot(v.rook.x - lead.x, v.rook.y - lead.y)).toBeLessThan(3);
   });
 });

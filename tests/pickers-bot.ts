@@ -110,10 +110,10 @@ export function pickersStandIn(opts: { slack?: number } = {}) {
       return Math.round(me.x) === Math.round(n.x) && Math.round(me.y) === Math.round(n.y) ? { stop: true, lantern: true } : { to: n, lantern: true };
     };
     if (v.mode === "wait" || v.mode === "back") return job && v.mode === "back" ? ((job = null), walk(lead)) : walk({ x: lead.x + 1, y: lead.y });
-    // The goal: the next thing to load (piles first, then the finds out along the field), or home with all of it.
-    const pile = v.piles[0], find = v.finds[0];
-    const goal: XY = pile ? { x: pile.x, y: pile.y } : find && v.carrying + v.home < PICKER_FINDS.length ? { x: find.x, y: find.y } : { x: P.rack.at[0], y: P.rack.at[1] };
-    const homeward = !pile && !(find && v.carrying + v.home < PICKER_FINDS.length);
+    // The goal: the next find out along the field, or across to the rack lamp with all of it.
+    const find = v.finds[0];
+    const homeward = !(find && v.carrying + v.home < PICKER_FINDS.length);
+    const goal: XY = !homeward ? { x: find!.x, y: find!.y } : { x: P.rack.at[0], y: P.rack.at[1] };
     const G = geoTo(Math.round(goal.x), Math.round(goal.y));
     const gd = (p: XY) => G[Math.round(p.y) * W + Math.round(p.x)]!;
     // Their lit way, its front (the reached tile nearest the goal by the ground's way), and whether it reaches the goal.

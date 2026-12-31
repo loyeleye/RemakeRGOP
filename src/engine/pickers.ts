@@ -46,9 +46,10 @@ export const PICKERS = {
   /**
    * The pickers [D]: `walk` tiles a tick empty, `laden` carrying; they come with him once he is within `meet` of them at the lamp,
    * and stop `stopAt` from him. A find is theirs to load from `reach`; loading takes `load` s, and the ground under them has to
-   * stay lit. Off lit ground they freeze: `freeze` s to relight it, or they drop what they carry and go back to the lamp.
+   * stay lit. Off lit ground they freeze: `freeze` s to relight it, or they go back to the last find they loaded (to the lamp
+   * if none), keeping their loads, and a light of `relight` is lit there for them [D, 31 Dec: a mistake costs one stretch].
    */
-  people: { walk: 0.8, laden: 0.5, meet: 3, stopAt: 1.2, reach: 2, load: 8, freeze: 6, back: 1.5, gap: 1.6 },
+  people: { walk: 0.8, laden: 0.5, meet: 3, stopAt: 1.2, reach: 2, load: 8, freeze: 6, back: 1.5, gap: 1.6, relight: 4 },
   /** The cold [L: 6 s, the hint at 75%]: off lit ground his warmth goes in `alone` s, faster for each nightshade on him; lit, back in `warm` s. */
   cold: { alone: 6, perShade: 6, warm: 3, hint: 0.75 },
   hint: "The dark is draining your warmth. Stand in light to warm up.",
@@ -56,7 +57,10 @@ export const PICKERS = {
   lantern: { pool: 2 },
   /** The field's nightshades, as the road's (the beacon's numbers). */
   shades: { count: 4, near: 7, far: 13, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, back: 4 },
-  /** Out of warmth: this long black, then back at the lamp, warm. The lights stay where they are, and so do the pickers. */
+  /**
+   * Out of warmth: this long black, then back on the lit ground where the pickers stand, warm [D, 31 Dec: as the beacon's road
+   * puts him back at the last lit post]. The lights stay where they are, and so do the pickers.
+   */
   lost: 2,
   /** What they pay him, in Brass [D: the build's suggestion]. The quarter counts as helped. */
   pay: 30,
