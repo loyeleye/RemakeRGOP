@@ -32,6 +32,7 @@ import { HOUSE } from "../engine/house.js";
 import { CROSSING } from "../engine/crossing.js";
 import { STREET_NIGHT } from "../engine/street-night.js";
 import { PICKERS } from "../engine/pickers.js";
+import { HUNTERS } from "../engine/hunters.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
@@ -70,6 +71,7 @@ import { TrailFx } from "./roadwalk-trail.js";
 import { BeaconFx } from "./beacon-dress.js";
 import { StreetNightFx } from "./street-night-dress.js";
 import { PickersFx } from "./pickers-dress.js";
+import { HuntersFx } from "./hunters-dress.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -179,6 +181,8 @@ export interface DrawState {
   streetNight?: NonNullable<import("../engine/protocol.js").StoryView["streetNight"]>;
   /** Part 3's pickers' quarter (server/pickers.ts): the finds, the dropped piles, the ring while the three are frozen. */
   pickers?: NonNullable<import("../engine/protocol.js").StoryView["pickers"]>;
+  /** Part 3's hunters' yard (server/hunters.ts): the marks, their leader's facing and gaze, the second fire. */
+  hunters?: NonNullable<import("../engine/protocol.js").StoryView["hunters"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -7823,7 +7827,7 @@ export class World {
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
     // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
     // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
-    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id.startsWith("lowgrounds@");
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id.startsWith("lowgrounds@");
     const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
@@ -11092,6 +11096,10 @@ export class World {
       if (!this.pickersFx) (this.pickersFx = new PickersFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.pickersFx.all);
       this.pickersFx.step(st.pickers, time);
     } else if (this.pickersFx) (this.scene.remove(this.pickersFx.all), this.pickersFx.dispose(), (this.pickersFx = null));
+    if (st.hunters) {
+      if (!this.huntersFx) (this.huntersFx = new HuntersFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.huntersFx.all);
+      this.huntersFx.step(st.hunters, time);
+    } else if (this.huntersFx) (this.scene.remove(this.huntersFx.all), this.huntersFx.dispose(), (this.huntersFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
@@ -11121,6 +11129,7 @@ export class World {
   private beaconFx: BeaconFx | null = null;
   private streetFx: StreetNightFx | null = null;
   private pickersFx: PickersFx | null = null;
+  private huntersFx: HuntersFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {
