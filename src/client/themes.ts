@@ -184,6 +184,11 @@ export const THEMES: Record<string, Theme> = {
       fog: YARD_NIGHT.fog, clouds: YARD_NIGHT.clouds, hemi: ["#6a6c88", "#3a2a1c", 0.5] as [string, string, number], sun: ["#9aa8d8", 0.35] as [string, number], exposure: 1.05,
     };
   },
+  // The open walk out of that yard (Part 2, after run 4): the same night and the same earth; roadwalk-ground.ts draws the land.
+  get roadwalk() {
+    // The light from over his shoulder, so what faces the eye is not in its own shade.
+    return { ...THEMES["solenne-yard"]!, name: "The road out", hemi: ["#aab4cc", "#5c5448", 0.95] as [string, string, number], sun: ["#b4c0dc", 1.1] as [string, number], sunAt: [-15, 26, 17] as [number, number, number] };
+  },
   // The wreck (Part 2, run 1): old ship planks under a cold blue-grey cloud; run 1 takes the light down to the dark (wreck-dress.ts).
   get wreck() {
     const base = THEMES["low-one"]!;

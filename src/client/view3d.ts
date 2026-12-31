@@ -72,6 +72,7 @@ import { unsaidName } from "./part2.js";
 import { EggFx } from "./roadwalk-egg.js";
 import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
+import { ROADWALK_LOOK, dressRoadwalk } from "./roadwalk-ground.js";
 import { BeaconFx } from "./beacon-dress.js";
 import { StreetNightFx } from "./street-night-dress.js";
 import { PickersFx } from "./pickers-dress.js";
@@ -6448,12 +6449,14 @@ export class World {
    * Fen's pools of light, and on each light he has woken, wherever they are.
    */
   private drawWalkCover(st: DrawState, b: Board) {
-    const s = st.roadSee, me = st.snap.players.find((p) => p.id === st.me), W = b.width, H = b.height;
+    const s = st.roadSee, me = st.snap.players.find((p) => p.id === st.me), P = COVER_PAST, W = b.width + 2 * P, H = b.height + 2 * P;
     let c = this.walkCover;
     if (!s || !me) return void (c && (c.mesh.visible = false));
     if (!c || c.w !== W || c.h !== H) {
       if (c) this.scene.remove(c.mesh), c.tex.dispose(), c.mesh.geometry.dispose(), (c.mesh.material as THREE.Material).dispose();
       const tex = new THREE.DataTexture(new Uint8Array(W * H * 4), W, H, THREE.RGBAFormat);
+      // (The colour below is what shows on the screen: near black, darker than the unlit land in his box.)
+      tex.colorSpace = THREE.SRGBColorSpace;
       tex.magFilter = tex.minFilter = THREE.LinearFilter;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
       mesh.rotation.x = -Math.PI / 2;
@@ -6469,9 +6472,10 @@ export class World {
     if (key === c.key) return;
     c.key = key;
     const data = c.tex.image.data as Uint8Array;
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++) {
-        const o = ((H - 1 - y) * W + x) * 4;
+    // (Board tiles; the cover runs on past the board, over the land that lies round it.)
+    for (let y = -P; y < H - P; y++)
+      for (let x = -P; x < W - P; x++) {
+        const o = ((H - 1 - y - P) * W + x + P) * 4;
         const open = (Math.abs(x - mx) <= r && Math.abs(y - my) <= r) || pools.some((q) => Math.hypot(x - q.x, y - q.y) <= q.r);
         data[o] = 3;
         data[o + 1] = 4;
@@ -6509,6 +6513,8 @@ export class World {
     this.seeBox.visible = true;
     while (this.asleepGlows.length < s.asleep.length) {
       const g = glowSprite("#ffe6b0", 1.6, 0.8);
+      // Whole, wherever it lies in his box: not cut by the ground, the grass or a wreck in front of it.
+      (g.material as THREE.SpriteMaterial).depthTest = false;
       this.scene.add(g);
       this.asleepGlows.push(g);
     }
@@ -7948,7 +7954,9 @@ export class World {
       island.visible = false;
       const land = new THREE.Group();
       g.add(land);
-      dressField(land, W, H, W * 3 + H, this.low);
+      // The open walk: its own ground, road, wrecks and yard (roadwalk-ground.ts), the dark on what stands above the flat plane of it.
+      if (shrine.id === ROADWALK.shrine) (floor.visible = false), dressRoadwalk(land, (m) => duskify(m, 0.14), this.low);
+      else dressField(land, W, H, W * 3 + H, this.low);
     }
     this.distant.visible = !field && !wayside5 && !culvert && !border && !this.shipFx && !shrine.id.startsWith("daywalk-") && shrine.id !== HUB.shrine;
     // The border road (Part 2, the border run): open dark ground, the old street and the maps thread's pieces (border-dress.ts), the dusk's dark on its materials.
@@ -8183,10 +8191,12 @@ export class World {
       cliffGeo.computeVertexNormals();
       const cliff = new THREE.Mesh(cliffGeo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide }));
       cliff.receiveShadow = true;
-      if (!wide) g.add(cliff);
+      // (The open walk lies in open country: its ground is roadwalk-ground.ts's, with no cliff and no kerb.)
+      const landed = shrine.id === ROADWALK.shrine;
+      if (!wide && !landed) g.add(cliff);
       // A dark kerb of basalt along every edge, so a road reads as built and its drop is clear.
       const kerbMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(th.rock).multiplyScalar(0.6), roughness: 0.8 });
-      for (const loop of wide ? [] : traced(0.4)) {
+      for (const loop of wide || landed ? [] : traced(0.4)) {
         const pts = loop.filter((_, i) => i % 2 === 0).map((p) => new THREE.Vector3(p.x, 0.06, p.y));
         if (pts.length < 4) continue;
         const kerb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), pts.length * 2, 0.16, 6, true), kerbMat);
@@ -8339,7 +8349,9 @@ export class World {
       this.fillHouse();
     }
     // A place to walk has no parapet and no monoliths: its paths, fence, wash line and bench instead.
-    if (th.place || th.dressed) this.addPlace(shrine, b);
+    // (The open walk's edge is its own rough banks: roadwalk-ground.ts.)
+    if (shrine.id === ROADWALK.shrine) void 0;
+    else if (th.place || th.dressed) this.addPlace(shrine, b);
     else if (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine) {
       // Runs 5 and 6: no parapet or monoliths; the land runs on past the board's edge.
     } else {
@@ -8397,8 +8409,8 @@ export class World {
     // Plain pale stone on top and a dark face below, so a terrace reads as raised from straight above.
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
-    const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !floe && !shrine.gimmicks.castle && !shrine.gimmicks.geode && !th.observatory && !this.fort) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : null);
+    const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : shrine.id === ROADWALK.shrine ? "#7a6450" : "#c9a35c", roughness: 0.85 });
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest && !floe && !shrine.gimmicks.castle && !shrine.gimmicks.geode && !th.observatory && !this.fort) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths", !!th.quarry, sluice ? meadow("#86b648", "#b4cf66", 1) : shrine.id === ROADWALK.shrine ? tex("textures/floor-wreck.webp", 1) : null, shrine.id === ROADWALK.shrine ? "#7d5a4a" : undefined);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null, quarryLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -8652,6 +8664,7 @@ export class World {
         if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue;
         if (t === Tile.Wall && (shrine.id.startsWith("lowgrounds@") || shrine.id.startsWith("town@"))) continue; // Part 3's rough city: lowgrounds-dress.ts
         if (t === Tile.Wall && shrine.id.startsWith("daywalk-")) continue; // the wrecks: walk-ground.ts // the waystation's wall, the rubble and the milestone: wayside-ground.ts
+        if (t === Tile.Wall && shrine.id === ROADWALK.shrine) continue; // the yard's walls, the wrecks and the hulks: roadwalk-ground.ts
         if ((t === Tile.Wall || t === Tile.Rock) && shrine.id === BORDER.shrine) continue; // the posts, the rubble and the ruin stubs: border-dress.ts
         // The fort draws every tile itself (bastion.ts).
         if (this.fort) continue;
@@ -8887,7 +8900,7 @@ export class World {
         new THREE.ShaderMaterial({
           vertexShader: UV_VS,
           fragmentShader: WATER_FS,
-          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: this.glade ? 7 : ice && shrine.glass ? 6 : ice }, uDull: WATER_DULL, uShift: this.poolShift, uSrc: { value: src } },
+          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: this.glade ? 7 : ice && shrine.glass ? 6 : ice }, uDull: shrine.id === ROADWALK.shrine ? { value: ROADWALK_LOOK.water } : WATER_DULL, uShift: this.poolShift, uSrc: { value: src } },
           transparent: true,
           depthWrite: false,
           // On a big board the camera stands far back and the pool, a hair above the floor, can lose the depth test to it.
@@ -9385,7 +9398,7 @@ export class World {
    * retaining wall down to the floor, and a band of paler capstones round the lip, so it reads as
    * built up from the ground and not as stacked blocks.
    */
-  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false, sandstone = false, quarry = false, turf: THREE.Texture | null = null) {
+  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false, sandstone = false, quarry = false, turf: THREE.Texture | null = null, capColor = "#a59c8e") {
     const W = b.width, H = b.height, R = 2;
     const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
     // In the town a house that stands in a corner of a court, or beside a flight of steps, is built on
@@ -9550,7 +9563,7 @@ export class World {
     if (sandstone) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.25;
     mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy || quarry || turf ? "#ffffff" : grassy ? "#c9d0b8" : sandstone ? "#f1e6cf" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
     mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide, map: grassy ? tex("textures/floor-moss-hollow.webp", 1) : quarry ? tex("textures/ember-quarry-cut.webp", 1) : null }), grassy || quarry ? wallUv : undefined, wallCol);
-    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: turf ? "#a59c8e" : grassy ? "#d6d2be" : snowy ? "#f4f7fb" : quarry ? "#d9a869" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
+    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: turf ? capColor : grassy ? "#d6d2be" : snowy ? "#f4f7fb" : quarry ? "#d9a869" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
     if (seam.length) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute(seam, 3));
@@ -11172,6 +11185,7 @@ export class World {
     this.run1Fx.step({ r, time, half: { w: b.width / 2, h: b.height / 2 }, rook: rookRoot });
     // The road at dusk: the dark over the ground, and his glow as wide as the shard's pool while it is open.
     if (wy && !this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === RUN5.shrine || st.shrine.id === RUN6.shrine)), this.scene.add(this.waysideFx.all);
+    if (wy) this.waysideFx?.darken();
     STREAM_U.uSSky.value = wy ? sky : 1;
     // Run 6, v5's tell: the stream stops reflecting (eased in over about a second), and comes back after a round.
     WATER_DULL.value += ((wy?.v5?.tell !== undefined ? 1 : 0) - WATER_DULL.value) * 0.05;
@@ -11180,8 +11194,11 @@ export class World {
       // (The border road's own materials take the dark, so the flat plane is not drawn there.)
       if (!this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === BORDER.shrine)), this.scene.add(this.waysideFx.all);
       this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 }, dk.it ? { it: { ...dk.it, after: null }, t: st.t, time, tick: st.snap.tick } : undefined, dk.herdOf ? { list: dk.herd ?? [], of: dk.herdOf, t: st.t, time, tick: st.snap.tick } : undefined);
-      this.hemi.intensity = this.dayLight.hemi * (dk.sky ?? 0.5);
-      this.sun.intensity = this.dayLight.sun * (dk.sky ?? 0.5) * 0.6;
+      // (On the open walk the land in his sight box shows faintly, unlit: roadwalk-ground.ts's own night.)
+      const night = st.shrine.id === ROADWALK.shrine ? ROADWALK_LOOK.night : null, up = night?.sky ?? dk.sky ?? 0.5;
+      this.waysideFx.darken(night?.dark);
+      this.hemi.intensity = this.dayLight.hemi * up;
+      this.sun.intensity = this.dayLight.sun * up * 0.6;
     }
     if (!wy && !dk && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
     if (st.roadEgg) {
@@ -14734,6 +14751,9 @@ function drawRescueHud(g: CanvasRenderingContext2D, cam: Camera, st: DrawState, 
   }
   g.restore();
 }
+
+/** The open walk's cover runs this many tiles past the board on every side: past the end of its land (roadwalk-ground.ts). */
+const COVER_PAST = 40;
 
 /** The open walk's cover's holes past his box: Solenne's and Fen's light, and each light he has woken. */
 function walkPools(st: DrawState) {

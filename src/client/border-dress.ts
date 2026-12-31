@@ -80,7 +80,7 @@ const hash = (x: number, y: number) => {
 };
 
 /** Old worn street stones: uneven setts in rows across the street, dark joints, a few sunk or missing, earth showing at the edges (alpha). u runs across, v along. */
-function streetTex() {
+export function streetTex() {
   return canvasTex(512, (g, r) => {
     g.clearRect(0, 0, 512, 512);
     const rows = 12, rh = 512 / rows;

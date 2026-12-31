@@ -86,8 +86,10 @@ const DUSK_GLSL = /* glsl */ `
 /**
  * Run 5's land is not flat (it rolls off to the horizon, and has walls, scrub and a footbridge on it), so a flat plane of
  * dark can't cover it: each of its materials takes the dusk itself, the same dark the plane would lay, before the fog.
+ * `above`: only from this height up (tiles), for what stands on a board whose flat plane of dark (y 0.14) already covers the ground.
  */
-export function duskify(mat: THREE.Material) {
+export function duskify(mat: THREE.Material, above?: number) {
+  const over = above === undefined ? "" : ` * step(${above.toFixed(3)}, vDuskY)`;
   const before = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = (sh, r) => {
     before.call(mat, sh, r);
@@ -101,9 +103,9 @@ export function duskify(mat: THREE.Material) {
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>\nvarying vec2 vDuskW; varying float vDuskY;\n${DUSK_GLSL}`)
       // run 6's dark corners lie on the ground: not on the embankment's top or the road over the tunnel
-      .replace("#include <fog_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, uColor, uAlpha * duskDark(vDuskW) * (uZoneMode > 0.5 ? 1.0 - smoothstep(1.6, 2.8, vDuskY) : 1.0));\n#include <fog_fragment>");
+      .replace("#include <fog_fragment>", `gl_FragColor.rgb = mix(gl_FragColor.rgb, uColor, uAlpha * duskDark(vDuskW) * (uZoneMode > 0.5 ? 1.0 - smoothstep(1.6, 2.8, vDuskY) : 1.0)${over});\n#include <fog_fragment>`);
   };
-  mat.customProgramCacheKey = () => `dusk|${key}`;
+  mat.customProgramCacheKey = () => `dusk${over}|${key}`;
   mat.needsUpdate = true;
 }
 
@@ -157,6 +159,11 @@ export class WaysideFx {
     plane.position.y = 0.14;
     plane.renderOrder = 2;
     this.all.add(plane);
+  }
+
+  /** How deep the dark lies (the road's own, unless a place has its own). */
+  darken(alpha: number = WAYSIDE_LOOK.dark.alpha) {
+    DUSK_U.uAlpha.value = alpha;
   }
 
   /** Each frame: the dusk's half-width and the light pools (board tiles, the brazier at the board's centre). */
