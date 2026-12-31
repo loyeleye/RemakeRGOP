@@ -1,12 +1,14 @@
 // Part 2's air after the wreck (Ladi, 1 Dec: "stop using the creaking sound after run 1"). Run 1 keeps the wreck's air
 // (part2-sfx.ts "wreck-air", the creak); everywhere after it has a bed of its own, made here in Web Audio from filtered
-// noise, so it costs nothing and ships no file: the camp and the border road, the wayside runs (5 and 6), and the wreck
+// noise, so it costs nothing and ships no file (the open walk adds three sounds from a pack): the camp and the border road, the wayside runs (5 and 6), and the wreck
 // city (7 to 9). None of them has a beat or a sound that comes round evenly: a sound that repeats is the emergency.
 // The levels are the build's guesses, for Ladi's ear and the gameplay thread's check.
 
+import type { StoryView } from "../engine/protocol.js";
+import { RUN1 } from "../engine/run1.js";
 import { audioOut } from "./sound.js";
 
-export type BedKind = "road" | "dusk" | "city";
+export type BedKind = "road" | "walk" | "dusk" | "city";
 
 export const PART2_BEDS = {
   /** All of them together, and how fast one comes in or goes (s). */
@@ -14,6 +16,13 @@ export const PART2_BEDS = {
   fade: 1.2,
   /** The camp and the border road: open night air, a low wind through ruins. `wind`: its level; `low`, `high`: the band it moves in (Hz); `gust`: how far it swells; `sec`: about how long a swell takes. */
   road: { wind: 0.5, low: 180, high: 420, gust: 0.45, sec: 9 },
+  /**
+   * The open walk after run 4 (Ladi, 31 Dec: "Let's go with Frost under the islands with something far off take 2"): the road's low
+   * wind, frost ticking, the islands' hum overhead, and one far call. Sounds from audio/walk.pack.json; `level` is all three over
+   * the mix Ladi heard, whose shares are the other three. The beds overlap their own ends by `join` s, so no join is heard; the
+   * call starts `callFrom` s into its take (its quiet lead-in is skipped) and waits between `gap[0]` and `gap[1]` s, never evenly.
+   */
+  walk: { level: 0.7, frost: 0.7, islands: 0.6, call: 0.5, join: 2, callFrom: 3.6, first: [6, 14] as [number, number], gap: [8, 22] as [number, number] },
   /**
    * The afternoon going by at the camp (DAY.lapse; the gameplay thread's recipe, 7 Dec, unheard): air rushing while the cloud's
    * shadows race. Its level, the band it slides up into and back (Hz), how far it gusts and about how long a gust takes (s), and
@@ -46,6 +55,26 @@ function noiseBuf(c: AudioContext) {
   // Fade the two ends, so the loop's join does not click.
   for (let i = 0; i < 2000; i++) (d[i] = d[i]! * (i / 2000)), (d[d.length - 1 - i] = d[d.length - 1 - i]! * (i / 2000));
   return (noise = b);
+}
+
+/** The open walk's three sounds (ElevenLabs; shipped only inside the pack, as their terms ask). Missing: the wind plays alone, and the next walk asks again. */
+let walkBufs: Promise<Record<string, AudioBuffer> | null> | null = null;
+function walkLoad(c: AudioContext) {
+  return (walkBufs ??= fetch("audio/walk.pack.json")
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : Promise.reject(new Error(String(r.status)))))
+    .then((b64s) => Promise.all(Object.entries(b64s).map(([n, b]) => c.decodeAudioData(Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0)).buffer).then((buf) => [n, buf] as const))))
+    .then((es) => Object.fromEntries(es))
+    .catch(() => (walkBufs = null)));
+}
+
+/**
+ * Which air a Part 2 or 3 room has, and whether run 1's creak is in it. The creak is run 1's alone (Ladi, 1 Dec), so it keys on
+ * run 1 itself: the many rooms that borrow run 1's dark (StoryView.run1) never have it unless they are run 1.
+ */
+export function p2AirOf(st: StoryView): { bed: BedKind | null; creak: boolean } {
+  const night = !!st.run1 && !!(st.crossing || st.streetNight || st.house);
+  const bed = st.city || st.arrival || st.hub || st.street || night ? "city" : st.wayside ? "dusk" : st.roadwalk ? "walk" : st.border || st.camp || st.beacon ? "road" : null;
+  return { bed, creak: !!st.run1 && st.run === RUN1.title };
 }
 
 /** A slow, uneven swell: two sines that never line up, from 1 - depth to 1. */
@@ -83,7 +112,41 @@ function start(c: AudioContext, dest: AudioNode, kind: BedKind): Live {
     const os = [...swell(c, g.gain, W.wind, W.gust, W.sec), ...swell(c, f.frequency, W.high - W.low, 1, W.sec * 1.37)];
     stops.push(() => os.forEach((o) => o.stop()));
   };
-  if (kind === "road") wind(B.road);
+  if (kind === "road" || kind === "walk") wind(B.road);
+  if (kind === "walk") {
+    const W = B.walk, rnd = ([a, b]: [number, number]) => a + Math.random() * (b - a);
+    let dead = false, timer = 0;
+    const playing = new Set<AudioBufferSourceNode>();
+    // One play of a take from `from` s in, starting at `at`, faded over `fade` s at each end.
+    const play = (buf: AudioBuffer, gain: number, at: number, from: number, fade: number) => {
+      const s = c.createBufferSource(), g = c.createGain(), end = at + buf.duration - from;
+      s.buffer = buf;
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(gain, at + fade);
+      g.gain.setValueAtTime(gain, end - fade);
+      g.gain.linearRampToValueAtTime(0, end);
+      s.connect(g).connect(out);
+      s.onended = () => (playing.delete(s), g.disconnect());
+      playing.add(s);
+      s.start(at, from);
+      s.stop(end);
+      return end;
+    };
+    void walkLoad(c).then((bufs) => {
+      if (!bufs || dead) return;
+      const k = W.level / B.gain, t0 = c.currentTime + 0.1;
+      const next = { frost: t0, islands: t0, call: t0 + rnd(W.first) };
+      const go = () => {
+        // Behind (the page was asleep): start again from now, not a pile of missed plays.
+        const now = c.currentTime + 0.1, soon = now + 4;
+        for (const n of ["frost", "islands"] as const) if (next[n] < soon) next[n] = play(bufs[`walk-${n}`]!, W[n] * k, Math.max(now, next[n]), 0, W.join) - W.join;
+        if (next.call < soon) next.call = play(bufs["walk-call"]!, W.call * k, Math.max(now, next.call), W.callFrom, 0.5) + rnd(W.gap);
+        timer = window.setTimeout(go, 1000);
+      };
+      go();
+    });
+    stops.push(() => ((dead = true), clearTimeout(timer), playing.forEach((s) => s.stop())));
+  }
   if (kind === "dusk") {
     wind(B.dusk);
     // The trickle: thin, high noise, its level wandering quickly and unevenly.
