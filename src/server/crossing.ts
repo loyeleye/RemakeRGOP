@@ -52,6 +52,8 @@ interface Offspring {
   eye: number;
   /** Until when it stands (lost, turning) or is away (off). */
   until: number;
+  /** The opening of his lantern it last hunted him on: it won't turn on him again until he shuts it and opens it again. */
+  hunted: number;
 }
 
 export interface CrossBotView {
@@ -104,6 +106,8 @@ export class CrossingRoom {
   private doors: Door[] = [];
   private off: Offspring[] = [];
   private huntersDone = false;
+  /** Each opening of his lantern, counted: one hunt for each (the gameplay thread, 31 Dec). */
+  private opening = 0;
   private thought = -1;
   private lost: { at: number; why: CrossLoss } | null = null;
   readonly losses: CrossLoss[] = [];
@@ -190,7 +194,7 @@ export class CrossingRoom {
     });
     const full = startsFull(this.day);
     this.doors = DOOR_LIGHTS.map((d, i) => ({ x: d.x, y: d.y, level: full[i] ? 1 : C.door.low / C.door.full, state: "burn", since: -1, flare: -1 }));
-    this.off = O.starts.map(([x, y], slot) => ({ slot, x, y, face: Math.PI, state: slot === 0 ? "west" : "wait", target: -1, eye: -1, until: 0 }));
+    this.off = O.starts.map(([x, y], slot) => ({ slot, x, y, face: Math.PI, state: slot === 0 ? "west" : "wait", target: -1, eye: -1, until: 0, hunted: -1 }));
     this.huntersDone = false;
     this.thought = -1;
     this.lantern = false;
@@ -317,6 +321,7 @@ export class CrossingRoom {
     return f.x || f.y ? { x: f.x, y: f.y } : { x: -1, y: 0 };
   }
   private setLantern(open: boolean) {
+    if (open && !this.lantern) this.opening++;
     this.lantern = open;
     if (open) this.mark("lantern");
   }
@@ -510,9 +515,9 @@ export class CrossingRoom {
         continue;
       }
       // His open lantern near enough: it turns on him (it leaves what it was eating). One at a time [D]: while one hunts him the
-      // other doesn't turn on him, and goes on eating its way west.
+      // other doesn't turn on him, and goes on eating its way west. One hunt for each opening of the lantern.
       const dMe = Math.hypot(me.x - o.x, me.y - o.y);
-      if (this.lantern && o.state !== "hunt" && dMe <= O.see && !this.off.some((q) => q !== o && q.state === "hunt") && g.board.canSee(pt(Math.round(o.x), Math.round(o.y)), me)) (o.state = "hunt"), (o.eye = -1), (o.target = -1), this.mark("lured");
+      if (this.lantern && o.state !== "hunt" && o.hunted !== this.opening && dMe <= O.see && !this.off.some((q) => q !== o && q.state === "hunt") && g.board.canSee(pt(Math.round(o.x), Math.round(o.y)), me)) (o.state = "hunt"), (o.hunted = this.opening), (o.eye = -1), (o.target = -1), this.mark("lured");
       if (o.state === "hunt") {
         if (!this.lantern) {
           // Past the lamps and far enough out, with his lantern shut: the beacon's glow or a lit post is the brightest thing it sees.
@@ -578,7 +583,14 @@ export class CrossingRoom {
     const cold = !this.inLight(me) && (me.x > C.lamps.x + C.lamps.r || this.doors.some((d) => d.state === "dead" && Math.hypot(me.x - d.x, me.y - d.y) <= C.door.cold));
     if (!cold) return void (this.warmth = Math.min(1, this.warmth + per / C.cold.warm));
     this.warmth = Math.max(0, this.warmth - per / C.cold.alone);
-    if (this.warmth <= 0 && !this.lantern) this.setLantern(true), this.mark("numb");
+    if (this.warmth > 0) return;
+    // Out of warmth: back to the outer lamps, lantern shut; the one he was leading turns west again.
+    if (me.x > C.lamps.x) {
+      this.put([C.lamps.x - 1, 10]);
+      this.setLantern(false);
+      for (const o of this.off) if (o.state === "hunt") (o.state = "lost"), (o.until = this.game.tick + O.lose), (o.eye = -1);
+      this.mark("cold");
+    }
   }
 
   // ------------------------------------------------------------------ views

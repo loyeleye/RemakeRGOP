@@ -48,14 +48,14 @@ export const CROSSING = {
    * west again. Its eye is the road's: the turn and the held gaze before it can have him [L, 30 Dec 7:06 PM].
    */
   offspring: {
-    starts: [[95, 9.5], [146, 9.5]] as XY[],
+    starts: [[80, 9.5], [146, 9.5]] as XY[],
     after: 4,
     size: 5,
     pace: 0.6,
     hunt: 0.55,
     home: 0.6,
     smell: 9,
-    call: 12,
+    call: 25,
     see: 7,
     eatLoose: 0.8,
     reach: 1.2,
@@ -68,7 +68,7 @@ export const CROSSING = {
    * west; guttering, it dies `gutter` s later unless fed. A light banked into one brings it to full, and it flares for `flare` ticks
    * [E]. A dead one's foot is cold `cold` tiles round.
    */
-  door: { full: 20, low: 5, gutter: 15, flare: 10, cold: 3 },
+  door: { full: 20, low: 5, gutter: 40, flare: 10, cold: 3 },
   /** His lantern: open, his own light `pool` round him; it wakes a sleeping light within `wake`. His staff reaches `pullReach`. */
   lantern: { pool: 2, wake: 2.5 },
   pullReach: 6,
@@ -84,7 +84,7 @@ export const CROSSING = {
    * post if nearer. There, with his lantern shut, it turns for the beacon and walks home.
    */
   free: { steady: 12 },
-  /** The cold [L, the road's]: in the dark strip and by a dead door-light his warmth goes in `alone` s; lit, back in `warm` s. At none his lantern opens by itself (the build's: nothing but the gate and a catch loses this fight). */
+  /** The cold [L, the road's]: in the dark strip and by a dead door-light his warmth goes in `alone` s; lit, back in `warm` s. Out of warmth in the strip he is sent back to the outer lamps, and the one he was leading turns west again (the gameplay thread, 31 Dec: a setback, not a loss). */
   cold: { alone: 8, warm: 3 },
   /** Lost: this long black, then again from the start of this fight. The end: this beat. */
   lost: 2,
