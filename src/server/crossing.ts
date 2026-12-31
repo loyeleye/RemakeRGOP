@@ -509,9 +509,10 @@ export class CrossingRoom {
         if (o.x >= C.w + 3) (o.state = "gone"), this.mark(`gone-${o.slot}`), this.mark(`gone${this.off.filter((q) => q.state === "gone").length}`);
         continue;
       }
-      // His open lantern near enough: it turns on him (it leaves what it was eating).
+      // His open lantern near enough: it turns on him (it leaves what it was eating). One at a time [D]: while one hunts him the
+      // other doesn't turn on him, and goes on eating its way west.
       const dMe = Math.hypot(me.x - o.x, me.y - o.y);
-      if (this.lantern && o.state !== "hunt" && dMe <= O.see && g.board.canSee(pt(Math.round(o.x), Math.round(o.y)), me)) (o.state = "hunt"), (o.eye = -1), (o.target = -1), this.mark("lured");
+      if (this.lantern && o.state !== "hunt" && dMe <= O.see && !this.off.some((q) => q !== o && q.state === "hunt") && g.board.canSee(pt(Math.round(o.x), Math.round(o.y)), me)) (o.state = "hunt"), (o.eye = -1), (o.target = -1), this.mark("lured");
       if (o.state === "hunt") {
         if (!this.lantern) {
           // Past the lamps and far enough out, with his lantern shut: the beacon's glow or a lit post is the brightest thing it sees.

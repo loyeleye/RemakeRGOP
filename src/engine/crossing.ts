@@ -39,7 +39,7 @@ export const CROSSING = {
   postGlow: 3,
   glow: { x: 179, y: 9.5, steady: 5, high: 7 },
   /** Where he starts: out of the second fight, on the street by the house. */
-  start: [136, 10] as XY,
+  start: [130, 10] as XY,
   /**
    * The two offspring. The first has gone on ahead (the second fight's "other"), the second comes round the house `after` s in.
    * `pace` west, `hunt` after him, `home` to the beacon (tiles a tick). `smell`: a burning door-light or a loose light this near,
@@ -48,15 +48,15 @@ export const CROSSING = {
    * west again. Its eye is the road's: the turn and the held gaze before it can have him [L, 30 Dec 7:06 PM].
    */
   offspring: {
-    starts: [[120, 9.5], [144, 9.5]] as XY[],
+    starts: [[95, 9.5], [146, 9.5]] as XY[],
     after: 4,
     size: 5,
-    pace: 0.3,
+    pace: 0.6,
     hunt: 0.55,
     home: 0.6,
-    smell: 7,
+    smell: 9,
     call: 12,
-    see: 12,
+    see: 7,
     eatLoose: 0.8,
     reach: 1.2,
     lose: 3,
@@ -68,7 +68,7 @@ export const CROSSING = {
    * west; guttering, it dies `gutter` s later unless fed. A light banked into one brings it to full, and it flares for `flare` ticks
    * [E]. A dead one's foot is cold `cold` tiles round.
    */
-  door: { full: 12, low: 5, gutter: 15, flare: 10, cold: 3 },
+  door: { full: 20, low: 5, gutter: 15, flare: 10, cold: 3 },
   /** His lantern: open, his own light `pool` round him; it wakes a sleeping light within `wake`. His staff reaches `pullReach`. */
   lantern: { pool: 2, wake: 2.5 },
   pullReach: 6,

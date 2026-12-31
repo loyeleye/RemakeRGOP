@@ -13,8 +13,8 @@ export interface CrossPlan {
   lure: boolean;
   /** Feed guttering door-lights (and low ones an offspring is coming to) from the gutters, between lures. */
   feed: boolean;
-  /** Which one first: the one nearest the gate (`west`, the default) or the one nearest him (`near`). */
-  order?: "west" | "near";
+  /** Which one first: the one farthest east (`east`, the default: the other is then always behind him), nearest the gate (`west`), or nearest him (`near`). */
+  order?: "east" | "west" | "near";
 }
 
 /**
@@ -42,13 +42,35 @@ export function crossStandIn(plan: CrossPlan): (v: CrossBotView) => CrossAct {
       const d = dist(L, me);
       if (L.x >= v.freeAt + 0.5 && me.x > L.x) return { lantern: false };
       // Keep 6 to 9 tiles ahead of it, east, on the street's middle.
-      if (d < 6.5) return { to: tile({ x: Math.min(C.w - 2, me.x + 3), y: MID }), lantern: true };
+      if (d < 5.5) return { to: tile({ x: Math.min(C.w - 2, me.x + 3), y: MID }), lantern: true };
       return { to: me, lantern: true };
     } else if (L && plan.lure) {
+      // On the way to it, a door-light behind it (east) within a flare's call: fed, its flare calls it back east to eat, and holds it.
+      if (plan.feed && feeding) {
+        const f = feed();
+        if (f) return f;
+      }
+      if (plan.feed && !feeding && me.x > L.x + O.see && dist(L, me) <= O.call + 12) {
+        const back = v.doors
+          .filter((d) => d.state !== "dead" && d.level < 0.99 && d.x > L.x + 1 && dist(d, L) <= O.call - 0.5 && dist(d, L) > O.see + 1 && !d.eaten)
+          .sort((a, b) => dist(a, me) - dist(b, me));
+        for (const d of back) {
+          const near = [...v.lights.filter((l) => !l.flying), ...v.sleeping].filter((l) => dist(l, d) <= 6 && dist(l, L) > O.see + 0.5).sort((a, b) => dist(a, d) - dist(b, d))[0];
+          if (!near) continue;
+          feeding = { door: d.i, light: near.id };
+          const f = feed();
+          if (f) return f;
+        }
+      }
       // Not (yet) on him: go to its east side and show the lantern.
-      const spot = tile({ x: Math.min(C.w - 2, L.x + 8), y: MID });
-      if (dist(L, me) <= O.see - 2) return { to: me.x < L.x ? tile({ x: me.x, y: me.y < MID ? 17 : 2 }) : spot, lantern: true };
-      return { to: spot, lantern: false };
+      // Get past it to its east side with the lantern shut, along the far side of the street; then show it.
+      const spot = tile({ x: Math.min(C.w - 2, L.x + 6), y: MID });
+      if (me.x < L.x + 5) {
+        const lane = L.y < MID ? 16 : 3;
+        if (me.x < L.x - 6 || Math.abs(me.y - lane) <= 0.5) return { to: me.x < L.x - 6 ? { x: Math.round(L.x - 6), y: lane } : { x: Math.round(L.x + 7), y: lane }, lantern: false };
+        return { to: { x: me.x, y: lane }, lantern: false };
+      }
+      return dist(L, me) <= O.see - 0.5 ? { to: me, lantern: true } : { to: spot, lantern: false };
     }
 
     // Between lures: feed a door-light on the way.
@@ -57,11 +79,13 @@ export function crossStandIn(plan: CrossPlan): (v: CrossBotView) => CrossAct {
       if (f) return f;
     }
 
+    // The second not out yet: wait for it (it comes round the house), so the first one led is the one farthest east.
+    if (plan.lure && v.offs.some((o) => o.state === "wait")) return { to: me, lantern: false };
     if (plan.lure && active.length) {
-      const pick = (plan.order === "near" ? [...active].sort((a, b) => dist(a, me) - dist(b, me)) : [...active].sort((a, b) => a.x - b.x)).find((o) => o.state !== "off");
+      const pick = (plan.order === "near" ? [...active].sort((a, b) => dist(a, me) - dist(b, me)) : plan.order === "west" ? [...active].sort((a, b) => a.x - b.x) : [...active].sort((a, b) => b.x - a.x)).find((o) => o.state !== "off");
       if (pick) {
         lead = pick.slot;
-        return { to: tile({ x: Math.min(C.w - 2, pick.x + 8), y: MID }), lantern: false };
+        return { to: tile({ x: Math.min(C.w - 2, pick.x + 6), y: MID }), lantern: false };
       }
     }
     // Nothing to do: wait out of the dark strip, by the lamps.
@@ -75,7 +99,7 @@ export function crossStandIn(plan: CrossPlan): (v: CrossBotView) => CrossAct {
         if (s) {
           // Wake it: stand by it, lantern open (only with none of them in sight).
           if (dist(me, s) > 1.5) return { to: tile(s), lantern: false };
-          return seen(O.see + 1) ? { to: me, lantern: false } : { to: me, lantern: true };
+          return seen(7.5) ? { to: me, lantern: false } : { to: me, lantern: true };
         }
         if (!l) return null;
         const dl = dist(l, me);
@@ -96,7 +120,7 @@ export function crossStandIn(plan: CrossPlan): (v: CrossBotView) => CrossAct {
         .sort((a, b) => dist(a, me) - dist(b, me));
       for (const d of want) {
         if (dist(d, me) > 40) continue;
-        const near = [...v.lights.filter((l) => !l.flying), ...v.sleeping].filter((l) => dist(l, d) <= 8 && !active.some((o) => o.state !== "off" && dist(o, l) <= O.see + 1)).sort((a, b) => dist(a, d) - dist(b, d))[0];
+        const near = [...v.lights.filter((l) => !l.flying), ...v.sleeping].filter((l) => dist(l, d) <= 8 && !active.some((o) => o.state !== "off" && dist(o, l) <= 7.5)).sort((a, b) => dist(a, d) - dist(b, d))[0];
         if (!near) continue;
         feeding = { door: d.i, light: near.id };
         return feed();
