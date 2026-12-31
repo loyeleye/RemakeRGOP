@@ -50,15 +50,19 @@ beats=[
  "the house is shining at full strength, with every shutter open and every street dark, when the offspring arrive. The bell the child rang by mistake is true within minutes."),
 ]
 cards=''.join(f'<div><span class="eyebrow">Beat {n}</span><b>{t}</b><span style="display:flex;gap:6px;flex-wrap:wrap">{w}</span><span>{lab("You see:")}{see}</span><span>{lab("What happens:")}{do}</span><span>{lab("He learns:" if n!="11" else "What it sets up:")}{learn}</span></div>' for n,t,w,see,do,learn in beats)
-lines=[("The unit man, at the glass","The glass shows nothing off you, so you can carry it down the rows."),
-("The child, to Rook","You can't keep the dark out, so you carry the glass for the ones who can."),
-("The man by the door","Eleven years I've stood by this door, and in all of them nothing has got in."),
-("The newest","My mother kept me under that hood for six years. Anything could have come for our street."),
-("Rook, in the ring (a thought)","Every shutter is tipped down at the streets, and not one of them faces out."),
-("Rook, on the roof (a thought)","That's the frame off the beacon, and the same glass."),
+lines=[("The child","Our light keeps the dark out of the city."),
+("The child, to Rook","You're the dimmest now, so you carry the glass for us."),
+("The child","I'm the brightest in the house. The brightest earn the lift."),
+("The man by the door","Eleven years by this door, and the lift hasn't asked for me yet."),
+("The newest","My mother kept me under a hood. I was no use to anyone till they found me."),
+("Rook, in the ring (a thought)","Every shutter in the ring is tipped down at the streets."),
+("Rook, on the roof (a thought)","That's the beacon's frame."),
 ("Rook, aloud","Do they know, down there?"),
-("A top rank","When one gets into the city it comes to us first, and the streets have that long to go dark."),
-("The same","They know their light keeps the city safe. It does.")]
+("A top rank","They know their light keeps people safe, and it does."),
+("The same","When one gets in, it comes to us first. That gives every door out there time to shut its lamp."),
+("The man by the door, after the drill","Every bell I've heard in here has been a drill."),
+("Rook, to the newest","The lens on the roof is there to bring the dark to this house first."),
+("The newest","...")]
 lh=''.join(f'<li><span class="muted">{html.escape(a)}:</span> "{html.escape(b)}"</li>' for a,b in lines)
 sec=f'''<!--HOUSE-->
 <section class="opt" id="housebeats" style="--c:#ffe9a8" aria-labelledby="housebeats-h">
@@ -94,7 +98,7 @@ sec=f'''<!--HOUSE-->
   <div class="place" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr))">{cards}</div>
   <div class="reasons">
     <div class="reason"><b>How it hands to the night</b><span>First the hall: the ranked stand and shine because the drill says so, and they won't move on the word of the lowest in the house. The offspring take the brightest first, so the child at the head is first. Then the street, where he leads out the ones who will come. Between them he goes back up and shuts the lens, which is one act and his own. Last the streets, which burn because the house's light is shut. Solenne's light brought them in, and the districts he helped are seen to hold. The beacon ends it. Then the order.</span></div>
-    <div class="reason"><b>First words, to hear the voices</b><span>All draft, and not yet through the line check.</span><ul style="margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:.94rem">{lh}</ul></div>
+    <div class="reason"><b id="houselines">The house by day, in lines</b><span>All draft. Through the line check on 30 Dec: a bible check with no hard break, one blind read, and a blind ranking the new wording won 3 of 3. A keeper measures him without a word, so the first voice he hears is the child.</span><ul style="margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:.94rem">{lh}</ul></div>
     <div class="reason"><b>Still open</b><span>Where in the three fights he shuts the lens, and what the three who serve the roof room do when he comes for the lever. Ladi's reason the house uses people: "Because fire is harder to maintain". The player has seen that already, at the beacon nobody will go near to feed. Why offspring go to the hall before the lift, which the gameplay thread has with Ladi. Nobody in the house has a name yet.</span></div>
   </div>
 </section>

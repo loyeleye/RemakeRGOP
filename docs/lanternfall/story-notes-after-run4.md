@@ -5025,3 +5025,19 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   3. "The edge watch is one short because a watchman went out to feed the beacon nine nights ago and never came back."
 - Passed to the gameplay thread with Ladi's message attached. The gameplay thread had already put every mend from my briefs check into the six briefs as my drafts [G, 10:29 PM]: no nightshades in the fallen's wreck; Rook feeds a sinking lamp unasked and the watchman corrects his first overfeed; the tender's own window stays dark on a second ration.
 - Still my drafts: the rest of the briefs check (why the pickers stop at the lamp, why the hunters drill a stranger, the shrine, the old watchman, why the lamp is rationed, the five voices).
+
+## 30 Dec 2026, 11:20 to 11:55 PM PT: the town starts, the streets brief checked, the house by day in lines
+
+**Ladi, 11:20 PM, in the gameplay thread [L]:** "Lets start working on the town". The build has begun with the pickers' quarter.
+
+**The town streets brief, checked for the gameplay thread (all my drafts unless marked).** What read wrong:
+- The gate stays shut while the beacon burns low as the order's rule on all trade. It is not a condition of the sale.
+- The covered way is light-tight [G], so the lift's light cannot be behind him the whole way. Play the lit doorway shrinking and shutting, with a unit man's hand lamp ahead.
+- The hunters' leader never stands on the Fixer's row. His wife does.
+- By day the streets lie in the house's low even glow and nobody remarks on it. The gameplay thread has asked for it as the streets' base light.
+- The beat owed at the gate is Fen's thanks to Solenne, carried by Rook (bible: "he passes it on, or pointedly does not"). The gameplay thread has asked the build to leave room for a choice of two there, to say it as she is paid or to say nothing. The line and what each choice shows are mine to write.
+
+**Not seen or reached on the streets by day, for Arc 2's sake [D]:** anything inside the order's wall; the tally yard past its front; the burnt streets and the drained district, shut and unexplained; the lift moving; anyone inside the covered way; a brazier or lamp with marks to read (the edge watch's two marks are plain lines with no writing [G]); any notice or word of a price on him; the courier, Corvin and Hush; why people wear hoods; whoever taught Fen to hide; Hob telling where the ground came from.
+
+**The house by day, in lines [D, none judged by Ladi].** `workflow/a1p3-house-lines-30dec.md`. Twelve lines and one silence, with voice sheets for the child at the head, the man by the door, the newest and a top rank. A keeper measures him without a word. Through the line check: a bible check with no hard break, one blind read, and a blind ranking of the second wording against the first, which the second won 3 of 3. The first words in `workflow/a1p3-house-beats-30dec.md` are replaced by these.
+- Open with Ladi: what Rook tells the newest after the roof. Two of three cold readers said the plain wording ("throws your light over the whole city") sounds like good news.

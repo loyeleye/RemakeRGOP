@@ -109,7 +109,9 @@ Each beat says what the player sees first.
 - **The man by the door.** What becomes of someone never bright enough: he stays, and is proud of it. He is taken last and is the hardest to move.
 - **The newest.** The one person who wants to be somewhere else. Their hood is the first one that comes off a peg. They show that hiding failed, which keeps the better way out of Arc 1.
 
-## First words [D, not through the line check]
+## First words [D, replaced 30 Dec 11:55 PM]
+These were the first wording. The lines that went through the line check are in `a1p3-house-lines-30dec.md`, and those are the current drafts.
+
 A handful, to hear the voices. None is approved.
 - The unit man, at the glass: "The glass shows nothing off you, so you can carry it down the rows."
 - The child, to Rook: "You can't keep the dark out, so you carry the glass for the ones who can."
