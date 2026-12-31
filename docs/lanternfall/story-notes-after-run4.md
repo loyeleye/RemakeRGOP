@@ -5017,3 +5017,11 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   - Bazaar: what each of the five voices is about (stock short since the boy was lost; the yard still drilling; a lamp shuttered for burning a finger too high; greens dearer after a spoiled ration; the fallen take anyone). The stall game costs Brass because it burns light.
 - **Owed by me:** lines for the town, the house and the night, through the line check, once roughs exist.
 - A lesson for me: read the bible's twist table before I draft a district beat, and before I put a line to Ladi. Line 2 of my four at 7:00 PM went past it.
+
+## 30 Dec 2026, 11:20 PM PT: three town drafts kept [L]
+- **Ladi: "The drafts sound good".** The three lines, as I worded them to Ladi at 10:50 PM:
+  1. "The hunters' leader stays unfound only because their yard is beside the house, where his glow is lost in the house's own. A hood alone would not hide a bright child."
+  2. "On the wreck field Rook finds a lamplighter's pole like his own. It is not a brazier, so Arc 2 keeps its brazier reveal."
+  3. "The edge watch is one short because a watchman went out to feed the beacon nine nights ago and never came back."
+- Passed to the gameplay thread with Ladi's message attached. The gameplay thread had already put every mend from my briefs check into the six briefs as my drafts [G, 10:29 PM]: no nightshades in the fallen's wreck; Rook feeds a sinking lamp unasked and the watchman corrects his first overfeed; the tender's own window stays dark on a second ration.
+- Still my drafts: the rest of the briefs check (why the pickers stop at the lamp, why the hunters drill a stranger, the shrine, the old watchman, why the lamp is rationed, the five voices).
