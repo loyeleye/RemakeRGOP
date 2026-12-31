@@ -62,7 +62,7 @@ Each beat says what the player sees first.
 - [L, 30 Dec 4:12 PM, "Roof scene: sure"] a lens gathers the light of the ranked and throws it over the streets, taking nothing from them, and Rook can shut that one light off, which sends the offspring into the streets. [G] the roof room. [L] the lift outshines the hall. [D] the view, the lever, and that he leaves it open here.
 
 ### 8. The bell
-- **You see:** the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the small lights go out row by row and the doors shut.
+- **You see:** the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the windows and street lamps go dark row by row and the doors shut. Only the safe-lights by the doors stay, kept low, because putting them out lets the cold in.
 - **He learns:** when an offspring gets in, everyone in the city hides except the ranked.
 - [L] one bell while he is on the roof. [G] what the bell does inside. [D] what it does to the streets.
 
@@ -122,5 +122,5 @@ A handful, to hear the voices. None is approved.
 - Settled 4:12 PM [L]: the hidden one takes the house's side, Maren lets him pass on the stair, and the child rings the bell on seeing two gaps in the rows. Ladi's yes was to the coordinator's one-line wording of each.
 - Where in the three fights he shuts the lens, and what the three who serve the roof room do then.
 - Settled 4:14 PM [L, gameplay thread]: "Why it uses people: Because fire is harder to maintain". The player has already seen it: the beacon in the town is burning low because nobody will go near enough to feed it [G/D]. My own suggestion (the bright are a danger wherever they live, so the house gathers the danger) was sent a few seconds earlier and is not ruled.
-- Why offspring go to the hall before the lift. The gameplay thread's reading, for Ladi: the lift's light points up and falls on no ground, and the hall's glow is thrown onto the streets.
+- Why offspring go to the hall before the lift. Not ruled. The gameplay thread's first reading (the lift's light points up, so it is unseen) was turned down by Ladi at 4:13 PM: "No that doesn't work. If it only saw light it's standing in it wouldn't be able to find new light like the beacons or the brazier in run 4". Its second try is with Ladi: they see the lift and can't get at it, so they go for the brightest light they can reach.
 - Names. Nobody in the house is named yet.

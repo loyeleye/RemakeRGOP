@@ -1,0 +1,59 @@
+import sys,re
+page=sys.argv[1]
+s=open(page).read()
+L='<span class="who l">Ladi</span>'; D='<span class="who d">Draft</span>'; G='<span class="who d">Gameplay draft</span>'; B='<span class="who d">Beat list, 22 Nov</span>'
+lab=lambda t:f'<b style="font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--lantern)">{t}</b> '
+beats=[
+("1","The turn",G+D,
+ "three quick pictures. Her light opening in the strong room's doorway. The beacon in the wreck lands with its glow drowned and every head in the ring turning. The top of the wall, and the first dark shape over it.",
+ "In the hall the drill runs exactly as taught. The ranked are in their rows shining, the keepers are below and the shutters are open."),
+("2","First fight · the rows",G+D,
+ "two offspring in the hall. The ranked stand where they were taught to stand. The child at the head still has her hand on the bell rope.",
+ "They won't move on the word of the lowest in the house. The offspring go for the brightest first, which is the head of the hall. Rook has his lantern and the store's lights, and can only buy time. Solenne is not there. She is at the lift's foot with the main unit's men."),
+("3","The lever",L+G+D,
+ "the way up that he learned in peace, with offspring in the house. Then the roof room, and the three who serve it standing at the frame.",
+ "One of them tells him plainly what it costs: with the glow off the streets, the offspring go to the safe-lights by the doors, street by street. Then they step back. The player pulls the lever, held. The house's glow goes off the city. He has no better way to offer, and he knows the cost when he pulls."),
+("4","Out of the hall",G+D,
+ "the rows in the dark. For the first time the ranked can see an offspring inside the walls they were holding.",
+ "That sight moves them, where his word could not. The newest comes first, with the hood back on. Others follow, mostly the low rows. The man by the door is the last out, and shuts the door behind him out of habit. The child at the head will not leave the rope."),
+("5","Second fight · the street",G+D+B,
+ "a dark street, and the people he brought out, who are the brightest things on it.",
+ "Solenne is there, all but spent, and for the first time he picks her spot. The main unit's guards sweep the street with hand lamps, and the ranked they take ride the lift. The districts he helped in the town open a door: a roof and a shut door, with nobody hidden and nobody taught. After it: \"I came back for my light. You were next to it.\""),
+("6","Third fight · the door-lights",L+G+D,
+ "two offspring loose in the streets, eating the safe-lights one by one. A door whose light dies goes dark, and nobody comes out of it.",
+ "This is his doing, and the game does not soften it. He lures them out through the wall, one at a time, to the beacon he built up. In the districts he helped, the lights he sited start full and hold. The ones he never reached are dark."),
+("7","Ash",B+D,
+ "the lift rising, lit, over dark streets with a few small points still burning.",
+ "On it are the ones the guards took, and the child from the head of the hall. She rang the bell, held her place and was the brightest in the house, so she has earned the lift, as she was always told she would. She goes up proud. Then he walks the newest to a district that will have them. Solenne walks through and keeps walking. No lines."),
+("8","The name, the courier, the order",L,
+ "the two of them, after.",
+ "As ruled on 2 Dec. \"You left me.\" \"Yes.\" He says how he fell and says Hesta's name for the first time. Her answer is Ladi's final line. The courier says his daughter is waiting and he should come alone. Last, the unsigned order. End of Arc 1."),
+]
+cards=''.join(f'<div><span class="eyebrow">Night {n}</span><b>{t}</b><span style="display:flex;gap:6px;flex-wrap:wrap">{w}</span><span>{lab("You see:")}{see}</span><span>{lab("What happens:")}{do}</span></div>' for n,t,w,see,do in beats)
+sec=f'''<!--NIGHT-->
+<section class="opt" id="nightbeats" style="--c:#ff8a5b" aria-labelledby="nightbeats-h">
+  <div class="opt-head"><span class="num">Night</span><h2 id="nightbeats-h">The night, beat by beat</h2><span class="tag pick">For Ladi's feedback · 30 Dec</span></div>
+  <div class="col">
+    <p>This follows straight on from the bell. It keeps the three fights ruled on 2 Dec and moves them to the hall, the street and the door-lights. The lever in the roof room is the hinge between the first fight and the rest.</p>
+  </div>
+  <div class="legend"><span>{L} Ladi's own direction or ruling</span><span>{D} my draft, not judged</span><span>{G} the gameplay thread's draft, not judged</span><span>{B} Part 3's accepted beat list</span></div>
+  <div class="place" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr))">{cards}</div>
+  <div class="reasons">
+    <div class="reason"><b>The same night twice</b><span>Twenty years ago Solenne's light brought offspring in, a district burned, and a child went up the lift anyway. Tonight is the same, and nobody on screen says so. It is there for Arc 2.</span></div>
+    <div class="reason"><b>Rook against Hesta</b><span>The house spends a few people for the many, calmly, which is Hesta's reasoning in small. Rook refuses it and the many pay. In Arc 2 he does the opposite at the drain, knowing.</span></div>
+    <div class="reason"><b>Open for Ladi</b><span>Does the child at the head go up the lift? My pick is yes. No child is lost to an offspring on screen, and the player learns in Arc 3 what going up means. Also open: the man by the door has no ending yet, and whether the three on the roof come down.</span></div>
+  </div>
+</section>
+<!--/NIGHT-->
+'''
+if '<!--NIGHT-->' in s:
+    s=re.sub(r'<!--NIGHT-->.*?<!--/NIGHT-->\n',lambda m:sec,s,flags=re.S)
+else:
+    assert s.count('<!--/HOUSE-->\n')==1
+    s=s.replace('<!--/HOUSE-->\n','<!--/HOUSE-->\n\n'+sec)
+j="{const a=el('a','',`<span class=\"dot\"></span>The second map`);a.href='#map2'"
+if "a.href='#nightbeats'" not in s:
+    assert s.count(j)==1
+    s=s.replace(j,"{const a=el('a','',`<span class=\"dot\"></span>The night, beat by beat`);a.href='#nightbeats';a.style.setProperty('--c','#ff8a5b');jump.appendChild(a);}\n"+j)
+open(page,'w').write(s)
+print('ok',len(s))
