@@ -43,7 +43,7 @@ def pin(x, y, letter):
 
 a(f'<svg class="citymap big" viewBox="{X0} {Y0} {W} {H}" role="img" aria-labelledby="map2-title map2-desc">')
 a('<title id="map2-title">The second map of the lowgrounds city</title>')
-a('<desc id="map2-desc">A larger city than the first map. The order\'s walled precinct is in the upper middle, with the lift inside its small south gate. '
+a('<desc id="map2-desc">A larger city than the first map. The order\'s walled precinct is in the upper middle, with the lift inside its small south gate. The ranking house stands in the low city to the north-east, on the beacon\'s side, joined to the lift by a covered way. '
   'Fifteen numbered districts wrap it on the west, south and east. Outside lie the wreck field to the south-east, '
   'old ruins to the west, and the beacon far to the north-east. Letters mark where Arc 2\'s events would fall. The table below the map lists every district.</desc>')
 a('<defs>'
@@ -91,7 +91,6 @@ for x, y, w, h, l1, l2, cls in (
         (-44, -122, 118, 70, "the bright district", "", "in"),
         (-156, -150, 92, 84, "Corvin's hall", "", "in"),
         (-156, -244, 92, 74, "the vault", "", "in"),
-        (0, -272, 90, 62, "the house", "", "in house"),
         (100, -272, 98, 92, "the safe-light", "quarter", "in"),
         (96, -150, 102, 92, "the poor", "quarter", "in")):
     a(f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/>')
@@ -100,7 +99,10 @@ for x, y, w, h, l1, l2, cls in (
         text(x + 8, y + 33, l2, "s")
 a('<path class="instreet" d="M-40 -190 H100"/>')
 text(-36, -197, "the ward street", "s")
-a('<path class="breach" d="M140 -280 H160"/>')
+a('<path class="cway" d="M446 -200 H437 V-51 H22 L9 -62"/>')
+text(300, -57, "the covered way", "s")
+a('<rect class="in house" x="446" y="-246" width="92" height="60" rx="5"/>')
+text(454, -228, "the house", "sh")
 a('<circle cx="4.5" cy="-66" r="26" fill="url(#glow2)"/><circle cx="4.5" cy="-66" r="6" class="lift"/>')
 text(16, -78, "the lift", "sh")
 a('<rect class="gate" x="-2" y="-49" width="13" height="8"/>')
@@ -134,8 +136,7 @@ text(690, -468, "The beacon ★", "t")
 text(690, -448, "about 400 tiles", "s")
 text(690, -432, "beyond the wall", "s")
 text(690, -412, "not to scale", "s")
-a('<path class="bearing" d="M164 -294 L572 -440" marker-end="url(#arr2)"/>')
-text(134, -289, "the breach", "s", 'text-anchor="end"')
+a('<path class="bearing" d="M520 -256 L596 -420" marker-end="url(#arr2)"/>')
 a('<path class="bearing" d="M-768 -296 L-826 -318" marker-end="url(#arr2)"/>')
 text(-828, -352, "the west beacon,", "s")
 text(-828, -338, "far off", "s")
@@ -244,9 +245,9 @@ ROWS = [
      "Where Rook and Solenne's Arc 2 crew comes together, and where the chase leaves the city.",
      "The road in is built. The rest is my draft."),
     (9, EDGE, "The pickers' quarter", "Fen, his mother and their neighbours. Hidden bright children with street names. Whoever taught Fen to hide his glow, who is kept for Arc 2.",
-     "Doors shut on him until Fen speaks for him. He goes out on the wreck field and sees his own sky for sale.",
+     "Doors shut on him until Fen introduces him. Fen stays behind, because his mother won't have him on the field. Rook goes out with the pickers and sees his own sky for sale.",
      "The drain. \"Mister?\"",
-     "Ladi, 9 Dec: Fen's district is the one drained, and it is not the Fixer's street."),
+     "Ladi, 9 Dec: Fen's district is the one drained, and it is not the Fixer's street. Ladi, 30 Dec: Fen introduces him and stays off the field, and the player can find Fen in Part 3."),
     (10, EDGE, "The hunters' yard", "The crew Solenne blinded for several days and barred from her ground, their bright leader, his wife and child. They can see again.",
      "How hated she is, told by people with a reason.",
      "The bounty buys a betrayal. They have the motive.",
@@ -273,8 +274,8 @@ ROWS = [
      "The name is Ladi's, and so is loud but dimly lit (30 Dec). The rest is my draft."),
 ]
 INNER = [
-    ("Inside the wall", "The lift and the bright district. Corvin's hall. The vault. The house. The ward street, the safe-light quarter and the poor quarter.",
-     "Section 2: the house, then the night.",
+    ("Inside the wall", "The lift and the bright district. Corvin's hall. The vault. The ward street, the safe-light quarter and the poor quarter.",
+     "He is sold at the small gate, sees the lift's foot, and is walked out again down the covered way. Solenne stays inside.",
      "Rook lives here in Part 2. The offer, the vault, the heist, and the refusal at the lift.",
      "The December boards fix the lift, the bright district, the poor quarter, the ward street and the safe-light quarter by bearing. The hall and the vault's places are my draft."),
     ("Outside the city", "The outskirts band and its extra quests. Beyond it, the beacon ★ to the north-east.",
@@ -314,6 +315,7 @@ CSS = """
 .citymap.big .in.house{stroke-width:2.2}
 .citymap.big .instreet{stroke-width:6}
 .citymap.big .breach{stroke-width:7}
+.citymap.big .cway{fill:none;stroke:#d8cfb4;stroke-width:5;stroke-dasharray:10 5;opacity:.8}
 .citymap.big .dist rect{stroke-width:2.6}
 .citymap.big .story{fill:none;stroke:#f0b254;stroke-width:2.6}
 .citymap.big .lore{fill:#10142a;stroke:#ece5d4;stroke-width:2.4}
