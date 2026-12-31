@@ -32,10 +32,11 @@ export const ROADWALK = {
    * At each site she stops for the boy for between `patience[0]` and `patience[1]` ticks (20 to 40 s), her back to them, and
    * then walks on, whether or not Rook is with them: the hidden timer. If he is off the road when she moves, her "..." once.
    * The walk opens with the two already at their first wait, the old camp, out of the yard offspring's sight, and they walk on
-   * after `first` s (Ladi, 31 Dec: "Spawn them at their starting spot at the start of the walk and they can wait like 10 seconds
-   * before they start moving"; they were seen walking out of the gate in front of it).
+   * after `first` s (Ladi, 31 Dec: "Spawn them at their starting spot at the start of the walk", they were seen walking out of the
+   * gate in front of it; then "Let them wait there longer. They start walking earlier if Rook arrives there earlier. They can wait
+   * there for 30 seconds."). Once he is within `joined` tiles of her there, they walk on after `go` s.
    */
-  her: { pace: 0.55, fenBack: 1.6, patience: [33, 67] as const, offRoad: 2.5, first: 10 },
+  her: { pace: 0.55, fenBack: 1.6, patience: [33, 67] as const, offRoad: 2.5, first: 30, joined: 6, go: 1.5 },
   /** Run 1's nightshades and his three warmth marks (the border run's numbers). */
   shades: { count: 6, near: 7, far: 13, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, back: 4 },
   warmth: 3,

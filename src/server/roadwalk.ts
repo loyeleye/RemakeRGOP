@@ -708,6 +708,9 @@ export class RoadWalkRoom {
   private walkHer() {
     const g = this.game, H = R.her;
     if (this.waitTill >= 0) {
+      // The opening wait: he has come up to them, so they walk on soon (Ladi, 31 Dec).
+      const me = this.rook().pos, go = g.tick + Math.max(1, Math.round((H.go * 1000) / TICK_MS));
+      if (this.opening && go < this.waitTill && Math.hypot(me.x - this.her.x, me.y - this.her.y) <= H.joined) this.waitTill = go;
       if (g.tick < this.waitTill || this.leg >= HER_WAY.length - 1) return this.placeBoth();
       this.waitTill = -1;
       const passed = (SITES[this.leg] as { pass?: boolean } | undefined)?.pass || this.opening;

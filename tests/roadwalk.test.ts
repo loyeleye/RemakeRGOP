@@ -135,7 +135,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(warned).toBe(true);
   });
 
-  it("she and the boy start the walk at their first wait, the old camp, and walk on after about 10 s, never in an offspring's sight", () => {
+  it("she and the boy start the walk at their first wait, the old camp, wait 30 s or until he comes up, never in an offspring's sight", () => {
     const r = room();
     const camp = SITES.find((s) => s.id === "camp")!;
     const her = () => r.state.her;
@@ -146,6 +146,16 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(her()).toEqual({ x: camp.stop[0], y: camp.stop[1] });
     for (let i = 0; i < 3; i++) r.onTick();
     expect(her().y).toBeLessThan(camp.stop[1]);
+    // He comes up to them early: they walk on a beat later.
+    const q0 = room();
+    const st = q0 as unknown as { game: { players: { id: number; pos: { x: number; y: number }; prev: { x: number; y: number } }[] }; it: null };
+    st.it = null;
+    for (let i = 0; i < 5; i++) q0.onTick();
+    const me = st.game.players.find((p) => p.id === 1)!;
+    me.pos = me.prev = { x: camp.stop[0], y: camp.stop[1] + 3 };
+    const go = Math.round((ROADWALK.her.go * 1000) / TICK_MS);
+    for (let i = 0; i < go + 2; i++) q0.onTick();
+    expect(q0.state.her.y).toBeLessThan(camp.stop[1]);
     // On the stand-in's walk, on several seeds: never within sight of the yard's offspring or the full meter's.
     for (const seed of [3, 7, 11]) {
       const q = room(seed);
