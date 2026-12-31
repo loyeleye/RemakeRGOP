@@ -80,7 +80,7 @@ const hash = (x: number, y: number) => {
 };
 
 /** Old worn street stones: uneven setts in rows across the street, dark joints, a few sunk or missing, earth showing at the edges (alpha). u runs across, v along. */
-export function streetTex() {
+function streetTex() {
   return canvasTex(512, (g, r) => {
     g.clearRect(0, 0, 512, 512);
     const rows = 12, rh = 512 / rows;
@@ -118,6 +118,62 @@ export function streetTex() {
   }, 1, 23);
 }
 
+/** The land: flat dark earth to the horizon. (This, the street and the ruts are the open walk's too, roadwalk-ground.ts: the two roads meet at the yard's gate.) */
+export function borderLand(group: THREE.Group, tweak: (m: THREE.Material) => void) {
+  const S = 420, geo = new THREE.PlaneGeometry(S, S, 1, 1);
+  geo.rotateX(-Math.PI / 2);
+  const map = earthTex();
+  map.repeat.set(S / 16, S / 16);
+  const mat = new THREE.MeshStandardMaterial({ map, color: BORDER_LOOK.earth, roughness: 1 });
+  tweak(mat);
+  const land = new THREE.Mesh(geo, mat);
+  land.position.y = -0.04;
+  land.receiveShadow = true;
+  group.add(land);
+}
+
+/** The old street's stone. */
+export function streetMat(tweak: (m: THREE.Material) => void) {
+  const m = new THREE.MeshStandardMaterial({ map: streetTex(), color: BORDER_LOOK.road, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+  tweak(m);
+  return m;
+}
+
+/** A flat piece on each tile. `order`: when it is drawn among the see-through things (under 0, before the lights and rings that lie on it). */
+export function flatTiles(group: THREE.Group, tiles: readonly [number, number][], mat: THREE.Material, y: number, w = 1, d = 1, yaw?: (x: number, z: number) => number, order = 1) {
+  if (!tiles.length) return;
+  const geo = new THREE.PlaneGeometry(w, d);
+  geo.rotateX(-Math.PI / 2);
+  const im = new THREE.InstancedMesh(geo, mat, tiles.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  tiles.forEach(([x, z], i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, yaw ? yaw(x, z) : 0), one)));
+  im.receiveShadow = true;
+  im.renderOrder = order;
+  group.add(im);
+}
+
+/** Cart ruts: two dark lines along each rut tile, turned the way the ruts run. */
+export function dressRuts(group: THREE.Group, ruts: readonly [number, number][], tweak: (m: THREE.Material) => void, order = 1) {
+  const R = BORDER_LOOK.ruts;
+  const rut = new THREE.MeshStandardMaterial({ color: R.color, roughness: 1, transparent: true, opacity: R.opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  tweak(rut);
+  const along = (x: number, z: number) => {
+    let best: [number, number] | null = null, bd = Infinity;
+    for (const q of ruts) {
+      const d = Math.hypot(q[0] - x, q[1] - z);
+      if (d > 0.1 && d < bd) (bd = d), (best = q);
+    }
+    return best ? Math.atan2(best[0] - x, best[1] - z) : 0;
+  };
+  for (const side of [-1, 1]) {
+    const tiles = ruts.map(([x, z]) => {
+      const a = along(x, z);
+      return [x + (Math.cos(a) * side * R.apart) / 2, z - (Math.sin(a) * side * R.apart) / 2] as [number, number];
+    });
+    const yaws = new Map(tiles.map((t, i) => [t, along(ruts[i]![0], ruts[i]![1])]));
+    flatTiles(group, tiles, rut, 0.02, R.wide, 1.15, (x, z) => yaws.get(tiles.find((t) => t[0] === x && t[1] === z)!) ?? 0, order);
+  }
+}
+
 let packs: Promise<Record<string, THREE.Object3D>> | null = null;
 function loadPieces(tweak: (m: THREE.Material) => void) {
   const file = (n: string) => fetch(`models/${n}.pack.json`).then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : Promise.reject(new Error(String(r.status)))));
@@ -142,32 +198,10 @@ function loadPieces(tweak: (m: THREE.Material) => void) {
 /** The road's ground and every piece on it, added to `group`. `tweak` lays the dusk's dark on each material. */
 export function dressBorder(group: THREE.Group, tweak: (m: THREE.Material) => void, low = false) {
   const L = BORDER_LOOK;
-  // The land: flat dark earth to the horizon.
-  {
-    const S = 420, geo = new THREE.PlaneGeometry(S, S, 1, 1);
-    geo.rotateX(-Math.PI / 2);
-    const map = earthTex();
-    map.repeat.set(S / 16, S / 16);
-    const mat = new THREE.MeshStandardMaterial({ map, color: L.earth, roughness: 1 });
-    tweak(mat);
-    const land = new THREE.Mesh(geo, mat);
-    land.position.y = -0.04;
-    land.receiveShadow = true;
-    group.add(land);
-  }
-  const flat = (tiles: readonly [number, number][], mat: THREE.Material, y: number, w = 1, d = 1, yaw?: (x: number, z: number) => number) => {
-    if (!tiles.length) return;
-    const geo = new THREE.PlaneGeometry(w, d);
-    geo.rotateX(-Math.PI / 2);
-    const im = new THREE.InstancedMesh(geo, mat, tiles.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-    tiles.forEach(([x, z], i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, yaw ? yaw(x, z) : 0), one)));
-    im.receiveShadow = true;
-    im.renderOrder = 1;
-    group.add(im);
-  };
+  borderLand(group, tweak);
+  const flat = (tiles: readonly [number, number][], mat: THREE.Material, y: number, w = 1, d = 1) => flatTiles(group, tiles, mat, y, w, d);
   // The old street: a stone on each street tile and under each post, and on through the camp's gate at the north end and the yard's at the south.
-  const street = new THREE.MeshStandardMaterial({ map: streetTex(), color: L.road, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
-  tweak(street);
+  const street = streetMat(tweak);
   {
     const tiles = [...borderTiles(":"), ...borderTiles("o")];
     const rows = [...new Set(tiles.map((t) => t[1]))].sort((a, b) => a - b), top = rows[0]!, bottom = rows[rows.length - 1]!;
@@ -211,24 +245,7 @@ export function dressBorder(group: THREE.Group, tweak: (m: THREE.Material) => vo
     }
     flat(borderTiles("v"), pit, 0.02, 1.02, 1.02);
     // Cart ruts on the crew's own way: two dark lines along each rut tile, turned the way the ruts run.
-    const rut = new THREE.MeshStandardMaterial({ color: L.ruts.color, roughness: 1, transparent: true, opacity: L.ruts.opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    tweak(rut);
-    const along = (x: number, z: number) => {
-      let best: [number, number] | null = null, bd = Infinity;
-      for (const q of BORDER_RUTS) {
-        const d = Math.hypot(q[0] - x, q[1] - z);
-        if (d > 0.1 && d < bd) (bd = d), (best = q);
-      }
-      return best ? Math.atan2(best[0] - x, best[1] - z) : 0;
-    };
-    for (const side of [-1, 1]) {
-      const tiles = BORDER_RUTS.map(([x, z]) => {
-        const a = along(x, z);
-        return [x + (Math.cos(a) * side * L.ruts.apart) / 2, z - (Math.sin(a) * side * L.ruts.apart) / 2] as [number, number];
-      });
-      const yaws = new Map(tiles.map((t, i) => [t, along(BORDER_RUTS[i]![0], BORDER_RUTS[i]![1])]));
-      flat(tiles, rut, 0.02, L.ruts.wide, 1.15, (x, z) => yaws.get(tiles.find((t) => t[0] === x && t[1] === z)!) ?? 0);
-    }
+    dressRuts(group, BORDER_RUTS, tweak);
     // A chalk mark on each post of the crew's own way.
     const chalk = new THREE.MeshStandardMaterial({ color: L.chalk.color, roughness: 1, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
     tweak(chalk);
