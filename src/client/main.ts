@@ -695,7 +695,8 @@ function pickersHud(c: NonNullable<RoomView["story"]>["pickers"] | undefined) {
     if (n.dataset.h !== html) (n.dataset.h = html), (n.innerHTML = html);
   };
   set(".pq-count", `Loads: ${c.carrying + c.home} of ${c.of} · then across to the rack lamp`);
-  const line = c.lost ? "Too cold. Back to where the pickers are, to warm up." : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
+  // The lantern rule: the road's meter is full and something is coming (the build's words).
+  const line = c.lost && c.coming ? "It had him. The field starts again from the lamp." : c.lost ? "Too cold. Back to where the pickers are, to warm up." : c.coming && !c.end ? (c.coming.out ? "Something has come out of the dark for the lantern." : "Something out in the dark saw the lantern.") : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
   set(".pq-line", line.replace(/[<>&]/g, ""));
   const fill = c.ring ?? c.load;
   const bar = el.querySelector<HTMLElement>(".pq-ring")!;
@@ -3906,7 +3907,7 @@ function renderPad(s: GameSnapshot | null) {
   walkMeter("cwarmth", "Warmth", room?.story?.crossing && room.story.crossing.warmth < 1 ? room.story.crossing.warmth : undefined, true);
   document.body.classList.toggle("camp-walk", !!room?.story?.citywalk || !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
-  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention);
+  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention ?? room?.story?.pickers?.attention);
   const warm = room?.story?.roadwalk?.warmth ?? room?.story?.beacon?.warmth ?? room?.story?.pickers?.warmth;
   walkMeter("warmth", "Warmth", warm !== undefined && warm < 1 ? warm : undefined, true);
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard ?? room?.story?.pickers?.shard ?? room?.story?.hunters?.shard ?? room?.story?.edge?.shard ?? room?.story?.fallen?.shard;

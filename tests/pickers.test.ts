@@ -119,7 +119,67 @@ describe("the pickers' quarter (rough)", () => {
     expect(s.stats.fromBehind).toBeGreaterThanOrEqual(2);
     // The gameplay thread's aim: 7 to 9 minutes for the stand-in, 3 to 5 moves from behind (it lands near that: see the log).
     expect((s.t * TICK_MS) / 60000).toBeLessThan(12);
-    console.log(`pickers: ${((s.t * TICK_MS) / 60000).toFixed(1)} min; loads at ${["loaded-1", "loaded-2", "loaded-3", "home-3"].map((k) => ((r.times[k]! * TICK_MS) / 60000).toFixed(1)).join(", ")} min; froze ${r.froze}, sent back ${r.sentBack}, cold ${r.losses.length}, lights back to sleep ${r.slept}, moved from behind ${s.stats.fromBehind} (${s.stats.fromBehindOut} before the third find)`);
+    console.log(`pickers: lantern open ${((r.seen.openTicks * TICK_MS) / 1000).toFixed(0)} s, meter ${Math.round(r.seen.level * 100)}%, caught ${r.caught}; ${((s.t * TICK_MS) / 60000).toFixed(1)} min; loads at ${["loaded-1", "loaded-2", "loaded-3", "home-3"].map((k) => ((r.times[k]! * TICK_MS) / 60000).toFixed(1)).join(", ")} min; froze ${r.froze}, sent back ${r.sentBack}, cold ${r.losses.length}, lights back to sleep ${r.slept}, moved from behind ${s.stats.fromBehind} (${s.stats.fromBehindOut} before the third find)`);
+  });
+
+  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: the lantern alone can't take them across", () => {
+    // Open all the way, leading them over his own lantern's ground, a step ahead of them toward the next find, then the rack lamp.
+    // No light pulled. The meter fills in 30 s, something comes, and the field starts again.
+    const r = room(3);
+    r.bot = (v) => {
+      if (v.end || v.lost) return null;
+      const lead = v.pickers[0]!, goal = v.finds[0] ?? { x: P.rack.at[0], y: P.rack.at[1] };
+      const d = Math.hypot(goal.x - lead.x, goal.y - lead.y) || 1, k = Math.min(1, 2 / d);
+      return { to: { x: Math.round(lead.x + (goal.x - lead.x) * k), y: Math.round(lead.y + (goal.y - lead.y) * k) }, lantern: true };
+    };
+    let most = 0;
+    for (let t = 0; t < 3000 && !r.botView().end; t++) r.onTick(), (most = Math.max(most, r.botView().home + r.botView().carrying));
+    expect(r.botView().end).toBe(false);
+    expect(r.caught).toBeGreaterThanOrEqual(1);
+    console.log(`pickers, the lantern alone: caught ${r.caught} in 30 min, most loads in hand ${most}, first caught at ${((r.losses[0]! * TICK_MS) / 1000).toFixed(0)} s`);
+  });
+
+  it("the lantern rule: the staff pulls with the lantern shut, his open lantern warms him and lights their ground, and the meter fills only while it's open, never draining", () => {
+    const r = room(), q = r as unknown as { put(p: readonly [number, number]): void };
+    r.debug("wake");
+    const v0 = r.botView(), l = v0.lights[0]!;
+    q.put([Math.round(l.x) - 3, Math.round(l.y)]);
+    r.bot = () => ({ pull: l.id, lantern: false });
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(r.botView().held).toBe(l.id);
+    // Out in the dark: shut, he cools; open, he warms, and his ground is lit.
+    q.put([70, 37]);
+    r.bot = () => ({ stop: true, lantern: false });
+    for (let i = 0; i < 3; i++) r.onTick();
+    const cold = r.botView().warmth;
+    expect(cold).toBeLessThan(1);
+    expect(r.botView().seen).toBe(0);
+    r.bot = () => ({ stop: true, lantern: true });
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(r.botView().warmth).toBeGreaterThan(cold);
+    expect(r.litAt(70, 37)).toBe(true);
+    const seen = r.botView().seen;
+    expect(seen).toBeGreaterThan(0);
+    r.bot = () => ({ stop: true, lantern: false });
+    for (let i = 0; i < 10; i++) r.onTick();
+    expect(r.botView().seen).toBe(seen);
+  });
+
+  it("the lantern rule, proof 4: before what comes has him, the meter is on screen all the way, then something is seen coming and the pickers stop", () => {
+    const r = room();
+    r.bot = () => ({ stop: true, lantern: true });
+    let shown = true, tellAt = -1, outAt = -1;
+    for (let t = 0; t < 200 && !r.caught; t++) {
+      r.onTick();
+      const c = r.storyView().pickers!;
+      if (typeof c.attention !== "number") shown = false;
+      if (c.coming && tellAt < 0) tellAt = t;
+      if (c.coming?.out && outAt < 0) outAt = t;
+    }
+    expect(shown).toBe(true);
+    expect(r.caught).toBe(1);
+    expect(tellAt).toBeGreaterThanOrEqual(T(30) - 2);
+    expect(outAt - tellAt).toBeGreaterThanOrEqual(T(3) - 1);
   });
 
   it("the pickers never stand on dark ground unless frozen, and keep together", () => {
