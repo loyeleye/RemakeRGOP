@@ -74,7 +74,7 @@ export interface WaysideBotView {
   /** Run 6: the offspring once it is in (board tiles, what it is after), and the boy. */
   it?: { x: number; y: number; after: string | null; face?: number; eating?: boolean };
   /** `?r6=pull` (RUN6.pull): what it carries, its wound, a pull under way, the ring on its back, its eye, a leap under way, away after one, bolting. */
-  r6?: { carry: number; wound: boolean; torn: number; pulling: number; ring: 0 | 1 | 2; look: boolean; leap: boolean; away: boolean; /** Ticks left of its rest after a leap (-1, none). */ restLeft: number; bolt: boolean };
+  r6?: { carry: number; wound: boolean; torn: number; pulling: number; ring: 0 | 1 | 2; look: boolean; leap: boolean; /** The light the boy dropped at the hide (null before). */ boy: number | null; away: boolean; /** Ticks left of its rest after a leap (-1, none). */ restLeft: number; bolt: boolean };
   /** Run 6, v5: the fire's size (banks), the tears in its back, and what it is going for now ("hide", "fire", "light", "rook"; null before it is in, or bolting). */
   fireLevel?: number;
   tears?: number;
@@ -752,7 +752,7 @@ export class WaysideRoom {
       shades: this.shades.map((s) => ({ x: s.x, y: s.y, on: s.on })),
       ...(it ? { it: { x: it.x, y: it.y, after: it.after, face: it.face, eating: it.eat >= 0 } } : {}),
       ...(this.run === 6 ? { fireLevel: g.scores[0]!, tears: this.v5.tears, target: this.target() } : {}),
-      ...(this.run === 6 && RUN6.pull.on ? { r6: { carry: this.v5.carry, wound: this.v5.wound, torn: this.v5.woundTorn, pulling: this.v5.pulling, ring: this.pullRing(), look: this.v5.look > 0 || this.v5.gaze > 0, leap: !!this.v5.leap || this.v5.gather >= 0, away: this.v5.rest >= 0, restLeft: this.v5.rest >= 0 ? this.v5.rest - g.tick : -1, bolt: this.v5.bolt >= 0 } } : {}),
+      ...(this.run === 6 && RUN6.pull.on ? { r6: { carry: this.v5.carry, wound: this.v5.wound, torn: this.v5.woundTorn, pulling: this.v5.pulling, ring: this.pullRing(), look: this.v5.look > 0 || this.v5.gaze > 0, leap: !!this.v5.leap || this.v5.gather >= 0, boy: this.v5.dropped, away: this.v5.rest >= 0, restLeft: this.v5.rest >= 0 ? this.v5.rest - g.tick : -1, bolt: this.v5.bolt >= 0 } } : {}),
       fen: { ...this.player(FEN_ID).pos } as Pt,
       game: g,
     };
@@ -1647,23 +1647,28 @@ export class WaysideRoom {
     if (--v.pulling === 0) this.tearOut();
   }
 
-  /** One light out of the wound: flung onto dry ground he can reach, lit, a heavy light of this board. Three torn shuts the wound; empty, it bolts. */
+  /** One light out of the wound: it settles by him, lit, a heavy light of this board. Three torn shuts the wound; empty, it bolts. */
   private tearOut() {
-    const g = this.game, it = this.it!, v = this.v5, P = RUN6.pull, b = g.board, me = this.rook().pos, hide = this.hideAt();
+    const g = this.game, it = this.it!, v = this.v5, P = RUN6.pull, b = g.board, me = this.rook().pos;
     const id = [...g.away].filter(([, t]) => t >= 1e9).map(([i]) => i).find((i) => i !== this.carry);
     if (id === undefined) return;
     let at: Pt | null = null;
-    for (let k = 0; k < 60 && !at; k++) {
-      const a = this.rand() * 2 * Math.PI, d = P.fling + (this.rand() * 2 - 1) * P.flingSpread;
-      const q = pt(Math.round(it.x + Math.cos(a) * d), Math.round(it.y + Math.sin(a) * d));
-      if (!b.inside(q) || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Water) continue;
+    // A pulled light comes to the one pulling (the gameplay thread, 31 Dec 10:03 AM): it settles a tile or two off him, not
+    // flung (run 4's fling stays in run 4). Never on another light; room round it for its body where there is any.
+    const by = () => {
+      const a = this.rand() * 2 * Math.PI, d = 1 + this.rand();
+      return pt(Math.round(me.x + Math.cos(a) * d), Math.round(me.y + Math.sin(a) * d));
+    };
+    for (let k = 0; k < 80 && !at; k++) {
+      const q = by(), loose = k >= 40;
+      if (q.x === me.x && q.y === me.y) continue;
+      // Never into the fire's rim: a light landing there would bank itself (never-banks fed the fire that way for 30 minutes).
+      if (!b.inside(q) || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Water || b.inBankZone(q)) continue;
       // Room round it for its body, so it can reach the light to eat it back (a light it can't reach stalls the round: the supply is closed).
-      let room = true;
+      let room = !loose;
       for (let dy = -2; dy <= 2 && room; dy++) for (let dx = -2; dx <= 2 && room; dx++) { const r = pt(q.x + dx, q.y + dy); if (!b.inside(r) || !b.passable(r, Mover.Walker) || b.tile(r) === Tile.Water) room = false; }
-      if (!room) continue;
-      if (Math.hypot(q.x - hide.x, q.y - hide.y) <= RUN6.v5.hideNear + 1) continue;
+      if (!room && !loose) continue;
       if (this.live().some((w) => w.pos.x === q.x && w.pos.y === q.y)) continue;
-      if (!(q.x === me.x && q.y === me.y) && !b.walkPath(me, q).length) continue;
       at = q;
     }
     if (!at) at = pt(Math.round(me.x), Math.round(me.y));

@@ -8,6 +8,9 @@ import { Run6Room, standIn, type WaysideBot, type WaysideBotView } from "../src/
 
 const ROOK = 1;
 
+/** Whether the steady stand-ins make the opening move (on unless R6OPEN=0). */
+const OPENING = { on: !!Number(process.env.R6OPEN ?? 1) };
+
 type Kind = "careful" | "fire" | "nobank" | "circle" | "greedy" | "idle";
 
 /** Where it stands with its back to us: `back` tiles behind its back edge. */
@@ -40,6 +43,17 @@ function pullStandIn(kind: Kind) {
       const b = g.board, to = { x: Math.max(0, Math.min(b.width - 1, Math.round(it.x + Math.cos(ang) * 5))), y: Math.max(0, Math.min(b.height - 1, Math.round(it.y + Math.sin(ang) * 5))) };
       return { action: { kind: "walk", to }, toggleRun: run };
     }
+    // The opening move (the gameplay thread's): while the boy's light is still out by the hide, it is the first thing it goes for.
+    // Draw it off with the shard and get that light to the fire: push it with the shard open while it is well off, and cover and
+    // keep off while it is near.
+    const boy = r6.boy !== null ? v.wisps.find((w) => w.id === r6.boy && !w.asleep && !w.flying) : undefined;
+    if (OPENING.on && kind !== "nobank" && boy && !r6.wound) {
+      if (d > 11) return standIn({ ...v, it: undefined, wisps: [boy] });
+      if (v.shard) return { shard: true };
+      const ax = me.pos.x - it.x, ay = me.pos.y - it.y, al = Math.hypot(ax, ay) || 1, b = g.board;
+      const to = { x: Math.max(0, Math.min(b.width - 1, Math.round(me.pos.x + (ax / al) * 4))), y: Math.max(0, Math.min(b.height - 1, Math.round(me.pos.y + (ay / al) * 4))) };
+      return { action: { kind: "walk", to }, toggleRun: run };
+    }
     // The wound is open: pull, two lights (the greedy one goes for the third), then cover.
     if (r6.wound) {
       const want = kind === "greedy" ? RUN6.pull.tears : 2;
@@ -58,7 +72,7 @@ function pullStandIn(kind: Kind) {
     // It is well off: bank the lights lying out, the shard open (they are heavy).
     const loose = v.wisps.filter((w) => !w.asleep && !w.carried && !w.flying);
     // Away after its far leap: bank while it rests, and shut the shard before it starts back (its glow lingers RUN6.shard.dim ticks).
-    const resting = r6.restLeft > RUN6.shard.dim + 1;
+    const resting = r6.restLeft > RUN6.shard.dim + 1 || (r6.leap && !r6.away);
     if (kind !== "nobank" && loose.length && (resting || (!r6.away && d > 16))) return standIn({ ...v, it: undefined });
     if (v.shard) return { shard: true };
     // Otherwise keep well off it, the shard shut.
@@ -78,16 +92,26 @@ function play(kind: Kind, seed: number) {
   const c = r.connect(() => {});
   c.message(JSON.stringify({ t: "hello" }));
   r.bot = pullStandIn(kind);
-  let inAt = -1, caughtPulling = false, phase: string | null = null, awayFrom: number | null = null;
-  const banked: number[] = [];
+  let inAt = -1, caughtPulling = false, phase: string | null = null, awayFrom: number | null = null, awayTorn = 0, after: string | null = null, hideWhy: string | null = null;
+  const banked: number[] = [], twoOf: { torn: number; banked: number }[] = [];
   for (let i = 0; i < 3000 && !r.state.end && !r.state.why; i++) {
     if (r.state.panels) c.message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
     r.onTick();
     if (inAt < 0 && r.state.v5.inAt >= 0) inAt = r.state.v5.inAt;
     // Lights banked in each time it is away after a far leap.
-    const away = r.state.v5.rest >= 0;
-    if (away && awayFrom === null) awayFrom = r.state.game.scores[0]!;
-    else if (!away && awayFrom !== null) banked.push(r.state.game.scores[0]! - awayFrom), (awayFrom = null);
+    // From the far leap's tell to the end of its rest: what this wound tore, and how many of those reached the fire.
+    const away = r.state.v5.rest >= 0 || r.state.v5.gather >= 0 || !!r.state.v5.leap;
+    if (away && awayFrom === null) (awayFrom = r.state.game.scores[0]!), (awayTorn = r.state.v5.strikes.at(-1)?.torn ?? 0);
+    else if (!away && awayFrom !== null) {
+      const n = Math.max(0, r.state.game.scores[0]! - awayFrom);
+      banked.push(n);
+      if (awayTorn > 0) twoOf.push({ torn: awayTorn, banked: Math.min(n, awayTorn) });
+      awayFrom = null;
+    }
+    // What drew it to the hide: the boy's dropped light, another light by the hide, or nothing left to eat.
+    const it = r.state.it;
+    if (it && r.state.v5.eye < 0) after = it.after;
+    if (hideWhy === null && r.state.v5.eye >= 0 && !r.state.v5.caught) hideWhy = after === "hide" ? "nothing left" : after !== null && Number(after) === r.state.v5.dropped ? "the boy's light" : `another light (${after})`;
     if (r.state.v5.eye >= 0 && r.state.v5.wound) caughtPulling = true;
     // Where he was when its eye took him: pulling (the wound open), carrying (the shard open, a light on his staff), or elsewhere.
     if (phase === null && r.state.v5.eye >= 0) {
@@ -96,7 +120,7 @@ function play(kind: Kind, seed: number) {
     }
   }
   const v5 = r.state.v5;
-  return { won: !!r.state.end && !r.state.why, why: r.state.why, end: !!r.state.end || !!r.state.why, ticks: r.state.game.tick - inAt, strikes: v5.strikes, carry: v5.carry, fire: r.state.game.scores[0]!, caughtPulling, eye: v5.eye >= 0, phase, it: r.state.it ? { after: r.state.it.after, eat: r.state.it.eat } : null, loose: r.botView().wisps.filter((w) => !w.asleep).length, seed, banked };
+  return { won: !!r.state.end && !r.state.why, why: r.state.why, end: !!r.state.end || !!r.state.why, ticks: r.state.game.tick - inAt, strikes: v5.strikes, carry: v5.carry, fire: r.state.game.scores[0]!, caughtPulling, eye: v5.eye >= 0, phase, it: r.state.it ? { after: r.state.it.after, eat: r.state.it.eat } : null, loose: r.botView().wisps.filter((w) => !w.asleep).length, seed, banked, twoOf, hideWhy };
 }
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -109,6 +133,7 @@ describe("run 6, the rework behind ?r6=pull", () => {
     if (process.env.R6TURN) RUN6.pull.turn = Number(process.env.R6TURN);
     if (process.env.R6LOOSE) RUN6.pull.loose = Number(process.env.R6LOOSE);
     if (process.env.R6DRAW) RUN6.pull.draw = Number(process.env.R6DRAW);
+    if (process.env.R6AWAY) RUN6.pull.away = Number(process.env.R6AWAY);
     (CAMPS as { on: number }).on = 0;
   });
   afterAll(() => {
@@ -128,6 +153,9 @@ describe("run 6, the rework behind ?r6=pull", () => {
       const med = (a: number[]) => (a.length ? a[a.length >> 1] : NaN);
       const bk = rs.flatMap((x) => x.banked), hist = bk.reduce<Record<number, number>>((a, n) => ((a[n] = (a[n] ?? 0) + 1), a), {});
       lines.push(`${k}: lights banked in each time away ${JSON.stringify(hist)}`);
+      const tw = rs.flatMap((x) => x.twoOf), of = (n: number) => { const a = tw.filter((x) => x.torn === n); return `${a.filter((x) => x.banked === n).length} of ${a.length}`; };
+      const hw = rs.map((x) => x.hideWhy).filter(Boolean).reduce<Record<string, number>>((a, w) => ((a[w!] = (a[w!] ?? 0) + 1), a), {});
+      lines.push(`${k}: all torn banked while away: two of two ${of(2)}, three of three ${of(3)}, one of one ${of(1)}; drawn to the hide by ${JSON.stringify(hw)}`);
       lines.push(
         `${k}: losses by where ${JSON.stringify(lost.reduce<Record<string, number>>((a, x) => ((a[x.phase ?? "no eye"] = (a[x.phase ?? "no eye"] ?? 0) + 1), a), {}))}; unfinished ${JSON.stringify(rs.filter((x) => !x.end).map((x) => ({ seed: x.seed, it: x.it, fire: x.fire, loose: x.loose, carry: x.carry })))}\n${k}: won ${won.length}/20 (median ${med(t(won))} s, ${t(won)[0] ?? "-"} to ${t(won).at(-1) ?? "-"}), lost ${lost.length} ${JSON.stringify(whys)} (median ${med(t(lost))} s), unfinished ${rs.filter((x) => !x.end).length}; strikes ${strikes.length}, torn ${strikes.reduce((a, s) => a + s.torn, 0)}; eye while pulling ${rs.filter((x) => x.caughtPulling).length}`,
       );
