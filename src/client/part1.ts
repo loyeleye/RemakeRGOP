@@ -35,6 +35,10 @@ export interface Piece {
   crossing?: true;
   /** Part 3's second fight at night, the street outside the house, a rough (server/street-night.ts). */
   street?: true;
+  /** Part 3's town: the pickers' quarter, a rough (server/pickers.ts). */
+  pickers?: true;
+  /** Part 3's town: the hunters' yard, a rough (server/hunters.ts). */
+  hunters?: true;
   /** Part 2's hub, the Fixer's place (server/hub.ts): which visit. */
   hub?: 1 | 2 | 3 | 4;
   /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): which stretch. */

@@ -41,6 +41,8 @@ import { BEACON, BEACON_ROWS } from "./beacon.js";
 import { HOUSE, houseRows } from "./house.js";
 import { CROSSING, CROSSING_ROWS } from "./crossing.js";
 import { STREET_NIGHT, STREET_NIGHT_ROWS } from "./street-night.js";
+import { PICKERS, PICKERS_ROWS } from "./pickers.js";
+import { HUNTERS, HUNTERS_ROWS } from "./hunters.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3225,6 +3227,10 @@ export function storyShrines(): Shrine[] {
   // Part 3, the night's third fight: the crossing, one long street (see crossing.ts).
   crossingStreet(),
   streetNight(),
+  // Part 3, the town: the pickers' quarter and its wreck field (see pickers.ts).
+  pickersQuarter(),
+  // Part 3, the town: the hunters' yard (see hunters.ts).
+  huntersYard(),
   beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
@@ -3319,6 +3325,26 @@ function streetNight(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[STREET_NIGHT_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(STREET_NIGHT.start[0], STREET_NIGHT.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's pickers' quarter (engine/pickers.ts): the lit quarter at the west end, the dark wreck field east of its last lamp. */
+function pickersQuarter(): Shrine {
+  const def: ShrineDef = { id: PICKERS.shrine, name: PICKERS.title, blurb: "A lit quarter under a fallen island's shelf, and the dark wreck field past its last lamp.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: PICKERS_ROWS };
+  const sh = finish({ ...def, story: true }, PICKERS_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[PICKERS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(PICKERS.start[0], PICKERS.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's hunters' yard (engine/hunters.ts): a walled yard with a brazier at its middle, a line of posts, and a second, smaller fire. */
+function huntersYard(): Shrine {
+  const def: ShrineDef = { id: HUNTERS.shrine, name: HUNTERS.title, blurb: "A walled yard, lit, with a brazier at its middle and marks painted on the ground.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: HUNTERS_ROWS };
+  const sh = finish({ ...def, story: true }, HUNTERS_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[HUNTERS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(HUNTERS.start[0], HUNTERS.start[1]);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
