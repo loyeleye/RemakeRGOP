@@ -172,3 +172,64 @@ export function rankedPlaces(): XY[] {
 }
 
 export const xy = (p: XY): Pt => ({ x: p[0], y: p[1] });
+
+// ==================================================================== the night (slice 2: server/house-night.ts)
+//
+// The gameplay thread's brief (/mnt/project-files/gameplay/part3/house-night-build-brief.md, 30 Dec): the night's first fight,
+// in the same rooms. Ladi's rules are the brief's [L] lines; every number here is a draft dial, the brief's or the build's.
+
+/** Where the brightest stand, brightest first: the child at the head, then the rows front to back, each from the middle out. */
+export function byBrightness(): XY[] {
+  const mid = HOUSE.cols[2]!;
+  const rows = HOUSE.rows.flatMap((y) => [...HOUSE.cols].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid)).map((x) => [x, y] as XY));
+  return [HOUSE.bellRope, ...rows.filter(([x, y]) => !TOP_RANKS.some(([tx, ty]) => tx === x && ty === y))];
+}
+
+export const NIGHT = {
+  title: "The ranking house at night",
+  /** The lesson's ten lights, asleep in the hall, set out for the morning (D, 31 Dec): five along the west side, five along the
+   *  east, away from the rows. He wakes one as he wakes any light, with his lantern open beside it (within `wakeReach`). */
+  beds: [8, 27].flatMap((x) => [6, 8, 10, 12, 14].map((y) => [x, y] as XY)),
+  wakeReach: 1.5,
+  /** A try from the lever always has at least this many asleep in the hall (D, 31 Dec: E winnable with 3, comfortable with 4). */
+  keepAtLeast: 4,
+  /** The two offspring (as built for Part 2's fight: size 5). They enter at the hall's south end this long after the start (s). */
+  offspring: {
+    size: 5,
+    enter: [[10, 16], [25, 16]] as XY[],
+    enterAfter: 3,
+    /** Tiles a tick: going for a person, going for a light, hunting him; and faster for each light eaten (the brief: "faster"). */
+    pace: 0.55,
+    food: 0.55,
+    hunt: 0.6,
+    faster: 0.05,
+    /** How near (past its body's edge) it has a person or a light. */
+    reach: 0.6,
+    /** A light holds one this long (s): "a few seconds", as the jars did in the 2 December plan. */
+    eat: 10.5,
+    /** The road's eye (run 4's): it turns to him and holds before it can have him. Range is past its body's edge. */
+    eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 },
+    /** How far in from the hall's walls its middle keeps (it can't pass the hall's door or a shutter). */
+    margin: 2,
+  },
+  /** His open lantern's light (tiles). */
+  lantern: 3,
+  /** The clock (D): marks over the outer lamps on the beacon's side count the next one on its way. The first fills in `first` s; his
+   *  open lantern adds to the house's glow, so it fills `open` times as fast while it is open (the build's, to keep bait alone from
+   *  winning A). Shutting the lens stops it. */
+  marks: { first: 120, open: 4 },
+  /** The lever: held this long (s). */
+  lever: 2,
+  /** D: the three at the roof's edge draw the two up and away. They stay until he steps back into the hall and come down
+   *  `awayAfter` s later, or at the latest `awayCap` s after the lever (D, 31 Dec), and they come back this much faster. */
+  awayAfter: 6,
+  awayCap: 45,
+  backFaster: 0.1,
+  /** E: up to this many follow him to the cellar. His lantern held open at the cellar door longer than `flash` s brings one over the
+   *  roof and down into the south ring (D, 31 Dec), where it hunts him (turn and gaze first) and goes for his people. */
+  follow: 8,
+  flash: 3,
+  /** Lost: this long black, then again from the start of A, or from the checkpoint once the lens is shut. */
+  lost: 2,
+  endBeat: 2,
+};
