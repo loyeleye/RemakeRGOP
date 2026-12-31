@@ -25,14 +25,15 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 
 ### 3. The lever
 - **You see:** the way up that he learned in peace, with the keepers gone and offspring in the house. Then the roof room, and the three who serve it standing at the frame.
-- **What happens:** one of them tells him plainly what it costs: with the glow off the streets, the offspring go to the safe-lights by the doors, street by street. Then they step back from the lever. The player pulls it, held.
+- **What happens:** one of them tells him plainly what it costs, as they understand it: with the glow off the streets, the offspring go to the safe-lights by the doors, street by street. The three believe the house protects the streets, so the streets are all they name. Then they step back from the lever. The player pulls it, held.
 - **You see after:** the house's glow goes off the city. The only lights left below are the lift and the low points by the doors. In my draft the three then walk to the roof's edge and shine, which covers his way back down the stair (see Open, 3).
-- **Why he does it:** the people in the rows are being used up in front of him, and he won't stand by for it. He has no better way to offer, and he knows the cost when he pulls.
+- **Why he does it:** the people in the rows are being used up in front of him, and he won't stand by for it. He has no better way to offer, and he knows the cost he was told when he pulls.
+- **The cost he was not told [L, 30 Dec 5:23 PM, the gameplay thread's card as relayed: "They turn for the lift"]:** with the house dark the lift is the strongest pull left. The two cross the streets toward it, eating door-lights on the way. The lift is his only way home.
 - [L] he shuts it and the streets pay. [G] that it ends the first fight, that the three don't stop him, and that the pull is the player's. [D] what is said.
 
 ### 4. Out of the hall
 - **You see:** the rows in the dark. For the first time the ranked can see an offspring inside the walls they were holding.
-- **What happens:** that sight moves them, where his word could not. The hall empties two ways. Some go with Rook to the street: the newest first, with the hood back on, then mostly the low rows, and the man by the door last, shutting the door behind him out of habit. The rest go with the main unit's guards to the lift's foot. They are the ones who trusted the house, and the child at the head is taken from the rope with them, without a fight. Nobody can stay shining in the hall, because the two inside would come for them. With the hall empty, those two go out to the door-lights.
+- **What happens:** that sight moves them, where his word could not. The hall empties two ways. Some go with Rook, through the dark ring to the cellar and out to the street [G]: the newest first, with the hood back on, then mostly the low rows, and the man by the door last, shutting the hall's door behind him out of habit. The cellar was barred from inside on the bell, with the keepers in it. In my draft it is Maren who unbars it [D]. She has no lines, and it is the second thing she does for him without a word. The rest go with the main unit's guards to the lift's foot. They are the ones who trusted the house, and the child at the head is taken from the rope with them, without a fight. Nobody can stay shining in the hall, because the two inside would come for them. With the hall empty, those two go out to the door-lights.
 - [G] the hall emptying two ways, and the two pinned with the store's lights meanwhile. [D] who goes which way. The child going up the lift is Ladi's [30 Dec 4:35 PM].
 
 ### 5. Second fight: the street
@@ -43,7 +44,8 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 
 ### 6. Third fight: the door-lights
 - **You see:** two offspring loose in the streets, eating the safe-lights one by one. A door whose light dies goes dark, and nobody comes out of it.
-- **What happens:** this is his doing, and the game does not soften it. He lures them out through the wall, one at a time, to the beacon he built up, and feeds what lights he can between. In the districts he helped, the lights he sited start full and hold. The ones he never reached start low [G: not dark, because a dead light spreads cold ground and a dead quarter couldn't be walked].
+- **What happens:** this is his doing, and the game does not soften it. They are not stopping at the doors. They are crossing the streets toward the lift, and each door-light only holds them for a while. He lures them out through the wall, one at a time, to the beacon he built up, and feeds what lights he can between. It is lost if one reaches the lift's foot [L, as relayed].
+- **A thought for Rook here [D]:** "They're going past the doors. They want the lift." It says what he sees and nothing about what the house is for. In the districts he helped, the lights he sited start full and hold. The ones he never reached start low [G: not dark, because a dead light spreads cold ground and a dead quarter couldn't be walked].
 - [L] he lures them out; the streets are his doing. [G] the fight. [D] the districts.
 
 ### 7. Ash
@@ -59,6 +61,7 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 - **The same night twice.** Twenty years ago Solenne's light brought offspring in, a district burned, and a child went up the lift anyway. The house was built as a reaction to that night [L, 30 Dec 4:44 PM]. Tonight is the same night again, and nobody on screen says so. It is there for Arc 2.
 - **What the house protects [L, 30 Dec].** The lift. If offspring reach it, "they eat the lift".
 - **Rook against Hesta.** The house spends a few people for the many, calmly, which is Hesta's reasoning in small. Rook refuses it and the many pay. In Arc 2 he does the opposite at the drain, knowing.
+- **Her light and the beacon [L, 30 Dec 5:21 PM, "Yes that makes sense"].** One flare, on purpose, to get out of the strong room. She shuts it. Inside the wall the house is the stronger pull. Nobody makes the beacon brighter, because the main unit stays with the lift. Rook does it by hand. Being shut in by the drill is not her mistake.
 - **Solenne stays callous, and competent.** She never comes to the hall. She is there for the order, and afterwards for her light. She opens her light as a choice and is never careless about what it does [L, 30 Dec 4:51 PM: a reading that "would make her incompetent" is out]. Nobody from the order reaches the beacon because the main unit stays with the lift while she is inside it.
 
 ## Open
