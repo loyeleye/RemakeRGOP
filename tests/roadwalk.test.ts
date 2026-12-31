@@ -367,7 +367,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(q.end).not.toBeNull();
   });
 
-  it("the rescue at no warmth: down on one knee, she comes and says her line, black, then in line at the cold fire and on to run 5", () => {
+  it("the rescue at no warmth: down on one knee, she comes and says her line, black, and on to run 5 with no walk to the fire", () => {
     expect(ROADWALK.cold.atZero).toBe("rescue");
     const said: string[] = [];
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
@@ -388,14 +388,13 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < 40 && r.state.rescue!.met < 0; i++) r.onTick();
     expect(said).toContain(ROADWALK.rescue.line);
     expect(said.filter((t) => t === "...")).toHaveLength(0);
-    for (let i = 0; i < 20 && r.state.rescue!.arrive < 0; i++) r.onTick();
+    for (let i = 0; i < 20 && !r.state.end?.done; i++) r.onTick();
     expect(r.storyView().dusk!.kneel).toEqual([]);
-    expect(r.state.rescue!.arrive).toBeGreaterThanOrEqual(0);
-    for (let i = 0; i < 60 && !r.state.end?.done; i++) r.onTick();
+    expect(r.storyView().run1!.closing).toBeDefined();
     expect(r.state.end?.done).toBe(true);
     expect(r.state.tries).toBe(0);
   });
-  it("the rescue's film: the room holds while it plays, and when it's over goes straight to the walk in line and on to run 5", () => {
+  it("the rescue's film: the room holds while it plays, and when it's over the walk ends, black, on to run 5", () => {
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
     const sock = r.connect(() => {});
     sock.message(JSON.stringify({ t: "hello" }));
@@ -407,9 +406,8 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.state.rescue!.filming).toBe(true);
     expect(r.storyView().dusk!.kneel).toEqual([]);
     sock.message(JSON.stringify({ t: "on" }));
-    expect(r.state.rescue!.arrive).toBeGreaterThanOrEqual(0);
     expect(r.storyView().roadwalk!.rescue).toBeUndefined();
-    for (let i = 0; i < 60 && !r.state.end?.done; i++) r.onTick();
+    expect(r.storyView().run1!.closing).toBeDefined();
     expect(r.state.end?.done).toBe(true);
   });
 });
