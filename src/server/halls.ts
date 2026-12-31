@@ -11,8 +11,9 @@
 //
 // The lantern (Ladi, 31 Dec: "Real light, and always seen"): he has it here, and its light grows a bed like any other. A ward
 // stands by the lamp [S: the order takes its share of that lamp]. Light in use in the sealed hull rouses it: for a second it is
-// seen to stir, then it flares, the order's man shutters the hall's lamp, and that ration is over. Roused, it takes his lantern's
-// light (it grows nothing) and flares again at once whenever it is open, until the next ration is lit [B].
+// seen to stir, then it flares, the order's man shutters the hall's lamp, and the hall is shut to him until he asks for the next
+// ration (the gameplay thread, 31 Dec: the ward takes no light, since nothing else in the game does and that light is Solenne's).
+// Shut, nothing grows and no panel slides; what grew stays grown. So the lantern alone grows a bed a second a ration [B].
 import { Board, DIRS, Mover, Tile, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
@@ -27,6 +28,8 @@ const ROOK_ID = 1, TENDER_ID = 2, WARD_ID = 3;
 /** The lantern here [B]: its pool grows a bed within `pool`; the ward stirs `stir` s before it flares. Where the ward stands. */
 const LANTERN = { pool: 2, stir: 1 };
 const WARD: readonly [number, number] = [A.lamp[0] + 1, A.lamp[1] - 1];
+/** The ward's flare on screen [D, mine; words for the story thread]. */
+const SHUT_NOTE = "The ward by the lamp flares at your lantern. The order's man shutters the hall's lamp, and the hall is shut to you until you ask for the next ration. What grew stays grown.";
 const RIBS = Object.keys(A.ribs) as RibId[];
 const secs = (s: number) => Math.max(1, Math.round((s * 1000) / TICK_MS));
 const cheb = (a: Pt, b: Pt) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -45,7 +48,7 @@ export interface HallsBotView {
   walking: boolean;
   end: boolean;
   lantern: boolean;
-  /** The ward: stirring (0 to 1 of its second), and roused (it has flared since the ration was lit). */
+  /** The ward: stirring (0 to 1 of its second), and roused (it has flared, and the hall is shut to him until the next ration). */
   stir: number;
   roused: boolean;
 }
@@ -237,34 +240,24 @@ export class HallsRoom {
 
   /**
    * The ward by the lamp (Ladi's lantern rule: anything in sight answers at once). His open lantern stirs it, a second it can be
-   * seen to; then it flares, and a burning ration is over (the order's man shutters the lamp). Roused, it flares again at once
-   * whenever the lantern is open, until the next ration is lit.
+   * seen to; then it flares, the order's man shutters the hall's lamp (a burning ration is over), and the hall is shut to him until
+   * he asks for the next ration. It takes nothing of his lantern's (the gameplay thread, 31 Dec).
    */
   private ward() {
-    if (!this.lantern) return void ((this.stir = 0), (this.openRun = 0));
-    this.openRun++;
-    if (!this.roused) {
-      if (++this.stir === 1) this.mark("stir");
-      if (this.stir < secs(LANTERN.stir)) return;
-      this.roused = true;
-      this.mark("flare");
-      return this.flare();
-    }
-    // Roused: at once, each time it is opened, and on any ration lit while it is open.
-    if (this.openRun === 1 || this.burning()) this.flare();
+    if (!this.lantern || this.roused) return void (this.stir = 0);
+    if (++this.stir === 1) this.mark("stir");
+    if (this.stir < secs(LANTERN.stir)) return;
+    this.roused = true;
+    this.stir = 0;
+    this.mark("flare");
+    this.flare();
   }
-  private openRun = 0;
   private flare() {
-    const burning = this.burning();
     this.flares++;
-    if (burning) {
-      this.lit = -1;
-      this.flaredOut++;
-      this.mark("flared-out");
-      this.flash(this.rations === 1 ? "The ward by the lamp flares at your lantern. The order's man shutters the hall's lamp: that ration is over. What grew stays grown." : "The ward by the lamp flares at your lantern. The order's man shutters the hall's lamp: that ration is over.");
-    } else this.flash("The ward by the lamp flares at your lantern.");
+    if (this.burning()) (this.lit = -1), this.flaredOut++, this.mark("flared-out");
+    this.flash(SHUT_NOTE);
   }
-  /** His open lantern's pool, while the ward hasn't taken it. */
+  /** His open lantern's pool, while the hall is open to him. */
   private lanternOn(x: number, y: number) {
     const me = this.rook().pos;
     return this.lantern && !this.roused && Math.hypot(x - me.x, y - me.y) <= LANTERN.pool;
@@ -347,6 +340,8 @@ export class HallsRoom {
 
   private answer(j: NonNullable<HallsRoom["going"]>) {
     if (j.kind === "ask") return this.ask();
+    // Shut to him since the ward flared: no panel slides until the next ration.
+    if (this.roused) return void this.flash("The hall is shut to you until you ask for the next ration.");
     this.slide(j.rib, j.row);
   }
 

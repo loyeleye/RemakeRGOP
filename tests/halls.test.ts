@@ -128,7 +128,7 @@ describe("Part 3's growing halls (rough)", () => {
     console.log(`[halls] as they come: ${res.unlitAtFirstOut} unlit when the first ration went out; all eight in the second`);
   });
 
-  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: his lantern alone can't grow them: the ward by the lamp stirs a second, flares, and takes its light", () => {
+  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: his lantern alone can't grow them: the ward by the lamp stirs a second, flares, and the hall is shut to him", () => {
     const r = room();
     // Open at each bed in turn, the lamp never asked for.
     let i = 0;
@@ -148,7 +148,7 @@ describe("Part 3's growing halls (rough)", () => {
     expect(r.flares).toBeGreaterThanOrEqual(1);
   });
 
-  it("the lantern rule: his lantern grows a bed while the ward stirs; it flares after a second, and a burning ration is over; the next ration settles it", () => {
+  it("the lantern rule: his lantern grows a bed while the ward stirs; it flares after a second, a burning ration is over, and the hall is shut to him (nothing grows, no panel slides, what grew stays) until he asks for the next ration", () => {
     const r = room();
     const bed = A.beds[0]!;
     // The lamp lit, then the lantern opened by a bed.
@@ -165,6 +165,21 @@ describe("Part 3's growing halls (rough)", () => {
     expect(r.botView().burning).toBe(false);
     expect(r.flaredOut).toBe(1);
     expect(r.storyView().halls!.note).toMatch(/ward by the lamp flares/);
+    expect(r.storyView().halls!.note).toMatch(/shut to you until you ask for the next ration/);
+    // Shut: the lantern open grows nothing, it doesn't flare again, and a panel won't slide.
+    const grown = r.botView().beds[0]!.grown, flares = r.flares;
+    for (let t = 0; t < 10; t++) r.onTick();
+    expect(r.botView().beds[0]!.grown).toBe(grown);
+    expect(r.flares).toBe(flares);
+    expect(grown).toBeGreaterThan(0);
+    const rib = Object.keys(A.ribs)[0] as keyof typeof A.ribs, ribs0 = JSON.stringify(r.botView().open);
+    const shutRow = A.ribs[rib].rows.find((y) => !r.botView().open[rib]!.includes(y));
+    if (shutRow !== undefined) {
+      r.bot = (v) => (v.tick < 0 ? null : { lantern: false, slide: { rib, row: shutRow } });
+      for (let t = 0; t < 40; t++) r.onTick();
+      expect(JSON.stringify(r.botView().open)).toBe(ribs0);
+      expect(r.storyView().halls!.note).toMatch(/shut to you/);
+    }
     r.bot = () => ({ lantern: false, ask: true });
     for (let t = 0; t < 40 && !r.botView().burning; t++) r.onTick();
     expect(r.botView().roused).toBe(false);

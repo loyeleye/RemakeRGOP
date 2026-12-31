@@ -432,7 +432,7 @@ export interface StoryView {
   city?: import("./city.js").CityView;
   /** Part 3's beacon quest (server/beacon.ts): the shard, his warmth, the fire, the ring's path, the road's posts, a loss, and what the night reads once he has left it. */
   beacon?: {
-    shard: { shown: boolean };
+    shard: { shown: boolean; /** The tick an offspring drank its light (server/herd.ts): shut, and greyed, until he is back. */ sapped?: number };
     warmth: number;
     /** The road's meter (Ladi's lantern rule), shown on the road; and once full, that something is coming (`out`, it has come). */
     attention?: number;

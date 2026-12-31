@@ -2968,7 +2968,15 @@ function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, du
     roadColdHint = cold;
     if (cold >= 0 && w.shard.sapped === undefined) showHint("cold", ROADWALK.coldHint.text, $("shard"), true);
   }
-  const sap = w.shard.sapped ?? -1;
+  herdCues(w.shard.sapped, dusk, w.egg?.fight?.bodies ?? []);
+}
+
+/**
+ * The full meter's offspring, wherever they come (the open walk, and the town's places that keep the lantern rule): the light
+ * drunk is run 4's catch, a flash and a jolt, and the road's hint; each eye's turn and gaze is heard; the nearest eating are heard.
+ */
+function herdCues(sapped: number | undefined, dusk: NonNullable<RoomView["story"]>["dusk"], more: readonly { eye?: number; gaze?: true }[] = []) {
+  const sap = sapped ?? -1;
   if (sap !== roadSapped) {
     roadSapped = sap;
     if (sap >= 0) {
@@ -2978,7 +2986,7 @@ function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, du
     }
   }
   // An offspring's eye on him: the turn, then the gaze (run 4's sounds), the warning before it can take the shard's light.
-  const looks = [...(dusk?.it ? [dusk.it] : []), ...(dusk?.herd ?? []), ...(w.egg?.fight?.bodies ?? [])];
+  const looks = [...(dusk?.it ? [dusk.it] : []), ...(dusk?.herd ?? []), ...more];
   const stare = looks.some((b) => b.gaze) ? "gaze" : looks.some((b) => b.eye !== undefined) ? "turn" : "";
   if (stare !== roadStare) (roadStare = stare), stare && playFightSound(stare === "gaze" ? "gaze" : "eye-turn");
   const mine = snap?.players.find((p) => p.id === me);
@@ -3146,6 +3154,8 @@ function storyTickSound(s: GameSnapshot) {
   if (st.roadwalk?.trail) trailKeep(st.roadwalk.trail.found);
   // The open walk's rescue film, while the room waits for it.
   if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined), roadHerd(st.roadwalk, st.dusk);
+  // The town's places with the open road's offspring (server/herd.ts): the same cues.
+  if (st.pickers || st.beacon) herdCues((st.pickers ?? st.beacon)!.shard.sapped, st.dusk);
   // The easter egg's carved stone, once he has it: kept on this device (for now it unlocks nothing).
   if (st.roadwalk?.egg?.found && localStorage.getItem("lf-egg-stone") !== "1") localStorage.setItem("lf-egg-stone", "1");
   // The hub's first night: her hand, filmed, while the room waits for it.
@@ -3922,7 +3932,7 @@ function renderPad(s: GameSnapshot | null) {
     $("shard").classList.toggle("low", low);
     if (fill !== undefined) $("shard").style.setProperty("--fill", `${Math.round(fill * 100)}%`);
     // The open walk: an offspring drank it (R.herd), and it is greyed out for the rest of the stretch.
-    const empty = room?.story?.roadwalk?.shard.sapped !== undefined;
+    const empty = (room?.story?.roadwalk ?? room?.story?.pickers ?? room?.story?.beacon)?.shard.sapped !== undefined;
     $("shard").classList.toggle("empty", empty);
     // The easter egg: a stone's charge (frost or fire) gives the shard's icon that element's look, and five pips under it go
     // out one a use (Ladi, 30 Dec: the pips are the only sign of the uses left). No charge: the plain icon, no pips.
@@ -5525,7 +5535,7 @@ let shardNudge = 0;
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
   if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.roadwalk || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) return;
-  if (room.story?.roadwalk?.shard.sapped !== undefined) return;
+  if ((room.story?.roadwalk ?? room.story?.pickers ?? room.story?.beacon)?.shard.sapped !== undefined) return;
   link?.send({ t: "fight", shard: true });
 }
 $("shard").onclick = shardToggle;

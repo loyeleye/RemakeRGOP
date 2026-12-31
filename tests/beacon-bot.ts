@@ -208,9 +208,15 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
     if (opts.oldRoad || v.lost || v.end || v.rook.x > B.road.x1) return (coldOpen = false), a;
     if (v.warmth < 0.35) coldOpen = true;
     else if (v.warmth >= 0.7) coldOpen = false;
-    // A nightshade at him: the lantern open a moment snuffs it (Ladi's lantern rule: it is light).
-    const shade = v.shades.some((q) => q.on);
-    return coldOpen || shade ? { ...(a ?? {}), shard: true } : a;
+    // A nightshade at him: lit ground snuffs it the moment he steps onto it (the gameplay thread, 31 Dec), so he steps into the
+    // nearest woken light or lit post if one is close; the lantern only when he is caught between lights.
+    if (v.shades.some((q) => q.on) && !coldOpen) {
+      const me = v.rook, pools = [...v.lights.filter((l) => !l.flying).map((l) => ({ x: l.x, y: l.y, r: B.glow })), ...B.posts.flatMap(([x, y], i) => (v.posts[i] ? [{ x, y: B.road.mid, r: B.postGlow }] : []))];
+      const near = pools.map((p) => ({ p, d: Math.hypot(p.x - me.x, p.y - me.y) - p.r })).sort((x, y) => x.d - y.d)[0];
+      if (near && near.d <= 4) return { ...(a ?? {}), to: { x: Math.round(near.p.x), y: Math.round(near.p.y) }, shard: false };
+      return { ...(a ?? {}), shard: true };
+    }
+    return coldOpen ? { ...(a ?? {}), shard: true } : a;
   };
   const out = (v0: BeaconBotView): Act => {
     // A slower player: acts only every `lag` ticks, on the road (in the gathering the stand-in plays at its own pace).

@@ -12,15 +12,20 @@
 //
 // The lantern (Ladi, 31 Dec: "Real light, and always seen"): open, it is light. It warms him, wakes a sleeping light and lights
 // ground the pickers will step on; the staff no longer needs it. Nothing out here sees it at once, so the open road's meter
-// fills while it is open (engine/seen.ts). Full, something is seen coming, the pickers stop where they are, and it walks in
-// from the dark; if it reaches him the field starts again from the lamp [B].
+// fills while it is open (engine/seen.ts). Full, something is seen coming and the pickers stop where they are; then the open
+// road's offspring come, as the road has them (server/herd.ts; the gameplay thread, 31 Dec): one, and one more for every 3 s
+// the lantern stays open, up to five. One whose turn and gaze catch him with it open drinks its light (the road's hint); he is
+// not sent back by it. Then the cold does it: out of warmth while they are out, he is back at the lamp with the lantern given
+// back, the meter empty, and any light they ate asleep where it began.
 
 import { Board, pt, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { PICKERS, PICKER_FINDS, PICKER_LIGHTS, pickersOpen } from "../engine/pickers.js";
-import { Comer, SeenMeter } from "../engine/seen.js";
+import { SeenMeter } from "../engine/seen.js";
+import { ROADWALK } from "../engine/roadwalk.js";
+import { Herd } from "./herd.js";
 import { storyRoomBase } from "../engine/story-view.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
@@ -58,15 +63,16 @@ export interface PickersBotView {
   held: number | null;
   end: boolean;
   lost: boolean;
-  /** The road's meter (0 to 1); `coming`, it is full and something is on its way; `comer`, where it is once it is out. */
+  /** The road's meter (0 to 1); `coming`, it is full and something is on its way; `herd`, the offspring out; `sapped`, his light drunk. */
   seen: number;
   coming: boolean;
-  comer: XY | null;
+  herd: XY[];
+  sapped: boolean;
 }
 export type PickersAct = { to?: XY; pull?: number; lantern?: boolean; stop?: true } | null;
 
 export interface PickersView {
-  shard: { shown: boolean };
+  shard: { shown: boolean; /** The tick an offspring drank its light (server/herd.ts): shut, and greyed, until he is back. */ sapped?: number };
   warmth: number;
   hint?: number;
   lamp: { x: number; y: number; r: number };
@@ -101,9 +107,22 @@ export class PickersRoom {
   private lantern = false;
   /** The road's meter, and what comes when it is full (Ladi's lantern rule). */
   readonly seen = new SeenMeter();
-  private comer: Comer | null = null;
-  /** Times what came had him, this play (each starts the field again). */
-  caught = 0;
+  private readonly field: XY[] = [];
+  /** The full meter's offspring (server/herd.ts). */
+  readonly herd = new Herd({
+    me: () => this.rook().pos,
+    open: () => this.lantern,
+    food: () => this.live().filter((w) => !this.held(w.id)).map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y })),
+    eat: (id) => this.eatLight(id),
+    darkness: (p) => this.darkness(p),
+    field: () => this.field,
+    passable: (x, y) => x > P.quarter + 1 && x < W && y >= 0 && y < H && pickersOpen(x, y),
+    rand: () => this.rand(),
+  });
+  /** Times one drank his lantern's light, this play. */
+  sapped = 0;
+  /** Lights the offspring ate (they come back asleep when he is back at the lamp). */
+  private eatenLights = new Set<number>();
   private warmth = 1;
   private hintAt = -1;
   private sleeping = new Map<number, Pt>();
@@ -115,7 +134,6 @@ export class PickersRoom {
   private nextShade = 0;
   private snuffed: { tick: number; x: number; y: number } | null = null;
   private marked = -1;
-  private field: XY[] = [];
   private lit = new Uint8Array(W * H);
   private litTick = -1;
   pickers: XY[] = [];
@@ -179,7 +197,7 @@ export class PickersRoom {
     }
     if (!this.playing()) return;
     if (msg.t === "fight") {
-      if (msg.shard) this.lantern = !this.lantern;
+      if (msg.shard && this.herd.sapped < 0) this.lantern = !this.lantern;
       return;
     }
     if (msg.t !== "act") return;
@@ -218,7 +236,7 @@ export class PickersRoom {
       g.noBank.add(w.id);
       this.sleeping.set(w.id, w.pos);
     });
-    this.field = [];
+    this.field.length = 0;
     for (let y = 1; y < H - 1; y++) for (let x = P.lamp.at[0] + P.lamp.r + 2; x < W - 1; x++) if (pickersOpen(x, y)) this.field.push({ x, y });
     this.pickers = P.pickers.map(([x, y]) => ({ x, y }));
     this.mode = "wait";
@@ -232,7 +250,8 @@ export class PickersRoom {
     this.camp = null;
     this.lantern = false;
     this.seen.reset();
-    this.comer = null;
+    this.herd.reset();
+    this.eatenLights.clear();
     this.warmth = 1;
     this.hintAt = -1;
     this.lost = null;
@@ -265,25 +284,21 @@ export class PickersRoom {
     if (this.lost) {
       g.tick++;
       if (g.tick - this.lost.at >= secs(P.lost)) {
-        // What came had him: the field from the top, the lantern's meter empty again [B]. The play's counts carry on.
-        if (this.comer) {
-          const { caught, froze, sentBack, slept } = this, open = this.seen.openTicks, losses = [...this.losses], freezes = [...this.freezes];
-          this.start();
-          Object.assign(this, { caught, froze, sentBack, slept });
-          this.seen.openTicks = open;
-          this.losses.push(...losses);
-          this.freezes.push(...freezes);
-          return;
-        }
         this.lost = null;
         this.warmth = 1;
-        this.put(this.byThem());
+        // Out of warmth while the offspring are out (the gameplay thread, 31 Dec): back at the lamp, the lantern his again, the
+        // meter empty, and the lights they ate asleep where they began. Otherwise back on the lit ground where the pickers stand.
+        if (this.seen.fullAt >= 0) this.backToLamp();
+        else this.put(this.byThem());
       }
       return this.broadcast();
     }
     this.drive();
+    const before = { ...this.rook().pos };
     // The staff pulls and pushes without the lantern (Ladi's lantern rule, as on the open road).
     g.step();
+    // He can't walk through an offspring's body (as on the road).
+    if (this.herd.inBody(this.rook().pos)) (this.rook().pos = pt(before.x, before.y)), this.rook().action.kind === "walk" && (this.rook().action = { kind: "idle" });
     this.litTick = -1;
     this.wake();
     this.attend();
@@ -459,8 +474,9 @@ export class PickersRoom {
 
   private pickersStep() {
     const g = this.game, me = this.rook().pos, lead = this.pickers[0]!, R = P.people;
-    // Something is coming: they stop where they are [S], and don't follow him on.
-    if (this.seen.fullAt >= 0 && this.mode === "follow" && this.pickers.every((p) => this.litAt(p.x, p.y))) return;
+    // Something is seen coming: they stop where they are [S] for the tell, and don't follow him on. Once the offspring are out
+    // they follow again (else nothing but the cold would ever move them on); the danger to them is the lights being eaten.
+    if (this.seen.fullAt >= 0 && !this.seen.comes(g.tick) && this.mode === "follow" && this.pickers.every((p) => this.litAt(p.x, p.y))) return;
     if (this.mode === "back") {
       if (g.tick >= this.backAt) this.sendBack();
       return;
@@ -568,26 +584,62 @@ export class PickersRoom {
 
   /**
    * The lantern is always seen (Ladi's lantern rule). Out here nothing answers it at once, so the road's meter fills while it is
-   * open. Full: for a moment something is seen to be coming, then it walks in from the dark and comes for him. If it reaches
-   * him, black, and the field starts again [B].
+   * open. Full: for a moment something is seen to be coming, then the open road's offspring come (server/herd.ts).
    */
   private attend() {
-    const g = this.game, me = this.rook().pos;
+    const g = this.game;
     if (this.seen.step(g.tick, this.lantern)) this.mark("seen-full");
     if (!this.seen.comes(g.tick)) return;
-    if (!this.comer) {
-      this.comer = new Comer(pickersOpen, W, H);
-      this.comer.enterAt(me, (x, y) => this.inLight({ x, y }), () => this.rand());
-      this.mark("comer");
-    }
-    if (this.comer.step(me)) {
-      this.caught++;
-      this.lost = { at: g.tick };
-      this.losses.push(g.tick - this.t0);
+    this.mark("comer");
+    if (this.herd.step(g.tick)) {
+      this.sapped++;
       this.lantern = false;
-      this.rook().action = { kind: "idle" };
-      this.mark("caught");
+      this.mark("sapped");
     }
+  }
+
+  /** How far p is out of every light (tiles past the nearest pool's edge; below 0 inside one). */
+  private darkness(p: XY) {
+    const me = this.rook().pos;
+    const pools = [
+      { x: P.lamp.at[0], y: P.lamp.at[1], r: P.lamp.r },
+      { x: P.rack.at[0], y: P.rack.at[1], r: P.rack.r },
+      ...(this.camp ? [{ x: this.camp.x, y: this.camp.y, r: P.people.relight }] : []),
+      ...(this.lantern ? [{ x: me.x, y: me.y, r: P.lantern.pool }] : []),
+      ...this.live().map((w) => ({ x: w.pos.x, y: w.pos.y, r: P.light.r })),
+    ];
+    return Math.min(p.x - P.quarter, ...pools.map((q) => Math.hypot(p.x - q.x, p.y - q.y) - q.r));
+  }
+
+  /** One of them ate a woken light: gone until he is back at the lamp. */
+  private eatLight(id: number) {
+    const g = this.game, w = g.wisps[id]!, me = this.rook();
+    if (me.action.kind === "staff" && me.action.wisp === id) me.action = { kind: "idle" };
+    (w.target = null), (w.holder = null);
+    g.away.set(id, 1e9);
+    this.lone.delete(id);
+    this.eatenLights.add(id);
+    this.litTick = -1;
+    this.mark("ate");
+  }
+
+  /** Back at the lamp after the cold, with the offspring out: the lantern his again, the meter empty, the eaten lights asleep. */
+  private backToLamp() {
+    const g = this.game;
+    for (const id of this.eatenLights) {
+      const [x, y] = PICKER_LIGHTS[id]!, w = g.wisps[id]!;
+      w.pos = w.prev = pt(x, y);
+      (w.target = null), (w.holder = null);
+      g.away.set(id, 1e9);
+      this.sleeping.set(id, w.pos);
+    }
+    this.eatenLights.clear();
+    this.seen.reset();
+    this.herd.reset();
+    this.litTick = -1;
+    // Beside the lamp, on its near side.
+    this.put([P.lamp.at[0] - 2, P.lamp.at[1]]);
+    this.mark("lamp");
   }
 
   private wake() {
@@ -683,7 +735,7 @@ export class PickersRoom {
     if (!this.bot) return;
     const a = this.bot(this.botView(), this);
     if (!a) return;
-    if (a.lantern !== undefined) this.lantern = a.lantern;
+    if (a.lantern !== undefined && this.herd.sapped < 0) this.lantern = a.lantern;
     if (a.stop) return void this.game.command(ROOK_ID, { action: { kind: "idle" } });
     if (a.pull !== undefined) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull }, ...(this.rook().mode !== "pull" ? { toggleMode: true } : {}) });
     else if (a.to) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
@@ -709,7 +761,8 @@ export class PickersRoom {
       lost: !!this.lost,
       seen: this.seen.level,
       coming: this.seen.fullAt >= 0,
-      comer: this.comer ? { x: this.comer.x, y: this.comer.y } : null,
+      herd: this.herd.list.map((h) => ({ x: h.x, y: h.y })),
+      sapped: this.herd.sapped >= 0,
     };
   }
 
@@ -773,7 +826,7 @@ export class PickersRoom {
   private pickersView(): PickersView {
     const g = this.game, R = P.people;
     return {
-      shard: { shown: this.lantern },
+      shard: { shown: this.lantern, ...(this.herd.sapped >= 0 ? { sapped: this.herd.sapped } : {}) },
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.hintAt >= 0 ? { hint: this.hintAt } : {}),
       lamp: { x: P.lamp.at[0], y: P.lamp.at[1], r: P.lamp.r },
@@ -792,7 +845,7 @@ export class PickersRoom {
       ...(this.lost ? { lost: true as const } : {}),
       ...(this.end ? { end: { at: this.end.at, pay: P.pay, ...(this.end.done ? { done: true as const } : {}) } } : {}),
       attention: Math.round(this.seen.level * 100) / 100,
-      ...(this.seen.fullAt >= 0 ? { coming: { out: !!this.comer } } : {}),
+      ...(this.seen.fullAt >= 0 ? { coming: { out: this.herd.list.length > 0 } } : {}),
     };
   }
 
@@ -805,15 +858,14 @@ export class PickersRoom {
       warmth: Math.ceil(this.warmth * 3),
       of3: 3,
       dark: !this.warmAt(me),
-      // What comes, drawn as a nightshade on it for now (a stand-in look).
-      shades: [...up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })), ...(this.comer ? [{ id: 90, x: this.comer.x, y: this.comer.y, on: true }] : [])],
+      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
       near: Math.min(99, ...up.map((s) => Math.hypot(s.x - me.x, s.y - me.y))),
       ...(this.snuffed ? { snuffed: this.snuffed } : {}),
       ...(this.marked >= 0 ? { marked: this.marked } : {}),
       ...(this.lost ? { closing: this.lost.at } : {}),
       tries: this.losses.length,
     };
-    return { run: P.title, movement: 0, title: P.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.14, gone: [] }, pickers: this.pickersView() };
+    return { run: P.title, movement: 0, title: P.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.14, gone: [], herdOf: ROADWALK.herd.most, herd: this.herd.view(0) }, pickers: this.pickersView() };
   }
 
   view(): RoomView {

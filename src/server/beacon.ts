@@ -13,15 +13,23 @@
 //
 // The lantern (Ladi, 31 Dec: "Real light, and always seen"): open, it warms him, wakes a light and snuffs nightshades, and the
 // staff never needs it. In the gathering a hungry one its beam falls on comes at once. On the road nothing sees it at once, so the
-// open road's meter fills while it is open (engine/seen.ts); full, something is seen coming, then it walks in from the dark, and
-// if it reaches him he is back at the last lit post. The road is his trade now: in each dark gap one woken light is a stepping
-// stone on the road and the other goes into the post.
+// open road's meter fills while it is open (engine/seen.ts); full, something is seen coming, then the open road's offspring come
+// as the road has them (server/herd.ts; the gameplay thread, 31 Dec): one, one more for every 3 s the lantern stays open, up to
+// five, and one whose turn and gaze catch him with it open drinks its light (the road's hint). He is not sent back by that; the
+// cold does the rest, and out of warmth he is back at the last lit post with his light given back and the meter empty. The road
+// is his trade now: in each dark gap one woken light is a stepping stone on the road and the other goes into the post.
+//
+// The road's nightshades keep off lit ground (the gameplay thread, 31 Dec, the canon: light snuffs them): none follows him onto
+// ground a woken light or a lit post lights, and one on him is gone the moment he steps onto it. His lantern is for a shade only
+// when he is caught between lights.
 
 import { Board, Mover, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { MEAL, mealLeft } from "../engine/meal.js";
 import { BEACON, CITY_EDGE, CITY_LAMPS, GATHER_LIGHTS, ROAD_LIGHTS, inGathering } from "../engine/beacon.js";
-import { Comer, SeenMeter } from "../engine/seen.js";
+import { SeenMeter } from "../engine/seen.js";
+import { ROADWALK } from "../engine/roadwalk.js";
+import { Herd } from "./herd.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -73,12 +81,13 @@ interface Shade {
 
 export interface BeaconBotView {
   tick: number;
-  /** The road's meter (0 to 1), whether something is coming for the lantern, and where it is once out. */
+  /** The road's meter (0 to 1), whether something is coming for the lantern, the offspring out, and whether his light is drunk. */
   seen: number;
   /** The road's nightshades up now: where, and whether one is on him. */
   shades: { x: number; y: number; on: boolean }[];
   coming: boolean;
-  comer: XY | null;
+  herd: XY[];
+  sapped: boolean;
   rook: XY;
   face: XY;
   shard: boolean;
@@ -113,7 +122,20 @@ export class BeaconRoom {
   private shard = false;
   /** The road's meter, and what comes when it is full (Ladi's lantern rule). */
   readonly seen = new SeenMeter();
-  private comer: Comer | null = null;
+  /** The full meter's offspring (server/herd.ts), and how often one drank his light. */
+  readonly herd = new Herd({
+    me: () => this.rook().pos,
+    open: () => this.shard,
+    food: () => this.live().filter((w) => !this.held(w.id) && !this.flights.has(w.id) && !inGathering(w.pos)).map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y })),
+    eat: (id) => this.eatLight(id),
+    darkness: (p) => this.darkness(p),
+    field: () => this.field,
+    passable: (x, y) => x >= 0 && y >= 0 && x < B.w && y < B.h && !inGathering({ x, y }) && this.game.board.passable(pt(x, y), Mover.Walker),
+    rand: () => this.rand(),
+  });
+  sapped = 0;
+  /** Road lights the offspring ate, and where each was first asleep (they come back asleep there after the cold). */
+  private eatenLights = new Set<number>();
   /** The longest stretch, in ticks, he has spent on the road out of every light (the lantern's included), and the one he is in. */
   darkMost = 0;
   private darkNow = 0;
@@ -186,7 +208,7 @@ export class BeaconRoom {
       return;
     }
     if (msg.t === "fight") {
-      if (msg.shard && this.playing()) this.shard = !this.shard;
+      if (msg.shard && this.playing() && this.herd.sapped < 0) this.shard = !this.shard;
       return;
     }
     if (msg.t !== "act" || !this.playing()) return;
@@ -242,6 +264,10 @@ export class BeaconRoom {
     this.eats = 0;
     this.end = null;
     this.hintAt = -1;
+    this.seen.reset();
+    this.herd.reset();
+    this.eatenLights.clear();
+    this.sapped = 0;
     for (const k of Object.keys(this.times)) delete this.times[k];
     this.leftover.clear();
     this.hungry = Array.from({ length: B.hungry.count }, (_, i) => ({ slot: i, x: 0, y: 0, face: 0, angle: (i * 2 * Math.PI) / B.hungry.count + Math.PI / 4, speed: B.hungry.pace, state: "ring" as const, food: -1, until: -1, eye: -1, meals: 0, flareAte: -1 }));
@@ -254,9 +280,9 @@ export class BeaconRoom {
   private again() {
     const g = this.game, ring = this.ringR();
     this.shard = false;
-    // After what came has had him, the meter is empty again [B].
-    if (this.comer || this.lost?.why === "seen") this.seen.reset();
-    this.comer = null;
+    // Out of warmth with the offspring out (the gameplay thread, 31 Dec): his light his again, the meter empty, and the road
+    // lights they ate asleep where they began.
+    if (this.seen.fullAt >= 0) this.herdGone();
     this.darkNow = 0;
     this.warmth = 1;
     this.flights.clear();
@@ -365,7 +391,7 @@ export class BeaconRoom {
     if (!this.bot) return;
     const a = this.bot(this.botView());
     if (!a) return;
-    if (a.shard !== undefined) this.shard = a.shard;
+    if (a.shard !== undefined && this.herd.sapped < 0) this.shard = a.shard;
     if (a.push !== undefined) this.push(a.push);
     else if (a.pull !== undefined && !this.eaten(a.pull)) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: a.pull }, ...(this.rook().mode !== "pull" ? { toggleMode: true } : {}) });
     else if (a.to) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(Math.round(a.to.x), Math.round(a.to.y)) } });
@@ -399,7 +425,8 @@ export class BeaconRoom {
       seen: this.seen.level,
       shades: this.shades.filter((q) => q.gone < 0).map((q) => ({ x: q.x, y: q.y, on: q.on })),
       coming: this.seen.fullAt >= 0,
-      comer: this.comer ? { x: this.comer.x, y: this.comer.y } : null,
+      herd: this.herd.list.map((h) => ({ x: h.x, y: h.y })),
+      sapped: this.herd.sapped >= 0,
     };
   }
 
@@ -764,14 +791,24 @@ export class BeaconRoom {
     this.shades.push({ id: this.nextShade++, ...this.placeShade(), next: this.game.tick + still, on: false, grip: 0, gone: -1 });
   }
 
+  /** Lit by something that stays: a woken light, a lit post, the beacon's glow, the city's edge (not his lantern). */
+  private stillLit(p: XY) {
+    if (this.world().some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= q.r)) return true;
+    return this.live().some((w) => {
+      const q = this.at(w.id);
+      return Math.hypot(q.x - p.x, q.y - p.y) <= B.glow;
+    });
+  }
+
   private hunt() {
-    const g = this.game, S = B.shades, me = this.rook(), lit = this.inLight(me.pos);
+    const g = this.game, S = B.shades, me = this.rook(), lit = this.inLight(me.pos), still = this.stillLit(me.pos);
     for (const s of this.shades) {
       if (s.gone >= 0) {
         if (g.tick >= s.gone) Object.assign(s, this.placeShade(), { gone: -1, on: false, next: g.tick + 1 });
         continue;
       }
-      if (this.inLight(s, -0.5) || this.inGlow(s)) {
+      // Light snuffs them (the gameplay thread, 31 Dec): one on him is gone the moment he steps onto lit ground.
+      if (this.inLight(s, -0.5) || this.inGlow(s) || (s.on && still)) {
         this.snuffed = { tick: g.tick, x: s.x, y: s.y };
         (s.gone = g.tick + secs(S.back)), (s.on = false);
         continue;
@@ -820,13 +857,53 @@ export class BeaconRoom {
     } else this.darkNow = 0;
     if (this.seen.step(g.tick, this.shard, inGathering(me))) this.mark("seen-full");
     if (!this.seen.comes(g.tick)) return;
-    if (!this.comer) {
-      const b = this.game.board;
-      this.comer = new Comer((x, y) => b.passable(pt(x, y), Mover.Walker), B.w, B.h);
-      this.comer.enterAt(me, (x, y) => this.inLight({ x, y }), () => this.rand());
-      this.mark("comer");
+    // Sapped and in the gathering, where the cold can't reach him: his light comes back as he steps onto its ground, and they are
+    // gone (else nothing there could end it). [D, mine]
+    if (inGathering(me)) return void (this.herd.sapped >= 0 && (this.herdGone(), this.mark("gathering-back")));
+    this.mark("comer");
+    if (this.herd.step(g.tick)) {
+      this.sapped++;
+      this.shard = false;
+      this.mark("sapped");
     }
-    if (this.comer.step(me)) this.lose("seen");
+  }
+
+  /** How far p is out of every light (tiles past the nearest pool's edge; below 0 inside one). */
+  private darkness(p: XY) {
+    const me = this.rook().pos;
+    let d = Math.min(...this.world().map((q) => Math.hypot(p.x - q.x, p.y - q.y) - q.r));
+    if (this.shard) d = Math.min(d, Math.hypot(p.x - me.x, p.y - me.y) - B.shard.pool);
+    for (const w of this.live()) {
+      const q = this.at(w.id);
+      d = Math.min(d, Math.hypot(q.x - p.x, q.y - p.y) - B.glow);
+    }
+    return d;
+  }
+
+  /** One of them ate a road light: gone until the cold sends him back. */
+  private eatLight(id: number) {
+    const g = this.game, w = g.wisps[id]!, me = this.rook();
+    if (me.action.kind === "staff" && me.action.wisp === id) me.action = { kind: "idle" };
+    (w.target = null), (w.holder = null);
+    g.away.set(id, 1e9);
+    this.flights.delete(id);
+    this.eatenLights.add(id);
+    this.mark("ate");
+  }
+
+  /** The offspring gone: his light his again, the meter empty, and the road lights they ate asleep where they began. */
+  private herdGone() {
+    const g = this.game;
+    for (const id of this.eatenLights) {
+      const [x, y] = [...ROAD_LIGHTS, ...GATHER_LIGHTS][id]!, w = g.wisps[id]!;
+      w.pos = w.prev = pt(x, y);
+      (w.target = null), (w.holder = null);
+      g.away.set(id, 1e9);
+      this.sleeping.set(id, w.pos);
+    }
+    this.eatenLights.clear();
+    this.seen.reset();
+    this.herd.reset();
   }
 
   private chill() {
@@ -858,10 +935,10 @@ export class BeaconRoom {
   private beaconView(): BeaconView {
     const g = this.game, H = B.hungry;
     return {
-      shard: { shown: this.shard },
+      shard: { shown: this.shard, ...(this.herd.sapped >= 0 ? { sapped: this.herd.sapped } : {}) },
       warmth: Math.round(this.warmth * 100) / 100,
       ...(!inGathering(this.rook().pos) || this.seen.level > 0 ? { attention: Math.round(this.seen.level * 100) / 100 } : {}),
-      ...(this.seen.fullAt >= 0 ? { coming: { out: !!this.comer } } : {}),
+      ...(this.seen.fullAt >= 0 ? { coming: { out: this.herd.list.length > 0 } } : {}),
       fire: { glow: Math.round(this.glow * 10) / 10, level: this.level(), of: B.fire.most, steady: B.fire.steady, high: B.fire.high, ...(g.tick < this.flareUntil ? { flare: true as const } : {}) },
       ring: { x: B.post[0], y: B.post[1], r: Math.round(this.ringR() * 10) / 10, ...(this.ringGlow < this.glow ? { next: Math.round(this.ringR(this.glow) * 10) / 10 } : {}) },
       post: { x: B.post[0], y: B.post[1] },
@@ -885,8 +962,7 @@ export class BeaconRoom {
       warmth: Math.ceil(this.warmth * 3),
       of3: 3,
       dark: !this.inLight(me) && !this.inGlow(me),
-      // What comes, drawn as a nightshade on him for now (a stand-in look).
-      shades: [...up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })), ...(this.comer ? [{ id: 90, x: this.comer.x, y: this.comer.y, on: true }] : [])],
+      shades: up.map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
       near: Math.min(99, ...up.map((s) => Math.hypot(s.x - me.x, s.y - me.y))),
       ...(this.snuffed ? { snuffed: this.snuffed } : {}),
       ...(this.marked >= 0 ? { marked: this.marked } : {}),
@@ -902,7 +978,8 @@ export class BeaconRoom {
       // The full ones, asleep at the post's foot (crouched, as one eating); awake when the fire is out.
       ...B.full.map(([x, y], i) => ({ slot: H.count + i, x, y, face: Math.atan2(B.post[1] - y, B.post[0] - x) + Math.PI, size: H.size + 1, ...(this.fullAwake ? {} : { eating: true as const }) })),
     ];
-    return { pools: this.pools(), sky: 0.16, herdOf: H.count + B.full.length, herd: bodies };
+    // The full meter's offspring after the gathering's own bodies.
+    return { pools: this.pools(), sky: 0.16, herdOf: H.count + B.full.length + ROADWALK.herd.most, herd: [...bodies, ...this.herd.view(H.count + B.full.length)] };
   }
 
   storyView(): StoryView {
