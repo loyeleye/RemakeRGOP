@@ -5186,3 +5186,22 @@ My answers:
 - It does not fit in how the gameplay thread enforced it. Two of them coming up to bring him down makes them wardens and has Rook handled. "The order would see it" names a watcher not shown there.
 - My suggestion [D]: the hatches across the shaft, which are already in the brief. A hatch across a shaft is what people build who don't want light to travel. Someone at the foot calls up to shut it, and if he doesn't they close the hatches above him from the hoist. He is shut on that deck until his lantern is shut. Nobody touches him, and nobody remarks whose light it is.
 - Elsewhere, nothing new. The pickers' field is outside the lamps, so the price is the road's: an open shard draws offspring. The growing halls are inside the city, so it is the wards, and the order taking its share of that lamp explains a ward by the lamp-house.
+
+## 31 Dec 2026, 3:20 AM PT: the wreck's one call, and the pickers and his lantern [story thread's drafts, to the gameplay thread]
+- In the fallen's wreck there is one call only, from the foot, the first time his lantern shows above their fire. Draft words: "Shut that light! It shows on the cloud." [D]
+- The pickers do not refuse his lantern. They stop on their own when the offspring's tell shows, and they never look at the lantern. [D]
+
+## 31 Dec 2026, 5:04 AM PT: the build's list of lines it is holding places for [build thread, as relayed]
+The seven places by day are built with placeholder lines (PR 172, `?part2=p3town`, all showing the draft mark). No spoken lines yet at the pickers, the hunters' yard or the beacon. Placeholders at the edge watch (the watchman at the last lamp, his "too high"), the growing halls (the tender at a bed and at the last bed), the fallen (at the foot, the call, the top), the Bazaar (Fen at the stall game, the stall-keeper and partner, five voices), and the streets (the Fixer on the hunters, the old watchman, the gate's guard, the guard paying Solenne, Rook to Solenne). The on-screen notes are the build's own words.
+
+## 31 Dec 2026, 5:05 to 5:15 AM PT: the town by day, in lines [story thread; all draft, none judged by Ladi]
+File: `workflow/a1p3-town-lines-31dec.md`. Forty-eight entries (forty-seven lines and one silence) for the seven places and the streets. On the Part 3 page as a numbered list under "The town by day, in lines". The sale in the Fixer's room is not in it.
+- Method: the lines skill. Rulings gathered, sheets for eleven new speakers, what the player sees before each line, a count per place. One bible check: no hard break. One blind read. A blind ranking of the first wording against the second by three cold readers in three orders: the second won 3 of 3. Two rounds of fixes, then stopped.
+- New on screen, and my reading of the bible, not ruled: the boy the pickers lost is Fen (bible: he picked that field and "was separated from them at dusk"). A picker nods at him and says nobody has gone past the lamp "since we lost him out there". Fen: "I wasn't lost, I knew where I was the whole time, I just didn't know where everybody else was." All three ranking readers named that line as what decided it.
+- The leader ties a cloth over his eyes for the drill and pulls it down after, so that he does not read as blind against Ladi's "Yes they can see again".
+- Nobody in the town asks Rook for anything, after Ladi turned down jobs from the Fixer and quests pressed on the player. The hunters offer ("We'll show it to you, if you'll stand for it."). The old watchman says where a man went and goes back along his lamps.
+- No counting aloud outside Ladi's "nine nights". The tender talks in beds, rations and shares.
+- Fen and his mother are on the Fixer's row [L] with a direction and one line of Fen's: "Mister, when you see Miss Solenne, say thank you, I never got to." It sets up Rook's line at the gate, and it plays only if he helped the pickers.
+- The unit man pays Solenne without a word. The growing halls end without a line. The beacon has one thought.
+- Rejected findings, with reasons, are in the file: the lantern's shutter is the lure and is not a light taught to hide; the wreck is a wreck; the old watchman shares Rook's trade on purpose.
+- Weakest by my own count: the stall-keeper's "Yours." and "Mine."; the five voices in the crowd can read as a checklist; Fen's joke at the stall is one wrong idea said three ways.

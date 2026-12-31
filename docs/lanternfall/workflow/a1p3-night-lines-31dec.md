@@ -51,6 +51,7 @@ The street empties. She comes down it to him.
 10. Solenne: "I came back for my light. You were next to it." [Bible]
 She shuts his lantern with one finger, leaves it on his hip, and goes on up the street. [Ladi, 31 Dec 12:18 AM, card: "Shuts his lantern, one finger"]
 - **Settled [Ladi, 31 Dec 12:16 AM, card: "She picks her own spot"].** The card's text: "Solenne chooses her own place, near the lift and away from Rook's doorway, and Rook lures to her. It undoes part of your 2 Dec pick, and the built fight changes." It followed Ladi's question on my line for Rook, "Rook gives Solenne orders? How does that make sense?" That line is cut.
+- **Refined [Ladi, 31 Dec 1:12 AM, in the build thread, as relayed]: "She offers, he takes it".** She marks two or three places she is willing to hold from, and the player picks which one Rook leads it to. The places are hers, and which one is used is his. How she marks them is not settled, so the direction above still shows one place.
 - **Rules from Ladi, 31 Dec 12:18 AM.** "It's too early in the story for Rook to be giving Solenne orders or for him to say or do something to influence her decisions. She wouldn't need to follow him around either. If she's worried about her light, she will just take it." So she leaves the light with him because she is not worried about it [my reading], and she shuts it because it is hers to shut.
 
 **Third fight: the door-lights.** Two offspring loose in the streets. One finishes a door's lamp and, with lit doors to either side of it, goes straight on.
