@@ -28,10 +28,10 @@ beats=[
  "past the hatch, a dark passage cut in two by a well. Across it, a fixed lamp, a barred door and the lift's column going up behind. The strong room is beside it.",
  "He can't cross. The guard there wears the main unit's colours, answers no shutter and never leaves his post. Nobody in the house has a key. The stair to the roof is the only way left that goes up.",
  "where the lift's foot is, and that the house doesn't own it."),
-("7","The roof",G+L,
- "the roof room, with the beacon's iron frame and the beacon's glass, and the same two marks. Beyond it the lift's column, the brightest thing in sight. The house's glow lying low over the streets. Far off, the beacon he built up in the town.",
- "Nothing. He looks.",
- "this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one."),
+("7","The roof",L+G+D,
+ "the roof room. In the beacon's iron frame hangs a great lens, with the beacon's glass beside it and the same two marks. The hall's light comes up to it through the shutters and it throws one glow down over the streets. Beyond it the lift's column, the brightest thing in sight. Far off, the beacon he built up in the town.",
+ "He looks it over as he would any lamp. It burns nothing and holds no light of its own. It has one shutter, which works like a lamp's. He finds the lever and leaves it open.",
+ "this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one. And he now knows the one thing in the house that a lamplighter could put out."),
 ("8","The bell",L+G,
  "the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the small lights go out row by row and the doors shut.",
  "He watches it from the one place in the house where all of it can be seen.",
@@ -40,7 +40,7 @@ beats=[
  "three grown people of the top ranks at the frame. They serve the roof room and don't go below on a bell.",
  "They find him and are not alarmed. He is the lowest in the house and has no glow to spoil anything. One of them answers what he asks: when one gets inside the wall it comes here first, and the streets have that long to go dark. They chose to stay.",
  "it is known and chosen by a few, it has kept the streets, and none of them has a better way. Neither has he."),
-("10","Back in his place",D,
+("10","Back in his place",L+D,
  "the stair down with every lamp still out, and then the hall after the drill.",
  "On the stair he meets Maren coming up from the cellar. She has walked down to the same shutters twice this evening, so she knows someone was about. She sees where he has been and lets him pass without a word. In the hall the child is pleased with the drill and the man says the wall held again. Rook tells one person, the newest, in one sentence. They don't answer.",
  "nothing new. This is the beat where he carries it."),
@@ -62,7 +62,7 @@ lines=[("The unit man, at the glass","The glass shows nothing off you, so you ca
 lh=''.join(f'<li><span class="muted">{html.escape(a)}:</span> "{html.escape(b)}"</li>' for a,b in lines)
 sec=f'''<!--HOUSE-->
 <section class="opt" id="housebeats" style="--c:#ffe9a8" aria-labelledby="housebeats-h">
-  <div class="opt-head"><span class="num">House</span><h2 id="housebeats-h">The ranking house, beat by beat</h2><span class="tag pick">For Ladi's feedback · 30 Dec</span></div>
+  <div class="opt-head"><span class="num">House</span><h2 id="housebeats-h">The ranking house, beat by beat</h2><span class="tag pick">Main points settled by Ladi · 30 Dec</span></div>
   <div class="col">
     <p>This is the house written out in the order the player meets it. It follows the mix Ladi picked: he figures the building out by following its light, his first minutes are a job carrying the measuring glass, and one drill bell rings while he is on the roof. The rooms are drawn on the gameplay thread's <a href="https://claude.ai/artifact/2Jn2tRD75ecsmLieETTBzx">board</a>.</p>
   </div>
@@ -74,13 +74,14 @@ sec=f'''<!--HOUSE-->
       <li>They are insurance for when an offspring gets into the city. Anyone much brighter is sent up the lift, which is rare.</li>
       <li>The lift is the most notable light in the city. The hall is "the beacon that offspring will flock to first".</li>
       <li>The few who know are top ranks who serve in the roof room, calm and convinced.</li>
-      <li>The child at the head raises the alarm in the night, believing she is saving the city.</li>
-      <li>If Rook empties the hall, the offspring go to the streets.</li>
+      <li>The child at the head raises the alarm in the night, believing she is saving the city. She rings it on seeing two gaps in the rows.</li>
+      <li>Maren, a keeper, meets him on the stair after the drill and silently lets him pass.</li>
+      <li>A lens in the roof room gathers the light of the ranked and throws it over the streets. It takes nothing from them. Rook can shut that one light off, and that sends the offspring into the streets.</li>
     </ul></div>
     <div class="box"><h3>The three people he meets</h3><ul>
       <li><b>The child at the head.</b> Kind to him, certain, and never wrong by her own lights. She is not written like Lumi: Lumi says what she sees, and this one says what she was taught.</li>
       <li><b>The man by the door.</b> What becomes of someone never bright enough. He stays, and is proud of it. He is taken last and is the hardest to move.</li>
-      <li><b>The newest.</b> Kept hooded by family and found anyway. The one person who wants to be somewhere else. They show that hiding failed, which keeps the better way out of Arc 1.</li>
+      <li><b>The newest.</b> Kept hooded by family and found anyway. They take the house's side and think their mother was wrong to hide them, which keeps the better way out of Arc 1. Still the one person who wants to be somewhere else.</li>
     </ul></div>
     <div class="box"><h3>Against Ladi's tests for a part</h3><ul>
       <li><b>The main plot:</b> he finds the lift's foot, learns that no rank or deal will get him to it, and is beside the strong room when the order is stolen.</li>
@@ -91,9 +92,9 @@ sec=f'''<!--HOUSE-->
   </div>
   <div class="place" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr))">{cards}</div>
   <div class="reasons">
-    <div class="reason"><b>How it hands to the night</b><span>First the hall: the ranked stand and shine because the drill says so, and they won't move on the word of the lowest in the house. The offspring take the brightest first, so the child at the head is first. Then the street, where he leads out the ones who will come. Last the streets, which burn because the hall has gone dark. Solenne's light brought them in, and the districts he helped are seen to hold. The beacon ends it. Then the order.</span></div>
+    <div class="reason"><b>How it hands to the night</b><span>First the hall: the ranked stand and shine because the drill says so, and they won't move on the word of the lowest in the house. The offspring take the brightest first, so the child at the head is first. Then the street, where he leads out the ones who will come. Between them he goes back up and shuts the lens, which is one act and his own. Last the streets, which burn because the house's light is shut. Solenne's light brought them in, and the districts he helped are seen to hold. The beacon ends it. Then the order.</span></div>
     <div class="reason"><b>First words, to hear the voices</b><span>All draft, and not yet through the line check.</span><ul style="margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:.94rem">{lh}</ul></div>
-    <div class="reason"><b>Still open</b><span>Whether one object in the roof room gathers the hall's light. My answer is a lens that gathers and never one that feeds. Why the house uses people and not a fire. Why offspring go to the hall before the lift: the gameplay thread's reading is that the lift's light points up and falls on no ground. Nobody in the house has a name yet.</span></div>
+    <div class="reason"><b>Still open</b><span>Where in the three fights he shuts the lens, and what the three who serve the roof room do when he comes for the lever. Why the house uses people and not a fire. Why offspring go to the hall before the lift: the gameplay thread's reading is that the lift's light points up and falls on no ground. Nobody in the house has a name yet.</span></div>
   </div>
 </section>
 <!--/HOUSE-->

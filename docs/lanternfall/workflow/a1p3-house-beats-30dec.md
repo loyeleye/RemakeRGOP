@@ -34,7 +34,7 @@ Each beat says what the player sees first.
 - **You see:** the two people nearest his place.
 - **Who:** the grown man, who has stood near the bottom for eleven years. In his time every bell has been a drill and two people have gone up the lift. And the newest, whose hood is still on its peg. Years under it left them poor at shining. They think their mother was wrong to hide them.
 - **He learns:** the lift goes by brightness. The deal that got him through the gate is worth nothing in here, so he will have to find the lift's foot himself.
-- [L] who the two are. [D] eleven years, two gone up, and that the hidden one takes the house's side.
+- [L] who the two are. [L, 30 Dec 4:12 PM, "Hidden one: sure"] the hidden one takes the house's side and thinks their mother was wrong to hide them. [D] eleven years and two gone up.
 
 ### 4. Behind the wall
 - **You see:** the keepers' ring, kept dark. From this side the hall's wall is full of shutters, and the hall's light pours out through them.
@@ -56,9 +56,10 @@ Each beat says what the player sees first.
 - Room check, 30 Dec 3:56 PM [G]: every player sees it from here, so this beat now comes after the shutter and the hatch.
 
 ### 7. The roof
-- **You see:** the roof room. It has the beacon's iron frame and the beacon's glass, with the same two marks. Beyond it, the city: the lift's column, the brightest thing in sight, going up into the cloud. The house's own glow lying low over the streets. The streets' small lights. Far off, the beacon he built up in the town.
-- **He learns:** this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one.
-- [G] the roof room. [L] the lift outshines the hall. [D] the view. Whether the frame is the thing that gathers the hall's light is with Ladi now.
+- **You see:** the roof room. In the beacon's iron frame hangs a great lens, with the beacon's glass beside it and the same two marks. The hall's light comes up to it through the shutters and it throws one glow down over the streets. Beyond it, the city: the lift's column, the brightest thing in sight, going up into the cloud. The house's glow lying low over the streets. The streets' small lights. Far off, the beacon he built up in the town.
+- **What happens:** he looks it over as he would any lamp. It burns nothing and holds no light of its own. It has one shutter, which works like a lamp's. He finds the lever and leaves it open.
+- **He learns:** this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one. And he now knows the one thing in the house that a lamplighter could put out.
+- [L, 30 Dec 4:12 PM, "Roof scene: sure"] a lens gathers the light of the ranked and throws it over the streets, taking nothing from them, and Rook can shut that one light off, which sends the offspring into the streets. [G] the roof room. [L] the lift outshines the hall. [D] the view, the lever, and that he leaves it open here.
 
 ### 8. The bell
 - **You see:** the drill, from above. Every shutter opens under his feet and the glow swells. The keepers put out their lamps and go below, and the cellar is barred from inside. Out in the streets the small lights go out row by row and the doors shut.
@@ -75,19 +76,21 @@ Each beat says what the player sees first.
 - **You see:** the hall after the drill. The child at the head is pleased with it. The man by the door says the wall held again.
 - **What happens:** on the stair down, with every lamp still out from the drill, he meets Maren coming up from the cellar. She has walked down to the same shutters twice this evening, so she knows someone was about. She sees where he has been and lets him pass without a word. The catch rule allows it [G]: a keeper catches him only where the keeper's lamp falls. In the hall Rook says nothing to the child or the man. He tells one person, the newest, in one sentence. They don't answer.
 - **He learns:** nothing new. This is the beat where he carries it.
-- [D] all of it. Maren has no lines in Arc 1 [Bible], and with the cage gone she had nothing to do. This gives her something to have seen.
+- [L, 30 Dec 4:12 PM, "Maren: sure"] Maren, a keeper, meets him on the stair after the drill and silently lets him pass. [D] the rest, and that he tells the newest. Maren has no lines in Arc 1 [Bible].
 
 ### 11. The waking
 - **You see:** the hall asleep. Two hands at the pegs.
 - **What happens:** he takes his lantern down, so he has the shard again and the night's rules start here [G], and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she pulls the rope of the great bell, which hangs at the head of the hall [G]. It is the same bell for a drill and for the real thing, so nobody inside can tell which it is, and the house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room, and her light goes up. It is far brighter than the house or the beacon. Out in the wreck lands the gathering turns toward the city.
 - **What it sets up:** the house is shining at full strength, with every shutter open and every street dark, when they arrive. The bell the child rang by mistake is true within minutes.
-- [L] the child raises the alarm, and her light is the cause. [D] the gaps, the bell, and where Solenne is.
+- [L] the child raises the alarm, and her light is the cause. [L, 30 Dec 4:12 PM, "Child: sure"] she rings it after seeing two gaps in the rows, left by Rook's lantern and the newest one's hood. [G] the great bell and its rope. [D] where Solenne is.
 
 ## How it hands to the night
 - The three fights stand [L, 2 Dec]. They need reworking for the hall and for a night that reaches the town.
 - First, the hall. The ranked stand and shine because the drill says so. He is the lowest, so they won't move on his word. The offspring take the brightest first, so the child at the head is first.
 - Then the street. He leads out the ones who will come.
-- Last, the streets. With the hall dark the offspring go to the streets, and that is his doing [L, "Sure"]. Solenne's light brought them in, and the districts he helped are seen to hold.
+- Between them, the lens. He goes back up and shuts it, which is one act and his own [L, "Roof scene: sure"]. The house goes dark over the city.
+- Last, the streets. With the house's light shut the offspring go to the streets, and that is his doing [L]. Solenne's light brought them in, and the districts he helped are seen to hold.
+- Not drafted yet [D]: where in the three fights the shutting falls, and what the three who serve the roof room do when he comes for the lever. Nobody in the house is a villain, so they should not fight him.
 - The beacon ends it. Then the order.
 
 ## The three people, and what each is for [L that he meets them; D the rest]
@@ -115,7 +118,9 @@ A handful, to hear the voices. None is approved.
 - **Builds the lowgrounds:** how a city lives with offspring, from the inside.
 
 ## Open
-- Whether one object in the roof room gathers the hall's light. Asked 3:51 PM. My answer: a lens that gathers, never one that feeds. The gameplay thread agrees and adds the play reason: an object that holds or feeds on light would become what the offspring come for, and the first fight needs them to come for the rows, brightest first. So the lens holds no light of its own. I told Ladi the offspring would go to the lens first; that needs correcting when Ladi answers.
+- Settled 4:12 PM: the lens [L]. It gathers and never feeds. It holds no light of its own, so the offspring follow its glow to the house and come for the rows, brightest first [G].
+- Settled 4:12 PM [L]: the hidden one takes the house's side, Maren lets him pass on the stair, and the child rings the bell on seeing two gaps in the rows. Ladi's yes was to the coordinator's one-line wording of each.
+- Where in the three fights he shuts the lens, and what the three who serve the roof room do then.
 - Why people and not a fire.
 - Why offspring go to the hall before the lift. The gameplay thread's reading, for Ladi: the lift's light points up and falls on no ground, and the hall's glow is thrown onto the streets.
 - Names. Nobody in the house is named yet.
