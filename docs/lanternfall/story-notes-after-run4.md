@@ -4964,3 +4964,16 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   2. "At the Bazaar, at the stall games with the other street children. He explains the rules to Rook, sincerely and wrongly. It is the light scene of the town."
   3. "On the Fixer's row, before the gate, with his mother, and only if the player helped his quarter. He is the last friendly face before Rook is sold."
 - Passed to the gameplay thread with Ladi's message attached. No lines are written for any of them yet.
+
+## 30 Dec 2026, 7:06 to 7:20 PM PT: one long street; no catch without warning; the street fights brief checked
+- **Two rulings relayed by the gameplay thread. I have not seen either message myself.**
+  - 7:10 PM, its card: Ladi picked "One long street, whole crossing". The card's text beside it: the route is squeezed to about 150 tiles, lift at one end and outer lamps at the other, every quarter on the way is fought over, and the Fixer's row is as strong as the town he helped.
+  - 7:06 PM, in the project chat, from playing the road, as quoted to me: "The offspring should never allowed to instantly consume your shard without warning unless there's some plot-specific reason behind it." The gameplay thread applies it to every offspring on the night: a catch only after a turn and a held gaze.
+- **The brief** for the second and third fights is at `/mnt/project-files/gameplay/part3/streets-night-build-brief.md`, held, not sent to the build. The crossing meets five quarters from the house: the edge watch, the hunters' yard, the Bazaar's street, the lamp line, the Fixer's row [G].
+- **My check [D]:**
+  1. Fen on the night. The brief had him and his mother at a lit door on the Fixer's row during the last fight. That breaks the guard that he is never the stake, since the fight can darken a door, and Arc 2 needs him alive at the drain. Mend: no door is marked as his during the fight. He is seen on the row before the gate [L] and in the morning. Ladi's yes was for the day, so the night is draft.
+  2. Nobody stands at a door on the night. On the bell the whole city hides. A burning door-light is the sign that people are behind that door.
+  3. Who takes people in before the street fight. With the house in the north-east, the pickers, the growing halls and the fallen are across the city. The two places beside the house can: the hunters' yard and the edge watch. The far places pay on the Fixer's row. For the fallen, the morning: they take in the people he brought out, who have no homes to go to.
+  4. One offspring on the street while the other eats ahead: yes. The thought's timing: yes.
+  5. "She shuts his lantern with one finger and leaves it on his hip" is my unjudged draft of 2 Dec, and only the line "I came back for my light. You were next to it." is the bible's. It has to play as her checking her property.
+  6. The hunters' yard is next door to the house that never found their leader.
