@@ -97,6 +97,82 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     }
   });
 
+  it("no offspring takes the shard without warning: it stands, turns, then holds its gaze, and only the held gaze takes it (Ladi, 31 Dec)", () => {
+    const E = ROADWALK.it.eye;
+    const r = room();
+    r.bot = (v) => (v.rook.y > 67 ? { to: { x: ROAD_X, y: 67 }, shard: false } : { shard: true });
+    let began = -1, gazed = -1, turned = false;
+    for (let i = 0; i < 160 && !r.state.sapped; i++) {
+      r.onTick();
+      const it = r.storyView().dusk!.it;
+      if (it?.eye !== undefined && began < 0) began = r.state.tick;
+      if (it?.gaze && gazed < 0) gazed = r.state.tick;
+      if (it?.eye !== undefined && !it.gaze) turned = true;
+    }
+    expect(r.state.sapped).toBe(true);
+    // The page had its turn to show, then its gaze, before the take.
+    expect(turned).toBe(true);
+    expect(gazed - began).toBeGreaterThanOrEqual(E.ticks);
+    expect(r.state.tick).toBeGreaterThanOrEqual(gazed);
+    // Shut while it turns: it lets go, and never takes it.
+    const q = room();
+    let shut = false;
+    q.bot = (v) => (v.rook.y > 67 ? { to: { x: ROAD_X, y: 67 }, shard: false } : { shard: !shut });
+    for (let i = 0; i < 160 && !shut; i++) q.onTick(), (shut = q.storyView().dusk!.it?.eye !== undefined);
+    expect(shut).toBe(true);
+    for (let i = 0; i < 40; i++) q.onTick();
+    expect(q.state.sapped).toBe(false);
+    expect(q.state.it!.eye).toBe(-1);
+    // The full meter's offspring look the same way: a turn on the page before any take.
+    const h = room();
+    (h as unknown as { it: null }).it = null;
+    const st = h as unknown as { attention: number; toldFull: boolean };
+    (st.attention = 1), (st.toldFull = true);
+    h.bot = () => ({ shard: true });
+    let warned = false;
+    for (let i = 0; i < 400 && !h.state.sapped; i++) h.onTick(), (warned ||= (h.storyView().dusk!.herd ?? []).some((b) => b.eye !== undefined && !b.gaze));
+    expect(h.state.sapped).toBe(true);
+    expect(warned).toBe(true);
+  });
+
+  it("she and the boy start the walk at their first wait, the old camp, wait 30 s or until he comes up, never in an offspring's sight", () => {
+    const r = room();
+    const camp = SITES.find((s) => s.id === "camp")!;
+    const her = () => r.state.her;
+    expect(her()).toEqual({ x: camp.stop[0], y: camp.stop[1] });
+    expect(r.state.waiting).toBe(true);
+    const first = Math.round((ROADWALK.her.first * 1000) / TICK_MS);
+    for (let i = 0; i < first - 1; i++) r.onTick();
+    expect(her()).toEqual({ x: camp.stop[0], y: camp.stop[1] });
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(her().y).toBeLessThan(camp.stop[1]);
+    // He comes up to them early: they walk on a beat later.
+    const q0 = room();
+    const st = q0 as unknown as { game: { players: { id: number; pos: { x: number; y: number }; prev: { x: number; y: number } }[] }; it: null };
+    st.it = null;
+    for (let i = 0; i < 5; i++) q0.onTick();
+    const me = st.game.players.find((p) => p.id === 1)!;
+    me.pos = me.prev = { x: camp.stop[0], y: camp.stop[1] + 3 };
+    const go = Math.round((ROADWALK.her.go * 1000) / TICK_MS);
+    for (let i = 0; i < go + 2; i++) q0.onTick();
+    expect(q0.state.her.y).toBeLessThan(camp.stop[1]);
+    // On the stand-in's walk, on several seeds: never within sight of the yard's offspring or the full meter's.
+    for (const seed of [3, 7, 11]) {
+      const q = room(seed);
+      q.bot = standIn();
+      const g = q as unknown as { game: { players: { id: number; pos: { x: number; y: number } }[] }; it: { x: number; y: number } | null; herd: { x: number; y: number }[] };
+      let near = 99;
+      for (let i = 0; i < 2600 && !q.state.end; i++) {
+        q.onTick();
+        for (const id of [2, 3]) {
+          const p = g.game.players.find((pl) => pl.id === id)!.pos;
+          for (const o of [g.it, ...g.herd]) if (o) near = Math.min(near, Math.hypot(p.x - o.x, p.y - o.y));
+        }
+      }
+      expect(near).toBeGreaterThan(ROADWALK.it.see);
+    }
+  });
+
   it("the stand-in gets out of the yard and down the road to the cold fire without jamming, on several seeds", () => {
     for (const seed of [1, 2, 3, 5, 8]) {
       const r = room(seed);

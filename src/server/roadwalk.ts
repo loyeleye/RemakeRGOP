@@ -60,6 +60,8 @@ interface It {
   face: number;
   after: "rook" | "light" | "fire";
   over: boolean;
+  /** Its eye on him (R.it.eye): ticks since it began to turn, -1 not looking. */
+  eye: number;
 }
 /** One of the full meter's offspring (R.herd): its body slot on the page (kept while it lives), what it is after, and its meal so far. */
 interface Hunter {
@@ -72,6 +74,8 @@ interface Hunter {
   food: number;
   eat: number;
   over: boolean;
+  /** Its eye on him (R.it.eye): ticks since it began to turn, -1 not looking. */
+  eye: number;
 }
 
 /** What the bots see: enough to check that nothing jams. */
@@ -134,6 +138,8 @@ export class RoadWalkRoom {
   private leg = 0;
   private waitTill = -1;
   private dotsSaid = false;
+  /** Her first wait of the walk (the camp, before he has been with them): walking on from it, no "...". */
+  private opening = false;
   /** The boy's trail: where she has stood, newest last; he walks `fenBack` tiles back along it. */
   private trail: XY[] = [];
   private it: It | null = null;
@@ -248,17 +254,20 @@ export class RoadWalkRoom {
     for (let y = 0; y < YARD.y0; y++) for (let x = 0; x < b.width; x++) if (b.passable(pt(x, y), Mover.Walker)) this.field.push(pt(x, y));
     const at = again && this.site > 0 ? SITES[this.site]! : null;
     this.put(ROOK_ID, at ? at.edge : ROOK_START);
-    // Her: at the start going out by the gate; again, standing at the site's stop with the boy, her patience fresh.
-    const from = at ? at.stop : ([ROAD_X, YARD.y0 + 1] as const);
+    // Her: at the start already at her first wait (the camp), out of the offspring's sight, walking on after R.her.first s;
+    // again, standing at the site's stop with the boy, her patience fresh. The boy at her side, as at any stop.
+    const first = SITES.findIndex((s) => !(s as { pass?: boolean }).pass), stop = at ?? SITES[first]!;
+    const from = stop.stop;
     this.her = { x: from[0], y: from[1] };
-    this.leg = at ? this.site : 0;
-    this.waitTill = at ? g.tick + this.patience() : -1;
+    this.leg = at ? this.site : first;
+    this.opening = !at;
+    this.waitTill = g.tick + (at ? this.patience() : Math.max(1, Math.round((R.her.first * 1000) / TICK_MS)));
     this.trail = [{ ...this.her }];
     this.put(SOLENNE_ID, from);
-    this.put(FEN_ID, [from[0], from[1] + 2]);
+    this.put(FEN_ID, [from[0] - 1, from[1] + 1]);
     if (R.egg.on) this.put(HAND_ID, EGG.handAt);
     // The offspring crouches over the gate's light, until he is out of the yard.
-    this.it = at ? null : { x: IT_START[0], y: IT_START[1], face: -Math.PI / 2, after: "light", over: true };
+    this.it = at ? null : { x: IT_START[0], y: IT_START[1], face: -Math.PI / 2, after: "light", over: true, eye: -1 };
     this.shard = R.shard.start > 0;
     // The meter fills once a walk: a restart keeps it (and her lines said) as it was.
     if (!again) (this.attention = 0), (this.warned = this.toldFull = this.leaveSaid = false), (this.openFull = 0), (this.sapped = -1);
@@ -699,9 +708,13 @@ export class RoadWalkRoom {
   private walkHer() {
     const g = this.game, H = R.her;
     if (this.waitTill >= 0) {
+      // The opening wait: he has come up to them, so they walk on soon (Ladi, 31 Dec).
+      const me = this.rook().pos, go = g.tick + Math.max(1, Math.round((H.go * 1000) / TICK_MS));
+      if (this.opening && go < this.waitTill && Math.hypot(me.x - this.her.x, me.y - this.her.y) <= H.joined) this.waitTill = go;
       if (g.tick < this.waitTill || this.leg >= HER_WAY.length - 1) return this.placeBoth();
       this.waitTill = -1;
-      const passed = (SITES[this.leg] as { pass?: boolean } | undefined)?.pass;
+      const passed = (SITES[this.leg] as { pass?: boolean } | undefined)?.pass || this.opening;
+      this.opening = false;
       this.leg++;
       // Walking on with him off the road: her "...", once (not past a stop she never waited at).
       if (!passed && !this.dotsSaid && Math.abs(this.rook().pos.x - ROAD_X) > H.offRoad) {
@@ -779,15 +792,21 @@ export class RoadWalkRoom {
     let df = want - it.face;
     while (df > Math.PI) df -= 2 * Math.PI;
     while (df < -Math.PI) df += 2 * Math.PI;
-    if (d > 0.3) it.face += Math.max(-I.turn, Math.min(I.turn, df));
-    // It has him: open, and within its edge and reach.
-    if (it.after === "rook" && dm <= I.size / 2 + I.reach) {
-      // It drinks the shard's light (R.herd.sapCatch), or the old catch: black, and again from the edge.
-      if (R.herd.sapCatch) return this.sap();
-      this.closing = g.tick;
-      this.rook().action = { kind: "idle" };
-      return;
+    // Its eye (Ladi, 31 Dec: never the shard taken without warning): near and facing him it stands, turns, then holds its gaze,
+    // and only a held gaze with him in its cone has him. Shut the shard and it is after other things, and lets go.
+    if (it.after !== "rook") it.eye = -1;
+    else {
+      const seen = this.look(it);
+      if (seen === "caught") {
+        // It drinks the shard's light (R.herd.sapCatch), or the old catch: black, and again from the edge.
+        if (R.herd.sapCatch) return this.sap();
+        this.closing = g.tick;
+        this.rook().action = { kind: "idle" };
+        return;
+      }
+      if (seen === "looking") return void (it.over = false);
     }
+    if (d > 0.3) it.face += Math.max(-I.turn, Math.min(I.turn, df));
     // Over its food it crouches, its body over the light; it keeps off the fire's own stones.
     const stopAt = it.after === "rook" ? 0 : it.after === "light" ? 1.2 : 0.5;
     it.over = d <= stopAt + 0.2;
@@ -798,6 +817,32 @@ export class RoadWalkRoom {
       it.x = Math.max(YARD.x0 + 3, Math.min(YARD.x1 - 3, nx));
       it.y = Math.max(YARD.y0 + 2.5, Math.min(YARD.y1 - 3, ny));
     }
+  }
+
+  /**
+   * An offspring's eye on him (R.it.eye, run 4's): within `range` tiles of its edge and facing him within `aim` degrees, it
+   * stops and turns after him `track` degrees a tick for `ticks` ticks (the warning), then holds its gaze `hold` ticks. Only on a
+   * held tick, with him within `cone` degrees of its face and `range` + `slack` tiles of its edge, has it him. A gaze that
+   * misses lets go, and it can begin again.
+   */
+  private look(b: { x: number; y: number; face: number; eye: number }): "caught" | "looking" | "free" {
+    const E = R.it.eye, me = this.rook().pos, dMe = Math.hypot(me.x - b.x, me.y - b.y) - R.it.size / 2;
+    const off = () => {
+      let a = Math.atan2(me.y - b.y, me.x - b.x) - b.face;
+      while (a > Math.PI) a -= 2 * Math.PI;
+      while (a < -Math.PI) a += 2 * Math.PI;
+      return a;
+    };
+    if (b.eye < 0) {
+      if (dMe > E.range || Math.abs(off()) > (E.aim * Math.PI) / 180) return "free";
+      b.eye = 0;
+    }
+    b.eye++;
+    const tn = (E.track * Math.PI) / 180, a = off();
+    b.face += Math.abs(a) <= tn ? a : Math.sign(a) * tn;
+    if (b.eye <= E.ticks) return "looking";
+    if (b.eye > E.ticks + E.hold) return (b.eye = -1), "free";
+    return Math.abs(off()) <= (E.cone * Math.PI) / 180 && dMe <= E.range + E.slack ? "caught" : "looking";
   }
 
   // ------------------------------------------------------------------ the full meter's offspring
@@ -836,14 +881,14 @@ export class RoadWalkRoom {
       const at = this.placeHunter();
       if (!at) break;
       const slot = [0, 1, 2, 3, 4, 5, 6, 7].find((n) => !this.herd.some((h) => h.slot === n))!;
-      this.herd.push({ slot, ...at, face: Math.atan2(me.y - at.y, me.x - at.x), after: "near", food: -1, eat: 0, over: false });
+      this.herd.push({ slot, ...at, face: Math.atan2(me.y - at.y, me.x - at.x), after: "near", food: -1, eat: 0, over: false, eye: -1 });
     }
     for (const h of [...this.herd]) {
       const dm = Math.hypot(me.x - h.x, me.y - h.y), dark = this.darkness(h) > 1 && !this.inLight(h, 1);
       // Gone off out of sight: leaving, it is gone; too far behind, another walks in nearer.
       if (h.after === "leave" ? dm > H.enter[0] && dark : dm > H.far && dark) {
         const at = h.after === "leave" ? null : this.placeHunter();
-        if (at) Object.assign(h, at, { after: "near", food: -1, eat: 0, over: false });
+        if (at) Object.assign(h, at, { after: "near", food: -1, eat: 0, over: false, eye: -1 });
         else this.herd = this.herd.filter((o) => o !== h);
         continue;
       }
@@ -855,10 +900,16 @@ export class RoadWalkRoom {
       else if (food) (h.after = "light"), (goal = food.pos), (stopAt = 1.2);
       else h.after = dm <= H.nose ? "shard" : "near";
       if (h.after !== "light") (h.food = -1), (h.eat = 0);
-      // It has him: the shard's light is drunk.
-      if ((h.after === "rook" || h.after === "shard") && dm <= I.size / 2 + I.reach) {
-        this.sap();
-        return;
+      // Its eye, as the yard's: it stands, turns, holds; a held gaze with him in its cone drinks the shard's light. The covered
+      // shard close by is what it came for, so that is caught as the open one is.
+      if (h.after !== "rook" && h.after !== "shard") h.eye = -1;
+      else {
+        const seen = this.look(h);
+        if (seen === "caught") return void this.sap();
+        if (seen === "looking") {
+          h.over = false;
+          continue;
+        }
       }
       const d = Math.hypot(goal.x - h.x, goal.y - h.y);
       h.over = h.after === "light" && d <= stopAt + 0.2;
@@ -1204,9 +1255,16 @@ export class RoadWalkRoom {
       sky: R.sky,
       gone: [SOLENNE_ID, FEN_ID].filter((id) => !seen(id) && !this.herBy(id)).concat(R.egg.on && (!this.egg.hand || this.egg.hand.gone || !seen(HAND_ID)) ? [HAND_ID] : []),
       kneel: (this.kneeling() ? [ROOK_ID] : []).concat(this.egg.hand && this.game.tick < this.egg.hand.out + Math.ceil((R.egg.hand.kneel * 1000) / TICK_MS) ? [HAND_ID] : []),
-      ...(it ? { it: { x: it.x, y: it.y, face: it.face, size: R.it.size, ...(it.over ? { eating: true as const } : {}) } } : {}),
-      ...(R.herd.on ? { herdOf: R.herd.most, herd: this.herd.map((h) => ({ slot: h.slot, x: h.x, y: h.y, face: h.face, size: R.it.size, ...(h.over ? { eating: true as const } : {}) })) } : {}),
+      ...(it ? { it: { x: it.x, y: it.y, face: it.face, size: R.it.size, ...(it.over ? { eating: true as const } : {}), ...this.eyeView(it) } } : {}),
+      ...(R.herd.on ? { herdOf: R.herd.most, herd: this.herd.map((h) => ({ slot: h.slot, x: h.x, y: h.y, face: h.face, size: R.it.size, ...(h.over ? { eating: true as const } : {}), ...this.eyeView(h) })) } : {}),
     };
+  }
+
+  /** Its eye for the page: how far it has turned (0 to 1), and `gaze` while it holds. */
+  private eyeView(b: { eye: number }) {
+    const E = R.it.eye;
+    if (b.eye <= 0) return {};
+    return { eye: Math.min(1, Math.round((b.eye / E.ticks) * 100) / 100), ...(b.eye > E.ticks ? { gaze: true as const } : {}) };
   }
 
   storyView(): StoryView {
