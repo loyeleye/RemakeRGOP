@@ -4826,3 +4826,8 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - Not taken: "She gets out with Rook"; "An offspring takes her, unseen".
 - It fits the gameplay thread's draft that the hall empties two ways, with the ones who trusted the house going to the lift's foot with the main unit's guards.
 - Still open on the night: the man by the door's ending; whether the three on the roof come down.
+
+## 30 Dec 2026, 4:45 PM PT: two endings drafted [D], and the shape brought up to date
+- **The man by the door [D]:** last out of the hall; ends the night at the Fixer's row with the newest; the next morning he is standing by the Fixer's door, as he stood by the hall's. Kept off the lift on purpose.
+- **The three on the roof [D]:** they don't come down. With the lens shut they walk to the roof's edge and shine, as they taught the others to. That is the time the hall empties in. Not seen again in Arc 1. Asked the gameplay thread whether it can stand beside the store's lights as what pins the two.
+- `workflow/a1p3-shape-30dec.md` has a dated update section listing what the day settled. The page's "Part 3 as it stands" section is rewritten for the house and the night as settled.
