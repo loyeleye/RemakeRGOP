@@ -281,6 +281,7 @@ fondness or grief unless the scene is meant to show that.
   "bratty", and Ladi agreed to try ten calm lines and four urgent ones: "Yes switch. I'll listen to them in
   game".] Never bored, never cross, never breathless (the limit rule above), never frightened. Detail in
   `voice-direction-runs2-4.md`.
+- Rook gives her no order in Arc 1 [from Ladi's question, 31 Dec 12:14 AM, on a drafted line of his: "Rook gives Solenne orders? How does that make sense?"]. She is a stranger who sold him that morning, and she is the best in any scene. In the street fight ("His call", Ladi's card of 2 Dec) the player still chooses where she fights; the reason she stands there must not be obedience, and is not settled.
 - "You *like* to dislike her." [L] The best in the scene, dry; never petty or hard on the weak [L].
 - Real lines: "No glow. So you're either dying, or you're worth something." / "The one deciding which." / "Then
   you should have held on to it." [FINAL]. "Move. I'm not saying it again." [L]. "Pull what falls to the fire before
