@@ -6,7 +6,7 @@
 // stops him. Shut, he stands, and after 4 s turns back to the brazier and goes to it. Let close in front of him with the lantern
 // open, or kept turning too long without being led anywhere, he holds his gaze on Rook (the warning, shown), then lunges: Rook
 // still in front of him and near is tagged. Shut the lantern or step out of it in time and the lunge misses or never comes. He
-// gains while the light stays on him, so an opening held too long brings him in: show, hide before he closes, show again.
+// comes at the real ones' steady pace and never outruns Rook: held open, he follows until Rook stops or runs out of ground.
 //
 // Three drills: lead him to a mark and leave him on it, lantern shut. A tag, his taking the second fire, or him back at the
 // brazier starts that drill again; nothing else is lost. After the third, the yard counts as helped.
@@ -294,7 +294,7 @@ export class HuntersRoom {
       // Kept turning, led nowhere.
       const n = secs(H.restless.s), back = this.trail[this.trail.length - 1 - n];
       if (back && Math.hypot(o.x - back.x, o.y - back.y) < H.restless.moved) return this.gaze("restless");
-      this.toward(me, L.stopAt, this.onHim > secs(L.gain.after) ? L.gain.fast : L.walk);
+      this.toward(me, L.stopAt, L.walk);
       return;
     }
     if (this.mode === "lured" || this.mode === "fire") (this.mode = "lost"), (this.lostAt = g.tick);

@@ -47,7 +47,7 @@ function openNear(p: XY): XY {
  */
 export function huntersStandIn(opts: { alwaysOpen?: boolean; slip?: number; seed?: number; maxOpen?: number; rest?: number } = {}) {
   let drill = -1, k = 0, s = opts.seed || 1, slip: { kind: number; left: number; to: XY } | null = null, open = 0, rest = 0;
-  const maxOpen = opts.maxOpen ?? 5, restFor = opts.rest ?? 2;
+  const maxOpen = opts.maxOpen ?? 99, restFor = opts.rest ?? 2;
   const rnd = () => ((s = (s * 48271) % 2147483647), s / 2147483647);
   const stats = { shut: 0, open: 0, slips: 0 };
   const bot = (v: HuntersBotView, _room: HuntersRoom): HuntersAct => {
