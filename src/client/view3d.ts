@@ -27,6 +27,10 @@ import { Blowholes, flyLift } from "./blowholes.js";
 import { blowholesOf, TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { ROADWALK } from "../engine/roadwalk.js";
+import { BEACON } from "../engine/beacon.js";
+import { HOUSE } from "../engine/house.js";
+import { CROSSING } from "../engine/crossing.js";
+import { STREET_NIGHT } from "../engine/street-night.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
@@ -63,6 +67,7 @@ import { EggFx } from "./roadwalk-egg.js";
 import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
 import { BeaconFx } from "./beacon-dress.js";
+import { StreetNightFx } from "./street-night-dress.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -168,6 +173,8 @@ export interface DrawState {
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
   /** Part 3's beacon (server/beacon.ts): the ring's path, the post and the road's lamp posts. */
   beacon?: NonNullable<import("../engine/protocol.js").StoryView["beacon"]>;
+  /** Part 3's street at night (server/street-night.ts): the ward's cone, her spot, the doorway's notice line. */
+  streetNight?: NonNullable<import("../engine/protocol.js").StoryView["streetNight"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -7810,7 +7817,10 @@ export class World {
     const border = shrine.id === BORDER.shrine;
     // The wreck field (Part 2 before the road: run 1's wreck, the camp, run 2's yard, the yard of runs 3 and 4): flat dark
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
-    const field = shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
+    // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
+    // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id.startsWith("lowgrounds@");
+    const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
       const land = new THREE.Group();
@@ -8143,7 +8153,8 @@ export class World {
     }
     // The island's own set pieces, mostly on the far (north) verge where they frame the view
     // without hiding anyone, and its drifting particles.
-    th.decorate({ group: g, ring, tiers: tierList, time: (u) => this.timeUniforms.push(u), low: this.low });
+    // Not on the lowgrounds' ground (the grove's trees and the like belong to a floating island's verge).
+    if (!lowland) th.decorate({ group: g, ring, tiers: tierList, time: (u) => this.timeUniforms.push(u), low: this.low });
     if (shrine.gimmicks.garden || shrine.gimmicks.glade) g.traverse((spot) => {
       const tall = spot.userData.gardenTree as number | undefined;
       if (tall) withModel("blossom-lawn/tree-blossom", (tree) => {
@@ -11069,6 +11080,10 @@ export class World {
       if (!this.beaconFx) (this.beaconFx = new BeaconFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.beaconFx.all);
       this.beaconFx.step(st.beacon, time);
     } else if (this.beaconFx) (this.scene.remove(this.beaconFx.all), this.beaconFx.dispose(), (this.beaconFx = null));
+    if (st.streetNight) {
+      if (!this.streetFx) (this.streetFx = new StreetNightFx({ w: b.width / 2, h: b.height / 2 }, st.streetNight.ward)), this.scene.add(this.streetFx.all);
+      this.streetFx.step(st.streetNight);
+    } else if (this.streetFx) (this.scene.remove(this.streetFx.all), this.streetFx.dispose(), (this.streetFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
@@ -11096,6 +11111,7 @@ export class World {
   private houseFx: HouseFx | null = null;
   private trailFx: TrailFx | null = null;
   private beaconFx: BeaconFx | null = null;
+  private streetFx: StreetNightFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {

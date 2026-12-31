@@ -17,9 +17,15 @@ export interface Clock {
   every(ms: number, fn: () => void): () => void;
 }
 
+/** Story mode's pause (the inventory, client/inventory.ts): while it is set, no room on the real clock ticks. */
+let clockHeld = false;
+export function holdClocks(on: boolean) {
+  clockHeld = on;
+}
+
 export const realClock: Clock = {
   every(ms, fn) {
-    const h = setInterval(fn, ms);
+    const h = setInterval(() => clockHeld || fn(), ms);
     return () => clearInterval(h);
   },
 };

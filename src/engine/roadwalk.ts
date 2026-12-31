@@ -134,6 +134,7 @@ export const ROADWALK = {
    * the camp, with no more warnings there, and goes when the old brazier is lit; an ember wisp into its rim (`rim` tiles from
    * its middle) lights it. The build's: `reach` (tiles from the stone, as the king steps), `light` (the lit brazier's pool, wide enough to light the round's spots),
    * `ring` (a held charge shows as a frost or fire ring on the shard button, with no count; for Ladi to judge).
+   * Hidden until found (Ladi, 30 Dec): its lights and the ruins' glow appear once he is within `near` tiles of its ground (the build's).
    * The round (Ladi: "a 1 to 2 minute round"; he must beat the hard bot's score with the hedges gone): `roundSec` long, every
    * light he banks comes back on a free spot (EGG.spots), and he passes with more than `bar`, the hard bot's own score on this
    * brazier with all five hedges burnt (tests/roadwalk.test.ts measures it). The build's drafts: `fire` (what the fire holds when
@@ -141,7 +142,7 @@ export const ROADWALK = {
    * again for another round).
    */
   egg: {
-    on: true, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 18, fire: 6, relight: true,
+    on: true, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 19, fire: 6, relight: true, near: 3,
     /**
      * The fight (server/roadwalk-fight.ts). Ladi's (29 Dec): `bars` 8 and 6; `sizes` 2.2x and 1.6x (the walk's offspring, 5
      * tiles, is the 1.6x); `trickBars` 3; `root` 4 s; `freeze` 1.5 s; `drink` 2 s a light. Run 4's eye (`eye`, its numbers). The
@@ -169,10 +170,10 @@ export const ROADWALK = {
 };
 
 /**
- * The board's west was widened by `E` tiles a side for the easter egg (the yard's fire must stay the board's middle), so every
- * place on the walk itself is its first drawing's column plus `E`.
+ * The board was widened by `E` tiles a side for the easter egg (the yard's fire must stay the board's middle), so every place on
+ * the walk itself is its first drawing's column plus `E`. The egg lies far out east (EGG_X), with the board's edge well past it.
  */
-const E = 30;
+const E = 70;
 /** The road's middle column and its half-width. */
 export const ROAD_X = 20 + E;
 const W = 41 + 2 * E, H = 141;
@@ -260,7 +261,7 @@ export function roadwalkRows(): string[] {
   const fill = (x0: number, y0: number, x1: number, y1: number, c: string) => {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c);
   };
-  // The walk itself is drawn in its first columns, `E` west of where it now lies; the egg is drawn where it lies.
+  // The walk itself is drawn in its first columns, `E` west of where it now lies; the egg is drawn where it lies (EGG).
   const set = (x: number, y: number, c: string) => put(x + E, y, c);
   const box = (x0: number, y0: number, x1: number, y1: number, c: string) => fill(x0 + E, y0, x1 + E, y1, c);
   // The wreck field the causeway crosses: ground from the yard's gate to past the cold fire, the board's margins open sky.
@@ -275,6 +276,8 @@ export function roadwalkRows(): string[] {
   // The wide ground east (EAST), its edge ragged, its own hulks.
   for (let y = EAST.y0; y <= EAST.y1; y++) fill(EAST.x0, y, EAST.edge.find(([a, b]) => y >= a && y <= b)?.[2] ?? EAST.x1, y, ".");
   for (const [x0, y0, x1, y1] of EAST.hulks) fill(x0, y0, x1, y1, "#");
+  // On past the wide ground east, the waste that runs out to the egg (EGG_WASTE), its edges ragged.
+  for (const [y, x0, x1] of EGG_WASTE) fill(x0, y, x1, y, ".");
   // Site 1, the camp taken long ago (east): a pocket walled by wreck, open to the road at y 47 to 49; its fire ring inside.
   box(24, 42, 34, 42, "#");
   box(24, 53, 34, 53, "#");
@@ -319,14 +322,14 @@ export function roadwalkRows(): string[] {
 
 
 /**
- * The easter egg, west of the walk (the gameplay thread's storyboard, Ladi's rulings of 28 and 29 Dec; slice 1: the ground and
+ * The easter egg (the gameplay thread's storyboard, Ladi's rulings of 28 and 29 Dec; slice 1: the ground and
  * the charges). A lit clearing of ruins on the walk's own ground, six stones in it, each a different shape; the frost stone is
  * not the centre one. West of it a flooded gap of still water, rubble in it and a wisp on each rock; across it, out of reach of
  * the road's light and hers, a camp taken long ago: the old brazier in four arches and four hedges, a fifth hedge penning a
  * second frost stone in the camp's bottom-left corner, an overturned cart, and a pool with a ledge, a wisp stranded on it and the fire stone by it.
  * Board tiles. The hedges are not drawn in the board's rows (the room sets them, and they burn).
  */
-export const EGG = {
+const EGG_DRAWN = {
   /** The ruins' clearing, and its light (a world light: lit ground). */
   ruins: { x0: 26, x1: 34, y0: 38, y1: 47 },
   ruinLight: { x: 30, y: 42, r: 3.5 },
@@ -367,6 +370,35 @@ export const EGG = {
   /** The round's spots: a light he banks comes back on a free one of these (the loose lights' own, and more round the camp). */
   spots: [[2, 43], [12, 47], [4, 50], [10, 46], [2, 55], [10, 54], [2, 49], [12, 51], [7, 42], [7, 56], [12, 42], [4, 54]] as readonly (readonly [number, number])[],
 };
+
+/**
+ * Where the egg lies (Ladi, 30 Dec: "the easter egg is the most visible thing on the map… Move it to the right side of the map very
+ * far off the path", and not so close to the map's side). Its first drawing (EGG_DRAWN, the egg west of the walk at the board's own
+ * edge) is mirrored east: a column `x` of that drawing lies at `EGG_X - x`, so the ruins still face the walk, the water lies past
+ * them and the camp past that. The ruins' near side is 42 tiles east of the road; the board's edge is 15 tiles past the camp.
+ */
+export const EGG_X = 96 + E;
+/** A tile of the egg's first drawing, where it lies now. */
+export const eggAt = (x: number, y: number): [number, number] => [EGG_X - x, y];
+function mirror<T>(v: T): T {
+  if (Array.isArray(v)) return (v.length === 2 && typeof v[0] === "number" ? eggAt(v[0], v[1] as number) : v.map(mirror)) as T;
+  if (v && typeof v === "object") {
+    const o = v as Record<string, number>;
+    if ("x0" in o) return { ...o, x0: EGG_X - o.x1!, x1: EGG_X - o.x0! } as T;
+    if ("r" in o) return { ...o, x: EGG_X - o.x! } as T;
+  }
+  return v;
+}
+export const EGG: typeof EGG_DRAWN = {
+  ...(Object.fromEntries(Object.entries(EGG_DRAWN).map(([k, v]) => [k, mirror(v)])) as typeof EGG_DRAWN),
+  // She leaves over his ice lanes and the ruins onto the waste, and is gone there.
+  handWay: [eggAt(12, 46), eggAt(23, 41), [EGG_X - 40, 41]],
+};
+/** The waste between the wide ground east and the egg's ruins: rows of [y, first column, last column], ragged. */
+const EGG_WASTE: readonly (readonly [number, number, number])[] = Array.from({ length: 29 }, (_, i) => {
+  const y = 33 + i, wob = [0, 1, 1, 2, 1, 0, -1, 0, 1, 2, 2, 1, 0, 0, -1, -1, 0, 1, 1, 0, 2, 1, 0, -1, 0, 1, 0, -1, 0][i]!;
+  return [y, 50 + E + Math.max(0, wob), EGG_X - 35 + (y >= 38 && y <= 47 ? 0 : -2 - wob)] as const;
+});
 
 /**
  * The milestone wreck, version B, "three lights and three jobs" (the gameplay thread's storyboard, frame B; Ladi's pick, 30 Dec).
