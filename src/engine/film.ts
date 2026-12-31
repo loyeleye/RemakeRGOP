@@ -95,6 +95,12 @@ export const FILMS = {
     ],
   },
   /**
+   * Run 2's last moment (server/run2-scene.ts, in place of the still "run2-close"), after Rook wakes and before run 3: Solenne
+   * holds it off, and her light makes it rock back. The meres film thread's first cut with the music taken out, Ladi's pick on
+   * 30 Dec ("Let's just go with take 1"). No words; its wind and thuds are in it.
+   */
+  holds: { src: "holds", sec: 4.75, sound: true, lines: [] },
+  /**
    * Part 2's opening, Rook waking in the wreck (client/part2.ts HELD2["0"], in place of its four pictures): version 4 of the film
    * thread's cut, accepted by Ladi on 27 Dec ("Passable yes"), all its sound in it. His two thoughts are captions only, as they
    * have always been (Ladi, 5 Dec: "Let's keep rooks thoughts unvoiced"), each up for as long as the cut gives it.

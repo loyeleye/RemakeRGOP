@@ -5113,8 +5113,8 @@ function playPiece(i: number) {
     filmAhead("kindling-faces-1"), filmAhead("kindling-faces-2");
     if (chain[chainAt]?.scene === "dream" && filmsOn()) return kindlingOpen(i);
   }
-  // The yard's film is fetched during run 2, which it ends.
-  if (p.run2) filmAhead("yard");
+  // The yard's film is fetched during run 2, which it ends, and the short clip that closes it.
+  if (p.run2) filmAhead("yard"), filmAhead("holds");
   // A picture scene shown as its film (the glow test, Part 2's wake): fetched during the piece before it.
   const nx = chain[i + 1], nxFilm = nx?.kind !== "card" ? undefined : nx.scene === "glow" ? ("glow" as const) : nx.scene === "held" ? heldFor(nx)?.film ?? heldFor(nx)?.before : undefined;
   if (nxFilm) filmAhead(nxFilm);
