@@ -368,9 +368,9 @@ export function roadwalkRows(): string[] {
  * Board tiles. The hedges are not drawn in the board's rows (the room sets them, and they burn).
  */
 const EGG_DRAWN = {
-  /** The ruins' clearing, and its light (a world light: lit ground). */
+  /** The ruins' clearing, and its light on the middle stone (a world light: lit ground, so it warms him). It takes in all six stones (Ladi, 31 Dec; it was 3.5). */
   ruins: { x0: 26, x1: 34, y0: 38, y1: 47 },
-  ruinLight: { x: 30, y: 42, r: 3.5 },
+  ruinLight: { x: 30, y: 42, r: 5 },
   /** The six stones; `frost` is which of them is the frost stone (not the centre one, index 2). */
   stones: [[27, 39], [33, 39], [30, 42], [27, 45], [33, 45], [30, 47]] as readonly (readonly [number, number])[],
   frost: 4,
