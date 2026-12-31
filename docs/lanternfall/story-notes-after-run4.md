@@ -4928,3 +4928,12 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - **A clash I raised.** What the ranked are told is Ladi's [L, 30 Dec 3:46 PM]: their light is what makes the city's walls hold. With no wall, the lie has nothing to point at. **My draft [D]:** the low city calls its ring of outer lamps the wall, a wall of low light tended by the edge watch, and the ranked are told the lens carries their light out to it. The edge watch keep each lamp between two marks, as the measuring glass does. It changes what a word of Ladi's points at, so it needs Ladi's yes. Asked the gameplay thread to put it to Ladi with B.
 - **Put to Ladi in my thread, 6:54 PM, four lines to keep or strike:** the hunters can see again; the house never found their bright leader; Fen stays home and the pickers are grown; the beacon is low because its feeding crew was called in to guard the lift. Not answered yet.
 - House beats 6 and 11 wait on Ladi's pick.
+
+## 30 Dec 2026, 7:00 PM PT: Ladi on my four town drafts [L]
+- **Ladi: "1. Yes they can see again / 2. Sure / 3. ? / 4. Sure".** My four lines, as I worded them to Ladi:
+  1. "The hunters can see again, as in your lore (blind for several days). She took their trade, so they drill Rook." **[L] "Yes they can see again".**
+  2. "The house never found their bright leader. His crew kept him hooded in the city." **[L] "Sure".**
+  3. "Fen speaks for Rook at his door and stays home. The pickers Rook leads are grown." **Not ruled: "?".** My line leaned on things Ladi had not seen. I explained it plainly and gave three choices: Fen at the door only (my pick), Fen on the field too, or no Fen, with his mother speaking for Rook.
+  4. "The beacon is low because its feeding crew was called in to guard the lift." **[L] "Sure".**
+- A lesson for me: a keep-or-strike line has to stand on its own. Ladi had not seen the pickers' quarter plan, so "speaks for Rook at his door" meant nothing.
+- Still my drafts, not in what Ladi answered: the wife's fear as the reason she asked the Fixer; the hunters helping with lanterns on the night while he stays hooded; the leader playing the offspring with his eyes bound; the edge watch knowing only that the crew stopped going out.

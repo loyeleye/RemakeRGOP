@@ -732,7 +732,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   the other crew in the city, before they ever left it. There is no camp of theirs on the low grounds. From the
   28 Nov brainstorm, not restated since: they hunted offspring with a bright leader; his wife and child asked
   the Fixer to bring him home; the blindness lasted several days and she told them never to cross her area
-  again; the Fixer tells Rook the truth when he asks. The crew's "what she did to the other group that
+  again; the Fixer tells Rook the truth when he asks. **In Part 3 [L, 30 Dec 7:00 PM]:** "Yes they can see again". She took their trade, so they drill Rook in the lure [L, "Yes", as I worded it]. The house never found their bright leader; his crew kept him hooded in the city [L, "Sure", as I worded it]. **Why the beacon is low in Part 3 [L, 30 Dec 7:00 PM, "Sure", as I worded it]:** its feeding crew was called in to guard the lift. The crew's "what she did to the other group that
   disobeyed her" [L, FINAL] is their telling of it.
 - **Heavy lights [L for the idea, 5 Dec 6:36 to 6:42 PM; name and look D].** A second kind of loose light on the
   low grounds that only moves for a strong light: Rook must show the shard to pull one. Ladi: "orbs that can only
