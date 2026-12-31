@@ -102,8 +102,8 @@ export class CrossingRoom {
   private s = 1;
   day: CrossDay = structuredClone(NO_DAY);
   private lantern = false;
-  /** The gameplay thread's +0.1 a meal (the testing panel's "meals"), off by default. */
-  meals = false;
+  /** Ladi's small step a meal, limited (31 Dec). On; the testing panel's "meals" turns it off to compare. */
+  meals = true;
   /** The meal step and cap in use (the engine's by default; the tests try others). */
   perMeal: number = O.perMeal;
   mealCap: number = O.mealCap;
