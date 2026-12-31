@@ -5060,3 +5060,20 @@ On a card asking "Choose what Rook tells the newest after he comes down from the
 - Not chosen: "There's a lens on the roof that throws your light over the whole city." (two of three cold readers heard it as good news), and Rook saying nothing by day.
 - This also settles one of my open drafts: he does tell the newest, and only the newest.
 - The other eleven lines of the house by day are still my drafts. In the bible under the ranking house.
+
+## 31 Dec 2026, 12:05 to 12:45 AM PT: the night in lines
+
+`workflow/a1p3-night-lines-31dec.md`. Twelve lines from the waking to Ash: eleven my drafts [D, none judged by Ladi] and the bible's "I came back for my light. You were next to it." The last scene (the name, the courier, the order) keeps its lines in `workflow/a1p3-lines-v2.md`.
+
+**The line check.** A bible check found one hard break, now fixed. One blind read. A blind ranking of the second wording against the first, which the second won 2 of 3.
+
+**What the check changed in the beats (`workflow/a1p3-night-beats-30dec.md`):**
+- The hard break was mine. My picture for the third fight had an offspring pass a lit door without stopping. Ladi's card (5:23 PM, as relayed) has them "eating door-lights on the way". Now one finishes a door's lamp and goes straight on, with lit doors to either side. Rook's thought is "They're only eating what's on the way to the lift."
+- Solenne on the street was "all but spent", from the 2 Dec outline. Ladi's ruling of 5 Dec, that she never shows a limit, is later and wins. Her light is shut because she chooses it, and nothing that comes at her corner gets past her.
+- The three on the roof shine as hard as they can. "Open their light" implied they had been holding it shut, which is hiding a glow at will, and the twist table keeps that for Arc 2.
+- The top rank's "They will see us before they see you" was wrong about Rook, whom offspring cannot see with his lantern shut. It is "Go down. We will keep them looking up."
+- My directions no longer have the newest pull the hood up. The gameplay thread has the hood back on for the way out; it must not be seen to protect them.
+- At the lever he puts his hand on it, the top rank says what it costs, and he does not take his hand off. Then the three step back.
+- "Get out of the rows" is said twice. In the lit hall nobody moves. In the dark they do.
+
+**Open with Ladi (a card):** where Solenne's line goes on the street and whether she touches his lantern. All three ranking readers said she reads colder with the finger on his lantern. The bible checker and the blind reader both said that leaving her light on his hip, after saying she came back for it, can read as caring.
