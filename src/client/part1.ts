@@ -25,6 +25,8 @@ export interface Piece {
   arrival?: true;
   /** Part 3's lowgrounds city as a rough walk (server/citywalk.ts). */
   citywalk?: true;
+  /** Part 3's ranking house by day, a rough (server/house.ts). */
+  house?: true;
   /** Part 2's hub, the Fixer's place (server/hub.ts): which visit. */
   hub?: 1 | 2 | 3 | 4;
   /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): which stretch. */

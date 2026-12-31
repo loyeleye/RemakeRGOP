@@ -119,6 +119,9 @@ export const PART2: Piece[] = [
   // Part 3's lowgrounds city, a rough walk at full size to feel the scale (Ladi, 30 Dec: "Okay looks good to start building"):
   // past the end, reached from the list in debug. Bare: no people, lights, quests or fights (server/citywalk.ts).
   { id: "p3city", name: "Part 3: the lowgrounds city (rough walk)", kind: "walk", citywalk: true },
+  // Part 3, slice 1: the ranking house by day (Ladi, 30 Dec: "Okay let's start building Part 3"), a rough on its own board:
+  // past the end, reached from the list in debug (server/house.ts; the gameplay thread's brief).
+  { id: "p3house", name: "Part 3: the ranking house by day (rough)", kind: "walk", house: true },
   { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "After the tune, Outrider comes round the fire to stand by Rook. He asks for one more run: the cold brazier in the old walled ruin at the end of the road they lit. The boy is to come along. The gate opens.", ruled: "Draft: this summary is the story thread's (1 Dec), for the ask's place at camp before the road walk, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 and D4 are unlocked for a second review (Ladi, 30 Nov); D2 (the boy shut in the back cart) and D3 (the gate barred) are retired, as they no longer fit the yard." } },
 ];
 
