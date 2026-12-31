@@ -43,6 +43,7 @@ import { CROSSING, CROSSING_ROWS } from "./crossing.js";
 import { STREET_NIGHT, STREET_NIGHT_ROWS } from "./street-night.js";
 import { PICKERS, PICKERS_ROWS } from "./pickers.js";
 import { HUNTERS, HUNTERS_ROWS } from "./hunters.js";
+import { BAZAAR, BAZAAR_ROWS } from "./bazaar.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3231,6 +3232,7 @@ export function storyShrines(): Shrine[] {
   pickersQuarter(),
   // Part 3, the town: the hunters' yard (see hunters.ts).
   huntersYard(),
+  theBazaar(),
   beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
@@ -3335,6 +3337,16 @@ function pickersQuarter(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[PICKERS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(PICKERS.start[0], PICKERS.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's Bazaar (engine/bazaar.ts): a covered market street, lit, stalls down both sides, a cart stop at the west end. */
+function theBazaar(): Shrine {
+  const def: ShrineDef = { id: BAZAAR.shrine, name: BAZAAR.title, blurb: "A covered market street, lit and crowded, stalls down both sides, a cart stop at the west end.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: BAZAAR_ROWS };
+  const sh = finish({ ...def, story: true }, BAZAAR_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[BAZAAR_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(BAZAAR.start[0], BAZAAR.start[1]);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
