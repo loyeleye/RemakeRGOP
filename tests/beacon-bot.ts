@@ -26,7 +26,9 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
   let waitTill = -1;
   let warming = false;
   let lastPull: { id: number; d: number } | null = null;
-  return (v) => {
+  return (v0) => {
+    // It reads the dashed line: it plans by the ring as it will be once a flare ends.
+    const v = { ...v0, ringR: Math.max(v0.ringR, v0.ringNext) };
     if (v.lost || v.end) return (carrying = null), null;
     const me = v.rook, open = (want: boolean) => want;
     const face = v.face, out = unit(P, me), facingOut = face.x * out.x + face.y * out.y >= -0.2;
@@ -102,8 +104,13 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
       // The payload staged out of their smell on its line.
       // With the flare trick, a spare: the other nearest the payload, kept beside it to send on the flare. The bait: the rest's nearest the ring.
       const others = awake.filter((a) => a.id !== pay.id);
-      const spare = flarePush && others.length >= 2 ? others.sort((a, b) => dist(a, pay) - dist(b, pay))[0] : undefined;
+      // (Not one on the road's line by the plant's channel, whose walls catch it on the way.)
+      const byChannel = (l: XY) => l.x >= 92 && l.x <= 108 && Math.abs(l.y - B.road.mid) <= 3;
+      const spare = flarePush && others.filter((a) => !byChannel(a)).length >= 2 ? others.filter((a) => !byChannel(a)).sort((a, b) => dist(a, pay) - dist(b, pay))[0] : undefined;
       const bait = others.filter((a) => a.id !== spare?.id).sort((a, b) => fromPost(a) - fromPost(b))[0];
+      // The payload staged on its line, a short flight out: pulled in from farther, or out from nearer.
+      const far = fromPost(pay) - v.ringR;
+      if (far < 6.5 || far > 11) return carry(pay, tile({ x: P.x + u.x * (v.ringR + 8), y: P.y + u.y * (v.ringR + 8) }), warm(false));
       const clear = clearPush(v, pay), baited = v.hungry.some((h) => h.state === "food" && h.food === bait?.id);
       // The bait, if no line is clear: brought in to the edge of their smell, a little round from the payload's line.
       if (!clear && bait && !baited && fromPost(bait) - v.ringR > B.hungry.smell - 0.5) {
@@ -111,8 +118,6 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
         const ba = ua + 0.6, spot = tile({ x: P.x + Math.cos(ba) * (v.ringR + B.hungry.body + 0.8), y: P.y + Math.sin(ba) * (v.ringR + B.hungry.body + 0.8) });
         return carry(bait, spot, warm(false));
       }
-      // The payload staged on its line, a short flight out.
-      if (fromPost(pay) - v.ringR < 6.5) return carry(pay, tile({ x: P.x + u.x * (v.ringR + 8), y: P.y + u.y * (v.ringR + 8) }), warm(false));
       // The spare kept within a few tiles of the payload, so it can be reached on the flare.
       if (spare && !baited && dist(spare, pay) > 5) return carry(spare, tile({ x: pay.x + u.x * 2, y: pay.y + u.y * 2 }), false);
       const stand = tile({ x: pay.x + u.x * 1.5, y: pay.y + u.y * 1.5 });

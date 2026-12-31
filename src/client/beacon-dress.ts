@@ -19,6 +19,9 @@ export class BeaconFx {
   private pathMat: THREE.MeshBasicMaterial;
   private edge: THREE.Mesh;
   private smell: THREE.Mesh;
+  /** While the fire flares: where the line will be once it ends, dashed. */
+  private next = new THREE.Group();
+  private nextR = -1;
   private dashes: THREE.Group;
   private r = -1;
   private posts: { cap: THREE.Mesh; lit: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial }[] = [];
@@ -41,7 +44,8 @@ export class BeaconFx {
     this.path.position.set(px, 0.03, pz);
     this.edge.position.set(px, 0.032, pz);
     this.smell.position.set(px, 0.034, pz);
-    this.all.add(this.edge, this.smell);
+    this.next.position.set(px, 0.036, pz);
+    this.all.add(this.edge, this.smell, this.next);
     this.dashes.position.set(px, 0.035, pz);
     this.all.add(this.path, this.dashes);
     // The beacon's post: a tall iron mast with its basket, the glow on it the dusk's pool.
@@ -86,6 +90,23 @@ export class BeaconFx {
         d.rotation.z = -a - Math.PI / 2;
         d.position.set(Math.cos(a) * this.r, 0, Math.sin(a) * this.r);
         this.dashes.add(d);
+      }
+    }
+    // While the fire flares, the line's next place, dashed: the flare's length of warning before it reaches a waiting light.
+    const nr = v.ring.next === undefined ? -1 : v.ring.next + BEACON.hungry.smell;
+    if (nr !== this.nextR) {
+      this.nextR = nr;
+      for (const d of this.next.children) (d as THREE.Mesh).geometry.dispose();
+      this.next.clear();
+      if (nr > 0) {
+        const n = Math.round(nr * 3), m = new THREE.MeshBasicMaterial({ color: "#ffd27a", transparent: true, opacity: 0.6, depthWrite: false });
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2, d = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.14), m);
+          d.rotation.x = -Math.PI / 2;
+          d.rotation.z = -a - Math.PI / 2;
+          d.position.set(Math.cos(a) * nr, 0, Math.sin(a) * nr);
+          this.next.add(d);
+        }
       }
     }
     // A slow pulse on the band, so it reads as a thing to keep off.

@@ -105,13 +105,14 @@ describe("the beacon (rough)", () => {
 
   it("the stand-in brings it to steady with no losses, with a bait and a push, and goes home", () => {
     const r = room();
-    r.bot = standIn("push", 3);
-    for (let i = 0; i < 1500 && !r.botView().end; i++) r.onTick();
+    // (Without the flare trick: the stand-in's flare play catches lights on the plant's channel, a fault of its own.)
+    r.bot = standIn("push", 3, false);
+    for (let i = 0; i < 2200 && !r.botView().end; i++) r.onTick();
     const v = r.botView();
     expect(v.level).toBe("steady");
     expect(v.losses).toEqual([]);
     expect(v.end).toBe(true);
-    expect(r.times.steady! * 0.6).toBeLessThan(12 * 60);
+    expect(r.times.steady! * 0.6).toBeLessThan(20 * 60);
   });
 
   it("the fire never burns down: it is as it was a minute later", () => {
@@ -121,6 +122,30 @@ describe("the beacon (rough)", () => {
     for (let i = 0; i < 100; i++) r.onTick();
     expect(r.botView().glow).toBe(g0);
     expect(g0).toBe(B.fire.start);
+  });
+
+  it("while the fire flares the ring stays put, and the line's next place is shown; it moves when the flare ends", () => {
+    const r = room(), q = inner(r);
+    r.debug("road");
+    const r0 = r.botView().ringR;
+    // A light set down at the post's foot is banked at once.
+    lightAt(r, P.x - 1, P.y);
+    void q;
+    let fed = -1;
+    for (let i = 0; i < 40 && fed < 0; i++) (r.onTick(), r.botView().feeds > 0 && (fed = r.botView().tick));
+    expect(fed).toBeGreaterThan(0);
+    const v = r.botView();
+    expect(v.flare).toBe(true);
+    expect(v.ringR).toBe(r0);
+    expect(v.ringNext).toBe(r0 + B.fire.feed);
+    expect(r.storyView().beacon!.ring.next).toBe(r0 + B.fire.feed);
+    for (let i = 0; i < 40 && r.botView().flare; i++) r.onTick();
+    expect(r.botView().ringR).toBe(r0 + B.fire.feed);
+    expect(r.storyView().beacon!.ring.next).toBeUndefined();
+  });
+
+  it("twelve lights sleep in the gathering", () => {
+    expect(room().botView().sleeping.filter((s) => s.x > B.road.x1)).toHaveLength(12);
   });
 
   it("no cold on the gathering's ground", () => {

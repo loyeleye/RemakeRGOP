@@ -421,7 +421,8 @@ export interface StoryView {
     shard: { shown: boolean };
     warmth: number;
     fire: { glow: number; level: "low" | "steady" | "high"; of: number; steady: number; high: number; flare?: true };
-    ring: { x: number; y: number; r: number };
+    /** `next`: while the fire flares, where the ring (and the line where they notice a light) will be once the flare ends. */
+    ring: { x: number; y: number; r: number; next?: number };
     post: { x: number; y: number };
     posts: { x: number; y: number; lit: boolean }[];
     feeds: number;

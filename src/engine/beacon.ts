@@ -77,13 +77,14 @@ const ROAD_WRECK: [number, number, number, number][] = [
 export const ROAD_LIGHTS: XY[] = [[5, 21], [14, 39], [17, 22], [28, 38], [32, 21], [43, 40], [46, 22], [57, 38], [59, 20], [71, 39], [73, 22], [85, 37]];
 
 /**
- * The gathering's eight sleeping lights. The first (the plant, [S]) lies on the road's line in front of the ring, at the inner end
- * of a channel of wreckage, so the only line to wake it runs on past it into the ring. The other seven lie 22 to 27 out.
+ * The gathering's sleeping lights, twelve with the mouth's (the gameplay thread, 31 Dec: high stays optional but within reach). The
+ * first (the plant, [S]) lies on the road's line in front of the ring, at the inner end of a channel of wreckage, so the only line
+ * to wake it runs on past it into the ring. Seven lie 22 to 27 out, and three more 29 to 30 out.
  */
 export const PLANT: XY = [107, 30];
 /** A ninth, asleep at the gathering's mouth on the road's line, so the walk in has a light near it (the gameplay thread, 31 Dec). */
 export const MOUTH: XY = [92, 30];
-export const GATHER_LIGHTS: XY[] = [PLANT, MOUTH, ...[[60, 24], [105, 26], [150, 22], [200, 25], [240, 27], [295, 23], [330, 26]].map(([deg, r]) => {
+export const GATHER_LIGHTS: XY[] = [PLANT, MOUTH, ...[[60, 24], [105, 26], [150, 22], [200, 25], [240, 27], [295, 23], [330, 26], [30, 30], [120, 29], [285, 29]].map(([deg, r]) => {
   const a = (deg! * Math.PI) / 180;
   return [Math.round(BEACON.post[0] + Math.cos(a) * r!), Math.round(BEACON.post[1] + Math.sin(a) * r!)] as XY;
 })];

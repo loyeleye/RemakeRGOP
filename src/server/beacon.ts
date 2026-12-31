@@ -73,6 +73,8 @@ export interface BeaconBotView {
   fed: boolean;
   flare: boolean;
   ringR: number;
+  /** Where the ring will be once a flare ends (the dashed line): its radius now when there is no flare. */
+  ringNext: number;
   posts: boolean[];
   /** Lights asleep where they lie. */
   sleeping: { id: number; x: number; y: number }[];
@@ -109,6 +111,8 @@ export class BeaconRoom {
   private atFeed: number = B.fire.start;
   private feeds = 0;
   private flareUntil = -1;
+  /** The glow the ring goes by: the glow, but held at its old value until a flare ends. */
+  private ringGlow: number = B.fire.start;
   private flareN = 0;
   private fed = -1;
   /** Once he has left the gathering with it steady or better, the fire is as he left it (the night reads it). */
@@ -198,6 +202,7 @@ export class BeaconRoom {
     this.glow = this.atFeed = B.fire.start;
     this.feeds = 0;
     this.flareUntil = -1;
+    this.ringGlow = this.glow;
     this.fed = -1;
     this.leftAt = null;
     this.fullAwake = false;
@@ -253,6 +258,7 @@ export class BeaconRoom {
     this.wake();
     this.banks();
     this.burn();
+    if (g.tick >= this.flareUntil) this.ringGlow = this.glow;
     if (!this.lost) this.hungryStep(before);
     if (!this.lost) this.hunt();
     if (!this.lost) this.chill();
@@ -275,6 +281,7 @@ export class BeaconRoom {
   private restart() {
     const why = this.lost!.why, me = this.rook().pos;
     if (why !== "cold") this.glow = this.atFeed;
+    (this.flareUntil = -1), (this.ringGlow = this.glow);
     this.fullAwake = false;
     if (why === "cold" && !inGathering(me)) {
       // Back to the last lit post behind him (west), or the city's edge.
@@ -310,6 +317,7 @@ export class BeaconRoom {
       fed: this.fed >= 0,
       flare: g.tick < this.flareUntil,
       ringR: this.ringR(),
+      ringNext: this.ringR(this.glow),
       posts: [...this.lit],
       sleeping: [...this.sleeping].map(([id, p]) => ({ id, x: p.x, y: p.y })),
       lights: this.live().map((w) => {
@@ -396,8 +404,11 @@ export class BeaconRoom {
     return Math.hypot(p.x - B.post[0], p.y - B.post[1]) <= this.glow;
   }
 
-  ringR() {
-    return Math.max(2, this.glow - B.hungry.inside);
+  /** The ring sits `inside` tiles inside the glow's edge, as the glow was before a flare: it moves out only when the flare ends, so
+   * the line where they notice a light gives the flare's length of warning before it reaches a waiting light (Ladi's rule on
+   * warnings; the gameplay thread, 31 Dec). */
+  ringR(glow = this.ringGlow) {
+    return Math.max(2, glow - B.hungry.inside);
   }
 
   level(g = this.glow): Level {
@@ -479,7 +490,7 @@ export class BeaconRoom {
         this.glow = Math.min(B.fire.most, this.glow + B.fire.feed);
         this.atFeed = this.glow;
         this.feeds++;
-        this.flareUntil = g.tick + B.fire.flare;
+        this.flareUntil = g.tick + secs(B.fire.flare);
         this.flareN++;
         this.mark(`feed-${this.feeds}`);
         if (this.fed < 0 && this.glow >= B.fire.steady) (this.fed = g.tick), this.mark("steady");
@@ -703,7 +714,7 @@ export class BeaconRoom {
       shard: { shown: this.shard },
       warmth: Math.round(this.warmth * 100) / 100,
       fire: { glow: Math.round(this.glow * 10) / 10, level: this.level(), of: B.fire.most, steady: B.fire.steady, high: B.fire.high, ...(g.tick < this.flareUntil ? { flare: true as const } : {}) },
-      ring: { x: B.post[0], y: B.post[1], r: Math.round(this.ringR() * 10) / 10 },
+      ring: { x: B.post[0], y: B.post[1], r: Math.round(this.ringR() * 10) / 10, ...(this.ringGlow < this.glow ? { next: Math.round(this.ringR(this.glow) * 10) / 10 } : {}) },
       post: { x: B.post[0], y: B.post[1] },
       posts: B.posts.map(([x, y], i) => ({ x, y, lit: this.lit[i]! })),
       feeds: this.feeds,
@@ -786,7 +797,7 @@ export class BeaconRoom {
       return this.broadcast();
     }
     if (cmd === "steady") {
-      this.glow = this.atFeed = B.fire.steady + 0.5;
+      this.glow = this.atFeed = this.ringGlow = B.fire.steady + 0.5;
       if (this.fed < 0) (this.fed = this.game.tick), this.mark("steady");
       return this.broadcast();
     }
