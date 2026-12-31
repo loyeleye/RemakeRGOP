@@ -38,6 +38,7 @@ import { RUN1, RUN1_ROWS } from "./run1.js";
 import { BORDER, BORDER_ROWS } from "./border.js";
 import { MILESTONE_TILES, ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
 import { HOUSE, houseRows } from "./house.js";
+import { CROSSING, CROSSING_ROWS } from "./crossing.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3219,6 +3220,8 @@ export function storyShrines(): Shrine[] {
   roadWalk(),
   // Part 3, the ranking house by day: the gameplay thread's plan, rough (see house.ts).
   rankingHouse(),
+  // Part 3, the night's third fight: the crossing, one long street (see crossing.ts).
+  crossingStreet(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
   // Part 2, run 6: the second wayside fire, in a ruined culvert off the road (see wayside.ts).
@@ -3293,6 +3296,16 @@ function roadWalk(): Shrine {
   b.raised = new Set(M.hatch.map(at));
   b.version++;
   return sh;
+}
+
+/** Part 3's crossing at night (engine/crossing.ts): one street from the outer lamps to the lift's foot. No brazier. */
+function crossingStreet(): Shrine {
+  const def: ShrineDef = { id: CROSSING.shrine, name: CROSSING.title, blurb: "One long street at night, from the outer lamps to the lift's foot.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: CROSSING_ROWS };
+  const sh = finish({ ...def, story: true }, CROSSING_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[CROSSING_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(CROSSING.start[0], CROSSING.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
 /** The ranking house by day (Part 3): the gameplay thread's plan and a stand-in roof room below it (house.ts); no brazier at its middle. */
