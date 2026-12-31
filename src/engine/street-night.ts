@@ -1,0 +1,112 @@
+// Arc 1 Part 3, the night's second fight: the street outside the ranking house (the gameplay thread's brief,
+// gameplay/part3/streets-night-build-brief.md, its shape from the 2 Dec plan). A rough on a plain board, stand-in looks.
+//
+// Every number here is a dial and the brief's draft [D] or the build's, unless it says Ladi's [L] or the story thread's [S].
+
+type XY = [number, number];
+
+export const STREET_NIGHT = {
+  shrine: "street-night",
+  title: "The street outside the house at night (rough)",
+  /** The board: 50 by 24. The house's south wall and its cellar door along the north; the street runs west. */
+  w: 50,
+  h: 24,
+  house: { y1: 3, x0: 8 },
+  /** The cellar door he came out of, in the house's south wall, and where he starts below it. */
+  cellar: [38, 3] as XY,
+  start: [38, 5] as XY,
+  /** The dark doorway on the south side that holds his people (the recess, and where they stand in it). */
+  doorway: { x: 30, y: 21, w: 4 },
+  /** The street's west end: a person past this x has crossed. */
+  west: 2,
+  /** The ward on its post, and its reach on the ground: a cone `reach` tiles long, `half` degrees each side of `dir` (degrees, 0 east, 90 south). */
+  ward: { at: [20, 4] as XY, dir: 70, half: 28, reach: 14 },
+  /**
+   * The offspring [D]: it walks the street between `range` x, from one point to the next. Within `see` of the doorway it sees
+   * the people there [L: one off the lens is faint, seen only from close by], and turns and holds its gaze `turn` ticks before it
+   * goes for them. His open lantern within `lure` turns it on him, with the road's eye. Shut while it hunts, it stands `lose` ticks.
+   */
+  offspring: {
+    start: [16, 12] as XY,
+    size: 5,
+    pace: 0.3,
+    hunt: 0.55,
+    rush: 0.7,
+    range: [6, 46] as [number, number],
+    see: 6,
+    lure: 7,
+    lose: 3,
+    turn: 4,
+    eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 },
+  },
+  /**
+   * Solenne [S: all but spent]: she comes in from the lift's side (the west end) `after` s in, at `walk` tiles a tick, to the spot
+   * he picks (one pick, before a hold). With it within `reach` of her she holds its eye `hold` s [D]. Her hold is light in use, so
+   * the spot can't be in the ward's cone.
+   */
+  solenne: { from: [0, 12] as XY, after: 3, walk: 0.8, reach: 4, hold: 15 },
+  /** His people leave the doorway one every `gap` ticks once her hold begins, and walk west at `walk` tiles a tick. */
+  people: { gap: 1, walk: 1, most: 8 },
+  /** The places beside the house that take people in before it starts [S], and how many each takes [D]. */
+  takeIn: { hunters: 2, edge: 2 },
+  /**
+   * The doorway's nightshades [D, 2 Dec]: one comes about every `every` ticks and presses a person. Pressed `press` ticks, the
+   * person shines: the nightshade is gone, the ward sees them, and guards with hand lamps take them. A lit loose light within
+   * `clear` of one clears it. More than `taken` taken, and it starts again.
+   */
+  shades: { every: 15, press: 12, clear: 1.5, taken: 3 },
+  /** His lantern, and the lights asleep in the gutters (`wake` from them). His staff reaches `pullReach`. */
+  lantern: { pool: 2, wake: 2.5 },
+  pullReach: 6,
+  lightGlow: 2,
+  /** Lost: this long black, then again from the start. The end: this beat. */
+  lost: 2,
+  endBeat: 2,
+  /** After [Bible line; the story thread's draft of 2 Dec, not judged]: shown marked as a draft. */
+  after: ["I came back for my light. You were next to it.", "She shuts his lantern with one finger and leaves it on his hip."],
+};
+
+const S = STREET_NIGHT;
+
+/** The gutters' sleeping lights, along both edges of the street. */
+export const STREET_LIGHTS: XY[] = [[6, 5], [14, 19], [22, 6], [27, 19], [34, 5], [42, 19], [45, 6], [10, 19]];
+
+export function streetNightRows(): string[] {
+  const g: string[][] = Array.from({ length: S.h }, () => Array.from({ length: S.w }, () => "."));
+  const put = (x: number, y: number, c: string) => x >= 0 && x < S.w && y >= 0 && y < S.h && (g[y]![x] = c);
+  for (let x = 0; x < S.w; x++) put(x, 0, "#"), put(x, S.h - 1, "#"), put(x, S.h - 2, "#");
+  // The house's south wall along the north side, with the cellar door in it.
+  for (let x = S.house.x0; x < S.w; x++) for (let y = 1; y <= S.house.y1; y++) put(x, y, "H");
+  put(S.cellar[0], S.cellar[1], ".");
+  // The fronts on the south side, and the dark doorway in them (its recess open).
+  for (let x = 0; x < S.w; x++) put(x, S.h - 3, "#");
+  for (let x = S.doorway.x; x < S.doorway.x + S.doorway.w; x++) put(x, S.h - 3, "."), put(x, S.h - 2, ".");
+  // The ward's post.
+  put(S.ward.at[0], S.ward.at[1], "#");
+  // The east end closed by the house's corner.
+  for (let y = 1; y < S.h - 3; y++) put(S.w - 1, y, "#");
+  return g.map((r) => r.join(""));
+}
+
+export const STREET_NIGHT_ROWS = streetNightRows();
+
+/** In the ward's cone on the ground. */
+export function inWard(p: { x: number; y: number }): boolean {
+  const [wx, wy] = S.ward.at, dx = p.x - wx, dy = p.y - wy, d = Math.hypot(dx, dy);
+  if (d > S.ward.reach) return false;
+  if (d < 0.5) return true;
+  const a = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const off = Math.abs(((a - S.ward.dir + 540) % 360) - 180);
+  return off <= S.ward.half;
+}
+
+/** What the first fight and the day hand it (the testing panel sets it in the rough). */
+export interface StreetDay {
+  /** People he brought out of the hall (up to 8). */
+  brought: number;
+  /** The two places beside the house that take people in before it starts. */
+  hunters: boolean;
+  edge: boolean;
+}
+export const STREET_DAY: StreetDay = { brought: 8, hunters: false, edge: false };
+export const inDoorway = (d: StreetDay) => Math.max(0, d.brought - (d.hunters ? S.takeIn.hunters : 0) - (d.edge ? S.takeIn.edge : 0));
