@@ -76,6 +76,8 @@ import { StreetNightFx } from "./street-night-dress.js";
 import { PickersFx } from "./pickers-dress.js";
 import { HuntersFx } from "./hunters-dress.js";
 import { BazaarFx } from "./bazaar-dress.js";
+import { TownFx } from "./town-dress.js";
+import { COVERED } from "../engine/town.js";
 import { EdgeFx } from "./edge-dress.js";
 import { EDGE } from "../engine/edge.js";
 import { HallsFx } from "./halls-dress.js";
@@ -197,6 +199,8 @@ export interface DrawState {
   hunters?: NonNullable<import("../engine/protocol.js").StoryView["hunters"]>;
   /** Part 3's Bazaar (server/bazaar.ts): the stalls, the lamps, the stall game's mats, the voices not yet heard. */
   bazaar?: NonNullable<import("../engine/protocol.js").StoryView["bazaar"]>;
+  /** Part 3's town (server/town.ts): the thresholds, the cart's stops, the gate, the lift's column. */
+  town?: NonNullable<import("../engine/protocol.js").StoryView["town"]>;
   /** Part 3's edge watch (server/edge.ts): the lamps' levels and marks, and their warnings. */
   edge?: NonNullable<import("../engine/protocol.js").StoryView["edge"]>;
   /** Part 3's growing halls (server/halls.ts): the panels, the lit floor, the beds, the tender's window. */
@@ -7894,7 +7898,7 @@ export class World {
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
     // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
     // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
-    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id === BAZAAR.shrine || shrine.id === EDGE.shrine || shrine.id === HALLS.shrine || shrine.id === FALLEN.shrine || shrine.id.startsWith("lowgrounds@");
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id === BAZAAR.shrine || shrine.id === EDGE.shrine || shrine.id === HALLS.shrine || shrine.id === FALLEN.shrine || (shrine.id.startsWith("lowgrounds@") || shrine.id.startsWith("town@")) || shrine.id === COVERED.shrine;
     const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
@@ -7940,7 +7944,7 @@ export class World {
     // The day walk (Part 2, between runs 5 and 6): its land, road, wrecks and houses are walk-ground.ts's.
     if (shrine.id.startsWith("daywalk-") || shrine.id === HUB.shrine) island.visible = floor.visible = false;
     // Part 3's lowgrounds city (the rough walk): its blocks, one instanced mesh (lowgrounds-dress.ts); no island under it.
-    if (shrine.id.startsWith("lowgrounds@")) (island.visible = false), g.add(lowgroundsBlocks(b, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), duskify));
+    if ((shrine.id.startsWith("lowgrounds@") || shrine.id.startsWith("town@"))) (island.visible = false), g.add(lowgroundsBlocks(b, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), duskify));
     // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
     this.cityFx = null;
     if (shrine.id === CITY.shrine) {
@@ -8602,7 +8606,7 @@ export class World {
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
         if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue;
-        if (t === Tile.Wall && shrine.id.startsWith("lowgrounds@")) continue; // Part 3's rough city: lowgrounds-dress.ts
+        if (t === Tile.Wall && (shrine.id.startsWith("lowgrounds@") || shrine.id.startsWith("town@"))) continue; // Part 3's rough city: lowgrounds-dress.ts
         if (t === Tile.Wall && shrine.id.startsWith("daywalk-")) continue; // the wrecks: walk-ground.ts // the waystation's wall, the rubble and the milestone: wayside-ground.ts
         if ((t === Tile.Wall || t === Tile.Rock) && shrine.id === BORDER.shrine) continue; // the posts, the rubble and the ruin stubs: border-dress.ts
         // The fort draws every tile itself (bastion.ts).
@@ -11093,6 +11097,11 @@ export class World {
           p.fire.scale.setScalar(1);
         }
       }
+      // A room with no dusk (Part 3's town by day) after one with it: the run's own dressing goes too.
+      for (const k of ["bazaarFx", "beaconFx", "edgeFx", "eggFx", "houseFx", "huntersFx", "pickersFx", "streetFx", "trailFx"] as const) {
+        const fx = this[k] as { all: THREE.Object3D; dispose(): void } | null;
+        if (fx) (this.scene.remove(fx.all), fx.dispose(), ((this as unknown as Record<string, null>)[k] = null));
+      }
       return;
     }
     if (!this.run1Fx) {
@@ -11170,7 +11179,7 @@ export class World {
     if (st.bazaar) {
       if (!this.bazaarFx) (this.bazaarFx = new BazaarFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.bazaarFx.all);
       this.bazaarFx.step(st.bazaar, time);
-    } else if (this.bazaarFx) (this.bazaarFx.dispose(), (this.bazaarFx = null));
+    } else if (this.bazaarFx) (this.scene.remove(this.bazaarFx.all), this.bazaarFx.dispose(), (this.bazaarFx = null));
     if (st.edge) {
       if (!this.edgeFx) (this.edgeFx = new EdgeFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.edgeFx.all);
       this.edgeFx.step(st.edge, time);
@@ -11206,6 +11215,7 @@ export class World {
   private pickersFx: PickersFx | null = null;
   private huntersFx: HuntersFx | null = null;
   private bazaarFx: BazaarFx | null = null;
+  private townFx: TownFx | null = null;
   private edgeFx: EdgeFx | null = null;
   private hallsFx: HallsFx | null = null;
   private fallenFx: FallenFx | null = null;
@@ -13813,6 +13823,13 @@ export class World {
     this.stepHub(st, time);
     this.stepArrival(st);
     this.stepRun1(st, time);
+    {
+      const b = st.shrine.board;
+    if (st.town) {
+      if (!this.townFx) (this.townFx = new TownFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.townFx.all);
+      this.townFx.step(st.town, time);
+    } else if (this.townFx) (this.scene.remove(this.townFx.all), this.townFx.dispose(), (this.townFx = null));
+    }
     // Part 3's growing halls: no dusk (it draws its own dark and lit floor), so stepped here, not in stepRun1.
     if (st.halls) {
       const b = st.shrine.board;
@@ -14426,7 +14443,7 @@ export class World {
     }
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
-    if (st.daywalk || st.hub || st.hunters || st.bazaar) this.reach.visible = false;
+    if (st.daywalk || st.hub || st.hunters || st.bazaar || st.town) this.reach.visible = false;
     this.drawSight(st, b, time);
 
     this.drawPorts(time);

@@ -227,6 +227,11 @@ export class StreetNightRoom {
     this.broadcast();
   }
 
+  /** What the town hands the street fight (engine/town.ts: streetDay), set before he connects. */
+  preset(d: Partial<StreetDay>) {
+    this.day = { ...this.day, ...d };
+  }
+
   setDay(d: Partial<StreetDay>) {
     this.day = { ...this.day, ...d, brought: Math.max(0, Math.min(S.people.most, d.brought ?? this.day.brought)) };
     this.losses.length = 0;

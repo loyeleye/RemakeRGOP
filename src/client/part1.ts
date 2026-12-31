@@ -41,6 +41,8 @@ export interface Piece {
   hunters?: true;
   /** Part 3's town: the Bazaar, a rough (server/bazaar.ts). */
   bazaar?: true;
+  /** Part 3's town: the streets that join it (server/town.ts). */
+  town?: true;
   /** Part 3's town: the edge watch, a rough (server/edge.ts). */
   edge?: true;
   /** Part 3's town: the growing halls, a rough (server/halls.ts). */

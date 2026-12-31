@@ -1728,3 +1728,7 @@ canvas#board.picking { cursor: pointer; }
   .inventory .inv-counts { order: 3; width: 100%; margin-left: 0; justify-content: flex-start; gap: 12px; }
 }
 .inv-note { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 12; padding: 10px 18px; border-radius: 10px; background: #1b1826ee; border: 1px solid #ffcf5a66; color: #fff3dc; font-size: 16px; pointer-events: none; }
+
+/* Part 3's town (server/town.ts): a cart ride is a short fade to black. */
+body::after { content: ""; position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 25; }
+body.town-fade::after { opacity: 1; }

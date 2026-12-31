@@ -44,6 +44,7 @@ import { STREET_NIGHT, STREET_NIGHT_ROWS } from "./street-night.js";
 import { PICKERS, PICKERS_ROWS } from "./pickers.js";
 import { HUNTERS, HUNTERS_ROWS } from "./hunters.js";
 import { BAZAAR, BAZAAR_ROWS } from "./bazaar.js";
+import { COVERED, coveredRows } from "./town.js";
 import { EDGE, EDGE_ROWS } from "./edge.js";
 import { HALLS, HALLS_ROWS } from "./halls.js";
 import { FALLEN, FALLEN_ROWS, onBoard as fallenAt } from "./fallen.js";
@@ -3236,6 +3237,7 @@ export function storyShrines(): Shrine[] {
   // Part 3, the town: the hunters' yard (see hunters.ts).
   huntersYard(),
   theBazaar(),
+  coveredWay(),
   // Part 3, the town: the edge watch (see edge.ts).
   edgeWatch(),
   // Part 3, the town: the growing halls (see halls.ts).
@@ -3356,6 +3358,17 @@ function theBazaar(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[BAZAAR_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(BAZAAR.start[0], BAZAAR.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's covered way from the small gate to the house (engine/town.ts): a light-tight corridor, a led stretch. */
+function coveredWay(): Shrine {
+  const rows = coveredRows();
+  const def: ShrineDef = { id: COVERED.shrine, name: COVERED.title, blurb: "A long blind gallery with no windows.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
+  const sh = finish({ ...def, story: true }, rows, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[rows[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(COVERED.start[0], COVERED.start[1]);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
@@ -3560,7 +3573,7 @@ function homeIsland(): Shrine {
 
 export function shrineById(id: string): Shrine {
   const win = parseWindowId(id);
-  if (win) return lowgroundsShrine(id, win.ox, win.oy);
+  if (win) return lowgroundsShrine(id, win.ox, win.oy, win.town);
   const def = SHRINE_DEFS.find((d) => d.id === id);
   if (!def) {
     const story = storyShrines().find((s) => s.id === id);
@@ -3571,10 +3584,10 @@ export function shrineById(id: string): Shrine {
 
 /** Part 3's lowgrounds city, a window of it (engine/lowgrounds.ts): built when asked for, the last few kept. */
 const LOWGROUNDS_BUILT = new Map<string, Shrine>();
-function lowgroundsShrine(id: string, ox: number, oy: number): Shrine {
+function lowgroundsShrine(id: string, ox: number, oy: number, town = false): Shrine {
   let s = LOWGROUNDS_BUILT.get(id);
   if (s) return s;
-  const rows = windowRows(ox, oy);
+  const rows = windowRows(ox, oy, town);
   const def: ShrineDef = { id, name: LOWGROUNDS.title, blurb: "The lowgrounds city, rough: streets and blocks at full size.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
   s = { ...finish({ ...def, story: true }, rows, 2, null), noHearth: true };
   LOWGROUNDS_BUILT.set(id, s);

@@ -408,6 +408,8 @@ export interface StoryView {
   hunters?: import("../server/hunters.js").HuntersView;
   /** Part 3's Bazaar (server/bazaar.ts): the purse, the places heard of, the stall game, the voices. */
   bazaar?: import("../server/bazaar.js").BazaarView;
+  /** Part 3's town, the streets that join it (server/town.ts): thresholds, the cart, the Fixer's row, the gate, the covered way. */
+  town?: import("../server/town.js").TownView;
   edge?: import("../server/edge.js").EdgeView;
   halls?: import("../server/halls.js").HallsView;
   fallen?: import("../server/fallen.js").FallenView;

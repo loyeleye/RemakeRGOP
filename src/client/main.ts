@@ -49,6 +49,9 @@ import { PickersRoom } from "../server/pickers.js";
 import { HuntersRoom } from "../server/hunters.js";
 import { BazaarRoom, newPurse, type BazaarPurse, type StallBack, type StallLevel } from "../server/bazaar.js";
 import { BAZAAR } from "../engine/bazaar.js";
+import { TownRoom } from "../server/town.js";
+import { TOWN, crossDay, readTown, streetDay, tally, type TownPlace, type TownState } from "../engine/town.js";
+import type { PlaceId } from "../engine/crossing.js";
 import { EdgeRoom } from "../server/edge.js";
 import { HallsRoom } from "../server/halls.js";
 import { FallenRoom } from "../server/fallen.js";
@@ -294,7 +297,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | RoadWalkRoom | ArrivalRoom | HubRoom | StreetRoom | CityWalkRoom | HouseRoom | BeaconRoom | StreetNightRoom | PickersRoom | HuntersRoom | BazaarRoom | EdgeRoom | HallsRoom | FallenRoom | HouseNightRoom | CrossingRoom | StreetLampRoom | TeaserRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | RoadWalkRoom | ArrivalRoom | HubRoom | StreetRoom | CityWalkRoom | HouseRoom | BeaconRoom | StreetNightRoom | PickersRoom | HuntersRoom | BazaarRoom | TownRoom | EdgeRoom | HallsRoom | FallenRoom | HouseNightRoom | CrossingRoom | StreetLampRoom | TeaserRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -538,6 +541,8 @@ function houseRoom() {
 let crossR: CrossingRoom | null = null;
 function crossingRoom() {
   const r = new CrossingRoom();
+  // What the town hands the night: the places helped, the fire, the beacon's posts (a town that has been walked).
+  if (hasTown()) r.preset(crossDay(loadTown()));
   (window as unknown as { lfCrossing: CrossingRoom }).lfCrossing = crossR = r;
   return r;
 }
@@ -598,6 +603,11 @@ function crossingHud(c: NonNullable<RoomView["story"]>["crossing"] | undefined) 
 let streetNR: StreetNightRoom | null = null;
 function streetNightRoom() {
   const r = new StreetNightRoom();
+  // The hunters' and the edge watch's doors take people in before it starts, if the town saw them helped.
+  if (hasTown()) {
+    const d = streetDay(loadTown(), 8);
+    r.preset({ hunters: d.hunters, edge: d.edge });
+  }
   (window as unknown as { lfStreetNight: StreetNightRoom }).lfStreetNight = streetNR = r;
   return r;
 }
@@ -705,23 +715,21 @@ let bazaarR: BazaarRoom | null = null;
 let stallBack: StallBack | null = null;
 let stallRound: { level: StallLevel; staked: boolean; done: boolean } | null = null;
 function bazaarPurse(): BazaarPurse {
+  // The purse is the town's (engine/town.ts keeps everything in one place); an older Bazaar-only save is read once.
   try {
-    const p = JSON.parse(localStorage.getItem(BAZAAR_PURSE) ?? "null") as BazaarPurse | null;
-    return p && typeof p.brass === "number" ? { ...newPurse(), ...p } : newPurse();
+    if (!localStorage.getItem(TOWN_SAVE) && localStorage.getItem(BAZAAR_PURSE)) {
+      const p = JSON.parse(localStorage.getItem(BAZAAR_PURSE)!) as BazaarPurse;
+      if (p && typeof p.brass === "number") saveTown({ ...loadTown(), purse: { ...newPurse(), ...p } });
+    }
   } catch {
-    return newPurse();
+    /* an unreadable old save: a new purse */
   }
+  return loadTown().purse;
 }
 function bazaarRoom() {
   const r = new BazaarRoom();
   r.purse = bazaarPurse();
-  r.onPurse = (p) => {
-    try {
-      localStorage.setItem(BAZAAR_PURSE, JSON.stringify(p));
-    } catch {
-      /* private mode: the purse lasts the visit */
-    }
-  };
+  r.onPurse = (p) => saveTown({ ...loadTown(), purse: p });
   r.back = stallBack;
   stallBack = null;
   (window as unknown as { lfBazaar: BazaarRoom }).lfBazaar = bazaarR = r;
@@ -942,6 +950,154 @@ function fallenHud(c: NonNullable<RoomView["story"]>["fallen"] | undefined) {
   bar.style.width = `${Math.round(c.warmth * 100)}%`;
   bar.style.background = c.cold ? "#8ab0d8" : "#e7b45a";
 }
+/**
+ * Part 3's town, the streets that join it (server/town.ts), a rough. The town's one save (engine/town.ts: TownState) is kept on
+ * the device: the places helped, the beacon, the cart's stops, the purse. A threshold takes him into a place's own room; he comes
+ * back out at its threshold when the place is done (helped) or when he leaves it part-way, and the place starts again from the
+ * top the next time. Through the small gate, the covered way leads to the house by day.
+ */
+const TOWN_SAVE = "lf-town";
+let townR: TownRoom | null = null;
+/** The place he went into from the street, while he is in it. */
+let townTrip: TownPlace | null = null;
+let townBack: { place: TownPlace } | null = null;
+let townLeaving = 0;
+function hasTown() {
+  try {
+    return !!localStorage.getItem(TOWN_SAVE);
+  } catch {
+    return false;
+  }
+}
+function loadTown(): TownState {
+  try {
+    return readTown(JSON.parse(localStorage.getItem(TOWN_SAVE) ?? "null"));
+  } catch {
+    return readTown(null);
+  }
+}
+function saveTown(s: TownState) {
+  try {
+    localStorage.setItem(TOWN_SAVE, JSON.stringify(s));
+  } catch {
+    /* private mode: the town lasts the visit */
+  }
+}
+function townRoom() {
+  const r = new TownRoom();
+  r.state = loadTown();
+  r.onSave = saveTown;
+  r.back = townBack;
+  townBack = null;
+  townTrip = null;
+  (window as unknown as { lfTown: TownRoom }).lfTown = townR = r;
+  return r;
+}
+const TOWN_RUN: Record<TownPlace, "pickers" | "hunters" | "edge" | "halls" | "fallen" | "bazaar" | "beacon"> = { pickers: "pickers", hunters: "hunters", edge: "edge", halls: "halls", fallen: "fallen", bazaar: "bazaar", beacon: "beacon" };
+/** Back out to the street at the place's threshold; what the place hands the town is kept first. */
+function backToTown(helped: boolean) {
+  const p = townTrip;
+  if (!p) return;
+  const s = loadTown();
+  if (p === "beacon") {
+    const b = (storyRoom as BeaconRoom | null)?.botView?.();
+    if (b && helped) s.beacon = { level: b.level, posts: [...b.posts] };
+  } else if (p !== "bazaar" && helped) {
+    if (p === "pickers" && !s.helped.pickers) s.purse.brass += TOWN.pickersPay;
+    s.helped[p as PlaceId] = true;
+  }
+  saveTown(s);
+  townBack = { place: p };
+  townTrip = null;
+  link?.close();
+  connectStory(playerName(), "town");
+}
+/** While he is in a place from the street: a way back out, and back out by himself once the place is done. */
+function townTripHud() {
+  let el = document.getElementById("town-trip");
+  if (!townTrip || !storyRoom || storyRoom === townR) return void el?.remove();
+  if (!el) {
+    el = document.createElement("button");
+    el.id = "town-trip";
+    el.textContent = "Back to the street";
+    el.style.cssText = "position:fixed;right:16px;top:64px;z-index:31;padding:6px 12px;border:0;border-radius:8px;background:rgba(14,12,10,.8);color:#f3ead8;font:13px system-ui,sans-serif";
+    el.onclick = () => backToTown(false);
+    document.body.append(el);
+  }
+  const end = (storyRoom as { botView?: () => { end?: { done?: true; helped?: boolean } } }).botView?.()?.end;
+  if (end?.done && !townLeaving) {
+    const helped = end.helped ?? true;
+    townLeaving = window.setTimeout(() => ((townLeaving = 0), backToTown(helped)), 1500);
+  }
+}
+let townHop = 0;
+function townHud(c: NonNullable<RoomView["story"]>["town"] | undefined) {
+  let el = document.getElementById("town-hud");
+  if (!c) return void el?.remove();
+  // Through a threshold: into the place's own room.
+  if (c.enter && performance.now() - townHop > 2000) {
+    townHop = performance.now();
+    const p = c.enter;
+    toast(`Into ${c.places.find((q) => q.place === p)!.name}.`);
+    window.setTimeout(() => {
+      townTrip = p;
+      link?.close();
+      connectStory(playerName(), TOWN_RUN[p]);
+    }, 500);
+  }
+  // Through the covered way: the house by day.
+  if (c.done && performance.now() - townHop > 2000) {
+    townHop = performance.now();
+    window.setTimeout(() => (link?.close(), connectStory(playerName(), "house")), 1500);
+  }
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "town-hud";
+    el.style.cssText = "position:fixed;left:16px;bottom:110px;z-index:30;display:flex;flex-direction:column;gap:6px;font:13px system-ui,sans-serif;color:#f3ead8;pointer-events:none;max-height:70vh;overflow:auto";
+    const btn = (d: string, t: string) => `<button data-d="${d}" style="padding:3px 7px;border:0;border-radius:6px;background:#3a332b;color:#f3ead8">${t}</button>`;
+    el.innerHTML = `<div style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);display:flex;flex-direction:column;gap:4px">
+        <div class="tw-purse" style="font-weight:600"></div>
+        <div class="tw-where" style="opacity:.85"></div>
+        <div class="tw-places" style="opacity:.85"></div>
+        <div class="tw-note" style="opacity:.95;color:#ffdf9a"></div>
+      </div>
+      <div class="tw-cart" style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);pointer-events:auto;display:none;flex-direction:column;gap:6px">
+        <div>The porter's cart: ride to</div><div class="tw-rides" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+      </div>
+      <div style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);pointer-events:auto;display:flex;flex-direction:column;gap:6px">
+        <div style="opacity:.7">Testing</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">${(["pickers", "hunters", "edge", "halls", "fallen"] as PlaceId[]).map((p) => btn(`help:${p}`, `Helped: ${p}`)).join("")}${btn("help:all", "All helped")}${btn("help:none", "None helped")}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">${btn("beacon:low", "Beacon low")}${btn("beacon:steady", "Beacon steady")}${btn("beacon:high", "Beacon high")}${btn("stops", "Open every stop")}${btn("brass", "+5 Brass")}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">${(["pickers", "hunters", "edge", "halls", "fallen", "bazaar", "beacon"] as TownPlace[]).map((p) => btn(`jump:${p}`, `To ${p}`)).join("")}${btn("gate", "To the gate")}${btn("fresh", "Fresh town")}</div>
+      </div>`;
+    document.body.append(el);
+    el.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+      if (b?.dataset.d) townR?.debug(b.dataset.d);
+      if (b?.dataset.ride) townR?.ride(Number(b.dataset.ride));
+    };
+  }
+  const set = (sel: string, text: string) => {
+    const n = el!.querySelector<HTMLElement>(sel)!;
+    if (n.textContent !== text) n.textContent = text;
+  };
+  const lvl = c.beacon ? `the beacon ${c.beacon.level}` : "the beacon not yet seen to";
+  set(".tw-purse", `${c.brass} Brass${c.fragments ? ` · ${c.fragments} Lode Fragment${c.fragments > 1 ? "s" : ""}` : ""} · ${c.tally} of 5 helped · ${lvl}`);
+  set(".tw-where", c.phase === "led" ? "The covered way." : c.phase === "done" ? "Through the small gate. The town is behind him." : c.district ?? "On the streets.");
+  const known = c.places.filter((p) => p.seen);
+  set(".tw-places", known.length ? `On your map: ${known.map((p) => p.name + (p.helped ? " (helped)" : "")).join(", ")}.` : "On your map: nothing yet.");
+  set(".tw-note", c.note?.text ?? "");
+  const cart = el.querySelector<HTMLElement>(".tw-cart")!, rides = el.querySelector<HTMLElement>(".tw-rides")!;
+  const open = c.at !== null && !c.riding ? c.stops.map((s, i) => ({ s, i })).filter(({ s, i }) => s.open && i !== c.at) : [];
+  cart.style.display = open.length ? "flex" : "none";
+  const key = open.map((o) => o.i).join(",");
+  if (rides.dataset.key !== key) {
+    rides.dataset.key = key;
+    rides.innerHTML = open.map(({ s, i }) => `<button data-ride="${i}" style="padding:3px 7px;border:0;border-radius:6px;background:#5a4a2b;color:#f3ead8">Stop ${i + 1}: ${esc(c.places.find((p) => Math.hypot(p.x - s.x, p.y - s.y) < 90)?.name ?? "the street")}</button>`).join("");
+  }
+  document.body.classList.toggle("town-fade", c.riding);
+}
+
 /** Part 3's town, the hunters' yard (server/hunters.ts), a rough. */
 let huntersR: HuntersRoom | null = null;
 function huntersRoom() {
@@ -1406,14 +1562,14 @@ function night2Room() {
   (window as unknown as { lfNight2Room: Night2Room }).lfNight2Room = r;
   return r;
 }
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run8l" | "teaserc" | "run9c" | "trialc" | "borderc" | "borderw" | "roadw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" | "cityw" | "house" | "beacon" | "housen" | "crossing" | "street" | "pickers" | "hunters" | "bazaar" | "edge" | "halls" | "fallen" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run8l" | "teaserc" | "run9c" | "trialc" | "borderc" | "borderw" | "roadw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" | "cityw" | "house" | "beacon" | "housen" | "crossing" | "street" | "pickers" | "hunters" | "bazaar" | "town" | "edge" | "halls" | "fallen" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
   // Run 9's dials are its own again, whatever the street's lamp room left on them (server/street-lamp.ts).
   streetLampDialsOff();
-  const r = run === "street" ? streetNightRoom() : run === "pickers" ? pickersRoom() : run === "hunters" ? huntersRoom() : run === "bazaar" ? bazaarRoom() : run === "edge" ? edgeRoom() : run === "halls" ? hallsRoom() : run === "fallen" ? fallenRoom() : run === "crossing" ? crossingRoom() : run === "beacon" ? beaconRoom() : run === "housen" ? houseNightRoom() : run === "house" ? houseRoom() : run === "cityw" ? cityWalkRoom() : run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "roadw" ? roadWalkRoom() : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run8l" ? cityRun(8, true) : run === "teaserc" ? teaserRoom() : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "street" ? streetNightRoom() : run === "pickers" ? pickersRoom() : run === "hunters" ? huntersRoom() : run === "bazaar" ? bazaarRoom() : run === "town" ? townRoom() : run === "edge" ? edgeRoom() : run === "halls" ? hallsRoom() : run === "fallen" ? fallenRoom() : run === "crossing" ? crossingRoom() : run === "beacon" ? beaconRoom() : run === "housen" ? houseNightRoom() : run === "house" ? houseRoom() : run === "cityw" ? cityWalkRoom() : run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "roadw" ? roadWalkRoom() : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run8l" ? cityRun(8, true) : run === "teaserc" ? teaserRoom() : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -3575,7 +3731,7 @@ function renderHud() {
     }
   }
   const story = room.story;
-  renderWalkGoal(story?.pond ?? (story?.street && { lantern: { x: 0, y: 0 }, goal: story.street.goal, ...(story.street.ask ? { ask: story.street.ask } : {}), ...(story.street.done ? { done: true } : {}) }) ?? (story?.hub && { lantern: { x: 0, y: 0 }, ...(story.hub.goal && !story.hub.held ? { goal: story.hub.goal } : {}), ...(story.hub.ask ? { ask: story.hub.ask } : {}), ...(story.hub.done ? { done: true } : {}) }) ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }) ?? (story?.city?.lantern?.goal && !story.city.end ? { lantern: { x: 0, y: 0 }, goal: story.city.lantern.banks ? `${RUN9_WORDS.lights}: ${story.city.lantern.banks} of ${story.city.lantern.need}` : RUN9_WORDS.goal } : undefined));
+  renderWalkGoal(story?.pond ?? (story?.street && { lantern: { x: 0, y: 0 }, goal: story.street.goal, ...(story.street.ask ? { ask: story.street.ask } : {}), ...(story.street.done ? { done: true } : {}) }) ?? (story?.hub && { lantern: { x: 0, y: 0 }, ...(story.hub.goal && !story.hub.held ? { goal: story.hub.goal } : {}), ...(story.hub.ask ? { ask: story.hub.ask } : {}), ...(story.hub.done ? { done: true } : {}) }) ?? (story?.town?.ask && { lantern: { x: 0, y: 0 }, ask: story.town.ask }) ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }) ?? (story?.city?.lantern?.goal && !story.city.end ? { lantern: { x: 0, y: 0 }, goal: story.city.lantern.banks ? `${RUN9_WORDS.lights}: ${story.city.lantern.banks} of ${story.city.lantern.need}` : RUN9_WORDS.goal } : undefined));
   $("walk-goal").classList.toggle("under-pips", !!story?.city?.lantern);
   $("score-1").classList.toggle("kes", !!story);
   $("mute").hidden = !story;
@@ -3721,7 +3877,7 @@ function renderPad(s: GameSnapshot | null) {
   $("mode").style.display = room?.story?.opt?.noPush ? "none" : "";
   // The hunters' yard has no lights to pull: the staff's buttons are greyed.
   for (const id of ["mode", "staff"]) {
-    const off = !!room?.story?.hunters || !!room?.story?.bazaar || !!room?.story?.halls;
+    const off = !!room?.story?.hunters || !!room?.story?.bazaar || !!room?.story?.halls || !!room?.story?.town;
     ($(id) as HTMLButtonElement).disabled = off;
     $(id).style.opacity = off ? "0.4" : "";
   }
@@ -3732,7 +3888,7 @@ function renderPad(s: GameSnapshot | null) {
   teaserSound(room?.story?.camp?.teaser);
   teaserStill(!!room?.story?.camp?.teaser?.still);
   teaserStrip(!!room?.story?.camp?.teaser?.said);
-  cityWalkHud(room?.story?.citywalk);
+  cityWalkHud(room?.story?.town ? undefined : room?.story?.citywalk);
   beaconHud(room?.story?.beacon);
   houseHud(room?.story?.house);
   crossingHud(room?.story?.crossing);
@@ -3740,6 +3896,8 @@ function renderPad(s: GameSnapshot | null) {
   pickersHud(room?.story?.pickers);
   huntersHud(room?.story?.hunters);
   bazaarHud(room?.story?.bazaar);
+  townHud(room?.story?.town);
+  townTripHud();
   edgeHud(room?.story?.edge);
   hallsHud(room?.story?.halls);
   fallenHud(room?.story?.fallen);
@@ -5751,6 +5909,7 @@ function playPiece(i: number) {
   if (p.kind === "walk" && p.pickers) return connectStory(playerName(), "pickers");
   if (p.kind === "walk" && p.hunters) return connectStory(playerName(), "hunters");
   if (p.kind === "walk" && p.bazaar) return connectStory(playerName(), "bazaar");
+  if (p.kind === "walk" && p.town) return (townTrip = null), connectStory(playerName(), "town");
   if (p.kind === "walk" && p.edge) return connectStory(playerName(), "edge");
   if (p.kind === "walk" && p.halls) return connectStory(playerName(), "halls");
   if (p.kind === "walk" && p.fallen) return connectStory(playerName(), "fallen");
@@ -7650,7 +7809,7 @@ function draw(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, edge: room?.story?.edge, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, town: room?.story?.town, edge: room?.story?.edge, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.

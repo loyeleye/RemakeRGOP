@@ -223,6 +223,11 @@ export class CrossingRoom {
   }
 
   /** The panel: set one thing the day hands over, and start again from the top. */
+  /** What the town hands the night (engine/town.ts: crossDay), set before he connects. */
+  preset(d: CrossDay) {
+    this.day = { ...d, helped: { ...d.helped }, posts: [...d.posts] as [boolean, boolean] };
+  }
+
   setDay(d: Omit<Partial<CrossDay>, "helped"> & { helped?: Partial<Record<PlaceId, boolean>> }) {
     this.day = { ...this.day, ...d, helped: { ...this.day.helped, ...(d.helped ?? {}) } };
     this.losses.length = 0;

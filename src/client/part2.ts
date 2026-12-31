@@ -135,6 +135,8 @@ export const PART2: Piece[] = [
   { id: "p3hunters", name: "Part 3: the hunters' yard (rough)", kind: "walk", hunters: true },
   // Part 3, the town: the Bazaar, its stall game (a real round against the easy bot) and five voices (server/bazaar.ts).
   { id: "p3bazaar", name: "Part 3: the Bazaar (rough)", kind: "walk", bazaar: true },
+  // Part 3, the town: the streets that join the districts, the cart, the Fixer's row and the gate (server/town.ts).
+  { id: "p3town", name: "Part 3: the town (rough)", kind: "walk", town: true },
   // Part 3, the town: the edge watch, six outer lamps kept between two marks (server/edge.ts; the gameplay thread's brief).
   { id: "p3edge", name: "Part 3: the edge watch (rough)", kind: "walk", edge: true },
   // Part 3, the town: the growing halls, eight beds and one ration of lamp (server/halls.ts; the gameplay thread's brief).
