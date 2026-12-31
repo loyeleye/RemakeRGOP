@@ -221,12 +221,12 @@ class Pieces {
   }
 }
 
-/** The ruins on `B` (building tiles) and `X` (blockage tiles). `tweak` lays the dusk's dark on each material. */
-export function borderRuins(B: readonly [number, number][], X: readonly [number, number][], tweak: (m: THREE.Material) => void, low = false) {
+/** The ruins on `B` (building tiles) and `X` (blockage tiles). `tweak` lays the dusk's dark on each material; `tall`: how high the outer walls stand, if not the border road's. */
+export function borderRuins(B: readonly [number, number][], X: readonly [number, number][], tweak: (m: THREE.Material) => void, low = false, tall: [number, number] = RUIN_LOOK.wall.h) {
   const L = RUIN_LOOK, group = new THREE.Group(), stone = new Pieces(), rubble = new Pieces(), wood = new Pieces(), r = rng(808);
   const key = (x: number, z: number) => `${x},${z}`;
   const isB = new Set(B.map(([x, z]) => key(x, z)));
-  const standIn = (x: number, z: number) => L.wall.h[0] + (L.wall.h[1] - L.wall.h[0]) * hash(x, z);
+  const standIn = (x: number, z: number) => tall[0] + (tall[1] - tall[0]) * hash(x, z);
   // A house: the lot of the grid it falls in, offset by row band so the lots don't line up.
   const lot = (x: number, z: number) => {
     const zi = Math.floor((z + 1) / L.lot[1]);
@@ -234,12 +234,12 @@ export function borderRuins(B: readonly [number, number][], X: readonly [number,
   };
   const T = L.wall.thick;
   for (const [x, z] of B) {
-    const id = lot(x, z), tall = standIn(x, z);
+    const id = lot(x, z), top0 = standIn(x, z);
     // Each side of the tile: an outer wall where the street (or open ground) is, a lower inner wall where another house of the mass is.
     for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]] as const) {
       const nx = x + dx, nz = z + dz, outer = !isB.has(key(nx, nz));
       if (!outer && (lot(nx, nz) === id || nx * 1000 + nz < x * 1000 + z)) continue;
-      const low = outer ? L.wall.low : L.inner.low, cap = outer ? tall : L.inner.h[0] + (L.inner.h[1] - L.inner.h[0]) * hash(x + 0.5 * dx, z + 0.5 * dz);
+      const low = outer ? L.wall.low : L.inner.low, cap = outer ? top0 : L.inner.h[0] + (L.inner.h[1] - L.inner.h[0]) * hash(x + 0.5 * dx, z + 0.5 * dz);
       // The wall runs along the side, west to east or north to south, its outer face on the tile's edge (an inner wall on the shared edge).
       const along = dx === 0, off = outer ? 0.5 - T / 2 : 0.5, ext = outer ? T / 2 : 0;
       const x0 = along ? x - 0.5 - ext : x + dx * off, z0 = along ? z + dz * off : z - 0.5 - ext, len = 1 + 2 * ext;
