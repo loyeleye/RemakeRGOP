@@ -969,8 +969,47 @@ export class RoadWalkRoom {
         }
       }
       const M = H.meals;
-      this.steer(h, goal, M.on ? Math.min(Math.max(speed, M.cap), speed + M.per * (h.meals ?? 0)) : speed, stopAt);
+      // (Leaving, it makes for the nearest ground far enough from him to be gone.)
+      const out = h.after !== "leave" ? goal : this.field.reduce<{ q: XY; d: number } | null>((m, q) => {
+        const d = Math.hypot(q.x - h.x, q.y - h.y);
+        return Math.hypot(q.x - me.x, q.y - me.y) > H.enter[0] + 1 && (!m || d < m.d) ? { q, d } : m;
+      }, null)?.q ?? goal;
+      const way = this.wayTo(h, out);
+      this.steer(h, way, M.on ? Math.min(Math.max(speed, M.cap), speed + M.per * (h.meals ?? 0)) : speed, way === goal ? stopAt : 0);
     }
+  }
+
+  /**
+   * Where to head for `goal` from `h`: straight at it, or, with a house between, the furthest spot in plain sight along the shortest
+   * way round (the field is built up since 31 Dec, and a step to one side is not enough to get round a house).
+   */
+  private wayTo(h: XY, goal: XY): XY {
+    const b = this.game.board, W = b.width, open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < b.height && b.passable(pt(x, y), Mover.Walker);
+    const plain = (q: XY) => {
+      const n = Math.ceil(Math.hypot(q.x - h.x, q.y - h.y) * 3);
+      for (let k = 1; k < n; k++) if (!open(Math.round(h.x + ((q.x - h.x) * k) / n), Math.round(h.y + ((q.y - h.y) * k) / n))) return false;
+      return true;
+    };
+    const gx = Math.round(goal.x), gy = Math.round(goal.y), hx = Math.round(h.x), hy = Math.round(h.y);
+    if (!b.inside(pt(gx, gy)) || plain(goal)) return goal;
+    // Steps back from the goal to where it stands.
+    const next = new Map<number, number>([[gy * W + gx, -1]]), queue = [gy * W + gx], from = hy * W + hx;
+    for (let i = 0; i < queue.length && !next.has(from); i++) {
+      const c = queue[i]!, x = c % W, y = (c / W) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+        const k = (y + dy) * W + x + dx;
+        if (next.has(k) || Math.abs(x + dx - hx) > 40 || Math.abs(y + dy - hy) > 40 || !open(x + dx, y + dy) || (dx && dy && !(open(x + dx, y) && open(x, y + dy)))) continue;
+        next.set(k, c), queue.push(k);
+      }
+    }
+    if (!next.has(from)) return goal;
+    let best: XY | null = null;
+    for (let c = next.get(from)!, k = 0; c >= 0 && k < 14; c = next.get(c)!, k++) {
+      const q = { x: c % W, y: (c / W) | 0 };
+      if (!best || plain(q)) best = q;
+      else break;
+    }
+    return best ?? goal;
   }
 
   /** A step toward `goal`, turned as the yard's; it goes round what it can't cross (the board's hard edges, the others' bodies). */

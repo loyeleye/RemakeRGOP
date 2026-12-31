@@ -269,6 +269,28 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.state.herd).toHaveLength(0);
   });
 
+  it("full: the offspring get round the fallen houses to him, and away again, from anywhere on the field (none left stuck behind one)", () => {
+    const E = ROAD_X - 20, stuck: string[] = [];
+    for (const [mx, my] of [[20, 45], [20, 20], [35, 25], [47, 44]] as const)
+      for (const [hx, hy] of [[8, 12], [10, 5], [34, 12], [40, 12], [40, 31], [48, 42], [10, 40], [15, 38], [22, 34], [48, 53], [52, 35], [26, 5]] as const) {
+        if (Math.hypot(hx - mx, hy - my) > 28) continue;
+        const r = room(), st = r as unknown as { it: null; attention: number; toldFull: boolean; warmth: number; sapped: number; sleeping: Map<number, unknown>; shades: unknown[]; herd: { x: number; y: number }[]; leaveLine(): void; game: { players: { id: number; pos: { x: number; y: number } }[] } };
+        (st.it = null), (st.attention = 1), (st.toldFull = true), (st.leaveLine = () => {});
+        const me = st.game.players.find((p) => p.id === 1) ?? st.game.players[0]!, hold = () => ((me.pos = pt(mx + E, my)), (st.warmth = 1), (st.shades.length = 0));
+        r.bot = () => ({ shard: false });
+        hold(), r.onTick();
+        const h = Object.assign(st.herd[0]!, { x: hx + E, y: hy, after: "near", food: -1, eat: 0, eye: -1 });
+        let near = 99;
+        for (let i = 0; i < 160 && near > ROADWALK.herd.nose && st.sapped < 0; i++) hold(), r.onTick(), (near = Math.min(near, Math.hypot(h.x - me.pos.x, h.y - me.pos.y)));
+        if (near > ROADWALK.herd.nose && st.sapped < 0) stuck.push(`${hx},${hy} to ${mx},${my}: ${near.toFixed(1)}`);
+        // Sapped, it goes.
+        for (let i = 0; i < 60 && st.sapped < 0; i++) hold(), r.onTick();
+        for (let i = 0; i < 160 && st.herd.length; i++) hold(), r.onTick();
+        if (st.sapped >= 0 && st.herd.length) stuck.push(`${hx},${hy} from ${mx},${my} never left`);
+      }
+    expect(stuck).toEqual([]);
+  });
+
   it("full: once he is by her she says it to his face, and that ends the stretch", () => {
     const said: string[] = [];
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
