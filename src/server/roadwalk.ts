@@ -448,7 +448,7 @@ export class RoadWalkRoom {
     if (this.toldFull) return void (this.attention = 1);
     // Over the water in the egg's camp her meter stops, and she warns no more there.
     if (this.inCamp() || this.egg.fight) return;
-    this.attention = Math.max(0, Math.min(1, this.attention + (this.shard ? per / A.fill : -per / A.drain)));
+    this.attention = Math.max(0, Math.min(1, this.attention + (this.shard ? per / A.fill : A.drain > 0 ? -per / A.drain : 0)));
     if (this.shard && !this.warned && this.attention >= A.warn) {
       this.warned = true;
       this.lines.push({ who: "Solenne", text: R.attentionLines.warn, player: SOLENNE_ID, quiet: true, draft: true });
