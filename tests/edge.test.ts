@@ -25,9 +25,10 @@ const wander = (seed: number) => {
   return (v: EdgeBotView): EdgeAct => {
     if (v.tick >= until) (until = v.tick + 5 + Math.floor(rnd() * 20)), (to = { x: 2 + Math.floor(rnd() * (E.w - 4)), y: E.edgeY + 1 + Math.floor(rnd() * 6) });
     const k = rnd(), near = v.lights.filter((l) => Math.hypot(l.x - v.rook.x, l.y - v.rook.y) <= E.pullReach);
-    if (k < 0.2 && near.length) return { pull: near[Math.floor(rnd() * near.length)]!.id, lantern: rnd() < 0.8 };
-    if (k < 0.3) return { lantern: rnd() < 0.7 };
-    return { to, lantern: rnd() < 0.8 };
+    // The lantern now and then (Ladi's lantern rule: it is always seen, and the meter fills while it's open).
+    if (k < 0.2 && near.length) return { pull: near[Math.floor(rnd() * near.length)]!.id, lantern: rnd() < 0.3 };
+    if (k < 0.3) return { lantern: rnd() < 0.2 };
+    return { to, lantern: rnd() < 0.1 };
   };
 };
 
@@ -118,7 +119,7 @@ describe("Part 3's edge watch (rough)", () => {
       const t = play(r, s.bot);
       const m = r.warnings.filter((w) => w.missed);
       m.forEach((w) => by[w.i]!++);
-      rows.push(`idle ${lag} s after each bank: ${r.botView().end ? "done" : "taken back"} at ${((t * TICK_MS) / 1000).toFixed(0)} s, ${s.stats.banks} banks, missed ${m.map((w) => `lamp ${w.i + 1} ${w.kind}`).join(", ") || "none"}`);
+      rows.push(`idle ${lag} s after each bank: ${r.botView().end ? "done" : "taken back"} at ${((t * TICK_MS) / 1000).toFixed(0)} s, lantern open ${((r.seen.openTicks * TICK_MS) / 1000).toFixed(0)} s (meter ${Math.round(r.seen.level * 100)}%), ${s.stats.banks} banks, missed ${m.map((w) => `lamp ${w.i + 1} ${w.kind}`).join(", ") || "none"}`);
     }
     for (let seed = 1; seed <= 6; seed++) {
       const r = room();
@@ -129,6 +130,31 @@ describe("Part 3's edge watch (rough)", () => {
     // The fast sinkers (2 and 4) are missed most.
     const most = by.indexOf(Math.max(...by));
     expect([1, 3]).toContain(most);
+  });
+
+  it("the lantern rule (Ladi, 31 Dec, \"Real light, and always seen\"), proof 1: the lantern alone, kept open, has the stretch taken back, after the meter and a warning", () => {
+    const r = room();
+    r.bot = () => ({ lantern: true });
+    let shown = true, note = "";
+    for (let t = 0; t < 200 && !r.losses.length; t++) {
+      r.onTick();
+      const e = r.storyView().edge!;
+      if (typeof e.attention !== "number") shown = false;
+      if (e.turned && !note) note = e.note ?? "";
+    }
+    expect(shown).toBe(true);
+    expect(note).toMatch(/turns its head/);
+    expect(r.lostBy).toEqual(["seen"]);
+    expect((r.losses[0]! * TICK_MS) / 1000).toBeGreaterThanOrEqual(32);
+  });
+
+  it("the lantern rule, proofs 2 and 3: the careful round still finishes with none missed, the lantern open only while waking and banking", () => {
+    const r = room(), s = edgeStandIn("careful");
+    play(r, s.bot);
+    expect(r.botView().end).toBe(true);
+    expect(r.lostBy).toEqual([]);
+    expect(r.seen.openTicks * TICK_MS / 1000).toBeLessThan(30);
+    console.log(`edge watch, lantern rule: lantern open ${((r.seen.openTicks * TICK_MS) / 1000).toFixed(0)} s, meter ${Math.round(r.seen.level * 100)}%, ${s.stats.banks} banks`);
   });
 
   it("two missed and the watchman takes the stretch back; then it starts again, and From the top resets the tries", () => {
