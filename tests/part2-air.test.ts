@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PART2_BEDS, p2AirOf } from "../src/client/part2-beds.js";
+import { hasOwnTune } from "../src/client/part2-music.js";
 import type { StoryView } from "../src/engine/protocol.js";
 import { RUN1 } from "../src/engine/run1.js";
 
@@ -20,5 +21,9 @@ describe("Part 2 and 3's air", () => {
     expect(Object.keys(pack).sort()).toEqual(["walk-call", "walk-frost", "walk-islands"]);
     for (const b of Object.values(pack)) expect(Buffer.from(b, "base64").length).toBeGreaterThan(100_000);
     expect(PART2_BEDS.walk.gap[1]).toBeGreaterThan(PART2_BEDS.walk.gap[0] * 2);
+  });
+  it("keeps the Kindling's music out of the walks with a tune of their own", () => {
+    expect(["daywalk", "arrival"].map((k) => hasOwnTune(st({ [k]: {} })))).toEqual([true, true]);
+    expect(["pond", "hub"].map((k) => hasOwnTune(st({ [k]: {} })))).toEqual([false, false]);
   });
 });

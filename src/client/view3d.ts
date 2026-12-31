@@ -65,6 +65,7 @@ import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
+import { unsaidName } from "./part2.js";
 import { EggFx } from "./roadwalk-egg.js";
 import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
@@ -14701,7 +14702,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     g.font = `600 ${fs}px system-ui, sans-serif`;
     g.textAlign = "center";
     // Runs 3 to 6: nobody has said her name yet (Ladi, 2 Dec, 11:24 PM PT), so her tag is "???". Fen says it at camp 2, after run 6 (the story thread).
-    const label = (st.fixerUnsaid && pl.name === "The Fixer" ? "???" : st.wayside && pl.name === "Solenne" ? (st.wayside.camp?.her ? "Solenne" : "???") : st.wayside && pl.name === "Fen" ? (st.wayside.camp?.fen ? "Fen" : "The boy") : (st.fight || st.daywalk || st.unsaid) && pl.name === "Solenne" ? "???" : (st.daywalk || st.unsaid) && pl.name === "Fen" ? "The boy" : shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
+    const label = (st.fixerUnsaid && pl.name === "The Fixer" ? "???" : unsaidName(pl.name, st, !!st.unsaid) ?? shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
     const tw = g.measureText(label).width + 10;
     if (cut) {
       // Cut off: where her name was, static for the length of the burst.
