@@ -72,7 +72,7 @@ import { unsaidName } from "./part2.js";
 import { EggFx } from "./roadwalk-egg.js";
 import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
-import { ROADWALK_LOOK, dressRoadwalk } from "./roadwalk-ground.js";
+import { ROADWALK_LOOK, RoadLamps, dressRoadwalk } from "./roadwalk-ground.js";
 import { BeaconFx } from "./beacon-dress.js";
 import { StreetNightFx } from "./street-night-dress.js";
 import { PickersFx } from "./pickers-dress.js";
@@ -3111,6 +3111,8 @@ export class World {
   /** The open walk's sight box (ROADWALK.see), drawn as the reach square is, and the dim glows of the lights asleep inside it. */
   private seeBox: THREE.LineLoop | null = null;
   /** The open walk's cover (Ladi, 31 Dec): the dark over everything past his box, but for Solenne's and Fen's light and the lights he has woken. */
+  /** The open walk's lamplight (roadwalk-ground.ts). */
+  private roadLamps: RoadLamps | null = null;
   private walkCover: { mesh: THREE.Mesh; tex: THREE.DataTexture; key: string; w: number; h: number } | null = null;
 
   private asleepGlows: THREE.Sprite[] = [];
@@ -11142,6 +11144,7 @@ export class World {
       // The dusk's plane and the border road's lamps go with the run they were for.
       if (this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
       if (this.borderFx) (this.borderFx.dispose(), (this.borderFx = null));
+      if (this.roadLamps) (this.roadLamps.dispose(), (this.roadLamps = null));
       if (this.run1Fx) {
         this.run1Fx.dispose();
         this.run1Fx = null;
@@ -11197,9 +11200,14 @@ export class World {
       // (On the open walk the land in his sight box shows faintly, unlit: roadwalk-ground.ts's own night.)
       const night = st.shrine.id === ROADWALK.shrine ? ROADWALK_LOOK.night : null, up = night?.sky ?? dk.sky ?? 0.5;
       this.waysideFx.darken(night?.dark);
+      if (night) {
+        if (!this.roadLamps) (this.roadLamps = new RoadLamps(this.low)), this.scene.add(this.roadLamps.all);
+        this.roadLamps.step(dk.pools, { w: b.width / 2, h: b.height / 2 }, rookRoot?.position ?? null, time);
+      }
       this.hemi.intensity = this.dayLight.hemi * up;
       this.sun.intensity = this.dayLight.sun * up * 0.6;
     }
+    if (this.roadLamps && st.shrine.id !== ROADWALK.shrine) (this.roadLamps.dispose(), (this.roadLamps = null));
     if (!wy && !dk && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
     if (st.roadEgg) {
       if (!this.eggFx) (this.eggFx = new EggFx(glowSprite)), this.scene.add(this.eggFx.all);
