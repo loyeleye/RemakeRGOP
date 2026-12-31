@@ -93,6 +93,8 @@ export class FallenRoom {
   /** Each climb up a ladder: from deck to deck, and how long (s) he was in the dark from the last lit tile to the next. */
   readonly darks: { from: number; to: number; secs: number }[] = [];
   private darkSince = -1;
+  /** The longest he has been in the dark at a stretch, on a deck or between them (s). */
+  darkMost = 0;
   private darkFrom = 1;
   private t0 = 0;
   bot: ((v: FallenBotView) => FallenAct) | null = null;
@@ -182,6 +184,7 @@ export class FallenRoom {
     this.end = null;
     this.backs.length = 0;
     this.darks.length = 0;
+    this.darkMost = 0;
     this.darkSince = -1;
     this.t0 = g.tick;
     for (const k of Object.keys(this.times)) delete this.times[k];
@@ -255,8 +258,10 @@ export class FallenRoom {
     me.action = { kind: "idle" };
     (w.target = null), (w.holder = null);
     this.going = null;
-    this.flights.set(id, dir);
     this.mark("push");
+    // Already over the shaft (it stopped under a shut hatch): any push sends it up.
+    if (this.inShaft(w.pos)) return void (this.hatchOpen[deckOf(w.pos.y) - 1] && this.rise(id));
+    this.flights.set(id, dir);
   }
 
   private inShaft(p: Pt) {
@@ -410,7 +415,9 @@ export class FallenRoom {
     if (lit) {
       if (this.darkSince >= 0) {
         const to = deckOf(me.y);
-        if (to !== this.darkFrom) this.darks.push({ from: this.darkFrom, to, secs: Math.round(((g.tick - this.darkSince) * TICK_MS) / 100) / 10 });
+        const secs = Math.round(((g.tick - this.darkSince) * TICK_MS) / 100) / 10;
+        if (to !== this.darkFrom) this.darks.push({ from: this.darkFrom, to, secs });
+        this.darkMost = Math.max(this.darkMost, secs);
         this.darkSince = -1;
       }
       this.warmth = Math.min(1, this.warmth + per / F.warmth.back);

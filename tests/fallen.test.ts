@@ -132,7 +132,7 @@ describe("Part 3's fallen (rough)", () => {
     expect(JSON.stringify(r.botView().lights)).toBe(before);
   });
 
-  it("proofs 1 and 2: from every setting of the hatches, at three speeds, the stand-in climbs all five with no climb in the dark over 6 s", () => {
+  it("proofs 1 and 2: from every setting of the hatches, at three speeds, the stand-in climbs all five with never more than 5 s in the dark at a stretch", () => {
     const rows: string[] = [];
     for (const lag of [0, 2, 3])
       for (let mask = 0; mask < 8; mask++) {
@@ -143,8 +143,9 @@ describe("Part 3's fallen (rough)", () => {
         const t = play(r, fallenStandIn({ lag }));
         expect(r.botView().end).toBe(true);
         expect(r.backs).toEqual([]);
-        for (const d of r.darks) expect(d.secs).toBeLessThanOrEqual(F.warmth.alone);
-        if (mask === 0 || mask === 7) rows.push(`lag ${lag}, hatches ${mask ? "all open" : "all shut"}: ${((t * 0.6) / 60).toFixed(1)} min; in the dark ${r.darks.map((d) => `${d.from}>${d.to} ${d.secs}s`).join(", ")}`);
+        // A second of slack under his 6 s of warmth (the gameplay thread, 31 Dec), on any stretch in the dark.
+        expect(r.darkMost).toBeLessThanOrEqual(F.warmth.alone - 1);
+        if (mask === 0 || mask === 7) rows.push(`lag ${lag}, hatches ${mask ? "all open" : "all shut"}: ${((t * 0.6) / 60).toFixed(1)} min; in the dark ${r.darks.map((d) => `${d.from}>${d.to} ${d.secs}s`).join(", ")}; longest ${r.darkMost}s`);
       }
     console.log("[fallen]\n  " + rows.join("\n  "));
   });

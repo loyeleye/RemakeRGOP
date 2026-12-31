@@ -87,7 +87,8 @@ export function fallenStandIn(opts: { lag?: number; first?: boolean } = {}) {
       .filter((dir) => hitsShaft(l, dir, y0))
       .map((dir) => ({ x: l.x - dir.x, y: l.y - dir.y }))
       .filter((q) => l.x > F.partX && FALLEN_ROWS[q.y]?.[q.x] === "." && (q.x > F.partX || (q.x === F.partX && v.grates[d - 1])))
-      .sort((a, b) => cheb(a, me) - cheb(b, me));
+      // The nearest, counting the walk on to the ladder after it (he climbs in the dark once it has gone).
+      .sort((a, b) => cheb(a, me) + cheb(a, L(...F.ladder)) - cheb(b, me) - cheb(b, L(...F.ladder)));
     const from = spots[0];
     if (from) return me.x === from.x && me.y === from.y ? { push: l.id, lantern: false } : { to: from, lantern: false };
     // Not in line: bring it beside the shaft.
@@ -96,6 +97,7 @@ export function fallenStandIn(opts: { lag?: number; first?: boolean } = {}) {
 }
 
 function hitsShaft(l: XY, dir: XY, y0: number) {
+  if (l.x === F.shaft[0] && F.shaft[1].includes(l.y - y0)) return true;
   for (let k = 1; k <= 6; k++) {
     const x = l.x + dir.x * k, y = l.y + dir.y * k;
     if (x === F.shaft[0] && F.shaft[1].includes(y - y0)) return true;

@@ -53,8 +53,8 @@ export const FALLEN = {
   deckDefs: [
     { up: null, own: [6, 3], hatch: "shut", adds: "The foot: the fallen's fire. Their own light, the grate, the shaft." },
     { up: [9, 5], own: [2, 10], hatch: "shut", adds: "One deck up: the same, in the dark." },
-    { up: [9, 5], own: [6, 9], hatch: "stuck", solid: [[7, 8], [7, 9], [7, 10], [6, 8], [5, 8]], adds: "Its hatch is stuck open: a light sent from below goes on past." },
-    { up: [7, 5], own: [2, 1], hatch: "shut", gap: gapTiles(), adds: "The door is past a gap from where the ladder comes up." },
+    { up: [9, 5], own: [7, 7], hatch: "stuck", solid: [[7, 8], [7, 9], [7, 10], [6, 8], [5, 8]], adds: "Its hatch is stuck open: a light sent from below goes on past." },
+    { up: [7, 5], own: [4, 4], hatch: "shut", gap: gapTiles(), adds: "The door is past a gap from where the ladder comes up." },
     { up: [4, 10], own: [2, 8], hatch: null, adds: "The ladder comes up in the dark, far from the shaft. The top is past its door." },
   ] as DeckDef[],
   /** The fallen's fire at the foot (local) and how far it lights and warms [D]. */
