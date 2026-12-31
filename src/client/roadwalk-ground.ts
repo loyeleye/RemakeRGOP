@@ -40,6 +40,8 @@ export const ROADWALK_LOOK = {
   water: 1.2,
   /** The wrecks' rust, and how high their walls stand (the milestone's and the one with the broken door). */
   rust: "#cda592", hull: [0.75, 1.35] as [number, number],
+  /** The yard's packed earth past its walls: whole for `out` tiles, then worn away over `over` more. */
+  yard: { out: 2, over: 5 },
   /** The old camp's broken stone walls. */
   camp: [1.5, 2.4] as [number, number],
   /** How many tiles deep the fallen houses stand where the ground stops. */
@@ -332,12 +334,21 @@ export function dressRoadwalk(group: THREE.Group, tweak: (m: THREE.Material) => 
     const map = new THREE.TextureLoader().load("textures/floor-crew-yard.webp");
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
     map.colorSpace = THREE.SRGBColorSpace;
-    const w = YARD.x1 - YARD.x0, h = YARD.y1 - YARD.y0;
-    map.repeat.set(w / 4, h / 4);
     map.anisotropy = 4;
-    const g = new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2);
-    g.translate(wx((YARD.x0 + YARD.x1) / 2), 0.004, wz((YARD.y0 + YARD.y1) / 2));
-    flat(g, new THREE.MeshStandardMaterial({ map, color: new THREE.Color("#ffffff").multiplyScalar(1.5), roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }), -3);
+    // It runs on past the walls and wears away into the open earth in ragged patches (Ladi, 31 Dec: "have the campground tiles
+    // stretch out a bit more and then blend into the open ground").
+    const { out, over } = L.yard, m = out + over, w = YARD.x1 - YARD.x0, h = YARD.y1 - YARD.y0, cx = wx((YARD.x0 + YARD.x1) / 2), cz = wz((YARD.y0 + YARD.y1) / 2);
+    const g = new THREE.PlaneGeometry(w + 2 * m, h + 2 * m, (w + 2 * m) * 3, (h + 2 * m) * 3).rotateX(-Math.PI / 2).translate(cx, 0.004, cz);
+    const p = g.getAttribute("position"), uv = g.getAttribute("uv"), col: number[] = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), dx = Math.max(0, Math.abs(x - cx) - w / 2), dz = Math.max(0, Math.abs(z - cz) - h / 2), d = Math.hypot(dx, dz);
+      // How far through the fade: the ragged noise only bites between the walls' foot and the far edge, so it is whole inside and gone at the end.
+      const k = (d - out) / over, rag = (0.65 * noise(x * 0.5 + 60, z * 0.5) + 0.35 * noise(x * 1.6, z * 1.6 + 60) - 0.5) * 1.1;
+      uv.setXY(i, x / 4, -z / 4);
+      col.push(1, 1, 1, d <= 0 ? 1 : (1 - smooth(0, 1, k + rag * smooth(0, out, d))) * (1 - smooth(0.75, 1, k)));
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
+    flat(g, new THREE.MeshStandardMaterial({ map, color: new THREE.Color("#ffffff").multiplyScalar(1.5), vertexColors: true, roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), -3);
   }
 
   const rust = new Heap(), rocks = new Heap(), shadow = !low;
