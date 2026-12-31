@@ -58,6 +58,11 @@ export const CROSSING = {
     call: 25,
     see: 7,
     eatLoose: 0.8,
+    /**
+     * Each meal (a door-light eaten down, or a loose light) adds this to every pace, as on the beacon [the gameplay thread, 31 Dec:
+     * "+0.1 a meal"]. Behind a flag, off by default: the testing panel's "meals" turns it on.
+     */
+    perMeal: 0.1,
     reach: 1.2,
     lose: 3,
     turn: 3,

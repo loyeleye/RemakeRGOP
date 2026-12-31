@@ -110,6 +110,17 @@ describe("the crossing at night (rough)", () => {
     expect(r.losses).toEqual([]);
   });
 
+  it("behind the panel's \"meals\": each meal adds 0.1 to its paces; off, nothing changes", () => {
+    const r = room();
+    const q = r as unknown as { off: { meals: number }[]; sp(o: { meals: number }, base: number): number };
+    q.off[0]!.meals = 3;
+    expect(q.sp(q.off[0]!, CROSSING.offspring.hunt)).toBe(CROSSING.offspring.hunt);
+    r.debug("meals");
+    expect(r.meals).toBe(true);
+    q.off[0]!.meals = 3;
+    expect(q.sp(q.off[0]!, CROSSING.offspring.hunt)).toBeCloseTo(CROSSING.offspring.hunt + 0.3);
+  });
+
   it("feeding alone doesn't win it", () => {
     const { r } = play(NO_DAY, { lure: false, feed: true });
     expect(r.losses).toEqual(["gate"]);
