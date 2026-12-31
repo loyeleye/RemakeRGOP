@@ -220,6 +220,23 @@ export function inBounds(p: { x: number; y: number }): boolean {
   return BOUNDS.some((b) => p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1);
 }
 
+/**
+ * The lookout over the meres (Ladi, 31 Dec, on a card: "Cut both, find the depths on the walk"): a bank running west off the wreck
+ * field through still black water, level with the old camp, where she waits first. At its far end he sees the depths, once a walk
+ * (engine/film.ts "meres"; `LOOKOUT.on` false: the bank is there and nothing plays). Lightning flickers on the water until then.
+ * Not needed for anything, and nobody speaks of it. The place and the size are the meres film thread's, agreed with the build.
+ */
+export const LOOKOUT = {
+  on: true,
+  /** The black water, and the bank through it: rows of [y, first column, last column]. */
+  water: { x0: -32 + E, y0: 39, x1: 4 + E, y1: 59 },
+  bank: [[46, -5 + E, 4 + E], [47, -8 + E, 4 + E], [48, -7 + E, 4 + E]] as readonly (readonly [number, number, number])[],
+  /** Its far end, and how near he comes for the film (tiles). */
+  end: [-7 + E, 47] as const,
+  reach: 1.5,
+  film: "meres" as const,
+};
+
 /** Run 5's cold fire, at the road's end, and where she waits by it. */
 export const COLD = { at: [20 + E, 6] as const, her: [23 + E, 8] as const };
 /** Her way, stop to stop. */
@@ -282,6 +299,10 @@ export function roadwalkRows(): string[] {
   const box = (x0: number, y0: number, x1: number, y1: number, c: string) => fill(x0 + E, y0, x1 + E, y1, c);
   // The wreck field the causeway crosses: ground from the yard's gate to past the cold fire, the board's margins open sky.
   box(5, 2, 35, YARD.y0 - 1, ".");
+  // The lookout's black water and the bank through it, west (LOOKOUT).
+  const Q = LOOKOUT;
+  fill(Q.water.x0, Q.water.y0, Q.water.x1, Q.water.y1, "~");
+  for (const [y, x0, x1] of Q.bank) fill(x0, y, x1, y, ".");
   // Hulks off the road, both sides (2 to 3 tiles each), never on the causeway (x 18 to 22).
   const hulks: [number, number, number, number][] = [
     [7, 56, 9, 58], [28, 55, 30, 56], [24, 58, 25, 59], [11, 50, 13, 51], [6, 42, 8, 44], [15, 44, 16, 45],

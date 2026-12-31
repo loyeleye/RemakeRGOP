@@ -117,9 +117,9 @@ export const FILMS = {
     lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
   },
   /**
-   * Part 2, the depths seen over the meres: midday on the bank, Rook stops and looks back, and lightning shows the eyes. The meres
-   * film thread's second cut, approved by Ladi on 30 Dec. Not played for now: it is to be found on the open walk instead, filmed
-   * again at night (Ladi, 31 Dec). No words and no music; its wind and thunder are in it.
+   * Part 2, the depths seen over the meres, on the open walk (engine/roadwalk.ts LOOKOUT): at night, alone at the end of the bank, Rook
+   * stops and turns, and lightning shows the eyes. The meres film thread's night cut (Ladi, 31 Dec: "Cut both, find the depths on the
+   * walk"; the cut itself waits for Ladi). No words and no music; its wind and thunder are in it.
    */
   meres: { src: "meres", sec: 5.17, sound: true, lines: [] },
   /**
