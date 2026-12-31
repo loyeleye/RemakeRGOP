@@ -21,7 +21,7 @@ import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 
 const S = STREET_NIGHT, O = STREET_NIGHT.offspring;
-const ROOK_ID = 1;
+const ROOK_ID = 1, SOL_ID = 2, PEOPLE0 = 3;
 const secs = (s: number) => Math.max(1, Math.round((s * 1000) / TICK_MS));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const DOOR = { x: S.doorway.x + (S.doorway.w - 1) / 2, y: S.h - 2.5 };
@@ -167,7 +167,9 @@ export class StreetNightRoom {
     const shrine = shrineById(S.shrine), b0 = shrine.board;
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
     board.raised = b0.raised;
-    this.game = new Game({ ...shrine, board }, [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }], this.s, [STREET_LIGHTS.length, 0], { roundTicks: 1e9 });
+    // Solenne and his people are figures on the board, put where the room has them each tick (they never act for themselves).
+    const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, { id: SOL_ID, guild: 0 as Guild, name: "Solenne" }, ...Array.from({ length: S.people.most }, (_, i) => ({ id: PEOPLE0 + i, guild: 0 as Guild, name: "One of yours" }))];
+    this.game = new Game({ ...shrine, board }, roster, this.s, [STREET_LIGHTS.length, 0], { roundTicks: 1e9 });
     const g = this.game;
     g.pullReach = S.pullReach;
     g.respawnPause = 1e9;
@@ -197,6 +199,7 @@ export class StreetNightRoom {
     this.t0 = g.tick;
     for (const k of Object.keys(this.times)) delete this.times[k];
     this.put(S.start);
+    this.figures();
     this.mark("start");
     this.broadcast();
   }
@@ -232,6 +235,7 @@ export class StreetNightRoom {
     this.peopleStep();
     this.shadeStep();
     if (!this.lost) this.offStep(before);
+    this.figures();
     const left = this.people.filter((p) => p.state !== "taken" && p.state !== "shine");
     if (!this.lost && this.people.length && left.every((p) => p.state === "safe") && this.people.every((p) => p.state !== "shine")) {
       this.end = { at: g.tick };
@@ -297,6 +301,29 @@ export class StreetNightRoom {
     q.path = [];
     q.pathGoal = null;
     this.game.command(ROOK_ID, { action: { kind: "idle" } });
+  }
+  /** Solenne and his people, on the tiles where the room has them (off the board when not drawn). */
+  private figures() {
+    const g = this.game, at = (id: number, x: number, y: number) => {
+      const p = g.players.find((q) => q.id === id)!, to = pt(Math.max(0, Math.min(S.w - 1, Math.round(x))), Math.max(0, Math.min(S.h - 1, Math.round(y))));
+      p.prev = p.pos;
+      p.pos = to;
+      p.action = { kind: "idle" };
+    };
+    at(SOL_ID, this.sol.x, this.sol.y);
+    for (let i = 0; i < S.people.most; i++) {
+      const q = this.people[i];
+      at(PEOPLE0 + i, q ? q.x : 0, q ? q.y : 0);
+    }
+  }
+  /** Who isn't drawn: Solenne before she comes, people past the west end or taken, and the places no one holds. */
+  private hidden(): number[] {
+    const out: number[] = this.sol.came ? [] : [SOL_ID];
+    for (let i = 0; i < S.people.most; i++) {
+      const q = this.people[i];
+      if (!q || q.state === "safe" || q.state === "taken") out.push(PEOPLE0 + i);
+    }
+    return out;
   }
   private live() {
     return this.game.wisps.filter((w) => !this.game.away.has(w.id));
@@ -554,9 +581,10 @@ export class StreetNightRoom {
 
   storyView(): StoryView {
     const o = this.off, E = O.eye;
-    const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: this.losses.length };
+    const me = this.rook().pos;
+    const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: this.shades.map((q) => ({ id: q.id, x: q.x, y: q.y, on: true })), near: Math.min(99, ...this.shades.map((q) => Math.hypot(q.x - me.x, q.y - me.y))), tries: this.losses.length };
     const herd = [{ slot: 0, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "hunt" && o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}), ...(o.state === "turn" ? { eye: 1, gaze: true as const } : {}) }];
-    return { run: S.title, movement: 0, title: S.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.12, herd, herdOf: 1 }, streetNight: this.streetView() };
+    return { run: S.title, movement: 0, title: S.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.12, gone: this.hidden(), herd, herdOf: 1 }, streetNight: this.streetView() };
   }
 
   view(): RoomView {

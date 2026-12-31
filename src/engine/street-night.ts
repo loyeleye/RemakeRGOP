@@ -76,7 +76,7 @@ export function streetNightRows(): string[] {
   const put = (x: number, y: number, c: string) => x >= 0 && x < S.w && y >= 0 && y < S.h && (g[y]![x] = c);
   for (let x = 0; x < S.w; x++) put(x, 0, "#"), put(x, S.h - 1, "#"), put(x, S.h - 2, "#");
   // The house's south wall along the north side, with the cellar door in it.
-  for (let x = S.house.x0; x < S.w; x++) for (let y = 1; y <= S.house.y1; y++) put(x, y, "H");
+  for (let x = S.house.x0; x < S.w; x++) for (let y = 1; y <= S.house.y1; y++) put(x, y, "#");
   put(S.cellar[0], S.cellar[1], ".");
   // The fronts on the south side, and the dark doorway in them (its recess open).
   for (let x = 0; x < S.w; x++) put(x, S.h - 3, "#");
