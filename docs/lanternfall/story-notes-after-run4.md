@@ -4831,3 +4831,13 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - **The man by the door [D]:** last out of the hall; ends the night at the Fixer's row with the newest; the next morning he is standing by the Fixer's door, as he stood by the hall's. Kept off the lift on purpose.
 - **The three on the roof [D]:** they don't come down. With the lens shut they walk to the roof's edge and shine, as they taught the others to. That is the time the hall empties in. Not seen again in Arc 1. Asked the gameplay thread whether it can stand beside the store's lights as what pins the two.
 - `workflow/a1p3-shape-30dec.md` has a dated update section listing what the day settled. The page's "Part 3 as it stands" section is rewritten for the house and the night as settled.
+
+## 30 Dec 2026, 4:37 PM PT: the house is insurance for the lift [L direction, gameplay thread]
+- **Ladi:** "I think we can have it so that the house is actually an insurance policy for the lift. It's intentionally made to be a more poignant light source via the lens so that the lift is kept safe in the worst case scenario."
+- It answers the open question of why offspring go to the hall before the lift: by design. The lens makes the hall the more striking light, so the lift is spared.
+- It refines the 2:44 PM ruling ("insurance policies for if the offspring enter the city"): what is insured is the lift.
+- **What it changes in the story [D, my reading]:**
+  - Rook's choice at the lever is sharper. The lift is his only way home. Shutting the lens to spare the ranked exposes the lift as well as the streets. "He won't let others pay for his way home" becomes literal: the ranked are what keeps his way home safe.
+  - It puts the "necessary evil" at risk if it is said aloud in Arc 1. A house that spends people to protect the order's lift is not arguable in the way a house that protects the streets is.
+  - My suggestion: in Arc 1 nobody says it. The three on the roof believe it is for the streets, and it does give the streets time. Rook sees one thing that doesn't fit. Arc 2 says it outright, as a second truth beside the better way (Ladi, 2:33 PM: "Arc 2 is where you find the truth").
+- Open: who in Arc 1 knows the house is for the lift. On a card to Ladi.
