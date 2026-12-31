@@ -18,6 +18,7 @@ import { COLD, EGG, MILESTONE, MILESTONE_TILES, ROADWALK_ROWS, ROAD_X, SITES, YA
 import { borderTiles } from "../engine/border.js";
 import { BORDER_LOOK, borderLand, dressRuts, flatTiles, streetMat } from "./border-dress.js";
 import { borderRuins } from "./border-ruins.js";
+import { chargeStones } from "./charge-stones.js";
 import { dressed } from "./camp-dress.js";
 import { canvasTex, rng, roughStone, stoneTex } from "./wayside-ground.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
@@ -419,13 +420,11 @@ export function dressRoadwalk(group: THREE.Group, tweak: (m: THREE.Material) => 
     const g = MILESTONE_TILES.drop.map(([x, y]) => new THREE.PlaneGeometry(1.02, 1.02).rotateX(-Math.PI / 2).translate(wx(x), 0.012, wz(y)));
     flat(mergeGeometries(g), new THREE.MeshBasicMaterial({ color: "#040405" }));
   }
-  // --- The egg: its six stones, each its own shape, its arches' broken legs, and the rubble's stones on its shore.
-  EGG.stones.forEach(([x, y], i) => {
-    const X = wx(x), Z = wz(y), sh = [[0.55, 1.7, 0.5], [0.95, 0.8, 0.8], [0.7, 1.25, 0.7], [0.45, 1.4, 0.8], [0.85, 1.1, 0.5], [0.75, 0.6, 0.9]][i]!;
-    rocks.add(roughStone(sh[0]!, sh[1]!, sh[2]!, r, i % 2 === 1), X, sh[1]! * 0.42, Z, i * 0.9, 0.04, 0.05 * (i % 3), 1.1);
-    for (let k = 0; k < 3; k++) rock(X + (r() - 0.5) * 0.8, Z + (r() - 0.5) * 0.8, 0.2);
-  });
-  for (const [x, y] of [EGG.fireStone, EGG.penStone]) rocks.add(roughStone(0.75, 1.2, 0.65, r), wx(x), 0.5, wz(y), 0.5, 0.05, 0.05, 1.1);
+  // --- The egg: its carved stones (charge-stones.ts), its arches' broken legs, and the rubble's stones on its shore.
+  {
+    const w = ([x, y]: readonly [number, number]) => [wx(x), wz(y)] as const;
+    group.add(chargeStones(EGG.stones.map(w), EGG.frost, w(EGG.fireStone), w(EGG.penStone), tweak, shadow));
+  }
   for (const [x, y] of EGG.arches) {
     const toward = Math.sign(EGG.brazier[0] - x);
     for (let k = 0; k < 5; k++) rocks.add(roughStone(0.72 - k * 0.02, 0.42, 0.68, r), wx(x), 0.2 + k * 0.4, wz(y), (r() - 0.5) * 0.16, 0, 0, 0.9 + r() * 0.25);
