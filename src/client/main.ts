@@ -14,6 +14,7 @@ import { gateWheels } from "../engine/sluice.js";
 import { faceOf as faceFile } from "../engine/moods.js";
 import { FILMS, type FilmId } from "../engine/film.js";
 import { panelFace } from "./face-panels.js";
+import { faceAhead, showFace } from "./face-img.js";
 import { filmAhead, filmCovers, filmPlay, filmWatch, filmsOn } from "./film.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, type StoryLine, type StoryView, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
@@ -1714,7 +1715,7 @@ function sayLine(l: StoryLine, released = false) {
     // Its bubble goes up with its picture, not after it.
     released = true;
   }
-  if (!released && !l.talk && room?.phase === "playing" && l.who && (stills.up || heldBarks.length || (waitsForVoice(l) && sound.voiceTalking()))) return void heldBarks.push({ l, at: performance.now() });
+  if (!released && !l.talk && room?.phase === "playing" && l.who && (stills.up || heldBarks.length || (waitsForVoice(l) && sound.voiceTalking()))) return faceAhead(faceOf(l)), void heldBarks.push({ l, at: performance.now() });
   if (l.talk || room?.phase !== "playing" || !l.who) return talk(l);
   // A line about nothing in particular sits over its speaker's model when they're on the field.
   // A line with a wide portrait (client/panels.ts): the strip over the dimmed map with the line as its caption, no bubble.
@@ -1731,8 +1732,7 @@ function sayLine(l: StoryLine, released = false) {
   el.className = `bark${anchored ? "" : " chip"}${l.thought ? " thought" : ""} ${l.who.toLowerCase()}`;
   const img = el.querySelector("img")!;
   const face = faceOf(l);
-  if (face) img.src = face;
-  img.hidden = !face;
+  showFace(img, face);
   el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(nameNow(l.who))}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
   el.hidden = false;
   // Restart the fade-in.
@@ -1849,8 +1849,14 @@ function placeBarks(now: number) {
 /** During play the box stays up this long after a line for the next of its conversation (ms), so it does not blink between them. */
 const TALK_LINGER = 900;
 let talkLingered = false;
+/** The first night at the camp: a face panel in place of the small portrait. */
+const campPanel = (l: StoryLine) => {
+  const c = room?.story?.camp;
+  return c && !c.day && !c.night2 && !c.teaser ? panelFace(l.who, l.text, l.mood) : null;
+};
 function talk(l: StoryLine) {
   talkQueue.push(l);
+  faceAhead(campPanel(l) ?? faceOf(l));
   // The line it was staying up for has come.
   if (talkLingered) return nextTalk();
   if (!talkTimer && !typing) nextTalk();
@@ -1890,13 +1896,9 @@ function nextTalk() {
   }
   el.hidden = false;
   el.className = l.who ? "" : "tell";
-  const face = $<HTMLImageElement>("dialog-face");
-  const src = faceOf(l);
-  face.hidden = !src;
-  // The first night at the camp: a face panel in place of the small portrait.
-  const c = room?.story?.camp, panel = c && !c.day && !c.night2 && !c.teaser ? panelFace(l.who, l.text, l.mood) : null;
+  const panel = campPanel(l);
   el.classList.toggle("paneled", !!panel);
-  if (panel ?? src) face.src = panel ?? src;
+  showFace($<HTMLImageElement>("dialog-face"), panel ?? faceOf(l));
   const name = $("dialog-name");
   name.textContent = nameNow(l.who);
   name.className = l.who.toLowerCase();
