@@ -70,7 +70,7 @@ sec=f'''<!--HOUSE-->
   <div class="three">
     <div class="box"><h3>Settled by Ladi</h3><ul>
       <li>Rook discovers that the house uses the ranked as targets for offspring. He does not discover a better way. The house seems a necessary evil, and Arc 2 is where the truth is found.</li>
-      <li>The ranked are tricked. They are told their light keeps the dark out of the city, and that the brightest earn the lift. That wording is my draft: you dropped the word "wall" for the low city at 8:09 PM on 30 Dec.</li>
+      <li>The ranked are tricked. They are told their light keeps the dark out of the city, and that the brightest earn the lift. You agreed to that wording at 8:19 PM on 30 Dec, after dropping the word "wall" for the low city.</li>
       <li>They are insurance for when an offspring gets into the city. Anyone much brighter is sent up the lift, which is rare.</li>
       <li>The lift is the most notable light in the city. The hall is "the beacon that offspring will flock to first", and that is on purpose: the house is "an insurance policy for the lift". Nobody says so in Arc 1. The three on the roof believe it protects the streets.</li>
       <li>The house stands in the low city, on the beacon's side (your pick at 7:00 PM on 30 Dec). Rook is sold at the small gate, within sight of the lift's foot, and walked down a covered way to the house. The lift is far across the city, and on the night the two cross the town's streets to reach it.</li>

@@ -4998,3 +4998,7 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
   - The map's beacon note reads "out from the city". Uses that mean the order's wall stay.
 - The gameplay thread changed "marks over the wall" to marks over the outer lamps, and the glow stops at the outer lamps. The edge watch still keep each outer lamp between two marks, as the house's glass does.
 - A lesson for me: I offered a new meaning for a word to save it, when the plainer fix was to drop it. Ladi asked first where the word came from.
+
+## 30 Dec 2026, 8:19 PM PT: what the ranked are told [L]
+- I put one line to Ladi: "**What the ranked are told:** their light keeps the dark out of the city, and the brightest earn the lift." **Ladi: "Yes".** [L]
+- My message also mentioned the child's reworded draft line ("You can't keep the dark out, so you carry the glass for the ones who can."). I asked for a yes on one line only, so the child's line stays [D].

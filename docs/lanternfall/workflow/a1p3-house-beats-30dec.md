@@ -15,7 +15,7 @@ Ladi picked "In the low city, beacon side" on the gameplay thread's card, as tha
 - So the lift is not in the house. It is far across the city, inside the order's wall by the small gate. The barred door in the house's north-east corner is the head of the covered way, and the main unit guards it [G].
 - The covered way is light-tight. Nothing can be seen through it, so nothing goes for it [G].
 - The low city has no wall round it, only its outer lamps [G]. **Nobody in the low city says "wall" [L, 30 Dec 8:09 PM, gameplay thread]:** "Drop the word... it can create unnecessary confusion as to what "wall" you mean for no real gain". "The wall" only ever means the order's real one round the lift. My draft of the outer lamps being called the wall is dropped.
-- **What the ranked are told, reworded [D, for Ladi]:** their light keeps the dark out of the city, and the brightest earn the lift. The earlier wording, "makes the city's walls hold", was Ladi's yes of 3:46 PM to the gameplay thread's words, and goes with the word.
+- **What the ranked are told [L, 30 Dec 8:19 PM, "Yes" to my wording]:** their light keeps the dark out of the city, and the brightest earn the lift. The earlier wording, "makes the city's walls hold", was Ladi's yes of 3:46 PM to the gameplay thread's words, and goes with the word.
 - By day the player can walk up to the house in the town. Its door stays shut to him until he is sold [D].
 - Why it fits [D]: an insurance stands away from what it insures, and every district he helped lies between the house and the lift.
 
