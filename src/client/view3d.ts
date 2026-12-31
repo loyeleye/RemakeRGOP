@@ -27,6 +27,8 @@ import { Blowholes, flyLift } from "./blowholes.js";
 import { blowholesOf, TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, dockOf, dockWay, roadEnd, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { ROADWALK } from "../engine/roadwalk.js";
+import { BEACON } from "../engine/beacon.js";
+import { HOUSE } from "../engine/house.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
@@ -7810,7 +7812,10 @@ export class World {
     const border = shrine.id === BORDER.shrine;
     // The wreck field (Part 2 before the road: run 1's wreck, the camp, run 2's yard, the yard of runs 3 and 4): flat dark
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
-    const field = shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
+    // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
+    // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id.startsWith("lowgrounds@");
+    const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
       const land = new THREE.Group();
@@ -8143,7 +8148,8 @@ export class World {
     }
     // The island's own set pieces, mostly on the far (north) verge where they frame the view
     // without hiding anyone, and its drifting particles.
-    th.decorate({ group: g, ring, tiers: tierList, time: (u) => this.timeUniforms.push(u), low: this.low });
+    // Not on the lowgrounds' ground (the grove's trees and the like belong to a floating island's verge).
+    if (!lowland) th.decorate({ group: g, ring, tiers: tierList, time: (u) => this.timeUniforms.push(u), low: this.low });
     if (shrine.gimmicks.garden || shrine.gimmicks.glade) g.traverse((spot) => {
       const tall = spot.userData.gardenTree as number | undefined;
       if (tall) withModel("blossom-lawn/tree-blossom", (tree) => {
