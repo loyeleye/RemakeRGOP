@@ -10,7 +10,7 @@
 // In the yard, an ordinary light by the north gate draws the offspring across the way out. Shut, it can't see him; open,
 // he is the brightest thing it can see.
 
-import { Board, Mover, Tile, pt, type Pt } from "../engine/board.js";
+import { Board, Mover, Tile, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
@@ -231,6 +231,8 @@ export class RoadWalkRoom {
     if (R.egg.on) EGG.hedges.forEach((h, i) => this.egg.burnt.includes(i) || h.forEach(([x, y]) => (board.tiles[y * board.width + x] = Tile.Hedge)));
     for (const i of this.egg.rime) board.tiles[i] = Tile.Rime;
     this.game = new Game({ ...shrine, board }, roster, this.s + this.tries, [EGG0 + (R.egg.on ? EGG_WISPS.length + INSIDE : 0), 0], { roundTicks: 1e9 });
+    // No bank here: the board's middle is moved off open ground, where it would hold a light still (engine/board.ts).
+    buryBank(this.game.board);
     const g = this.game;
     // A plain pull won't carry a light over water (the law of the water, as the story runs).
     g.waterLawHere = R.egg.on;

@@ -9,7 +9,7 @@
 //
 // What the day hands it (helped places, the fire, the posts) is set by the testing panel in the rough.
 
-import { Board, Mover, pt, type Pt } from "../engine/board.js";
+import { Board, Mover, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { CROSSING, DOOR_LIGHTS, GUTTER_LIGHTS, NO_DAY, PLACES, freeAt, quarterAt, startsFull, type CrossDay, type PlaceId } from "../engine/crossing.js";
 import { shrineById } from "../engine/maps.js";
@@ -178,6 +178,8 @@ export class CrossingRoom {
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
     board.raised = b0.raised;
     this.game = new Game({ ...shrine, board }, [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }], this.s, [GUTTER_LIGHTS.length, 0], { roundTicks: 1e9 });
+    // No bank here: the board's middle is moved off open ground, where it would hold a light still (engine/board.ts).
+    buryBank(this.game.board);
     const g = this.game;
     g.pullReach = C.pullReach;
     g.respawnPause = 1e9;

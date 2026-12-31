@@ -12,7 +12,7 @@
 // Ladi's rules: a door or a lever only works when light is on it; no offspring takes his light or catches him without a warning
 // (the turn and the held gaze, as built). The rest is the brief's draft or the build's, and every number is a dial.
 
-import { Board, DIRS, Mover, Tile, cheb, pt, type Pt } from "../engine/board.js";
+import { Board, DIRS, Mover, Tile, cheb, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { HALL, HOUSE, HOUSE_ROWS, NIGHT, RANKS_ON_ROOF, SHUTTERS, TOP_RANKS, byBrightness, inHall, inHouse, onRoof, rankedPlaces, type Shutter } from "../engine/house.js";
 import { shrineById } from "../engine/maps.js";
@@ -193,6 +193,8 @@ export class HouseNightRoom {
       ...ranked.map((_, i) => ({ id: RANKED0 + i, guild: 0 as Guild, name: "One of the ranked" })),
     ];
     this.game = new Game({ ...shrine, board }, roster, this.seedN, [N.beds.length, 0], { roundTicks: 1e9 });
+    // No bank here: the board's middle is moved off open ground, where it would hold a light still (engine/board.ts).
+    buryBank(this.game.board);
     const g = this.game;
     g.pullReach = H.pullReach;
     g.respawnPause = 1e9;
