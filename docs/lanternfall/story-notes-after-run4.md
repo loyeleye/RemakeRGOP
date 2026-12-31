@@ -5175,3 +5175,14 @@ The thread "Film the depths over the meres" found why: the open road now ends at
 - The player has to understand nothing here. Ladi, 3 Dec: the depths need only be recognised later, in the flashbacks and in Arc 4. The plate on the milestone is not needed, and can be a tap on the road's milestone or go.
 - Not the rise, which is the first far sight of the lift. A better place is on the open road itself: the picked look has lightning inside the funnel, so it reads in the dark. If the road's board reaches the meres bank, the clip plays there as he comes to it. Asked whether the board reaches it. If not, leave the depths for a flashback.
 - Rook cannot know what it is and nobody names it in Arc 1. A thought of what he sees, draft and not through the line check: "All the water down here runs toward that."
+
+## 31 Dec 2026, 3:18 to 3:25 AM PT: what an open lantern costs in the fallen's wreck
+
+The gameplay thread found a hole in its brief for the fallen: the climb is doors that open only with light on them, in the cold dark, yet he carries her light in his lantern, which warms him on the road and opens the cellar door in the house. As built the lantern did neither in the wreck. Its draft for one rule [G]: his lantern is light like any other, and every place puts a price on opening it, shown before it is charged. Nothing is built on this and nothing is ruled.
+
+My answers:
+- The one rule is right for the story. It is a rule for the whole game, so it should go to Ladi in those words.
+- The fallen's price fits in what it forbids. It rests on Ladi's rulings of 4 Dec: the city is "just as afraid of a bright light as they are of total darkness", and people build under and between the wrecks "so their lights don't travel as far". A bright light up the tallest thing in the low city, open at the top, is the light that travels.
+- It does not fit in how the gameplay thread enforced it. Two of them coming up to bring him down makes them wardens and has Rook handled. "The order would see it" names a watcher not shown there.
+- My suggestion [D]: the hatches across the shaft, which are already in the brief. A hatch across a shaft is what people build who don't want light to travel. Someone at the foot calls up to shut it, and if he doesn't they close the hatches above him from the hoist. He is shut on that deck until his lantern is shut. Nobody touches him, and nobody remarks whose light it is.
+- Elsewhere, nothing new. The pickers' field is outside the lamps, so the price is the road's: an open shard draws offspring. The growing halls are inside the city, so it is the wards, and the order taking its share of that lamp explains a ward by the lamp-house.
