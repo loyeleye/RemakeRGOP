@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FILMS, type FilmLine } from "../src/engine/film.js";
 import { HELD } from "../src/client/part1.js";
-import { HELD2 } from "../src/client/part2.js";
+import { HELD2, PART2, PASSED2 } from "../src/client/part2.js";
 import { VOICE_LINES } from "../src/client/voice-lines.js";
 
 const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
@@ -38,11 +38,11 @@ describe("the picture scenes shown as films", () => {
     expect(FILMS.after.lines.map((l) => `${l.who}|${l.text}`)).toEqual(said);
   });
 
-  it("the road's meres play as a film before the milestone, which is still the scene's one picture", () => {
-    expect(HELD2["1-2d"]!.before).toBe("meres");
+  it("the walk goes straight into run 5: the road's pictures are passed over, and still there for when the road isn't walked", () => {
+    const at = (id: string) => PART2.findIndex((p) => p.id === id);
+    expect(PART2.slice(at("4w") + 1, at("5")).map((p) => p.id).filter((id) => !PASSED2.has(id))).toEqual([]);
     expect(HELD2["1-2d"]!.film).toBeUndefined();
-    expect(HELD2["1-2d"]!.pictures.map((p) => p.slot)).toEqual(["part2-road-s4"]);
-    expect(FILMS.meres.lines).toEqual([]);
+    expect(HELD2["1-2d"]!.pictures.map((p) => p.slot)).toEqual(["part2-road-s1", "part2-road-s2", "part2-road-s3", "part2-road-s4"]);
   });
 
   for (const [name, at, id] of [["send-off", "8-9b", "sendoff"], ["Offering", "11", "offering"]] as const) {

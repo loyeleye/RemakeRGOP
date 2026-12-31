@@ -31,6 +31,8 @@ import { BEACON } from "../engine/beacon.js";
 import { HOUSE } from "../engine/house.js";
 import { CROSSING } from "../engine/crossing.js";
 import { STREET_NIGHT } from "../engine/street-night.js";
+import { PICKERS } from "../engine/pickers.js";
+import { HUNTERS } from "../engine/hunters.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
@@ -68,6 +70,8 @@ import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
 import { BeaconFx } from "./beacon-dress.js";
 import { StreetNightFx } from "./street-night-dress.js";
+import { PickersFx } from "./pickers-dress.js";
+import { HuntersFx } from "./hunters-dress.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -171,12 +175,18 @@ export interface DrawState {
   house?: NonNullable<import("../engine/protocol.js").StoryView["house"]>;
   /** The open walk's trail (roadwalk-trail.ts): the finds lit now. */
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
+  /** The open walk: his shard is shown (its glow in his hand, as on the wayside road, lit ground or not). */
+  roadShard?: boolean;
   /** The open walk's sight in the dark (ROADWALK.see): its box drawn round him, the staff's real reach, and the lights asleep in it. */
   roadSee?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["see"]>;
   /** Part 3's beacon (server/beacon.ts): the ring's path, the post and the road's lamp posts. */
   beacon?: NonNullable<import("../engine/protocol.js").StoryView["beacon"]>;
   /** Part 3's street at night (server/street-night.ts): the ward's cone, her spot, the doorway's notice line. */
   streetNight?: NonNullable<import("../engine/protocol.js").StoryView["streetNight"]>;
+  /** Part 3's pickers' quarter (server/pickers.ts): the finds, the dropped piles, the ring while the three are frozen. */
+  pickers?: NonNullable<import("../engine/protocol.js").StoryView["pickers"]>;
+  /** Part 3's hunters' yard (server/hunters.ts): the marks, their leader's facing and gaze, the second fire. */
+  hunters?: NonNullable<import("../engine/protocol.js").StoryView["hunters"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -6434,7 +6444,7 @@ export class World {
     this.seeBox.computeLineDistances();
     this.seeBox.visible = true;
     while (this.asleepGlows.length < s.asleep.length) {
-      const g = glowSprite("#ffe6b0", 0.9, 0.5);
+      const g = glowSprite("#ffe6b0", 1.6, 0.8);
       this.scene.add(g);
       this.asleepGlows.push(g);
     }
@@ -6443,7 +6453,7 @@ export class World {
       g.visible = !!p;
       if (!p) return;
       g.position.set(this.worldX(b, p.x), this.groundY(b, p.x, p.y) + 0.35, this.worldZ(b, p.y));
-      (g.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(time * 1.3 + i);
+      (g.material as THREE.SpriteMaterial).opacity = 0.65 + 0.2 * Math.sin(time * 1.3 + i);
     });
   }
 
@@ -7868,7 +7878,7 @@ export class World {
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
     // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
     // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
-    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id.startsWith("lowgrounds@");
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id.startsWith("lowgrounds@");
     const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
@@ -11133,6 +11143,14 @@ export class World {
       if (!this.streetFx) (this.streetFx = new StreetNightFx({ w: b.width / 2, h: b.height / 2 }, st.streetNight.ward)), this.scene.add(this.streetFx.all);
       this.streetFx.step(st.streetNight);
     } else if (this.streetFx) (this.scene.remove(this.streetFx.all), this.streetFx.dispose(), (this.streetFx = null));
+    if (st.pickers) {
+      if (!this.pickersFx) (this.pickersFx = new PickersFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.pickersFx.all);
+      this.pickersFx.step(st.pickers, time);
+    } else if (this.pickersFx) (this.scene.remove(this.pickersFx.all), this.pickersFx.dispose(), (this.pickersFx = null));
+    if (st.hunters) {
+      if (!this.huntersFx) (this.huntersFx = new HuntersFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.huntersFx.all);
+      this.huntersFx.step(st.hunters, time);
+    } else if (this.huntersFx) (this.scene.remove(this.huntersFx.all), this.huntersFx.dispose(), (this.huntersFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
@@ -11144,7 +11162,7 @@ export class World {
       if (!this.borderFx) (this.borderFx = new BorderFx(glowSprite)), this.scene.add(this.borderFx.all);
       this.borderFx.step({ b: bd, half: { w: b.width / 2, h: b.height / 2 }, time, tick: st.snap.tick, t: st.t, fen: this.players.get(bd.fen)?.root ?? null, eye: st.camAt });
     }
-    if (!wy && !st.city && this.fistGlow) this.fistGlow.visible = false;
+    if (!wy && !st.city && !st.roadShard && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
       const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
@@ -11161,6 +11179,8 @@ export class World {
   private trailFx: TrailFx | null = null;
   private beaconFx: BeaconFx | null = null;
   private streetFx: StreetNightFx | null = null;
+  private pickersFx: PickersFx | null = null;
+  private huntersFx: HuntersFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {
@@ -11307,14 +11327,16 @@ export class World {
       this.fistGlow = glowSprite(WAYSIDE_LOOK.shard.color, 0.55, 0.95);
       this.scene.add(this.fistGlow);
     }
-    const sh = st.wayside?.shard ?? st.city?.shard, g = this.fistGlow;
+    // The open walk keeps his staff, but the shard still glows in his hand while it is shown (Ladi, 31 Dec: by the brazier, where
+    // its pool lights nothing new, there was nothing to see).
+    const sh = st.wayside?.shard ?? st.city?.shard ?? (st.roadShard ? { shown: true, glow: 1 } : undefined), g = this.fistGlow;
     // Covered in run 6 its glow takes a moment to go: it shows, fading, until it has.
     const fade = sh && !sh.shown && st.wayside?.run === 6 ? sh.glow : 0;
-    g.visible = fist && (!!sh?.shown || fade > 0) && !!u.hand;
+    g.visible = (fist || !!st.roadShard) && (!!sh?.shown || fade > 0) && !!u.hand;
     g.material.opacity = sh?.shown ? 0.95 : 0.95 * fade;
     if (g.visible) {
       u.hand!.getWorldPosition(g.position);
-      g.scale.setScalar(0.45 + 0.12 * Math.sin(performance.now() / 260));
+      g.scale.setScalar((st.roadShard ? 0.8 : 0.45) + 0.12 * Math.sin(performance.now() / 260));
     }
     // Seated (the camp fire), only the glow: the hip lanterns are placed for him standing.
     if (glowOnly) return;
@@ -14364,7 +14386,7 @@ export class World {
     }
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
-    if (st.daywalk || st.hub) this.reach.visible = false;
+    if (st.daywalk || st.hub || st.hunters) this.reach.visible = false;
     this.drawSight(st, b, time);
 
     this.drawPorts(time);

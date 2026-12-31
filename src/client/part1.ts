@@ -35,6 +35,10 @@ export interface Piece {
   crossing?: true;
   /** Part 3's second fight at night, the street outside the house, a rough (server/street-night.ts). */
   street?: true;
+  /** Part 3's town: the pickers' quarter, a rough (server/pickers.ts). */
+  pickers?: true;
+  /** Part 3's town: the hunters' yard, a rough (server/hunters.ts). */
+  hunters?: true;
   /** Part 2's hub, the Fixer's place (server/hub.ts): which visit. */
   hub?: 1 | 2 | 3 | 4;
   /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): which stretch. */
@@ -117,8 +121,6 @@ export interface Held {
   shape?: "four3" | "full";
   /** Shown as this film (engine/film.ts) in place of the pictures, which play only if it can't. */
   film?: FilmId;
-  /** A film that plays first, and the pictures after it. If it can't play, the pictures come straight away. */
-  before?: FilmId;
   /**
    * `shake`: a layer (the same picture, alpha only where it moves) flicked on and off with a small
    * offset while the picture is up; `cut`: in without a cross-fade; `fade`: its own cross-fade, in seconds;

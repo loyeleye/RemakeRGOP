@@ -21,8 +21,11 @@ export const ROADWALK = {
   darkBlocks: false,
   /** His pull (run 5's reach). Ordinary lights: they pull with the shard shut too (Ladi, 5 Dec). */
   pullReach: 6,
-  /** Solenne's and the boy's own light (Ladi, 31 Dec: "Solenne and Fen should emit their own light in the walk"): a small pool round each, seen, not lit ground. */
-  theirLight: 1.8,
+  /**
+   * Solenne's and the boy's own light (Ladi, 31 Dec: "Solenne and Fen should emit their own light in the walk"; "They can warm
+   * Rook ... You can make their light a 3 tile radius each"): a pool round each, and within it his warmth comes back.
+   */
+  theirLight: 3,
   /**
    * What he makes out in the dark (Ladi, 31 Dec: "give a 10 tile radius where he can see every wisp in that radius or you can do
    * a 10 tile box. Show the range with the regular affordance box", and "Same with any drops"): every light, asleep or not, and
@@ -245,6 +248,9 @@ export const SLEEPERS: readonly (readonly [number, number])[] = [
   [38 + E, 12], [46 + E, 20], [53 + E, 24], [41 + E, 33], [48 + E, 37], [54 + E, 45], [42 + E, 48], [47 + E, 57],
   // The north-east corner, and two bridging the old field to the new (every hop 10 tiles or less).
   [50 + E, 5], [35 + E, 30], [36 + E, 46],
+  // The first, just north of the gate (Ladi, 31 Dec: "You can put a sleeping light a little bit north of the gate"): seen from the
+  // gate, so waking it with the shard and taking it along is the first thing he learns out here.
+  [20 + E, 56],
 ];
 /**
  * The wreck field widened east (Ladi, 30 Dec: "stretch the walk out horizontally more? Add about 20 tiles width and put more
