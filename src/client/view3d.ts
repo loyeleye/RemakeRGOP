@@ -59,6 +59,7 @@ import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
 import { EggFx } from "./roadwalk-egg.js";
+import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
@@ -159,6 +160,8 @@ export interface DrawState {
   dusk?: NonNullable<import("../engine/protocol.js").StoryView["dusk"]>;
   /** The open walk's easter egg (roadwalk-egg.ts): the hedges, the frozen lanes, the charged lights, the old brazier. */
   roadEgg?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["egg"]>;
+  /** Part 3's ranking house by day (server/house.ts): its shutters, doors and things. */
+  house?: NonNullable<import("../engine/protocol.js").StoryView["house"]>;
   /** The open walk's trail (roadwalk-trail.ts): the finds lit now. */
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
@@ -11049,6 +11052,10 @@ export class World {
       this.eggFx.step(st.roadEgg, at, { w: b.width / 2, h: b.height / 2 }, time);
       if (this.waysideFx) this.waysideFx.stepEggBodies(st.roadEgg.fight?.bodies ?? [], { half: { w: b.width / 2, h: b.height / 2 }, t: st.t, time, tick: st.snap.tick });
     } else if (this.eggFx) (this.eggFx.dispose(), (this.eggFx = null));
+    if (st.house) {
+      if (!this.houseFx) (this.houseFx = new HouseFx(glowSprite, { w: b.width / 2, h: b.height / 2 })), this.scene.add(this.houseFx.all);
+      this.houseFx.step(st.house, time);
+    } else if (this.houseFx) (this.houseFx.dispose(), (this.houseFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
@@ -11073,6 +11080,7 @@ export class World {
   }
   private waysideFx: WaysideFx | null = null;
   private eggFx: EggFx | null = null;
+  private houseFx: HouseFx | null = null;
   private trailFx: TrailFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
@@ -14546,7 +14554,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     // Run 9: inside the patch her name is not seen either. His always is: it does nothing to him.
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
-    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.dusk?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
+    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.dusk?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id) || st.house?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     // Their name sits over their head wherever their feet are: up a hill, down in a hollow, or hanging from a lantern line.
