@@ -76,6 +76,8 @@ interface Hunter {
   over: boolean;
   /** Its eye on him (R.it.eye): ticks since it began to turn, -1 not looking. */
   eye: number;
+  /** Lights it has eaten (R.herd.meals). */
+  meals?: number;
 }
 
 /** What the bots see: enough to check that nothing jams. */
@@ -928,7 +930,7 @@ export class RoadWalkRoom {
       // Gone off out of sight: leaving, it is gone; too far behind, another walks in nearer.
       if (h.after === "leave" ? dm > H.enter[0] && dark : dm > H.far && dark) {
         const at = h.after === "leave" ? null : this.placeHunter();
-        if (at) Object.assign(h, at, { after: "near", food: -1, eat: 0, over: false, eye: -1 });
+        if (at) Object.assign(h, at, { after: "near", food: -1, eat: 0, over: false, eye: -1, meals: 0 });
         else this.herd = this.herd.filter((o) => o !== h);
         continue;
       }
@@ -963,10 +965,11 @@ export class RoadWalkRoom {
           food.target = null;
           g.away.set(food.id, 1e9);
           this.sleeping.delete(food.id);
-          (h.food = -1), (h.eat = 0), (h.over = false);
+          (h.food = -1), (h.eat = 0), (h.over = false), (h.meals = (h.meals ?? 0) + 1);
         }
       }
-      this.steer(h, goal, speed, stopAt);
+      const M = H.meals;
+      this.steer(h, goal, M.on ? Math.min(Math.max(speed, M.cap), speed + M.per * (h.meals ?? 0)) : speed, stopAt);
     }
   }
 

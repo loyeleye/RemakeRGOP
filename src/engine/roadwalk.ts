@@ -114,8 +114,10 @@ export const ROADWALK = {
    * the black and the restart; sapped, they leave (and none comes again); `hideFull`, the meter goes once it is full (Ladi, 29 Dec:
    * the bar goes once the offspring it warned of are out); `ear`, her "too much" line is said once he is within this many tiles of
    * her, and that ends the stretch: run 5 opens (`hold` s after it). `on: false` puts back the old full (she says it and walks on).
+   * `meals`: Ladi's small step (31 Dec 1:53 AM, "Same rules, small step, limited", for every offspring): each light one eats adds
+   * `per` to its paces, never past `cap`. On (the gameplay thread, 31 Dec: nothing a moving player notices changes); `on: false` puts it back.
    */
-  herd: { on: true, first: 1, every: 3, most: 5, enter: [22, 26] as const, far: 30, unseen: 14, eat: 2, nose: 6, sapCatch: true, hideFull: true, ear: 6, hold: 3 },
+  herd: { on: true, first: 1, every: 3, most: 5, enter: [22, 26] as const, far: 30, unseen: 14, eat: 2, nose: 6, sapCatch: true, hideFull: true, ear: 6, hold: 3, meals: { on: true, per: 0.05, cap: 0.95 } },
   /**
    * The sapped shard: empty for the rest of the stretch (run 5's room gives it back, nothing said). `hint`: Ladi's words (30 Dec),
    * both sentences everywhere. `button`: the story thread's draft for the greyed button, not yet judged.
@@ -179,7 +181,8 @@ export const ROADWALK = {
       lines: ["You lit that? On purpose? You nearly got me killed, sky man!", "Oh, good, the path's lit now, I can find my way back.", "You can have that thing over there, whatever it is.", "Two of them. Nobody said anything about two. I only fill the lamps."],
       thought: "I'd better head back...",
     },
-    fight: { delay: 2, bars: [8, 6], sizes: [6.9, 5], trickBars: 3, root: 4, freeze: 1.5, drink: 2, speed: 0.45, turn: 30, reach: 0.8, fireReach: 1.8, short: 6, trick: 1.5, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
+    /** `meals`: Ladi's small step for every offspring (31 Dec): each light it eats off the ground adds `per` to its pace, never past `cap` (drinks at the fire don't count). On; `on: false` puts it back. */
+    fight: { delay: 2, bars: [8, 6], sizes: [6.9, 5], trickBars: 3, root: 4, freeze: 1.5, drink: 2, speed: 0.45, meals: { on: true, per: 0.05, cap: 0.95 }, turn: 30, reach: 0.8, fireReach: 1.8, short: 6, trick: 1.5, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
   },
 };
 
