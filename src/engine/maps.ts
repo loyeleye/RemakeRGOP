@@ -40,6 +40,7 @@ import { MILESTONE_TILES, ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
 import { BEACON, BEACON_ROWS } from "./beacon.js";
 import { HOUSE, houseRows } from "./house.js";
 import { CROSSING, CROSSING_ROWS } from "./crossing.js";
+import { STREET_NIGHT, STREET_NIGHT_ROWS } from "./street-night.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3223,6 +3224,7 @@ export function storyShrines(): Shrine[] {
   rankingHouse(),
   // Part 3, the night's third fight: the crossing, one long street (see crossing.ts).
   crossingStreet(),
+  streetNight(),
   beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
@@ -3307,6 +3309,16 @@ function crossingStreet(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[CROSSING_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(CROSSING.start[0], CROSSING.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's second fight at night (engine/street-night.ts): the street outside the ranking house. No brazier. */
+function streetNight(): Shrine {
+  const def: ShrineDef = { id: STREET_NIGHT.shrine, name: STREET_NIGHT.title, blurb: "The street outside the ranking house at night, a dark doorway full of his people.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: STREET_NIGHT_ROWS };
+  const sh = finish({ ...def, story: true }, STREET_NIGHT_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[STREET_NIGHT_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(STREET_NIGHT.start[0], STREET_NIGHT.start[1]);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
