@@ -150,7 +150,7 @@ export class RoadWalkRoom {
    * use a pull), which wisps are frosted or embers, the water frozen (tile indices), the hedges burnt, the old brazier lit.
    */
   private seedAt = 7;
-  private egg = { charge: null as { elem: Elem; uses: number } | null, stone: -1, held: 0, pull: -1, frosted: new Set<number>(), ember: new Set<number>(), rime: [] as number[], burnt: [] as number[], lit: false, round: null as Round | null, fire: 0, fight: null as EggFight | null, hand: null as Hand | null, found: false, seen: false };
+  private egg = { charge: null as { elem: Elem; uses: number } | null, stone: -1, held: 0, pull: -1, frosted: new Set<number>(), ember: new Set<number>(), rime: [] as number[], burnt: [] as number[], lit: false, round: null as Round | null, fire: 0, fight: null as EggFight | null, hand: null as Hand | null, found: false, seen: false, shown: [] as number[] };
 
   /** Played as part of Part 2's chain: the end hands on to the next piece. */
   chain = false;
@@ -225,7 +225,7 @@ export class RoadWalkRoom {
     // Its own copy of the board: the egg's hedges burn and its water freezes (the shrine's board is the view's, drawn as it was).
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
     board.raised = b0.raised;
-    if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0, fight: null, hand: null, found: false, seen: false };
+    if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0, fight: null, hand: null, found: false, seen: false, shown: [] };
     // A round cut short (he was caught) is lost, and the fire sinks.
     if (this.egg.round && !this.egg.round.end) (this.egg.round = null), (this.egg.lit = false);
     if (R.egg.on) EGG.hedges.forEach((h, i) => this.egg.burnt.includes(i) || h.forEach(([x, y]) => (board.tiles[y * board.width + x] = Tile.Hedge)));
@@ -248,8 +248,8 @@ export class RoadWalkRoom {
       w.target = null;
       w.holder = null;
       if (i > 0 && i < EGG0) this.sleeping.set(w.id, w.pos), g.away.set(w.id, 1e9);
-      // The egg's own: off the board, unseen, until he first comes to it (Ladi, 30 Dec).
-      if (R.egg.on && !this.egg.seen && i >= EGG0 && i < EGG0 + EGG_WISPS.length) g.away.set(w.id, 1e9);
+      // The egg's own: off the board, unseen, until it is within his sight (Ladi, 30 and 31 Dec).
+      if (R.egg.on && i >= EGG0 && i < EGG0 + EGG_WISPS.length && !this.egg.shown.includes(i - EGG0)) g.away.set(w.id, 1e9);
     });
     this.field = [];
     const b = g.board;
@@ -466,6 +466,11 @@ export class RoadWalkRoom {
 
   private pools(): { x: number; y: number; r: number }[] {
     const me = this.rook().pos, out = [{ x: MID.x, y: MID.y, r: R.fire }, { x: me.x, y: me.y, r: this.shard ? R.shard.open : R.shard.shut }, ...this.world().slice(1).map((q) => ({ ...q, r: q.r - 0.5 }))];
+    // Solenne and the boy carry a light of their own (Ladi, 31 Dec), so they are always seen.
+    for (const id of [SOLENNE_ID, FEN_ID]) {
+      const p = this.player(id).pos;
+      out.push({ x: p.x, y: p.y, r: R.theirLight });
+    }
     // The lamp hand carries a small light of her own while she is out.
     const h = this.egg.hand;
     if (h && !h.gone) {
@@ -518,18 +523,25 @@ export class RoadWalkRoom {
   }
 
   /**
-   * Ladi (30 Dec): the egg was the most visible thing on the map. Its lights and the ruins' glow are hidden until he comes to it:
-   * within `R.egg.near` tiles of its ground, they are there, and stay there for the rest of the walk.
+   * Ladi (30 Dec): the egg was the most visible thing on the map. Its lights and the ruins' glow are hidden until they are within
+   * his sight (Ladi, 31 Dec: R.see, a box), shard open or not: each light as it comes into it, the glow once its clearing does.
+   * Once seen they are there for the rest of the walk.
    */
   private eggArrive() {
-    const E = this.egg, n = R.egg.near, p = this.rook().pos, g = this.game;
-    if (E.seen || p.x < EGG.ruins.x0 - n || p.y < EGG.camp.y0 - n || p.y > EGG.camp.y1 + n) return;
-    E.seen = true;
+    const E = this.egg, g = this.game, L = EGG.ruinLight;
+    if (!E.seen && this.inSight({ x: L.x, y: L.y }, L.r)) E.seen = true;
     EGG_WISPS.forEach((at, i) => {
+      if (E.shown.includes(i) || !this.inSight({ x: at[0], y: at[1] })) return;
+      E.shown.push(i);
       const w = g.wisps[EGG0 + i]!;
       g.away.delete(w.id);
       w.pos = w.prev = pt(at[0], at[1]);
     });
+  }
+  /** Within his sight in the dark (R.see, a box as the staff's reach is measured), `slack` farther. */
+  private inSight(p: XY, slack = 0) {
+    const me = this.rook().pos;
+    return Math.max(Math.abs(p.x - me.x), Math.abs(p.y - me.y)) <= R.see + slack;
   }
 
   private eggStep() {
@@ -969,14 +981,17 @@ export class RoadWalkRoom {
 
   // ------------------------------------------------------------------ the trail
 
-  /** The trail's finds: each shows only while lit ground reaches it; a pickup is his once he stands within R.trail.reach of it, a sight is seen once lit. */
+  /**
+   * The trail's finds: a pickup shows while it is within his sight (R.see, Ladi 31 Dec: "Same with any drops") or lit, and is his
+   * once he stands within R.trail.reach of it; a sight shows, and is seen, only once lit.
+   */
   private trailStep() {
     const F = this.finds;
     F.lit = [];
     if (!R.trail.on) return;
     const me = this.rook().pos;
     for (const f of TRAIL) {
-      if (F.found.has(f.id) || !this.inLight({ x: f.at[0], y: f.at[1] })) continue;
+      if (F.found.has(f.id) || !(this.inLight({ x: f.at[0], y: f.at[1] }) || (!f.sight && this.inSight({ x: f.at[0], y: f.at[1] })))) continue;
       F.lit.push(f.id);
       if (f.sight) F.seen.add(f.id);
       else {
@@ -1193,6 +1208,7 @@ export class RoadWalkRoom {
       ...((this.toldFull && R.herd.on && R.herd.hideFull) || this.egg.lit || this.egg.fight ? {} : { attention: Math.round(this.attention * 100) / 100 }),
       ...(R.egg.on ? { egg: this.eggView() } : {}),
       ...(R.trail.on ? { trail: this.trailView() } : {}),
+      see: { box: R.see, reach: R.pullReach, asleep: [...this.sleeping.values()].filter((p) => this.inSight(p)).map((p) => ({ x: p.x, y: p.y })) },
       warmth: Math.round(this.warmth * 100) / 100,
       ...(this.rescue && this.rescue.arrive < 0 ? { rescue: { film: this.rescue.filming ? R.rescue.film : null } } : {}),
       site: this.site,
@@ -1262,7 +1278,7 @@ export class RoadWalkRoom {
 
   private dusk(): NonNullable<StoryView["dusk"]> {
     const pools = this.pools();
-    // They walk dark: out of every pool they are not seen.
+    // Out of every pool a figure is not seen (Solenne and the boy carry their own).
     const seen = (id: number) => {
       const p = this.player(id).pos;
       return pools.some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= q.r + 0.5);

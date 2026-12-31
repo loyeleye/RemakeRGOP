@@ -21,6 +21,15 @@ export const ROADWALK = {
   darkBlocks: false,
   /** His pull (run 5's reach). Ordinary lights: they pull with the shard shut too (Ladi, 5 Dec). */
   pullReach: 6,
+  /** Solenne's and the boy's own light (Ladi, 31 Dec: "Solenne and Fen should emit their own light in the walk"): a small pool round each, seen, not lit ground. */
+  theirLight: 1.8,
+  /**
+   * What he makes out in the dark (Ladi, 31 Dec: "give a 10 tile radius where he can see every wisp in that radius or you can do
+   * a 10 tile box. Show the range with the regular affordance box", and "Same with any drops"): every light, asleep or not, and
+   * every drop within `see` tiles of him as a box (as the staff's reach is measured), shard open or shut. The box is drawn round
+   * him on the walk. Lights of the egg, once seen, stay.
+   */
+  see: 10,
   /** The yard's fire: its lit circle (tiles round the board's middle). */
   fire: 10,
   /** The view: this many tiles across its short side, the eye on him. */
@@ -134,7 +143,8 @@ export const ROADWALK = {
    * the camp, with no more warnings there, and goes when the old brazier is lit; an ember wisp into its rim (`rim` tiles from
    * its middle) lights it. The build's: `reach` (tiles from the stone, as the king steps), `light` (the lit brazier's pool, wide enough to light the round's spots),
    * `ring` (a held charge shows as a frost or fire ring on the shard button, with no count; for Ladi to judge).
-   * Hidden until found (Ladi, 30 Dec): its lights and the ruins' glow appear once he is within `near` tiles of its ground (the build's).
+   * Hidden until found (Ladi, 30 Dec): each of its lights appears once it is within his sight (`see`, Ladi 31 Dec), shard open or
+   * not, and the ruins' glow once its clearing is; from the road and the wide ground they are out of it.
    * The round (Ladi: "a 1 to 2 minute round"; he must beat the hard bot's score with the hedges gone): `roundSec` long, every
    * light he banks comes back on a free spot (EGG.spots), and he passes with more than `bar`, the hard bot's own score on this
    * brazier with all five hedges burnt (tests/roadwalk.test.ts measures it). The build's drafts: `fire` (what the fire holds when
@@ -142,7 +152,7 @@ export const ROADWALK = {
    * again for another round).
    */
   egg: {
-    on: true, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 19, fire: 6, relight: true, near: 3,
+    on: true, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 19, fire: 6, relight: true,
     /**
      * The fight (server/roadwalk-fight.ts). Ladi's (29 Dec): `bars` 8 and 6; `sizes` 2.2x and 1.6x (the walk's offspring, 5
      * tiles, is the 1.6x); `trickBars` 3; `root` 4 s; `freeze` 1.5 s; `drink` 2 s a light. Run 4's eye (`eye`, its numbers). The
