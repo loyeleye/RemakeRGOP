@@ -66,15 +66,15 @@ export const ROADWALK = {
    * The rescue at no warmth, the whole scene every time (Ladi, 28 Dec: whoever plays a second time may be someone else). He goes
    * down on one knee, fist shut, still trying to rise (never out, never carried), and the view narrows (the frost at none). She
    * comes out of the dark `from` tiles up the road at `pace` tiles a beat, stops `front` tiles before him, and says her line; he
-   * is up after `hold` s, black `black` s later; then he is on his feet, last in line behind the boy, as they come to run 5's
-   * cold fire (they walk the last `arrive` tiles in line: her, the boy, him), and run 5 opens as built ("You walk with us, you light
-   * the fires."). He says nothing, and no "...". The rest of the walk is skipped; what he found stays found.
+   * is up after `hold` s, black after `up`, and `black` s later the walk is over: run 5 opens as built ("You walk with us, you
+   * light the fires."). They are not shown walking on (Ladi, 31 Dec: "After the fail scene just skip to run 5. Don't show them
+   * walking out of the map"). He says nothing, and no "...". The rest of the walk is skipped; what he found stays found.
    * After her line she is already walking away up the road before he is on his feet, and doesn't look back. Her line is Ladi's
    * The film (Ladi, 28 Dec: "worth having a film scene"): `film` is its id in engine/film.ts. While it plays the room holds, and
-   * when the page says it's over it goes straight to the walk in line; if it can't be shown, the in-engine scene above plays.
+   * when the page says it's over the walk is over; if it can't be shown, the in-engine scene above plays.
    * `film: null` plays the in-engine scene always. To swap in a new cut, replace public/film/rescue.mp4 and its FILMS entry.
    */
-  rescue: { down: 1.2, from: 6, pace: 0.6, front: 1.4, hold: 3, up: 1.4, black: 1.8, arrive: 6, line: "Get up, Salvage.", film: "rescue" as "rescue" | null },
+  rescue: { down: 1.2, from: 6, pace: 0.6, front: 1.4, hold: 3, up: 1.4, black: 1.8, line: "Get up, Salvage.", film: "rescue" as "rescue" | null },
   /** The dark has him: this long black, then he starts again at the edge of the last site. */
   closeSec: 2.2,
   /** The road's end: within `meet` tiles of the cold fire she turns to him; `beat` ticks later, run 5. */
@@ -90,11 +90,12 @@ export const ROADWALK = {
   it: { size: 5, slow: 0.55, fast: 0.9, see: 12, reach: 0.8, body: 2.2, turn: 0.6, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
   /**
    * The shard's price on the road (Ladi, 28 Dec 3:43 PM): an attention meter, on screen, fills while it is open (`fill` s from
-   * empty to full) and drains while it is shut (`drain` s). Past `warn` of the way (about 5 s open) she warns him, once a walk;
+   * empty to full) and drains while it is shut (`drain` s; 0, it never drains). Ladi, 31 Dec: "the attention meter can double
+   * whatever it was before and not go down", "it should fill at 50% the current speed": 30 s, never drains (were 15 and 30). Past `warn` of the way (about 10 s open) she warns him, once a walk;
    * full, she says they have drawn too much and walks on, which ends that site's wait early, and it stays full from then on
    * (Ladi, 28 Dec: it doesn't refill). It goes when the offspring is drawn (the easter egg, not built yet).
    */
-  attention: { fill: 15, drain: 30, warn: 1 / 3 },
+  attention: { fill: 30, drain: 0, warn: 1 / 3 },
   /**
    * Her two lines for it: the story thread's drafts (28 Dec), not yet judged by Ladi, so shown as drafts and unvoiced. She doesn't
    * turn for the first; at the second she walks at once, and the boy goes with her.

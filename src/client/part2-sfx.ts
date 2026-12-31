@@ -296,8 +296,8 @@ export function run2Sfx(r: Run2 | undefined) {
 
 let run1: { sfx: CampSfx; last: Run1 | null } | null = null;
 
-/** Each tick of run 1, and of the later runs that share its dark (`wreck` false: without the wreck's air): the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the fire rising a step a bank; the lamps at the end. */
-export function run1Sfx(r: Run1 | undefined, wreck = true) {
+/** Each tick of run 1, and of the later runs that share its dark (`wreck` false: without the wreck's air; `film`: one is up, with its own sound, so the dark closes under it unheard): the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the fire rising a step a bank; the lamps at the end. */
+export function run1Sfx(r: Run1 | undefined, wreck = true, film = false) {
   const o = audioOut();
   if (o && r) load(o.c);
   if (!r || !o) {
@@ -322,5 +322,5 @@ export function run1Sfx(r: Run1 | undefined, wreck = true) {
   const held = new Set(p.shades.filter((q) => q.on).map((q) => q.id));
   if (r.shades.some((q) => q.on && !held.has(q.id))) s.once("hold");
   if (r.marked !== undefined && r.marked !== p.marked) s.once("mark");
-  if (closing && p.closing === undefined) s.once("dark-close");
+  if (closing && p.closing === undefined && !film) s.once("dark-close");
 }

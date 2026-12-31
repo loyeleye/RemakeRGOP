@@ -178,7 +178,12 @@ describe("the open walk from the yard to run 5 (rough)", () => {
       const r = room(seed);
       r.bot = standIn();
       let t = 0;
-      for (; t < 1500 && !r.state.end; t++) r.onTick();
+      // Its warmth gone, the rescue's film plays; the page says when it's over (here, at once).
+      for (; t < 3000 && !r.state.end; t++) {
+        r.onTick();
+        const q = r as unknown as { rescue: { filming: boolean } | null };
+        if (q.rescue?.filming) q.rescue.filming = false;
+      }
       expect(r.state.end, `seed ${seed}: site ${r.state.site}, tries ${r.state.tries}`).not.toBeNull();
       expect(r.state.site).toBe(SITES.length - 1);
     }
@@ -207,7 +212,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.botView().rook.y).toBeLessThan(52);
   });
 
-  it("the shard's price: the meter fills open, she warns at a third, and at full she walks on from the site at once", () => {
+  it("the shard's price: the meter fills open and never drains, she warns at a third, and at full she walks on from the site at once", () => {
     const said: string[] = [];
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
     r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
@@ -221,11 +226,11 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < ticks(R.fill * R.warn) + 1; i++) r.onTick();
     expect(said).toContain(ROADWALK.attentionLines.warn);
     expect(r.storyView().roadwalk!.attention).toBeGreaterThanOrEqual(R.warn);
-    // Below full, shut, it drains.
+    // Below full, shut, it stays where it is (Ladi, 31 Dec: "not go down").
     r.bot = () => ({ shard: false });
     const at = r.storyView().roadwalk!.attention!;
     for (let i = 0; i < 3; i++) r.onTick();
-    expect(r.storyView().roadwalk!.attention).toBeLessThan(at);
+    expect(r.storyView().roadwalk!.attention).toBe(at);
     r.bot = () => ({ shard: true });
     for (let i = 0; i < ticks(R.fill) + 2 && !r.state.toldFull; i++) r.onTick();
     // Full (R.herd): the bar goes, one offspring walks in out of the dark, and her line waits until he is by her.
@@ -367,7 +372,7 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(q.end).not.toBeNull();
   });
 
-  it("the rescue at no warmth: down on one knee, she comes and says her line, black, then in line at the cold fire and on to run 5", () => {
+  it("the rescue at no warmth: down on one knee, she comes and says her line, black, and on to run 5 with no walk to the fire", () => {
     expect(ROADWALK.cold.atZero).toBe("rescue");
     const said: string[] = [];
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
@@ -388,14 +393,13 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     for (let i = 0; i < 40 && r.state.rescue!.met < 0; i++) r.onTick();
     expect(said).toContain(ROADWALK.rescue.line);
     expect(said.filter((t) => t === "...")).toHaveLength(0);
-    for (let i = 0; i < 20 && r.state.rescue!.arrive < 0; i++) r.onTick();
+    for (let i = 0; i < 20 && !r.state.end?.done; i++) r.onTick();
     expect(r.storyView().dusk!.kneel).toEqual([]);
-    expect(r.state.rescue!.arrive).toBeGreaterThanOrEqual(0);
-    for (let i = 0; i < 60 && !r.state.end?.done; i++) r.onTick();
+    expect(r.storyView().run1!.closing).toBeDefined();
     expect(r.state.end?.done).toBe(true);
     expect(r.state.tries).toBe(0);
   });
-  it("the rescue's film: the room holds while it plays, and when it's over goes straight to the walk in line and on to run 5", () => {
+  it("the rescue's film: the room holds while it plays, and when it's over the walk ends, black, on to run 5", () => {
     const r = new RoadWalkRoom({ every: () => () => {} }, () => 3);
     const sock = r.connect(() => {});
     sock.message(JSON.stringify({ t: "hello" }));
@@ -407,9 +411,8 @@ describe("the open walk from the yard to run 5 (rough)", () => {
     expect(r.state.rescue!.filming).toBe(true);
     expect(r.storyView().dusk!.kneel).toEqual([]);
     sock.message(JSON.stringify({ t: "on" }));
-    expect(r.state.rescue!.arrive).toBeGreaterThanOrEqual(0);
     expect(r.storyView().roadwalk!.rescue).toBeUndefined();
-    for (let i = 0; i < 60 && !r.state.end?.done; i++) r.onTick();
+    expect(r.storyView().run1!.closing).toBeDefined();
     expect(r.state.end?.done).toBe(true);
   });
 });
