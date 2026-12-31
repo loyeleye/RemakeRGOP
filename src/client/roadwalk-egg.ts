@@ -3,6 +3,7 @@
 // (boxes, flat ice, glow sprites) until the maps thread dresses the ground.
 import * as THREE from "three";
 import { EGG } from "../engine/roadwalk.js";
+import { thornGeometry } from "./roadwalk-ground.js";
 import { duskify } from "./wayside-dress.js";
 
 type Egg = NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["egg"]>;
@@ -27,7 +28,7 @@ export class EggFx {
   private m = new THREE.Matrix4();
 
   constructor(glow: (color: string, size: number, opacity?: number) => THREE.Sprite) {
-    this.hedge = new THREE.InstancedMesh(new THREE.BoxGeometry(0.96, 1.3, 0.96), new THREE.MeshStandardMaterial({ color: "#26381f", roughness: 0.95 }), MAX_HEDGE);
+    this.hedge = new THREE.InstancedMesh(thornGeometry(), new THREE.MeshStandardMaterial({ color: "#26381f", roughness: 0.95 }), MAX_HEDGE);
     this.hedge.position.y = 0.65;
     this.rime = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
