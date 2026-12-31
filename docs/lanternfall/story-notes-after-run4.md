@@ -4871,3 +4871,9 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - **Ladi:** "The second reason would make her incompetent so we can use the first reason primarily, though the second is also partially true".
 - So [L]: the reason on screen is the main unit guarding the lift. Her light drowning the beacon stays in the background.
 - **A guard for her [L direction]:** nothing may make Solenne read as incompetent or careless about what her light does. In my beats she now opens her light to get out of the strong room as a choice, knowing what it brings. That is callous, not clumsy.
+
+## 30 Dec 2026, 4:52 PM PT: "Does the story thread disagree with my take?" [L question; my answer D]
+- Ladi asked it in the gameplay thread, about the 4:51 PM ruling above.
+- **My answer, sent through the gameplay thread:** I agree, and my hole (e) gives way. If her light were still drowning the beacon she would have left it blazing all night, which is a Solenne who can't control her light or isn't thinking. The fight cards already had her shut it by choice after one flare.
+- **How the two reasons sit together [D]:** one flare, on purpose, to get out of the strong room; it outshines the beacon for that moment and the gathering turns (Ladi's 2 Dec ruling that her light is the cause stands). She shuts it. Inside the wall the house is the stronger pull, as built. The order's part is to make the beacon brighter; tonight nobody does, because the main unit stays with the lift. So Rook does it by hand.
+- **One more guard [D]:** being shut in by the drill is not her mistake. The bell rings because of Rook's empty place, which she could not plan for.
