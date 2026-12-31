@@ -150,7 +150,7 @@ export class RoadWalkRoom {
    * use a pull), which wisps are frosted or embers, the water frozen (tile indices), the hedges burnt, the old brazier lit.
    */
   private seedAt = 7;
-  private egg = { charge: null as { elem: Elem; uses: number } | null, stone: -1, held: 0, pull: -1, frosted: new Set<number>(), ember: new Set<number>(), rime: [] as number[], burnt: [] as number[], lit: false, round: null as Round | null, fire: 0, fight: null as EggFight | null, hand: null as Hand | null, found: false };
+  private egg = { charge: null as { elem: Elem; uses: number } | null, stone: -1, held: 0, pull: -1, frosted: new Set<number>(), ember: new Set<number>(), rime: [] as number[], burnt: [] as number[], lit: false, round: null as Round | null, fire: 0, fight: null as EggFight | null, hand: null as Hand | null, found: false, seen: false };
 
   /** Played as part of Part 2's chain: the end hands on to the next piece. */
   chain = false;
@@ -225,7 +225,7 @@ export class RoadWalkRoom {
     // Its own copy of the board: the egg's hedges burn and its water freezes (the shrine's board is the view's, drawn as it was).
     const board = new Board(b0.width, b0.height, b0.tiles.slice());
     board.raised = b0.raised;
-    if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0, fight: null, hand: null, found: false };
+    if (!again) this.egg = { charge: null, stone: -1, held: 0, pull: -1, frosted: new Set(), ember: new Set(), rime: [], burnt: [], lit: false, round: null, fire: 0, fight: null, hand: null, found: false, seen: false };
     // A round cut short (he was caught) is lost, and the fire sinks.
     if (this.egg.round && !this.egg.round.end) (this.egg.round = null), (this.egg.lit = false);
     if (R.egg.on) EGG.hedges.forEach((h, i) => this.egg.burnt.includes(i) || h.forEach(([x, y]) => (board.tiles[y * board.width + x] = Tile.Hedge)));
@@ -248,6 +248,8 @@ export class RoadWalkRoom {
       w.target = null;
       w.holder = null;
       if (i > 0 && i < EGG0) this.sleeping.set(w.id, w.pos), g.away.set(w.id, 1e9);
+      // The egg's own: off the board, unseen, until he first comes to it (Ladi, 30 Dec).
+      if (R.egg.on && !this.egg.seen && i >= EGG0 && i < EGG0 + EGG_WISPS.length) g.away.set(w.id, 1e9);
     });
     this.field = [];
     const b = g.board;
@@ -394,7 +396,7 @@ export class RoadWalkRoom {
   /** The lights that stay where they are: the yard's fire, the ruins' clearing, and the old brazier once it is lit. */
   private world(): { x: number; y: number; r: number }[] {
     const out = [{ x: MID.x, y: MID.y, r: R.fire + 0.5 }];
-    if (R.egg.on) out.push({ ...EGG.ruinLight });
+    if (R.egg.on && this.egg.seen) out.push({ ...EGG.ruinLight });
     if (this.egg.lit) out.push({ x: EGG.brazier[0], y: EGG.brazier[1], r: R.egg.light });
     return out;
   }
@@ -515,7 +517,23 @@ export class RoadWalkRoom {
     return null;
   }
 
+  /**
+   * Ladi (30 Dec): the egg was the most visible thing on the map. Its lights and the ruins' glow are hidden until he comes to it:
+   * within `R.egg.near` tiles of its ground, they are there, and stay there for the rest of the walk.
+   */
+  private eggArrive() {
+    const E = this.egg, n = R.egg.near, p = this.rook().pos, g = this.game;
+    if (E.seen || p.x < EGG.ruins.x0 - n || p.y < EGG.camp.y0 - n || p.y > EGG.camp.y1 + n) return;
+    E.seen = true;
+    EGG_WISPS.forEach((at, i) => {
+      const w = g.wisps[EGG0 + i]!;
+      g.away.delete(w.id);
+      w.pos = w.prev = pt(at[0], at[1]);
+    });
+  }
+
   private eggStep() {
+    if (R.egg.on) this.eggArrive();
     const E = this.egg, G = R.egg, g = this.game, b = g.board, per = TICK_MS / 1000, me = this.rook();
     if (!G.on) return;
     // A charge: the open shard held to a stone for `chargeSec` s.
