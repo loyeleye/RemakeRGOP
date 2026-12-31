@@ -34,6 +34,7 @@ import { STREET_NIGHT } from "../engine/street-night.js";
 import { PICKERS } from "../engine/pickers.js";
 import { HUNTERS } from "../engine/hunters.js";
 import { BAZAAR } from "../engine/bazaar.js";
+import { HALLS } from "../engine/halls.js";
 import { bandHalf, cartOnLine, FERRY, ferryBerth, ferryRound, type FerryCall, grassAt, inBand, ISLE0, lightInto, onRails, PLAZA, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, ROAD, roadDone, SWEEP, sweepAngle, type MaskKind } from "../engine/harvest.js";
 import { duneWidth, makeLagoon, tidalCoast, tidalShelf, type Lagoon } from "./lagoon.js";
 import { contourLoops } from "./contour.js";
@@ -76,6 +77,7 @@ import { HuntersFx } from "./hunters-dress.js";
 import { BazaarFx } from "./bazaar-dress.js";
 import { EdgeFx } from "./edge-dress.js";
 import { EDGE } from "../engine/edge.js";
+import { HallsFx } from "./halls-dress.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -195,6 +197,8 @@ export interface DrawState {
   bazaar?: NonNullable<import("../engine/protocol.js").StoryView["bazaar"]>;
   /** Part 3's edge watch (server/edge.ts): the lamps' levels and marks, and their warnings. */
   edge?: NonNullable<import("../engine/protocol.js").StoryView["edge"]>;
+  /** Part 3's growing halls (server/halls.ts): the panels, the lit floor, the beds, the tender's window. */
+  halls?: NonNullable<import("../engine/protocol.js").StoryView["halls"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -7886,7 +7890,7 @@ export class World {
     // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
     // The same for every map of the lowgrounds since (Ladi, 30 Dec: "They are not on a floating island. They are in the
     // lowgrounds. It should not be a sky map."): the open walk after run 4, and Part 3's beacon, house and city.
-    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id === BAZAAR.shrine || shrine.id === EDGE.shrine || shrine.id.startsWith("lowgrounds@");
+    const lowland = shrine.id === ROADWALK.shrine || shrine.id === BEACON.shrine || shrine.id === HOUSE.shrine || shrine.id === CROSSING.shrine || shrine.id === STREET_NIGHT.shrine || shrine.id === PICKERS.shrine || shrine.id === HUNTERS.shrine || shrine.id === BAZAAR.shrine || shrine.id === EDGE.shrine || shrine.id === HALLS.shrine || shrine.id.startsWith("lowgrounds@");
     const field = lowland || shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
     if (field) {
       island.visible = false;
@@ -11199,6 +11203,7 @@ export class World {
   private huntersFx: HuntersFx | null = null;
   private bazaarFx: BazaarFx | null = null;
   private edgeFx: EdgeFx | null = null;
+  private hallsFx: HallsFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {
@@ -13803,6 +13808,12 @@ export class World {
     this.stepHub(st, time);
     this.stepArrival(st);
     this.stepRun1(st, time);
+    // Part 3's growing halls: no dusk (it draws its own dark and lit floor), so stepped here, not in stepRun1.
+    if (st.halls) {
+      const b = st.shrine.board;
+      if (!this.hallsFx) (this.hallsFx = new HallsFx({ w: b.width / 2, h: b.height / 2 }, b.width, b.height)), this.scene.add(this.hallsFx.all);
+      this.hallsFx.step(st.halls, time);
+    } else if (this.hallsFx) (this.scene.remove(this.hallsFx.all), this.hallsFx.dispose(), (this.hallsFx = null));
     this.stepCity(st, time);
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
 

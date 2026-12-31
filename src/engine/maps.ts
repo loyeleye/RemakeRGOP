@@ -45,6 +45,7 @@ import { PICKERS, PICKERS_ROWS } from "./pickers.js";
 import { HUNTERS, HUNTERS_ROWS } from "./hunters.js";
 import { BAZAAR, BAZAAR_ROWS } from "./bazaar.js";
 import { EDGE, EDGE_ROWS } from "./edge.js";
+import { HALLS, HALLS_ROWS } from "./halls.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3236,6 +3237,8 @@ export function storyShrines(): Shrine[] {
   theBazaar(),
   // Part 3, the town: the edge watch (see edge.ts).
   edgeWatch(),
+  // Part 3, the town: the growing halls (see halls.ts).
+  growingHalls(),
   beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
@@ -3370,6 +3373,16 @@ function edgeWatch(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[EDGE_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(EDGE.start[0], EDGE.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's growing halls (engine/halls.ts): one sealed hull, its ribs and their sliding panels, eight beds, a rationed lamp. */
+function growingHalls(): Shrine {
+  const def: ShrineDef = { id: HALLS.shrine, name: HALLS.title, blurb: "One sealed hull, ribs across it, eight beds and a rationed lamp at the middle.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: HALLS_ROWS };
+  const sh = finish({ ...def, story: true }, HALLS_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[HALLS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(HALLS.start[0], HALLS.start[1]);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
