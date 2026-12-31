@@ -171,6 +171,8 @@ export interface DrawState {
   house?: NonNullable<import("../engine/protocol.js").StoryView["house"]>;
   /** The open walk's trail (roadwalk-trail.ts): the finds lit now. */
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
+  /** The open walk: his shard is shown (its glow in his hand, as on the wayside road, lit ground or not). */
+  roadShard?: boolean;
   /** The open walk's sight in the dark (ROADWALK.see): its box drawn round him, the staff's real reach, and the lights asleep in it. */
   roadSee?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["see"]>;
   /** Part 3's beacon (server/beacon.ts): the ring's path, the post and the road's lamp posts. */
@@ -11144,7 +11146,7 @@ export class World {
       if (!this.borderFx) (this.borderFx = new BorderFx(glowSprite)), this.scene.add(this.borderFx.all);
       this.borderFx.step({ b: bd, half: { w: b.width / 2, h: b.height / 2 }, time, tick: st.snap.tick, t: st.t, fen: this.players.get(bd.fen)?.root ?? null, eye: st.camAt });
     }
-    if (!wy && !st.city && this.fistGlow) this.fistGlow.visible = false;
+    if (!wy && !st.city && !st.roadShard && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
       const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
@@ -11307,14 +11309,16 @@ export class World {
       this.fistGlow = glowSprite(WAYSIDE_LOOK.shard.color, 0.55, 0.95);
       this.scene.add(this.fistGlow);
     }
-    const sh = st.wayside?.shard ?? st.city?.shard, g = this.fistGlow;
+    // The open walk keeps his staff, but the shard still glows in his hand while it is shown (Ladi, 31 Dec: by the brazier, where
+    // its pool lights nothing new, there was nothing to see).
+    const sh = st.wayside?.shard ?? st.city?.shard ?? (st.roadShard ? { shown: true, glow: 1 } : undefined), g = this.fistGlow;
     // Covered in run 6 its glow takes a moment to go: it shows, fading, until it has.
     const fade = sh && !sh.shown && st.wayside?.run === 6 ? sh.glow : 0;
-    g.visible = fist && (!!sh?.shown || fade > 0) && !!u.hand;
+    g.visible = (fist || !!st.roadShard) && (!!sh?.shown || fade > 0) && !!u.hand;
     g.material.opacity = sh?.shown ? 0.95 : 0.95 * fade;
     if (g.visible) {
       u.hand!.getWorldPosition(g.position);
-      g.scale.setScalar(0.45 + 0.12 * Math.sin(performance.now() / 260));
+      g.scale.setScalar((st.roadShard ? 0.8 : 0.45) + 0.12 * Math.sin(performance.now() / 260));
     }
     // Seated (the camp fire), only the glow: the hip lanterns are placed for him standing.
     if (glowOnly) return;
