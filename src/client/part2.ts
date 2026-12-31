@@ -129,6 +129,8 @@ export const PART2: Piece[] = [
   { id: "p3night", name: "Part 3: the ranking house at night (rough)", kind: "walk", houseNight: true },
   // Part 3, the night's second fight: the street outside the house (server/street-night.ts; the gameplay thread's brief).
   { id: "p3street", name: "Part 3: the street outside the house at night (rough)", kind: "walk", street: true },
+  // Part 3, the town: the pickers' quarter and its wreck field (server/pickers.ts; the gameplay thread's brief).
+  { id: "p3pickers", name: "Part 3: the pickers' quarter (rough)", kind: "walk", pickers: true },
   // Part 3, the night's third fight: the crossing, one long street to the lift (server/crossing.ts; the gameplay thread's brief).
   { id: "p3cross", name: "Part 3: the crossing at night (rough)", kind: "walk", crossing: true },
   { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "After the tune, Outrider comes round the fire to stand by Rook. He asks for one more run: the cold brazier in the old walled ruin at the end of the road they lit. The boy is to come along. The gate opens.", ruled: "Draft: this summary is the story thread's (1 Dec), for the ask's place at camp before the road walk, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 and D4 are unlocked for a second review (Ladi, 30 Nov); D2 (the boy shut in the back cart) and D3 (the gate barred) are retired, as they no longer fit the yard." } },
