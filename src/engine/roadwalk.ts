@@ -21,6 +21,13 @@ export const ROADWALK = {
   darkBlocks: false,
   /** His pull (run 5's reach). Ordinary lights: they pull with the shard shut too (Ladi, 5 Dec). */
   pullReach: 6,
+  /**
+   * What he makes out in the dark (Ladi, 31 Dec: "give a 10 tile radius where he can see every wisp in that radius or you can do
+   * a 10 tile box. Show the range with the regular affordance box", and "Same with any drops"): every light, asleep or not, and
+   * every drop within `see` tiles of him as a box (as the staff's reach is measured), shard open or shut. The box is drawn round
+   * him on the walk. Lights of the egg, once seen, stay.
+   */
+  see: 10,
   /** The yard's fire: its lit circle (tiles round the board's middle). */
   fire: 10,
   /** The view: this many tiles across its short side, the eye on him. */
@@ -134,8 +141,8 @@ export const ROADWALK = {
    * the camp, with no more warnings there, and goes when the old brazier is lit; an ember wisp into its rim (`rim` tiles from
    * its middle) lights it. The build's: `reach` (tiles from the stone, as the king steps), `light` (the lit brazier's pool, wide enough to light the round's spots),
    * `ring` (a held charge shows as a frost or fire ring on the shard button, with no count; for Ladi to judge).
-   * Hidden until found (Ladi, 30 Dec): its lights and the ruins' glow appear once he walks into its area, the waste past the wide
-   * ground's east edge (Ladi, 31 Dec: "They should become visible once you walk into that area"), shard open or not.
+   * Hidden until found (Ladi, 30 Dec): each of its lights appears once it is within his sight (`see`, Ladi 31 Dec), shard open or
+   * not, and the ruins' glow once its clearing is; from the road and the wide ground they are out of it.
    * The round (Ladi: "a 1 to 2 minute round"; he must beat the hard bot's score with the hedges gone): `roundSec` long, every
    * light he banks comes back on a free spot (EGG.spots), and he passes with more than `bar`, the hard bot's own score on this
    * brazier with all five hedges burnt (tests/roadwalk.test.ts measures it). The build's drafts: `fire` (what the fire holds when
@@ -395,11 +402,6 @@ export const EGG: typeof EGG_DRAWN = {
   // She leaves over his ice lanes and the ruins onto the waste, and is gone there.
   handWay: [eggAt(12, 46), eggAt(23, 41), [EGG_X - 40, 41]],
 };
-/** The egg's area: the waste past the wide ground's east edge, and everything of the egg beyond it. Walking into it shows the egg. */
-export function inEggArea(x: number, y: number): boolean {
-  return x > EAST.x1 && y >= EGG_WASTE[0]![0] && y <= EGG_WASTE[EGG_WASTE.length - 1]![0];
-}
-
 /** The waste between the wide ground east and the egg's ruins: rows of [y, first column, last column], ragged. */
 const EGG_WASTE: readonly (readonly [number, number, number])[] = Array.from({ length: 29 }, (_, i) => {
   const y = 33 + i, wob = [0, 1, 1, 2, 1, 0, -1, 0, 1, 2, 2, 1, 0, 0, -1, -1, 0, 1, 1, 0, 2, 1, 0, -1, 0, 1, 0, -1, 0][i]!;

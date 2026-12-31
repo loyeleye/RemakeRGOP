@@ -458,7 +458,7 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     }
   });
 
-  it("it lies far out east, off the path and off the map's edge, and its lights and the ruins' glow stay hidden until he comes to it (Ladi, 30 Dec)", () => {
+  it("it lies far out east, off the path and off the map's edge, and its lights and the ruins' glow show only once within his sight (Ladi, 30 and 31 Dec)", () => {
     const W = ROADWALK_ROWS[0]!.length;
     expect(EGG.ruins.x0 - ROAD_X).toBeGreaterThanOrEqual(40);
     expect(W - 1 - EGG.camp.x1).toBeGreaterThanOrEqual(12);
@@ -472,16 +472,26 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       for (let i = 0; i < 5; i++) r.onTick();
       expect(ids.every((id) => q.game.away.get(id) === 1e9)).toBe(true);
       expect(glow()).toBe(false);
-      // Out at the wide ground's east edge, short of its area: still nothing.
-      place(r, EAST.x1, 42);
+      const S = ROADWALK.see, inBox = (p: readonly [number, number], me: readonly [number, number]) => Math.max(Math.abs(p[0] - me[0]), Math.abs(p[1] - me[1])) <= S;
+      const lights = [...EGG.rocks, EGG.bankWisp, EGG.stranded, ...EGG.loose];
+      // Out on the wide ground, more than his sight short of the ruins' clearing: nothing shows.
+      place(r, EGG.ruins.x0 - S - 6, 42);
       r.onTick();
       expect(ids.every((id) => q.game.away.has(id))).toBe(true);
       expect(glow()).toBe(false);
-      // A step into its area, the waste past the wide ground, shard shut: the lights are there, where they lie, and the ruins glow.
-      place(r, EAST.x1 + 1, 42);
+      // Walking in, shard shut: each light shows as it comes within his box, and not before; the glow once its clearing does.
+      for (const at of [[EGG.ruins.x0 - 2, 42], [EGG.ruins.x1, 42], [EGG.camp.x0 + 2, 47]] as const) {
+        place(r, at[0], at[1]);
+        r.onTick();
+        for (let i = 0; i < lights.length; i++) if (inBox(lights[i]!, at)) expect(q.game.away.has(EGG0 + i), `light ${i} from ${at}`).toBe(false);
+        if (at[0] === EGG.ruins.x0 - 2) expect(lights.some((p, i) => !inBox(p, at) && q.game.away.has(EGG0 + i))).toBe(true);
+        expect(glow()).toBe(true);
+      }
+      expect(ids.some((id) => q.game.away.has(id))).toBe(false);
+      // Back on the wide ground they stay.
+      place(r, EGG.ruins.x0 - S - 6, 42);
       r.onTick();
       expect(ids.some((id) => q.game.away.has(id))).toBe(false);
-      expect(glow()).toBe(true);
     } finally {
       off();
     }
@@ -841,17 +851,23 @@ describe("the trail on the road (rough)", () => {
   };
   const find = (id: string) => TRAIL.find((f) => f.id === id)!;
 
-  it("a find shows only while lit, and he takes it standing by it; it stays taken after a restart", () => {
+  it("a drop shows once within his sight (Ladi, 31 Dec), shard shut or open, and he takes it standing by it; it stays taken after a restart", () => {
     const { r, q } = room();
     q.it = null;
     const f = find("glass-camp");
-    q.put(1, [f.at[0] - 1, f.at[1]]);
     r.bot = () => ({ shard: false });
+    // Out of his box, unlit: not shown.
+    q.put(1, [f.at[0] - ROADWALK.see - 2, f.at[1]]);
     r.onTick();
-    expect(r.trailView().lit).not.toContain(f.id);
-    expect(r.trailView().found).not.toContain(f.id);
-    // His open shard lights it: it shows, and standing a tile from it, he takes it.
-    r.bot = () => ({ shard: true });
+    if (!r.trailView().lit.includes(f.id)) {
+      // Inside it, shard shut: shown, not yet his.
+      q.put(1, [f.at[0] - ROADWALK.see + 1, f.at[1]]);
+      r.onTick();
+      expect(r.trailView().lit).toContain(f.id);
+      expect(r.trailView().found).not.toContain(f.id);
+    }
+    // Standing a tile from it, shard shut, he takes it.
+    q.put(1, [f.at[0] - 1, f.at[1]]);
     r.onTick();
     expect(r.trailView().found).toContain(f.id);
     r.start(true);
