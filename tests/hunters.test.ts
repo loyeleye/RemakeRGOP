@@ -48,23 +48,31 @@ describe("the hunters' yard (rough)", () => {
     for (const d of H.drills) expect(huntersOpen(d.mark[0], d.mark[1])).toBe(true);
   });
 
-  it("proof 1 and 3: the stand-in does each drill, and how long the three take", () => {
+  it("proof 1 and 3: the stand-in does each drill with no opening longer than 4 s, and how long the three take", () => {
     const r = room(), s = huntersStandIn();
     r.bot = s.bot;
     expect(run(r, 4000)).toBe(true);
     for (const d of H.drills) expect(r.times[`done-${d.id}`]).toBeDefined();
     expect(r.lunges.filter((l) => l.tagged)).toHaveLength(0);
-    console.log(`hunters' yard: stand-in ${min(r.times.end!)} min; drills done at ${H.drills.map((d) => min(r.times[`done-${d.id}`]!)).join(", ")} min; started again ${JSON.stringify(r.againBy)}`);
+    expect(r.longestOpen * (TICK_MS / 1000)).toBeLessThanOrEqual(4);
+    console.log(`hunters' yard: stand-in ${min(r.times.end!)} min; drills done at ${H.drills.map((d) => min(r.times[`done-${d.id}`]!)).join(", ")} min; longest opening ${((r.longestOpen * TICK_MS) / 1000).toFixed(1)} s; started again ${JSON.stringify(r.againBy)}`);
   });
 
-  it("proof 1: none can be done with the lantern held open the whole way (he comes on, and his gaze and lunge tag him)", () => {
-    const r = room(), s = huntersStandIn({ alwaysOpen: true });
-    r.bot = s.bot;
-    run(r, T(240));
-    expect(r.drill).toBe(0);
-    expect(Object.keys(r.times).filter((k) => k.startsWith("done-"))).toHaveLength(0);
-    expect(r.again.tag).toBeGreaterThan(0);
-    console.log(`hunters' yard, lantern never shut: 4 min, no drill done; tagged ${r.again.tag}, back at the brazier ${r.again.home}`);
+  it("proof 1: any drill walked with the lantern open the whole way is tagged before the mark (he gains while the light is on him)", () => {
+    for (let i = 0; i < H.drills.length; i++) {
+      const r = room();
+      for (let k = 0; k < i; k++) {
+        r.debug("next");
+        for (let t = 0; t < 3; t++) r.onTick();
+      }
+      expect(r.drill).toBe(i);
+      r.bot = huntersStandIn({ alwaysOpen: true }).bot;
+      for (let t = 0; t < T(120) && !r.again.tag && r.drill === i; t++) r.onTick();
+      expect(r.drill, H.drills[i]!.name).toBe(i);
+      expect(r.again.tag, H.drills[i]!.name).toBe(1);
+      const l = r.lunges.find((q) => q.tagged)!, m = H.drills[i]!.mark;
+      console.log(`hunters' yard, ${H.drills[i]!.name}, lantern never shut: tagged ${((l.at * TICK_MS) / 1000).toFixed(0)} s in, ${Math.hypot(r.leader.x - m[0], r.leader.y - m[1]).toFixed(1)} tiles short of the mark${r.again.fire ? `, after taking the fire ${r.again.fire} times` : ""}`);
+    }
   });
 
   it("the second fire: led past it too far ahead, he takes it, and the third drill starts again", () => {

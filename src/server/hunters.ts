@@ -5,7 +5,8 @@
 // turns on the spot to face it (the turn is the tell), then comes straight at it and stops short of him; a post in his way
 // stops him. Shut, he stands, and after 4 s turns back to the brazier and goes to it. Let close in front of him with the lantern
 // open, or kept turning too long without being led anywhere, he holds his gaze on Rook (the warning, shown), then lunges: Rook
-// still in front of him and near is tagged. Shut the lantern or step out of it in time and the lunge misses or never comes.
+// still in front of him and near is tagged. Shut the lantern or step out of it in time and the lunge misses or never comes. He
+// gains while the light stays on him, so an opening held too long brings him in: show, hide before he closes, show again.
 //
 // Three drills: lead him to a mark and leave him on it, lantern shut. A tag, his taking the second fire, or him back at the
 // brazier starts that drill again; nothing else is lost. After the third, the yard counts as helped.
@@ -91,6 +92,10 @@ export class HuntersRoom {
   /** Where he stood each tick since he was last by the brazier (for the restless lunge). */
   private trail: XY[] = [];
   private left = false;
+  /** Ticks the light has been on him in this one opening (his gain), and the longest opening this play. */
+  private onHim = 0;
+  longestOpen = 0;
+  private openNow = 0;
   drill = 0;
   private settled = 0;
   private beat: { why: Again | "done"; at: number; until: number } | null = null;
@@ -170,6 +175,7 @@ export class HuntersRoom {
     for (const k of Object.keys(this.again) as Again[]) this.again[k] = 0;
     this.againBy.forEach((a) => ((a.tag = 0), (a.home = 0), (a.fire = 0)));
     this.lunges.length = 0;
+    this.longestOpen = this.openNow = 0;
     this.beat = null;
     this.end = null;
     this.t0 = g.tick;
@@ -190,6 +196,7 @@ export class HuntersRoom {
     this.trail = [];
     this.left = false;
     this.settled = 0;
+    this.onHim = 0;
   }
 
   onTick() {
@@ -235,6 +242,9 @@ export class HuntersRoom {
   private step() {
     const g = this.game, o = this.leader, me = this.rook().pos;
     const dR = Math.hypot(me.x - o.x, me.y - o.y), seen = this.lantern && dR <= L.see;
+    this.openNow = this.lantern ? this.openNow + 1 : 0;
+    this.longestOpen = Math.max(this.longestOpen, this.openNow);
+    this.onHim = seen ? this.onHim + 1 : 0;
     if (Math.hypot(o.x - H.home[0], o.y - H.home[1]) > 2) this.left = true;
     if (this.mode === "daze") {
       if (g.tick >= this.until) this.mode = seen ? "lured" : "lost", (this.lostAt = g.tick);
@@ -265,7 +275,10 @@ export class HuntersRoom {
     // Near the second fire he takes it, unless Rook is as near to him as it is.
     if (this.fireOn()) {
       const f = H.fire.at, dF = Math.hypot(f[0] - o.x, f[1] - o.y);
-      if (dF <= H.fire.near && !(seen && dR <= dF)) {
+      // Rook's body between them hides it: near the line from him to it, and nearer him.
+      const ux = (f[0] - o.x) / (dF || 1), uy = (f[1] - o.y) / (dF || 1), along = (me.x - o.x) * ux + (me.y - o.y) * uy;
+      const hidden = along > 0 && along < dF && Math.abs((me.x - o.x) * uy - (me.y - o.y) * ux) <= H.fire.between;
+      if (dF <= H.fire.near && !hidden && !(seen && dR <= dF)) {
         this.mode = "fire";
         if (dF <= H.fire.reach) return this.again1("fire");
         this.toward({ x: f[0], y: f[1] }, 0.4);
@@ -281,7 +294,7 @@ export class HuntersRoom {
       // Kept turning, led nowhere.
       const n = secs(H.restless.s), back = this.trail[this.trail.length - 1 - n];
       if (back && Math.hypot(o.x - back.x, o.y - back.y) < H.restless.moved) return this.gaze("restless");
-      this.toward(me, L.stopAt);
+      this.toward(me, L.stopAt, this.onHim > secs(L.gain.after) ? L.gain.fast : L.walk);
       return;
     }
     if (this.mode === "lured" || this.mode === "fire") (this.mode = "lost"), (this.lostAt = g.tick);
@@ -306,11 +319,11 @@ export class HuntersRoom {
   }
 
   /** Turn on the spot toward `to`; once facing it, come straight at it and stop `stop` short. A post or a wall stops him. */
-  private toward(to: XY, stop: number) {
+  private toward(to: XY, stop: number, speed: number = L.walk) {
     const o = this.leader, a = wrap(Math.atan2(to.y - o.y, to.x - o.x) - o.face);
     o.face += Math.abs(a) <= L.turn * deg ? a : Math.sign(a) * L.turn * deg;
     if (Math.abs(wrap(Math.atan2(to.y - o.y, to.x - o.x) - o.face)) > L.moveArc * deg) return;
-    const d = Math.hypot(to.x - o.x, to.y - o.y), step = Math.min(L.walk, d - stop);
+    const d = Math.hypot(to.x - o.x, to.y - o.y), step = Math.min(speed, d - stop);
     if (step <= 0) return;
     const nx = o.x + ((to.x - o.x) / d) * step, ny = o.y + ((to.y - o.y) / d) * step;
     if (!huntersOpen(nx, ny)) return;

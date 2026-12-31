@@ -14333,7 +14333,7 @@ export class World {
     }
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
-    if (st.daywalk || st.hub) this.reach.visible = false;
+    if (st.daywalk || st.hub || st.hunters) this.reach.visible = false;
 
     this.drawPorts(time);
     if (this.maze || st.shrine.gimmicks.nightfall || st.snap.harvest) this.drawShroud(st, time);

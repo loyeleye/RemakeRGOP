@@ -3458,6 +3458,12 @@ function renderPad(s: GameSnapshot | null) {
   $("mode").textContent = p?.mode === "push" ? "→ Pull" : "→ Push";
   if (!document.body.classList.contains("touch")) $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").style.display = room?.story?.opt?.noPush ? "none" : "";
+  // The hunters' yard has no lights to pull: the staff's buttons are greyed.
+  for (const id of ["mode", "staff"]) {
+    const off = !!room?.story?.hunters;
+    ($(id) as HTMLButtonElement).disabled = off;
+    $(id).style.opacity = off ? "0.4" : "";
+  }
   // Part 2's camp walk: nothing to pull, and he does not run (his slower, watchful walk): only the stick.
   document.body.classList.toggle("hub", !!room?.story?.hub);
   // The teaser after the end: the picture goes black with the fire.

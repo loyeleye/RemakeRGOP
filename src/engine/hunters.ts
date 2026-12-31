@@ -28,9 +28,11 @@ export const HUNTERS = {
    * through the hood). He turns on the spot `turn` degrees a tick and walks only once he faces within `moveArc` of it (the
    * turn is the tell), at `walk` tiles a tick, straight at the light, and stops `stopAt` from Rook. A post in his way stops him
    * [D: he comes straight at the light]. Shut (or out of his sight) `lose` seconds, he turns back to the brazier and goes to it
-   * [D: "about 4 seconds"].
+   * [D: "about 4 seconds"]. He gains while the light stays on him: after `gain.after` seconds of one opening he comes at `gain.fast`
+   * tiles a tick, faster than Rook walks; shut, he drops back to `walk` at once [D, gameplay thread 31 Dec: so an opening held
+   * past about 5 s brings him inside his gaze, and the yard teaches him to hide it on the way].
    */
-  leader: { see: 10, turn: 45, moveArc: 35, walk: 0.5, stopAt: 1.5, lose: 4 },
+  leader: { see: 10, turn: 45, moveArc: 35, walk: 0.5, stopAt: 1.5, lose: 4, gain: { after: 3, fast: 1.2 } },
   /**
    * The lunge, with the real one's warning [D: the leap's]: he holds his gaze on Rook `eye.ticks` ticks (shown filling), tracking
    * him `track` degrees a tick, then lunges up to `leap` tiles: Rook still in front of him (within `cone` degrees) and within
@@ -47,8 +49,10 @@ export const HUNTERS = {
   /**
    * The three drills [D]. To the mark: 14 tiles off. Round the posts: a mark behind a line of posts. Past the second fire: a
    * smaller brazier burns beside the way, and near it (within `near`) he takes it over the lantern unless Rook is as near to him
-   * as the fire is [D: "if the beam slips off him"]: keep the beam on him past it, or stand between. Reaching it (within `reach`)
-   * he has taken it, and that drill starts again.
+   * as the fire is [D: "if the beam slips off him"]: keep the beam on him past it, or stand between. Standing between is the body
+   * in his way: Rook within `between` of the straight line from him to the fire, nearer him than it is, hides it [B: so a hidden
+   * lantern works past it too, since he gains while the light stays on him]. Reaching it (within `reach`) he has taken it, and
+   * that drill starts again.
    */
   drills: [
     { id: "mark", name: "To the mark", mark: [5, 13] as XY },
@@ -56,7 +60,7 @@ export const HUNTERS = {
     { id: "fire", name: "Past the second fire", mark: [7, 20] as XY },
   ],
   posts: { x: 27, y0: 4, y1: 13 },
-  fire: { at: [15, 19] as XY, near: 5, reach: 1.5, glow: 2 },
+  fire: { at: [15, 19] as XY, near: 4, reach: 1.5, glow: 2, between: 1 },
   /** The hunters who watch round the edge [D], and the leader's wife and child, at the brazier's north side [S: the child says nothing]. */
   watchers: [[3, 2], [12, 2], [24, 2], [33, 3], [33, 20], [26, 22], [2, 17]] as XY[],
   wife: [17, 8] as XY,
