@@ -4865,3 +4865,9 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - My answer to Ladi, 4:50 PM: the hole was the wording only. Nobody in the hall is taken on screen in the draft; Rook is the first step without knowing (his empty place makes the child ring the bell), Solenne's light is the cause, and shutting the lens is fully his. "Carried" meant the night would end without him if the order brightened the beacon, so tonight the order fails to do its part (the main unit stays at the lift's foot [G]).
 - The gameplay thread treats idea 2 as standing on that basis [G]: the house buys time, the order would brighten the beacon, and tonight it doesn't.
 - Not ruled: whether the two turn for the lift once the lens is shut.
+
+## 30 Dec 2026, 4:51 PM PT: why nobody from the order reaches the beacon [L, gameplay thread]
+- The gameplay thread gave Ladi two reasons: the main unit stays with the lift because Solenne is inside it; and her light outshines any beacon anyway.
+- **Ladi:** "The second reason would make her incompetent so we can use the first reason primarily, though the second is also partially true".
+- So [L]: the reason on screen is the main unit guarding the lift. Her light drowning the beacon stays in the background.
+- **A guard for her [L direction]:** nothing may make Solenne read as incompetent or careless about what her light does. In my beats she now opens her light to get out of the strong room as a choice, knowing what it brings. That is callous, not clumsy.

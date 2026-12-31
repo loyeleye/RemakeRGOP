@@ -46,7 +46,7 @@ beats=[
  "nothing new. This is the beat where he carries it."),
 ("11","The waking",L+D,
  "the hall asleep, and two hands at the pegs.",
- "He takes his lantern down, so he has the shard again, and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she pulls the rope of the great bell, which hangs at the head of the hall. It is the same bell for a drill and for the real thing, so the house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room, and her light goes up.",
+ "He takes his lantern down, so he has the shard again, and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she pulls the rope of the great bell, which hangs at the head of the hall. It is the same bell for a drill and for the real thing, so the house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room. She opens her light to get out, knowing what it brings.",
  "the house is shining at full strength, with every shutter open and every street dark, when the offspring arrive. The bell the child rang by mistake is true within minutes."),
 ]
 cards=''.join(f'<div><span class="eyebrow">Beat {n}</span><b>{t}</b><span style="display:flex;gap:6px;flex-wrap:wrap">{w}</span><span>{lab("You see:")}{see}</span><span>{lab("What happens:")}{do}</span><span>{lab("He learns:" if n!="11" else "What it sets up:")}{learn}</span></div>' for n,t,w,see,do,learn in beats)

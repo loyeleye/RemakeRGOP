@@ -59,7 +59,7 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 - **The same night twice.** Twenty years ago Solenne's light brought offspring in, a district burned, and a child went up the lift anyway. The house was built as a reaction to that night [L, 30 Dec 4:44 PM]. Tonight is the same night again, and nobody on screen says so. It is there for Arc 2.
 - **What the house protects [L, 30 Dec].** The lift. If offspring reach it, "they eat the lift".
 - **Rook against Hesta.** The house spends a few people for the many, calmly, which is Hesta's reasoning in small. Rook refuses it and the many pay. In Arc 2 he does the opposite at the drain, knowing.
-- **Solenne stays callous.** She never comes to the hall. She is there for the order, and afterwards for her light.
+- **Solenne stays callous, and competent.** She never comes to the hall. She is there for the order, and afterwards for her light. She opens her light as a choice and is never careless about what it does [L, 30 Dec 4:51 PM: a reading that "would make her incompetent" is out]. Nobody from the order reaches the beacon because the main unit stays with the lift while she is inside it.
 
 ## Open
 1. Settled 4:35 PM [L, card]: the child at the head goes up the lift, proud. The options not taken: she gets out with Rook; an offspring takes her, unseen.
