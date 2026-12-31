@@ -239,7 +239,8 @@ function gapAt(v: BeaconBotView, a: number) {
  * bait is carried across the line by hand. The road is the careful player's (standIn). `delay`: ticks it stands still at the city's
  * edge first, so the ring is somewhere else when it comes. Out of lights, it goes back up the road to have them put back.
  */
-export function spotStandIn(feeds = 3, delay = 0): ((v: BeaconBotView) => Act) & { baits: number; pushes: number } {
+/** `late`: for the window's measure, the payload goes this many ticks after the bait, clear or not. */
+export function spotStandIn(feeds = 3, delay = 0, late = -1): ((v: BeaconBotView) => Act) & { baits: number; pushes: number } {
   const road = standIn("push", feeds, false, true);
   let bait: number | null = null;
   let restock = false;
@@ -298,7 +299,7 @@ export function spotStandIn(feeds = 3, delay = 0): ((v: BeaconBotView) => Act) &
       // Straight after the bait, the one it draws is left out (it is on its way to the bait); later, all of them, the one at the
       // bait counted as free once it has eaten.
       const soon = v.tick - baitAt <= 4;
-      if (clearPush(v, pay, soon ? eaterSlot : -1)) return (bait = null), self.pushes++, { push: pay.id, shard: false };
+      if (late >= 0 ? v.tick - baitAt >= late : clearPush(v, pay, soon ? eaterSlot : -1)) return (bait = null), self.pushes++, { push: pay.id, shard: false };
       return { shard: false };
     }
     // Two awake out past the line: the payload (b) the one nearest the post, the bait (a) the one nearest it.
