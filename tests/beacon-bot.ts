@@ -20,7 +20,8 @@ const tile = (p: XY) => ({ x: Math.round(p.x), y: Math.round(p.y) });
  * `push`: stand outside it and push it at the beacon when the ring's gap at its line is wide; or `carry`: bring it in by pull and
  * walk, crossing the ring in a gap. It goes round the ring on a safe circle, never across it. Feeds until `feeds`, then home.
  */
-export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = true): (v: BeaconBotView) => Act {
+/** `nearest`: a player after steady and no more, who wakes the lights nearest the post first (the far three are for high). */
+export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = true, nearest = false): (v: BeaconBotView) => Act {
   let carrying: number | null = null;
   let plantDone = false;
   let waitTill = -1;
@@ -80,7 +81,7 @@ export function standIn(mode: "push" | "carry" = "push", feeds = 3, flarePush = 
         waitTill = v.tick + 2;
         return { to: { x: 101, y: B.road.mid }, shard: true };
       }
-      const s = v.sleeping.filter((q) => inGatherX(q.x) && !(q.x === PLANT[0] && q.y === PLANT[1])).sort((a, b) => dist(a, me) - dist(b, me))[0];
+      const s = v.sleeping.filter((q) => inGatherX(q.x) && !(q.x === PLANT[0] && q.y === PLANT[1])).sort((a, b) => (nearest ? fromPost(a) - fromPost(b) : dist(a, me) - dist(b, me)))[0];
       if (!s) return pay ? { shard: false } : { to: { x: 1, y: B.road.mid }, shard: false };
       // Wake it from its outer side, facing out.
       const u = unit(P, s), w = tile({ x: s.x + u.x * 2, y: s.y + u.y * 2 });

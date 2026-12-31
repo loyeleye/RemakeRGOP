@@ -105,14 +105,15 @@ describe("the beacon (rough)", () => {
 
   it("the stand-in brings it to steady with no losses, with a bait and a push, and goes home", () => {
     const r = room();
-    // (Without the flare trick: the stand-in's flare play catches lights on the plant's channel, a fault of its own.)
-    r.bot = standIn("push", 3, false);
-    for (let i = 0; i < 2200 && !r.botView().end; i++) r.onTick();
+    // A player after steady and no more: the nearest lights first, and without the flare trick (the stand-in's flare play catches
+    // lights on the plant's channel, a fault of its own).
+    r.bot = standIn("push", 3, false, true);
+    for (let i = 0; i < 1600 && !r.botView().end; i++) r.onTick();
     const v = r.botView();
     expect(v.level).toBe("steady");
     expect(v.losses).toEqual([]);
     expect(v.end).toBe(true);
-    expect(r.times.steady! * 0.6).toBeLessThan(20 * 60);
+    expect(r.times.steady! * 0.6).toBeLessThan(13 * 60);
   });
 
   it("the fire never burns down: it is as it was a minute later", () => {
