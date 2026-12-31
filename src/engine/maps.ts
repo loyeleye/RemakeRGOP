@@ -43,6 +43,7 @@ import { CROSSING, CROSSING_ROWS } from "./crossing.js";
 import { STREET_NIGHT, STREET_NIGHT_ROWS } from "./street-night.js";
 import { PICKERS, PICKERS_ROWS } from "./pickers.js";
 import { HUNTERS, HUNTERS_ROWS } from "./hunters.js";
+import { EDGE, EDGE_ROWS } from "./edge.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3231,6 +3232,8 @@ export function storyShrines(): Shrine[] {
   pickersQuarter(),
   // Part 3, the town: the hunters' yard (see hunters.ts).
   huntersYard(),
+  // Part 3, the town: the edge watch (see edge.ts).
+  edgeWatch(),
   beaconQuest(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
@@ -3345,6 +3348,16 @@ function huntersYard(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[HUNTERS_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   const seat = pt(HUNTERS.start[0], HUNTERS.start[1]);
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** Part 3's edge watch (engine/edge.ts): a stretch of the low city's edge, its six outer lamps, the dark ground north of them. */
+function edgeWatch(): Shrine {
+  const def: ShrineDef = { id: EDGE.shrine, name: EDGE.title, blurb: "A stretch of the low city's edge: six outer lamps, the streets behind them and the dark beyond.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: EDGE_ROWS };
+  const sh = finish({ ...def, story: true }, EDGE_ROWS, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = STORY_TILE_OF[EDGE_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(EDGE.start[0], EDGE.start[1]);
   return { ...sh, noHearth: true, starts: [[seat], [seat]] };
 }
 
