@@ -4877,3 +4877,12 @@ Ladi's answers, whole: "Roof scene: sure" (4:12:02 PM), then "Hidden one: sure /
 - **My answer, sent through the gameplay thread:** I agree, and my hole (e) gives way. If her light were still drowning the beacon she would have left it blazing all night, which is a Solenne who can't control her light or isn't thinking. The fight cards already had her shut it by choice after one flare.
 - **How the two reasons sit together [D]:** one flare, on purpose, to get out of the strong room; it outshines the beacon for that moment and the gathering turns (Ladi's 2 Dec ruling that her light is the cause stands). She shuts it. Inside the wall the house is the stronger pull, as built. The order's part is to make the beacon brighter; tonight nobody does, because the main unit stays with the lift. So Rook does it by hand.
 - **One more guard [D]:** being shut in by the drill is not her mistake. The bell rings because of Rook's empty place, which she could not plan for.
+
+## 30 Dec 2026, 5:21 to 5:25 PM PT: the two turn for the lift, and her light and the beacon [L, gameplay thread]
+- **5:21 PM, Ladi: "Yes that makes sense"** to my four-step order of her light and the beacon, with the guard that being shut in by the drill is not her mistake. [L]
+- **5:23 PM, on the gameplay thread's card, as that thread relays it (I have not seen the card): "They turn for the lift".** Once the lens is shut they cross the streets toward the lift, eating door-lights on the way, and the last fight is lost if one reaches the lift's foot.
+- **What I wrote from it [D]:**
+  - At the lever the three name only the streets, because they believe the house protects the streets. The cost nobody told him is the lift, which is his only way home. It is shown and not said, so it keeps "Nobody says it in Arc 1".
+  - A draft thought in the third fight: "They're going past the doors. They want the lift."
+  - The gameplay thread's night pictures have the people he leads go out through the cellar, which the keepers barred from inside on the bell. My draft: Maren unbars it, without a word.
+- Checked the gameplay thread's eight night pictures against my beats. Nothing else contradicts.
