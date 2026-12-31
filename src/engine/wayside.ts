@@ -226,6 +226,20 @@ export const RUN6 = {
   under: 1,
   strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 1, again: 6, far: 9, away: 4, wide: 0.5, wideTicks: 2 },
   /**
+   * `?r6=pull`, off by default (the rework: Ladi picked "Pull the light out while it eats", 31 Dec 9:27 AM; the gameplay thread
+   * settled the rules at 9:45 AM, every number its draft). It comes in carrying `carry` lights. The strike is opening the shard
+   * in its back half (`behind` degrees or more round from its face) within `reach` of its back edge while it eats: its meal
+   * breaks and it turns on him as an open shard does, and run 4's loose wound is open. A tap on its back in `reach` pulls
+   * (`pull` ticks a light, run 4's), and the light is flung `fling` (give or take `flingSpread`) onto dry ground he can reach,
+   * lit, a heavy light of this board. The wound shuts at `tears` torn or when he covers, and it leaps far (the strike's far
+   * leap), away `away` ticks (run 4's 12). Each light it eats puts one back, never past `carry`; empty, it bolts. Its pace is
+   * Ladi's step and limit: `start`, `step` more a light eaten, never past `cap` of his (1 tile a tick). Once it is in, no
+   * light comes back (the supply closes): idle, it eats the fire down, then goes for the light by the hide.
+   * `turn`: its turn (degrees a tick) with the wound open, as it turns on him. At its usual 45 (offspring.turn) its eye caught
+   * every stand-in before a second pull (31 Dec), so 20 here, my stand-in for the gameplay thread's call.
+   */
+  pull: { on: 0, carry: 5, behind: 90, reach: 8.5, pull: 2, tears: 3, away: 12, fling: 6, flingSpread: 2, start: 0.9, step: 0.05, cap: 0.95, turn: 20 },
+  /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
    * him (to face him, or its eye tracking him) without catching him, it gathers `tell` ticks facing him (covering the shard

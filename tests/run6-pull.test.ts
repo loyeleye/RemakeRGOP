@@ -1,0 +1,129 @@
+// The run 6 rework behind `?r6=pull` (RUN6.pull), off by default. The gameplay thread's six stand-ins, written before any
+// numbers were reported (31 Dec): a careful player, one who strikes only at the fire, one who never banks, one who circles
+// with the shard open, a greedy one, and one who does nothing after her line.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Mover } from "../src/engine/board.js";
+import { CAMPS, RUN5, RUN6 } from "../src/engine/wayside.js";
+import { Run6Room, standIn, type WaysideBot, type WaysideBotView } from "../src/server/wayside.js";
+
+const ROOK = 1;
+
+type Kind = "careful" | "fire" | "nobank" | "circle" | "greedy" | "idle";
+
+/** Where it stands with its back to us: `back` tiles behind its back edge. */
+function behindIt(v: WaysideBotView, back: number) {
+  const it = v.it!, f = it.face ?? 0, d = RUN6.offspring.size / 2 + back, b = v.game.board;
+  const want = { x: Math.round(it.x - Math.cos(f) * d), y: Math.round(it.y - Math.sin(f) * d) };
+  let best = want, bd = Infinity;
+  for (let dy = -3; dy <= 3; dy++)
+    for (let dx = -3; dx <= 3; dx++) {
+      const q = { x: want.x + dx, y: want.y + dy };
+      if (q.x < 0 || q.y < 0 || q.x >= b.width || q.y >= b.height || !b.passable(q, Mover.Walker)) continue;
+      const dd = Math.hypot(dx, dy);
+      if (dd < bd) (bd = dd), (best = q);
+    }
+  return best;
+}
+
+/** A stand-in for one of the six. Its counts: strikes, lights torn, and the tick it struck each time. */
+function pullStandIn(kind: Kind) {
+  let ang = 0;
+  const bot: WaysideBot = (v) => {
+    const g = v.game, me = g.players.find((p) => p.id === ROOK)!, r6 = v.r6;
+    if (kind === "idle") return v.shard ? { shard: true } : null;
+    if (!v.it || !r6) return v.shard ? { shard: true } : null;
+    const it = v.it, d = Math.hypot(it.x - me.pos.x, it.y - me.pos.y), run = !me.run;
+    if (r6.bolt) return null;
+    if (kind === "circle") {
+      if (!v.shard) return { shard: true };
+      ang += 0.25;
+      const b = g.board, to = { x: Math.max(0, Math.min(b.width - 1, Math.round(it.x + Math.cos(ang) * 5))), y: Math.max(0, Math.min(b.height - 1, Math.round(it.y + Math.sin(ang) * 5))) };
+      return { action: { kind: "walk", to }, toggleRun: run };
+    }
+    // The wound is open: pull, two lights (the greedy one goes for the third), then cover.
+    if (r6.wound) {
+      const want = kind === "greedy" ? RUN6.pull.tears : 2;
+      if (r6.torn >= want) return { shard: true };
+      if (r6.pulling > 0) return null;
+      if (r6.ring === 2) return { hit: true };
+      return { action: { kind: "walk", to: behindIt(v, 1) }, toggleRun: run };
+    }
+    // It eats: get behind it with the shard shut, then show it.
+    const target = kind !== "fire" || it.after === "brazier";
+    if (it.eating && target && !r6.leap && !r6.away) {
+      if (r6.ring === 1) return { shard: true };
+      if (v.shard) return { shard: true };
+      return { action: { kind: "walk", to: behindIt(v, 2) }, toggleRun: run };
+    }
+    // It is well off: bank the lights lying out, the shard open (they are heavy).
+    const loose = v.wisps.filter((w) => !w.asleep && !w.carried && !w.flying);
+    if (kind !== "nobank" && loose.length && d > 12) return standIn({ ...v, it: undefined });
+    if (v.shard) return { shard: true };
+    // Otherwise keep well off it, the shard shut.
+    if (d < 7) {
+      const ax = me.pos.x - it.x, ay = me.pos.y - it.y, al = Math.hypot(ax, ay) || 1, b = g.board;
+      const to = { x: Math.max(0, Math.min(b.width - 1, Math.round(me.pos.x + (ax / al) * 4))), y: Math.max(0, Math.min(b.height - 1, Math.round(me.pos.y + (ay / al) * 4))) };
+      return { action: { kind: "walk", to }, toggleRun: run };
+    }
+    return null;
+  };
+  return bot;
+}
+
+/** One round with a stand-in, to its end: how it ended, when, and the strikes. */
+function play(kind: Kind, seed: number) {
+  const r = new Run6Room({ every: () => () => {} }, () => seed);
+  const c = r.connect(() => {});
+  c.message(JSON.stringify({ t: "hello" }));
+  r.bot = pullStandIn(kind);
+  let inAt = -1, caughtPulling = false;
+  for (let i = 0; i < 3000 && !r.state.end && !r.state.why; i++) {
+    if (r.state.panels) c.message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
+    r.onTick();
+    if (inAt < 0 && r.state.v5.inAt >= 0) inAt = r.state.v5.inAt;
+    if (r.state.v5.eye >= 0 && r.state.v5.wound) caughtPulling = true;
+  }
+  const v5 = r.state.v5;
+  return { won: !!r.state.end && !r.state.why, why: r.state.why, end: !!r.state.end || !!r.state.why, ticks: r.state.game.tick - inAt, strikes: v5.strikes, carry: v5.carry, fire: r.state.game.scores[0]!, caughtPulling, eye: v5.eye >= 0 };
+}
+
+const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
+const sec = (t: number) => Math.round((t * 600) / 1000);
+
+describe("run 6, the rework behind ?r6=pull", () => {
+  const was = { line: RUN5.lineSec, camps: CAMPS.on };
+  beforeAll(() => {
+    RUN6.pull.on = 1;
+    if (process.env.R6TURN) RUN6.pull.turn = Number(process.env.R6TURN);
+    (CAMPS as { on: number }).on = 0;
+  });
+  afterAll(() => {
+    RUN6.pull.on = 0;
+    (CAMPS as { on: number }).on = was.camps;
+  });
+
+  it("the six stand-ins: the numbers the gameplay thread asked for", () => {
+    const out: Record<string, ReturnType<typeof play>[]> = {};
+    for (const k of ["careful", "fire", "nobank", "circle", "greedy", "idle"] as Kind[]) out[k] = SEEDS.map((s) => play(k, s));
+    const lines: string[] = [];
+    for (const [k, rs] of Object.entries(out)) {
+      const won = rs.filter((x) => x.won), lost = rs.filter((x) => x.end && !x.won);
+      const whys = lost.reduce<Record<string, number>>((a, x) => ((a[x.why ?? "?"] = (a[x.why ?? "?"] ?? 0) + 1), a), {});
+      const strikes = rs.flatMap((x) => x.strikes);
+      const t = (xs: typeof rs) => (xs.length ? xs.map((x) => sec(x.ticks)).sort((a, b) => a - b) : []);
+      const med = (a: number[]) => (a.length ? a[a.length >> 1] : NaN);
+      lines.push(
+        `${k}: won ${won.length}/20 (median ${med(t(won))} s, ${t(won)[0] ?? "-"} to ${t(won).at(-1) ?? "-"}), lost ${lost.length} ${JSON.stringify(whys)} (median ${med(t(lost))} s), unfinished ${rs.filter((x) => !x.end).length}; strikes ${strikes.length}, torn ${strikes.reduce((a, s) => a + s.torn, 0)}; eye while pulling ${rs.filter((x) => x.caughtPulling).length}`,
+      );
+    }
+    // Lights torn per strike by his distance from its back edge.
+    const all = Object.values(out).flat().flatMap((x) => x.strikes);
+    const bands = [[0, 2], [2, 4], [4, 6], [6, 8.5]] as const;
+    lines.push("torn per strike by distance: " + bands.map(([a, b]) => { const ss = all.filter((s) => s.d >= a && s.d < b); return `${a}-${b}: ${ss.length} strikes, ${ss.length ? (ss.reduce((x, s) => x + s.torn, 0) / ss.length).toFixed(2) : "-"} a strike`; }).join("; "));
+    console.log(lines.join("\n"));
+    // The circler never strikes, and nothing is torn without a strike.
+    expect(out.circle!.every((x) => x.strikes.length === 0)).toBe(true);
+    // Idle loses.
+    expect(out.idle!.every((x) => x.end && !x.won)).toBe(true);
+  }, 600000);
+});
