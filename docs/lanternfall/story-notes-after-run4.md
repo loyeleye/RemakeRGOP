@@ -5051,3 +5051,12 @@ Agreed between the story and gameplay threads. Not ruled by Ladi.
 - If he lets her go [D]: he looks at her, a "..." bubble, and she is paid. Neither changes the night.
 - The confirm at the gate uses the camp's ask. Asking the Fixer about the hunters is the same act: he talks to the Fixer while the wife is at the door, or he doesn't.
 - The gameplay thread will not change the house's build until Ladi answers the card on what Rook tells the newest.
+
+## 30 Dec 2026, 11:33 PM PT: what Rook tells the newest [L]
+
+On a card asking "Choose what Rook tells the newest after he comes down from the roof", Ladi chose "What the lens is for".
+- Rook, to the newest [L]: "The lens on the roof is there to bring the dark to this house first."
+- The newest says nothing ("...") and looks up at the shutters [L, the card's text].
+- Not chosen: "There's a lens on the roof that throws your light over the whole city." (two of three cold readers heard it as good news), and Rook saying nothing by day.
+- This also settles one of my open drafts: he does tell the newest, and only the newest.
+- The other eleven lines of the house by day are still my drafts. In the bible under the ranking house.

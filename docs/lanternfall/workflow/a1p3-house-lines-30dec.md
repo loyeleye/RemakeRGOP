@@ -1,6 +1,6 @@
 # Arc 1 Part 3: lines for the house by day (story thread, 30 Dec 2026, 11:55 PM PT)
 
-Through the line check once. Every line is [Draft]. None is Ladi's. The scene is the ranking house by day, beats 1 to 10 of `a1p3-house-beats-30dec.md`. The night has no lines here.
+Through the line check once. Every line is [Draft] except lines 12 and 13, which Ladi picked on a card at 11:33 PM. The scene is the ranking house by day, beats 1 to 10 of `a1p3-house-beats-30dec.md`. The night has no lines here.
 
 ## Rulings gathered
 - [L, 30 Dec 8:19 PM] What the ranked are told: their light keeps the dark out of the city, and the brightest earn the lift.
@@ -53,9 +53,9 @@ The three go to their places at the lens. He goes down.
 
 **10. Back in his place.** Maren on the stair, who lets him pass. The hall after the drill.
 11. The man by the door: "Every bell I've heard in here has been a drill."
-12. Rook, to the newest: "The lens on the roof is there to bring the dark to this house first."
-13. The newest: "..."
-The newest looks up at the shutters.
+12. Rook, to the newest: "The lens on the roof is there to bring the dark to this house first." **[Ladi, 30 Dec 11:33 PM, picked on a card over "only what he saw" and "he says nothing"]**
+13. The newest: "..." [Ladi, same card]
+The newest looks up at the shutters. [Ladi, same card]
 
 ## The scene check
 Thirteen entries: twelve spoken or thought lines and one silence.
@@ -91,7 +91,6 @@ Thirteen entries: twelve spoken or thought lines and one silence.
 Two rounds of fixes are done, which is where the method stops.
 
 ## Nearest a limit, and weakest
-- Line 12 is the one I am least sure of. It carries the whole discovery, in the house's own words turned round.
 - Line 3 is the nearest thing to a wise child. It is there so that her going up the lift proud [L] has been said by her first.
 - Line 10 is long for a bubble.
 - Line 2 gives the house a rule, that the dimmest carries the glass, which nothing else states.

@@ -61,8 +61,8 @@ lines=[("The child","Our light keeps the dark out of the city."),
 ("A top rank","They know their light keeps people safe, and it does."),
 ("The same","When one gets in, it comes to us first. That gives every door out there time to shut its lamp."),
 ("The man by the door, after the drill","Every bell I've heard in here has been a drill."),
-("Rook, to the newest","The lens on the roof is there to bring the dark to this house first."),
-("The newest","...")]
+("Rook, to the newest (Ladi's pick, 30 Dec)","The lens on the roof is there to bring the dark to this house first."),
+("The newest, who then looks up at the shutters (Ladi's pick)","...")]
 lh=''.join(f'<li><span class="muted">{html.escape(a)}:</span> "{html.escape(b)}"</li>' for a,b in lines)
 sec=f'''<!--HOUSE-->
 <section class="opt" id="housebeats" style="--c:#ffe9a8" aria-labelledby="housebeats-h">
@@ -98,7 +98,7 @@ sec=f'''<!--HOUSE-->
   <div class="place" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr))">{cards}</div>
   <div class="reasons">
     <div class="reason"><b>How it hands to the night</b><span>First the hall: the ranked stand and shine because the drill says so, and they won't move on the word of the lowest in the house. The offspring take the brightest first, so the child at the head is first. Then the street, where he leads out the ones who will come. Between them he goes back up and shuts the lens, which is one act and his own. Last the streets, which burn because the house's light is shut. Solenne's light brought them in, and the districts he helped are seen to hold. The beacon ends it. Then the order.</span></div>
-    <div class="reason"><b id="houselines">The house by day, in lines</b><span>All draft. Through the line check on 30 Dec: a bible check with no hard break, one blind read, and a blind ranking the new wording won 3 of 3. A keeper measures him without a word, so the first voice he hears is the child.</span><ul style="margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:.94rem">{lh}</ul></div>
+    <div class="reason"><b id="houselines">The house by day, in lines</b><span>All draft except 12 and 13, which Ladi picked on a card. Through the line check on 30 Dec: a bible check with no hard break, one blind read, and a blind ranking the new wording won 3 of 3. A keeper measures him without a word, so the first voice he hears is the child.</span><ol style="margin:0;padding-left:1.7em;display:flex;flex-direction:column;gap:5px;font-size:.94rem">{lh}</ol></div>
     <div class="reason"><b>Still open</b><span>Where in the three fights he shuts the lens, and what the three who serve the roof room do when he comes for the lever. Ladi's reason the house uses people: "Because fire is harder to maintain". The player has seen that already, at the beacon nobody will go near to feed. Why offspring go to the hall before the lift, which the gameplay thread has with Ladi. Nobody in the house has a name yet.</span></div>
   </div>
 </section>
