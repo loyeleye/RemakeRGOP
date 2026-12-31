@@ -406,6 +406,7 @@ export interface StoryView {
   streetNight?: import("../server/street-night.js").StreetNightView;
   pickers?: import("../server/pickers.js").PickersView;
   hunters?: import("../server/hunters.js").HuntersView;
+  fallen?: import("../server/fallen.js").FallenView;
   house?: { step: import("../server/house.js").HouseStep; /** No name tag over these (the ranked, a crowd). */ untagged: number[]; gauge?: { needle: number; low: number; top: number; call?: true }; shutters: { x: number; y: number; open: boolean; axis: "x" | "y" }[]; doors: { x: number; y: number; open: boolean }[]; /** The keepers' lit lamps (where he is seen). */ lamps: { x: number; y: number }[]; stored: number; out: number; met: string[]; caught?: true; bell?: number; end?: { at: number; done?: true };
     /** The night (server/house-night.ts): the fight's part, the marks over the outer lamps (0 to 1), the lens shut, the lever held (0 to 1), the lights asleep in the hall (wisp ids: drawn low), his lantern (the page's shard button), seconds the two are away (D), his followers (E), tries, and why the last was lost while it fades. */
     night?: { part: import("../server/house-night.js").NightPart; marks: number; lensShut?: true; lever?: number; asleep: number[]; shard: { shown: boolean }; away?: number; follow?: { of: number; through: number }; tries: number; lost?: import("../server/house-night.js").NightLoss } };
