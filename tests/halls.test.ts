@@ -165,7 +165,7 @@ describe("Part 3's growing halls (rough)", () => {
     expect(r.botView().burning).toBe(false);
     expect(r.flaredOut).toBe(1);
     expect(r.storyView().halls!.note).toMatch(/ward by the lamp flares/);
-    expect(r.storyView().halls!.note).toMatch(/shut to you until you ask for the next ration/);
+    expect(r.storyView().halls!.note).toMatch(/Ask the tender for the next ration/);
     // Shut: the lantern open grows nothing, it doesn't flare again, and a panel won't slide.
     const grown = r.botView().beds[0]!.grown, flares = r.flares;
     for (let t = 0; t < 10; t++) r.onTick();

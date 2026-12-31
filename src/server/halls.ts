@@ -28,8 +28,8 @@ const ROOK_ID = 1, TENDER_ID = 2, WARD_ID = 3;
 /** The lantern here [B]: its pool grows a bed within `pool`; the ward stirs `stir` s before it flares. Where the ward stands. */
 const LANTERN = { pool: 2, stir: 1 };
 const WARD: readonly [number, number] = [A.lamp[0] + 1, A.lamp[1] - 1];
-/** The ward's flare on screen [D, mine; words for the story thread]. */
-const SHUT_NOTE = "The ward by the lamp flares at your lantern. The order's man shutters the hall's lamp, and the hall is shut to you until you ask for the next ration. What grew stays grown.";
+/** The ward's flare on screen (the story thread's tightening of my note, 31 Dec; a note, not a spoken line). */
+const SHUT_NOTE = "The ward by the lamp flared at your lantern, and the order's man has shuttered the hall's lamp. Ask the tender for the next ration. What grew stays grown.";
 const RIBS = Object.keys(A.ribs) as RibId[];
 const secs = (s: number) => Math.max(1, Math.round((s * 1000) / TICK_MS));
 const cheb = (a: Pt, b: Pt) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
