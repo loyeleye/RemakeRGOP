@@ -10,7 +10,7 @@ const room = () => {
   return r;
 };
 const secs = (s: number) => Math.round((s * 1000) / TICK_MS);
-type Inner = { setLantern(o: boolean): void; lay(n: number): void; put(id: number, p: [number, number]): void; off: { x: number; y: number; where: string; state: string; target: number; eye: number; meals: number }[] };
+type Inner = { setLantern(o: boolean): void; put(id: number, p: [number, number]): void; off: { x: number; y: number; where: string; state: string; target: number; eye: number; meals: number }[] };
 const inner = (r: HouseNightRoom) => r as unknown as Inner;
 const play = (plan: NightPlan, ticks = 1500, losses = 4) => {
   const r = room();
@@ -20,14 +20,16 @@ const play = (plan: NightPlan, ticks = 1500, losses = 4) => {
 };
 
 describe("the house at night (rough)", () => {
-  it("sets the rooms for the night: every shutter open, the cellar barred, ten lights asleep in the store, the three on the roof", () => {
+  it("sets the rooms for the night: every shutter open, the cellar barred, ten lights asleep along the hall's sides, the three on the roof", () => {
     const r = room(), s = r.state, b = s.game.board;
     expect(SHUTTERS.every((sh) => b.passable({ x: sh.at[0], y: sh.at[1] }, 0 as never) || b.tiles[sh.at[1] * b.width + sh.at[0]] !== 1)).toBe(true);
     expect(s.cellarOpen).toBe(false);
-    expect(s.asleep.size).toBe(NIGHT.lights);
+    expect(s.asleep.size).toBe(NIGHT.beds.length);
     const v = r.botView();
-    expect(v.store).toBe(NIGHT.lights);
-    expect(v.carry).toBe(0);
+    expect(v.asleep.map((a) => [a.x, a.y]).sort()).toEqual([...NIGHT.beds].map((b) => [...b]).sort());
+    // Five a side, away from the rows.
+    expect(v.asleep.filter((a) => a.x < HOUSE.cols[0]!).length).toBe(5);
+    expect(v.asleep.filter((a) => a.x > HOUSE.cols[4]!).length).toBe(5);
     for (const [x, y] of RANKS_ON_ROOF) expect(s.game.players.some((p) => p.pos.x === x && p.pos.y === y)).toBe(true);
     // The head of the hall is the brightest: the child at the bell rope.
     expect(v.people[0]).toMatchObject({ x: HOUSE.bellRope[0], y: HOUSE.bellRope[1] });
@@ -40,7 +42,8 @@ describe("the house at night (rough)", () => {
     expect(r.losses).toEqual(["reached"]);
     expect(r.lossAt[0]!.tick * TICK_MS).toBeLessThan(20000);
     for (let i = 0; i < secs(NIGHT.lost) + 1; i++) r.onTick();
-    expect(r.botView()).toMatchObject({ part: "A", lost: false, store: NIGHT.lights });
+    expect(r.botView()).toMatchObject({ part: "A", lost: false });
+    expect(r.botView().asleep.length).toBe(NIGHT.beds.length);
   });
 
   it("his open lantern comes first: both hunt him, and one has him only after it has turned and held its gaze", () => {
@@ -60,22 +63,23 @@ describe("the house at night (rough)", () => {
     expect(caught - eyed).toBeGreaterThanOrEqual(NIGHT.offspring.eye.ticks);
   });
 
-  it("a laid light holds the one that eats it for a while, and it is faster for it", () => {
+  it("his open lantern beside a sleeping light wakes it where it lies; it holds the one that eats it a while, and it is faster for it", () => {
     const r = room(), q = inner(r);
-    // One light from the store into his bag, laid in the hall's south-west corner.
-    const raw = r as unknown as { carried: number[]; asleep: Set<number> };
-    raw.asleep.delete(0);
-    raw.carried.push(0);
-    r.state.game.away.set(0, 1e9);
-    q.put(1, [10, 16]);
-    q.lay(1);
+    const [x, y] = NIGHT.beds[4]!;
+    q.put(1, [x + 1, y]);
+    q.setLantern(true);
+    r.onTick();
+    q.setLantern(false);
+    expect(r.botView().asleep.some((a) => a.x === x && a.y === y)).toBe(false);
+    // Only that one: the next along the side is still asleep.
+    expect(r.botView().asleep.length).toBe(NIGHT.beds.length - 1);
     q.put(1, [3, 21]);
     let ate = -1, from = -1;
-    for (let i = 0; i < secs(30) && ate < 0; i++) {
+    for (let i = 0; i < secs(40) && ate < 0; i++) {
       r.onTick();
-      const o = q.off[0]!;
-      if (from < 0 && o.state === "eat") from = r.botView().tick;
-      if (o.meals) ate = r.botView().tick;
+      const o = q.off.find((o) => o.state === "eat" || o.meals > 0);
+      if (o && from < 0 && o.state === "eat") from = r.botView().tick;
+      if (o?.meals) ate = r.botView().tick;
     }
     expect(from).toBeGreaterThan(0);
     expect((ate - from) * TICK_MS).toBeGreaterThanOrEqual(NIGHT.offspring.eat * 1000 - TICK_MS);
@@ -102,26 +106,44 @@ describe("the house at night (rough)", () => {
     expect(r.storyView().house!.doors[1]!.open).toBe(true);
   });
 
-  it("the stand-in wins it with bait and six laid lights, four kept back, and one flash at the cellar", () => {
-    const r = play({ bait: true, lay: 6, keep: 4 });
-    expect(r.losses).toEqual([]);
-    expect(r.botView().end).toBe(true);
-    expect(r.botView().through).toBe(NIGHT.follow);
-    // Well inside the marks at the lens.
-    expect(r.times.lens! * 0.6).toBeLessThan(NIGHT.marks.first);
-  });
-
-  it("bait alone or laid lights alone don't win A", () => {
-    for (const plan of [{ bait: true, lay: 0, keep: 0 }, { bait: false, lay: 6, keep: 4 }]) {
-      const r = play(plan, 600, 2);
-      expect(r.times.lens).toBeUndefined();
-      expect(r.lossAt.every((l) => l.part === "A")).toBe(true);
+  it("the stand-in wins it waking any 4 to 8 before the climb, with 10 seconds spare at the lever at 6", () => {
+    for (const wake of [4, 5, 6, 7, 8]) {
+      const r = play({ bait: true, wake });
+      expect(r.losses).toEqual([]);
+      expect(r.botView().end).toBe(true);
+      expect(r.botView().through).toBe(NIGHT.follow);
     }
+    const r = room();
+    r.bot = nightStandIn({ bait: true, wake: 6, dawdle: secs(10) });
+    for (let i = 0; i < 400 && !r.botView().lensShut && !r.losses.length; i++) r.onTick();
+    expect(r.botView().lensShut).toBe(true);
+    expect(r.losses).toEqual([]);
   });
 
-  it("with no lights kept back, E is lost, and it starts again from the lens", () => {
-    const r = play({ bait: true, lay: 6, keep: 0, noWake: true }, 1500, 2);
-    expect(r.lossAt.map((l) => l.part)).toEqual(["E", "E"]);
+  it("bait alone doesn't win A", () => {
+    const r = play({ bait: true, wake: 0 }, 600, 2);
+    expect(r.times.lens).toBeUndefined();
+    expect(r.lossAt.every((l) => l.part === "A")).toBe(true);
+  });
+
+  it("a try from the lever always has at least four asleep in the hall", () => {
+    // Eight woken before the climb leaves two asleep; lost after the lens, the try from there has four.
+    const r = room();
+    r.bot = nightStandIn({ bait: true, wake: 8 });
+    for (let i = 0; i < 600 && !r.botView().lensShut; i++) r.onTick();
+    expect(r.botView().asleep.length).toBe(2);
+    (r as unknown as { lose(why: string): void }).lose("reached");
+    for (let i = 0; i < secs(NIGHT.lost) + 1; i++) r.onTick();
     expect(r.state.lensShut).toBe(true);
+    expect(r.botView().asleep.length).toBe(NIGHT.keepAtLeast);
+  });
+
+  it("the lantern held open at the cellar door past the flash brings one over the roof into the south ring", () => {
+    const short = play({ bait: true, wake: 6, linger: 2 });
+    expect(short.times.over).toBeUndefined();
+    expect(short.botView().end).toBe(true);
+    const long = play({ bait: true, wake: 6, linger: secs(6) }, 1500, 1);
+    expect(long.times.over).toBeDefined();
+    expect(long.losses.length).toBe(1);
   });
 });

@@ -1,13 +1,13 @@
 // Arc 1 Part 3, slice 2: the night's first fight, in the ranking house (engine/house.ts has the plan, HOUSE's places and NIGHT's
 // dials). A rough on the day's board, with stand-in looks and no final lines, for Ladi to play the feel.
 //
-// The gameplay thread's brief (gameplay/part3/house-night-build-brief.md, 30 Dec): every shutter is open, the keepers are in the
-// cellar, the ranked stand in their rows and shine, and the store holds ten lesson lights, asleep. Two offspring come in at the
-// hall's south end and can't leave the hall. They go for his open lantern first, then the nearest lit loose light, then the
-// brightest person. He brings lights from the store and lays them, baits with his lantern, and climbs to the lens while the marks
-// over the outer lamps fill. Shutting the lens is the checkpoint. The three at the roof's edge draw the two up and away; he brings
-// the lights he kept back into the hall and wakes them together, and while the two are buried in them he takes up to eight people
-// out to the cellar. The main unit takes the rest to the lift, scripted.
+// The gameplay thread's brief (gameplay/part3/house-night-build-brief.md, 30 Dec, and its changes of 31 Dec): every shutter is
+// open, the keepers are in the cellar, the ranked stand in their rows and shine, and the lesson's ten lights lie asleep in the
+// hall, five along each side. Two offspring come in at the hall's south end and can't leave the hall. They go for his open lantern
+// first, then the nearest lit loose light, then the brightest person. He wakes lights where they lie with his lantern, baits with
+// it, and climbs to the lens while the marks over the outer lamps fill. Shutting the lens is the checkpoint. The three at the
+// roof's edge draw the two up and away; back in the hall he wakes the lights he left asleep, and while the two eat them he takes up
+// to eight people out to the cellar. The main unit takes the rest to the lift, scripted.
 //
 // Ladi's rules: a door or a lever only works when light is on it; no offspring takes his light or catches him without a warning
 // (the turn and the held gaze, as built). The rest is the brief's draft or the build's, and every number is a dial.
@@ -38,8 +38,9 @@ interface Offspring {
   x: number;
   y: number;
   face: number;
-  /** In the hall (`in`), not yet come (`out`), or drawn up and away by the three on the roof (`away`, D). */
-  where: "out" | "in" | "away";
+  /** In the hall (`in`), not yet come (`out`), drawn up and away by the three on the roof (`away`, D), or come over the roof
+   *  into the south ring after a long flash at the cellar (`ring`, E). */
+  where: "out" | "in" | "away" | "ring";
   state: "idle" | "person" | "food" | "eat" | "hunt";
   /** The person it is going for (a player id), or the light it is going for or eating (a wisp id); -1 none. */
   target: number;
@@ -47,8 +48,10 @@ interface Offspring {
   meals: number;
   /** While eating, the tick it will have eaten the light. */
   until: number;
-  /** Back from the roof: this much faster. */
+  /** Back from the roof: this much faster. It goes up once (`up`), and is back at tick `back`. */
   plus: number;
+  up: boolean;
+  back: number;
 }
 
 /** What the stand-in sees. */
@@ -57,8 +60,8 @@ export interface NightBotView {
   rook: XY;
   part: NightPart;
   lantern: boolean;
-  carry: number;
-  store: number;
+  /** The lights asleep in the hall, where they lie. */
+  asleep: { id: number; x: number; y: number }[];
   /** Lights lit and loose in the hall (laid), with their ids, and the one in his staff. */
   laid: { id: number; x: number; y: number; eaten: boolean }[];
   held: number | null;
@@ -76,7 +79,7 @@ export interface NightBotView {
   end: boolean;
 }
 
-export type NightAct = { to?: XY; tap?: XY; pull?: number; push?: number; lantern?: boolean; lay?: true; wake?: true } | null;
+export type NightAct = { to?: XY; tap?: XY; pull?: number; push?: number; lantern?: boolean } | null;
 
 export class HouseNightRoom {
   private send: ((m: ServerMsg) => void) | null = null;
@@ -88,11 +91,13 @@ export class HouseNightRoom {
   private gaps = new Set<number>();
   private flights = new Map<number, Pt>();
   private going: { id: string; at: Pt } | null = null;
-  /** His lantern, open or shut; the lights in his bag; the store's, asleep; and how long each laid light holds the one that eats it. */
+  /** His lantern, open or shut; the lights still asleep in the hall; and how long each woken light still holds the one that eats it. */
   private lantern = false;
-  private carried: number[] = [];
   private asleep = new Set<number>();
   private eatSecs = new Map<number, number>();
+  /** The tick his lantern opened by the cellar door (-1: not), and the tick one came over the roof. */
+  private flashFrom = -1;
+  private overAt = -1;
   private off: Offspring[] = [];
   /** The marks (s filled toward the first), the lens, the lever held from (tick, -1 not), and the checkpoint. */
   private marks = 0;
@@ -157,11 +162,6 @@ export class HouseNightRoom {
       if (msg.shard) this.setLantern(!this.lantern);
       return;
     }
-    if (msg.t === "house") {
-      if (msg.lay) this.lay(1);
-      if (msg.wake) this.lay(this.carried.length);
-      return;
-    }
     if (msg.t !== "act") return;
     const g = this.game;
     if (msg.toggleMode) g.command(ROOK_ID, { toggleMode: true });
@@ -190,7 +190,7 @@ export class HouseNightRoom {
       { id: NEWEST_ID, guild: 0 as Guild, name: "The newest, hooded" },
       ...ranked.map((_, i) => ({ id: RANKED0 + i, guild: 0 as Guild, name: "One of the ranked" })),
     ];
-    this.game = new Game({ ...shrine, board }, roster, this.seedN, [N.lights, 0], { roundTicks: 1e9 });
+    this.game = new Game({ ...shrine, board }, roster, this.seedN, [N.beds.length, 0], { roundTicks: 1e9 });
     const g = this.game;
     g.pullReach = H.pullReach;
     g.respawnPause = 1e9;
@@ -214,11 +214,11 @@ export class HouseNightRoom {
     this.flights.clear();
     this.going = null;
     this.lantern = false;
-    this.carried = [];
-    this.asleep = new Set(g.wisps.map((w) => w.id));
     this.eatSecs.clear();
-    g.wisps.forEach((w, i) => this.toStore(w.id, i));
-    this.off = O.enter.map(([x, y], slot) => ({ slot, x, y, face: -Math.PI / 2, where: "out" as const, state: "idle" as const, target: -1, eye: -1, meals: 0, until: -1, plus: 0 }));
+    this.asleep = new Set();
+    g.wisps.forEach((w) => this.toBed(w.id));
+    this.flashFrom = this.overAt = -1;
+    this.off = O.enter.map(([x, y], slot) => ({ slot, x, y, face: -Math.PI / 2, where: "out" as const, state: "idle" as const, target: -1, eye: -1, meals: 0, until: -1, plus: 0, up: false, back: -1 }));
     this.marks = 0;
     this.lensShut = false;
     this.leverFrom = -1;
@@ -238,7 +238,7 @@ export class HouseNightRoom {
     this.doors();
     this.mark("A");
     this.say("", "(The child at the head rings the bell over two gaps in the rows. The house does its drill. The lines are the story thread's.)");
-    this.say("", "Two of them are coming into the hall. Hold the rows: the store has lights, and your lantern draws them.");
+    this.say("", "Two of them are coming into the hall. Hold the rows: the lesson's lights lie asleep along both sides, and your lantern wakes them. It draws the two as well.");
     this.broadcast();
   }
 
@@ -263,6 +263,7 @@ export class HouseNightRoom {
     const before = { ...this.rook().pos };
     g.step();
     this.flight();
+    this.wakeStep();
     this.stairs(before);
     this.doors();
     this.answerGoing();
@@ -281,8 +282,6 @@ export class HouseNightRoom {
     const a = this.bot(this.botView());
     if (!a) return;
     if (a.lantern !== undefined && a.lantern !== this.lantern) this.setLantern(a.lantern);
-    if (a.lay) this.lay(1);
-    if (a.wake) this.lay(this.carried.length);
     if (a.tap) this.tap(pt(a.tap.x, a.tap.y));
     else if (a.push !== undefined) this.push(a.push);
     else if (a.pull !== undefined) this.pull(a.pull);
@@ -297,8 +296,7 @@ export class HouseNightRoom {
       rook: { ...me },
       part: this.part(),
       lantern: this.lantern,
-      carry: this.carried.length,
-      store: this.asleep.size,
+      asleep: [...this.asleep].map((id) => ({ id, ...this.game.wisps[id]!.pos })),
       laid: this.laidLights().map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, eaten: this.off.some((o) => o.state === "eat" && o.target === w.id) })),
       held: held ? held.id : null,
       offspring: this.off.map((o) => ({ slot: o.slot, x: o.x, y: o.y, where: o.where, state: o.state, target: o.target, eye: o.eye })),
@@ -401,7 +399,7 @@ export class HouseNightRoom {
     const a = this.rook().action;
     return a.kind === "staff" && a.wisp === id;
   }
-  /** A lit light he has laid: on the board, not asleep, not in his bag. */
+  /** A lit light: on the board and awake. */
   private laidLights() {
     return this.live().filter((w) => !this.asleep.has(w.id));
   }
@@ -417,50 +415,31 @@ export class HouseNightRoom {
     if (open) this.mark("lantern");
   }
 
-  // ------------------------------------------------------------------ the store and his bag
+  // ------------------------------------------------------------------ the lesson's lights, asleep
 
-  /** Asleep in the store, on the tile with fewest. */
-  private toStore(id: number, i?: number) {
-    const g = this.game, w = g.wisps[id]!;
-    const n = (x: number, y: number) => this.live().filter((q) => q.id !== id && q.pos.x === x && q.pos.y === y).length;
-    const [x, y] = i !== undefined ? H.store[i % H.store.length]! : [...H.store].sort((a, b) => n(a[0], a[1]) - n(b[0], b[1]))[0]!;
+  /** Back where it was set out for the morning, asleep (each light has its own place, by its id). */
+  private toBed(id: number) {
+    const g = this.game, w = g.wisps[id]!, [x, y] = N.beds[id % N.beds.length]!;
     g.away.delete(id);
     w.pos = w.prev = pt(x, y);
     w.target = null;
     w.holder = null;
     this.asleep.add(id);
+    this.eatSecs.set(id, O.eat);
   }
 
-  /** At the store: the sleeping lights into his bag, as many as it holds. */
-  private take() {
-    const g = this.game;
+  /** His open lantern beside a sleeping light wakes it, where it lies (as he wakes any light). */
+  private wakeStep() {
+    if (!this.lantern || !this.playing()) return;
+    const me = this.rook().pos;
+    if (onRoof(me)) return;
     for (const id of [...this.asleep]) {
-      if (this.carried.length >= N.carry) break;
+      const p = this.game.wisps[id]!.pos;
+      if (Math.hypot(p.x - me.x, p.y - me.y) > N.wakeReach) continue;
       this.asleep.delete(id);
-      this.carried.push(id);
-      g.away.set(id, 1e9);
+      this.mark("woke");
+      if (this.lensShut) this.mark("wokeE");
     }
-    this.mark("took");
-    this.say("", `${this.carried.length} lights in your lantern's bag. Lay them in the hall: each one holds one of them for a while.`);
-  }
-
-  /** Lay `n` from his bag at his feet, lit. More than one at once is a heap: between them they pin the two for NIGHT.pin. */
-  private lay(n: number) {
-    if (!this.playing() || !n || !this.carried.length) return;
-    const g = this.game, me = this.rook().pos;
-    if (onRoof(me)) return this.say("", "Not up here: lay them in the hall.");
-    const ids = this.carried.splice(0, n);
-    const heap = ids.length > 1;
-    ids.forEach((id, i) => {
-      const w = g.wisps[id]!, d = DIRS[i % DIRS.length]!;
-      const p = heap && i > 0 && g.board.passable(pt(me.x + d.x, me.y + d.y), Mover.Wisp) ? pt(me.x + d.x, me.y + d.y) : pt(me.x, me.y);
-      g.away.delete(id);
-      w.pos = w.prev = p;
-      w.target = null;
-      w.holder = null;
-      this.eatSecs.set(id, heap ? (N.pin * this.off.length) / ids.length : O.eat);
-    });
-    this.mark(heap ? "woke" : "laid");
   }
 
   // ------------------------------------------------------------------ the staff (the day's)
@@ -552,10 +531,10 @@ export class HouseNightRoom {
     return this.game.players.filter((p) => p.id !== ROOK_ID && p.id !== GUARD_ID && !this.through.has(p.id) && inHall(p.pos));
   }
 
-  /** The people they would go for, brightest first: the main unit's, once it has them, are not among them. */
+  /** The people they would go for, brightest first: whoever still shines in the hall, the main unit's too until they are out. */
   private targets(): number[] {
     const order = byBrightness();
-    const here = this.shining().filter((p) => !this.mainUnit.includes(p.id) || this.eAt < 0);
+    const here = this.shining();
     const rank = (p: { pos: Pt }) => {
       const i = order.findIndex(([x, y]) => x === p.pos.x && y === p.pos.y);
       return i < 0 ? order.length + (p.pos.y === H.man[1] ? 1 : 0) : i;
@@ -568,8 +547,13 @@ export class HouseNightRoom {
     return { x: Math.max(HALL.x0 + m, Math.min(HALL.x1 - m, p.x)), y: Math.max(HALL.y0 + m, Math.min(HALL.y1 - m, p.y)) };
   }
 
+  /** The one come over the roof keeps to the south ring's middle. */
+  private clampRing(p: XY): XY {
+    return { x: Math.max(2, Math.min(33, p.x)), y: Math.max(20.5, Math.min(21.5, p.y)) };
+  }
+
   private walk(o: Offspring, to: XY, speed: number, stopAt: number) {
-    const t = this.clampIn(to), dx = t.x - o.x, dy = t.y - o.y, d = Math.hypot(dx, dy);
+    const t = o.where === "ring" ? this.clampRing(to) : this.clampIn(to), dx = t.x - o.x, dy = t.y - o.y, d = Math.hypot(dx, dy);
     if (d <= stopAt + 0.01) return void (d > 0.01 && (o.face = Math.atan2(dy, dx)));
     o.face = Math.atan2(dy, dx);
     const k = Math.min(speed, d - stopAt);
@@ -585,19 +569,24 @@ export class HouseNightRoom {
     // They come in at the south end a beat after the start; back from the roof when D's time is up.
     for (const o of this.off) {
       if (o.where === "out" && g.tick >= (this.times.A ?? 0) + secs(O.enterAfter)) (o.where = "in"), this.mark("in");
-      if (o.where === "away" && g.tick >= this.awayUntil) {
+      if (o.where === "away" && g.tick >= o.back) {
         const [x, y] = O.enter[o.slot]!;
         Object.assign(o, { where: "in", x, y, state: "idle", target: -1, eye: -1, plus: o.plus + N.backFaster });
         this.mark("back");
         this.say("", "They are back in the hall, and faster.");
       }
     }
-    // D: the lens shut and no loose light burning in the hall, the three at the roof's edge are the brightest thing in the house.
-    if (this.lensShut && this.awayUntil < 0 && !this.lantern && !this.live().some((w) => this.food(w.id))) {
-      this.awayUntil = g.tick + secs(N.away);
-      for (const o of this.off) if (o.where === "in") Object.assign(o, { where: "away", state: "idle", target: -1, eye: -1 });
-      this.mark("away");
-      this.say("", "The two leave the hall upward, toward the three on the roof.");
+    // D: the lens shut, the three at the roof's edge are the brightest thing in the house for one with no loose light of its own
+    // to eat: it leaves the hall upward (each once, as its last light is gone).
+    if (this.lensShut && !this.lantern) {
+      for (const o of this.off) {
+        if (o.up || o.where !== "in" || o.state === "eat") continue;
+        if (this.live().some((w) => this.food(w.id) && !this.off.some((q) => q !== o && q.state === "eat" && q.target === w.id))) continue;
+        Object.assign(o, { where: "away", state: "idle", target: -1, eye: -1, up: true, back: g.tick + secs(N.away) });
+        this.awayUntil = Math.max(this.awayUntil, o.back);
+        this.mark("away");
+        this.say("", "One of them leaves the hall upward, toward the three on the roof.");
+      }
     }
     const inside = this.off.filter((o) => o.where === "in");
     // His open lantern first (on the roof they don't see it: the build's, until the roof's fight is drawn).
@@ -664,8 +653,27 @@ export class HouseNightRoom {
         if (Math.hypot(t.x - o.x, t.y - o.y) < 0.05 && Math.hypot(p.x - o.x, p.y - o.y) <= O.size / 2 + O.reach + 0.5) return this.lose("reached");
       }
     }
+    // The one come over the roof into the south ring (a long flash at the cellar): it hunts him while his lantern is open, the
+    // turn and the gaze first; shut, it goes for the nearest of his people out there.
+    for (const o of this.off.filter((q) => q.where === "ring")) {
+      if (this.lantern) {
+        if (o.state !== "hunt") (o.state = "hunt"), (o.target = ROOK_ID), (o.eye = -1);
+        const seen = this.look(o);
+        if (seen === "caught") return this.lose("caught");
+        if (seen === "free") this.walk(o, me, this.speed(o, O.hunt), O.size / 2 + 0.6);
+        continue;
+      }
+      const out = this.followers.filter((id) => !this.through.has(id) && !inHall(this.player(id).pos)).map((id) => ({ id, p: this.player(id).pos })).sort((a, b) => Math.hypot(a.p.x - o.x, a.p.y - o.y) - Math.hypot(b.p.x - o.x, b.p.y - o.y))[0];
+      if (!out) {
+        (o.state = "idle"), (o.target = -1), (o.eye = -1);
+        continue;
+      }
+      (o.state = "person"), (o.target = out.id), (o.eye = -1);
+      if (Math.hypot(out.p.x - o.x, out.p.y - o.y) <= O.size / 2 + O.reach) return this.lose("reached");
+      this.walk(o, out.p, this.speed(o, O.pace), 0);
+    }
     // A body is in his way: he can't walk through one.
-    for (const o of inside) {
+    for (const o of this.off.filter((q) => q.where === "in" || q.where === "ring")) {
       if (Math.hypot(me.x - o.x, me.y - o.y) >= O.size / 2) continue;
       const r = this.rook();
       r.pos = pt(before.x, before.y);
@@ -745,6 +753,20 @@ export class HouseNightRoom {
       if (g.tick - this.eAt < i) return;
       if (p.action.kind !== "walk") g.command(id, { action: { kind: "walk", to: lift } });
     });
+    // Held open at the cellar door too long, it brings one over the roof and down into the south ring (D, 31 Dec).
+    const atCellar = cheb(me, pt(H.cellar[0], H.cellar[1])) <= 2;
+    if (this.lantern && atCellar) {
+      if (this.flashFrom < 0) this.flashFrom = g.tick;
+      const o = this.off.filter((q) => q.where === "in").sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
+      if (this.overAt < 0 && o && g.tick - this.flashFrom > secs(N.flash)) {
+        if (o.state === "eat") this.leaveMeal(o);
+        Object.assign(o, { where: "ring", x: Math.max(2, me.x - 10), y: 21, state: "idle", target: -1, eye: -1 });
+        o.face = 0;
+        this.overAt = g.tick;
+        this.mark("over");
+        this.say("", "One of them comes over the roof and down into the south ring.");
+      }
+    } else this.flashFrom = -1;
     // The cellar's door: barred, and it needs light on it; then it is unbarred from inside (S: by Maren, no line).
     if (!this.cellarOpen) {
       const by = cheb(me, pt(H.cellar[0], H.cellar[1])) <= 1;
@@ -772,8 +794,8 @@ export class HouseNightRoom {
   }
 
   private partStep() {
-    // B, the climb: out of the hall with lights laid behind him (a trip to the store is still A).
-    if (!inHall(this.rook().pos) && this.times.laid !== undefined && !onRoof(this.rook().pos) && !this.lensShut) this.leftHall = true;
+    // B, the climb: out of the hall with lights woken behind him.
+    if (!inHall(this.rook().pos) && this.times.woke !== undefined && !onRoof(this.rook().pos) && !this.lensShut) this.leftHall = true;
     const p = this.part();
     this.mark(p);
   }
@@ -801,7 +823,6 @@ export class HouseNightRoom {
       people: g.players.map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y })),
       wisps: g.wisps.map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, away: g.away.has(w.id) })),
       asleep: [...this.asleep],
-      carried: [...this.carried],
       eat: [...this.eatSecs],
       off: this.off.map((o) => ({ ...o })),
       lantern: this.lantern,
@@ -821,8 +842,10 @@ export class HouseNightRoom {
       else g.away.delete(w.id);
     }
     this.asleep = new Set(s.asleep);
-    this.carried = [...s.carried];
     this.eatSecs = new Map(s.eat);
+    // Never a try he can't win: at least NIGHT.keepAtLeast asleep in the hall, put back in their places (D, 31 Dec).
+    for (const w of g.wisps) if (this.asleep.size < N.keepAtLeast && g.away.has(w.id)) this.toBed(w.id);
+    this.flashFrom = this.overAt = -1;
     this.off = s.off.map((o) => ({ ...o, state: o.state === "hunt" ? "idle" : o.state, eye: -1 }));
     this.lantern = false;
     this.flights.clear();
@@ -889,7 +912,6 @@ export class HouseNightRoom {
   }
 
   private answer(t: { id: string; at: Pt }) {
-    if (t.id === "store") return this.asleep.size ? this.take() : this.say("", "The store is empty.");
     if (t.id === "stair") return this.doorLit(t.at) ? void this.game.command(ROOK_ID, { action: { kind: "walk", to: t.at } }) : this.say("", "The stair door won't open in the dark. Your lantern would light it.");
     if (t.id === "lever") {
       if (this.lensShut) return this.say("", "The lens is shut.");
@@ -921,7 +943,7 @@ export class HouseNightRoom {
     const g = this.game, b = g.board, E = O.eye;
     const gone = [...this.through];
     const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: this.losses.length };
-    const herd = this.off.filter((o) => o.where === "in").map((o) => ({ slot: o.slot, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "eat" ? { eating: true as const } : {}), ...(o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}) }));
+    const herd = this.off.filter((o) => o.where === "in" || o.where === "ring").map((o) => ({ slot: o.slot, x: o.x, y: o.y, face: o.face, size: O.size, ...(o.state === "eat" ? { eating: true as const } : {}), ...(o.eye > 0 ? { eye: Math.min(1, Math.round((o.eye / E.ticks) * 100) / 100), ...(o.eye > E.ticks ? { gaze: true as const } : {}) } : {}) }));
     const house: NonNullable<StoryView["house"]> = {
       step: "bell",
       untagged: g.players.filter((p) => p.id >= RANKED0 || p.id === NEWEST_ID).map((p) => p.id),
@@ -936,7 +958,7 @@ export class HouseNightRoom {
         marks: Math.round(Math.min(1, this.marks / N.marks.first) * 100) / 100,
         ...(this.lensShut ? { lensShut: true as const } : {}),
         ...(this.leverFrom >= 0 ? { lever: Math.round(Math.min(1, (g.tick - this.leverFrom) / secs(N.lever)) * 100) / 100 } : {}),
-        carry: this.carried.length,
+        asleep: [...this.asleep],
         shard: { shown: this.lantern },
         ...(this.awayUntil > g.tick ? { away: Math.ceil(((this.awayUntil - g.tick) * TICK_MS) / 1000) } : {}),
         ...(this.eAt >= 0 ? { follow: { of: this.followers.length, through: this.followers.filter((id) => this.through.has(id)).length } } : {}),
@@ -978,30 +1000,24 @@ export class HouseNightRoom {
     this.stop = null;
   }
 
-  /** The debug menu: start again; straight to the lever (with four lights in his bag); straight to E (the lens shut, four in his bag, in the hall). */
+  /** The debug menu: start again; straight to the lever; straight to E (the lens shut, four left asleep, at the hall's door). */
   debug(cmd: string) {
     if (cmd === "restart") return this.start();
-    const g = this.game, bag = (n: number) => {
-      for (const id of [...this.asleep]) {
-        if (this.carried.length >= n) break;
-        this.asleep.delete(id);
-        this.carried.push(id);
-        g.away.set(id, 1e9);
-      }
+    const g = this.game, leave = (n: number) => {
+      for (const id of [...this.asleep]) if (this.asleep.size > n) this.asleep.delete(id), g.away.set(id, 1e9);
     };
     if (cmd === "lever" && !this.lensShut) {
-      bag(4);
       this.leftHall = true;
       this.put(ROOK_ID, [H.lever[0] - 1, H.lever[1]]);
     }
     if (cmd === "e" && this.eAt < 0) {
-      bag(4);
+      leave(N.keepAtLeast);
       this.leftHall = true;
       if (!this.lensShut) (this.lensShut = true), this.mark("lens"), (this.check = this.snapshot());
       this.put(ROOK_ID, [H.door[0], H.door[1] - 1]);
       // D just begun: the two are away, drawn up by the three on the roof.
-      for (const o of this.off) Object.assign(o, { where: "away", state: "idle", target: -1, eye: -1 });
       this.awayUntil = g.tick + secs(N.away);
+      for (const o of this.off) Object.assign(o, { where: "away", state: "idle", target: -1, eye: -1, up: true, back: this.awayUntil });
       this.mark("away");
     }
     this.doors();
@@ -1010,7 +1026,7 @@ export class HouseNightRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, off: this.off.map((o) => ({ ...o })), lantern: this.lantern, carried: [...this.carried], asleep: new Set(this.asleep), marks: this.marks, lensShut: this.lensShut, check: !!this.check, followers: [...this.followers], mainUnit: [...this.mainUnit], through: new Set(this.through), cellarOpen: this.cellarOpen, eAt: this.eAt, lost: this.lost, end: this.end, times: { ...this.times }, lines: this.lines };
+    return { game: this.game, off: this.off.map((o) => ({ ...o })), lantern: this.lantern, asleep: new Set(this.asleep), marks: this.marks, lensShut: this.lensShut, check: !!this.check, followers: [...this.followers], mainUnit: [...this.mainUnit], through: new Set(this.through), cellarOpen: this.cellarOpen, eAt: this.eAt, lost: this.lost, end: this.end, times: { ...this.times }, lines: this.lines };
   }
 }
 
@@ -1018,7 +1034,6 @@ interface Snapshot {
   people: { id: number; x: number; y: number }[];
   wisps: { id: number; x: number; y: number; away: boolean }[];
   asleep: number[];
-  carried: number[];
   eat: [number, number][];
   off: Offspring[];
   lantern: boolean;

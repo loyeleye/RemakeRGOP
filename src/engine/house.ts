@@ -187,9 +187,12 @@ export function byBrightness(): XY[] {
 
 export const NIGHT = {
   title: "The ranking house at night",
-  /** The store's lesson lights, asleep (D 10), and how many he can carry at once (the build's: all of them, in his lantern's bag). */
-  lights: 10,
-  carry: 10,
+  /** The lesson's ten lights, asleep in the hall, set out for the morning (D, 31 Dec): five along the west side, five along the
+   *  east, away from the rows. He wakes one as he wakes any light, with his lantern open beside it (within `wakeReach`). */
+  beds: [8, 27].flatMap((x) => [6, 8, 10, 12, 14].map((y) => [x, y] as XY)),
+  wakeReach: 1.5,
+  /** A try from the lever always has at least this many asleep in the hall (D, 31 Dec: E winnable with 3, comfortable with 4). */
+  keepAtLeast: 4,
   /** The two offspring (as built for Part 2's fight: size 5). They enter at the hall's south end this long after the start (s). */
   offspring: {
     size: 5,
@@ -203,7 +206,7 @@ export const NIGHT = {
     /** How near (past its body's edge) it has a person or a light. */
     reach: 0.6,
     /** A light holds one this long (s): "a few seconds", as the jars did in the 2 December plan. */
-    eat: 9,
+    eat: 10.5,
     /** The road's eye (run 4's): it turns to him and holds before it can have him. Range is past its body's edge. */
     eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 },
     /** How far in from the hall's walls its middle keeps (it can't pass the hall's door or a shutter). */
@@ -214,15 +217,16 @@ export const NIGHT = {
   /** The clock (D): marks over the outer lamps on the beacon's side count the next one on its way. The first fills in `first` s; his
    *  open lantern adds to the house's glow, so it fills `open` times as fast while it is open (the build's, to keep bait alone from
    *  winning A). Shutting the lens stops it. */
-  marks: { first: 90, open: 4 },
+  marks: { first: 120, open: 4 },
   /** The lever: held this long (s). */
   lever: 2,
-  /** D: the three at the roof's edge draw the two up and away this long (s), and they come back this much faster. */
-  away: 25,
+  /** D: the three at the roof's edge draw the two up and away this long (s, D 31 Dec: 35), and they come back this much faster. */
+  away: 35,
   backFaster: 0.1,
-  /** E: lights woken together pin the two this long between them (s), and up to this many follow him to the cellar. */
-  pin: 20,
+  /** E: up to this many follow him to the cellar. His lantern held open at the cellar door longer than `flash` s brings one over the
+   *  roof and down into the south ring (D, 31 Dec), where it hunts him (turn and gaze first) and goes for his people. */
   follow: 8,
+  flash: 3,
   /** Lost: this long black, then again from the start of A, or from the checkpoint once the lens is shut. */
   lost: 2,
   endBeat: 2,

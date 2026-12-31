@@ -13269,8 +13269,8 @@ export class World {
         flick = 1 + (0.07 + 0.33 * tired * tired) * n - (tired > 0.75 && Math.sin(time * 31 + ph) > 0.6 ? 0.35 : 0);
       }
       // Moss Hollow: one under moss glows low through it, so the moss reads and the wisps can still be counted.
-      // The offspring fight: a wisp nobody has pulled is asleep, low and breathing slowly.
-      const sleeping = !!st.fight?.asleep.includes(w.id), asleep = sleeping ? 0.3 * (0.85 + 0.15 * Math.sin(time * 1.3 + w.id)) : 1;
+      // The offspring fight: a wisp nobody has pulled is asleep, low and breathing slowly (and the house's lesson lights at night).
+      const sleeping = !!st.fight?.asleep.includes(w.id) || !!st.house?.night?.asleep.includes(w.id), asleep = sleeping ? 0.3 * (0.85 + 0.15 * Math.sin(time * 1.3 + w.id)) : 1;
       const mossed = (mossedWisps?.has(w.id) ? 0.4 : 1) * asleep;
       const low = (h === undefined ? 1 : flick) * mossed;
       rig.core.scale.setScalar(s * (st.hoverWisp === w.id ? 1.3 : 1) * (sleeping ? 0.5 : 1) * (h === undefined ? 1 : (0.8 + 0.3 * h) * FALL.big * (0.92 + 0.08 * flick)));

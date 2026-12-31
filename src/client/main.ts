@@ -471,7 +471,7 @@ function houseNightRoom() {
   (window as unknown as { lfHouseNight: HouseNightRoom }).lfHouseNight = houseNR = r;
   return r;
 }
-/** The night's part of the house's panel: the marks over the outer lamps, the lever, his bag and the two ways to lay from it, and why a try was lost. */
+/** The night's part of the house's panel: the marks over the outer lamps, the lever, the lights still asleep, and why a try was lost. */
 const NIGHT_LOSS = { reached: "It reached one of the ranked.", caught: "Its gaze held you.", mark: "A mark filled over the outer lamps: a third came." } as const;
 function nightHud(el: HTMLElement, n: NonNullable<NonNullable<NonNullable<RoomView["story"]>["house"]>["night"]>) {
   let box = el.querySelector<HTMLElement>(".hh-night");
@@ -482,24 +482,19 @@ function nightHud(el: HTMLElement, n: NonNullable<NonNullable<NonNullable<RoomVi
     box.innerHTML = `<div class="hn-marks"><div style="display:flex;justify-content:space-between;opacity:.8"><span>Over the outer lamps</span><span class="hn-mread"></span></div>
         <div style="position:relative;height:10px;margin-top:4px;border-radius:5px;background:#2b2620;overflow:hidden"><div class="hn-mfill" style="position:absolute;left:0;top:0;bottom:0;background:#c9583e"></div></div></div>
       <div class="hn-lever" style="display:none"><div style="opacity:.8">Holding the lever</div><div style="position:relative;height:10px;margin-top:4px;border-radius:5px;background:#2b2620;overflow:hidden"><div class="hn-lfill" style="position:absolute;left:0;top:0;bottom:0;background:#e7b45a"></div></div></div>
-      <div class="hn-line" style="opacity:.85"></div>
-      <div style="display:flex;gap:6px"><button class="hn-lay" style="flex:1;padding:6px;border:0;border-radius:8px;background:#e7b45a;color:#2a1d0b;font-weight:600">Lay a light</button><button class="hn-wake" style="flex:1;padding:6px;border:0;border-radius:8px;background:#e7b45a;color:#2a1d0b;font-weight:600">Wake them all</button></div>`;
+      <div class="hn-line" style="opacity:.85"></div>`;
     el.prepend(box);
     // To the left, off the hall's south end, where the fight is.
     Object.assign(el.style, { left: "16px", transform: "none", alignItems: "flex-start", bottom: "110px" });
-    box.querySelector<HTMLButtonElement>(".hn-lay")!.onclick = () => link?.send({ t: "house", lay: true });
-    box.querySelector<HTMLButtonElement>(".hn-wake")!.onclick = () => link?.send({ t: "house", wake: true });
   }
   box.querySelector<HTMLElement>(".hn-mfill")!.style.width = `${n.marks * 100}%`;
   box.querySelector<HTMLElement>(".hn-mread")!.textContent = n.lensShut ? "Stopped" : n.marks >= 0.75 ? "Nearly full" : "";
   box.querySelector<HTMLElement>(".hn-marks")!.style.opacity = n.lensShut ? "0.45" : "1";
   box.querySelector<HTMLElement>(".hn-lever")!.style.display = n.lever !== undefined ? "block" : "none";
   if (n.lever !== undefined) box.querySelector<HTMLElement>(".hn-lfill")!.style.width = `${n.lever * 100}%`;
-  const line = n.lost ? NIGHT_LOSS[n.lost] : n.away !== undefined ? `They are up with the three on the roof: about ${n.away} s.` : n.follow ? `${n.follow.through} of ${n.follow.of} through the cellar.` : `${n.carry} light${n.carry === 1 ? "" : "s"} in your bag.` + (n.tries ? ` Tries: ${n.tries + 1}.` : "");
+  const line = n.lost ? NIGHT_LOSS[n.lost] : n.away !== undefined ? `They are up with the three on the roof: about ${n.away} s.` : n.follow ? `${n.follow.through} of ${n.follow.of} through the cellar.` : `${n.asleep.length} light${n.asleep.length === 1 ? "" : "s"} still asleep in the hall.` + (n.tries ? ` Tries: ${n.tries + 1}.` : "");
   const ln = box.querySelector<HTMLElement>(".hn-line")!;
   if (ln.textContent !== line) ln.textContent = line;
-  box.querySelector<HTMLButtonElement>(".hn-lay")!.disabled = !n.carry;
-  box.querySelector<HTMLButtonElement>(".hn-wake")!.disabled = n.carry < 2;
 }
 /** The house's own small panel: the glass's gauge (its two marks, and the call while the lesson climbs), and a debug row (the house is reached only from the debug list). */
 function houseHud(h: NonNullable<RoomView["story"]>["house"] | undefined) {

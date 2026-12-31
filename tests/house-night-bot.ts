@@ -1,5 +1,5 @@
 // A stand-in player for the house at night (server/house-night.ts), for the gameplay thread's four proofs: it can play with
-// both bait and laid lights, with bait alone, or with laid lights alone, and keep a number of lights back for E.
+// both bait and woken lights, with bait alone, or with woken lights alone, and leave a number of lights asleep for E.
 
 import { HOUSE, NIGHT } from "../src/engine/house.js";
 import type { NightAct, NightBotView } from "../src/server/house-night.js";
@@ -11,65 +11,65 @@ const same = (a: XY, b: XY) => a.x === b.x && a.y === b.y;
 export interface NightPlan {
   /** Bait with his lantern when one is about to reach someone. */
   bait: boolean;
-  /** How many lights to lay before the climb (0: none), and where, in order. */
-  lay: number;
-  /** Lights kept back for E. */
-  keep: number;
+  /** How many sleeping lights to wake before the climb (0: none). */
+  wake: number;
+  /** In E, how many of those left asleep to wake (default: all). */
+  wakeE?: number;
   /** Ticks he waits at the lever before he takes it (to find the margin). */
   dawdle?: number;
-  /** In E, leave the kept-back lights in his bag (as if he had kept none). */
-  noWake?: true;
+  /** Hold the lantern open at the cellar door this many ticks past its opening (to try the long flash). */
+  linger?: number;
 }
 
-/** Where he lays them before the climb: along the hall's south end, inside the door, one a step. */
-const SPOTS: XY[] = [14, 15, 16, 18, 19, 20, 13, 21, 12, 22].map((x) => ({ x, y: 17 }));
-const INSIDE_DOOR: XY = { x: HOUSE.door[0], y: HOUSE.door[1] - 1 };
-const STORE: XY = { x: HOUSE.store[2]![0], y: HOUSE.store[2]![1] };
 const STAIR: XY = { x: HOUSE.stair[0], y: HOUSE.stair[1] };
 const LEVER: XY = { x: HOUSE.lever[0], y: HOUSE.lever[1] };
 const CELLAR: XY = { x: HOUSE.cellar[0], y: HOUSE.cellar[1] };
-/** Where he wakes the kept-back lights: the hall's south-west corner, off the way out. */
-const HEAP: XY = { x: 9, y: 16 };
+const INSIDE_DOOR: XY = { x: HOUSE.door[0], y: HOUSE.door[1] - 1 };
+const WEST = NIGHT.beds[0]![0], EAST = NIGHT.beds[NIGHT.beds.length - 1]![0];
+/** Where he stands to wake a light: beside it, on the hall's side. */
+const beside = (l: XY): XY => ({ x: l.x === WEST ? l.x + 1 : l.x - 1, y: l.y });
+
+/** The order he wakes them before the climb: up the west side from the bottom, then down the east side, half each. */
+function order(n: number): XY[] {
+  const ys = [...new Set(NIGHT.beds.map(([, y]) => y))].sort((a, b) => b - a);
+  const w = Math.ceil(n / 2), e = n - w;
+  const west = ys.slice(0, w).map((y) => ({ x: WEST, y }));
+  const east = ys.slice(0, e).reverse().map((y) => ({ x: EAST, y }));
+  return [...west, ...east];
+}
 
 export function nightStandIn(plan: NightPlan): (v: NightBotView) => NightAct {
-  let laid = 0;
-  // With nothing to lay or keep, no trip to the store: straight for the stair.
-  const first = plan.lay || plan.keep ? "store" : "climb";
-  let step: "store" | "lay" | "climb" | "lever" | "down" | "wake" | "cellar" | "wait" = first;
+  let step: "wake" | "climb" | "lever" | "down" | "wakeE" | "cellar" | "wait" = plan.wake ? "wake" : "climb";
   let baitTill = -1;
-  let tapped = -1;
   let lastTick = -1;
+  let tries = 0;
   let atLever: number | undefined;
+  let openAt: number | undefined;
+  let wokeE = 0;
+  const todo = order(plan.wake);
+  let next = 0;
   return (v) => {
     const me = v.rook;
-    // Again from the start (the clock starts over): so does the plan.
-    if (v.tick < lastTick) (baitTill = -1), (tapped = -1), (laid = 0), (atLever = undefined), (step = v.lensShut ? "down" : first);
+    // Again from the start, or from the lever (a loss): so does the plan.
+    if (v.tick < lastTick || v.losses.length !== tries) (tries = v.losses.length), (baitTill = -1), (next = 0), (atLever = undefined), (openAt = undefined), (wokeE = 0), (step = v.lensShut ? "down" : plan.wake ? "wake" : "climb");
     lastTick = v.tick;
     if (v.lost) return null;
-    // A loss puts it back: from the checkpoint (on the roof) or the start.
-    if (v.part === "D" && v.lensShut && me.y >= 24 && step !== "lever" && step !== "down") step = "down";
+    const asleepAt = (l: XY) => v.asleep.some((a) => same(a, l));
     // About to reach someone: the lantern, for a beat.
     const close = v.offspring.some((o) => o.where === "in" && o.state === "person" && v.people.some((p) => p.id === o.target && dist(p, o) <= NIGHT.offspring.size / 2 + NIGHT.offspring.reach + 2.2));
-    if (plan.bait && close) baitTill = v.tick + 3;
-    const hunted = v.offspring.some((o) => o.where === "in" && (o.state === "hunt" && dist(o, me) < NIGHT.offspring.size / 2 + 3.5));
-    let lantern = plan.bait && v.tick < baitTill && !hunted;
+    if (plan.bait && close && !v.lensShut) baitTill = v.tick + 3;
+    const hunted = v.offspring.some((o) => (o.where === "in" || o.where === "ring") && o.state === "hunt" && dist(o, me) < NIGHT.offspring.size / 2 + 3.5);
+    const lantern = plan.bait && v.tick < baitTill && !hunted;
     const walk = (to: XY): NightAct => ({ to, lantern });
-    if (step === "store") {
-      if (dist(me, STORE) <= 1.5) {
-        if (v.carry) return (step = plan.lay ? "lay" : "climb"), { lantern };
-        if (tapped !== v.tick - 1) return (tapped = v.tick), { tap: STORE, lantern };
-        return { lantern };
-      }
-      return walk(STORE);
-    }
-    if (step === "lay") {
-      if (laid >= plan.lay || !v.carry) return (step = "climb"), { lantern };
-      const s = SPOTS[laid]!;
-      if (same(me, s)) return laid++, { lay: true, lantern };
-      return walk(s);
+    if (step === "wake") {
+      while (next < todo.length && !asleepAt(todo[next]!)) next++;
+      if (next >= todo.length) return (step = "climb"), { lantern };
+      const l = todo[next]!, at = beside(l);
+      // Beside it: the lantern open for a tick wakes it.
+      if (same(me, at)) return { lantern: !hunted };
+      return walk(at);
     }
     if (step === "climb") {
-      // The stair's door needs light: his own lantern, there.
       if (dist(me, STAIR) <= 1.5) return { to: STAIR, lantern: true };
       if (me.y >= 24) return (step = "lever"), { lantern: false };
       return walk(STAIR);
@@ -85,19 +85,28 @@ export function nightStandIn(plan: NightPlan): (v: NightBotView) => NightAct {
     }
     if (step === "down") {
       if (me.y >= 24) return { to: { x: HOUSE.roofDown[0], y: HOUSE.roofDown[1] }, lantern: false };
-      if (same(me, HEAP)) return (step = v.carry >= 2 && !plan.noWake ? "wake" : "cellar"), { lantern: false };
-      return { to: HEAP, lantern: false };
+      if (same(me, INSIDE_DOOR)) return (step = "wakeE"), { lantern: false };
+      return { to: INSIDE_DOOR, lantern: false };
     }
-    if (step === "wake") return (step = "cellar"), { wake: true, lantern: false };
+    if (step === "wakeE") {
+      // The ones left asleep, nearest first, as many as the plan says.
+      const left = v.asleep.slice().sort((a, b) => dist(beside(a), me) - dist(beside(b), me));
+      if (!left.length || wokeE >= (plan.wakeE ?? 99)) return (step = "cellar"), { lantern: false };
+      const at = beside(left[0]!);
+      if (same(me, at)) return wokeE++, { lantern: true };
+      return { to: at, lantern: false };
+    }
     if (step === "cellar") {
       const by = { x: CELLAR.x - 1, y: CELLAR.y - 1 };
-      if (v.cellarOpen) return (step = "wait"), { lantern: false };
-      // The flash: only once his people are out of the hall behind him (short, as the brief asks).
-      if (same(me, by)) return { lantern: v.following > 0 ? v.offspring.length > 0 && true : true };
+      if (v.cellarOpen) {
+        openAt ??= v.tick;
+        if (v.tick - openAt < (plan.linger ?? 0)) return { lantern: true };
+        return (step = "wait"), { lantern: false };
+      }
+      // The flash: only once he is at the door, and only until it opens.
+      if (same(me, by)) return { lantern: true };
       return { to: by, lantern: false };
     }
-    lantern = false;
-    void INSIDE_DOOR;
-    return { lantern };
+    return { lantern: false };
   };
 }
