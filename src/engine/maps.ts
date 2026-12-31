@@ -58,6 +58,7 @@ import { ANGLE_MARKS } from "./angleMarks.js";
 import { BONFIRE, mazePlan } from "./game.js";
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
 import { LIGHTHOUSE, LIGHTHOUSE_ISLES, LIGHTHOUSE_SETS, lighthouseLayout, lighthouseSet, type LighthouseLayout } from "./lighthousePlan.js";
+import { LOWGROUNDS, parseWindowId, windowRows } from "./lowgrounds.js";
 
 /** A set piece from a shrine's model kit. */
 export interface Dress {
@@ -3430,12 +3431,27 @@ function homeIsland(): Shrine {
 }
 
 export function shrineById(id: string): Shrine {
+  const win = parseWindowId(id);
+  if (win) return lowgroundsShrine(id, win.ox, win.oy);
   const def = SHRINE_DEFS.find((d) => d.id === id);
   if (!def) {
     const story = storyShrines().find((s) => s.id === id);
     if (story) return story;
   }
   return builtShrine(def ?? SHRINE_DEFS[0]!);
+}
+
+/** Part 3's lowgrounds city, a window of it (engine/lowgrounds.ts): built when asked for, the last few kept. */
+const LOWGROUNDS_BUILT = new Map<string, Shrine>();
+function lowgroundsShrine(id: string, ox: number, oy: number): Shrine {
+  let s = LOWGROUNDS_BUILT.get(id);
+  if (s) return s;
+  const rows = windowRows(ox, oy);
+  const def: ShrineDef = { id, name: LOWGROUNDS.title, blurb: "The lowgrounds city, rough: streets and blocks at full size.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
+  s = { ...finish({ ...def, story: true }, rows, 2, null), noHearth: true };
+  LOWGROUNDS_BUILT.set(id, s);
+  if (LOWGROUNDS_BUILT.size > 4) LOWGROUNDS_BUILT.delete(LOWGROUNDS_BUILT.keys().next().value!);
+  return s;
 }
 
 /** A shrine from its def, built the first time it is asked for. */

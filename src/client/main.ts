@@ -38,6 +38,8 @@ import { DAYWALK, inZone } from "../engine/daywalk.js";
 import { WALK_BOARDS } from "../engine/daywalk-boards.js";
 import { ArrivalRoom } from "../server/arrival.js";
 import { StreetRoom } from "../server/street.js";
+import { CityWalkRoom } from "../server/citywalk.js";
+import { LOWGROUNDS, jumpList } from "../engine/lowgrounds.js";
 import { TeaserRoom } from "../server/teaser.js";
 import { TEASER, teaserOrder } from "../engine/teaser.js";
 import { StreetLampRoom, streetLampDialsOff } from "../server/street-lamp.js";
@@ -271,7 +273,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | RoadWalkRoom | ArrivalRoom | HubRoom | StreetRoom | StreetLampRoom | TeaserRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | RoadWalkRoom | ArrivalRoom | HubRoom | StreetRoom | CityWalkRoom | StreetLampRoom | TeaserRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -442,6 +444,39 @@ function roadWalkRoom() {
   applyP2("roadwalk", ROADWALK);
   (window as unknown as { lfRoadWalk: RoadWalkRoom }).lfRoadWalk = r;
   return r;
+}
+/** Part 3's lowgrounds city as a rough walk (server/citywalk.ts). ?p3=pace:1 sets his pace (1, 1.5 or 1.75 of a run's beat). */
+let cityWalk: CityWalkRoom | null = null;
+function cityWalkRoom() {
+  const r = new CityWalkRoom();
+  const pace = Number(new URLSearchParams(location.search).get("p3")?.match(/pace:([\d.]+)/)?.[1]);
+  if (pace > 0) r.pace = pace;
+  (window as unknown as { lfCityWalk: CityWalkRoom }).lfCityWalk = cityWalk = r;
+  return r;
+}
+/** The city walk's own small panel: where he is, and (rough, for Ladi to feel the scale) a jump list and his pace. */
+function cityWalkHud(c: NonNullable<RoomView["story"]>["citywalk"] | undefined) {
+  let el = document.getElementById("city-hud");
+  if (!c) return void el?.remove();
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "city-hud";
+    const opts = jumpList().map((j, i) => `<option value="${i}">${esc(j.name)}</option>`).join("");
+    const paces = LOWGROUNDS.paces.map((p) => `<button data-pace="${p}">${p}×</button>`).join("");
+    el.innerHTML = `<div class="where"></div><select><option value="">Go to…</option>${opts}</select><span class="paces">Pace ${paces}</span>`;
+    document.body.append(el);
+    const sel = el.querySelector("select")!;
+    sel.onchange = () => {
+      if (sel.value !== "") cityWalk?.debug(`jump:${sel.value}`);
+      sel.value = "";
+      sel.blur();
+    };
+    el.querySelectorAll<HTMLButtonElement>("button[data-pace]").forEach((b) => (b.onclick = () => cityWalk?.debug(`pace:${b.dataset.pace}`)));
+  }
+  const where = `${c.district ?? "Between districts"} · ${c.at.x}, ${c.at.y}`;
+  const w = el.querySelector(".where")!;
+  if (w.textContent !== where) w.textContent = where;
+  el.querySelectorAll<HTMLButtonElement>("button[data-pace]").forEach((b) => b.classList.toggle("on", Number(b.dataset.pace) === c.pace));
 }
 
 function borderRoom(walk = false) {
@@ -752,14 +787,14 @@ function night2Room() {
   (window as unknown as { lfNight2Room: Night2Room }).lfNight2Room = r;
   return r;
 }
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run8l" | "teaserc" | "run9c" | "trialc" | "borderc" | "borderw" | "roadw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run8l" | "teaserc" | "run9c" | "trialc" | "borderc" | "borderw" | "roadw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" | "cityw" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
   // Run 9's dials are its own again, whatever the street's lamp room left on them (server/street-lamp.ts).
   streetLampDialsOff();
-  const r = run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "roadw" ? roadWalkRoom() : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run8l" ? cityRun(8, true) : run === "teaserc" ? teaserRoom() : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "cityw" ? cityWalkRoom() : run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "roadw" ? roadWalkRoom() : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run8l" ? cityRun(8, true) : run === "teaserc" ? teaserRoom() : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -2929,6 +2964,7 @@ function renderHud() {
     renderTrial(story.trial);
     // The free walk on the pond (and Part 2's camp): no score and no clock, just the place's name.
     // Part 2's run 2 has no clock either: its row of pips counts.
+    if (story.citywalk) return ($("score-0").hidden = true), ($("ticks").textContent = story.title), renderPad(s);
     if (story.pond || story.camp || story.run2 || story.run1 || story.trial || story.daywalk || story.arrival || story.hub || story.street) {
       $("score-0").hidden = true;
       // The wayside fires have a glass: what is left of it, in seconds.
@@ -3059,7 +3095,8 @@ function renderPad(s: GameSnapshot | null) {
   teaserSound(room?.story?.camp?.teaser);
   teaserStill(!!room?.story?.camp?.teaser?.still);
   teaserStrip(!!room?.story?.camp?.teaser?.said);
-  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
+  cityWalkHud(room?.story?.citywalk);
+  document.body.classList.toggle("camp-walk", !!room?.story?.citywalk || !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
   walkMeter("attention", "Attention", room?.story?.roadwalk?.attention);
   const warm = room?.story?.roadwalk?.warmth;
@@ -5048,6 +5085,7 @@ function playPiece(i: number) {
   if (p.kind === "walk" && p.camp === "day") return connectStory(playerName(), "dayc");
   // The day walk between runs 5 and 6, a stretch at a time: no tune of its own yet.
   // The arrival at the wreck city: the hand-over, a scene on the city's board.
+  if (p.kind === "walk" && p.citywalk) return connectStory(playerName(), "cityw");
   if (p.kind === "walk" && p.arrival) return connectStory(playerName(), "arrivalc");
   // The hub: a visit to the Fixer's place between the city's jobs.
   if (p.kind === "walk" && p.hub) return connectStory(playerName(), `hub${p.hub}c`);
