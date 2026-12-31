@@ -387,9 +387,9 @@ export interface StoryView {
     /** Bodies down on one knee (the open walk's rescue). */
     kneel?: number[];
     /** An offspring on the dark board (the open walk's yard): drawn with run 6's model. */
-    it?: { x: number; y: number; face: number; size: number; eating?: true };
+    it?: { x: number; y: number; face: number; size: number; eating?: true; /** Its eye on him: turned this far (0 to 1); `gaze` while it holds. */ eye?: number; gaze?: true };
     /** The open walk's full meter: its offspring (each keeps its `slot`, a body on the page, while it lives), and how many bodies to make at the start (`herdOf`). */
-    herd?: { slot: number; x: number; y: number; face: number; size: number; eating?: true }[];
+    herd?: { slot: number; x: number; y: number; face: number; size: number; eating?: true; eye?: number; gaze?: true }[];
     herdOf?: number;
   };
   /**

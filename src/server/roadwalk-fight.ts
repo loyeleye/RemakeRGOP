@@ -58,7 +58,7 @@ export interface Body {
   gone?: true;
 }
 
-export type FightView = { bodies: { slot: number; x: number; y: number; face: number; size: number; bars: number; max: number; drink?: number; rooted?: true; frozen?: true; strike?: 1 | 2; eye?: number; dead?: true }[]; end?: "won" | "lost" };
+export type FightView = { bodies: { slot: number; x: number; y: number; face: number; size: number; bars: number; max: number; drink?: number; rooted?: true; frozen?: true; strike?: 1 | 2; eye?: number; gaze?: true; dead?: true }[]; end?: "won" | "lost" };
 
 export class EggFight {
   bodies: Body[] = [];
@@ -267,7 +267,7 @@ export class EggFight {
           ...(this.tick < b.rootTill ? { rooted: true as const } : {}),
           ...(this.tick < b.frozenTill ? { frozen: true as const } : {}),
           ...(s ? { strike: s } : {}),
-          ...(b.eye > 0 ? { eye: Math.min(1, b.eye / G.eye.ticks) } : {}),
+          ...(b.eye > 0 ? { eye: Math.min(1, b.eye / G.eye.ticks), ...(b.eye > G.eye.ticks ? { gaze: true as const } : {}) } : {}),
           ...(b.dead >= 0 ? { dead: true as const } : {}),
         };
       }),
