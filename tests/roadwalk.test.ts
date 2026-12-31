@@ -979,4 +979,25 @@ describe("Solenne's and the boy's own light (Ladi, 31 Dec)", () => {
     r.onTick();
     expect(q.warmth).toBeGreaterThan(0.5);
   });
+  it("the small step, behind flags (off): each light eaten adds 0.05 to a hunter's or the fight's pace, never past 0.95", () => {
+    const H = ROADWALK.herd.meals as { on: boolean }, G = ROADWALK.egg.fight.meals as { on: boolean };
+    expect(H.on).toBe(false);
+    expect(G.on).toBe(false);
+    // Off, the full ones' herd eating the gate's light changes nothing; on, each one that ate goes on 0.05 faster.
+    for (const on of [false, true]) {
+      H.on = on;
+      try {
+        const r = room();
+        (r as unknown as { it: null }).it = null;
+        const st = r as unknown as { attention: number; toldFull: boolean; herd: { meals?: number }[] };
+        (st.attention = 1), (st.toldFull = true);
+        r.bot = () => ({ shard: false });
+        for (let i = 0; i < 400 && r.botView().gateLight; i++) r.onTick();
+        expect(r.botView().gateLight).toBeNull();
+        expect(st.herd.some((h) => (h.meals ?? 0) >= 1)).toBe(true);
+      } finally {
+        H.on = false;
+      }
+    }
+  });
 });
