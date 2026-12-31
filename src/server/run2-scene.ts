@@ -219,8 +219,10 @@ export class YardEnding {
   /** For tests: the scene tick each beat began on. */
   readonly began: Partial<Record<YardBeat, number>> = { over: 0 };
 
-  /** The film is up (engine/film.ts "yard"): the board waits behind it. */
-  private filming = false;
+  /** The film that is up (engine/film.ts "yard", or "holds" at the end), or none: the board waits behind it. */
+  private filming: "yard" | "holds" | null = null;
+  /** The yard's film played, so the page can show films: the closing picture is its clip too. */
+  private clips = false;
 
   constructor(
     private game: Game,
@@ -284,8 +286,13 @@ export class YardEnding {
    */
   filmed(live: boolean): boolean {
     if (!this.filming) return false;
-    this.filming = this.film = false;
+    const was = this.filming;
+    this.filming = null;
+    // The closing clip: his thought is next, or its still first where it could not be shown.
+    if (was === "holds") return live && this.show("run2-close"), true;
+    this.film = false;
     if (live) return true;
+    this.clips = true;
     const Y = RUN2.end.yard, A = Y.gate.after, R3 = run3Starts(), g = this.game;
     this.it = { x: A.corner[0], y: A.corner[1], face: 0 };
     this.lantern = { at: R3.lantern };
@@ -326,7 +333,7 @@ export class YardEnding {
     switch (this.beat) {
       case "over": {
         const O = Y.over, w = this.T(O.waitSec), l = this.T(O.leapSec), from = O.path[0]!, to = O.path.at(-1)!;
-        if (since === 0 && this.film) return void (this.filming = true);
+        if (since === 0 && this.film) return void (this.filming = "yard");
         if (since === 0) {
           // It shows past the wall. He goes to his mark; the three who pulled run for its back; Outrider comes to his side.
           this.it = { x: from[0], y: from[1], face: rad(O.face) };
@@ -508,6 +515,11 @@ export class YardEnding {
 
   private show(...ids: PanelsId[]) {
     this.panelQ.push(...ids);
+  }
+  /** The last thing before run 3: Solenne holds it off, as a clip where the page has shown the yard's film, else as its picture. */
+  private closing() {
+    if (this.clips) this.filming = "holds";
+    else this.show("run2-close");
   }
   /** It turns to `to` and goes there at `speed` tiles a tick, stopping `short` of it; true once it is there. */
   private come(to: Spot, speed: number, short = 0) {
@@ -696,7 +708,7 @@ export class YardEnding {
     it.face = Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x);
     if (S.up < 0) S.up = b;
     // The closing picture, and on.
-    if (b === S.up + 1 && A.close) this.show("run2-close");
+    if (b === S.up + 1 && A.close) this.closing();
     if (b >= S.up + A.rest) (this.herLight = -1), (this.herLook = null), (this.bar = null), (this.ent.done = true);
   }
 
@@ -728,7 +740,7 @@ export class YardEnding {
     if (k < 1) return;
     if (S.up < 0) (S.up = b), (this.thrown = null);
     // The closing picture, his thought, and on.
-    if (b === S.up + 1 && A.close) this.show("run2-close");
+    if (b === S.up + 1 && A.close) this.closing();
     if (b === S.up + 2) this.lines("help");
     if (b >= S.up + 2 + this.T(W.thoughtSec)) (this.herLight = -1), (this.herLook = null), (this.ent.done = true);
   }
@@ -848,7 +860,7 @@ export class YardEnding {
     return {
       tick: this.game.tick,
       beat: this.beat,
-      ...(this.filming ? { film: "yard" as const } : {}),
+      ...(this.filming ? { film: this.filming } : {}),
       ...(Y.tags > 0 ? {} : { untagged: this.names().map((n) => n.id) }),
       ...(this.drinking() ? { drink: true as const } : {}),
       ...(this.gone.length ? { gone: this.gone } : {}),

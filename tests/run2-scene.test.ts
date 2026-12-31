@@ -494,10 +494,20 @@ describe("Run 2's ending as a film (engine/film.ts \"yard\")", () => {
     o.link.message(JSON.stringify({ t: "on" }));
     expect(end(o.room).film).toBeUndefined();
     const opening = { lids: end(o.room).lids !== undefined, its: rel(end(o.room).her!).join() === run3Starts().solenne.join() };
-    let white = -1, lids = -1, n = 0;
+    let white = -1, lids = -1, n = 0, held = 0;
     for (; !o.room.state.end?.done && n < 100; n++) {
       o.room.onTick();
       const v = o.room.storyView(), s = v.run2!.scene!.end!;
+      // Solenne holds it off: the room waits for the clip, with his thought still to come.
+      if (s.film) {
+        expect(s.film).toBe("holds");
+        for (let i = 0; i < 50; i++) o.room.onTick();
+        expect(end(o.room).film).toBe("holds");
+        expect(o.lines.length).toBe(said);
+        held++;
+        o.link.message(JSON.stringify({ t: "on" }));
+        expect(end(o.room).film).toBeUndefined();
+      }
       if (v.panels && stills.at(-1) !== v.panels.id) stills.push(v.panels.id);
       if (s.white !== undefined && white < 0) white = n;
       if (s.lids !== undefined && lids < 0) lids = n;
@@ -508,7 +518,8 @@ describe("Run 2's ending as a film (engine/film.ts \"yard\")", () => {
     expect(opening).toEqual({ lids: true, its: true });
     expect(white).toBe(-1);
     expect(lids).toBe(0);
-    expect(stills).toEqual(["run2-close"]);
+    expect(held).toBe(1);
+    expect(stills).toEqual([]);
     expect(o.lines.slice(said).map((l) => l.text)).toEqual(Y.lines.help.map((l) => l.text));
     const s = end(o.room), R3 = run3Starts();
     expect(rel(s.her!)).toEqual(R3.solenne);
@@ -519,6 +530,20 @@ describe("Run 2's ending as a film (engine/film.ts \"yard\")", () => {
     expect(s.gone).toHaveLength(RUN2.people.length);
     expect(s.smash).toBeDefined();
     expect(o.room.run2View().filled).toBe(0);
+  });
+
+  it("shows the closing picture, then his thought, where the last clip can't be shown", () => {
+    const o = toFilm(4), said = o.lines.length, stills: string[] = [];
+    o.link.message(JSON.stringify({ t: "on" }));
+    for (let n = 0; n < 200 && !o.room.state.end?.done; n++) {
+      o.room.onTick();
+      if (end(o.room).film) o.link.message(JSON.stringify({ t: "on", live: true }));
+      const id = o.room.storyView().panels?.id;
+      if (id && stills.at(-1) !== id) stills.push(id), expect(o.lines.length).toBe(said);
+    }
+    expect(stills).toEqual(["run2-close"]);
+    expect(o.lines.slice(said).map((l) => l.text)).toEqual(Y.lines.help.map((l) => l.text));
+    expect(o.room.state.end?.done).toBe(true);
   });
 
   it("where it can't be shown, the scene plays on the board from the same moment", () => {

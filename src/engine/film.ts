@@ -95,6 +95,12 @@ export const FILMS = {
     ],
   },
   /**
+   * Run 2's last moment (server/run2-scene.ts, in place of the still "run2-close"), after Rook wakes and before run 3: Solenne
+   * holds it off, and her light makes it rock back. The meres film thread's first cut with the music taken out, Ladi's pick on
+   * 30 Dec ("Let's just go with take 1"). No words; its wind and thuds are in it.
+   */
+  holds: { src: "holds", sec: 4.75, sound: true, lines: [] },
+  /**
    * Part 2's opening, Rook waking in the wreck (client/part2.ts HELD2["0"], in place of its four pictures): version 4 of the film
    * thread's cut, accepted by Ladi on 27 Dec ("Passable yes"), all its sound in it. His two thoughts are captions only, as they
    * have always been (Ladi, 5 Dec: "Let's keep rooks thoughts unvoiced"), each up for as long as the cut gives it.
@@ -110,6 +116,12 @@ export const FILMS = {
     sound: true,
     lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
   },
+  /**
+   * Part 2, the road from the yard to run 5 (client/part2.ts HELD2["1-2d"], before the milestone picture): midday on the bank
+   * through the meres, Rook stops and looks back, and lightning shows the eyes in the depths. The meres film thread's second cut,
+   * approved by Ladi on 30 Dec. No words and no music; its wind and thunder are in it.
+   */
+  meres: { src: "meres", sec: 5.17, sound: true, lines: [] },
   /**
    * Part 2's hub, the first night (server/hub.ts, HUB.film, in place of the walk-up, her hand, the Fixer's ask, her answer and
    * her exit): the hand film thread's third cut, approved by Ladi on 30 Dec ("Yes this is good", then "Put this in the game").

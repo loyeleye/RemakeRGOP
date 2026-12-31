@@ -122,6 +122,11 @@ export const PART2: Piece[] = [
   // Part 3, slice 1: the ranking house by day (Ladi, 30 Dec: "Okay let's start building Part 3"), a rough on its own board:
   // past the end, reached from the list in debug (server/house.ts; the gameplay thread's brief).
   { id: "p3house", name: "Part 3: the ranking house by day (rough)", kind: "walk", house: true },
+  // Part 3: the beacon at the gathering (the gameplay thread's brief, after Ladi's "Okay let's start building Part 3"), a rough on
+  // its own board: past the end, reached from the list in debug (server/beacon.ts).
+  { id: "p3beacon", name: "Part 3: the beacon (rough)", kind: "walk", beacon: true },
+  // Part 3, slice 2: the night's first fight in the same rooms (server/house-night.ts; the gameplay thread's brief).
+  { id: "p3night", name: "Part 3: the ranking house at night (rough)", kind: "walk", houseNight: true },
   { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "After the tune, Outrider comes round the fire to stand by Rook. He asks for one more run: the cold brazier in the old walled ruin at the end of the road they lit. The boy is to come along. The gate opens.", ruled: "Draft: this summary is the story thread's (1 Dec), for the ask's place at camp before the road walk, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 and D4 are unlocked for a second review (Ladi, 30 Nov); D2 (the boy shut in the back cart) and D3 (the gate barred) are retired, as they no longer fit the yard." } },
 ];
 
@@ -325,7 +330,9 @@ export const HELD2: Record<string, Held> = {
   // Ladi's idea, 3 Dec 12:19 AM, and "Yes draw the stills", 1:51 AM): four full-screen stills, a night and a day going by,
   // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's second
   // versions (road-s1-v2 to road-s4-v2), locked by Ladi on 3 Dec ("Locked them both in"), so the scene has no draft mark.
+  // Since the road became playable, the meres are a film before the milestone (Ladi, 30 Dec: "Yes the Meres clip is good").
   "1-2d": {
+    ...(ROAD_WALK ? { before: "meres" as const } : {}),
     tag: "",
     shape: "full",
     fade: 1.2,

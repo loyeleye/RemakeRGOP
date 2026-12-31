@@ -62,6 +62,7 @@ import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
 import { EggFx } from "./roadwalk-egg.js";
 import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
+import { BeaconFx } from "./beacon-dress.js";
 import { DaywalkFx } from "./daywalk-dress.js";
 import { HubFx } from "./hub-dress.js";
 import { HUB } from "../engine/hub.js";
@@ -165,6 +166,8 @@ export interface DrawState {
   house?: NonNullable<import("../engine/protocol.js").StoryView["house"]>;
   /** The open walk's trail (roadwalk-trail.ts): the finds lit now. */
   roadTrail?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["trail"]>;
+  /** Part 3's beacon (server/beacon.ts): the ring's path, the post and the road's lamp posts. */
+  beacon?: NonNullable<import("../engine/protocol.js").StoryView["beacon"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
@@ -11062,6 +11065,10 @@ export class World {
       const E = ROADWALK.it.eye, list = [...(dk.it ? [dk.it] : []), ...(dk.herd ?? []), ...(st.roadEgg?.fight?.bodies.filter((f) => !f.dead) ?? [])];
       this.waysideFx.stepEyes(list, { cone: E.cone, r: E.range + E.slack, half: { w: b.width / 2, h: b.height / 2 }, t: time });
     }
+    if (st.beacon) {
+      if (!this.beaconFx) (this.beaconFx = new BeaconFx({ w: b.width / 2, h: b.height / 2 })), this.scene.add(this.beaconFx.all);
+      this.beaconFx.step(st.beacon, time);
+    } else if (this.beaconFx) (this.scene.remove(this.beaconFx.all), this.beaconFx.dispose(), (this.beaconFx = null));
     if (st.roadTrail) {
       if (!this.trailFx) (this.trailFx = new TrailFx({ w: b.width / 2, h: b.height / 2 }, HIGH_Y)), this.scene.add(this.trailFx.all);
       this.trailFx.step(st.roadTrail, time);
@@ -11088,6 +11095,7 @@ export class World {
   private eggFx: EggFx | null = null;
   private houseFx: HouseFx | null = null;
   private trailFx: TrailFx | null = null;
+  private beaconFx: BeaconFx | null = null;
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {
@@ -13269,8 +13277,8 @@ export class World {
         flick = 1 + (0.07 + 0.33 * tired * tired) * n - (tired > 0.75 && Math.sin(time * 31 + ph) > 0.6 ? 0.35 : 0);
       }
       // Moss Hollow: one under moss glows low through it, so the moss reads and the wisps can still be counted.
-      // The offspring fight: a wisp nobody has pulled is asleep, low and breathing slowly.
-      const sleeping = !!st.fight?.asleep.includes(w.id), asleep = sleeping ? 0.3 * (0.85 + 0.15 * Math.sin(time * 1.3 + w.id)) : 1;
+      // The offspring fight: a wisp nobody has pulled is asleep, low and breathing slowly (and the house's lesson lights at night).
+      const sleeping = !!st.fight?.asleep.includes(w.id) || !!st.house?.night?.asleep.includes(w.id), asleep = sleeping ? 0.3 * (0.85 + 0.15 * Math.sin(time * 1.3 + w.id)) : 1;
       const mossed = (mossedWisps?.has(w.id) ? 0.4 : 1) * asleep;
       const low = (h === undefined ? 1 : flick) * mossed;
       rig.core.scale.setScalar(s * (st.hoverWisp === w.id ? 1.3 : 1) * (sleeping ? 0.5 : 1) * (h === undefined ? 1 : (0.8 + 0.3 * h) * FALL.big * (0.92 + 0.08 * flick)));
