@@ -22,7 +22,7 @@ beats=[
 ("6","Third fight · the door-lights",L+G+D,
  "two offspring loose in the streets, eating the safe-lights one by one. A door whose light dies goes dark, and nobody comes out of it.",
  "This is his doing, and the game does not soften it. He lures them out through the wall, one at a time, to the beacon he built up. In the districts he helped, the lights he sited start full and hold. The ones he never reached start low."),
-("7","Ash",B+D,
+("7","Ash",L+B+D,
  "the lift rising, lit, over dark streets with a few small points still burning.",
  "On it are the ones the guards took, and the child from the head of the hall. She rang the bell, held her place and was the brightest in the house, so she has earned the lift, as she was always told she would. She goes up proud. Then he walks the newest to the one door he is sure of, the Fixer's row. Solenne walks through and keeps walking. No lines."),
 ("8","The name, the courier, the order",L,
@@ -41,7 +41,7 @@ sec=f'''<!--NIGHT-->
   <div class="reasons">
     <div class="reason"><b>The same night twice</b><span>Twenty years ago Solenne's light brought offspring in, a district burned, and a child went up the lift anyway. Tonight is the same, and nobody on screen says so. It is there for Arc 2.</span></div>
     <div class="reason"><b>Rook against Hesta</b><span>The house spends a few people for the many, calmly, which is Hesta's reasoning in small. Rook refuses it and the many pay. In Arc 2 he does the opposite at the drain, knowing.</span></div>
-    <div class="reason"><b>Open for Ladi</b><span>Does the child at the head go up the lift? My pick is yes. No child is lost to an offspring on screen, and the player learns in Arc 3 what going up means. Also open: the man by the door has no ending yet, and whether the three on the roof come down.</span></div>
+    <div class="reason"><b>Settled, and still open</b><span>Ladi chose on 30 Dec that the child at the head goes up the lift, proud. No child is lost to an offspring on screen, and the player learns in Arc 3 what going up means. Still open: the man by the door has no ending yet, and whether the three on the roof come down.</span></div>
   </div>
 </section>
 <!--/NIGHT-->
