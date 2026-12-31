@@ -11,7 +11,7 @@
 // No loss comes without a warning the player can see (Ladi, 31 Dec): the ring's path is drawn on the ground, a knock-down in it
 // sends him back without his light being taken, and a hunting one turns and holds its gaze first.
 
-import { Board, Mover, pt, type Pt } from "../engine/board.js";
+import { Board, Mover, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { BEACON, CITY_EDGE, CITY_LAMPS, GATHER_LIGHTS, ROAD_LIGHTS, inGathering } from "../engine/beacon.js";
 import { shrineById } from "../engine/maps.js";
@@ -182,6 +182,8 @@ export class BeaconRoom {
     board.raised = b0.raised;
     const lights = [...ROAD_LIGHTS, ...GATHER_LIGHTS];
     this.game = new Game({ ...shrine, board }, [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }], this.s, [lights.length, 0], { roundTicks: 1e9 });
+    // No bank here: the board's middle is moved off open ground, where it would hold a light still (engine/board.ts).
+    buryBank(this.game.board);
     const g = this.game;
     g.pullReach = B.pullReach;
     g.respawnPause = 1e9;

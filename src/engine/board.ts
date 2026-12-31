@@ -511,3 +511,20 @@ function roundSym(v: number, origin: number) {
   if (Math.abs(frac - 0.5) < 1e-9) return v > origin ? f : f + 1;
   return Math.round(v);
 }
+
+/**
+ * Story rooms with no bank: the engine holds still any light within 2 tiles of a board's middle (its bank zone), and banks
+ * it there unless it is kept off. On a board with no bank that is a dead spot on open ground. This moves the middle to the
+ * first spot, from the board's top left, with no open ground within 2 tiles, or off the board if there is none.
+ */
+export function buryBank(b: Board) {
+  const open = (x: number, y: number) => x >= 0 && y >= 0 && x < b.width && y < b.height && b.passable(pt(x, y), Mover.Wisp);
+  for (let s = 0; s < b.width + b.height; s++)
+    for (let x = Math.max(0, s - b.height + 1); x <= Math.min(s, b.width - 1); x++) {
+      const y = s - x;
+      let clear = true;
+      for (let dy = -2; dy <= 2 && clear; dy++) for (let dx = -2; dx <= 2 && clear; dx++) if (open(x + dx, y + dy)) clear = false;
+      if (clear) return void (b.center = pt(x, y));
+    }
+  b.center = pt(-10, -10);
+}
