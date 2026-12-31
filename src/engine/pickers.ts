@@ -53,7 +53,11 @@ export const PICKERS = {
   /** The cold [L: 6 s, the hint at 75%]: off lit ground his warmth goes in `alone` s, faster for each nightshade on him; lit, back in `warm` s. */
   cold: { alone: 6, perShade: 6, warm: 3, hint: 0.75 },
   hint: "The dark is draining your warmth. Stand in light to warm up.",
-  /** His lantern: open, a small pool round him that keeps nightshades off and wakes lights, but it is not lit ground for anyone [B]. */
+  /**
+   * His lantern: open, a small pool round him that is light (Ladi's lantern rule, 31 Dec: "Real light, and always seen"). It
+   * warms him, keeps nightshades off, wakes lights and is lit ground the pickers will step on; and the road's meter fills while
+   * it is open (engine/seen.ts). The staff no longer needs it.
+   */
   lantern: { pool: 2 },
   /** The field's nightshades, as the road's (the beacon's numbers). */
   shades: { count: 4, near: 7, far: 13, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, back: 4 },

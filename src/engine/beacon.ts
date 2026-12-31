@@ -25,7 +25,7 @@ export const BEACON = {
   /** The beacon's iron post. */
   post: [120, 30] as XY,
   /** The six dead lamp posts by the road, 14 tiles apart [D], and the glow of a lit one (tiles). Within `bank` of one, a loose light lights it. */
-  posts: [[9, 27], [23, 27], [37, 27], [51, 27], [65, 27], [79, 27]] as XY[],
+  posts: [[9, 28], [23, 28], [37, 28], [51, 28], [65, 28], [79, 28]] as XY[],
   postGlow: 3,
   bank: 1.5,
   /** The shard (the road's): his light round him open (`pool`), and the beam he faces with (`reach` tiles, `cone` degrees each side). */
@@ -68,14 +68,21 @@ export const BEACON = {
   endBeat: 2,
 };
 
-/** The wreckage on the road: boxes [x0, y0, x1, y1], never on the road's middle (y 26 to 34). */
-const ROAD_WRECK: [number, number, number, number][] = [
-  [4, 17, 7, 19], [13, 40, 16, 42], [17, 18, 19, 20], [27, 39, 30, 41], [31, 17, 34, 19], [42, 41, 44, 43], [45, 18, 47, 20],
-  [56, 39, 59, 41], [58, 17, 61, 18], [70, 40, 72, 42], [72, 18, 75, 20], [84, 38, 86, 40], [86, 19, 88, 21],
+/**
+ * The road's sleeping lights, rebuilt round the lantern rule (Ladi, 31 Dec: "The beacon road ... get[s] rebuilt round woken lights")
+ * [B]: one by the city's edge for the first post; then in each dark gap between posts, one north of the road a short beam from the
+ * lit post behind (the stepping stone, pulled onto the road's middle in the gap), and one south of the road a short beam from
+ * where that stone lies (pulled on to the next post and banked); and one north past the last post (the stone toward the
+ * gathering). Each lies within his beam's reach of lit ground, so the lantern is open only a moment to wake it.
+ */
+export const ROAD_LIGHTS: XY[] = [
+  [5, 21],
+  ...[0, 1, 2, 3, 4].flatMap((k) => [[9 + 14 * k + 5, 22], [9 + 14 * k + 9, 35]] as XY[]),
+  [84, 22],
 ];
 
-/** The road's sleeping lights: two in each stretch (before the first post, and between posts), in the wreckage's lee off the road. */
-export const ROAD_LIGHTS: XY[] = [[5, 21], [14, 39], [17, 22], [28, 38], [32, 21], [43, 40], [46, 22], [57, 38], [59, 20], [71, 39], [73, 22], [85, 37]];
+/** The wreckage on the road: a hulk in each light's lee, on the far side from the road, never on the road's middle (y 26 to 34). */
+const ROAD_WRECK: [number, number, number, number][] = ROAD_LIGHTS.map(([x, y]) => (y < 30 ? [x - 2, y - 3, x + 1, y - 2] : [x - 1, y + 2, x + 2, y + 3]) as [number, number, number, number]);
 
 /**
  * The gathering's sleeping lights, thirteen with the mouth's two (the gameplay thread, 31 Dec: high stays optional but within reach). The

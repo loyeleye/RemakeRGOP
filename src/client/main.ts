@@ -522,8 +522,10 @@ function beaconHud(b: NonNullable<RoomView["story"]>["beacon"] | undefined) {
   el.querySelector<HTMLElement>(".bh-high")!.style.left = pc(f.high);
   el.querySelector<HTMLElement>(".bh-read")!.textContent = (f.level === "high" ? "High" : f.level === "steady" ? "Steady" : "Low") + (f.flare ? ", flaring" : "") + ` · fed ${b.feeds}`;
   // Rough words, not the story thread's: the cold's hint is the brief's; the rest only say what happened.
-  const why = b.lost === "out" ? "The beacon went out." : b.lost === "cold" ? "Too cold." : b.lost === "knocked" ? "Knocked down in their path." : b.lost === "caught" ? "Its gaze caught him." : "";
-  const hint = el.querySelector<HTMLElement>(".bh-hint")!, text = why || (b.hint !== undefined && b.warmth < 1 ? BEACON.hint : "");
+  const why = b.lost === "out" ? "The beacon went out." : b.lost === "cold" ? "Too cold." : b.lost === "knocked" ? "Knocked down in their path." : b.lost === "caught" ? "Its gaze caught him." : b.lost === "seen" ? "It had him. Back at the last lit post." : "";
+  // The lantern rule: the road's meter is full and something is coming (the build's words).
+  const coming = b.coming && !b.lost ? (b.coming.out ? "Something has come out of the dark for the lantern." : "Something out in the dark saw the lantern.") : "";
+  const hint = el.querySelector<HTMLElement>(".bh-hint")!, text = why || coming || (b.hint !== undefined && b.warmth < 1 ? BEACON.hint : "");
   hint.style.display = text ? "block" : "none";
   hint.textContent = text;
   if (b.left) {
@@ -696,7 +698,8 @@ function pickersHud(c: NonNullable<RoomView["story"]>["pickers"] | undefined) {
     if (n.dataset.h !== html) (n.dataset.h = html), (n.innerHTML = html);
   };
   set(".pq-count", `Loads: ${c.carrying + c.home} of ${c.of} · then across to the rack lamp`);
-  const line = c.lost ? "Too cold. Back to where the pickers are, to warm up." : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
+  // The lantern rule: the road's meter is full and something is coming (the build's words).
+  const line = c.lost && c.coming ? "It had him. The field starts again from the lamp." : c.lost ? "Too cold. Back to where the pickers are, to warm up." : c.coming && !c.end ? (c.coming.out ? "Something has come out of the dark for the lantern." : "Something out in the dark saw the lantern.") : c.end ? `All ${c.of} loads across at the rack lamp. They pay him ${c.end.pay} Brass (draft).` : PICKERS_MODE[c.mode];
   set(".pq-line", line.replace(/[<>&]/g, ""));
   const fill = c.ring ?? c.load;
   const bar = el.querySelector<HTMLElement>(".pq-ring")!;
@@ -851,7 +854,7 @@ function edgeHud(c: NonNullable<RoomView["story"]>["edge"] | undefined) {
     };
   }
   const n = (i: number) => ["first", "second", "third", "fourth", "fifth", "sixth"][i] ?? `${i + 1}th`;
-  const line = c.lost ? "Two missed. The watchman takes the stretch back." : c.end ? (c.missed ? "Round done, one lamp missed. The edge watch counts as helped." : "Round done, none missed. The edge watch counts as helped.") : c.note ?? `Keep each lamp between its two marks. Missed: ${c.missed} (one is allowed).`;
+  const line = c.lost ? (c.note ?? "Two missed. The watchman takes the stretch back.") : c.end ? (c.missed ? "Round done, one lamp missed. The edge watch counts as helped." : "Round done, none missed. The edge watch counts as helped.") : c.note ?? `Keep each lamp between its two marks. Missed: ${c.missed} (one is allowed).`;
   const warns = c.lamps.map((l, i) => (l.state === "low" ? `The watchman calls out the ${n(i)} lamp: it's sinking too low.` : l.state === "over" ? `The ${n(i)} lamp is too high: something out there has turned toward it.` : "")).filter(Boolean);
   const set = (sel: string, html: string) => {
     const e = el!.querySelector<HTMLElement>(sel)!;
@@ -2967,7 +2970,15 @@ function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, du
     roadColdHint = cold;
     if (cold >= 0 && w.shard.sapped === undefined) showHint("cold", ROADWALK.coldHint.text, $("shard"), true);
   }
-  const sap = w.shard.sapped ?? -1;
+  herdCues(w.shard.sapped, dusk, w.egg?.fight?.bodies ?? []);
+}
+
+/**
+ * The full meter's offspring, wherever they come (the open walk, and the town's places that keep the lantern rule): the light
+ * drunk is run 4's catch, a flash and a jolt, and the road's hint; each eye's turn and gaze is heard; the nearest eating are heard.
+ */
+function herdCues(sapped: number | undefined, dusk: NonNullable<RoomView["story"]>["dusk"], more: readonly { eye?: number; gaze?: true }[] = []) {
+  const sap = sapped ?? -1;
   if (sap !== roadSapped) {
     roadSapped = sap;
     if (sap >= 0) {
@@ -2977,7 +2988,7 @@ function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, du
     }
   }
   // An offspring's eye on him: the turn, then the gaze (run 4's sounds), the warning before it can take the shard's light.
-  const looks = [...(dusk?.it ? [dusk.it] : []), ...(dusk?.herd ?? []), ...(w.egg?.fight?.bodies ?? [])];
+  const looks = [...(dusk?.it ? [dusk.it] : []), ...(dusk?.herd ?? []), ...more];
   const stare = looks.some((b) => b.gaze) ? "gaze" : looks.some((b) => b.eye !== undefined) ? "turn" : "";
   if (stare !== roadStare) (roadStare = stare), stare && playFightSound(stare === "gaze" ? "gaze" : "eye-turn");
   const mine = snap?.players.find((p) => p.id === me);
@@ -3145,6 +3156,8 @@ function storyTickSound(s: GameSnapshot) {
   if (st.roadwalk?.trail) trailKeep(st.roadwalk.trail.found);
   // The open walk's rescue film, while the room waits for it.
   if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined), roadHerd(st.roadwalk, st.dusk);
+  // The town's places with the open road's offspring (server/herd.ts): the same cues.
+  if (st.pickers || st.beacon) herdCues((st.pickers ?? st.beacon)!.shard.sapped, st.dusk);
   // The easter egg's carved stone, once he has it: kept on this device (for now it unlocks nothing).
   if (st.roadwalk?.egg?.found && localStorage.getItem("lf-egg-stone") !== "1") localStorage.setItem("lf-egg-stone", "1");
   // The hub's first night: her hand, filmed, while the room waits for it.
@@ -3908,10 +3921,10 @@ function renderPad(s: GameSnapshot | null) {
   walkMeter("cwarmth", "Warmth", room?.story?.crossing && room.story.crossing.warmth < 1 ? room.story.crossing.warmth : undefined, true);
   document.body.classList.toggle("camp-walk", !!room?.story?.citywalk || !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
-  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention);
+  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention ?? room?.story?.pickers?.attention ?? room?.story?.beacon?.attention ?? room?.story?.edge?.attention);
   const warm = room?.story?.roadwalk?.warmth ?? room?.story?.beacon?.warmth ?? room?.story?.pickers?.warmth;
   walkMeter("warmth", "Warmth", warm !== undefined && warm < 1 ? warm : undefined, true);
-  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard ?? room?.story?.pickers?.shard ?? room?.story?.hunters?.shard ?? room?.story?.edge?.shard ?? room?.story?.fallen?.shard;
+  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard ?? room?.story?.pickers?.shard ?? room?.story?.hunters?.shard ?? room?.story?.edge?.shard ?? room?.story?.fallen?.shard ?? room?.story?.halls?.shard;
   $("shard").hidden = !sh;
   if (sh) {
     // The key on the button, on a keyboard (Space; H as well).
@@ -3921,14 +3934,14 @@ function renderPad(s: GameSnapshot | null) {
     $("shard").classList.toggle("low", low);
     if (fill !== undefined) $("shard").style.setProperty("--fill", `${Math.round(fill * 100)}%`);
     // The open walk: an offspring drank it (R.herd), and it is greyed out for the rest of the stretch.
-    const empty = room?.story?.roadwalk?.shard.sapped !== undefined;
+    const empty = (room?.story?.roadwalk ?? room?.story?.pickers ?? room?.story?.beacon)?.shard.sapped !== undefined;
     $("shard").classList.toggle("empty", empty);
     // The easter egg: a stone's charge (frost or fire) gives the shard's icon that element's look, and five pips under it go
     // out one a use (Ladi, 30 Dec: the pips are the only sign of the uses left). No charge: the plain icon, no pips.
     const charge = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charge : undefined, ch = charge?.elem;
     $("shard").classList.toggle("frost", ch === "frost");
     $("shard").classList.toggle("fire", ch === "fire");
-    const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (room?.story?.house?.night || room?.story?.crossing || room?.story?.streetNight || room?.story?.pickers || room?.story?.hunters || room?.story?.edge || room?.story?.fallen ? (sh.shown ? "Shut lantern" : "Open lantern") : undefined) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
+    const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (room?.story?.house?.night || room?.story?.crossing || room?.story?.streetNight || room?.story?.pickers || room?.story?.hunters || room?.story?.edge || room?.story?.fallen || room?.story?.halls ? (sh.shown ? "Shut lantern" : "Open lantern") : undefined) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
     const pips = charge ? Array.from({ length: ROADWALK.egg.uses }, (_, i) => `<i${i < charge.uses ? ' class="lit"' : ""}></i>`).join("") : "";
     if ($("shard").dataset.label !== label + key + (ch ?? "") + (charge?.uses ?? "")) {
       $("shard").dataset.label = label + key + (ch ?? "") + (charge?.uses ?? "");
@@ -5493,7 +5506,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
-  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen)) shardToggle();
+  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) shardToggle();
   else if (room.story?.city?.lantern && (k === "a" || k === "d" || k === "e")) link?.send({ t: "aim", turn: k === "a" ? -1 : 1 });
   else if (room.story?.city?.lantern && e.shiftKey && k.startsWith("arrow")) link?.send({ t: "aim", x: k === "arrowleft" ? -1 : k === "arrowright" ? 1 : 0, y: k === "arrowup" ? -1 : k === "arrowdown" ? 1 : 0 });
   else if (k === "q") act({ toggleMode: true });
@@ -5523,8 +5536,8 @@ $("mode").onclick = () => act({ toggleMode: true });
 let shardNudge = 0;
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
-  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.roadwalk || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen)) return;
-  if (room.story?.roadwalk?.shard.sapped !== undefined) return;
+  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.roadwalk || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) return;
+  if ((room.story?.roadwalk ?? room.story?.pickers ?? room.story?.beacon)?.shard.sapped !== undefined) return;
   link?.send({ t: "fight", shard: true });
 }
 $("shard").onclick = shardToggle;

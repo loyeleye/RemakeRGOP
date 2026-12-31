@@ -2,7 +2,7 @@
 //
 // `careful` checks the marks: it feeds the lamp that will drop below its low mark soonest, and banks into it only once there is
 // room under the top mark for a whole bank; till then it holds the light at the post with the lantern shut. `lowest` always feeds
-// the lowest lamp with the lantern open, banking as soon as the light is there: the brief says that one fails by overfilling.
+// the lowest lamp, banking as soon as the light is there: the brief says that one fails by overfilling.
 // `lag` makes the careful one slower to start each job (seconds idle after a bank), for a sloppier player's numbers.
 
 import { EDGE } from "../src/engine/edge.js";
@@ -50,7 +50,7 @@ export function edgeStandIn(kind: "careful" | "lowest", opts: { lag?: number } =
     }
     const lamp = v.lamps[job.lamp]!, S = { x: lamp.x, y: lamp.y + 1 };
     const sl = v.sleeping.find((s) => s.id === job!.light);
-    if (sl) return d2(sl, v.rook) <= EDGE.lantern.wake - 0.3 ? { lantern: true } : { to: sl, lantern: kind === "lowest" };
+    if (sl) return d2(sl, v.rook) <= EDGE.lantern.wake - 0.3 ? { lantern: true } : { to: sl, lantern: false };
     const l = v.lights.find((q) => q.id === job!.light)!;
     const at = (p: XY) => Math.round(v.rook.x) === p.x && Math.round(v.rook.y) === p.y;
     // The light is at the post: bank when there's room (careful), or at once (lowest).
@@ -65,8 +65,9 @@ export function edgeStandIn(kind: "careful" | "lowest", opts: { lag?: number } =
       stand = { x: Math.round(l.x + (S.x - l.x) * k), y: Math.round(l.y + (S.y - l.y) * k) };
       if (stand.y === EDGE.edgeY && L.x.includes(stand.x)) stand.y++;
     }
-    if (!at(stand)) return { to: stand, lantern: kind === "lowest" };
-    return v.held === l.id ? { lantern: kind === "lowest" } : { pull: l.id, lantern: kind === "lowest" };
+    // The lantern rule (Ladi, 31 Dec): it is always seen, so even the hasty one opens it only to wake and to bank.
+    if (!at(stand)) return { to: stand, lantern: false };
+    return v.held === l.id ? { lantern: false } : { pull: l.id, lantern: false };
   };
   return { bot, stats };
 }

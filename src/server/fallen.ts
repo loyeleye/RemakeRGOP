@@ -91,18 +91,19 @@ export class FallenRoom {
   private going: { kind: "lever" } | null = null;
   private ladderAim: Pt | null = null;
   /**
-   * The lantern as light (the gameplay thread's test, 31 Dec; the panel's "lantern", off by default). Open, it warms him, opens a
+   * The lantern as light (the gameplay thread's test, 31 Dec; on by default since Ladi's lantern ruling, 31 Dec: "Real light, and
+   * always seen"; the panel's "lantern" cycles it). Open, it warms him, opens a
    * grate and works a lever like any light; but while it is open every hatch above his deck is held shut, the shaft's (seen closing)
    * and the ladder's (he can't climb on up), with a call from the foot the first time. Shut, the ladders let go; a shaft hatch it
    * shut stays shut until he works its lever. Deck 3's stuck hatch stays stuck. No timers.
    */
-  lanternLight = false;
+  lanternLight = true;
   /**
    * The second test (the gameplay thread, 31 Dec): with lanternLight, the ladder's hatch obeys the deck's lever too. Any hatch the
    * lantern shut, shaft or ladder, stays shut after he closes it, until he works that deck's lever with one of the wreck's lights on
    * it (lantern light on a lever doesn't count).
    */
-  laddersLock = false;
+  laddersLock = true;
   /** Each deck's ladder hatch (over its ladder on up), shut by the lantern (laddersLock). */
   private ladderShut: boolean[] = [];
   private called = false;

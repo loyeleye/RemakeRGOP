@@ -1,7 +1,7 @@
 // Part 3's town, the streets that join it (server/town.ts; the gameplay thread's town-streets-build-brief.md). The proofs the
 // brief asks for, with the stand-in (tests/town-bot.ts): what can be reached on foot and how long it takes, the shortest way
 // through, everything done with and without the cart, the gate, what the town hands the night, and the size of it all.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { COVERED, TOWN, TOWN_PLACES, cityRoute, crossDay, newTown, readTown, streetDay, tally, type TownPlace, type TownState, type XY } from "../src/engine/town.js";
@@ -21,6 +21,9 @@ import { FallenRoom } from "../src/server/fallen.js";
 import { BazaarRoom } from "../src/server/bazaar.js";
 import { BeaconRoom } from "../src/server/beacon.js";
 import { ride, secsOf, stillClock, townRoom, walk } from "./town-bot.js";
+
+// The whole-town proofs walk the full city many times over: minutes, not the default 5 s.
+vi.setConfig({ testTimeout: 300_000 });
 
 const mins = (s: number) => `${(s / 60).toFixed(1)} min`;
 const log = (...a: unknown[]) => console.log("[town]", ...a);
