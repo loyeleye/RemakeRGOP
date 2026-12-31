@@ -5,7 +5,7 @@ L='<span class="who l">Ladi</span>'; D='<span class="who d">Draft</span>'; G='<s
 lab=lambda t:f'<b style="font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--lantern)">{t}</b> '
 beats=[
 ("1","Measured",L+D,
- "the hall at lesson. People of all ages stand bareheaded in rows, each with a glow, the brightest alone at the head. She is a small child. Hoods hang on pegs by the door.",
+ "first, the small gate, and past it the lift's foot. Solenne is paid and walks on inside without looking back. A unit man turns him the other way, into a covered way with no windows. Then the hall at lesson. People of all ages stand bareheaded in rows, each with a glow, the brightest alone at the head. She is a small child. Hoods hang on pegs by the door.",
  "The unit man holds a glass up to Rook and nothing shows in it. He is stood by the door, below the dimmest. His lantern goes on a peg among the hoods, shut, with her shard in it. Solenne has already gone.",
  "where he stands in this place, which is last."),
 ("2","The glass",L+G,
@@ -15,21 +15,21 @@ beats=[
 ("3","By the door",L+D,
  "the two people nearest his place.",
  "The grown man has stood near the bottom for eleven years. In his time every bell has been a drill and two people have gone up the lift. The newest still has a hood on its peg. Years under it left them poor at shining, and they think their mother was wrong to hide them.",
- "the lift goes by brightness. The deal that got him through the gate is worth nothing in here, so he has to find the lift's foot himself."),
+ "the lift goes by brightness. The deal that got him through the gate is worth nothing in here, so he has to find his own way back to the lift. The only way he knows is the covered way he was walked down."),
 ("4","Behind the wall",G+D,
  "the keepers' ring, kept dark. From this side the hall's wall is full of shutters, and the hall's light pours out through them.",
  "A keeper sends him to the store with the lesson lights, because he throws no light into the ring. By an open shutter a light he pushes sails out through the wall and over the city. He looks at the shutters as a lamplighter looks at any lamp, to see where it is aimed.",
  "every shutter is tilted down at the streets. None of them faces the wall."),
 ("5","The shutter and the hatch",G+D,
- "a keeper's lamp filling the west passage, on the way he thinks the lift must be. The keeper is Maren.",
+ "a keeper's lamp filling the west passage, on the way back to the door he was brought in by. The keeper is Maren.",
  "He closes one shutter. Its small bell sounds, she goes to open it again, and he slips by in the dark. The hatch stops lights and the stair's door can't be worked unlit, so he sends a light round through another shutter and she walks down a second time.",
  "the house wants every street lit, and a closed shutter moves a keeper."),
-("6","Looking for the lift",G+D,
- "past the hatch, a dark passage cut in two by a well. Across it, a fixed lamp, a barred door and the lift's column going up behind. The strong room is beside it.",
+("6","Looking for the way back",G+D,
+ "past the hatch, a dark passage cut in two by a well. Across it, a fixed lamp and a barred door. It is the head of the covered way he was walked down from the small gate.",
  "He can't cross. The guard there wears the main unit's colours, answers no shutter and never leaves his post. Nobody in the house has a key. The stair to the roof is the only way left that goes up.",
- "where the lift's foot is, and that the house doesn't own it."),
+ "the way to the lift is not the house's to open."),
 ("7","The roof",L+G+D,
- "the roof room. In the beacon's iron frame hangs a great lens, with the beacon's glass beside it and the same two marks. The hall's light comes up to it through the shutters and it throws one glow down over the streets. Beyond it the lift's column, the brightest thing in sight. Far off, the beacon he built up in the town.",
+ "the roof room. In the beacon's iron frame hangs a great lens, with the beacon's glass beside it and the same two marks. The hall's light comes up to it through the shutters and it throws one glow down over the streets. Beyond it, the whole low city he walked by day. Far across it, the lift's column, the brightest thing in sight. Behind him, out past the last lamps, the beacon he built up.",
  "He looks it over as he would any lamp. It burns nothing and holds no light of its own. It has one shutter, which works like a lamp's. He finds the lever and leaves it open.",
  "this is a beacon, with people where the fire was. Nobody says it. He has stood at the other one. And he now knows the one thing in the house that a lamplighter could put out."),
 ("8","The bell",L+G,
@@ -46,7 +46,7 @@ beats=[
  "nothing new. This is the beat where he carries it."),
 ("11","The waking",L+D,
  "the hall asleep, and two hands at the pegs.",
- "He takes his lantern down, so he has the shard again, and the newest takes their hood. He means to try the lift's foot through the ring. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she pulls the rope of the great bell, which hangs at the head of the hall. It is the same bell for a drill and for the real thing, so the house does its drill. The main unit shuts the lift's foot with Solenne inside the strong room. She opens her light to get out, knowing what it brings.",
+ "He takes his lantern down, so he has the shard again, and the newest takes their hood. He means to try the barred door at the head of the covered way. The child at the head wakes and sees two gaps in the rows. She has been taught that a gap in the rows is a gap in the wall, so she pulls the rope of the great bell, which hangs at the head of the hall. It is the same bell for a drill and for the real thing, so the house does its drill. The great bell carries across the city. At the lift's foot the main unit shuts the foot, with Solenne inside the strong room. She opens her light to get out, knowing what it brings.",
  "the house is shining at full strength, with every shutter open and every street dark, when the offspring arrive. The bell the child rang by mistake is true within minutes."),
 ]
 cards=''.join(f'<div><span class="eyebrow">Beat {n}</span><b>{t}</b><span style="display:flex;gap:6px;flex-wrap:wrap">{w}</span><span>{lab("You see:")}{see}</span><span>{lab("What happens:")}{do}</span><span>{lab("He learns:" if n!="11" else "What it sets up:")}{learn}</span></div>' for n,t,w,see,do,learn in beats)
@@ -73,6 +73,7 @@ sec=f'''<!--HOUSE-->
       <li>The ranked are tricked. They are told their light makes the city's walls hold, and that the brightest earn the lift.</li>
       <li>They are insurance for when an offspring gets into the city. Anyone much brighter is sent up the lift, which is rare.</li>
       <li>The lift is the most notable light in the city. The hall is "the beacon that offspring will flock to first", and that is on purpose: the house is "an insurance policy for the lift". Nobody says so in Arc 1. The three on the roof believe it protects the streets.</li>
+      <li>The house stands in the low city, on the beacon's side (your pick at 7:00 PM on 30 Dec). Rook is sold at the small gate, within sight of the lift's foot, and walked down a covered way to the house. The lift is far across the city, and on the night the two cross the town's streets to reach it.</li>
       <li>The few who know are top ranks who serve in the roof room, calm and convinced.</li>
       <li>The child at the head raises the alarm in the night, believing she is saving the city. She rings it on seeing two gaps in the rows.</li>
       <li>Maren, a keeper, meets him on the stair after the drill and silently lets him pass.</li>
@@ -84,7 +85,7 @@ sec=f'''<!--HOUSE-->
       <li><b>The newest.</b> Kept hooded by family and found anyway. They take the house's side and think their mother was wrong to hide them, which keeps the better way out of Arc 1. Still the one person who wants to be somewhere else.</li>
     </ul></div>
     <div class="box"><h3>Against Ladi's tests for a part</h3><ul>
-      <li><b>The main plot:</b> he finds the lift's foot, learns that no rank or deal will get him to it, and is beside the strong room when the order is stolen.</li>
+      <li><b>The main plot:</b> he is walked past the lift's foot and away from it, and learns that no rank or deal will get him back. His own waking is what rings the bell that shuts Solenne in with the order.</li>
       <li><b>A hook:</b> the bell.</li>
       <li><b>Rook:</b> having no glow has made him worthless since he fell. Here it is why he is handed the glass, why he can walk the ring, and why the ones who know will talk to him. Then he learns something true that he can't fix, and what he does about it costs the streets.</li>
       <li><b>The lowgrounds:</b> how a city lives with offspring, seen from the inside.</li>
