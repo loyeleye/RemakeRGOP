@@ -9,7 +9,7 @@ import { VOICE_LINES } from "../src/client/voice-lines.js";
 const seconds = (f: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
 describe("the picture scenes shown as films", () => {
-  for (const id of ["wake", "glow", "after", "sendoff", "offering", "meres", "holds"] as const) {
+  for (const id of ["wake", "glow", "after", "sendoff", "offering", "road", "holds"] as const) {
     it(`${id}: its clip is in the game, as long as the film says, its captions in order and inside it`, () => {
       const F = FILMS[id], file = `public/film/${F.src}.mp4`;
       expect(existsSync(file)).toBe(true);
@@ -38,11 +38,12 @@ describe("the picture scenes shown as films", () => {
     expect(FILMS.after.lines.map((l) => `${l.who}|${l.text}`)).toEqual(said);
   });
 
-  it("the walk goes straight into run 5: the road's pictures are passed over, and still there for when the road isn't walked", () => {
+  it("between the walk and run 5 only the night road's film plays, after a black, and the old pictures never stand in for it", () => {
     const at = (id: string) => PART2.findIndex((p) => p.id === id);
-    expect(PART2.slice(at("4w") + 1, at("5")).map((p) => p.id).filter((id) => !PASSED2.has(id))).toEqual([]);
-    expect(HELD2["1-2d"]!.film).toBeUndefined();
-    expect(HELD2["1-2d"]!.pictures.map((p) => p.slot)).toEqual(["part2-road-s1", "part2-road-s2", "part2-road-s3", "part2-road-s4"]);
+    expect(PART2.slice(at("4w") + 1, at("5")).map((p) => p.id).filter((id) => !PASSED2.has(id))).toEqual(["1-2d"]);
+    expect(HELD2["1-2d"]!.film).toBe("road");
+    expect(HELD2["1-2d"]!.black).toBeGreaterThan(0);
+    expect(HELD2["1-2d"]!.pictures).toEqual([]);
   });
 
   for (const [name, at, id] of [["send-off", "8-9b", "sendoff"], ["Offering", "11", "offering"]] as const) {

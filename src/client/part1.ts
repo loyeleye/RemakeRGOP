@@ -129,6 +129,8 @@ export interface Held {
   mark?: string;
   /** "four3": 4:3 pictures (the default is square); "full": the picture fills the screen. */
   shape?: "four3" | "full";
+  /** Black for so many seconds before its film, for time passing. */
+  black?: number;
   /** Shown as this film (engine/film.ts) in place of the pictures, which play only if it can't. */
   film?: FilmId;
   /**
