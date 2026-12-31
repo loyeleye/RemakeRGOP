@@ -18,6 +18,7 @@ export class HouseFx {
   private door: THREE.InstancedMesh;
   private beams: THREE.Sprite[] = [];
   private seen = "";
+  private lampRings: THREE.Mesh[] = [];
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private v = new THREE.Vector3();
@@ -44,6 +45,16 @@ export class HouseFx {
     this.door.position.y = (WALL_H * 0.92) / 2;
     this.slab.count = this.frame.count = this.door.count = 0;
     this.all.add(this.slab, this.frame, this.door);
+    // The keepers' lamps: a warm ring on the ground where each one's light falls, the ground where he is seen and caught, so
+    // the lamp going by the hall's door reads from inside (the gameplay thread, 31 Dec).
+    for (let i = 0; i < 2; i++) {
+      const r = new THREE.Mesh(geo(new THREE.RingGeometry(HOUSE.lamp - 0.18, HOUSE.lamp + 0.05, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: "#ffc76a", transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+      this.mats.push(r.material as THREE.Material);
+      r.visible = false;
+      r.renderOrder = 4;
+      this.lampRings.push(r);
+      this.all.add(r);
+    }
     for (let i = 0; i < MAX; i++) {
       const s = glow("#fff1c8", 1.6, 0.55);
       s.visible = false;
@@ -88,6 +99,18 @@ export class HouseFx {
 
   step(h: House, time: number) {
     const at = (x: number, y: number) => [x + 0.5 - this.half.w, y + 0.5 - this.half.h] as const;
+    this.lampRings.forEach((r, i) => {
+      const l = h.lamps[i];
+      r.visible = !!l;
+      if (!l) return;
+      const [wx, wz] = at(l.x, l.y);
+      // Eased toward its tile, as the keeper walks between ticks.
+      r.position.x += (wx - r.position.x) * (r.userData.on ? 0.2 : 1);
+      r.position.z += (wz - r.position.z) * (r.userData.on ? 0.2 : 1);
+      r.position.y = 0.2;
+      r.userData.on = true;
+      (r.material as THREE.MeshBasicMaterial).opacity = 0.42 + 0.12 * Math.sin(time * 3);
+    });
     const key = h.shutters.map((s) => (s.open ? 1 : 0)).join("") + "|" + h.doors.map((d) => (d.open ? 1 : 0)).join("");
     if (key !== this.seen) {
       this.seen = key;

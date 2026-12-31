@@ -40,6 +40,7 @@ import { ArrivalRoom } from "../server/arrival.js";
 import { StreetRoom } from "../server/street.js";
 import { CityWalkRoom } from "../server/citywalk.js";
 import { HouseRoom } from "../server/house.js";
+import { HOUSE } from "../engine/house.js";
 import { LOWGROUNDS, jumpList } from "../engine/lowgrounds.js";
 import { TeaserRoom } from "../server/teaser.js";
 import { TEASER, teaserOrder } from "../engine/teaser.js";
@@ -465,7 +466,17 @@ function houseRoom() {
 /** The house's own small panel: the glass's gauge (its two marks, and the call while the lesson climbs), and a debug row (the house is reached only from the debug list). */
 function houseHud(h: NonNullable<RoomView["story"]>["house"] | undefined) {
   let el = document.getElementById("house-hud");
-  if (!h) return void el?.remove();
+  // Caught: a short fade to black over the beat (HOUSE.caught), so the move back to his place happens under it, and up again.
+  let fade = document.getElementById("house-fade");
+  if (!h) return void (el?.remove(), fade?.remove());
+  if (!fade) {
+    fade = document.createElement("div");
+    fade.id = "house-fade";
+    fade.style.cssText = "position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease";
+    document.body.append(fade);
+  }
+  const dark = h.caught ? "1" : "0";
+  if (fade.style.opacity !== dark) (fade.style.transitionDuration = h.caught ? `${HOUSE.caught * 0.8}s` : ".45s"), (fade.style.opacity = dark);
   if (!el) {
     el = document.createElement("div");
     el.id = "house-hud";

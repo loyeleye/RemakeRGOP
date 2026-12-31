@@ -830,6 +830,7 @@ export class HouseRoom {
       ...(this.step === "glass" || this.step === "lesson" ? { gauge: { needle: Math.round(this.needle * 100) / 100, low: H.gauge.low, top: H.gauge.top, ...(this.step === "lesson" ? { call: true as const } : {}) } } : {}),
       shutters: SHUTTERS.map((s, i) => ({ x: s.at[0], y: s.at[1], open: this.open[i]!, axis: s.axis[0] ? ("x" as const) : ("y" as const) })),
       doors: [H.door, H.stair].map(([x, y]) => ({ x, y, open: b.tiles[y * b.width + x] !== Tile.Wall })),
+      lamps: this.keepers.filter((k) => k.lamp && !k.inCellar).map((k) => ({ ...this.player(k.id).pos })),
       stored: this.live().filter((w) => this.stored(w.pos)).length,
       out: this.out.size,
       met: [...this.met],
