@@ -38,7 +38,7 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 
 ### 5. Second fight: the street
 - **You see:** a dark street, and the people he brought out hidden in one dark doorway. Off the lens each of them is faint, seen only from close by.
-- **What happens:** Solenne is there, all but spent, and for the first time he picks her spot. Shadows press in on the doorway. A ranked person pressed by one does what they were taught and shines, and that brings the ward and the main unit's guards with hand lamps. The ones they take ride the lift. The lesson is what gets them taken. Districts he helped in the town take some of the people in beforehand, so there are fewer in the doorway to guard: a roof and a shut door, with nobody hidden and nobody taught. No helped district is needed, since only the beacon is required.
+- **What happens:** Solenne is there, all but spent, and for the first time he picks her spot. Shadows press in on the doorway. A ranked person pressed by one does what they were taught and shines, and that brings the ward and the main unit's guards with hand lamps. The ones they take ride the lift. The lesson is what gets them taken. The two places beside the house, the hunters' yard and the edge watch, take some of the people in beforehand if he helped them [D, agreed with the gameplay thread 7:14 PM; the far districts pay on the Fixer's row], so there are fewer in the doorway to guard: a roof and a shut door, with nobody hidden and nobody taught. No helped district is needed, since only the beacon is required.
 - **After:** "I came back for my light. You were next to it." [Bible] She shuts his lantern with one finger and leaves it on his hip.
 - [L, 30 Dec 5:26 PM, "Sure" to the gameplay thread's rule] one ranked person off the lens is faint and seen only from close by. [G] the fight, the sweep, and shining when pressed (which replaces the hood coming off). [D] the shelter.
 
@@ -52,6 +52,8 @@ A draft for Ladi and for the gameplay thread to check against the three fights. 
 - **You see:** the lift rising, lit, over dark streets with a few small points still burning.
 - **Who is on it [L, 30 Dec 4:35 PM, card: "She goes up the lift, proud"]:** the ones the guards took, and the child from the head of the hall. She rang the bell, held her place and was the brightest in the house, so she has earned the lift, as she was always told she would. She goes up proud.
 - **Then:** he walks the newest, and in my draft the man by the door, to the one door he is sure of, which is the Fixer's row. It is home from Part 2 and needs no quest. A district he helped can stand in for it. Solenne walks through and keeps walking. No lines.
+- **The morning [D]:** if he helped the fallen, they take in the rest of the people he brought out, who have no homes to go back to. Taking people in is who the fallen are.
+- **Fen is not on the night [D guard].** Nobody stands at a door, and no door on the Fixer's row is marked as his. A burning door-light is the sign that people are behind it. He is seen on the row before the gate [L] and in the morning.
 - [Bible] the lift rises with those who did not get out. [L] the child is one of them, and goes up proud. [D] why she thinks she earned it.
 
 ### 8. The name, the courier, the order
