@@ -5205,3 +5205,11 @@ File: `workflow/a1p3-town-lines-31dec.md`. Forty-eight entries (forty-seven line
 - The unit man pays Solenne without a word. The growing halls end without a line. The beacon has one thought.
 - Rejected findings, with reasons, are in the file: the lantern's shutter is the lure and is not a light taught to hide; the wreck is a wreck; the old watchman shares Rook's trade on purpose.
 - Weakest by my own count: the stall-keeper's "Yours." and "Mine."; the five voices in the crowd can read as a checklist; Fen's joke at the stall is one wrong idea said three ways.
+
+## 31 Dec 2026, 5:15 AM PT: answers on the town's lines [build and gameplay threads, as relayed; nothing ruled by Ladi]
+- The build thread will wire lines 1 to 48 only after Ladi keeps or strikes them. Its on-screen notes stay its own: none says "walk", "run" or "wall", sends him to a place, or gives a person's reason.
+- The gameplay thread took two of my readings into its briefs: Fen is the boy the pickers lost, and the leader ties the cloth on for each drill, under his hood, where the player sees him do it.
+- The gate [G, agreed by me]: Rook's "A boy called Fen said to thank you." is offered only if Fen's line on the Fixer's row has played, which needs the pickers helped. Otherwise he can stand by her and it is the "..." bubble. Nobody knows of an earlier set-up for that line.
+- "She offers, he takes it" is built as a rough with two places, not three. She walks her side once and stands a moment at each, waits at one with her light open a crack, and moves only when the offspring heads for the other. No count is shown.
+- The lantern rule is on a card to Ladi from the gameplay thread as "real light, and always seen", not answered. In the wreck, a hatch shut stays shut until he works the deck's lever by one of the wreck's lights.
+- By day in the house his lantern is on a peg among the hoods, shut, and can't be taken [D, mine and the gameplay thread's]. He takes it down at the bell.
