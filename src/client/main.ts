@@ -89,7 +89,7 @@ import { RUN2, run2Lights } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { p2AirOf, p2Bed, p2CurfewBell, p2RoadWarn, p2Rush } from "./part2-beds.js";
 import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, p2YardFire, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { PART2_MUSIC, campMusic, heldLow, run2Music, sceneDuck, sceneLevel, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
+import { PART2_MUSIC, campMusic, heldLow, run2Music, sceneDuck, sceneLevel, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, hasOwnTune, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -113,7 +113,7 @@ import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { dreamEdge } from "./dream-edge.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, finishPlace, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
-import { HELD2, PASTS, PART2, PASSED2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { HELD2, PASTS, PART2, PASSED2, finishPlace2, loadPlace2, piece2Index, piece2OfRun, savePlace2, unsaidName } from "./part2.js";
 import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, eyesDrawn, run2SceneEye } from "./run2-scene.js";
@@ -1703,7 +1703,7 @@ function sayLine(l: StoryLine, released = false) {
   // The one still that fills the screen and stops play: up until the room goes on (rescueSound takes it down). A tap goes on.
   if (l.still?.full) {
     // Run 9's pause is three pictures, with a burst of static (the same one that cuts Kes off in play) between the second and third.
-    stills.full(l.still.id, l.who, l.text, () => link?.send({ t: "on" }), l.still.id === RESCUE.hold.id ? { frames: RESCUE.hold.frames, static: RESCUE.hold.static, onStatic: () => sound.staticBurst(RESCUE.hold.static.ms / 1000) } : undefined);
+    stills.full(l.still.id, l.who && nameNow(l.who), l.text, () => link?.send({ t: "on" }), l.still.id === RESCUE.hold.id ? { frames: RESCUE.hold.frames, static: RESCUE.hold.static, onStatic: () => sound.staticBurst(RESCUE.hold.static.ms / 1000) } : undefined);
     sound.paper();
     if (l.text && l.who && !l.quiet && !(l.thought && !THOUGHTS.aloud)) sound.speak(l.who, l.text);
     return;
@@ -3162,6 +3162,8 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.city) run1Sfx(st.run1, false), cityBell(st.city, s.tick, (level) => p2CurfewBell(level / 0.6));
   // Run 1: no music, no bell; only the wreck and what moves on it.
   else if (st.run1) run1Sfx(st.run1, air.creak, !!st.roadwalk?.rescue?.film), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
+  // The rest is the Kindling's music (Part 1's), but not over a walk with a tune of its own (runTuneTick): both played at once (Ladi, 31 Dec).
+  else if (hasOwnTune(st)) void 0;
   else if (room!.phase === "playing" && musicFor !== st.movement) {
     musicFor = st.movement;
     sound.playMusic(st.movement); // starts on a tick, so the beat lines up with the 600 ms steps
@@ -7809,7 +7811,7 @@ function draw(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, town: room?.story?.town, edge: room?.story?.edge, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid() || !!room?.story?.roadwalk, /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, town: room?.story?.town, edge: room?.story?.edge, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
@@ -8106,12 +8108,7 @@ const namesUnsaid = () => chainPart === 2 && chainAt >= 0 && chainAt < PART2.fin
 function nameNow(who: string) {
   const st = room?.story;
   if (who === "The Fixer" && fixerUnsaid()) return "???";
-  // Runs 5 and 6: the names are said in camp 2 (CAMPS), his first.
-  if (st?.wayside && who === "Fen") return st.wayside.camp?.fen ? "Fen" : "The boy";
-  if (st?.wayside && who === "Solenne") return st.wayside.camp?.her ? "Solenne" : "???";
-  if ((st?.fight || st?.daywalk || namesUnsaid()) && who === "Solenne") return "???";
-  if ((st?.daywalk || namesUnsaid()) && who === "Fen") return "The boy";
-  return shownName(who);
+  return unsaidName(who, st, namesUnsaid()) ?? shownName(who);
 }
 stillNames.of = nameNow;
 function castOf(): Map<number, string> | undefined {

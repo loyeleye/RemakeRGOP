@@ -389,6 +389,9 @@ export const RUN_TUNES = { border: "p2-border.mp3", run5: "p2-run5.mp3", run6: "
 export type RunTune = keyof typeof RUN_TUNES;
 export const RUN_MUSIC = { gain: { border: 0.5, run5: 0.5, run6: 0.5, run7: 0.5, run8: 0.5, run9: 0.5, dwRoad: 0.45, dwHamlet: 0.45, dwDusk: 0.45, arrival: 0.45 } as Record<RunTune, number>, in: 1.5, follow: 0.5, bellDuck: 0.35, borderFrom: 0.5, borderStages: 3 };
 
+/** A walk whose tune is one of RUN_TUNES (the day walk, the arrival at the city): the story's default music (the Kindling) stays out of it. */
+export const hasOwnTune = (st: Pick<StoryView, "daywalk" | "arrival">) => !!(st.daywalk || st.arrival);
+
 let runTune: { key: RunTune; g: GainNode; src: AudioBufferSourceNode | null; c: AudioContext } | null = null;
 const runMissing = new Set<string>();
 
