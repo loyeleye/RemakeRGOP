@@ -2171,6 +2171,8 @@ let waysideLeap = -1;
 let waysideEating = false;
 /** The open walk's full meter (R.herd): the nearest one or two eating are heard; the shard drunk is run 4's catch, a flash and a jolt, and the hint. */
 let roadSapped = -1, roadEating = 0;
+/** The open walk: the strongest eye on him last frame ("turn", "gaze" or none), for its sound once. */
+let roadStare = "";
 let roadColdHint = -1;
 /** The easter egg's round at the old brazier, on the top line while it runs: the lights banked, the hard bot's score to beat, the clock. */
 function eggRound(story: NonNullable<RoomView["story"]>): string | null {
@@ -2194,6 +2196,10 @@ function roadHerd(w: NonNullable<NonNullable<RoomView["story"]>["roadwalk"]>, du
       showHint("sapped", ROADWALK.sap.hint, $("shard"), true);
     }
   }
+  // An offspring's eye on him: the turn, then the gaze (run 4's sounds), the warning before it can take the shard's light.
+  const looks = [...(dusk?.it ? [dusk.it] : []), ...(dusk?.herd ?? []), ...(w.egg?.fight?.bodies ?? [])];
+  const stare = looks.some((b) => b.gaze) ? "gaze" : looks.some((b) => b.eye !== undefined) ? "turn" : "";
+  if (stare !== roadStare) (roadStare = stare), stare && playFightSound(stare === "gaze" ? "gaze" : "eye-turn");
   const mine = snap?.players.find((p) => p.id === me);
   const near = (dusk?.herd ?? []).filter((h) => h.eating && (!mine || Math.hypot(h.x - mine.x, h.y - mine.y) <= 16)).length;
   if (near > roadEating) fightSounds(["eat"]);

@@ -336,6 +336,39 @@ export class WaysideFx {
     lm.emissiveIntensity = W.shimmer * k;
   }
 
+  /** The open walk's eyes: one cone for each offspring looking at him, reused frame to frame. */
+  private eyes: THREE.Mesh[] = [];
+
+  /**
+   * The open walk's offspring (the yard's, the full meter's, the egg's two): its eye on him, drawn where the take can land (its
+   * cone, `r` past its edge), as run 6's. Pale and firming up while it turns (`eye` 0 to 1), then warm and pulsing while its
+   * gaze holds (`gaze`). Ladi, 31 Dec: never the shard taken without a warning the player can see.
+   */
+  stepEyes(list: readonly { x: number; y: number; face: number; size: number; eye?: number; gaze?: true }[], o: { cone: number; r: number; half: { w: number; h: number }; t: number }) {
+    const look = list.filter((b) => b.eye !== undefined);
+    look.forEach((b, i) => {
+      const rad = b.size / 2 + o.r, key = `${o.cone}|${rad}`;
+      let m = this.eyes[i];
+      if (!m || m.userData.key !== key) {
+        if (m) this.all.remove(m), m.geometry.dispose();
+        const a = (o.cone * Math.PI) / 180, g = new THREE.CircleGeometry(rad, 32, -a, 2 * a);
+        g.rotateX(-Math.PI / 2);
+        m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#f3efe0", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+        m.renderOrder = 3;
+        m.userData.key = key;
+        this.all.add(m);
+        this.eyes[i] = m;
+      }
+      const mat = m.material as THREE.MeshBasicMaterial;
+      m.visible = true;
+      m.position.set(b.x + 0.5 - o.half.w, 0.2, b.y + 0.5 - o.half.h);
+      m.rotation.y = -b.face;
+      mat.color.set(b.gaze ? "#ffd27a" : "#f3efe0");
+      mat.opacity = b.gaze ? 0.3 + 0.1 * Math.sin(o.t * Math.PI * 2) : 0.08 + 0.18 * (b.eye ?? 0);
+    });
+    for (let i = look.length; i < this.eyes.length; i++) this.eyes[i]!.visible = false;
+  }
+
   /** The open walk's full meter: its offspring's bodies, all made at the start (`herdOf`) and reused, so none is built mid-walk. */
   private herd: Body[] = [];
   private herdLast = 0;

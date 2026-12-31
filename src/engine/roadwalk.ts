@@ -31,8 +31,12 @@ export const ROADWALK = {
    * Solenne and the boy. They walk dark (gloved, no lantern), at `pace` tiles a tick, the boy `fenBack` tiles behind her.
    * At each site she stops for the boy for between `patience[0]` and `patience[1]` ticks (20 to 40 s), her back to them, and
    * then walks on, whether or not Rook is with them: the hidden timer. If he is off the road when she moves, her "..." once.
+   * The walk opens with the two already at their first wait, the old camp, out of the yard offspring's sight, and they walk on
+   * after `first` s (Ladi, 31 Dec: "Spawn them at their starting spot at the start of the walk", they were seen walking out of the
+   * gate in front of it; then "Let them wait there longer. They start walking earlier if Rook arrives there earlier. They can wait
+   * there for 30 seconds."). Once he is within `joined` tiles of her there, they walk on after `go` s.
    */
-  her: { pace: 0.55, fenBack: 1.6, patience: [33, 67] as const, offRoad: 2.5 },
+  her: { pace: 0.55, fenBack: 1.6, patience: [33, 67] as const, offRoad: 2.5, first: 30, joined: 6, go: 1.5 },
   /** Run 1's nightshades and his three warmth marks (the border run's numbers). */
   shades: { count: 6, near: 7, far: 13, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, back: 4 },
   warmth: 3,
@@ -67,9 +71,11 @@ export const ROADWALK = {
   /**
    * The offspring in the yard (run 6's size and speeds). Shut, it cannot see him: it goes for the nearest woken light in the yard,
    * and crouches over it; with none, the fire's rim. Open within `see` tiles, it turns on him; within its edge and `reach`, it has him.
-   * He can't walk through its body.
+   * He can't walk through its body. Its eye (`eye`, run 4's numbers, Ladi 31 Dec: "should never allowed to instantly consume
+   * your shard without warning"): near him it stands and turns (`ticks`), then holds its gaze (`hold`); only the held gaze,
+   * him in its cone, takes the shard's light. The full meter's offspring look the same way. `reach` is left for the old catch.
    */
-  it: { size: 5, slow: 0.55, fast: 0.9, see: 12, reach: 0.8, body: 2.2, turn: 0.6 },
+  it: { size: 5, slow: 0.55, fast: 0.9, see: 12, reach: 0.8, body: 2.2, turn: 0.6, eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 } },
   /**
    * The shard's price on the road (Ladi, 28 Dec 3:43 PM): an attention meter, on screen, fills while it is open (`fill` s from
    * empty to full) and drains while it is shut (`drain` s). Past `warn` of the way (about 5 s open) she warns him, once a walk;
