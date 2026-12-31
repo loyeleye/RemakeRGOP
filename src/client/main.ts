@@ -606,11 +606,11 @@ function streetNightHud(c: NonNullable<RoomView["story"]>["streetNight"] | undef
   if (!el) {
     el = document.createElement("div");
     el.id = "sn-hud";
-    el.style.cssText = "position:fixed;left:16px;bottom:110px;z-index:30;display:flex;flex-direction:column;gap:6px;font:13px system-ui,sans-serif;color:#f3ead8;pointer-events:none";
+    // On the right: her spot is at the street's west end, under where the left side would cover it.
+    el.style.cssText = "position:fixed;right:16px;bottom:110px;z-index:30;display:flex;flex-direction:column;gap:6px;font:13px system-ui,sans-serif;color:#f3ead8;pointer-events:none";
     el.innerHTML = `<div style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);display:flex;flex-direction:column;gap:6px">
         <div class="sn-count" style="opacity:.85"></div>
         <div class="sn-line" style="opacity:.85"></div>
-        <button data-d="spot" style="pointer-events:auto;padding:5px 8px;border:0;border-radius:6px;background:#e7b45a;color:#2a1d0b">Her spot: here</button>
       </div>
       <div style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);pointer-events:auto;display:flex;flex-direction:column;gap:6px">
         <div style="opacity:.7">Testing: what the night hands the street (each starts it again)</div>
@@ -628,8 +628,8 @@ function streetNightHud(c: NonNullable<RoomView["story"]>["streetNight"] | undef
   };
   const waiting = c.people.filter((p) => p.state === "in").length, crossing = c.people.filter((p) => p.state === "walk").length;
   set(".sn-count", `In the doorway: ${waiting} · crossing: ${crossing} · across: ${c.kept} · taken: ${c.taken}`);
-  const hold = c.solenne.hold !== undefined ? ` She holds its eye (${Math.round(c.solenne.hold * 100)}% left).` : c.solenne.spot ? " Her spot is picked." : "";
-  const line = c.lost ? STREET_LOSS[c.lost] : c.end ? `${c.end.kept} of ${c.of} across. Solenne (draft): "${c.after?.[0] ?? ""}"` : (c.note ?? "Pick her spot, then bring it to her.") + hold + (c.tries ? ` Tries: ${c.tries + 1}.` : "");
+  const hold = c.solenne.hold !== undefined ? ` She holds its eye (${Math.round(c.solenne.hold * 100)}% left).` : "";
+  const line = c.lost ? STREET_LOSS[c.lost] : c.end ? `${c.end.kept} of ${c.of} across. Solenne (draft): "${c.after?.[0] ?? ""}"` : (c.note ?? "Bring it to her, round the ward.") + hold + (c.tries ? ` Tries: ${c.tries + 1}.` : "");
   set(".sn-line", line.replace(/[<>&]/g, ""));
   const btn = (d: string, label: string, on: boolean) => `<button data-d="${d}" style="padding:3px 7px;border:0;border-radius:6px;background:${on ? "#e7b45a" : "#3a332b"};color:${on ? "#2a1d0b" : "#f3ead8"}">${label}</button>`;
   set(".sn-test", btn("brought:-", "−", false) + `<span style="align-self:center">Brought out: ${c.day.brought}</span>` + btn("brought:+", "+", false) + btn("hunters", "Hunters helped", c.day.hunters) + btn("edge", "Edge watch helped", c.day.edge) + btn("restart", "From the top", false));

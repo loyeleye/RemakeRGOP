@@ -43,15 +43,34 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().people).toHaveLength(4);
   });
 
-  it("her spot is refused in the ward's cone, and picked once", () => {
+  it("her spot is her own: a side street's mouth on the south side, near the west end, 20 or more from the doorway, out of the ward's cone; she walks there and stays", () => {
+    const [sx, sy] = S.solenne.spot;
+    expect(STREET_NIGHT_ROWS[sy]![sx]).toBe(".");
+    expect(STREET_NIGHT_ROWS[sy + 1]![sx]).toBe(".");
+    expect(sy).toBeGreaterThanOrEqual(S.h - 3);
+    expect(Math.hypot(sx - (S.doorway.x + (S.doorway.w - 1) / 2), sy - (S.h - 2.5))).toBeGreaterThanOrEqual(20);
+    expect(inWard({ x: sx, y: sy })).toBe(false);
+    const r = room();
+    r.bot = () => ({ to: { x: 44, y: 10 }, lantern: false });
+    for (let i = 0; i < 60; i++) r.onTick();
+    expect(r.botView().solenne).toMatchObject({ x: sx, y: sy, spot: { x: sx, y: sy } });
+  });
+
+  it("the ward's cone lies across the straight way from the doorway to her, and his open lantern in it flares it and costs a person", () => {
+    const [sx, sy] = S.solenne.spot, d = { x: S.doorway.x + 1.5, y: S.h - 4 };
+    let crossed = false;
+    for (let k = 0; k <= 40; k++) if (inWard({ x: d.x + ((sx - d.x) * k) / 40, y: d.y + ((sy - 1 - d.y) * k) / 40 })) crossed = true;
+    expect(crossed).toBe(true);
+    // The way round, by the north between its post and the house, is out of it.
+    for (let x = 1; x < S.w - 1; x++) expect(inWard({ x, y: S.house.y1 + 2 }), `${x}`).toBe(false);
     const r = room();
     const q = r as unknown as { game: { players: { pos: { x: number; y: number }; prev: { x: number; y: number } }[] } };
-    q.game.players[0]!.pos = q.game.players[0]!.prev = { x: S.ward.at[0] + 2, y: S.ward.at[1] + 8 };
-    r.pickSpot();
-    expect(r.botView().solenne.spot).toBeNull();
-    q.game.players[0]!.pos = q.game.players[0]!.prev = { x: 10, y: 5 };
-    r.pickSpot();
-    expect(r.botView().solenne.spot).toEqual({ x: 10, y: 5 });
+    q.game.players[0]!.pos = q.game.players[0]!.prev = { x: S.ward.at[0], y: S.ward.at[1] + 6 };
+    r.bot = () => ({ lantern: true });
+    r.onTick();
+    expect(r.times.flare).toBeDefined();
+    expect(r.storyView().streetNight!.ward.flare).toBe(true);
+    expect(r.botView().people.filter((p) => p.state === "shine")).toHaveLength(1);
   });
 
   it("left alone the nightshades press them, they shine and are taken, and more than three taken starts it again", () => {
@@ -71,18 +90,20 @@ describe("the street outside the house at night (rough)", () => {
     expect(r.botView().losses).toEqual([]);
   });
 
-  it("the stand-in wins with 8 and with 4 in the doorway: her spot, a lure to her, and her hold (brief, proof 6)", () => {
+  it("the stand-in wins with 8 and with 4 in the doorway, with and without a parked light: round the ward to her, and her hold (brief, proof 6)", () => {
     for (const brought of [8, 4])
       for (const park of [false, true]) {
         const r = room();
         r.setDay({ brought });
-        r.bot = streetStandIn({ spot: { x: 10, y: 5 }, park, relure: false });
+        r.bot = streetStandIn({ park, relure: true });
         const v = play(r);
         expect(v.end, `${brought} ${park}`).toBe(true);
+        expect(v.losses, `${brought} ${park}`).toEqual([]);
         expect(r.storyView().streetNight!.kept).toBeGreaterThan(0);
-        // Her hold begins, and (22 s, the gameplay thread's of 31 Dec) everyone not taken is across before it ends.
         expect(r.times.hold).toBeGreaterThan(0);
-        expect(r.times.end!).toBeLessThanOrEqual(r.times.hold! + T(S.solenne.hold) + 1);
+        expect(r.times.flare).toBeUndefined();
+        // The way round costs time at the doorway: without the parked light the nightshades take some while he is away.
+        if (!park) expect(r.storyView().streetNight!.taken).toBeGreaterThan(0);
       }
   });
 
@@ -93,7 +114,7 @@ describe("the street outside the house at night (rough)", () => {
     r.onTick();
     expect(r.times.shade).toBe(T(S.shades.first));
     const q = room();
-    q.bot = streetStandIn({ spot: { x: 10, y: 5 }, park: true, relure: false });
+    q.bot = streetStandIn({ park: true, relure: true });
     expect(q.storyView().streetNight!.notice).toBeUndefined();
     for (let i = 0; i < 60 && !q.storyView().streetNight!.notice; i++) q.onTick();
     expect(q.storyView().streetNight!.notice?.r).toBe(S.offspring.see * 2 + S.offspring.size / 2);

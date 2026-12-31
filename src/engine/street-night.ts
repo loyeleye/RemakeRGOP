@@ -19,15 +19,21 @@ export const STREET_NIGHT = {
   doorway: { x: 30, y: 21, w: 4 },
   /** The street's west end: a person past this x has crossed. */
   west: 2,
-  /** The ward on its post, and its reach on the ground: a cone `reach` tiles long, `half` degrees each side of `dir` (degrees, 0 east, 90 south). */
-  ward: { at: [20, 4] as XY, dir: 70, half: 28, reach: 14 },
+  /**
+   * The ward on its post, and its reach on the ground: a cone `reach` tiles long, `half` degrees each side of `dir` (degrees, 0
+   * east, 90 south). It stands so its cone lies across the straight way from the doorway to her spot, down to the fronts [D, 31 Dec],
+   * so he brings the offspring round it by the north, between the post and the house. His open lantern in the cone flares it, and
+   * a flare sends the guards to take one person still in the doorway, once each `flareGap` s [B: the brief leaves what a flare
+   * costs open].
+   */
+  ward: { at: [20, 7] as XY, dir: 90, half: 25, reach: 14, flareGap: 5 },
   /**
    * The offspring [D]: it walks the street between `range` x, from one point to the next. Within `see` of the doorway it sees
    * the people there [L: one off the lens is faint, seen only from close by], and turns and holds its gaze `turn` ticks before it
    * goes for them. His open lantern within `lure` turns it on him, with the road's eye. Shut while it hunts, it stands `lose` ticks.
    */
   offspring: {
-    start: [16, 12] as XY,
+    start: [45, 7] as XY,
     size: 5,
     pace: 0.3,
     hunt: 0.55,
@@ -40,14 +46,20 @@ export const STREET_NIGHT = {
     eye: { ticks: 3, cone: 35, aim: 15, range: 1.5, slack: 4.5, track: 8, hold: 5 },
   },
   /**
-   * Solenne [S: all but spent]: she comes in from the lift's side (the west end) `after` s in, at `walk` tiles a tick, to the spot
-   * he picks (one pick, before a hold). With it within `reach` of her she holds its eye `hold` s [D; 15 s was short of the walk,
-   * the gameplay thread moved it to 22 on 31 Dec]. Her hold is light in use, so
-   * the spot can't be in the ward's cone.
+   * Solenne [S: all but spent]. She picks her own spot [L, 31 Dec: "She picks her own spot"]: the mouth of a side street on the
+   * south side near the west end, `spot`, at least 20 tiles from his doorway and out of the ward's cone [D]. She comes in from the
+   * lift's side (the west end) as the fight opens, at `walk` tiles a tick, and stands there; nothing he does moves her [L]. Each
+   * time it comes within `reach` of her (its edge) she holds its eye `hold` s [D, 22 s from 31 Dec], turned to face her, and then
+   * turns her light down at once. Another hold needs it to have gone `rearm` tiles farther off first.
    */
-  solenne: { from: [0, 12] as XY, after: 3, walk: 0.8, reach: 4, hold: 22 },
-  /** His people leave the doorway one every `gap` ticks once her hold begins, and walk west at `walk` tiles a tick. */
-  people: { gap: 1, walk: 1, most: 8 },
+  solenne: { from: [0, 12] as XY, after: 0, walk: 0.8, spot: [9, 21] as XY, reach: 5, hold: 22, rearm: 2 },
+  /** The side street's mouth on the south side, where she stands (open in the fronts, x0..x1). */
+  sideStreet: { x0: 8, x1: 10 },
+  /**
+   * His people leave the doorway one every `gap` ticks while she holds it, and walk west at `walk` tiles a tick along the north
+   * side, behind it [D, 31 Dec]: up out of the doorway to the row `y`, then west.
+   */
+  people: { gap: 1, walk: 1, most: 8, y: 5 },
   /** The places beside the house that take people in before it starts [S], and how many each takes [D]. */
   takeIn: { hunters: 2, edge: 2 },
   /**
@@ -64,14 +76,17 @@ export const STREET_NIGHT = {
   /** Lost: this long black, then again from the start. The end: this beat. */
   lost: 2,
   endBeat: 2,
-  /** After [Bible line; the story thread's draft of 2 Dec, not judged]: shown marked as a draft. */
+  /**
+   * After [Bible line; Ladi's card of 31 Dec, "Shuts his lantern, one finger"]: shown marked as a draft. His lantern is shut when
+   * this ends, so the crossing's first opening is the player's own.
+   */
   after: ["I came back for my light. You were next to it.", "She shuts his lantern with one finger and leaves it on his hip."],
 };
 
 const S = STREET_NIGHT;
 
 /** The gutters' sleeping lights, along both edges of the street. */
-export const STREET_LIGHTS: XY[] = [[6, 5], [14, 19], [22, 6], [27, 19], [34, 5], [42, 19], [45, 6], [10, 19]];
+export const STREET_LIGHTS: XY[] = [[6, 5], [14, 19], [22, 5], [27, 19], [34, 5], [42, 19], [45, 6], [10, 19]];
 
 export function streetNightRows(): string[] {
   const g: string[][] = Array.from({ length: S.h }, () => Array.from({ length: S.w }, () => "."));
@@ -83,6 +98,8 @@ export function streetNightRows(): string[] {
   // The fronts on the south side, and the dark doorway in them (its recess open).
   for (let x = 0; x < S.w; x++) put(x, S.h - 3, "#");
   for (let x = S.doorway.x; x < S.doorway.x + S.doorway.w; x++) put(x, S.h - 3, "."), put(x, S.h - 2, ".");
+  // The side street's mouth, where Solenne stands.
+  for (let x = S.sideStreet.x0; x <= S.sideStreet.x1; x++) put(x, S.h - 3, "."), put(x, S.h - 2, ".");
   // The ward's post.
   put(S.ward.at[0], S.ward.at[1], "#");
   // The east end closed by the house's corner.
