@@ -4912,6 +4912,8 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (k === "i" && itemsUp() && !e.repeat) return void (openInventory(carriedNow), e.preventDefault());
+  // The open walk's shard: Space or H, as its button says (Ladi, 31 Dec: it did nothing there).
+  if ((k === " " || k === "h") && room.story?.roadwalk && !e.repeat) return void (shardToggle(), e.preventDefault());
   if (k === "`" && (toolsOn() || !room.story)) return void (toggleDebug(), e.preventDefault());
   if (pickOpen()) {
     // Inside the arch the keys are the picker's: 1 to 4 or the arrows take a mask in hand, Enter wears it, Escape steps out.
