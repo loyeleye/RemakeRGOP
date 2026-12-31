@@ -6434,7 +6434,7 @@ export class World {
     this.seeBox.computeLineDistances();
     this.seeBox.visible = true;
     while (this.asleepGlows.length < s.asleep.length) {
-      const g = glowSprite("#ffe6b0", 0.9, 0.5);
+      const g = glowSprite("#ffe6b0", 1.6, 0.8);
       this.scene.add(g);
       this.asleepGlows.push(g);
     }
@@ -6443,7 +6443,7 @@ export class World {
       g.visible = !!p;
       if (!p) return;
       g.position.set(this.worldX(b, p.x), this.groundY(b, p.x, p.y) + 0.35, this.worldZ(b, p.y));
-      (g.material as THREE.SpriteMaterial).opacity = 0.35 + 0.15 * Math.sin(time * 1.3 + i);
+      (g.material as THREE.SpriteMaterial).opacity = 0.65 + 0.2 * Math.sin(time * 1.3 + i);
     });
   }
 
