@@ -857,9 +857,14 @@ export class BeaconRoom {
     } else this.darkNow = 0;
     if (this.seen.step(g.tick, this.shard, inGathering(me))) this.mark("seen-full");
     if (!this.seen.comes(g.tick)) return;
-    // Sapped and in the gathering, where the cold can't reach him: his light comes back as he steps onto its ground, and they are
-    // gone (else nothing there could end it). [D, mine]
-    if (inGathering(me)) return void (this.herd.sapped >= 0 && (this.herdGone(), this.mark("gathering-back")));
+    // Sapped and in the gathering, where the cold can't reach him: his light comes back at the gathering's fire, where it can be
+    // seen to (the gameplay thread, 31 Dec: the hint's "another light source" coming true), and they are gone. Off the road
+    // they don't follow him.
+    if (inGathering(me)) {
+      if (this.herd.sapped < 0) return;
+      if (this.inGlow(me)) return void (this.herdGone(), this.mark("gathering-back"));
+      return void this.herd.step(g.tick);
+    }
     this.mark("comer");
     if (this.herd.step(g.tick)) {
       this.sapped++;

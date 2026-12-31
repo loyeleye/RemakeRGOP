@@ -127,6 +127,22 @@ describe("the beacon (rough)", () => {
     expect(r.botView().shard).toBe(true);
   });
 
+  it("drunk on the road and into the gathering, where the cold can't reach him: his light comes back at its fire, not on its edge", () => {
+    const r = room(), q = r as unknown as { put(p: readonly [number, number]): void; glow: number };
+    r.bot = () => ({ shard: true });
+    for (let t = 0; t < 400 && !r.sapped; t++) r.onTick();
+    expect(r.sapped).toBe(1);
+    r.bot = () => null;
+    q.put([B.road.x1 + 2, B.post[1]]);
+    for (let t = 0; t < 3; t++) r.onTick();
+    expect(r.botView().sapped).toBe(true);
+    q.put([Math.round(B.post[0] - q.glow + 1), B.post[1]]);
+    r.onTick();
+    expect(r.botView().sapped).toBe(false);
+    expect(r.botView().seen).toBe(0);
+    console.log(`[beacon] drunk: back at the fire, ${(B.post[0] - q.glow - B.road.x1).toFixed(0)} tiles in from the gathering's edge at its starting glow`);
+  });
+
   it("light snuffs the road's nightshades: none steps onto lit ground, and one on him is gone the moment he steps onto a woken light's ground", () => {
     const r = room(), q = r as unknown as { put(p: readonly [number, number]): void; shades: { x: number; y: number; on: boolean; gone: number }[] };
     // Wake the second road light where it lies.
