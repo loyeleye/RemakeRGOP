@@ -36,7 +36,7 @@ import { RUN2, RUN2_ROWS } from "./run2.js";
 import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
 import { BORDER, BORDER_ROWS } from "./border.js";
-import { ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
+import { MILESTONE_TILES, ROADWALK, ROADWALK_ROWS } from "./roadwalk.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
@@ -3279,7 +3279,16 @@ function dayStretch(n: Stretch): Shrine {
 /** The open walk from the yard to run 5 (Part 2): a plain board, a rough first version (roadwalk.ts). The yard's fire is the board's middle. */
 function roadWalk(): Shrine {
   const def: ShrineDef = { id: ROADWALK.shrine, name: ROADWALK.title, blurb: "The ruined yard at night, and a causeway of wreckage north to a cold fire.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: ROADWALK_ROWS };
-  return finish({ ...def, story: true }, ROADWALK_ROWS, 2, null);
+  const sh = finish({ ...def, story: true }, ROADWALK_ROWS, 2, null), b = sh.board, at = ([x, y]: readonly [number, number]) => y * b.width + x;
+  // The milestone wreck's hulk (MILESTONE): its upper level, the ladder and back stair, the drop, and the hatch on the back walk (raised moss).
+  const M = MILESTONE_TILES;
+  for (const p of M.high) b.tiles[at(p)] = Tile.High;
+  for (const p of M.stair) b.tiles[at(p)] = Tile.Stair;
+  for (const p of M.drop) b.tiles[at(p)] = Tile.Rift;
+  for (const p of M.hatch) b.tiles[at(p)] = Tile.Moss;
+  b.raised = new Set(M.hatch.map(at));
+  b.version++;
+  return sh;
 }
 
 /** The first wayside fire (Part 2, run 5): a dead brazier at an old waystation by the road, the maps thread's draft. */
