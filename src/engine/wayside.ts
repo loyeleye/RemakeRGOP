@@ -235,10 +235,13 @@ export const RUN6 = {
    * leap), away `away` ticks (run 4's 12). Each light it eats puts one back, never past `carry`; empty, it bolts. Its pace is
    * Ladi's step and limit: `start`, `step` more a light eaten, never past `cap` of his (1 tile a tick). Once it is in, no
    * light comes back (the supply closes): idle, it eats the fire down, then goes for the light by the hide.
+   * Its back opens only while it drinks at the fire (the gameplay thread's change, 31 Dec 9:52 AM, a draft: never banking won
+   * as often as banking). `loose`: lights a loose meal's opening allows (0, none; the story thread's middle way is 1). `draw`:
+   * how much nearer a big fire seems to it than it is (offspring.draw, 6).
    * `turn`: its turn (degrees a tick) with the wound open, as it turns on him. At its usual 45 (offspring.turn) its eye caught
    * every stand-in before a second pull (31 Dec), so 20 here, my stand-in for the gameplay thread's call.
    */
-  pull: { on: 0, carry: 5, behind: 90, reach: 8.5, pull: 2, tears: 3, away: 12, fling: 6, flingSpread: 2, start: 0.9, step: 0.05, cap: 0.95, turn: 20 },
+  pull: { on: 0, carry: 5, behind: 90, reach: 8.5, pull: 2, tears: 3, away: 12, fling: 6, flingSpread: 2, start: 0.9, step: 0.05, cap: 0.95, turn: 20, loose: 0, draw: 6 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
@@ -438,4 +441,10 @@ export const CAMPS = {
     { look: [{ who: "fen", at: "her" }], wait: 1.8 },
     { name: "her", say: { who: "Fen", text: "That's Solenne. She won't tell you. She didn't tell me, I heard it and asked her was that her, and she didn't say no.", draft: true }, look: [{ who: "fen", at: "rook" }], wait: 2 },
   ] as CampStep[],
+};
+
+/** The rework's placeholder hints (RUN6.pull): the story thread's drafts for Ladi, 31 Dec, each once a round. */
+export const RUN6_PULL_HINTS = {
+  drink: "Its back is open while it drinks. From behind it, uncover the shard and pull the lights from its back.",
+  torn: "Get the torn lights into the fire before it eats them back.",
 };

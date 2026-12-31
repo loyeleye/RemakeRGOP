@@ -76,15 +76,20 @@ function play(kind: Kind, seed: number) {
   const c = r.connect(() => {});
   c.message(JSON.stringify({ t: "hello" }));
   r.bot = pullStandIn(kind);
-  let inAt = -1, caughtPulling = false;
+  let inAt = -1, caughtPulling = false, phase: string | null = null;
   for (let i = 0; i < 3000 && !r.state.end && !r.state.why; i++) {
     if (r.state.panels) c.message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
     r.onTick();
     if (inAt < 0 && r.state.v5.inAt >= 0) inAt = r.state.v5.inAt;
     if (r.state.v5.eye >= 0 && r.state.v5.wound) caughtPulling = true;
+    // Where he was when its eye took him: pulling (the wound open), carrying (the shard open, a light on his staff), or elsewhere.
+    if (phase === null && r.state.v5.eye >= 0) {
+      const me = r.state.game.players.find((p) => p.id === ROOK)!;
+      phase = r.state.v5.wound ? "pulling" : me.action.kind === "staff" ? "carrying" : r.state.shard ? "shard open" : "elsewhere";
+    }
   }
   const v5 = r.state.v5;
-  return { won: !!r.state.end && !r.state.why, why: r.state.why, end: !!r.state.end || !!r.state.why, ticks: r.state.game.tick - inAt, strikes: v5.strikes, carry: v5.carry, fire: r.state.game.scores[0]!, caughtPulling, eye: v5.eye >= 0 };
+  return { won: !!r.state.end && !r.state.why, why: r.state.why, end: !!r.state.end || !!r.state.why, ticks: r.state.game.tick - inAt, strikes: v5.strikes, carry: v5.carry, fire: r.state.game.scores[0]!, caughtPulling, eye: v5.eye >= 0, phase, it: r.state.it ? { after: r.state.it.after, eat: r.state.it.eat } : null, loose: r.botView().wisps.filter((w) => !w.asleep).length, seed };
 }
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -95,6 +100,8 @@ describe("run 6, the rework behind ?r6=pull", () => {
   beforeAll(() => {
     RUN6.pull.on = 1;
     if (process.env.R6TURN) RUN6.pull.turn = Number(process.env.R6TURN);
+    if (process.env.R6LOOSE) RUN6.pull.loose = Number(process.env.R6LOOSE);
+    if (process.env.R6DRAW) RUN6.pull.draw = Number(process.env.R6DRAW);
     (CAMPS as { on: number }).on = 0;
   });
   afterAll(() => {
@@ -113,13 +120,15 @@ describe("run 6, the rework behind ?r6=pull", () => {
       const t = (xs: typeof rs) => (xs.length ? xs.map((x) => sec(x.ticks)).sort((a, b) => a - b) : []);
       const med = (a: number[]) => (a.length ? a[a.length >> 1] : NaN);
       lines.push(
-        `${k}: won ${won.length}/20 (median ${med(t(won))} s, ${t(won)[0] ?? "-"} to ${t(won).at(-1) ?? "-"}), lost ${lost.length} ${JSON.stringify(whys)} (median ${med(t(lost))} s), unfinished ${rs.filter((x) => !x.end).length}; strikes ${strikes.length}, torn ${strikes.reduce((a, s) => a + s.torn, 0)}; eye while pulling ${rs.filter((x) => x.caughtPulling).length}`,
+        `${k}: losses by where ${JSON.stringify(lost.reduce<Record<string, number>>((a, x) => ((a[x.phase ?? "no eye"] = (a[x.phase ?? "no eye"] ?? 0) + 1), a), {}))}; unfinished ${JSON.stringify(rs.filter((x) => !x.end).map((x) => ({ seed: x.seed, it: x.it, fire: x.fire, loose: x.loose, carry: x.carry })))}\n${k}: won ${won.length}/20 (median ${med(t(won))} s, ${t(won)[0] ?? "-"} to ${t(won).at(-1) ?? "-"}), lost ${lost.length} ${JSON.stringify(whys)} (median ${med(t(lost))} s), unfinished ${rs.filter((x) => !x.end).length}; strikes ${strikes.length}, torn ${strikes.reduce((a, s) => a + s.torn, 0)}; eye while pulling ${rs.filter((x) => x.caughtPulling).length}`,
       );
     }
     // Lights torn per strike by his distance from its back edge.
     const all = Object.values(out).flat().flatMap((x) => x.strikes);
     const bands = [[0, 2], [2, 4], [4, 6], [6, 8.5]] as const;
     lines.push("torn per strike by distance: " + bands.map(([a, b]) => { const ss = all.filter((s) => s.d >= a && s.d < b); return `${a}-${b}: ${ss.length} strikes, ${ss.length ? (ss.reduce((x, s) => x + s.torn, 0) / ss.length).toFixed(2) : "-"} a strike`; }).join("; "));
+    const offs = [[90, 120], [120, 150], [150, 181]] as const;
+    lines.push("torn per strike by angle round from its face (180 dead behind): " + offs.map(([a, b]) => { const ss = all.filter((s) => s.off >= a && s.off < b); return `${a}-${Math.min(b, 180)}: ${ss.length} strikes, ${ss.length ? (ss.reduce((x, s) => x + s.torn, 0) / ss.length).toFixed(2) : "-"} a strike`; }).join("; "));
     console.log(lines.join("\n"));
     // The circler never strikes, and nothing is torn without a strike.
     expect(out.circle!.every((x) => x.strikes.length === 0)).toBe(true);

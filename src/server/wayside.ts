@@ -30,7 +30,7 @@ import { voiced } from "../engine/voiced.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { HEAVY, stirView, type Stir } from "../engine/heavy.js";
 import { OFFSPRING } from "../engine/offspring.js";
-import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
+import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, RUN6_PULL_HINTS, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
@@ -301,12 +301,16 @@ interface V5 {
   /** `?r6=pull` (RUN6.pull): the lights it carries, run 4's loose wound open, lights torn since it opened, ticks left of a pull, and each strike (his distance from its back edge, and lights torn before the wound shut). */
   carry: number;
   wound: boolean;
+  /** Lights this wound allows before it shuts (RUN6.pull: tears at the fire, loose at a loose meal). */
+  woundMax: number;
   woundTorn: number;
   pulling: number;
-  strikes: { d: number; torn: number }[];
+  strikes: { d: number; off: number; torn: number }[];
+  /** The rework's hints given this round. */
+  hinted: string[];
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null, rest: -1, restLook: false, carry: RUN6.pull.carry, wound: false, woundTorn: 0, pulling: 0, strikes: [] };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null, rest: -1, restLook: false, carry: RUN6.pull.carry, wound: false, woundMax: 0, woundTorn: 0, pulling: 0, strikes: [], hinted: [] };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -1320,7 +1324,9 @@ export class WaysideRoom {
     const banks = g.scores[0]!, big = banks >= O.big;
     if (banks > 0 && (g.tick - this.fed < O.flare || big)) food.push({ key: "brazier", at: c });
     if (!food.length) return { key: "hide", at: this.hideAt() };
-    const gap = (f: (typeof food)[number]) => Math.hypot(f.at.x - it.x, f.at.y - it.y) - (f.key === "brazier" ? O.reachBrazier + (big ? O.draw : 0) : 0);
+    // `?r6=pull`: the big fire's draw is its own dial (RUN6.pull.draw).
+    const draw = RUN6.pull.on ? RUN6.pull.draw : O.draw;
+    const gap = (f: (typeof food)[number]) => Math.hypot(f.at.x - it.x, f.at.y - it.y) - (f.key === "brazier" ? O.reachBrazier + (big ? draw : 0) : 0);
     return food.sort((a, b) => gap(a) - gap(b))[0]!;
   }
 
@@ -1443,6 +1449,7 @@ export class WaysideRoom {
       }
       it.face = Math.atan2(goal.at.y - it.y, goal.at.x - it.x);
       it.eat = g.tick + (goal.key === "brazier" ? O.eatBanked : O.eatLoose);
+      if (RUN6.pull.on && goal.key === "brazier" && !this.shard) this.pullHint("drink");
       return;
     }
     // Faster the more it has eaten (offspring.slow to offspring.speed; Ladi may want it faster after play).
@@ -1574,18 +1581,31 @@ export class WaysideRoom {
   }
 
   /** The strike: the shard opened in its back half, in reach of its back edge, while it eats. Its meal breaks (it turns on him) and run 4's loose wound opens. */
+  /** The story thread's placeholder hints (drafts for Ladi), each once a round. */
+  private pullHint(k: "drink" | "torn") {
+    const v = this.v5;
+    if (v.hinted.includes(k)) return;
+    v.hinted.push(k);
+    this.lines.push({ who: "Hint", text: RUN6_PULL_HINTS[k], player: ROOK_ID, thought: true, quiet: true, draft: true });
+  }
+
   private pullStrike() {
     const it = this.it, v = this.v5, P = RUN6.pull, g = this.game;
     if (!it || it.eat < 0 || v.wound || v.bolt >= 0 || v.eye >= 0 || v.leap || v.gather >= 0) return;
+    // Its back opens only while it drinks at the fire (RUN6.pull.fire).
+    const atFire = it.after === "brazier";
+    if (!atFire && RUN6.pull.loose <= 0) return;
     const f = this.fromBack();
     if (f.off < (P.behind * Math.PI) / 180 || f.d > P.reach) return;
     v.wound = true;
+    // The fire's drink allows `tears`; a loose meal `loose` (the story thread's middle way, a dial).
+    v.woundMax = atFire ? P.tears : P.loose;
     v.woundTorn = 0;
     v.pulling = 0;
     v.look = v.gaze = v.spin = 0;
     v.gather = -1;
     v.forced = false;
-    v.strikes.push({ d: Math.round(f.d * 10) / 10, torn: 0 });
+    v.strikes.push({ d: Math.round(f.d * 10) / 10, off: Math.round((f.off * 180) / Math.PI), torn: 0 });
     // Her light lands on its open back (the story thread's condition): the flash where its back is.
     const back = RUN6.offspring.size * 0.4;
     v.torn = { tick: g.tick, x: it.x - Math.cos(it.face) * back, y: it.y - Math.sin(it.face) * back };
@@ -1607,7 +1627,7 @@ export class WaysideRoom {
     if (this.run !== 6 || !it || v.bolt >= 0 || v.eye >= 0 || v.leap) return 0;
     const f = this.fromBack();
     if (v.wound) return this.shard && f.d <= P.reach ? 2 : 1;
-    return !this.shard && it.eat >= 0 && f.off >= (P.behind * Math.PI) / 180 && f.d <= P.reach ? 1 : 0;
+    return !this.shard && it.eat >= 0 && (P.loose > 0 || it.after === "brazier") && f.off >= (P.behind * Math.PI) / 180 && f.d <= P.reach ? 1 : 0;
   }
 
   /** A pull under way: done, one light torn out of it. */
@@ -1628,6 +1648,10 @@ export class WaysideRoom {
       const a = this.rand() * 2 * Math.PI, d = P.fling + (this.rand() * 2 - 1) * P.flingSpread;
       const q = pt(Math.round(it.x + Math.cos(a) * d), Math.round(it.y + Math.sin(a) * d));
       if (!b.inside(q) || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Water) continue;
+      // Room round it for its body, so it can reach the light to eat it back (a light it can't reach stalls the round: the supply is closed).
+      let room = true;
+      for (let dy = -2; dy <= 2 && room; dy++) for (let dx = -2; dx <= 2 && room; dx++) { const r = pt(q.x + dx, q.y + dy); if (!b.inside(r) || !b.passable(r, Mover.Walker) || b.tile(r) === Tile.Water) room = false; }
+      if (!room) continue;
       if (Math.hypot(q.x - hide.x, q.y - hide.y) <= RUN6.v5.hideNear + 1) continue;
       if (this.live().some((w) => w.pos.x === q.x && w.pos.y === q.y)) continue;
       if (!(q.x === me.x && q.y === me.y) && !b.walkPath(me, q).length) continue;
@@ -1643,10 +1667,11 @@ export class WaysideRoom {
     v.tears = P.carry - v.carry;
     v.woundTorn++;
     v.strikes[v.strikes.length - 1]!.torn++;
+    this.pullHint("torn");
     const back = RUN6.offspring.size * 0.4;
     v.torn = { tick: g.tick, x: it.x - Math.cos(it.face) * back, y: it.y - Math.sin(it.face) * back };
     if (v.carry <= 0) return void ((v.wound = false), (v.pulling = 0), (v.bolt = g.tick), (v.look = v.gaze = 0), (v.gather = -1));
-    if (v.woundTorn >= P.tears) this.shutWound();
+    if (v.woundTorn >= v.woundMax) this.shutWound();
   }
 
   /** The wound shuts (three torn, or he covered): it leaps far, whatever the shard (the strike's far leap). */
