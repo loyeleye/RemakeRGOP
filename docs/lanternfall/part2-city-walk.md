@@ -222,7 +222,7 @@ the second visit only.
 - She is careful with strangers, like her street. With Rook she is grateful and still keeps herself between
   him and the door.
 - Never: a speech; a question about his business; a word about Fen's hood or why he wears it.
-- Mexican, about 38, grey shawl [Cast, lf-fen-mother, not judged by Ladi].
+- Mexican, 34 [L, 31 Dec 3:59 PM: "This works yes", in the reunion film thread, answering that she can be 34; was "about 38" on the casting sheet], grey shawl [Cast, lf-fen-mother, made at about 38, not judged by Ladi]. Her new pictures at 34 are not approved yet.
 
 ## What it must not give away
 The bounty on him; Fen's glow; where Lumi is; why some children are hooded; anything of the Fixer's.
