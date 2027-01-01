@@ -1,7 +1,8 @@
 // Part 3, the town: the streets that join it (engine/town.ts has the plan and every dial). Rook on the lowgrounds city by day at
 // full size, through the moving window the city walk uses (server/citywalk.ts). A threshold on each place's street takes him
-// in: the room asks the page to go (`enter`), and the page comes back to it with `back` when he leaves or the place is done. The
-// cart's stops open as he reaches them on foot and he rides between open ones with a short fade. The Fixer's row shows who he
+// in: the room asks the page to go (`enter`), and the page comes back to it with `back` when he leaves or the place is done.
+// Caravans run a ring through the eight stops, placed from the clock (engine/town.ts: CARAVAN); at a stop with one standing he
+// asks the carter and rides to any stop, seen or not, shown at both ends and faded between. The Fixer's row shows who he
 // has helped. The small gate stays shut while the beacon burns low; with it steady or high, the gate asks once more, Solenne is
 // paid, and he is led down the covered way to the hall's door, after which nothing in the town can be reached again.
 
@@ -12,13 +13,17 @@ import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { storyRoomBase } from "../engine/story-view.js";
 import { PLACES, type PlaceId } from "../engine/crossing.js";
-import { COVERED, TOWN, TOWN_PLACES, gateOpen, newTown, tally, type TownPlace, type TownState, type XY } from "../engine/town.js";
+import { CARAVAN, COVERED, TOWN, TOWN_PLACES, caravanAt, caravanLoop, cartsAt, gateOpen, newTown, nextCaravan, ringPoint, tally, type TownPlace, type TownState, type XY } from "../engine/town.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 
 const T = TOWN, C = COVERED;
 const ROOK_ID = 1, FIXER_ID = 2, GUARD_ID = 3, WATCH_ID = 4, SOL_ID = 5, UNIT_ID = 6, ROW0 = 10;
 const secs = (s: number, beat: number) => Math.max(1, Math.round((s * 1000) / beat));
+/** A district's name as the town shows it: the drained district's is never shown [S, 1 Jan]. */
+const shown = (d: string | null) => (d === "The drained district" ? null : d);
+/** The carter's words [S draft, 1 Jan]: the first time, and after. The porter is the carter on the first one by the Fixer's row. */
+const CARTER = { first: "Up on the tail board if you're riding. Where to?", after: "Where to?" };
 
 /** Someone on the streets: where they stand (city tiles). */
 interface Figure {
@@ -41,10 +46,19 @@ export interface TownView {
   phase: "town" | "paid" | "led" | "done";
   /** He has stepped through a threshold: the page takes him in. */
   enter: TownPlace | null;
-  /** The cart: each stop (city tiles), open or not, and the one he stands at (its index), if any; a ride's fade. */
-  stops: { x: number; y: number; open: boolean }[];
+  /** The caravans' stops (city tiles), by name, and whether each is on his map; the one he stands at (its index), if any. */
+  stops: { x: number; y: number; name: string; onMap: boolean }[];
   at: number | null;
+  /** The ride's dark middle: the page fades to black. */
   riding: boolean;
+  /** The caravans in his window: each one's carts (city tiles, last first) and the stop it stands at, if any. */
+  caravans: { carts: [number, number][]; stop: number | null }[];
+  /** The caravan he rides while it is seen pulling out or in (its carts, last first: he is on that one's tail board). */
+  mine: [number, number][] | null;
+  /** At a stop with a caravan standing: the carter asks, and every stop is on the list, his own greyed [D]. */
+  carter: { who: string; text: string; list: { name: string; here: boolean }[] } | null;
+  /** At a stop with none standing: seconds until the next pulls in. */
+  next: number | null;
   /** The places on his map, with their thresholds (city tiles), and which are helped. */
   places: { place: TownPlace; name: string; x: number; y: number; seen: boolean; helped: boolean }[];
   /** The window's corner (city tiles) and where he is in the city. */
@@ -81,7 +95,10 @@ export class TownRoom {
   private enter: TownPlace | null = null;
   /** Thresholds he has to step off before they take him again. */
   private away = new Set<TownPlace>();
-  private riding: { to: number; until: number } | null = null;
+  /** A ride: from and to which stop, ticks since it began, and the last cart's place along the ring while it is seen. */
+  private riding: { from: number; to: number; k: number; out: number; fade: number; in: number; along: number | null } | null = null;
+  /** What the carter said at the stop he stands at, kept while he stays. */
+  private carterSaid: { stop: number; who: string; text: string } | null = null;
   private note: { text: string; at: number } | null = null;
   private ask: (TownView["ask"] & { kind: "gate" | "fixer" }) | null = null;
   /** Asks he has said "not yet" to, until he steps away. */
@@ -227,15 +244,58 @@ export class TownRoom {
     this.say(GUARD_ID, "(The gate's guard pays Solenne for him: the story thread's line.)");
   }
 
-  /** A ride on the cart from the stop he stands at to another open stop [D]. */
+  /** The town's clock (s): where every caravan is comes from this alone. */
+  time() {
+    return (this.game.tick * this.beatMs) / 1000;
+  }
+  /** A caravan stands at stop `i` now. */
+  standing(i: number) {
+    return nextCaravan(i, this.time()) === 0;
+  }
+  /** A ride from the stop he stands at, on the caravan standing there, to any other stop [L: even one he hasn't been to]. */
   ride(i: number) {
     const at = this.atStop();
-    if (this.phase !== "town" || this.riding || at === null || at === i || !this.state.stops[i]) return false;
-    this.riding = { to: i, until: this.game.tick + secs(T.fade, this.beatMs) };
+    if (this.phase !== "town" || this.riding || this.enter || at === null || at === i || !T.stops[i] || !this.standing(at)) return false;
+    const K = CARAVAN, b = this.beatMs;
+    this.riding = { from: at, to: i, k: 0, out: secs(K.out, b), fade: secs(K.fade, b), in: secs(K.in, b), along: caravanLoop().at[at]! };
+    this.carterSaid = null;
     this.goal = null;
     this.rook().action = { kind: "idle" };
     this.broadcast();
     return true;
+  }
+  isRiding() {
+    return !!this.riding;
+  }
+
+  /** A ride's tick: out along the ring from the stop, the dark, then in along the ring to the other stop, and off. */
+  private rideTick() {
+    const r = this.riding!, L = caravanLoop(), v = (CARAVAN.speed * this.beatMs) / 1000, total = r.out + r.fade + r.in;
+    r.k++;
+    this.game.tick++;
+    if (r.k <= r.out) this.rideTo(L.at[r.from]! + v * r.k);
+    else if (r.k < r.out + r.fade) r.along = null;
+    else if (r.k === r.out + r.fade) {
+      const along = L.at[r.to]! - v * r.in, [x, y] = ringPoint(along);
+      this.place(Math.round(x), Math.round(y));
+      r.along = along;
+      return;
+    } else if (r.k < total) this.rideTo(L.at[r.to]! - v * (total - r.k));
+    else {
+      const [x, y] = T.stops[r.to]!;
+      this.riding = null;
+      this.place(x, y);
+      this.stops();
+      return this.broadcast();
+    }
+    this.broadcast();
+  }
+  /** Puts him on the tail board at a place along the ring. */
+  private rideTo(along: number) {
+    const me = this.rook(), [x, y] = ringPoint(along);
+    this.riding!.along = along;
+    me.prev = me.pos;
+    me.pos = this.open(pt(Math.round(x) - this.ox, Math.round(y) - this.oy));
   }
 
   // ------------------------------------------------------------------ the tick
@@ -248,22 +308,13 @@ export class TownRoom {
     if (b?.answer !== undefined && this.ask) this.answer(b.answer);
     if (b?.ride !== undefined) this.ride(b.ride);
     if (b?.to && (this.phase === "town" || this.phase === "paid") && !this.riding && !this.enter) this.walkTo(pt(b.to[0], b.to[1]));
-    if (this.riding) {
-      if (g.tick >= this.riding.until) {
-        const [x, y] = T.stops[this.riding.to]!;
-        this.riding = null;
-        this.place(x, y);
-        return;
-      }
-      g.tick++;
-      return this.broadcast();
-    }
+    if (this.riding) return this.rideTick();
     if (this.enter) return this.broadcast();
     g.step();
     if (me.action.kind !== "walk") this.goal = null;
     this.slide();
     if (this.phase === "paid") this.paidTick();
-    else this.stops(), this.thresholds(), this.people(), this.gate();
+    else this.stops(), this.carter(), this.thresholds(), this.people(), this.gate();
     this.broadcast();
   }
 
@@ -283,13 +334,23 @@ export class TownRoom {
     }
   }
 
-  /** A stop opens once he has reached it on foot. */
+  /** Arriving at a stop, on foot or riding, puts it on his map; the first time, its name shows. */
   private stops() {
     const i = this.atStop();
     if (i === null || this.state.stops[i]) return;
     this.state.stops[i] = true;
-    this.flash(this.state.stops.filter(Boolean).length > 1 ? "A cart stop: from here the porter's cart runs to the other stops you've found." : "A cart stop: the porter's cart stops here.");
+    this.flash(T.stopNames[i]!);
     this.save();
+  }
+
+  /** At a stop with a caravan standing, the carter asks where to [S draft]: the long line the first time, then "Where to?". */
+  private carter() {
+    const i = this.atStop();
+    if (i === null || !this.standing(i)) return void (this.carterSaid = null);
+    if (this.carterSaid?.stop === i) return;
+    const first = !this.state.told.carter;
+    this.carterSaid = { stop: i, who: first && i === 0 ? "The porter" : "The lead carter", text: first ? CARTER.first : CARTER.after };
+    if (first) (this.state.told.carter = true), this.save();
   }
 
   /** The thresholds: near one, its place goes on his map; on it, he goes in (once he has stepped off it since). */
@@ -447,13 +508,14 @@ export class TownRoom {
     return {
       phase: this.phase,
       enter: this.enter,
-      stops: T.stops.map(([x, y], i) => ({ x, y, open: s.stops[i]! })),
+      stops: T.stops.map(([x, y], i) => ({ x, y, name: T.stopNames[i]!, onMap: s.stops[i]! })),
       at: this.atStop(),
-      riding: !!this.riding,
+      riding: !!this.riding && this.riding.along === null,
+      ...this.caravanView(),
       places: TOWN_PLACES.map((p) => ({ place: p, name: NAMES[p], x: T.thresholds[p][0], y: T.thresholds[p][1], seen: s.seen.includes(p) || (p !== "beacon" && p !== "bazaar" && s.purse.heard.includes(p as PlaceId)), helped: p === "beacon" ? gateOpen(s) : p !== "bazaar" && s.helped[p as PlaceId] })),
       origin: { x: this.ox, y: this.oy },
       city: { x: c.x, y: c.y },
-      district: led ? null : districtAt(c.x, c.y),
+      district: led ? null : shown(districtAt(c.x, c.y)),
       gate: { x: T.gate[0], y: T.gate[1], open: gateOpen(s) },
       tally: tally(s),
       beacon: s.beacon,
@@ -464,6 +526,26 @@ export class TownRoom {
       ...(led ? { led: { along: Math.min(1, (this.rook().pos.x - C.start[0]) / (C.end[0] - C.start[0])), door: Math.max(0, 4 * (1 - (this.rook().pos.x - C.start[0]) / C.shrink)) } } : {}),
       ...(this.phase === "done" ? { done: true as const } : {}),
     };
+  }
+
+  /** The caravans in his window (placed from the clock), the one he rides, and the carter's ask or the wait at his stop. */
+  private caravanView(): Pick<TownView, "caravans" | "mine" | "carter" | "next"> {
+    const on = this.phase === "town" || this.phase === "paid", t = this.time(), L = caravanLoop(), r = this.riding;
+    const mine = on && r && r.along !== null ? cartsAt(r.along) : null;
+    const caravans: TownView["caravans"] = [];
+    if (on)
+      for (let k = 0; k < L.count; k++) {
+        const c = caravanAt(k, t), carts = cartsAt(c.along);
+        if (!carts.some(([x, y]) => this.inWindow([x, y]))) continue;
+        // The one he rides is drawn as his; a timetabled one where his is would be the same caravan twice.
+        if (r && (mine ?? []).some(([x, y]) => carts.some(([a, b]) => Math.hypot(a - x, b - y) < 4))) continue;
+        if (r && c.stop === r.from && r.k <= r.out) continue;
+        caravans.push({ carts, stop: c.stop });
+      }
+    const at = this.atStop(), cs = this.carterSaid;
+    const carter = !r && cs && at === cs.stop ? { who: cs.who, text: cs.text, list: T.stopNames.map((name, i) => ({ name, here: i === at })) } : null;
+    const next = !r && at !== null && !carter ? Math.ceil(nextCaravan(at, t)) : null;
+    return { caravans, mine, carter, next };
   }
 
   storyView(): StoryView {
@@ -477,7 +559,7 @@ export class TownRoom {
       const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: 0 };
       return { ...base, run1, dusk: { pools, sky: 0, gone: [] }, town: v };
     }
-    return { ...base, citywalk: { at: this.city(), origin: { x: this.ox, y: this.oy }, district: districtAt(this.city().x, this.city().y), pace: T.pace }, town: this.townView() };
+    return { ...base, citywalk: { at: this.city(), origin: { x: this.ox, y: this.oy }, district: shown(districtAt(this.city().x, this.city().y)), pace: T.pace }, town: this.townView() };
   }
 
   view(): RoomView {
@@ -491,7 +573,7 @@ export class TownRoom {
 
   /**
    * The testing panel: `help:<place>` toggles a place helped; `help:all` / `help:none`; `beacon:low|steady|high|none`; `stops`
-   * opens every stop; `jump:<place>` puts him by a threshold; `fresh` a new town; `brass` +5 Brass.
+   * puts every stop on his map; `jump:<place>` puts him by a threshold; `fresh` a new town; `brass` +5 Brass.
    */
   debug(cmd: string) {
     const [k, v] = cmd.split(":"), s = this.state;
