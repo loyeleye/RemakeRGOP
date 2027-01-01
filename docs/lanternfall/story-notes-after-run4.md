@@ -5250,3 +5250,14 @@ Wired by the build on PR 178 behind `?r6=pull`, each shown once a round, marked 
   - Guards: no flashback and nothing of Lumi; nothing ties the blood to one night [L, 4 Dec]; Solenne shows no warmth.
   - Not ruled: whether the film replaces the hug still and the still of Rook's face or sits with them; his fist at the empty hook (Ladi's "maybe"); the mother's look (cast, not judged, and she needs an approved picture in the character dictionary first); whether "Fen!" is voiced inside the film; whether it ends on the hug or on Rook's face (my pick: Rook).
 - Solenne's rescue scene is being fixed by another thread. Nothing was asked of me on it.
+
+## 31 Dec 2026, 3:58 PM PT: could Fen's mother be about 34? [L asks, in the thread "Film Fen's reunion with his mother"; my answer, D]
+- **[L, 3:58 PM, cited to me]** "She doesn't have to be 38? She could be closer to Rook's age like 34? Asking the story thread."
+- **My answer, sent to that thread:** yes. Nothing depends on 38; it came with her casting sheet [Cast, not judged]. At 34 she had Fen (13, locked) at 21; Rook (28, locked) had Lumi (9) at 19, so they are two people who became parents young. What changes: her picture (a new, unapproved one, and the dictionary only after Ladi approves), possibly her voice takes, and she should look worn at 34. Guard: nothing in the staging reads as interest between her and Rook. Fen's father stays unwritten.
+- NOT ruled. If Ladi says 34, change the bible row (line "Fen's mother | Mexican, about 38") and her sheet in `part2-city-walk.md` the same hour.
+
+## 31 Dec 2026, 3:59 PM PT: Fen's mother is 34 [L, reunion film thread, cited to me]
+- **[L, 3:59 PM]** "This works yes", in the thread "Film Fen's reunion with his mother". The film thread first told me it answered a question about 34 and her new look together, then corrected itself at 4:00 PM: Ladi's message came right after my note about 34 and before the film thread asked about her look. So it is a yes to 34 only.
+- She is 34, not "about 38". Bible row and her sheet in `part2-city-walk.md` changed this hour.
+- NOT approved: her new pictures (front.png and face.png in `/mnt/project-files/sogni/lanternfall/production/story/reunion-film/mother/`) and her height (90% of Rook, the film thread's guess from an earlier message). The film thread has asked Ladi whether the yes covered her look and will tell me.
+- My guard (nothing reads as interest between her and Rook) is in the film's notes.
