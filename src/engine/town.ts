@@ -55,9 +55,20 @@ export const TOWN = {
    * The caravans' eight stops [S: the map's], all open from the start [L, 1 Jan: "available even when you haven't visited the
    * location yet"]. He stands at one within `stopReach` (tiles); that is only where he asks the carter, nothing is opened by it.
    */
-  stops: LOWGROUNDS_STOPS,
-  /** The stops' names on the carter's list [S draft, 1 Jan], by the map's order. The eighth is by the drained district, whose name is never shown. */
-  stopNames: ["Fixer's row", "Tally yard", "Dye works", "Road mouth", "Low rows", "Pickers' quarter", "Edge watch", "Hunters' yard"],
+  /**
+   * The town's own stops (the maps thread's eight, LOWGROUNDS_STOPS, with two changes of the gameplay thread's, 1 Jan, second pass
+   * [D]: "a stop named for a place stands at that place"). Hunters' yard is moved from the map's [566, 0], by the drained
+   * district, to the ring's nearest point to the hunters' threshold, [442, 0], 22 tiles on foot from it. A ninth stop, the
+   * Bazaar, is added where the ring passes nearest its threshold, [292, 0], 24 tiles from it. Edge watch and Dye works stay:
+   * the ring passes no nearer the edge watch's threshold than 88 tiles nor the growing halls' than 103 (the ask was within 60).
+   * For the maps thread to take into the city later.
+   */
+  stops: [...LOWGROUNDS_STOPS.slice(0, 7), [442, 0], [292, 0]] as readonly XY[],
+  /**
+   * The stops' names on the carter's list [S draft, 1 Jan; "The Bazaar" the gameplay thread's placeholder]. The map's eighth stop
+   * stood by the drained district, whose name is never shown.
+   */
+  stopNames: ["Fixer's row", "Tally yard", "Dye works", "Road mouth", "Low rows", "Pickers' quarter", "Edge watch", "Hunters' yard", "The Bazaar"],
   stopReach: 3,
   /** The small gate [L: she sells him at the small gate] and its guard; standing within `gateReach` of it asks [D]. */
   gate: [4, -44] as XY,
@@ -232,15 +243,18 @@ export function cityRoute(from: XY, to: XY): XY[] | null {
 // ---------------------------------------------------------------- the caravans [L for the idea, D for the rule, 1 Jan]
 
 /**
- * The caravans: regular routes through the main stops [L]. One ring through all eight stops along the streets, run one way by
- * caravans spaced evenly round it, each placed from the clock alone (nothing is simulated, and none is on the board, so none can
- * block him). At each stop a caravan stands `dwell` s; the next pulls in at most `wait` s after one leaves [D: about 6 s]. A ride
- * is shown at both ends and faded between [D]: `out` s pulling out, `fade` s dark, `in` s pulling in, the same for every pair.
- * Nothing runs to the beacon (the nearest stop is the edge watch's), and none by night: the town room is by day only.
+ * The caravans: regular routes through the main stops [L]. One ring along the streets through the map's eight stops, run one way
+ * by caravans spaced evenly round it, each placed from the clock alone (nothing is simulated, and none is on the board, so none
+ * can block him). One passes any point about every `every` s [D, second pass: "will read as a belt and not as caravans"], and
+ * each stands `dwell` s at every stop on its way. The wait is kept by bending the clock for him [D]: at a stop with none due
+ * within `wait` s, one is brought in to it from his window's edge (server/town.ts). A ride is shown at both ends and faded
+ * between [D]: `out` s pulling out, `fade` s dark, `in` s pulling in, the same for every pair. Nothing runs to the beacon (the
+ * nearest stop is the edge watch's), and none by night: the town room is by day only.
  */
 export const CARAVAN = {
-  /** The ring, by stop index: the Fixer's row first, so at the town's first tick one stands there [D: "the first one"]. */
-  order: [0, 6, 7, 5, 4, 3, 2, 1],
+  /** The ring's way through the map's stops (LOWGROUNDS_STOPS, by index), from the Fixer's row's. The town's stops all lie on it. */
+  ring: [0, 6, 7, 5, 4, 3, 2, 1],
+  every: 45,
   /** Its pace on the streets (tiles a second) [B]: a little over his walking pace. */
   speed: 3.5,
   dwell: 8,
@@ -254,7 +268,7 @@ export const CARAVAN = {
 };
 
 export interface CaravanLoop {
-  /** The ring as city tiles, one a step; `at[i]` is stop i's place along it. */
+  /** The ring as city tiles, one a step; `at[i]` is the town's stop i's place along it. */
   path: XY[];
   at: number[];
   /** Its length (tiles), one round's time (s), how many caravans run it, and the time between them (s). */
@@ -269,19 +283,27 @@ let loop: CaravanLoop | null = null;
 /** The ring and its timetable, worked out once. */
 export function caravanLoop(): CaravanLoop {
   if (loop) return loop;
-  const K = CARAVAN, path: XY[] = [], at: number[] = TOWN.stops.map(() => 0), legs: CaravanLoop["legs"] = [];
-  let t = 0;
-  K.order.forEach((si, k) => {
-    const a = TOWN.stops[si]!, b = TOWN.stops[K.order[(k + 1) % K.order.length]!]!;
+  const K = CARAVAN, path: XY[] = [], legs: CaravanLoop["legs"] = [];
+  K.ring.forEach((si, k) => {
+    const a = LOWGROUNDS_STOPS[si]!, b = LOWGROUNDS_STOPS[K.ring[(k + 1) % K.ring.length]!]!;
     const r = cityRoute(a, b);
-    if (!r) throw new Error(`no street between stops ${si + 1} and ${K.order[(k + 1) % K.order.length]! + 1}`);
-    at[si] = path.length;
-    legs.push({ t0: t, t1: (t += K.dwell), from: path.length, to: path.length, stop: si });
-    const from = path.length;
+    if (!r) throw new Error(`no street between the map's stops ${si + 1} and ${K.ring[(k + 1) % K.ring.length]! + 1}`);
     path.push(...r.slice(0, -1));
-    legs.push({ t0: t, t1: (t += (r.length - 1) / K.speed), from, to: path.length, stop: null });
   });
-  const count = Math.ceil(t / (K.dwell + K.wait));
+  const at = TOWN.stops.map(([x, y], i) => {
+    const j = path.findIndex((p) => p[0] === x && p[1] === y);
+    if (j < 0) throw new Error(`the town's stop ${i + 1} is not on the caravans' ring`);
+    return j;
+  });
+  // Round the ring from the Fixer's row's stop: standing at each stop in turn, moving between.
+  const byRing = TOWN.stops.map((_, i) => i).sort((a, b) => at[a]! - at[b]!);
+  let t = 0;
+  byRing.forEach((i, k) => {
+    const from = at[i]!, to = k + 1 < byRing.length ? at[byRing[k + 1]!]! : path.length;
+    legs.push({ t0: t, t1: (t += K.dwell), from, to: from, stop: i });
+    legs.push({ t0: t, t1: (t += (to - from) / K.speed), from, to, stop: null });
+  });
+  const count = Math.max(1, Math.round(t / K.every));
   return (loop = { path, at, len: path.length, round: t, count, every: t / count, legs });
 }
 

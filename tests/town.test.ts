@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { CARAVAN, COVERED, TOWN, TOWN_PLACES, caravanAt, caravanLoop, cartsAt, cityRoute, crossDay, newTown, nextCaravan, readTown, streetDay, tally, type TownPlace, type TownState, type XY } from "../src/engine/town.js";
 import { PLACES, startsFull, type PlaceId } from "../src/engine/crossing.js";
 import { inDoorway } from "../src/engine/street-night.js";
-import { LOWGROUNDS_FRAME } from "../src/engine/lowgrounds.js";
+import { LOWGROUNDS_FRAME, districtAt } from "../src/engine/lowgrounds.js";
 import { shrineById } from "../src/engine/maps.js";
 import { windowId } from "../src/engine/lowgrounds.js";
 import { TownRoom } from "../src/server/town.js";
@@ -116,14 +116,45 @@ describe("Part 3's town: the streets (rough)", () => {
     expect(r.townView().carter).toMatchObject({ who: "The lead carter", text: "Where to?" });
   });
 
-  it("the wait: at every stop, all round the clock, one stands there or the next pulls in within 6 s", () => {
+  it("the wait: at every stop, whenever he comes, one stands there within 6 s, brought in from his window's edge when none is due", () => {
     const L = caravanLoop();
-    let worst = 0;
-    TOWN.stops.forEach((_, i) => {
-      for (let t = 0; t < L.round * 2; t += 0.25) worst = Math.max(worst, nextCaravan(i, t));
+    let worst = 0, brought = 0, tries = 0;
+    TOWN.stops.forEach(([x, y], i) => {
+      for (const skip of [0, 17, 41, 66, 93, 120]) {
+        // Not the opening: he has been about the town before.
+        const { r } = townRoom((q) => (q.state.told.carter = true));
+        for (let k = 0; k < skip; k++) r.onTick();
+        r.place(x, y);
+        const due = nextCaravan(i, r.time()) > CARAVAN.wait;
+        let t = 0;
+        for (; t < 100 && !r.standing(i); t++) r.onTick();
+        expect(r.standing(i), `${TOWN.stopNames[i]} after ${skip}`).toBe(true);
+        worst = Math.max(worst, secsOf(r, t));
+        tries++;
+        if (due) brought++;
+      }
     });
-    expect(worst).toBeLessThanOrEqual(CARAVAN.wait + 0.01);
-    log(`the caravans: a ring of ${L.len} tiles, ${(L.round / 60).toFixed(1)} min round, ${L.count} caravans ${L.every.toFixed(1)} s apart, standing ${CARAVAN.dwell} s; the longest wait at a stop ${worst.toFixed(1)} s`);
+    expect(worst).toBeLessThanOrEqual(CARAVAN.wait + 0.5);
+    log(`the caravans: a ring of ${L.len} tiles, ${(L.round / 60).toFixed(1)} min round, ${L.count} caravans ${L.every.toFixed(1)} s apart, standing ${CARAVAN.dwell} s; at ${tries} arrivals at a stop the longest wait was ${worst.toFixed(1)} s, and ${brought} times one was brought in`);
+  });
+
+  it("the opening: when he is first free one stands at the Fixer's row's stop clear of the people, and none moves down the row until he leaves it", () => {
+    const { r } = townRoom();
+    const people = [TOWN.start, TOWN.fixer, ...Object.values(TOWN.row).flat().map((q) => q.at)];
+    for (let k = 0; k < 60; k++) {
+      const v = r.townView();
+      expect(v.caravans.filter((c) => c.stop === 0)).toHaveLength(1);
+      for (const c of v.caravans) {
+        const inRow = c.carts.some(([x, y]) => districtAt(Math.round(x), Math.round(y)) === "The Fixer's row");
+        if (inRow) expect(c.stop).toBe(0);
+        for (const [x, y] of c.carts) for (const p of people) expect(Math.hypot(x - p[0], y - p[1])).toBeGreaterThan(8);
+      }
+      r.onTick();
+    }
+    // He rides from it: the opening is over and the row's traffic comes back.
+    walk(r, TOWN.stops[0]!, (q) => q.atStop() === 0);
+    expect(r.standing(0)).toBe(true);
+    expect(ride(r, 6)).toBeGreaterThan(0);
   });
 
   it("the first one stands at the Fixer's row's stop when he is first free, in his window; caravans are drawn, never on the board", () => {
@@ -142,7 +173,7 @@ describe("Part 3's town: the streets (rough)", () => {
     const walked = walk(r, TOWN.stops[0]!, (q) => q.atStop() === 0);
     let waits = 0, rides = 0, longest = 0;
     const out: string[] = [];
-    for (const i of [1, 2, 3, 4, 5, 6, 7]) {
+    for (const i of TOWN.stops.map((_, j) => j).slice(1)) {
       let w = 0;
       const t = ride(r, i, (x) => (w = x));
       expect(t, `to ${TOWN.stopNames[i]}`).toBeGreaterThan(0);

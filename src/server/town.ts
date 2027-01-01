@@ -97,6 +97,14 @@ export class TownRoom {
   private away = new Set<TownPlace>();
   /** A ride: from and to which stop, ticks since it began, and the last cart's place along the ring while it is seen. */
   private riding: { from: number; to: number; k: number; out: number; fade: number; in: number; along: number | null } | null = null;
+  /**
+   * A caravan the clock is bent for [D, second pass]: brought in to his stop from his window's edge when none is due within the
+   * wait, or the opening's one, held at the Fixer's row's stop until he leaves the row or rides. Where it is along the ring comes
+   * from `from` at `t0` to its stop at `arrive`, standing until `leave`, then on at the caravans' pace.
+   */
+  private extra: { stop: number; from: number; t0: number; arrive: number; leave: number } | null = null;
+  /** The opening [D]: when he is first free, no caravan moves down the Fixer's row until he leaves it or rides. */
+  private opening = false;
   /** What the carter said at the stop he stands at, kept while he stays. */
   private carterSaid: { stop: number; who: string; text: string } | null = null;
   private note: { text: string; at: number } | null = null;
@@ -150,6 +158,12 @@ export class TownRoom {
       const [x, y] = T.thresholds[b.place];
       this.place(x, y);
     } else this.place(T.start[0], T.start[1]);
+    // First free on the Fixer's row: the first caravan stands at its stop, clear of the people, and none moves down the row.
+    if (!b && !this.state.told.carter && !this.state.stops.some(Boolean) && !this.state.seen.length) {
+      this.opening = true;
+      const t = this.time();
+      this.extra = { stop: 0, from: caravanLoop().at[0]!, t0: t, arrive: t, leave: Infinity };
+    }
     this.restartClock();
   }
 
@@ -248,9 +262,37 @@ export class TownRoom {
   time() {
     return (this.game.tick * this.beatMs) / 1000;
   }
-  /** A caravan stands at stop `i` now. */
+  /** A caravan stands at stop `i` now: one on the timetable, or the one the clock was bent for. */
   standing(i: number) {
-    return nextCaravan(i, this.time()) === 0;
+    const t = this.time(), e = this.extra;
+    return nextCaravan(i, t) === 0 || (!!e && e.stop === i && t >= e.arrive && t < e.leave);
+  }
+  /** The bent-for caravan's last cart's place along the ring at time `t`. */
+  private extraAlong(t: number) {
+    const e = this.extra!, at = caravanLoop().at[e.stop]!;
+    if (t < e.arrive) return e.from + ((at - e.from) * (t - e.t0)) / Math.max(1e-6, e.arrive - e.t0);
+    return t < e.leave ? at : at + CARAVAN.speed * (t - e.leave);
+  }
+  /**
+   * Bending the clock for him [D]: the opening ends once he leaves the Fixer's row; the caravan brought in goes once it is out of
+   * his window; at a stop with none standing and none due within the wait, one is brought in from his window's edge.
+   */
+  private caravanTick() {
+    const t = this.time(), L = caravanLoop(), K = CARAVAN;
+    if (this.opening && districtAt(this.city().x, this.city().y) !== "The Fixer's row") this.endOpening();
+    const e = this.extra;
+    if (e && t >= e.leave && (t - e.leave > 30 || !cartsAt(this.extraAlong(t)).some(([x, y]) => this.inWindow([x, y])))) this.extra = null;
+    const i = this.atStop();
+    if (i === null || this.standing(i) || nextCaravan(i, t) <= K.wait || (this.extra && t < this.extra.leave)) return;
+    // Back along the ring from the stop to his window's edge, but no more than it can cover in the wait at twice its pace.
+    const at = L.at[i]!, most = Math.round(K.speed * 2 * (K.wait - 1));
+    let d = 1;
+    while (d < most && this.inWindow(L.path[(((at - d - 1) % L.len) + L.len) % L.len]!)) d++;
+    this.extra = { stop: i, from: at - d, t0: t, arrive: t + K.wait - 1, leave: t + K.wait - 1 + K.dwell };
+  }
+  private endOpening() {
+    this.opening = false;
+    if (this.extra && this.extra.leave === Infinity) this.extra.leave = this.time();
   }
   /** A ride from the stop he stands at, on the caravan standing there, to any other stop [L: even one he hasn't been to]. */
   ride(i: number) {
@@ -258,6 +300,9 @@ export class TownRoom {
     if (this.phase !== "town" || this.riding || this.enter || at === null || at === i || !T.stops[i] || !this.standing(at)) return false;
     const K = CARAVAN, b = this.beatMs;
     this.riding = { from: at, to: i, k: 0, out: secs(K.out, b), fade: secs(K.fade, b), in: secs(K.in, b), along: caravanLoop().at[at]! };
+    // He is on the one that stood there: the bent-for one is his now.
+    if (this.extra?.stop === at) this.extra = null;
+    if (this.opening) this.endOpening();
     this.carterSaid = null;
     this.goal = null;
     this.rook().action = { kind: "idle" };
@@ -285,6 +330,7 @@ export class TownRoom {
       const [x, y] = T.stops[r.to]!;
       this.riding = null;
       this.place(x, y);
+      this.caravanTick();
       this.stops();
       return this.broadcast();
     }
@@ -314,7 +360,7 @@ export class TownRoom {
     if (me.action.kind !== "walk") this.goal = null;
     this.slide();
     if (this.phase === "paid") this.paidTick();
-    else this.stops(), this.carter(), this.thresholds(), this.people(), this.gate();
+    else this.caravanTick(), this.stops(), this.carter(), this.thresholds(), this.people(), this.gate();
     this.broadcast();
   }
 
@@ -540,11 +586,19 @@ export class TownRoom {
         // The one he rides is drawn as his; a timetabled one where his is would be the same caravan twice.
         if (r && (mine ?? []).some(([x, y]) => carts.some(([a, b]) => Math.hypot(a - x, b - y) < 4))) continue;
         if (r && c.stop === r.from && r.k <= r.out) continue;
+        // The opening: none down the Fixer's row but the one held at its stop.
+        if (this.opening && carts.some(([x, y]) => districtAt(Math.round(x), Math.round(y)) === "The Fixer's row")) continue;
         caravans.push({ carts, stop: c.stop });
       }
+    const e = this.extra;
+    if (on && e) {
+      const carts = cartsAt(this.extraAlong(t));
+      if (carts.some(([x, y]) => this.inWindow([x, y]))) caravans.push({ carts, stop: t >= e.arrive && t < e.leave ? e.stop : null });
+    }
     const at = this.atStop(), cs = this.carterSaid;
     const carter = !r && cs && at === cs.stop ? { who: cs.who, text: cs.text, list: T.stopNames.map((name, i) => ({ name, here: i === at })) } : null;
-    const next = !r && at !== null && !carter ? Math.ceil(nextCaravan(at, t)) : null;
+    const due = e && e.stop === at && t < e.arrive ? e.arrive - t : Infinity;
+    const next = !r && at !== null && !carter ? Math.ceil(Math.min(due, nextCaravan(at, t))) : null;
     return { caravans, mine, carter, next };
   }
 
