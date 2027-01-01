@@ -1006,20 +1006,54 @@ describe("the trail on the road (rough)", () => {
 });
 
 describe("Solenne's and the boy's own light (Ladi, 31 Dec)", () => {
-  it("is 3 tiles round each, drawn, and warms him", () => {
+  it("is 4 tiles round her and 2 round him (Ladi, 1 Jan), drawn, and warms him", () => {
     const r = new RoadWalkRoom({ every: () => () => {} } as never, () => 7);
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
     const q = r as unknown as { it: unknown; warmth: number; shard: boolean; put(id: number, at: readonly [number, number]): void; game: { players: { id: number; pos: { x: number; y: number } }[] }; storyView(): { dusk: { pools: { x: number; y: number; r: number }[] } } };
     q.it = null;
-    expect(ROADWALK.theirLight).toBe(3);
+    // Ladi, 1 Jan: Solenne's reaches 4 tiles from her, Fen's 2 from him.
+    expect(ROADWALK.theirLight).toEqual({ solenne: 4, fen: 2 });
     for (let i = 0; i < 3; i++) r.onTick();
-    const her = q.game.players.find((p) => p.id === 2)!.pos;
-    expect(r.storyView().dusk!.pools.some((p) => p.x === her.x && p.y === her.y && p.r === 3)).toBe(true);
+    const her = q.game.players.find((p) => p.id === 2)!.pos, him = q.game.players.find((p) => p.id === 3)!.pos;
+    expect(r.storyView().dusk!.pools.some((p) => p.x === her.x && p.y === her.y && p.r === 4)).toBe(true);
+    expect(r.storyView().dusk!.pools.some((p) => p.x === him.x && p.y === him.y && p.r === 2)).toBe(true);
     r.bot = () => ({ shard: false });
     q.put(1, [her.x + 2, her.y]);
     q.warmth = 0.5;
     r.onTick();
     expect(q.warmth).toBeGreaterThan(0.5);
+  });
+  it("standing in either light wards off the nightshades (Ladi, 1 Jan): none takes hold of him, and one in it goes", () => {
+    for (const [id, r0] of [[2, 4], [3, 2]] as const) {
+      const r = new RoadWalkRoom({ every: () => () => {} } as never, () => 7);
+      r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+      const q = r as unknown as { it: unknown; shard: boolean; marked: number; shades: { id: number; x: number; y: number; next: number; on: boolean; grip: number; gone: number }[]; put(id: number, at: readonly [number, number]): void; game: { tick: number; players: { id: number; pos: { x: number; y: number } }[] } };
+      q.it = null;
+      r.bot = () => ({ shard: false });
+      for (let i = 0; i < 3; i++) r.onTick();
+      const c = q.game.players.find((p) => p.id === id)!.pos;
+      // He stands just inside their light, a nightshade right beside him on its far side and one at its edge outside.
+      q.put(1, [c.x + r0 - 1, c.y]);
+      r.onTick();
+      const me = q.game.players.find((p) => p.id === 1)!.pos, c1 = q.game.players.find((p) => p.id === id)!.pos;
+      const mark0 = q.marked;
+      // Beside him, between him and them: inside their light.
+      q.shades = [{ id: 901, x: (me.x + c1.x) / 2, y: (me.y + c1.y) / 2, next: 0, on: false, grip: 0, gone: -1 }];
+      r.onTick();
+      // The one in the light is gone, and nothing caught him.
+      expect(q.shades[0]!.gone, `light ${id}`).toBeGreaterThanOrEqual(0);
+      expect(q.marked, `light ${id}`).toBe(mark0);
+      // One waiting in the dark beside the light's edge comes no closer than the light while he stays in it.
+      q.shades = [{ id: 902, x: c.x + r0 + 1.6, y: c.y, next: 0, on: false, grip: 0, gone: -1 }];
+      for (let i = 0; i < 20; i++) {
+        const cn = q.game.players.find((p) => p.id === id)!.pos;
+        q.put(1, [Math.round(cn.x + r0 - 1), Math.round(cn.y)]);
+        r.onTick();
+        const cc = q.game.players.find((p) => p.id === id)!.pos, s = q.shades[0]!, d = Math.hypot(s.x - cc.x, s.y - cc.y);
+        if (s.gone < 0) expect(d, `light ${id}`).toBeGreaterThan(r0 - 0.5);
+        expect(q.marked, `light ${id}`).toBe(mark0);
+      }
+    }
   });
   it("the small step (on): each light eaten adds 0.05 to a hunter's or the fight's pace, never past 0.95", () => {
     const H = ROADWALK.herd.meals as { on: boolean }, G = ROADWALK.egg.fight.meals as { on: boolean };
