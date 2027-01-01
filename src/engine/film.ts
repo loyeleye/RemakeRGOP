@@ -107,14 +107,14 @@ export const FILMS = {
    */
   /**
    * Part 2's open walk, at no warmth (server/roadwalk.ts, R.rescue.film, in place of the in-engine rescue): the rescue film
-   * thread's third cut, accepted by Ladi on 29 Dec ("This will work... we don't need to make any changes to this until January
-   * 7th"). All its sound is in it, her line with it (Gemini reading A), and no music. It plays whole every time.
+   * thread's nineteenth cut, picked by Ladi on 1 Jan ("Nineteenth"), in place of the third cut. All its sound is in it, her line
+   * with it (Gemini take 11, Ladi's pick on 1 Jan), and no music. It plays whole every time.
    */
   rescue: {
     src: "rescue",
-    sec: 25.71,
+    sec: 23.42,
     sound: true,
-    lines: [{ at: 16.05, until: 17.9, who: "Solenne", text: "Get up, Salvage." }],
+    lines: [{ at: 12.77, until: 14.75, who: "Solenne", text: "Get up, Salvage." }],
   },
   /**
    * Part 2, between the open walk and run 5 (client/part2.ts HELD2["1-2d"]): the night going by. The three leave with the camp a
