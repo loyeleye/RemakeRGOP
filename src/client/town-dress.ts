@@ -3,6 +3,8 @@
 // open), the small gate's two posts, and the lift's lit column over the order's wall, seen from every street [D]. Rebuilt when
 // the window moves. The caravans are blocks for the rough [S: two or three covered hand carts in a line, pulled by carters, a
 // hooded lamp at the front and one at the back, no animals]: placed each tick from the room's clock, eased between ticks.
+// The cutpurse who answers his open lantern by day (server/day-lantern.ts) is a block too: run 8's hooded figure, grown and
+// faceless [S], a dark hooded capsule in his doorway, then coming, then going.
 import * as THREE from "three";
 
 type View = NonNullable<NonNullable<import("../engine/protocol.js").StoryView["town"]>>;
@@ -20,6 +22,7 @@ export class TownFx {
   private vans: { g: THREE.Group; parts: THREE.Object3D[] }[] = [];
   private vanMats: { cover: THREE.Material; wood: THREE.Material; carter: THREE.Material; lamp: THREE.Material } | null = null;
   private at: (x: number, y: number) => readonly [number, number];
+  private thief: THREE.Group | null = null;
 
   constructor(half: { w: number; h: number }) {
     this.at = (x, y) => [x + 0.5 - half.w, y + 0.5 - half.h] as const;
@@ -39,6 +42,7 @@ export class TownFx {
     this.column = null;
     this.vans = [];
     this.vanMats = null;
+    this.thief = null;
   }
 
   private build(v: View) {
@@ -102,6 +106,26 @@ export class TownFx {
     }
     if (this.column) (this.column.material as THREE.MeshBasicMaterial).opacity = 0.3 + 0.05 * Math.sin(time * 0.7);
     this.caravans(v);
+    this.cutpurse(v);
+  }
+
+  /** The cutpurse (board tiles, as the room gives him), eased between ticks, turned toward where he is going. */
+  private cutpurse(v: View) {
+    const t = v.phase === "town" ? v.lantern?.thief : undefined;
+    if (!t) return void (this.thief && (this.thief.visible = false, (this.thief.userData.placed = false)));
+    if (!this.thief) {
+      const g = new THREE.Group(), cloth = new THREE.MeshStandardMaterial({ color: "#221d1b", roughness: 0.95 });
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.0, 4, 10), cloth);
+      body.position.y = 0.85;
+      const hood = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.55, 10), cloth);
+      hood.position.y = 1.78;
+      g.add(body, hood);
+      this.all.add(g);
+      this.thief = g;
+    }
+    const [x, z] = this.at(t.x, t.y), o = this.thief, dx = x - o.position.x, dz = z - o.position.z;
+    o.visible = true;
+    this.ease(o, x, z, Math.hypot(dx, dz) > 0.05 ? Math.atan2(dx, dz) : o.rotation.y);
   }
 
   /** A caravan's carts, last first, as the room gives them (city tiles): a covered cart on each, a carter before the first. */
