@@ -71,6 +71,44 @@ describe("Part 3's edge watch (rough)", () => {
     void s;
   });
 
+  it("the light cue: lights asleep and posts near him glow, the button pulses where opening would work, and each hint shows once", () => {
+    const r = room(), lamp = r.botView().lamps[0]!;
+    const cue = () => r.storyView().cue!;
+    // At the start: the sleeping lights and posts within 10 tiles, lantern shut, and a light asleep in waking reach.
+    const c0 = cue(), me = r.botView().rook;
+    expect(c0.asleep.length).toBeGreaterThan(0);
+    for (const p of c0.asleep) expect(Math.hypot(p.x - me.x, p.y - me.y)).toBeLessThanOrEqual(E.cue.see);
+    expect(c0.rings.map((q) => q.x)).toContain(lamp.x);
+    expect(c0.rings.every((q) => q.state === "wait")).toBe(true);
+    expect(c0.button).toBe(true);
+    // He stands there with the lantern shut: after 4 s, the wake hint, once.
+    const notes: string[] = [];
+    r.bot = () => ({ lantern: false });
+    for (let t = 0; t < T(E.cue.hintAfter) + 2; t++) r.onTick(), r.storyView().edge?.note && notes.push(r.storyView().edge!.note!);
+    expect(notes).toContain(E.hints.wake);
+    expect(r.hinted.has("wake")).toBe(true);
+    // Wake the light behind the first lamp and bring it to the post, lantern shut: that post's ring quickens.
+    let t = 0;
+    r.bot = (v) => (Math.round(v.rook.x) === lamp.x && Math.round(v.rook.y) === lamp.y + 2 ? { lantern: true } : { to: { x: lamp.x, y: lamp.y + 2 }, lantern: false });
+    for (; t < 40 && r.botView().sleeping.length === 18; t++) r.onTick();
+    const woke = r.botView().lights[0]!;
+    r.bot = (v) => (Math.round(v.rook.x) !== lamp.x || Math.round(v.rook.y) !== lamp.y + 1 ? { to: { x: lamp.x, y: lamp.y + 1 }, lantern: false } : v.held === woke.id ? { lantern: false } : { pull: woke.id, lantern: false });
+    for (t = 0; t < 20; t++) r.onTick();
+    const ring = () => cue().rings.find((q) => q.x === lamp.x)!;
+    expect(ring().state).toBe("near");
+    expect(cue().button).toBe(true);
+    // Standing by it with the lantern shut: after 4 s, the feeding hint, once.
+    r.bot = () => ({ lantern: false });
+    for (t = 0; t < T(E.cue.hintAfter) + 2; t++) r.onTick();
+    expect(r.hinted.has("feed")).toBe(true);
+    // Open: it banks, and the ring is bright and steady for a moment.
+    r.bot = () => ({ lantern: true });
+    r.onTick();
+    expect(r.times.bank).toBeDefined();
+    expect(ring().state).toBe("met");
+    expect(cue().button).toBeUndefined();
+  });
+
   it("proof 1: one that always feeds the lowest lamp fails by overfilling; one that checks the marks passes with none missed", () => {
     const low = room(), lo = edgeStandIn("lowest");
     play(low, lo.bot);

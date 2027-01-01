@@ -51,10 +51,25 @@ export const TOWN = {
   stepOff: 4,
   /** Standing this near a threshold puts its place on his map (tiles). */
   see: 8,
-  /** The cart's eight stops [S: the map's]: a stop opens once he has come this near it on foot (tiles). A ride is this long a fade (s). */
-  stops: LOWGROUNDS_STOPS,
+  /**
+   * The caravans' eight stops [S: the map's], all open from the start [L, 1 Jan: "available even when you haven't visited the
+   * location yet"]. He stands at one within `stopReach` (tiles); that is only where he asks the carter, nothing is opened by it.
+   */
+  /**
+   * The town's own stops (the maps thread's eight, LOWGROUNDS_STOPS, with two changes of the gameplay thread's, 1 Jan, second pass
+   * [D]: "a stop named for a place stands at that place"). Hunters' yard is moved from the map's [566, 0], by the drained
+   * district, to the ring's nearest point to the hunters' threshold, [442, 0], 22 tiles on foot from it. A ninth stop, the
+   * Bazaar, is added where the ring passes nearest its threshold, [292, 0], 24 tiles from it. Edge watch and Dye works stay:
+   * the ring passes no nearer the edge watch's threshold than 88 tiles nor the growing halls' than 103 (the ask was within 60).
+   * For the maps thread to take into the city later.
+   */
+  stops: [...LOWGROUNDS_STOPS.slice(0, 7), [442, 0], [292, 0]] as readonly XY[],
+  /**
+   * The stops' names on the carter's list [S draft, 1 Jan; "The Bazaar" the gameplay thread's placeholder]. The map's eighth stop
+   * stood by the drained district, whose name is never shown.
+   */
+  stopNames: ["Fixer's row", "Tally yard", "Dye works", "Road mouth", "Low rows", "Pickers' quarter", "Edge watch", "Hunters' yard", "The Bazaar"],
   stopReach: 3,
-  fade: 1.2,
   /** The small gate [L: she sells him at the small gate] and its guard; standing within `gateReach` of it asks [D]. */
   gate: [4, -44] as XY,
   guard: [9, -42] as XY,
@@ -130,14 +145,14 @@ export interface TownState {
   helped: Record<PlaceId, boolean>;
   /** The beacon as he left it: its level and which of its road posts are lit. Null until he has come back from it. */
   beacon: { level: "low" | "steady" | "high"; posts: boolean[] } | null;
-  /** Which of the cart's stops are open. */
+  /** Which of the caravans' stops are on his map: he has arrived at it, on foot or riding. Every stop can be ridden to either way. */
   stops: boolean[];
   /** The places on his map: stood at, or told of (the Bazaar's voices, the old watchman, the gate's guard). */
   seen: TownPlace[];
   /** His Brass and Lode Fragments, and what the Bazaar remembers (server/bazaar.ts). */
   purse: BazaarPurse;
   /** The guard has said why the gate is shut; the old watchman has pointed out the beacon; he has asked the Fixer about the hunters. */
-  told: { guard?: true; watchman?: true; fixer?: true };
+  told: { guard?: true; watchman?: true; fixer?: true; carter?: true };
   /** Through the small gate: nothing in the town can be reached again. */
   gate: boolean;
 }
@@ -223,4 +238,98 @@ export function cityRoute(from: XY, to: XY): XY[] | null {
     if (i === s) break;
   }
   return out.reverse();
+}
+
+// ---------------------------------------------------------------- the caravans [L for the idea, D for the rule, 1 Jan]
+
+/**
+ * The caravans: regular routes through the main stops [L]. One ring along the streets through the map's eight stops, run one way
+ * by caravans spaced evenly round it, each placed from the clock alone (nothing is simulated, and none is on the board, so none
+ * can block him). One passes any point about every `every` s [D, second pass: "will read as a belt and not as caravans"], and
+ * each stands `dwell` s at every stop on its way. The wait is kept by bending the clock for him [D]: at a stop with none due
+ * within `wait` s, one is brought in to it from his window's edge (server/town.ts). A ride is shown at both ends and faded
+ * between [D]: `out` s pulling out, `fade` s dark, `in` s pulling in, the same for every pair. Nothing runs to the beacon (the
+ * nearest stop is the edge watch's), and none by night: the town room is by day only.
+ */
+export const CARAVAN = {
+  /** The ring's way through the map's stops (LOWGROUNDS_STOPS, by index), from the Fixer's row's. The town's stops all lie on it. */
+  ring: [0, 6, 7, 5, 4, 3, 2, 1],
+  every: 45,
+  /** Its pace on the streets (tiles a second) [B]: a little over his walking pace. */
+  speed: 3.5,
+  dwell: 8,
+  wait: 6,
+  /** Carts to a caravan and the tiles between them [S: two or three covered hand carts in a line]. He rides the last one's tail board. */
+  carts: 3,
+  gap: 3,
+  out: 2,
+  fade: 1,
+  in: 2,
+};
+
+export interface CaravanLoop {
+  /** The ring as city tiles, one a step; `at[i]` is the town's stop i's place along it. */
+  path: XY[];
+  at: number[];
+  /** Its length (tiles), one round's time (s), how many caravans run it, and the time between them (s). */
+  len: number;
+  round: number;
+  count: number;
+  every: number;
+  /** One round, from the Fixer's row: standing at a stop, or moving from one place along the ring to the next. */
+  legs: { t0: number; t1: number; from: number; to: number; stop: number | null }[];
+}
+let loop: CaravanLoop | null = null;
+/** The ring and its timetable, worked out once. */
+export function caravanLoop(): CaravanLoop {
+  if (loop) return loop;
+  const K = CARAVAN, path: XY[] = [], legs: CaravanLoop["legs"] = [];
+  K.ring.forEach((si, k) => {
+    const a = LOWGROUNDS_STOPS[si]!, b = LOWGROUNDS_STOPS[K.ring[(k + 1) % K.ring.length]!]!;
+    const r = cityRoute(a, b);
+    if (!r) throw new Error(`no street between the map's stops ${si + 1} and ${K.ring[(k + 1) % K.ring.length]! + 1}`);
+    path.push(...r.slice(0, -1));
+  });
+  const at = TOWN.stops.map(([x, y], i) => {
+    const j = path.findIndex((p) => p[0] === x && p[1] === y);
+    if (j < 0) throw new Error(`the town's stop ${i + 1} is not on the caravans' ring`);
+    return j;
+  });
+  // Round the ring from the Fixer's row's stop: standing at each stop in turn, moving between.
+  const byRing = TOWN.stops.map((_, i) => i).sort((a, b) => at[a]! - at[b]!);
+  let t = 0;
+  byRing.forEach((i, k) => {
+    const from = at[i]!, to = k + 1 < byRing.length ? at[byRing[k + 1]!]! : path.length;
+    legs.push({ t0: t, t1: (t += K.dwell), from, to: from, stop: i });
+    legs.push({ t0: t, t1: (t += (to - from) / K.speed), from, to, stop: null });
+  });
+  const count = Math.max(1, Math.round(t / K.every));
+  return (loop = { path, at, len: path.length, round: t, count, every: t / count, legs });
+}
+
+/** Where along the ring caravan `k`'s last cart is at time `t` (s), and the stop it stands at, if any. */
+export function caravanAt(k: number, t: number): { along: number; stop: number | null } {
+  const L = caravanLoop(), u = (((t + k * L.every) % L.round) + L.round) % L.round;
+  const g = L.legs.find((q) => u < q.t1) ?? L.legs[L.legs.length - 1]!;
+  if (g.stop !== null) return { along: g.from, stop: g.stop };
+  return { along: g.from + ((u - g.t0) / (g.t1 - g.t0)) * (g.to - g.from), stop: null };
+}
+/** A city tile's place a fraction of the way along the ring (it wraps). */
+export function ringPoint(along: number): [number, number] {
+  const L = caravanLoop(), n = L.len, a = ((along % n) + n) % n, i = Math.floor(a), f = a - i;
+  const p = L.path[i]!, q = L.path[(i + 1) % n]!;
+  return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+}
+/** A caravan's carts (city tiles), last first, from its last cart's place along the ring. */
+export const cartsAt = (along: number): [number, number][] => Array.from({ length: CARAVAN.carts }, (_, j) => ringPoint(along + j * CARAVAN.gap));
+/** Seconds from `t` until a caravan stands at stop `i`: 0 if one stands there now. */
+export function nextCaravan(i: number, t: number): number {
+  const L = caravanLoop(), g = L.legs.find((q) => q.stop === i)!;
+  let best = Infinity;
+  for (let k = 0; k < L.count; k++) {
+    const u = (((t + k * L.every) % L.round) + L.round) % L.round;
+    if (u >= g.t0 && u < g.t1) return 0;
+    best = Math.min(best, (((g.t0 - u) % L.round) + L.round) % L.round);
+  }
+  return best;
 }

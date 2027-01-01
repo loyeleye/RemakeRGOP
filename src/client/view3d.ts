@@ -191,6 +191,8 @@ export interface DrawState {
   roadShard?: boolean;
   /** The open walk's sight in the dark (ROADWALK.see): its box drawn round him, the staff's real reach, and the lights asleep in it. */
   roadSee?: NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["see"]>;
+  /** The shared light cue (engine/protocol.ts LightCue): lights asleep near him, rings on the spots that need light. */
+  cue?: import("../engine/protocol.js").LightCue;
   /** Part 3's beacon (server/beacon.ts): the ring's path, the post and the road's lamp posts. */
   beacon?: NonNullable<import("../engine/protocol.js").StoryView["beacon"]>;
   /** Part 3's street at night (server/street-night.ts): the ward's cone, her spot, the doorway's notice line. */
@@ -3116,6 +3118,8 @@ export class World {
   private walkCover: { mesh: THREE.Mesh; tex: THREE.DataTexture; key: string; w: number; h: number } | null = null;
 
   private asleepGlows: THREE.Sprite[] = [];
+  private cueGlows: THREE.Sprite[] = [];
+  private cueRings: THREE.Mesh[] = [];
   private walkMark: THREE.Mesh;
   /** The camp walk: his place by the fire, a gold ring on the ground with a pointer bobbing over it (Ladi, 2 Dec). */
   private seatMark: THREE.Group;
@@ -6526,6 +6530,44 @@ export class World {
       if (!p) return;
       g.position.set(this.worldX(b, p.x), this.groundY(b, p.x, p.y) + 0.35, this.worldZ(b, p.y));
       (g.material as THREE.SpriteMaterial).opacity = 0.65 + 0.2 * Math.sin(time * 1.3 + i);
+    });
+  }
+
+  /**
+   * The shared light cue [D, the shard-cue brief]: the road's dim warm glow on every light asleep near him, and a warm ring on each
+   * spot that needs light, dim and breathing while it waits, faster once what it needs is near, bright and steady when it is met.
+   */
+  private drawCue(st: DrawState, b: Board, time: number) {
+    const c = st.cue;
+    const asleep = c?.asleep ?? [], rings = c?.rings ?? [];
+    while (this.cueGlows.length < asleep.length) {
+      const g = glowSprite("#ffe6b0", 1.6, 0.8);
+      (g.material as THREE.SpriteMaterial).depthTest = false;
+      this.scene.add(g);
+      this.cueGlows.push(g);
+    }
+    this.cueGlows.forEach((g, i) => {
+      const p = asleep[i];
+      g.visible = !!p;
+      if (!p) return;
+      g.position.set(this.worldX(b, p.x), this.groundY(b, p.x, p.y) + 0.35, this.worldZ(b, p.y));
+      (g.material as THREE.SpriteMaterial).opacity = 0.65 + 0.2 * Math.sin(time * 1.3 + i);
+    });
+    while (this.cueRings.length < rings.length) {
+      const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ color: "#ffe6b0", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 60;
+      this.scene.add(m);
+      this.cueRings.push(m);
+    }
+    this.cueRings.forEach((m, i) => {
+      const q = rings[i];
+      m.visible = !!q;
+      if (!q) return;
+      m.scale.setScalar(q.r);
+      m.position.set(this.worldX(b, q.x), this.groundY(b, q.x, q.y) + 0.07, this.worldZ(b, q.y));
+      const mat = m.material as THREE.MeshBasicMaterial;
+      mat.opacity = q.state === "met" ? 0.95 : q.state === "near" ? 0.5 + 0.3 * Math.sin(time * 4 + i) : 0.28 + 0.14 * Math.sin(time * 1.3 + i);
     });
   }
 
@@ -14514,6 +14556,7 @@ export class World {
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
     if (st.daywalk || st.hub || st.hunters || st.bazaar || st.town) this.reach.visible = false;
     this.drawSight(st, b, time);
+    this.drawCue(st, b, time);
     this.drawWalkCover(st, b);
 
     this.drawPorts(time);
