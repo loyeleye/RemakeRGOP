@@ -1066,12 +1066,12 @@ function townHud(c: NonNullable<RoomView["story"]>["town"] | undefined) {
         <div class="tw-note" style="opacity:.95;color:#ffdf9a"></div>
       </div>
       <div class="tw-cart" style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);pointer-events:auto;display:none;flex-direction:column;gap:6px">
-        <div>The porter's cart: ride to</div><div class="tw-rides" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+        <div class="tw-carter"></div><div class="tw-rides" style="display:flex;flex-wrap:wrap;gap:4px"></div>
       </div>
       <div style="width:300px;padding:8px 10px;border-radius:10px;background:rgba(14,12,10,.78);pointer-events:auto;display:flex;flex-direction:column;gap:6px">
         <div style="opacity:.7">Testing</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px">${(["pickers", "hunters", "edge", "halls", "fallen"] as PlaceId[]).map((p) => btn(`help:${p}`, `Helped: ${p}`)).join("")}${btn("help:all", "All helped")}${btn("help:none", "None helped")}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:4px">${btn("beacon:low", "Beacon low")}${btn("beacon:steady", "Beacon steady")}${btn("beacon:high", "Beacon high")}${btn("stops", "Open every stop")}${btn("brass", "+5 Brass")}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">${btn("beacon:low", "Beacon low")}${btn("beacon:steady", "Beacon steady")}${btn("beacon:high", "Beacon high")}${btn("stops", "Every stop on the map")}${btn("brass", "+5 Brass")}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px">${(["pickers", "hunters", "edge", "halls", "fallen", "bazaar", "beacon"] as TownPlace[]).map((p) => btn(`jump:${p}`, `To ${p}`)).join("")}${btn("gate", "To the gate")}${btn("fresh", "Fresh town")}</div>
       </div>`;
     document.body.append(el);
@@ -1089,15 +1089,20 @@ function townHud(c: NonNullable<RoomView["story"]>["town"] | undefined) {
   set(".tw-purse", `${c.brass} Brass${c.fragments ? ` · ${c.fragments} Lode Fragment${c.fragments > 1 ? "s" : ""}` : ""} · ${c.tally} of 5 helped · ${lvl}`);
   set(".tw-where", c.phase === "led" ? "The covered way." : c.phase === "done" ? "Through the small gate. The town is behind him." : c.district ?? "On the streets.");
   const known = c.places.filter((p) => p.seen);
-  set(".tw-places", known.length ? `On your map: ${known.map((p) => p.name + (p.helped ? " (helped)" : "")).join(", ")}.` : "On your map: nothing yet.");
+  const stopsKnown = c.stops.filter((q) => q.onMap).map((q) => q.name);
+  set(".tw-places", (known.length ? `On your map: ${known.map((p) => p.name + (p.helped ? " (helped)" : "")).join(", ")}.` : "On your map: nothing yet.") + (stopsKnown.length ? ` Caravan stops: ${stopsKnown.join(", ")}.` : ""));
   set(".tw-note", c.note?.text ?? "");
+  // The caravans [L]: at a stop with one standing, the carter asks and every stop is on the list, his own greyed; with none
+  // standing, how long until the next pulls in.
   const cart = el.querySelector<HTMLElement>(".tw-cart")!, rides = el.querySelector<HTMLElement>(".tw-rides")!;
-  const open = c.at !== null && !c.riding ? c.stops.map((s, i) => ({ s, i })).filter(({ s, i }) => s.open && i !== c.at) : [];
-  cart.style.display = open.length ? "flex" : "none";
-  const key = open.map((o) => o.i).join(",");
+  cart.style.display = c.carter || c.next !== null ? "flex" : "none";
+  set(".tw-carter", c.carter ? `${c.carter.who} (draft): "${c.carter.text}"` : c.next !== null ? `A caravan stop. The next caravan pulls in in ${c.next} s.` : "");
+  const key = c.carter ? `${c.at}|${c.carter.list.map((l) => l.name).join(",")}` : "";
   if (rides.dataset.key !== key) {
     rides.dataset.key = key;
-    rides.innerHTML = open.map(({ s, i }) => `<button data-ride="${i}" style="padding:3px 7px;border:0;border-radius:6px;background:#5a4a2b;color:#f3ead8">Stop ${i + 1}: ${esc(c.places.find((p) => Math.hypot(p.x - s.x, p.y - s.y) < 90)?.name ?? "the street")}</button>`).join("");
+    rides.innerHTML = (c.carter?.list ?? [])
+      .map((l, i) => `<button data-ride="${i}" ${l.here ? "disabled" : ""} style="padding:3px 7px;border:0;border-radius:6px;background:${l.here ? "#2c2823" : "#5a4a2b"};color:${l.here ? "#8a8070" : "#f3ead8"}">${esc(l.name)}</button>`)
+      .join("");
   }
   document.body.classList.toggle("town-fade", c.riding);
 }

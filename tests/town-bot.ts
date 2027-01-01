@@ -1,5 +1,5 @@
 // A stand-in player for Part 3's town (server/town.ts): it walks the shortest way on foot between city tiles (engine/town.ts:
-// cityRoute), aiming the board at a point a little way along it, and rides the cart when the plan says so.
+// cityRoute), aiming the board at a point a little way along it, and rides a caravan when the plan says so.
 import { TOWN, cityRoute, type XY } from "../src/engine/town.js";
 import { TownRoom } from "../src/server/town.js";
 
@@ -39,13 +39,19 @@ export function walk(r: TownRoom, to: XY, stop: (r: TownRoom) => boolean = (q) =
   return stop(r) ? t : -1;
 }
 
-/** Ticks for a ride from the stop he stands at to stop `i` (the fade), or -1 if the cart won't take him. */
-export function ride(r: TownRoom, i: number): number {
-  if (!r.ride(i)) return -1;
+/**
+ * Ticks for a ride from the stop he stands at to stop `i`: waiting for a caravan to stand there, then the ride itself, until he
+ * is off at the other stop. -1 if none will take him. `wait` gets the waiting ticks alone.
+ */
+export function ride(r: TownRoom, i: number, wait?: (ticks: number) => void): number {
+  const at = r.atStop();
+  if (at === null) return -1;
   let t = 0;
-  const [x, y] = TOWN.stops[i]!;
-  for (; t < 200 && Math.hypot(r.city().x - x, r.city().y - y) > TOWN.stopReach; t++) r.onTick();
-  return t;
+  for (; t < 200 && !r.standing(at); t++) r.onTick();
+  wait?.(t);
+  if (!r.ride(i)) return -1;
+  for (; t < 400 && r.isRiding(); t++) r.onTick();
+  return r.atStop() === i ? t : -1;
 }
 
 /** Seconds for ticks at the town's beat. */
