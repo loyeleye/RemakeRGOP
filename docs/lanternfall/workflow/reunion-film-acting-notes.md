@@ -53,3 +53,63 @@ Ladi's question: "Where is the mother looking at first when she says Fen?" My an
 1. Distance: Solenne well ahead and alone, Rook and Fen together behind.
 2. Fen speeds up on his own street and checks himself.
 3. Rook's left fist is closed and leaks light.
+
+---
+
+# Shots 3 to 6 (story thread, 1 Jan 2027, 8:25 AM PT)
+
+Asked for by the film thread after Ladi approved shots 1 and 2 [as relayed]. Same marks: [L] Ladi's ruling or wording, [Bible], [Cast], [S] my suggestion.
+
+## Shot 3: Fen runs to her
+Settled: after "Fen!" he runs to her [L]. He does not look back on the way [S, from L: the first draft of this scene had him go "without looking back", and Ladi's later line has him turn and point at Rook only after the hug].
+
+**The instant before he runs [S].** He stops dead. His head turns to the voice before his body does. He is still for a half-beat, and that stillness is the acting: a boy who has held himself together for days and now does not have to. He does not look at Solenne for leave, and he does not look at Rook. In shot 1 he checked himself because she had not let him go. His mother's voice is the one thing that outranks her.
+
+**The run [S].** He is thirteen, small and worn out, so it is not a clean sprint. The first two steps stumble, and then he is flat out, with his arms coming free of the cloak. He runs straight at the door and at us. His mouth is shut. He has not said a word since the street began, and he does not call "Mom" here: his next line is "That's his blood, mom." [L].
+
+**His hood stays up [Bible: hood up means hidden; S that it holds here].** The run drags at it and it slips back far enough to show his face and the lock of hair over one eye, and no further. If it comes off, the hug has nothing left to do with it (see shot 4). **No light comes from Fen** [L: no flare unless it drives the story]. He runs out of the dark into the light of her door, and the only light on his face is the door's lamp.
+
+**Solenne [S].** She does not move and she does not turn. She is where shot 1 left her, at a business distance from the Fixer, facing him, waiting to be paid [L: he hands her the coin next and she leaves "without a word"]. Seen from the door she is side-on. The boy passes close enough that her cloak stirs, and that is the only thing of hers that moves. Her eyes stay on the Fixer. She is not cruel about it and she is not watching a stranger's family either.
+
+**Rook [S].** He has stopped, further back than Solenne, and he is the one person in the street who watches the boy the whole way. When Fen bolts, Rook's weight goes forward half a step, the way a man moves when a child in his charge runs in a strange place, and then he sees where the boy is going and stays where he is. His job is done. Staff in his right hand, grounded. Left fist closed and leaking light [L]. His face here is only attention. What it costs him belongs to shot 5, and it is stronger for not being spent here.
+
+**The Fixer [S].** He stepped half a pace aside in shot 1, so the way to the door is clear and he is at the edge of this frame, nearest the door. He watches the boy go by, and the relief from shot 1 is still on him. Then his eyes go to the mother, who is his client. His right hand stays behind his back [Cast]. He does not look at Rook.
+
+**What the picture should say at a glance [S].** One small figure moving fast, and three grown people standing still in three different ways: one who will not look, one who cannot look away, and one who arranged it.
+
+**Out of character:** Fen glancing back for permission, grinning, or with arms spread wide. Solenne turning to watch or smiling. Rook smiling broadly, waving him on, or following. The Fixer applauding with his face.
+
+## Shot 4: the hug, then "You're bleeding..."
+Settled: she holds him tight [L]. "You're bleeding..." [L], with the trailing dots. The blood is old and is on the back of his cloak [L, from the film notes and the 4 Dec brief], and nothing says which night it is from [L].
+
+**The hug [S].** He hits her hard enough that she takes the weight with a step back against her own door frame. She bends to him and does not kneel or lift him. Both arms close and stay closed: one across his back, and one hand on the back of his head, over the hood, holding it on him. She never says a word about his hood [Bible], and this is why she doesn't need to. She does it without thinking, with three strangers in her street. It is only a mother's hand on her son's head, and it must not look like a signal. Her eyes shut. His face is in her shawl and his fists are in it. Neither of them speaks. No rocking, no kissing his hair over and over, no looking up at the others.
+
+**The turn to the line [S].** Her eyes open over his shoulder. The hand on his back has found cloth that is stiff, and she looks down his back and sees the stain. Relief lasts one breath on her face and then the fright is back, the same fright from the door. She does not cry out. She takes him by the shoulders and holds him off to look him over, front and back, searching for where he is hurt. That is the practical thing where the feeling is [Bible].
+
+**"You're bleeding..." [L; delivery S].** Low, close, said to him and nobody else. It starts as a statement and runs out of breath, because she has not found the wound yet. Her eyes are moving over him as she says it, not on his face.
+
+**Out of character:** a scream, a sob, tears streaming, hands to her own face. Holding the stain up to show the strangers. Looking at Rook or Solenne before Fen tells her whose blood it is.
+
+## Shot 5: Rook's face
+Settled: Ladi said yes to Rook's face watching the hug [L, 4 Dec: "Yes, add Rooks face as a still"], placed between the hug and "You're bleeding...". His shoulders are in frame [L, 31 Dec: "Rook's shoulders are missing in the shot right after the hug scene"]. His face is the locked sheet face [L, 31 Dec card].
+
+**What he feels [S, from Bible].** Two things, in this order. First he is glad for the boy, and it is real: he came back for him [Bible]. Then it turns on him, because he has a daughter he has not got back to. He believes Lumi is alive [L], so this is wanting and not mourning. It is the face of a man who has just been shown exactly what he is trying to reach. Ladi asked me not to lean on the father in every scene, and this is the one shot in the film that is allowed to be about it, so it should be small.
+
+**What the face does [S].** It starts as the plain attention of shot 3. The eyes ease and the mouth almost moves toward a smile and does not get there. Then the jaw sets, he swallows once, and the eyes stay on the two of them a moment longer than is comfortable. Last, the eyes drop, down and to his left, toward his own hip. That look down is what hands the film to shot 6.
+
+**Held in** means nothing spills [S: "held in" is my wording from the brief for the still Ladi said yes to on 4 Dec]. No tears, no trembling chin, no hand to his face, no deep breath. He does not look at Solenne or the Fixer to see whether they saw.
+
+**Not in the shot:** Lumi, a flashback, a lantern, a voice. His thought in this scene is the one about the blood [L], it comes later, and it is a caption and not voiced [L, 31 Dec].
+
+## Shot 6: the fist at the empty ring
+Settled: his fist at the empty hook is in the film [L, 31 Dec]. It must move, since Ladi called the earlier version "basically just a still" [L]. The ring is the approved one: a big round dark iron ring on a small link, on a brown strap from his belt at the left hip, with the coat hanging over it [L]. Her shard is in his closed left fist and leaks light [L].
+
+**The movement [S].** It is a habit and he does not decide to do it. His left hand goes to where the lantern always hung, the way a man's hand goes to a pocket. Because the hand is a fist and cannot open, the knuckles push the edge of the coat aside. They find the iron. The ring swings a little from the touch, and the light between his fingers falls across it and shows that nothing hangs there. The fist comes to rest against the ring and the strap.
+
+**The one beat of acting [S].** Once it is there, the fist tightens. The light between his fingers narrows to a thread. Covered, he is dark [Bible], so this is a man shutting a light in his hand, and it is also the only thing in the whole scene he does about what he feels. Then the fist stays where it is. It does not drop away before the cut.
+
+**Pace [S].** Slow and unhurried: about two seconds to travel and find the ring, one to tighten and hold.
+
+**What it means, which nobody says [S].** In one hand he has a stranger's light, and it rests on the place where his daughter's lantern was.
+
+**Out of character:** the hand opening (the shard would show or fall). Clutching or yanking the ring. A fist shaking with feeling. Punching his own leg. Any glimpse of a lantern on the ring. The light flaring brighter as he grips: it should get smaller.
