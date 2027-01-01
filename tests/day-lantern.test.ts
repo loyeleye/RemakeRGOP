@@ -50,6 +50,51 @@ describe("The lantern by day on the town's streets", () => {
     log(`kept open: full at ${secsOf(r, told).toFixed(1)} s, seen in his doorway for ${secsOf(r, coming - told).toFixed(1)} s, then ${secsOf(r, took - coming).toFixed(1)} s walking to him; took ${brass0 - after} of ${brass0} Brass, once`);
   });
 
+  it("on the move it costs the same (the gameplay thread's check): walking on, or turning away when he is first seen, he is still reached, never sooner than 7.5 s after the warning", () => {
+    const out: string[] = [];
+    for (const dest of [TOWN.stops[3]!, TOWN.stops[6]!, TOWN.stops[7]!]) {
+      const { r } = street();
+      r.lantern();
+      const b0 = r.state.purse.brass;
+      let told = -1, took = -1, t = 0;
+      walk(r, dest, (q) => {
+        t++;
+        if (told < 0 && q.townView().lantern.thief) told = t;
+        if (took < 0 && q.state.purse.brass < b0) took = t;
+        return took >= 0 || t > 3000;
+      }, 4000);
+      expect(took, `walking to ${dest}`).toBeGreaterThan(0);
+      expect(secsOf(r, took - told)).toBeGreaterThanOrEqual(DAY_LANTERN.shutFor - 0.01);
+      out.push(`walking on: reached ${secsOf(r, took - told).toFixed(1)} s after the warning`);
+    }
+    for (const start of [TOWN.stops[0]!, TOWN.stops[3]!, TOWN.stops[5]!]) {
+      const { r } = street();
+      walk(r, start, (q) => q.atStop() !== null, 4000);
+      r.lantern();
+      (r.lamp as unknown as { level: number }).level = 0.99;
+      const b0 = r.state.purse.brass;
+      for (let i = 0; i < 200 && !r.townView().lantern.thief; i++) r.onTick();
+      expect(r.townView().lantern.thief).toBeDefined();
+      // Away from him, re-aimed every few ticks.
+      let took = -1;
+      for (let k = 0; k < 600 && took < 0; k++) {
+        if (k % 3 === 0) {
+          const m = r.rook().pos, o = r.townView().origin, th = r.townView().lantern.thief!;
+          const bx = m.x - th.x, by = m.y - th.y, bd = Math.hypot(bx, by) || 1;
+          const to: [number, number] = [Math.round(m.x + o.x + (bx / bd) * 25), Math.round(m.y + o.y + (by / bd) * 25)];
+          r.bot = () => ({ to });
+        }
+        r.onTick();
+        if (r.state.purse.brass < b0) took = k;
+      }
+      r.bot = null;
+      expect(took, `turning away at ${start}`).toBeGreaterThan(0);
+      expect(secsOf(r, took)).toBeGreaterThanOrEqual(DAY_LANTERN.shutFor - DAY_LANTERN.tell);
+      out.push(`turning away: reached ${secsOf(r, took).toFixed(1)} s after he was first seen`);
+    }
+    log(out.join("; "));
+  });
+
   it("shut at any moment before he reaches him, he turns away and takes nothing", () => {
     // Shutting at each tick from the warning to the last tick before he reaches him.
     const { r: probe } = street();
