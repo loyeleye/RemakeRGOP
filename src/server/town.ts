@@ -109,7 +109,7 @@ export class TownRoom {
   /** The opening [D]: when he is first free, no caravan moves down the Fixer's row until he leaves it or rides. */
   private opening = false;
   /** His lantern by day [L, 1 Jan: "Let it open"]: a new room is a new visit to the streets, so the meter starts empty. */
-  readonly lamp = new DayLantern();
+  readonly lamp = new DayLantern(this.beatMs);
   /** What the carter said at the stop he stands at, kept while he stays. */
   private carterSaid: { stop: number; who: string; text: string } | null = null;
   private note: { text: string; at: number } | null = null;

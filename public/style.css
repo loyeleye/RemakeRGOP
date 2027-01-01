@@ -576,6 +576,8 @@ body.hub #walk-ask .btns button.no { text-align: center; }
 @keyframes np-dawn { 0%, 66% { opacity: 0; } 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #night-pass .moon { display: none; } }
 body.camp-walk #run, body.camp-walk #run2, body.camp-walk #mode, body.camp-walk #staff, body.camp-walk #next, body.camp-walk #shard { display: none !important; }
+/* Part 3's town by day: the streets are a walk, but the lantern opens there (Ladi, 1 Jan: "Let it open"). */
+body.camp-walk.day-lantern #shard { display: inline-flex !important; position: fixed; right: 14px; bottom: 14px; }
 
 /* Part 2's run 2: the brazier's sixteen pips under the top bar, a gap at warm. */
 #run2-pips { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; padding: 6px 10px; border-radius: 999px; background: rgba(12, 10, 18, 0.55); pointer-events: none; z-index: 5; }

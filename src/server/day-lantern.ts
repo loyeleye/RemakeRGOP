@@ -16,7 +16,7 @@
 import { Mover, pt, type Board, type Pt } from "../engine/board.js";
 import { TICK_MS } from "../engine/game.js";
 import type { LightCue } from "../engine/protocol.js";
-import { Comer, SeenMeter } from "../engine/seen.js";
+import { Comer, SEEN } from "../engine/seen.js";
 
 export const DAY_LANTERN = {
   /** His pool open (tiles), as on the edge watch. */
@@ -36,7 +36,6 @@ export const DAY_LANTERN = {
   cueSee: 10,
 };
 const D = DAY_LANTERN;
-const secs = (s: number) => Math.max(1, Math.round((s * 1000) / TICK_MS));
 
 export interface DayLanternView {
   shard: { shown: boolean };
@@ -54,7 +53,16 @@ export type DayLanternEvent = { told?: true; took?: number; turned?: true } | nu
 
 export class DayLantern {
   open = false;
-  readonly seen = new SeenMeter();
+  /** The road's meter (engine/seen.ts's numbers, counted at this room's beat): 0 to 1, never draining; the tick it filled, or -1. */
+  level = 0;
+  fullAt = -1;
+  /** The cutpurse walks at the comer's pace per game tick (TICK_MS), whatever this room's beat: what he has banked toward his next step. */
+  private pace = 0;
+  /** `beatMs`: this room's tick (the town's streets tick faster than the game's TICK_MS). */
+  constructor(private beatMs = TICK_MS) {}
+  private secs(s: number) {
+    return Math.max(1, Math.round((s * 1000) / this.beatMs));
+  }
   /** The visit's cutpurse has robbed him: no other comes until he steps onto the streets from a place again. */
   robbed = false;
   private thief: { comer: Comer; door: Pt; phase: "tell" | "coming" | "going"; at: number; from?: Pt } | null = null;
@@ -114,12 +122,15 @@ export class DayLantern {
     const seeing = this.open ? people.filter((p) => !this.gone.has(p.id) && Math.hypot(p.pos.x - me.x, p.pos.y - me.y) <= D.turn && this.sees(board, p.pos, me)) : [];
     this.looks = seeing.map((p) => ({ id: p.id, x: me.x, y: me.y }));
     // The street empties round him: those near go in after a moment, and come back a while after it is shut.
-    if (this.open && tick - this.openedAt >= secs(D.after)) for (const p of seeing) if (Math.hypot(p.pos.x - me.x, p.pos.y - me.y) <= D.near) this.gone.add(p.id);
-    if (!this.open && this.gone.size && tick - this.shutAt >= secs(D.back)) this.gone.clear();
-    this.seen.step(tick, this.open);
+    if (this.open && tick - this.openedAt >= this.secs(D.after)) for (const p of seeing) if (Math.hypot(p.pos.x - me.x, p.pos.y - me.y) <= D.near) this.gone.add(p.id);
+    if (!this.open && this.gone.size && tick - this.shutAt >= this.secs(D.back)) this.gone.clear();
+    if (this.open && this.fullAt < 0) {
+      this.level = Math.min(1, this.level + this.beatMs / 1000 / SEEN.fill);
+      if (this.level >= 1) this.fullAt = tick;
+    }
     const t = this.thief;
     if (!t) {
-      if (!this.open || this.robbed || this.seen.fullAt < 0) return null;
+      if (!this.open || this.robbed || this.fullAt < 0) return null;
       const door = this.doorway(board, me);
       if (!door) return null;
       const comer = new Comer((x, y) => board.inside(pt(x, y)) && board.passable(pt(x, y), Mover.Walker), board.width, board.height);
@@ -129,9 +140,9 @@ export class DayLantern {
       return { told: true };
     }
     if (t.phase === "going") {
-      if (tick - t.at >= secs(D.going)) this.thief = null;
+      if (tick - t.at >= this.secs(D.going)) this.thief = null;
       else {
-        const k = (tick - t.at) / secs(D.going), f = t.from!;
+        const k = (tick - t.at) / this.secs(D.going), f = t.from!;
         t.comer.x = f.x + (t.door.x - f.x) * k;
         t.comer.y = f.y + (t.door.y - f.y) * k;
       }
@@ -140,10 +151,13 @@ export class DayLantern {
     // Shut before he reaches him: he turns away.
     if (!this.open) return this.go(tick), { turned: true };
     if (t.phase === "tell") {
-      if (tick - t.at >= secs(D.tell)) (t.phase = "coming"), (t.at = tick);
+      if (tick - t.at >= this.secs(D.tell)) (t.phase = "coming"), (t.at = tick);
       return null;
     }
-    if (!t.comer.step(me)) return null;
+    this.pace += this.beatMs / TICK_MS;
+    let had = false;
+    for (; this.pace >= 1 && !had; this.pace--) had = t.comer.step(me);
+    if (!had) return null;
     const took = Math.min(D.takes, Math.max(0, brass));
     this.robbed = true;
     this.go(tick);
@@ -160,7 +174,7 @@ export class DayLantern {
     const t = this.thief;
     return {
       shard: { shown: this.open },
-      attention: Math.round(this.seen.level * 100) / 100,
+      attention: Math.round(this.level * 100) / 100,
       ...(t ? { thief: { x: Math.round(t.comer.x * 10) / 10, y: Math.round(t.comer.y * 10) / 10, phase: t.phase } } : {}),
       looks: this.looks,
       gone: [...this.gone],

@@ -3926,6 +3926,7 @@ function renderPad(s: GameSnapshot | null) {
   hallsHud(room?.story?.halls);
   fallenHud(room?.story?.fallen);
   walkMeter("cwarmth", "Warmth", room?.story?.crossing && room.story.crossing.warmth < 1 ? room.story.crossing.warmth : undefined, true);
+  document.body.classList.toggle("day-lantern", !!room?.story?.town?.lantern && room.story.town.phase === "town");
   document.body.classList.toggle("camp-walk", !!room?.story?.citywalk || !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
   walkMeter("attention", "Attention", room?.story?.roadwalk?.attention ?? room?.story?.pickers?.attention ?? room?.story?.beacon?.attention ?? room?.story?.edge?.attention ?? room?.story?.town?.lantern?.attention);
