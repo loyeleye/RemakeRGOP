@@ -143,6 +143,19 @@ export interface OptCell {
   tug?: { mine: number; loose: number; bank: number; /** The boy's light, as a marker counted in from the brazier's end: the brazier is brighter than him once its pips pass it. */ fen?: number };
 }
 
+/**
+ * The one cue for every spot that needs the shard or lantern shown (the gameplay thread's shard-cue brief, 1 Jan [D], after Ladi:
+ * "Places that require a shard show need some kind of affordance like we did with the warm lights in the open walk after run 4").
+ * A dim warm glow means light does something here: lights asleep within sight of him, rings on the spots that need light
+ * (`wait` dim and breathing, `near` faster once what they need is close, `met` bright and steady), and the lantern's button
+ * pulsing while opening it would do something.
+ */
+export interface LightCue {
+  asleep: { x: number; y: number }[];
+  rings: { x: number; y: number; r: number; state: "wait" | "near" | "met" }[];
+  button?: true;
+}
+
 export interface StoryView {
   /** The run's name, e.g. "The Grand Kindling". */
   run: string;
@@ -411,6 +424,8 @@ export interface StoryView {
   /** Part 3's town, the streets that join it (server/town.ts): thresholds, the cart, the Fixer's row, the gate, the covered way. */
   town?: import("../server/town.js").TownView;
   edge?: import("../server/edge.js").EdgeView;
+  /** The shared light cue (LightCue), where a place draws it. */
+  cue?: LightCue;
   halls?: import("../server/halls.js").HallsView;
   fallen?: import("../server/fallen.js").FallenView;
   house?: { step: import("../server/house.js").HouseStep; /** No name tag over these (the ranked, a crowd). */ untagged: number[]; gauge?: { needle: number; low: number; top: number; call?: true }; shutters: { x: number; y: number; open: boolean; axis: "x" | "y" }[]; doors: { x: number; y: number; open: boolean }[]; /** The keepers' lit lamps (where he is seen). */ lamps: { x: number; y: number }[]; stored: number; out: number; met: string[]; caught?: true; bell?: number; end?: { at: number; done?: true };

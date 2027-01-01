@@ -14,7 +14,7 @@
 import { Board, pt, type Pt, buryBank } from "../engine/board.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
-import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
+import type { ClientMsg, LightCue, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { SeenMeter, SEEN } from "../engine/seen.js";
 import { EDGE, EDGE_LIGHTS } from "../engine/edge.js";
 import { storyRoomBase } from "../engine/story-view.js";
@@ -92,6 +92,10 @@ export class EdgeRoom {
   /** Every warning a lamp showed: which lamp, how long it showed (s), and whether it ended in a miss. */
   readonly warnings: { i: number; kind: LampState; secs: number; missed: boolean }[] = [];
   private t0 = 0;
+  /** The cue: the tick each lamp was last banked into, the hints already shown (once a place, kept across tries), and how long he has waited at a spot. */
+  private bankedAt = new Map<number, number>();
+  readonly hinted = new Set<"wake" | "feed">();
+  private idle: { kind: "wake" | "feed"; since: number } | null = null;
   bot: ((v: EdgeBotView) => EdgeAct) | null = null;
   readonly run = "edge";
 
@@ -156,6 +160,8 @@ export class EdgeRoom {
     g.respawnPause = 1e9;
     for (const p of g.players) p.run = false;
     this.sleeping.clear();
+    this.bankedAt.clear();
+    this.idle = null;
     g.wisps.forEach((w, i) => {
       const [x, y] = EDGE_LIGHTS[i]!;
       w.pos = w.prev = pt(x, y);
@@ -201,6 +207,7 @@ export class EdgeRoom {
     g.step();
     this.wake();
     this.banks();
+    this.hints();
     this.attend();
     if (this.lost) return this.broadcast();
     this.lampStep();
@@ -265,6 +272,7 @@ export class EdgeRoom {
       l.level = Math.min(L.most, l.level + E.add);
       this.mark("bank");
       this.mark(`bank-${i}`);
+      this.bankedAt.set(i, g.tick);
       // The first time he overfeeds one, the watchman corrects him: his trade is keeping lamps low [S: his words to come].
       if (l.level > L.top && !this.corrected) (this.corrected = true), this.mark("corrected"), this.flash("The watchman stops you: too high. (His words are the story thread's.)");
     }
@@ -282,6 +290,51 @@ export class EdgeRoom {
       this.sleeping.delete(id);
       this.mark("woke");
     }
+  }
+
+  /**
+   * Where opening the lantern would do something now: by a light asleep (it would wake), or standing by a post with a woken light
+   * at it (it would bank). Null if nowhere.
+   */
+  private wouldWork(): "wake" | "feed" | null {
+    const me = this.rook().pos;
+    if ([...this.sleeping.values()].some((p) => Math.hypot(p.x - me.x, p.y - me.y) <= E.lantern.wake)) return "wake";
+    const ready = this.lamps.some((l) => this.state(l) !== "over" && Math.hypot(me.x - l.x, me.y - l.y) <= E.by && this.live().some((w) => Math.hypot(w.pos.x - l.x, w.pos.y - l.y) <= E.bank));
+    return ready ? "feed" : null;
+  }
+
+  /** One hint a place, once [D]: the first time he has stood at a waiting spot for a few seconds with the lantern shut. */
+  private hints() {
+    if (!E.cue.on) return;
+    const k = this.lantern || this.rook().action.kind === "walk" ? null : this.wouldWork(), g = this.game;
+    if (!k || this.hinted.has(k)) return void (this.idle = null);
+    if (this.idle?.kind !== k) this.idle = { kind: k, since: g.tick };
+    if (g.tick - this.idle.since < secs(E.cue.hintAfter)) return;
+    this.hinted.add(k);
+    this.idle = null;
+    this.mark(`hint-${k}`);
+    this.flash(E.hints[k]);
+  }
+
+  /** The light cue (engine/protocol.ts LightCue): lights asleep and lamp posts within sight, and the button while opening would work. */
+  cue(): LightCue | undefined {
+    if (!E.cue.on) return undefined;
+    const me = this.rook().pos, g = this.game, near = (x: number, y: number) => Math.hypot(x - me.x, y - me.y) <= E.cue.see;
+    const still = this.rook().action.kind !== "walk";
+    const rings = this.lamps.flatMap((l, i): LightCue["rings"] => {
+      // Over its top mark a lamp needs nothing; feeding it would be wrong, so it has no ring (after the moment it was banked).
+      const banked = (this.bankedAt.get(i) ?? -1e9) + secs(E.cue.held) > g.tick;
+      if (!near(l.x, l.y) || (this.state(l) === "over" && !banked)) return [];
+      const light = this.live().some((w) => Math.hypot(w.pos.x - l.x, w.pos.y - l.y) <= E.bank);
+      const by = Math.hypot(me.x - l.x, me.y - l.y) <= E.by;
+      const state = banked || (light && by && this.lantern && still) ? "met" : light ? "near" : "wait";
+      return [{ x: l.x, y: l.y, r: E.bank, state }];
+    });
+    return {
+      asleep: [...this.sleeping.values()].filter((p) => near(p.x, p.y)).map((p) => ({ x: p.x, y: p.y })),
+      rings,
+      ...(!this.lantern && this.playing() && this.wouldWork() ? { button: true as const } : {}),
+    };
   }
 
   private lose(by: "missed" | "seen" = "missed") {
@@ -414,7 +467,8 @@ export class EdgeRoom {
     const me = this.rook().pos;
     const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: this.losses.length };
     void me;
-    return { run: E.title, movement: 0, title: E.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.12, gone: [], herd: [], herdOf: 0 }, edge: this.edgeView() };
+    const cue = this.cue();
+    return { run: E.title, movement: 0, title: E.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools: this.pools(), sky: 0.12, gone: [], herd: [], herdOf: 0 }, edge: this.edgeView(), ...(cue ? { cue } : {}) };
   }
 
   view(): RoomView {
