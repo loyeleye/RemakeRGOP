@@ -113,3 +113,59 @@ Settled: his fist at the empty hook is in the film [L, 31 Dec]. It must move, si
 **What it means, which nobody says [S].** In one hand he has a stranger's light, and it rests on the place where his daughter's lantern was.
 
 **Out of character:** the hand opening (the shard would show or fall). Clutching or yanking the ring. A fist shaking with feeling. Punching his own leg. Any glimpse of a lantern on the ring. The light flaring brighter as he grips: it should get smaller.
+
+---
+
+# Shot 3 again, beat by beat (story thread, 1 Jan 2027, 1:50 PM PT)
+
+This replaces my shot 3 notes above. Ladi turned down the first film of it [L, 1 Jan 1:35 PM]: "Fen's sag and stumble reads like he's crouching and preparing to run. He stops short of the camera near the end and doesn't fully go out of frame. His face doesn't move the whole time. He doesn't blink or react. No-one else moves during the whole sequence. Neither of the 3 start off looking at Fen or Fen's mom."
+
+Two of those faults were my direction. I asked for a stumble at the start of the run, and I asked for three adults standing still with Solenne's eyes fixed on the Fixer. A woman has just shouted a name across a quiet street, and anyone would look. So here every adult looks, each for their own reason, and each does one or two things with their body. I looked at the map, the starting picture, the approved mid-run picture, the turned-down film, and the last frames of shots 1 and 2.
+
+Everything below is [S], my suggestion, unless marked. Settled and unchanged: he runs to her [L], his hood is up [Bible], no light comes from Fen [L], Rook's left fist holds the shard and leaks light [L], the Fixer's right hand stays behind his back [Cast], Solenne shows no care for Rook and no limit [L].
+
+The camera is the mother. "The lens" below means her face.
+
+## Times, for a shot of about 4.5 seconds
+- **A, 0.0 to 0.5: her call lands.**
+- **B, 0.5 to 1.0: Fen breaks into the run.**
+- **C, 1.0 to 3.0: the run.**
+- **D, 3.0 to 3.4: he passes out of frame.**
+- **E, 3.4 to 4.5: the three who are left.**
+
+## Fen
+- **A.** He has stopped in the middle of a step, one foot ahead of the other, and not with his feet together. He faces the door with his eyes on the lens. The face moves first: his eyes widen, his brows go up, his lips part. One quick blink at about 0.3, as if checking. He breathes in, and the breath lifts his chest and shoulders. He rises here. He does not sag.
+- **B. How he starts without a crouch.** He goes up and forward, never down. He comes up onto the ball of his front foot, his chin and chest lead, and he tips forward from the ankles until he has to step. The back leg swings through into a first step that is short and quick. His hips do not drop and his knees do not bend to load. There is no set position and no pause in one. One hand comes free of the cloak as the first foot lands.
+- **C.** Five or six short strides, each faster than the last. He leans into it, with small uneven arms, a tired child's run. The cloak flies back and the hood works back to his hairline and stays on. **His face is the shot.** His brows pull up in the middle, his mouth opens to breathe, his lower lip is not steady, and his eyes are fixed on the lens and bright. One hard blink at about 2.0. In the last two strides his mouth pulls wide, not yet decided between crying and laughing, and his arms start to reach forward at chest height. They do not spread wide.
+- **D.** He does not slow down. His chest and reaching arms fill the frame and he passes out of it under the lens at full speed. He is completely gone by 3.4. The slowing and the impact belong to shot 4.
+
+## Rook
+- **A.** He stands behind Fen and to the side, facing up the street. His head is tipped down toward the boy, who has just stopped dead in front of him, and his eyes are on Fen. A slight frown of attention. At about 0.3 his eyes lift from the boy to the door, following the boy's look, and he blinks as they lift. So he starts on Fen and then finds her.
+- **B.** As Fen goes, Rook's weight goes onto his front foot in half a step. The staff lifts an inch and plants again ahead of him, and his lit left fist comes up from his side to his ribs. His eyes snap back to the boy. Brows up, lips apart: a half-second of alarm, from a man whose charge has bolted in a strange street.
+- **C.** He understands. His eyes go from the boy to the woman and back to the boy. No second step follows. His weight settles back onto both feet by about 1.8, his shoulders come down, and he lets a breath out through his nose. The frown goes and his mouth closes. His head turns slowly toward us as he follows the boy in. One blink on the way. The face eases and stops short of a smile. That is kept for shot 5.
+- **D and E.** His eyes stay on the place where the boy went, just past the lens. His left fist lowers from his ribs back to his side and ends hanging at his left hip, beside the ring and not touching it, with the coat hanging normally. The staff is upright and grounded. He is still, and his shoulders show him breathing. That leaves him ready to reach for his belt in the next shot [L: "Rook reaches for his belt in the next shot"].
+
+## Solenne
+- **A.** Her body is angled toward the Fixer, since she was facing him when shot 1 ended. At the call her head turns to the door, a small, quick, level turn, and her eyes go to the lens. She is checking a sudden noise. Her eyes narrow a little. Her brows do not move.
+- **B.** Her eyes drop to Fen as he moves. Eyes first, and then her head follows a little.
+- **C.** She watches him go until about 2.2. It is the look of someone seeing goods delivered: she was paid to fetch him, and this is the job finishing. One slow blink. Nothing softens. Then her eyes leave him before he gets there and go back to the Fixer, and her head comes round with them, by about 2.6.
+- **D and E.** Her weight moves onto the foot nearer the Fixer, her shoulders square to him, and she takes one unhurried step toward him as the shot ends. The cloak swings with the step.
+- **No fidgeting, ever.** Her hands stay gloved and at her sides, and she does not touch her gloves [Bible: a glove off means she is about to use her light]. She now has three movements, and each has a purpose: the turn to the noise, the return to the Fixer, and the step.
+
+## The Fixer
+- **A.** He faces the door, as he did when shot 2 ended, with his eyes on the lens, a little downward because she is shorter than he is. A small closed-lip smile and a slight bow of the head to her, from about 0.2 to 0.7, which says "here he is". He blinks with the bow.
+- **B.** He turns his head, and his shoulders a little, toward the boy. He takes half a pace back and out of the boy's line, and his left hand lifts a few inches from his side with the palm turned toward the door: "go on". It is a small gesture from a courteous man, and it is gone in half a second.
+- **C.** He watches the boy run past him, and his head comes back round toward the door with him. The smile grows a little and stays closed. His eyes crease. He breathes out. This is the relief behind his next line, "Usually jobs that far out, the children we search for don't make it back..." [L].
+- **D and E.** His eyes rest for a moment on the two of them, just under the lens. Then he lowers them to the ground for the last half-second, as a gentleman does beside something private.
+- His right hand is behind his back throughout [Cast]. He does not look at Rook at any point [Bible: no beat shows the steering].
+
+## Does the starting picture need to change? Yes, in four small ways
+1. **Fen** is standing square with his arms down. He should be caught mid-step, weight already toward his front foot, eyes on the lens, lips parted.
+2. **Rook** is looking off to one side at nothing. His head should be tipped down with his eyes on Fen.
+3. **Solenne** is square to us. Her body should be angled toward the Fixer with only her head turned to the lens.
+4. **The Fixer** can stay facing us. His eyes should be on the lens, and the smile should have just started.
+
+The mid-run picture Ladi approved has all three adults looking straight at the lens. At that moment, about 1.8 seconds in, they should all be looking at Fen. If the film is built through that picture, their eyes there need repainting, and a changed picture goes back to Ladi as new.
+
+## In one line each
+Fen goes up and forward and his face does the work. Rook looks at the boy, then her, starts after him and stops. Solenne checks the noise, watches the delivery, and goes back to being paid. The Fixer presents the boy, clears the way, and looks down.
