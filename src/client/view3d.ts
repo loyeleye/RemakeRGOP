@@ -14809,7 +14809,7 @@ const COVER_PAST = 40;
 /** The open walk's cover's holes past his box: Solenne's and Fen's light, and each light he has woken. */
 function walkPools(st: DrawState) {
   const pools: { x: number; y: number; r: number }[] = [];
-  for (const p of st.snap.players) if (p.id === 2 || p.id === 3) pools.push({ x: p.x, y: p.y, r: ROADWALK.theirLight + 0.5 });
+  for (const p of st.snap.players) if (p.id === 2 || p.id === 3) pools.push({ x: p.x, y: p.y, r: (p.id === 2 ? ROADWALK.theirLight.solenne : ROADWALK.theirLight.fen) + 0.5 });
   for (const w of st.snap.wisps) if (!w.away) pools.push({ x: w.x, y: w.y, r: ROADWALK.glow + 0.5 });
   return pools;
 }

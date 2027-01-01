@@ -405,18 +405,20 @@ export class RoadWalkRoom {
     return out;
   }
 
-  private inLight(p: XY, slack = 0) {
+  /** Light on a tile: the world's, his open pool, a woken light's, and Solenne's and Fen's (Ladi, 1 Jan: they ward off the nightshades; `company` false leaves theirs out). */
+  private inLight(p: XY, slack = 0, company = true) {
     const me = this.rook().pos;
     if (this.world().some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= q.r + slack)) return true;
+    if (company && this.byTheirLight(p, slack)) return true;
     if (this.shard && Math.hypot(p.x - me.x, p.y - me.y) <= R.shard.open + slack) return true;
     return this.live().some((w) => Math.hypot(w.pos.x - p.x, w.pos.y - p.y) <= R.glow + slack);
   }
 
   /** Within Solenne's or the boy's own light (R.theirLight): it warms him (Ladi, 31 Dec). */
-  private byTheirLight(p: XY) {
-    return [SOLENNE_ID, FEN_ID].some((id) => {
+  private byTheirLight(p: XY, slack = 0) {
+    return ([[SOLENNE_ID, R.theirLight.solenne], [FEN_ID, R.theirLight.fen]] as const).some(([id, r]) => {
       const q = this.player(id).pos;
-      return Math.hypot(p.x - q.x, p.y - q.y) <= R.theirLight;
+      return Math.hypot(p.x - q.x, p.y - q.y) <= r + slack;
     });
   }
 
@@ -479,9 +481,9 @@ export class RoadWalkRoom {
   private pools(): { x: number; y: number; r: number }[] {
     const me = this.rook().pos, out = [{ x: MID.x, y: MID.y, r: R.fire }, { x: me.x, y: me.y, r: this.shard ? R.shard.open : R.shard.shut }, ...this.world().slice(1).map((q) => ({ ...q, r: q.r - 0.5 }))];
     // Solenne and the boy carry a light of their own (Ladi, 31 Dec), so they are always seen, and it warms him.
-    for (const id of [SOLENNE_ID, FEN_ID]) {
+    for (const [id, r] of [[SOLENNE_ID, R.theirLight.solenne], [FEN_ID, R.theirLight.fen]] as const) {
       const p = this.player(id).pos;
-      out.push({ x: p.x, y: p.y, r: R.theirLight });
+      out.push({ x: p.x, y: p.y, r });
     }
     // The lamp hand carries a small light of her own while she is out.
     const h = this.egg.hand;
@@ -1043,7 +1045,7 @@ export class RoadWalkRoom {
     if (!R.trail.on) return;
     const me = this.rook().pos;
     for (const f of TRAIL) {
-      if (F.found.has(f.id) || !(this.inLight({ x: f.at[0], y: f.at[1] }) || (!f.sight && this.inSight({ x: f.at[0], y: f.at[1] })))) continue;
+      if (F.found.has(f.id) || !(this.inLight({ x: f.at[0], y: f.at[1] }, 0, false) || (!f.sight && this.inSight({ x: f.at[0], y: f.at[1] })))) continue;
       F.lit.push(f.id);
       if (f.sight) F.seen.add(f.id);
       else {
