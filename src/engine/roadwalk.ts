@@ -23,9 +23,11 @@ export const ROADWALK = {
   pullReach: 6,
   /**
    * Solenne's and the boy's own light (Ladi, 31 Dec: "Solenne and Fen should emit their own light in the walk"; "They can warm
-   * Rook ... You can make their light a 3 tile radius each"): a pool round each, and within it his warmth comes back.
+   * Rook ... You can make their light a 3 tile radius each"): a pool round each, and within it his warmth comes back. Ladi, 1 Jan:
+   * Solenne's reaches 4 tiles from her and Fen's 2 from him ("how far it reaches from them, radius essentially"), and "standing
+   * next to them should ward off any nightshades": their light is light to the nightshades as his own is.
    */
-  theirLight: 3,
+  theirLight: { solenne: 4, fen: 2 },
   /**
    * What he makes out in the dark (Ladi, 31 Dec: "give a 10 tile radius where he can see every wisp in that radius or you can do
    * a 10 tile box. Show the range with the regular affordance box", and "Same with any drops"): every light, asleep or not, and
