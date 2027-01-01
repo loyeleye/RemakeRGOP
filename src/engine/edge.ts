@@ -60,6 +60,13 @@ export const EDGE = {
   lantern: { pool: 2, wake: 2.5 },
   pullReach: 6,
   lightGlow: 2,
+  /**
+   * The light cue (engine/protocol.ts LightCue) [D, the shard-cue brief, 1 Jan]: on by default. Lights asleep and lamp posts show
+   * within `see` tiles; after a bank the post's ring stays bright `held` s. The hints show once each, the first time he has stood
+   * `hintAfter` s at a waiting spot with the lantern shut [D: placeholders for the story thread].
+   */
+  cue: { on: 1, see: 10, held: 1, hintAfter: 4 },
+  hints: { wake: "Uncover the lantern to wake the light.", feed: "Stand by the lamp and uncover the lantern to feed it." },
   /** Lost: this long black, then again from the start. The end: this beat. */
   lost: 2,
   endBeat: 3,

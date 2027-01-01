@@ -228,6 +228,9 @@ body:not(.touch) #shard .lbl { white-space: nowrap; font-size: 15px; }
 .touch #shard .shard-ico { width: 14px; height: 19px; }
 /* A covered pull on a heavy light: the button beats, pale as the shard. */
 #shard.nudge { animation: shard-nudge 0.8s ease-in-out infinite; }
+/* The shared light cue: the road's warm colour, breathing slowly, while opening the lantern would do something here. */
+#shard.cue:not(.nudge) { animation: shard-cue 1.6s ease-in-out infinite; }
+@keyframes shard-cue { 0%, 100% { box-shadow: 0 0 0 0 #ffe6b000; } 50% { box-shadow: 0 0 0 4px #ffe6b0aa, 0 0 20px #ffe6b0; background-color: #ffe6b026; } }
 @keyframes shard-nudge { 0%, 100% { box-shadow: 0 0 0 0 #bfefff00; } 50% { box-shadow: 0 0 0 4px #bfefffcc, 0 0 22px #bfefff; background-color: #bfefff33; } }
 /* Run 4: the run button as plain as the shard's (the gameplay thread: he has to run from its gaze). */
 body:not(.touch) #run.fight { width: 128px; font-size: 15px; font-weight: 700; line-height: 1.15; border: 2px solid #ffd36a; color: #fff3cf; box-shadow: 0 0 12px #ffd36a66; }
