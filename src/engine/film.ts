@@ -125,16 +125,17 @@ export const FILMS = {
   road: { src: "road", sec: 15.54, sound: true, lines: [] },
   /**
    * Part 2's hub, the first night (server/hub.ts, HUB.film, in place of the walk-up, her hand, the Fixer's ask, her answer and
-   * her exit): the hand film thread's third cut, approved by Ladi on 30 Dec ("Yes this is good", then "Put this in the game").
-   * Both voices and all its sounds are in it, and no music. The captions are HUB_SCENE's own words. A new cut is due after 7 Jan.
+   * her exit): the hand film thread's sixth cut, approved by Ladi on 1 Jan ("It's good for now", "The handoff"), in place of the
+   * third (approved 30 Dec). Both voices and all its sounds are in it, and no music. The captions are HUB_SCENE's own words: the
+   * Fixer's at the third cut's times plus 0.88 s, Solenne's measured afresh in this cut.
    */
   hand: {
     src: "hand",
-    sec: 42.58,
+    sec: 42.67,
     sound: true,
     lines: [
-      { at: 15.36, until: 23.45, who: HUB_SCENE.stay.who, text: HUB_SCENE.stay.text },
-      { at: 24.97, until: 26.7, who: HUB_SCENE.later.who, text: HUB_SCENE.later.text },
+      { at: 16.24, until: 24.33, who: HUB_SCENE.stay.who, text: HUB_SCENE.stay.text },
+      { at: 26.07, until: 26.83, who: HUB_SCENE.later.who, text: HUB_SCENE.later.text },
     ],
   },
   wake: {
