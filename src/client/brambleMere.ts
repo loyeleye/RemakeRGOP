@@ -9,6 +9,7 @@ import { FROSTFIRE, snapAt, stoneTurn, type Element } from "../engine/frostfire.
 import type { GameSnapshot } from "../engine/game.js";
 import type { Shrine } from "../engine/maps.js";
 import { MARKS } from "./charge-stones.js";
+import { BrambleWood } from "./brambleWood.js";
 import { RimeSheet } from "./roadwalk-charge.js";
 import type { LoadModel } from "./litCircle.js";
 import { asPlant } from "./seeThrough.js";
@@ -131,13 +132,14 @@ export class BrambleMere {
   private tints = new Map<number, THREE.Sprite>();
   private traps = new Map<number, THREE.Group>();
   private rings = new Map<number, ChargeRing>();
-  private frost: THREE.Sprite[] = [];
+  private frost: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private mist: { s: THREE.Sprite; a: number; r: number }[] = [];
+  private wood: BrambleWood;
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private up = new THREE.Vector3(0, 1, 0);
 
-  constructor(private shrine: Shrine, low: boolean, private toX: (x: number) => number, private toZ: (y: number) => number, private glow: (color: string, size: number, opacity?: number) => THREE.Sprite, load: LoadModel) {
+  constructor(private shrine: Shrine, low: boolean, private toX: (x: number) => number, private toZ: (y: number) => number, private glow: (color: string, size: number, opacity?: number) => THREE.Sprite, load: LoadModel, floor: THREE.Texture) {
     const b = shrine.board, W = b.width, c = b.center, plan = shrine.gimmicks.frostfire!;
     // The brambles: a clump to a tile, each its own size and turn, so the ring is one ragged wall.
     const ring: number[] = [], lake: number[] = [];
@@ -159,9 +161,11 @@ export class BrambleMere {
     this.rime = new RimeSheet({ x0: 0, y0: 0, w: W, h: b.height }, true);
     this.root.add(this.rime.mesh);
     // Frost smoke over the lake before a cold snap.
+    const haze = softSpot(), smoke = new THREE.PlaneGeometry(4.6, 4.6).rotateX(-Math.PI / 2);
     for (let k = 0; k < (low ? 10 : 22); k++) {
-      const i = lake[Math.floor(hash(k, 1, 9) * lake.length)]!, s = glow("#b8dcf0", 3.4, 0);
-      s.position.set(toX(i % W), 0.5, toZ(Math.floor(i / W)));
+      const i = lake[Math.floor(hash(k, 1, 9) * lake.length)]!, s = new THREE.Mesh(smoke, new THREE.MeshBasicMaterial({ map: haze, color: "#b8dcf0", transparent: true, opacity: 0, depthWrite: false }));
+      // (Lying flat: an upright one is cut off in a hard line where it meets the water.)
+      s.position.set(toX(i % W), 0.3 + hash(k, 2, 9) * 0.5, toZ(Math.floor(i / W)));
       this.frost.push(s);
       this.root.add(s);
     }
@@ -198,8 +202,8 @@ export class BrambleMere {
       const disc = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.5, 48), pool);
       disc.rotation.x = -Math.PI / 2;
       disc.position.y = 0.05;
-      const halo = glow(ELEMENT[s.kind].glow, 4, 0);
-      halo.position.y = 1.2;
+      const halo = glow(ELEMENT[s.kind].glow, 3.6, 0);
+      halo.position.y = 1.7;
       // Its mark hangs over it while it is awake, so it can be told from across the lake.
       const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: marks[s.kind], color: new THREE.Color(ELEMENT[s.kind].glow).multiplyScalar(1.8), transparent: true, opacity: 0, depthWrite: false }));
       sign.scale.setScalar(1.5);
@@ -238,13 +242,9 @@ export class BrambleMere {
         });
       } else this.tree(bark, toX(x), toZ(y), 4.2 + hash(x, y, 2) * 1.6, x * 31 + y);
     });
-    // More of the wood stands out past the edge of play, where nobody walks.
-    const rim = low ? 18 : 34;
-    for (let k = 0; k < rim; k++) {
-      const a = ((k + hash(k, 2, 3) * 0.6) / rim) * Math.PI * 2, r = 20.9 + hash(k, 5, 3) * 0.6;
-      // (None straight in front of the camera's usual place, over the players' heads.)
-      this.tree(bark, toX(c.x) + Math.cos(a) * r, toZ(c.y) + Math.sin(a) * r, 3.4 + hash(k, 7, 3) * 2.6, k * 13 + 5);
-    }
+    this.wood = new BrambleWood(low, c.x - 1.6, floor, deadTree, glow);
+    this.wood.root.position.set(toX(c.x), 0, toZ(c.y));
+    this.root.add(this.wood.root);
   }
 
   private tree(mat: THREE.Material, x: number, z: number, tall: number, seed: number) {
@@ -319,6 +319,7 @@ export class BrambleMere {
     });
 
     const c = b.center;
+    this.wood.step(time);
     for (const m of this.mist) m.s.position.set(this.toX(c.x) + Math.cos(m.a + time * 0.012) * m.r, 0.7, this.toZ(c.y) + Math.sin(m.a + time * 0.012) * m.r);
 
     // The stones: bright while awake, a slow beat before they wake, and dull otherwise.

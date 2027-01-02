@@ -7990,7 +7990,8 @@ export class World {
     });
     island.position.set(shrine.core?.x ?? 0, -0.03, shrine.core?.y ?? 0);
     if ((!drawnSky || wide) && !floe && !th.fort) g.add(island);
-    if (shrine.deck) island.visible = false;
+    // (Bramble Mere is a clearing in a wood that goes on all round: brambleWood.ts has the land. Ladi, 2 Jan.)
+    if (shrine.deck || shrine.gimmicks.frostfire) island.visible = false;
     // Run 5, the wayside fire: open country to the horizon, not a floating island (wayside-ground.ts draws the land, the road and the pieces).
     const wayside5 = shrine.id === RUN5.shrine, culvert = shrine.id === RUN6.shrine;
     // The far floating islands would stand half sunk in that land: none there.
@@ -8403,8 +8404,8 @@ export class World {
     // (The open walk's edge is its own rough banks: roadwalk-ground.ts.)
     if (shrine.id === ROADWALK.shrine) void 0;
     else if (th.place || th.dressed) this.addPlace(shrine, b);
-    else if (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine) {
-      // Runs 5 and 6: no parapet or monoliths; the land runs on past the board's edge.
+    else if (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine || shrine.gimmicks.frostfire) {
+      // Runs 5 and 6, and Bramble Mere: no parapet or monoliths; the land runs on past the board's edge.
     } else {
       // A low rounded parapet runs round the edge of the flagstones: the limit of play.
       const curbPts: THREE.Vector3[] = [];
@@ -8988,7 +8989,7 @@ export class World {
       g.add(this.garden.root);
     }
     if (shrine.gimmicks.frostfire) {
-      this.mere = new BrambleMere(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), glowSprite, withModel);
+      this.mere = new BrambleMere(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), glowSprite, withModel, floorTex);
       g.add(this.mere.root);
     }
     if (shrine.hearths.length && !shrine.gimmicks.harvest) {
