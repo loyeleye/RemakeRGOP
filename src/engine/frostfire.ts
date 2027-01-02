@@ -18,7 +18,7 @@ export const FROSTFIRE = {
   turnWarn: 8,
   /** Standing by a stone this long charges you, for this many pulls or pushes. */
   charge: 3,
-  uses: 3,
+  uses: 5,
   /** How long a wisp keeps the fire or frost a staff gave it. */
   carry: 25,
   /** A frozen path lasts this long, and it thins for the last few of them. */
@@ -81,7 +81,7 @@ export interface FrostfireView {
   loose: number[];
 }
 
-interface Walker { id: number; pos: Pt; moved: boolean; path: Pt[]; pathGoal: Pt | null }
+interface Walker { heldUntil: number; id: number; pos: Pt; moved: boolean; path: Pt[]; pathGoal: Pt | null }
 interface Light { id: number; pos: Pt; frozen: number; touched: boolean; skate: Pt | null; target: Pt | null }
 
 const near = (a: Pt, b: Pt) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= 1;
@@ -199,7 +199,7 @@ export class Frostfire {
 
   private takeCharges(tick: number, players: Walker[]) {
     for (const p of players) {
-      const s = p.moved ? undefined : this.stones.find((s) => this.awake(s.pair, tick) && near(s.pos, p.pos));
+      const s = p.moved || p.heldUntil > tick ? undefined : this.stones.find((s) => this.awake(s.pair, tick) && near(s.pos, p.pos));
       const c = s && this.charges.get(p.id);
       if (!s || (c && c.kind === s.kind && c.uses === FROSTFIRE.uses)) {
         this.taking.delete(p.id);

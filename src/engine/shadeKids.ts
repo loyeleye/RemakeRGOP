@@ -153,3 +153,73 @@ export class ShadeKids {
     return { kids: this.groups.flatMap((g) => g.kids.map((k) => [k.id, Math.round(k.x * 10), Math.round(k.y * 10), KID_GAMES.indexOf(g.game)] as [number, number, number, number])), faded: this.faded };
   }
 }
+
+/**
+ * What the children do to whoever is caught in the dark (Ladi, 2 Jan): while Darkness is on, a couple of seconds out of
+ * the light and they shut you in a block of ice. It melts by itself after a while. A burning wisp breaks it at once.
+ */
+export const ICE_BLOCK = {
+  /** Ticks in the dark (just over two seconds), and how many of them have gone by when you hear them. */
+  dark: 4,
+  heard: 2,
+  /** How long the ice lasts if the host hasn't said, in seconds, and what the host can pick. */
+  seconds: 25,
+  range: { min: 5, max: 60, step: 5 },
+  /** Ticks after getting out before they can start on you again. */
+  spare: 5,
+  /** A burning wisp this close breaks it. */
+  reach: 1,
+} as const;
+
+/** What a client is told each tick. */
+export interface IceBlockView {
+  /** In the ice: who, and ticks left. */
+  iced: [number, number][];
+  /** Alone in the dark with the children close: who, and ticks left to get to a light. */
+  heard: [number, number][];
+  /** Out of it on this tick: who, and whether a wisp got them out (1) or it melted (0). */
+  out: [number, 0 | 1][];
+}
+
+interface Caught { id: number; pos: Pt; heldUntil: number }
+
+export class IceBlocks {
+  readonly iced = new Map<number, number>();
+  private dark = new Map<number, number>();
+  private spare = new Map<number, number>();
+  private out: IceBlockView["out"] = [];
+
+  constructor(private ticks: number) {}
+
+  /** After everyone has moved. `lit` is whether a spot has light, or null while it isn't dark. */
+  tick(tick: number, players: Caught[], lit: ((p: Pt) => boolean) | null, fires: Pt[]) {
+    this.out = [];
+    for (const p of players) {
+      const until = this.iced.get(p.id);
+      if (until !== undefined) {
+        const saved = fires.some((f) => Math.max(Math.abs(f.x - p.pos.x), Math.abs(f.y - p.pos.y)) <= ICE_BLOCK.reach);
+        if (!saved && until > tick) continue;
+        this.iced.delete(p.id);
+        this.spare.set(p.id, tick + ICE_BLOCK.spare);
+        this.out.push([p.id, saved ? 1 : 0]);
+        p.heldUntil = 0;
+      }
+      if (!lit || lit(p.pos) || (this.spare.get(p.id) ?? 0) > tick) {
+        this.dark.delete(p.id);
+        continue;
+      }
+      const n = (this.dark.get(p.id) ?? 0) + 1;
+      this.dark.set(p.id, n);
+      if (n < ICE_BLOCK.dark) continue;
+      this.dark.delete(p.id);
+      this.iced.set(p.id, tick + this.ticks);
+      p.heldUntil = tick + this.ticks;
+    }
+  }
+
+  view(tick: number): IceBlockView | undefined {
+    const heard = [...this.dark].filter(([, n]) => n >= ICE_BLOCK.heard).map(([id, n]): [number, number] => [id, ICE_BLOCK.dark - n]);
+    if (!this.iced.size && !heard.length && !this.out.length) return undefined;
+    return { iced: [...this.iced].map(([id, u]) => [id, u - tick]), heard, out: this.out };
+  }
+}

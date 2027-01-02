@@ -14199,7 +14199,8 @@ export class World {
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
         // The stone stays under whoever is on it or getting on or off it, and is gone once they have walked away.
         this.stepSeat(rig, !!st.wayside && (act === "sit" || (!!rig.seat?.visible && !moving && act !== undefined)) && st.wayside.saved === undefined);
-        anim.update(time);
+        // (Shut in ice they don't so much as breathe.)
+        if (!st.snap.blocks?.iced.some((i) => i[0] === p.id)) anim.update(time);
         // A wayside fire's stone is a little higher than a sitting figure's own seat.
         const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
         rig.root.position.set(wx, sitLift + stoneLift, wz);

@@ -10,6 +10,7 @@ import type { GameSnapshot } from "../engine/game.js";
 import type { Shrine } from "../engine/maps.js";
 import { MARKS } from "./charge-stones.js";
 import { BrambleWood } from "./brambleWood.js";
+import { IceBlocksView } from "./iceBlockView.js";
 import { KidsView3d } from "./shadeKidsView.js";
 import { RimeSheet } from "./roadwalk-charge.js";
 import type { LoadModel } from "./litCircle.js";
@@ -137,6 +138,7 @@ export class BrambleMere {
   private mist: { s: THREE.Sprite; a: number; r: number }[] = [];
   private wood: BrambleWood;
   private kids: KidsView3d;
+  private blocks: IceBlocksView;
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private up = new THREE.Vector3(0, 1, 0);
@@ -248,6 +250,8 @@ export class BrambleMere {
     this.wood.root.position.set(toX(c.x), 0, toZ(c.y));
     this.root.add(this.wood.root);
     this.kids = new KidsView3d(toX, toZ, glow);
+    this.blocks = new IceBlocksView(toX, toZ, glow);
+    this.root.add(this.blocks.root);
     this.root.add(this.kids.root);
   }
 
@@ -339,6 +343,7 @@ export class BrambleMere {
     }
 
     this.kids.update(snap, t, time);
+    this.blocks.update(snap, t, time);
     this.trapped(snap, time);
     this.carried(snap, t, time);
     this.charges(snap, t, time, me);
@@ -400,11 +405,11 @@ export class BrambleMere {
     }
   }
 
-  /** Round whoever is charged: a ring in three pieces, one for each pull left. It fills as a stone charges them. */
+  /** Round whoever is charged: a ring in pieces, one for each pull left. It fills as a stone charges them. */
   private charges(snap: GameSnapshot, t: number, time: number, me: number | null) {
     const f = snap.frostfire!, show = new Map<number, { kind: Element; n: number; taking: boolean }>();
     for (const [id, kind, uses] of f.charges) show.set(id, { kind, n: uses, taking: false });
-    for (const [id, kind, n] of f.taking) show.set(id, { kind, n, taking: true });
+    for (const [id, kind, n] of f.taking) show.set(id, { kind, n: Math.ceil((n / FROSTFIRE.charge) * FROSTFIRE.uses), taking: true });
     for (const [id, r] of this.rings) r.root.visible = show.has(id);
     for (const [id, c] of show) {
       const p = snap.players.find((o) => o.id === id);

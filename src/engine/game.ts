@@ -11,7 +11,7 @@
 
 import { type SluiceEnd, type SluiceLayout, newSluice, sluiceLayout, sluiceTile, sluiceWet } from "./sluice.js";
 import { FROSTFIRE, Frostfire, type FrostfireView } from "./frostfire.js";
-import { ShadeKids, type KidsView } from "./shadeKids.js";
+import { ICE_BLOCK, IceBlocks, type IceBlockView, ShadeKids, type KidsView } from "./shadeKids.js";
 import { ANGLE, pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import { linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
@@ -792,6 +792,8 @@ export interface GameOptions {
   golden?: boolean;
   /** Dark Harvest: each mask comes off by itself after its own time (MASK_TIME). On unless set false. */
   maskTimer?: boolean;
+  /** Bramble Mere: how many seconds the ice holds whoever the children catch in the dark. */
+  iceSeconds?: number;
   /** Inventory slots per lamplighter (default: 2 on the maps built for Bonfire, 1 elsewhere). */
   slots?: number;
   /** How often each random power-up turns up, as ratios of each other (the item screen; 0 or missing is off). Default: all alike. */
@@ -1026,6 +1028,8 @@ export interface GameSnapshot {
   frostfire?: FrostfireView;
   /** The nightshade children at play on that map (see shadeKids.ts). */
   kids?: KidsView;
+  /** Bramble Mere in the dark: who is in the ice, and who is about to be (only when there is something to tell). */
+  blocks?: IceBlockView;
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
   /** Sluice gates, clockwise from the north: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
@@ -1662,6 +1666,7 @@ export class Game {
     if (gm.frostfire) {
       this.frostfire = new Frostfire(this.board, gm.frostfire, (n) => this.rng.int(n));
       this.shadeKids = new ShadeKids(this.board, this.frostfire.stones.map((s) => s.pos), this.teams, seed * 7919 + 13);
+      this.iceBlocks = new IceBlocks(Math.round(((this.opts.iceSeconds ?? ICE_BLOCK.seconds) * 1000) / TICK_MS));
       // The strays are on top of every guild's own, and nobody's until they are freed.
       for (let i = 0; i < gm.frostfire.trapped; i++) {
         const w: Wisp = { ...this.wisps[0]!, id: this.wisps.length, guild: (i % this.teams) as Guild, pullers: [] };
@@ -1903,6 +1908,7 @@ export class Game {
         this.away.delete(id);
       });
     this.shadeKids?.tick(this.tick, this.players, this.wisps);
+    this.iceBlocks?.tick(this.tick, this.players, this.isDark() ? (p) => this.lit(p) : null, this.wisps.filter((w) => !this.away.has(w.id) && this.frostfire!.lit.get(w.id)?.kind === "fire").map((w) => w.pos));
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
     for (const cv of this.caravans) this.caravanTick(cv);
@@ -3978,6 +3984,8 @@ export class Game {
 
   /** Fire and ice stones, on a map that has them (see frostfire.ts). */
   frostfire: Frostfire | null = null;
+  /** Whoever the nightshade children have shut in ice (see shadeKids.ts). */
+  iceBlocks: IceBlocks | null = null;
   shadeKids: ShadeKids | null = null;
 
   /** A stray turns up held fast in an empty trap. No staff can touch it until fire frees it. */
@@ -6208,7 +6216,8 @@ export class Game {
   /** Darkness: out of the light your warmth drains; when it's gone your guild loses a point. */
   private warmUp() {
     for (const p of this.players) {
-      if (!this.isDark() || this.lit(p.pos)) {
+      // (In the ice they are past feeling it: being caught there is the price, not points.)
+      if (!this.isDark() || this.lit(p.pos) || this.iceBlocks?.iced.has(p.id)) {
         p.warmth = 100;
         continue;
       }
@@ -6732,6 +6741,7 @@ export class Game {
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       frostfire: this.frostfire?.view(this.tick),
       kids: this.shadeKids?.view(),
+      blocks: this.iceBlocks?.view(this.tick),
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
       sluice: this.sluice ? this.sluiceEnds.map((e) => [e.open, e.turned, Math.max(0, e.free - this.tick)] as [number, number, number]) : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,

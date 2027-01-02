@@ -348,6 +348,11 @@ function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: 
     }
   };
   for (const l of darkLights(snap, board.center, me, (w) => at.get(w.id)!)) hole(l.x, l.y, l.r);
+  // A guild mate shut in ice: it shines enough to find them by.
+  for (const [id] of snap.blocks?.iced ?? []) {
+    const p = snap.players.find((q) => q.id === id);
+    if (p && mine && p.guild === mine.guild) hole(p.x + 0.5, p.y + 0.5, 2.6);
+  }
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(mask, 0, 0);
@@ -360,7 +365,8 @@ function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: 
   g.arc(s.x, s.y, 4, 0, Math.PI * 2);
   g.fill();
   // Nightshades: at half warmth or less, out of the light, they stand by you, jumping tile to tile each tick.
-  if ((mine.warmth ?? 100) <= 50) {
+  // (Or, where the children are, as soon as you can hear them.)
+  if ((mine.warmth ?? 100) <= 50 || snap.blocks?.heard.some((h) => h[0] === me)) {
     for (let i = 0; i < 3; i++) {
       const h = Math.sin((snap.tick + 1) * 91.7 + i * 37.1) * 43758.5;
       const f = h - Math.floor(h);

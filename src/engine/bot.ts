@@ -249,11 +249,40 @@ const STONE_NEAR = 8, STONE_WALK = 10;
  * brambles (or at a trapped one) from where it stands, if one is in line. A freed stray in reach, it takes. Easy and
  * Medium bots do none of this on purpose.
  */
+/** In the dark: how many steps out of the light a bot will run. */
+const DARK_DASH = 4;
+/** How far off a bot goes to help a guild mate out of the ice, and for the fire to do it; and how many ticks it must save. */
+const SAVE_NEAR = 24, SAVE_STONE = 14, SAVE_LEFT = 10;
+
 function useStones(game: Game, id: number, cmd: Command | null): Command | null {
   const me = game.players.find((p) => p.id === id), f = game.frostfire!;
   if (!me) return cmd;
   const b = game.board, c = b.center, act = cmd?.action ?? me.action;
   const pull = { ...me, mode: "pull" as const }, push = { ...me, mode: "push" as const };
+  // Darkness here means the children: whoever is out of the light too long is shut in ice. Get to a light, and keep to them.
+  if (game.isDark() && me.heldUntil <= game.tick) {
+    const to = act.kind === "walk" ? b.walkPath(me.pos, act.to) : [];
+    if (!game.lit(me.pos)) {
+      if (!to.slice(0, DARK_DASH).some((q) => game.lit(q))) {
+        const lights = [b.center, ...game.wisps.filter((w) => !game.away.has(w.id)).map((w) => w.pos)].sort((p, q) => cheb(p, me.pos) - cheb(q, me.pos));
+        for (const l of lights.slice(0, 4)) {
+          const stop = b.walkPath(me.pos, l, true).find((q) => game.lit(q));
+          if (!stop) continue;
+          note(game, id, { intent: `dark: to the light at ${off(game, stop)}` });
+          return { ...cmd, action: { kind: "walk", to: stop } };
+        }
+      }
+    } else {
+      let run = 0, far = 0;
+      for (const q of to) far = Math.max(far, (run = game.lit(q) ? 0 : run + 1));
+      if (far > DARK_DASH) {
+        note(game, id, { intent: "dark: waiting in the light" });
+        return { ...cmd, action: { kind: "idle" } };
+      }
+    }
+  }
+  const saved = saveFriend(game, me, cmd);
+  if (saved) return saved;
   for (const s of f.loose) {
     if (!game.canAffect(pull, game.wisps[s]!) || !game.inReach(pull, game.wisps[s]!)) continue;
     note(game, id, { intent: `take the freed wisp ${s}` });
@@ -301,6 +330,39 @@ function useStones(game: Game, id: number, cmd: Command | null): Command | null 
     return { ...cmd, action: { kind: "walk", to: stop } };
   }
   return cmd;
+}
+
+/**
+ * A guild mate shut in ice: with fire in the staff, stand beside them and pull a wisp in, and it burns them out. Without
+ * it, charge at a fire stone first if one is awake nearby.
+ */
+function saveFriend(game: Game, me: Game["players"][number], cmd: Command | null): Command | null {
+  const ice = game.iceBlocks?.iced;
+  if (!ice?.size || ice.has(me.id)) return null;
+  const f = game.frostfire!, b = game.board, pull = { ...me, mode: "pull" as const };
+  const mate = game.players.filter((p) => p.guild === me.guild && (ice.get(p.id) ?? 0) - game.tick > SAVE_LEFT && cheb(p.pos, me.pos) <= SAVE_NEAR).sort((p, q) => cheb(p.pos, me.pos) - cheb(q.pos, me.pos))[0];
+  if (!mate) return null;
+  const go = (at: Pt, why: string): Command | null => {
+    const stop = b.walkPath(me.pos, at, true).find((q) => cheb(q, at) <= 1);
+    if (!stop) return null;
+    note(game, me.id, { intent: why });
+    return { ...cmd, action: { kind: "walk", to: stop } };
+  };
+  if (f.charges.get(me.id)?.kind === "fire" || game.wisps.some((w) => w.guild === me.guild && f.lit.get(w.id)?.kind === "fire" && game.inReach(pull, w))) {
+    if (cheb(mate.pos, me.pos) > 1) return go(mate.pos, `to ${mate.name}, shut in ice`);
+    const w = game.wisps
+      .filter((w) => w.guild === me.guild && !game.away.has(w.id) && !b.inBankZone(w.pos) && game.inReach(pull, w))
+      .sort((p, q) => Number(f.lit.has(q.id)) - Number(f.lit.has(p.id)) || cheb(p.pos, me.pos) - cheb(q.pos, me.pos))[0];
+    if (!w) return null;
+    note(game, me.id, { intent: `burn ${mate.name} out of the ice with wisp ${w.id}` });
+    return { action: { kind: "staff", wisp: w.id }, toggleMode: me.mode !== "pull" };
+  }
+  const turn = stoneTurn(game.tick);
+  const s = f.stones.filter((s) => s.kind === "fire" && s.pair === turn.pair && cheb(s.pos, me.pos) <= SAVE_STONE).sort((p, q) => cheb(p.pos, me.pos) - cheb(q.pos, me.pos))[0];
+  if (!s || turn.left <= FROSTFIRE.charge) return null;
+  if (cheb(s.pos, me.pos) > 1) return go(s.pos, `fire for ${mate.name}, shut in ice`);
+  note(game, me.id, { intent: "charge at the fire stone" });
+  return { ...cmd, action: { kind: "idle" } };
 }
 
 const slabTiles = new WeakMap<Game, { q: string; at: Pt }[]>();
