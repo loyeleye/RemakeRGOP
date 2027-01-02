@@ -10,6 +10,7 @@ import type { GameSnapshot } from "../engine/game.js";
 import type { Shrine } from "../engine/maps.js";
 import { MARKS } from "./charge-stones.js";
 import { BrambleWood } from "./brambleWood.js";
+import { KidsView3d } from "./shadeKidsView.js";
 import { RimeSheet } from "./roadwalk-charge.js";
 import type { LoadModel } from "./litCircle.js";
 import { asPlant } from "./seeThrough.js";
@@ -135,6 +136,7 @@ export class BrambleMere {
   private frost: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private mist: { s: THREE.Sprite; a: number; r: number }[] = [];
   private wood: BrambleWood;
+  private kids: KidsView3d;
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private up = new THREE.Vector3(0, 1, 0);
@@ -245,6 +247,8 @@ export class BrambleMere {
     this.wood = new BrambleWood(low, c.x - 1.6, floor, deadTree, glow);
     this.wood.root.position.set(toX(c.x), 0, toZ(c.y));
     this.root.add(this.wood.root);
+    this.kids = new KidsView3d(toX, toZ, glow);
+    this.root.add(this.kids.root);
   }
 
   private tree(mat: THREE.Material, x: number, z: number, tall: number, seed: number) {
@@ -334,6 +338,7 @@ export class BrambleMere {
       s.sign.material.opacity = s.lit;
     }
 
+    this.kids.update(snap, t, time);
     this.trapped(snap, time);
     this.carried(snap, t, time);
     this.charges(snap, t, time, me);
