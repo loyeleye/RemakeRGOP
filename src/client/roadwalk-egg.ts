@@ -1,19 +1,20 @@
 // The open walk's easter egg (server/roadwalk.ts, ROADWALK.egg): what the static board can't show. The camp's hedges until they
-// burn, the frozen lanes over the water, a frosted or ember light's tint, and the old brazier's fire once it is lit. A stand-in look
+// burn, the frozen lanes over the water (roadwalk-charge.ts), a frosted or ember light's tint, and the old brazier's fire once it is lit. A stand-in look
 // (boxes, flat ice, glow sprites) until the maps thread dresses the ground.
 import * as THREE from "three";
 import { EGG } from "../engine/roadwalk.js";
+import { RimeSheet } from "./roadwalk-charge.js";
 import { thornGeometry } from "./roadwalk-ground.js";
 import { duskify } from "./wayside-dress.js";
 
 type Egg = NonNullable<NonNullable<import("../engine/protocol.js").StoryView["roadwalk"]>["egg"]>;
 
-const MAX_HEDGE = 64, MAX_RIME = 160, MAX_TINT = 16;
+const MAX_HEDGE = 64, MAX_TINT = 16;
 
 export class EggFx {
   readonly all = new THREE.Group();
   private hedge: THREE.InstancedMesh;
-  private rime: THREE.InstancedMesh;
+  private rime = new RimeSheet();
   private tints: THREE.Sprite[] = [];
   private fire: THREE.Sprite;
   /** The carved stone she leaves him (a stand-in: a small grey stone with a faint glow, until there is a picture of it). */
@@ -30,16 +31,9 @@ export class EggFx {
   constructor(glow: (color: string, size: number, opacity?: number) => THREE.Sprite) {
     this.hedge = new THREE.InstancedMesh(thornGeometry(), new THREE.MeshStandardMaterial({ color: "#26381f", roughness: 0.95 }), MAX_HEDGE);
     this.hedge.position.y = 0.65;
-    this.rime = new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: "#d8eef8", emissive: "#5c86a0", emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.1 }),
-      MAX_RIME,
-    );
-    // Above the dark plane (y 0.14), so each takes the dark itself, as run 5's land does.
-    this.rime.position.y = 0.16;
+    // (It stands through the dark plane, y 0.14, so it takes the dark itself, as run 5's land does.)
     duskify(this.hedge.material as THREE.Material);
-    duskify(this.rime.material as THREE.Material);
-    this.hedge.count = this.rime.count = 0;
+    this.hedge.count = 0;
     for (let i = 0; i < MAX_TINT; i++) {
       const s = glow("#ffffff", 2.4, 1);
       s.visible = false;
@@ -49,7 +43,7 @@ export class EggFx {
     this.fire = glow("#ff9a3a", 3.2, 0.9);
     this.flame = new THREE.PointLight("#ff9a3a", 0, 9, 1.6);
     this.fire.visible = false;
-    this.all.add(this.hedge, this.rime, this.fire, this.flame);
+    this.all.add(this.hedge, this.rime.mesh, this.fire, this.flame);
     const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: "#8a90a8", roughness: 0.7, emissive: "#3a3550", emissiveIntensity: 0.6 }));
     stone.scale.set(1, 0.6, 1);
     stone.position.y = 0.2;
@@ -62,7 +56,8 @@ export class EggFx {
 
   step(egg: Egg, wisps: readonly { id: number; x: number; y: number }[], half: { w: number; h: number }, time: number) {
     const at = (x: number, y: number) => [x + 0.5 - half.w, y + 0.5 - half.h] as const;
-    const key = `${egg.hedges.length}|${egg.rime.length}`;
+    this.rime.step(egg.rime, half, time);
+    const key = `${egg.hedges.length}`;
     if (key !== this.seen) {
       this.seen = key;
       egg.hedges.slice(0, MAX_HEDGE).forEach(([x, y], i) => {
@@ -71,15 +66,8 @@ export class EggFx {
       });
       this.hedge.count = Math.min(MAX_HEDGE, egg.hedges.length);
       this.hedge.instanceMatrix.needsUpdate = true;
-      egg.rime.slice(0, MAX_RIME).forEach(([x, y], i) => {
-        const [wx, wz] = at(x, y);
-        this.rime.setMatrixAt(i, this.m.makeTranslation(wx, 0, wz));
-      });
-      this.rime.count = Math.min(MAX_RIME, egg.rime.length);
-      this.rime.instanceMatrix.needsUpdate = true;
-      // Their bounds are worked out once and kept, so again for the new set (or the ice, empty at first, is never drawn).
+      // Their bounds are worked out once and kept, so again for the new set .
       this.hedge.computeBoundingSphere();
-      this.rime.computeBoundingSphere();
     }
     // Frosted lights pale blue, embers orange (a glow round the light, which the game draws as ever).
     let n = 0;
@@ -146,8 +134,7 @@ export class EggFx {
     this.all.removeFromParent();
     this.hedge.geometry.dispose();
     (this.hedge.material as THREE.Material).dispose();
-    this.rime.geometry.dispose();
-    (this.rime.material as THREE.Material).dispose();
+    this.rime.dispose();
     for (const s of [...this.tints, this.fire]) (s.material as THREE.SpriteMaterial).dispose();
   }
 }

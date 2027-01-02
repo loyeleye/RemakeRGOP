@@ -1,5 +1,5 @@
 // The ruins' six stones and the old camp's two (Ladi, 31 Dec, picked "Carved" of three looks). Every stone is the same worn rock
-// with its mark cut into it, and nothing glows: the frost stone's cut is lined pale, the fire stone's burnt black. The other five
+// with its mark cut into it, and nothing glows until it fills his shard (roadwalk-charge.ts lights the mark): the frost stone's cut is lined pale, the fire stone's burnt black. The other five
 // each have their own shape and their own mark, cut and bare (Ladi, 28 Dec: "all the stones look different than each other").
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -78,6 +78,9 @@ const ROCK: Record<Kind, string> = { plain: "#cfc8b8", frost: "#cdd3d6", fire: "
 /** What each cut is lined with. */
 const CUT: Record<Kind, string> = { plain: "#2c2620", frost: "#e9f6ff", fire: "#120c0a" };
 
+/** The faces of the stones that charge, by their place in the world ("x,z"), dark until ChargeFx lights the mark. */
+export const CHARGE_FACES = new Map<string, THREE.MeshStandardMaterial>();
+
 /** The stone's face: its own rock with the mark cut in it, and how deep it is (a bump). */
 function face(s: Stone, kind: Kind, size: number, seed: number) {
   const N = 512, px = N / size, [mx, my, mr] = s.at;
@@ -112,12 +115,19 @@ function face(s: Stone, kind: Kind, size: number, seed: number) {
     mark(g, 0.36, "#777"), mark(g, 0.24, "#000");
   }, 1, seed);
   bump.colorSpace = THREE.NoColorSpace;
-  return { map, bump };
+  // Only the mark, for the stones that charge: what of the face lights when one fills his shard.
+  const lit = kind === "plain" ? null : canvasTex(N, (g) => {
+    g.fillStyle = "#000", g.fillRect(0, 0, N, N);
+    g.shadowColor = "#fff", g.shadowBlur = 26;
+    mark(g, 0.24, "#fff");
+  }, 1, seed);
+  return { map, bump, lit };
 }
 
 /** The six stones of the ruins (`frost`: which is the frost stone) and the camp's two, each in the tile it stands on (world places). */
 export function chargeStones(ruins: readonly XY[], frost: number, fire: XY, pen: XY, tweak: (m: THREE.Material) => void, shadow = true) {
   const all = new THREE.Group(), side = stoneTex(17);
+  CHARGE_FACES.clear();
   const mat = (o: THREE.MeshStandardMaterialParameters) => {
     const m = new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true, ...o });
     tweak(m);
@@ -138,7 +148,7 @@ export function chargeStones(ruins: readonly XY[], frost: number, fire: XY, pen:
     const size = 2, bare = mat({ map: side, color: ROCK[kind] });
     // The slab: its outline with a worn edge, knocked about a little; its face apart from the rest, which is bare rock.
     const sh = new THREE.Shape(s.shape.map(([a, b]) => new THREE.Vector2(a, b)));
-    const g = new THREE.ExtrudeGeometry(sh, { depth: s.deep, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.07, bevelOffset: -0.07, bevelSegments: 2, steps: 2 }).toNonIndexed();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: s.deep, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.07, bevelOffset: -0.07, bevelSegments: 2, steps: 2 });
     g.translate(0, 0, -s.deep);
     const p = g.getAttribute("position"), jig = (k: number) => { const v = Math.sin(k * 91.7 + seed) * 43758.5; return v - Math.floor(v) - 0.5; };
     const front: number[] = [], rest: number[] = [], fuv: number[] = [], ruv: number[] = [];
@@ -159,7 +169,9 @@ export function chargeStones(ruins: readonly XY[], frost: number, fire: XY, pen:
       return o;
     };
     const f = face(s, kind, size, 30 + seed);
-    mesh(up, geo(front, fuv), mat({ map: f.map, bumpMap: f.bump, bumpScale: 4, color: ROCK[kind], flatShading: false }));
+    const front1 = mat({ map: f.map, bumpMap: f.bump, bumpScale: 4, color: ROCK[kind], flatShading: false, ...(f.lit ? { emissiveMap: f.lit, emissive: kind === "fire" ? "#ff5a14" : "#4fa8ff", emissiveIntensity: 0 } : {}) });
+    if (f.lit) CHARGE_FACES.set(`${x},${z}`, front1);
+    mesh(up, geo(front, fuv), front1);
     up.updateMatrix();
     const rock = [geo(rest, ruv).applyMatrix4(up.matrix)];
     // Small stones packed round its foot.

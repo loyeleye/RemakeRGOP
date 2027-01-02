@@ -528,11 +528,11 @@ export class RoadWalkRoom {
   }
 
   /** The stone he is holding the open shard to, and its charge (frost: the ruins' frost stone and the pen's; fire: the ledge's). */
-  private stoneBy(): { i: number; elem: Elem } | null {
+  private stoneBy(): { i: number; elem: Elem; at: readonly [number, number] } | null {
     const me = this.rook().pos, by = (p: readonly [number, number]) => Math.max(Math.abs(p[0] - me.x), Math.abs(p[1] - me.y)) <= R.egg.reach;
-    if (by(EGG.stones[EGG.frost]!)) return { i: 0, elem: "frost" };
-    if (by(EGG.penStone)) return { i: 1, elem: "frost" };
-    if (by(EGG.fireStone)) return { i: 2, elem: "fire" };
+    if (by(EGG.stones[EGG.frost]!)) return { i: 0, elem: "frost", at: EGG.stones[EGG.frost]! };
+    if (by(EGG.penStone)) return { i: 1, elem: "frost", at: EGG.penStone };
+    if (by(EGG.fireStone)) return { i: 2, elem: "fire", at: EGG.fireStone };
     return null;
   }
 
@@ -1266,7 +1266,10 @@ export class RoadWalkRoom {
 
   private eggView(): NonNullable<RoadView["egg"]> {
     const E = this.egg, W = this.game.board.width;
+    // While a stone is filling the shard (not once it is full of that stone's charge, when nothing more comes).
+    const st = E.held > 0 && this.shard ? this.stoneBy() : null, fills = !!st && !(E.charge?.elem === st.elem && E.charge.uses >= R.egg.uses);
     return {
+      ...(st && fills ? { charging: { elem: st.elem, k: Math.min(1, E.held / R.egg.chargeSec), x: st.at[0], y: st.at[1] } } : {}),
       ...(E.charge ? { charge: { ...E.charge } } : {}),
       rime: E.rime.map((i) => [i % W, Math.floor(i / W)] as [number, number]),
       hedges: EGG.hedges.flatMap((h, i) => (E.burnt.includes(i) ? [] : h.map(([x, y]) => [x, y] as [number, number]))),

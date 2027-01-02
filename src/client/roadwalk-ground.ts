@@ -282,16 +282,20 @@ export class RoadLamps {
   readonly all = new THREE.Group();
   private see = new THREE.PointLight(BORDER_LOOK.lamp.color, 0, 1, 1.5);
   private lamps: THREE.PointLight[];
+  private tint = new THREE.Color();
   constructor(low: boolean) {
     const P = ROADWALK_LOOK.lamps.pools;
     this.lamps = Array.from({ length: low ? P.low : P.most }, () => new THREE.PointLight(BORDER_LOOK.lamp.color, 0, 1, 1.5));
     this.all.add(this.see, ...this.lamps);
   }
   /** `pools`: the room's (board tiles), the yard's fire first and his own second; `rook`: where he is drawn. */
-  step(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }, rook: { x: number; z: number } | null, time: number) {
+  step(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }, rook: { x: number; z: number } | null, time: number, charge?: { color: string; k: number; fire: boolean }) {
     const { see: S, pools: P } = ROADWALK_LOOK.lamps, ex = rook?.x ?? 0, ez = rook?.z ?? 0;
     this.see.position.set(ex, S.h, ez + S.south);
-    this.see.intensity = rook ? S.power : 0;
+    // (His open shard holding a stone's charge: his light takes its colour, and a fire's wavers.)
+    this.see.color.set(BORDER_LOOK.lamp.color);
+    if (charge) this.see.color.lerp(this.tint.set(charge.color), charge.k);
+    this.see.intensity = rook ? S.power * (charge?.fire ? 1 + charge.k * (0.1 * Math.sin(time * 13) + 0.08 * Math.sin(time * 7.7)) : 1) : 0;
     this.see.distance = S.reach;
     const near = pools.slice(2).map((p) => ({ x: p.x + 0.5 - half.w, z: p.y + 0.5 - half.h, r: p.r })).map((p) => ({ ...p, d: Math.hypot(p.x - ex, p.z - ez) })).sort((a, b) => a.d - b.d);
     this.lamps.forEach((l, i) => {

@@ -3949,6 +3949,10 @@ function renderPad(s: GameSnapshot | null) {
     const charge = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charge : undefined, ch = charge?.elem;
     $("shard").classList.toggle("frost", ch === "frost");
     $("shard").classList.toggle("fire", ch === "fire");
+    // While a stone fills it, the button fills with that element too, from the foot up (Ladi, 2 Jan).
+    const filling = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charging : undefined;
+    $("shard").classList.toggle("filling", !!filling);
+    if (filling) ($("shard").dataset.fills = filling.elem), $("shard").style.setProperty("--charge", `${Math.round(filling.k * 100)}%`);
     const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (room?.story?.town?.lantern || room?.story?.bazaar?.lantern || room?.story?.house?.night || room?.story?.crossing || room?.story?.streetNight || room?.story?.pickers || room?.story?.hunters || room?.story?.edge || room?.story?.fallen || room?.story?.halls ? (sh.shown ? "Shut lantern" : "Open lantern") : undefined) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
     const pips = charge ? Array.from({ length: ROADWALK.egg.uses }, (_, i) => `<i${i < charge.uses ? ' class="lit"' : ""}></i>`).join("") : "";
     if ($("shard").dataset.label !== label + key + (ch ?? "") + (charge?.uses ?? "")) {
@@ -8682,7 +8686,11 @@ if (new URLSearchParams(location.search).has("test")) (globalThis as Record<stri
  * it's shut, and his warmth, shown only while it isn't full (the dark is cold). Absent: hidden.
  */
 /** The shard button's icon: a faceted shard, drawn in code. Its colours come from the button's class (plain, frost, fire). */
-const SHARD_ICON = `<svg class="shard-ico" viewBox="0 0 24 32" aria-hidden="true"><path class="f1" d="M12 1 L19 12 L14 31 L12 31 Z"/><path class="f2" d="M12 1 L5 12 L10 31 L12 31 Z"/><path class="f3" d="M5 12 L12 15 L19 12 L12 1 Z"/><path class="rim" d="M12 1 L19 12 L14 31 L10 31 L5 12 Z"/><g class="frostmark"><path d="M3 5 l3 3 M6 5 l-3 3 M4.5 4 v5 M18 23 l3 3 M21 23 l-3 3 M19.5 22 v5"/></g><path class="flame" d="M12 0 C9.5 3 10 5 12 7.5 C14 5 14.5 3 12 0 Z"/></svg>`;
+const SHARD_ICON = `<svg class="shard-ico" viewBox="0 0 24 32" aria-hidden="true"><defs>${(
+  [["p", "#f4fdff", "#a9def2", "#6fb4d2"], ["i", "#f2fbff", "#6fbcff", "#2a6fc0"], ["f", "#ffe7a0", "#ff8a2a", "#a82a0c"]] as const
+)
+  .map(([k, a, b, c]) => `<linearGradient id="sh-${k}1" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="sh-${k}2" x1="1" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`)
+  .join("")}</defs><path class="flame" d="M12 34 C2 31 -1 22 3 13 C4 17 6 17 6 14 C6 8 9 4 12 -3 C13 3 18 6 18 13 C19 16 20 15 21 11 C25 21 22 31 12 34 Z"/><path class="f1" d="M12 1 L19 12 L14 31 L12 15 Z"/><path class="f2" d="M12 15 L14 31 L10 31 Z M5 12 L12 15 L10 31 Z"/><path class="f3" d="M12 1 L5 12 L12 15 Z"/><path class="f4" d="M19 12 L12 15 L14 31 Z"/><path class="edge" d="M12 1 L12 15 M5 12 L12 15 L19 12 M12 15 L10 31 M12 15 L14 31"/><path class="rim" d="M12 1 L19 12 L14 31 L10 31 L5 12 Z"/><g class="frostmark"><path d="M5 12 L1 9 M3 10.5 L0.6 11.6 M3 10.5 L3 7.6 M19 12 L23 9 M21 10.5 L23.4 11.6 M21 10.5 L21 7.6 M7 20 L2.6 21.5 M4.8 20.8 L3.4 18.8 M4.8 20.8 L4.4 23.2 M17 20 L21.4 21.5 M19.2 20.8 L20.6 18.8 M19.2 20.8 L19.6 23.2"/><path class="glint" d="M12 4.5 V11 M9 7.8 H15 M9.9 5.6 L14.1 10 M14.1 5.6 L9.9 10"/></g></svg>`;
 
 function walkMeter(id: string, name: string, v: number | undefined, warmth = false) {
   let el = document.getElementById(id);

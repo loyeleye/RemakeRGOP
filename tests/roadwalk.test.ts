@@ -606,8 +606,14 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       r.bot = () => ({ shard: true });
       for (let i = 0; i < T(4); i++) r.onTick();
       expect(r.state.egg.charge).toBeNull();
+      // The page is told how far it has come and from which stone, and no more once it is full (Ladi, 2 Jan: the charging is shown).
+      const view = () => (r as unknown as { eggView: () => { charging?: { elem: string; k: number; x: number; y: number } } }).eggView().charging;
+      expect(view()).toMatchObject({ elem: "frost", x: fs[0], y: fs[1] });
+      expect(view()!.k).toBeGreaterThan(0.7);
+      expect(view()!.k).toBeLessThan(1);
       for (let i = 0; i < T(1.5); i++) r.onTick();
       expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 5 });
+      expect(view()).toBeUndefined();
       // On the bank, he pulls the first rock's light: the water freezes, the light comes over it, and he can walk the ice.
       const rock = EGG.rocks[0]!, bank = { x: EGG.water.x0 - 1, y: rock[1] };
       place(r, bank.x, bank.y);

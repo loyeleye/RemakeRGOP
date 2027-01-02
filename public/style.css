@@ -202,30 +202,46 @@ body:not(.touch) #shard { width: 128px; }
 #shard.low { opacity: 0.6; }
 /* The open walk: the shard drunk by an offspring, greyed for the rest of the stretch. */
 #shard.empty { background: #3a3f44; color: #9aa3ab; box-shadow: none; opacity: 0.7; cursor: default; pointer-events: none; }
-/* The easter egg: the shard holds a stone's charge, frost or fire (no meter, only the tint). */
-/* The shard's icon (drawn in code, main.ts SHARD_ICON): plain ice, or a stone's frost or fire; five pips for the uses left. */
+/* The easter egg: the shard holds a stone's charge. Its icon (drawn in code, main.ts SHARD_ICON) is plain ice, or a stone's frost or
+   fire, with five pips for the uses left. */
+@property --charge { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 #shard { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 4px; }
-#shard .shard-ico { width: 18px; height: 24px; flex: none; overflow: visible; }
-#shard .shard-ico .f1 { fill: #bfefff; } #shard .shard-ico .f2 { fill: #8fcfe6; } #shard .shard-ico .f3 { fill: #eafaff; }
-#shard .shard-ico .rim { fill: none; stroke: #0d223099; stroke-width: 1; stroke-linejoin: round; }
+#shard .shard-ico { width: 20px; height: 27px; flex: none; overflow: visible; }
+#shard .shard-ico .f1 { fill: url(#sh-p1); } #shard .shard-ico .f2 { fill: url(#sh-p2); } #shard .shard-ico .f3 { fill: url(#sh-p1); } #shard .shard-ico .f4 { fill: url(#sh-p2); opacity: 0.85; }
+#shard .shard-ico .edge { fill: none; stroke: #ffffffaa; stroke-width: 0.6; stroke-linecap: round; }
+#shard .shard-ico .rim { fill: none; stroke: #0d2230aa; stroke-width: 1; stroke-linejoin: round; }
 #shard .shard-ico .frostmark, #shard .shard-ico .flame { display: none; }
-#shard.frost .shard-ico .f1 { fill: #7cc8ff; } #shard.frost .shard-ico .f2 { fill: #4a95d8; } #shard.frost .shard-ico .f3 { fill: #e6f6ff; }
-#shard.frost .shard-ico .frostmark { display: inline; stroke: #e6f6ff; stroke-width: 1.2; stroke-linecap: round; }
-#shard.frost .shard-ico { filter: drop-shadow(0 0 4px #9fdcffcc); }
-#shard.fire .shard-ico .f1 { fill: #ff8a2a; } #shard.fire .shard-ico .f2 { fill: #c8401a; } #shard.fire .shard-ico .f3 { fill: #ffd27a; }
-#shard.fire .shard-ico .flame { display: inline; fill: #ffb347; }
-#shard.fire .shard-ico { filter: drop-shadow(0 0 4px #ff8a2acc); }
+#shard.frost .shard-ico .f1, #shard.frost .shard-ico .f3 { fill: url(#sh-i1); } #shard.frost .shard-ico .f2, #shard.frost .shard-ico .f4 { fill: url(#sh-i2); }
+#shard.frost .shard-ico .frostmark { display: inline; fill: none; stroke: #e6f6ff; stroke-width: 0.9; stroke-linecap: round; }
+#shard.frost .shard-ico .glint { stroke: #ffffff; stroke-width: 0.8; animation: shard-glint 2.6s ease-in-out infinite; }
+#shard.frost .shard-ico { filter: drop-shadow(0 0 4px #6fbcffdd); }
+#shard.fire .shard-ico .f1, #shard.fire .shard-ico .f3 { fill: url(#sh-f1); } #shard.fire .shard-ico .f2, #shard.fire .shard-ico .f4 { fill: url(#sh-f2); }
+#shard.fire .shard-ico .rim { stroke: #4a1206cc; }
+#shard.fire .shard-ico .flame { display: inline; fill: #ff6a1ecc; transform-origin: 50% 100%; animation: shard-flame 0.9s ease-in-out infinite alternate; }
+#shard.fire .shard-ico { filter: drop-shadow(0 0 5px #ff7a1edd); }
+#shard.on.frost { background: linear-gradient(160deg, #e4f5ff, #9dd0ff); box-shadow: 0 0 16px #6fbcffbb, inset 0 0 10px #ffffffaa; }
+#shard.on.frost .shard-ico .frostmark { stroke: #2a6fc0; } #shard.on.frost .shard-ico .glint { stroke: #ffffff; }
+#shard.on.fire { background: linear-gradient(160deg, #ffe2ae, #ff9a4a); color: #35110a; box-shadow: 0 0 16px #ff7a1ebb, inset 0 0 10px #ffe9b8aa; }
+/* A stone filling it: the element rises up the button, with a bright line at its top. */
+#shard.filling { --c: #6fbcff; --h: #ffffff; transition: --charge 0.6s linear; background-image: linear-gradient(to top, color-mix(in srgb, var(--c) 75%, transparent) calc(var(--charge) - 4%), var(--h) var(--charge), transparent calc(var(--charge) + 3%)); box-shadow: 0 0 18px var(--c); }
+#shard.filling[data-fills="fire"] { --c: #ff7a1e; --h: #fff0b8; }
+@keyframes shard-glint { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes shard-flame { from { transform: scale(0.94, 0.92) skewX(-3deg); opacity: 0.8; } to { transform: scale(1.03, 1.06) skewX(3deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #shard .shard-ico .glint, #shard .shard-ico .flame { animation: none !important; } }
 #shard .txt { display: flex; flex-direction: column; align-items: center; }
 body:not(.touch) #shard { flex-direction: row; gap: 8px; width: 156px; }
 body:not(.touch) #shard .lbl { white-space: nowrap; font-size: 15px; }
 #shard .lbl { display: block; }
 #shard .pips { display: flex; gap: 3px; margin-top: 2px; }
-#shard .pips i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid #ffffff66; box-sizing: border-box; }
-#shard.frost .pips i.lit { background: #9fdcff; border-color: #9fdcff; box-shadow: 0 0 3px #9fdcff; }
-#shard.fire .pips i.lit { background: #ff8a2a; border-color: #ff8a2a; box-shadow: 0 0 3px #ff8a2a; }
-#shard.on .pips i { border-color: #0d223066; }
+/* (A pip is a small shard: lit, or an empty outline.) */
+#shard .pips i { width: 6px; height: 6px; border-radius: 1px; transform: rotate(45deg); border: 1px solid #ffffff66; box-sizing: border-box; }
+#shard.frost .pips i.lit { background: #9fdcff; border-color: #d8f1ff; box-shadow: 0 0 4px #6fbcff; }
+#shard.fire .pips i.lit { background: #ff8a2a; border-color: #ffd27a; box-shadow: 0 0 4px #ff7a1e; }
+#shard.on .pips i { border-color: #0d223088; }
+#shard.on.frost .pips i.lit { background: #1f6fd0; border-color: #0d3f86; box-shadow: none; }
+#shard.on.fire .pips i.lit { background: #b8300a; border-color: #6e1804; box-shadow: none; }
 .touch #shard .lbl { font-size: 11px; line-height: 1.1; }
-.touch #shard .shard-ico { width: 14px; height: 19px; }
+.touch #shard .shard-ico { width: 15px; height: 20px; }
 /* A covered pull on a heavy light: the button beats, pale as the shard. */
 #shard.nudge { animation: shard-nudge 0.8s ease-in-out infinite; }
 /* The shared light cue: the road's warm colour, breathing slowly, while opening the lantern would do something here. */
