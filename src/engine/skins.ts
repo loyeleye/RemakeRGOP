@@ -10,7 +10,7 @@
 export interface SkinDef {
   id: string;
   name: string;
-  /** Its model (public/models/<model>.glb), one of the cast's. */
+  /** Its model (public/models/<model>.glb). */
   model: string;
   /** What earns it: a key that the page marks as done (client/skins.ts, `earn`). */
   from: string;
@@ -20,7 +20,7 @@ export interface SkinDef {
 export const EARNED = { openWalk: "open-walk" } as const;
 
 export const SKINS: readonly SkinDef[] = [
-  { id: "lamp-hand", name: "Lamp hand", model: "crew-lamp", from: EARNED.openWalk },
+  { id: "lamp-hand", name: "Lamp hand", model: "skin-lamp-hand", from: EARNED.openWalk },
 ];
 
 /** The skin by its id, or undefined for the guild robe and for anything this build doesn't know. */
