@@ -179,3 +179,9 @@ Film 4 had him in an open smile with teeth, aimed at the lens, from about 2.6 s.
 - Shot 5 needs the room: there the mouth almost reaches a smile and does not.
 - In place of the smile: the body carries the relief (a breath out through the nose, shoulders down, weight on both feet, the lit fist lowering to his hip). Mouth closed and level, no teeth. Lower lids soften, one slow blink. One short nod to nobody as the boy passes the lens. Eyes stay low on where the boy went and never lift to her face.
 - How readable: enough that nobody asks whether he is unhappy, and no more.
+
+## Shot 3, Rook's face at the end: my direction failed, and the ending Ladi picked (1 Jan 2027, 8:33 PM PT)
+- The fifth film followed my notes above (breath out, shoulders down, eyes low, a small nod). Ladi, as the film thread relays it: "It looks like an upset sigh". **The breath out, the low eyes and the nod are withdrawn for this shot.** His head stays up and his eyes open.
+- The film thread showed three endings (A barely there, B muted, C small). Ladi tapped A on a card [as relayed], then asked **[L, 8:32 PM, cited]** "Which one does the story thread recommend".
+- I recommended A [S]: B and C lift the cheeks and the mouth corners and are plainly smiles, and a smile at the lens is a smile at Fen's mother; A is the only one where you can't be sure, and it leaves shot 5 its near-smile. Noted for the film thread: in A's close-up the inner brows draw up a little, which could lean toward worry; I would set them level.
+- Lesson for me: a sigh and lowered eyes read as upset on this face. Relief in a short shot is better shown by what stops (the alarm going) than by a new gesture.

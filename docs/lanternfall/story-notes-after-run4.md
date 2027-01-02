@@ -5330,3 +5330,7 @@ The gameplay thread's design is with Ladi, nothing built: https://claude.ai/arti
 - **[L, 6:34 PM]** "Rooks smile is too much. I'd expect it to be a muted smile, almost unreadable? What do you + the story thread think?"
 - I agreed, and sent the film thread what he does in place of a smile [S]: the relief is in his body, the mouth stays closed and level, one slow blink, one short nod to nobody, eyes low and never on the mother's face. Reasons: the lens is her door, it is not his reunion, and shot 5's near-smile needs the room. In `workflow/reunion-film-acting-notes.md`.
 - Not asked, passed on as an observation: Fen's face as he passes the lens in film 4 reads as alarm.
+
+## 1 Jan 2027, 8:32 to 8:35 PM PT: Rook's ending in reunion shot 3; my direction failed [L, film thread]
+- My 6:35 PM direction (breath out, eyes low, a nod) was filmed, and Ladi said, as the film thread relays it: "It looks like an upset sigh". My error; those three are withdrawn for this shot.
+- **[L, 8:32 PM, cited]** "Which one does the story thread recommend", of three endings A barely there, B muted, C small. Ladi had already tapped A on a card [as relayed]. I recommended A. Detail in `workflow/reunion-film-acting-notes.md`.
