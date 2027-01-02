@@ -176,7 +176,7 @@ export const ROADWALK = {
      * After the win (the storyboard, Ladi 28 Dec): the crew's lamp hand crawls out from under the overturned cart once the second
      * is dead (`after` s), and says her four lines, unvoiced until Ladi has picked her takes; Rook's "..." after the first. Then
      * she goes along his frosted trail, saying the last as she walks. The carved stone lies where she waved (EGG.prize): picked
-     * up, it is saved on the device (for now it unlocks nothing), and his unvoiced thought ends that stretch. The build's:
+     * up, it earns the lamp hand's skin for multiplayer (client/skins.ts), and his unvoiced thought ends that stretch. The build's:
      * `gap` (s between her lines, past each line's own reading time), `kneel` (s on her knees as she comes out).
      */
     hand: {

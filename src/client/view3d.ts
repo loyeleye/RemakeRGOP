@@ -116,6 +116,8 @@ import { ambientParticles, CAMP_DAY, campDusk, LIGHTS, mixLook, makeBuilding, ma
 import { DAY, DAY_LAMPS } from "../engine/day.js";
 import { standInDone, tryStandIn, type PerfStep } from "./loading.js";
 import { WILDLIFE, Wildlife } from "./wildlife.js";
+import { dyedTexture, giveStaff, heldClips } from "./skin-body.js";
+import { skinById, type SkinDef } from "../engine/skins.js";
 
 // A flat-shaded face seen edge-on (the needles of rock that hang far under a big island) can lose all precision in
 // its screen-space normal. Normalising the zero vector that is left gives a broken pixel (NaN), and bloom smears one
@@ -145,6 +147,8 @@ export interface DrawState {
   flames: Map<number, Flame>;
   /** Story runs: which character model each player wears (rook, lumi, wick, moth, kes). */
   cast?: Map<number, string>;
+  /** Multiplayer and practice: the skin each player wears (engine/skins.ts), for those not in the guild robe. */
+  skins?: Map<number, string>;
   hoverWisp: number | null;
   now: number;
   /** Story figures who aren't playing, standing on the island (tile coords) and turning to watch you. */
@@ -379,7 +383,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder" | "lantern
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { "rook-sit": 1, "outrider-sit": 1.0, "crew-cook-sit": 0.88, "crew-lantern-sit": 0.97, "crew-gate-sit": 1.08, "crew-lamp-sit": 0.92, "fen-sit": 0.84, lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92, porter: 1.06, porterson: 0.97, niece: 0.9, zohra: 0.94 };
+export const CAST_SCALE: Record<string, number> = { "rook-sit": 1, "outrider-sit": 1.0, "crew-cook-sit": 0.88, "crew-lantern-sit": 0.97, "crew-gate-sit": 1.08, "crew-lamp-sit": 0.92, "fen-sit": 0.84, lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92, "skin-lamp-hand": 0.92, "skin-gate-man": 1.12, "skin-lantern-man": 0.97, "skin-cook": 0.88, porter: 1.06, porterson: 0.97, niece: 0.9, zohra: 0.94 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -2272,6 +2276,8 @@ interface PlayerRig {
   guild: Guild;
   /** The story character this player is, if they have a model of their own. */
   cast: string | null;
+  /** The skin they wear over the guild's own clips and staff (never with a `cast`). */
+  skin: SkinDef | null;
   /** The stone they sit on at a wayside fire. */
   seat?: THREE.Mesh;
   /** Hesta's snack bubble: the honey drop, bitten away in time with her snack clip. */
@@ -2987,6 +2993,8 @@ function staffLantern(root: THREE.Object3D): { bone: THREE.Bone; at: THREE.Vecto
 }
 /** Models a film has asked for (they load once). */
 const filmAsked = new Set<string>();
+/** The skins' models already sent for: one loads only once somebody in the room wears it. */
+const skinAsked = new Set<string>();
 const FILM_SECONDS = 9;
 
 export class World {
@@ -12758,7 +12766,7 @@ export class World {
 
   // -------------------------------------------------------------- players and wisps
 
-  private makePlayer(guild: Guild, flame: string, cast: string | null): PlayerRig {
+  private makePlayer(guild: Guild, flame: string, cast: string | null, skin: SkinDef | null = null): PlayerRig {
     const root = new THREE.Group();
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.36, 0.46, 40),
@@ -12784,7 +12792,7 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, cast, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, slide: 0, scuffed: 0, chair: null, rideTick: -9, rideStart: -9, prey: null, ward: null };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, cast, skin, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, slide: 0, scuffed: 0, chair: null, rideTick: -9, rideStart: -9, prey: null, ward: null };
     root.add(rig.worn.group);
     // Rook carries no lantern glow: it hides his face. Nor do the crew of Part 2, who are no lamplighters.
     lantern.visible = cast !== "rook" && cast !== "outrider" && !cast?.startsWith("crew-");
@@ -12838,7 +12846,7 @@ export class World {
         this.playClip(s, "push");
         s.oneShotUntil = time + 0.8;
       } else if (time >= s.oneShotUntil) {
-        const want = reaching && p.mode === "pull" ? "pull" : pushing ? s.clip : running ? "run" : moving ? "walk" : time < s.cheerUntil ? "celebrate" : "idle";
+        const want = reaching && p.mode === "pull" ? "pull" : pushing ? s.clip : running ? "run" : moving ? "walk" : time < s.cheerUntil && s.actions.has("celebrate") ? "celebrate" : "idle";
         this.playClip(s, want);
       }
       s.mixer.update(dt);
@@ -12895,8 +12903,10 @@ export class World {
     // The legs, as they stand at rest, and as they fold to sit: thighs out in front, shins hanging from the knee.
     // (The loader drops the dot from a bone's name: "thigh.L" is "thighL" here.)
     for (const side of ["L", "R"]) {
-      const thigh = body.getObjectByName("thigh" + side), shin = body.getObjectByName("shin" + side);
-      if (thigh && shin) s.legs.push({ thigh, shin, thighSat: thigh.quaternion.clone().premultiply(SIT_THIGH), shinSat: shin.quaternion.clone().multiply(SIT_SHIN), thighWas: new THREE.Quaternion(), shinWas: new THREE.Quaternion(), turned: false });
+      // A skin's are the cast's ("thigh_L"), and its knee bends the other way about its axis.
+      const skin = body.userData.skin as boolean | undefined, name = (skin ? "_" : "") + side, knee = skin ? SIT_SHIN.clone().invert() : SIT_SHIN;
+      const thigh = body.getObjectByName("thigh" + name), shin = body.getObjectByName("shin" + name);
+      if (thigh && shin) s.legs.push({ thigh, shin, thighSat: thigh.quaternion.clone().premultiply(SIT_THIGH), shinSat: shin.quaternion.clone().multiply(knee), thighWas: new THREE.Quaternion(), shinWas: new THREE.Quaternion(), turned: false });
     }
     // The lantern rides on the staff bone: note where it sits in the bone's space, at rest.
     const bone = body.getObjectByName("staff");
@@ -12917,10 +12927,36 @@ export class World {
     s.clip = name;
   }
 
+  /** A skin's body: its cloth dyed in the guild's colour, lit as the cast is, with the guild's own staff in its right hand. */
+  private dressSkin(body: THREE.Object3D, skin: SkinDef, guild: Guild, robe: "dawn" | "dusk") {
+    body.userData.skin = true;
+    body.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true;
+      const mats = (Array.isArray(m.material) ? m.material : [m.material]).map((mt) => {
+        const c = mt.clone() as THREE.MeshStandardMaterial;
+        if (c.map) {
+          c.map = dyedTexture(c.map, skin, GUILD_COLORS[guild]!);
+          c.emissiveMap = c.map;
+          c.emissive = new THREE.Color("#ffffff");
+          c.emissiveIntensity = CAST_FLAT;
+        }
+        return c;
+      });
+      m.material = Array.isArray(m.material) ? mats : mats[0]!;
+    });
+    giveStaff(body, clips[skin.model] ?? [], models[robe]!, modelClips[robe]?.find((a) => a.name === "idle"));
+  }
+
   private dressPlayer(rig: PlayerRig) {
     // Tide wears Dusk's robe and Grove wears Dawn's, recoloured below.
     const own = rig.cast && models[rig.cast] ? rig.cast : null;
-    const kind: string = own ?? (rig.guild === 0 || rig.guild === 3 ? "dawn" : "dusk");
+    const robe = rig.guild === 0 || rig.guild === 3 ? "dawn" : "dusk";
+    // A skin waits for its own model and for the guild's, which has the staff. Until both are in, the robe stands in.
+    if (!own && rig.skin && !models[rig.skin.model] && !skinAsked.has(rig.skin.model)) skinAsked.add(rig.skin.model), loadFigure(rig.skin.model);
+    const skin = !own && rig.skin && models[rig.skin.model] && models[robe] ? rig.skin : null;
+    const kind: string = own ?? skin?.model ?? robe;
     if (rig.body && ((rig.body.userData.real && rig.body.userData.kind === kind) || !models[kind])) return;
     if (rig.body) rig.root.remove(rig.body);
     const model = models[kind];
@@ -12928,11 +12964,13 @@ export class World {
     if (model) {
       // SkeletonUtils gives a rigged model its own bones; a plain clone would share them.
       body = own ? castBody(own)! : skeletonClone(model);
-      if (!own) body.scale.multiplyScalar(1.8);
+      if (!own) body.scale.multiplyScalar(1.8 * (skin ? (CAST_SCALE[skin.model] ?? 1) : 1));
       body.userData.real = true;
       body.userData.kind = kind;
       if (own) {
         /* lit flat in castBody */
+      } else if (skin) {
+        this.dressSkin(body, skin, rig.guild, robe);
       } else if (rig.guild >= 2) {
         // Re-dye the borrowed robe in this guild's colour.
         const dye = new THREE.Color(GUILD_COLORS[rig.guild]);
@@ -12964,7 +13002,7 @@ export class World {
     body.rotation.order = "YXZ";
     if (body.userData.real) {
       rigBody(body, rig.anim);
-      this.rigClips(body, rig.anim, modelClips[kind as ModelName] ?? []);
+      this.rigClips(body, rig.anim, skin ? heldClips(clips[kind] ?? []) : (modelClips[kind as ModelName] ?? []));
     }
     rig.body = body;
     rig.bodyKind = kind;
@@ -14044,9 +14082,10 @@ export class World {
       const flame = FLAME_COLORS[st.flames.get(p.id) ?? "amber"];
       let rig = this.players.get(p.id);
       const cast = st.cast?.get(p.id) ?? null;
-      if (!rig || rig.guild !== p.guild || rig.cast !== cast) {
+      const skin = cast ? null : (skinById(st.skins?.get(p.id)) ?? null);
+      if (!rig || rig.guild !== p.guild || rig.cast !== cast || rig.skin !== skin) {
         if (rig) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), rig.sunBeams?.forEach((m) => this.scene.remove(m)));
-        rig = this.makePlayer(p.guild, flame, cast);
+        rig = this.makePlayer(p.guild, flame, cast, skin);
         this.players.set(p.id, rig);
       }
       (rig.ring.material as THREE.MeshBasicMaterial).color.set(flame).multiplyScalar(p.id === st.me ? 2.2 : 1.2);
