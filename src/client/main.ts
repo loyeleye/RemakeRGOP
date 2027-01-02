@@ -1,5 +1,6 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
+import { snapAt as coldSnapAt, stoneTurn } from "../engine/frostfire.js";
 import { RUN7 } from "../engine/city.js";
 import { shownName } from "../engine/camp.js";
 import { Tile, type Board, type Pt } from "../engine/board.js";
@@ -3821,6 +3822,10 @@ function renderHud() {
     const tideNote = bars && s && room.phase === "playing" ? ` · ${sandbarsFlooded(s.tick, bars) ? "high" : "low"} tide ${Math.ceil((tideTurnsIn(s.tick, bars) * tickMs) / 1000)}s` : tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
     // The lit circle: how many stones are lit, or how long the rush has left.
     const circle = room.phase === "playing" ? s?.circle : undefined;
+    // Fire and ice stones: the cold snap when it is near or on, or else which sides are awake and for how long.
+    const ff = room.phase === "playing" && s?.frostfire ? { turn: stoneTurn(s.tick), snap: coldSnapAt(s.tick) } : null;
+    const secs = (n: number) => Math.max(1, Math.ceil((n * tickMs) / 1000));
+    const stoneNote = !ff ? "" : ff.snap?.in ? ` · Cold snap in ${secs(ff.snap.in)}` : ff.snap ? ` · Lake frozen ${secs(ff.snap.left)}` : ` · ${ff.turn.pair ? "North and south" : "East and west"} stones ${secs(ff.turn.left)}`;
     const circleNote = !circle ? "" : circle.rush ? ` · Rush! ${Math.max(1, Math.round((circle.rush * tickMs) / 1000))}` : ` · Stones ${circle.lit}/8`;
     $("ticks").textContent =
       room.phase === "loading"
@@ -3828,10 +3833,10 @@ function renderHud() {
         : room.phase === "countdown"
         ? `Starts in ${room.countdown}`
         : m?.mode === "score"
-          ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
+          ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}${stoneNote}`
           : m?.mode === "lastlight"
-            ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
-            : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}${circleNote}`;
+            ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}${stoneNote}`
+            : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}${circleNote}${stoneNote}`;
   }
   renderPad(s);
 }
@@ -5162,7 +5167,7 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
     for (const w of focusWisps()) {
       const c = world?.wispScreen(w.id) ?? cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
       const d = Math.hypot(c.x - sx, c.y - sy);
-      const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined));
+      const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined) || !!snap?.frostfire?.loose.includes(w.id));
       const score = d - (usable ? CONTROLS.focus.usablePx : 0);
       if (d <= bigTapRadius() && (!near || score < near.d)) near = { id: w.id, d: score };
     }
@@ -5172,7 +5177,7 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
   for (const w of snap.wisps) {
     const d = Math.hypot(w.x + 0.5 - t.x, w.y + 0.5 - t.y);
     // Prefer wisps your staff can affect right now.
-    const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined));
+    const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined) || !!snap?.frostfire?.loose.includes(w.id));
     const score = d - (usable ? 0.4 : 0);
     if (d <= radius && (!best || score < best.d)) best = { id: w.id, d: score };
   }
@@ -5288,7 +5293,7 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
 function tapWisp(id: number): boolean {
   const p = snap?.players.find((q) => q.id === me), w = snap?.wisps.find((q) => q.id === id);
   if (!p || !w) return true;
-  if (p.mode === "pull" && w.guild !== p.guild && !(!!w.gold && w.kept === undefined)) {
+  if (p.mode === "pull" && w.guild !== p.guild && !(!!w.gold && w.kept === undefined) && !snap?.frostfire?.loose.includes(w.id)) {
     const touch = document.body.classList.contains("touch");
     toast(touch ? "A rival's wisp can only be pushed. Tap Push first" : "A rival's wisp can only be pushed. Press Q for Push first");
     const b = $("mode");
@@ -7563,7 +7568,7 @@ function drawBackdrop(now: number) {
     }
     // For screenshots: ?tideshot=N shows a shrine whose sandbars flood as it stands on tick N.
     const tideshot = Number(new URLSearchParams(location.search).get("tideshot"));
-    if (shrine.gimmicks.sandbars) while (still.tick < tideshot) still.step();
+    if (shrine.gimmicks.sandbars || shrine.gimmicks.frostfire) while (still.tick < tideshot) still.step();
     empty = still.snapshot();
     // For screenshots: ?portshot shows that lamplighter just arrived by a jump from across a few hedges.
     const jumper = empty.players[0];

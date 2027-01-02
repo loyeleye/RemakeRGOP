@@ -47,6 +47,8 @@ import { BASTION_Y, BastionView } from "./bastion.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
+import { BrambleMere, ELEMENT } from "./brambleMere.js";
+import { stoneTurn } from "../engine/frostfire.js";
 import { GladeView } from "./gladeView.js";
 import { GeodeView, geodeSlopes } from "./geodeView.js";
 import { FloeView } from "./floeView.js";
@@ -1263,6 +1265,8 @@ void main() {
     float glint = smoothstep(0.72, 0.95, noise(t * 1.4 + vec2(uTime * 0.2, -uTime * 0.15))) * 0.35;
     col = mix(vec3(0.010, 0.020, 0.040), vec3(0.035, 0.075, 0.120), sw) + vec3(0.10, 0.14, 0.20) * glint;
     float surf = body * (1.0 - smoothstep(0.52, 0.60, m)) * (0.55 + 0.45 * sin(uTime * 1.3 + t.x * 0.4 + t.y * 0.3));
+    // (The black lake of Bramble Mere, 5.2: the same water with next to no light in it.)
+    if (uIce > 5.1) col = col * vec3(0.42, 0.36, 0.30) + vec3(0.004, 0.006, 0.006);
     col = mix(col, vec3(0.55, 0.62, 0.70), surf * 0.45);
     gl_FragColor = vec4(mix(vec3(0.05, 0.05, 0.06), col, body), mix(0.35, 0.98, body) * shore);
     return;
@@ -3179,6 +3183,7 @@ export class World {
   /** The lit circle: its stones and the ground of its rush. */
   private circle: LitCircleView | null = null;
   private garden: GardenView | null = null;
+  private mere: BrambleMere | null = null;
   private glade: GladeView | null = null;
   private castle: CastleView | null = null;
   private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
@@ -7762,6 +7767,7 @@ export class World {
     this.fortOpen.clear();
     this.castle = null;
     this.garden = null;
+    this.mere = null;
     this.glade = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
@@ -7798,7 +7804,7 @@ export class World {
     this.applyTheme(th);
     // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
     // further back, where the same haze would white them out, so it thins as the map grows.
-    (this.scene.fog as THREE.FogExp2).density = 0.0028 * Math.min(1, 75 / Math.max(W, H));
+    (this.scene.fog as THREE.FogExp2).density = 0.0028 * Math.min(1, 75 / Math.max(W, H)) * (shrine.gimmicks.frostfire ? 1.9 : 1);
 
     // The coastline the rules use: tiles past it are open sky. Shrines without one are the
     // old walled rectangle, drawn as a rounded square.
@@ -8724,6 +8730,7 @@ export class World {
         // The geode grows its own crystals, and has its own slopes and mirrors (geodeView.ts).
         if (shrine.gimmicks.geode && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.CrystalA || t === Tile.CrystalB)) continue;
         // The garden plants its own hedges, beds and trees (garden.ts).
+        if (t === Tile.Rock && shrine.gimmicks.frostfire) continue; // its stones, trees and tents: brambleMere.ts
         if (t === Tile.Rock && (shrine.gimmicks.garden || this.glade)) continue; // (and the glade its stumps: gladeView.ts)
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
@@ -8922,7 +8929,7 @@ export class World {
       if (bars || floe) continue;
       if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
-      const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : kind === Tile.Water && shrine.gimmicks.harvest?.isles ? 5 : ice0;
+      const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : kind === Tile.Water && shrine.gimmicks.frostfire ? 5.2 : kind === Tile.Water && shrine.gimmicks.harvest?.isles ? 5 : ice0;
       // Run 5's stream is wayside-stream.ts's.
       if (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine) continue;
       const mask = poolMask(b, kind, true);
@@ -8979,6 +8986,10 @@ export class World {
     if (shrine.gimmicks.garden) {
       this.garden = new GardenView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), ring, withModel);
       g.add(this.garden.root);
+    }
+    if (shrine.gimmicks.frostfire) {
+      this.mere = new BrambleMere(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), glowSprite, withModel);
+      g.add(this.mere.root);
     }
     if (shrine.hearths.length && !shrine.gimmicks.harvest) {
       // Bonfire hearths: a low round dais of stone with a ring of kerb stones and a bed of cold ash.
@@ -13248,6 +13259,7 @@ export class World {
     if (this.observatory) this.observatory.update(st.snap.tick, dt, time);
     else if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     this.garden?.update(st.snap, time, GUILD_COLORS);
+    this.mere?.update(st.snap, st.t, time, dt, st.me);
     this.glade?.update(st.snap, time, GUILD_COLORS);
     if (this.circle) this.circle.update(st.snap.circle ?? { lit: 0, rush: 0 }, this.gimmicks.circle!.rush, st.t, time, dt);
     const steam = this.gimmicks.steam;
@@ -14976,6 +14988,12 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
 export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawState, rect: { x: number; y: number; w: number; h: number }) {
   const b = st.shrine.board;
   const plan = st.shrine.gimmicks.sluice, wet = plan && st.snap.sluice ? sluiceWater(b, plan, st.snap.sluice, st.snap.tick) : null;
+  // Bramble Mere: what is frozen and what is burnt just now.
+  const ff = st.snap.frostfire, now = new Map<number, Tile>();
+  if (ff) {
+    for (let n = 0; n < ff.ice.length; n += 2) now.set(ff.ice[n]!, Tile.Rime);
+    for (let n = 0; n < ff.burnt.length; n += 2) now.set(ff.burnt[n]!, Tile.Floor);
+  }
   const k = rect.w / b.width;
   g.save();
   g.globalAlpha = 0.85;
@@ -14984,15 +15002,23 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
   g.fill();
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
-      const t = wet?.get(y * b.width + x) ?? b.tiles[y * b.width + x];
+      const t = now.get(y * b.width + x) ?? wet?.get(y * b.width + x) ?? b.tiles[y * b.width + x];
       if (t === Tile.Edge) continue;
-      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Well ? (st.ship ? "#262d42" : "#c9d4dc") : t === Tile.Sandbar ? "#b9a46c" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
+      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Hedge ? "#4a3a38" : ff && t === Tile.Water ? "#1c2630" : t === Tile.Water ? "#3f9fa8" : t === Tile.Well ? (st.ship ? "#262d42" : "#c9d4dc") : t === Tile.Sandbar ? "#b9a46c" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));
     }
   for (const s of st.snap.stags ?? []) {
     const at = trackTile(st.shrine.gimmicks.stags!.course, b.center, s.i);
     g.fillStyle = "#ffe3a0";
     g.fillRect(rect.x + (at.x - 1) * k, rect.y + (at.y - 1) * k, k * 3, k * 3);
+  }
+  if (ff) {
+    const turn = stoneTurn(st.snap.tick).pair;
+    for (const o of st.shrine.gimmicks.frostfire!.stones) {
+      if (o.pair !== turn) continue;
+      g.fillStyle = ELEMENT[o.kind].glow;
+      g.fillRect(rect.x + (b.center.x + o.at[0] - 0.5) * k, rect.y + (b.center.y + o.at[1] - 0.5) * k, k * 2, k * 2);
+    }
   }
   for (const w of st.snap.wisps) {
     g.fillStyle = GUILD_COLORS[w.guild]!;

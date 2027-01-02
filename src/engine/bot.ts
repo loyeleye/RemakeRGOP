@@ -2578,7 +2578,7 @@ function coopCommand(game: Game, me: Game["players"][number], team: Team, style:
   if (mates.length === 1 && !bigShrine(game)) return halfCommand(game, me, mates[0]!, rand, style, team.people > 0);
   const board = game.board, W = board.width;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !game.away.has(w.id) && !ridingOff(game, me, w);
   const slot = team.bots.indexOf(me.id);
   const home = team.homes[slot];
   const bank = bankDistances(board);
@@ -2747,7 +2747,7 @@ export function halfCommand(game: Game, me: Game["players"][number], mate: Game[
   const board = game.board, c = board.center, W = board.width;
   const g = game.shrine.gimmicks;
   const fixMode = me.mode !== "pull";
-  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !ridingOff(game, me, w);
+  const live = (w: Wisp) => w.guild === me.guild && !board.inBankZone(w.pos) && !game.away.has(w.id) && !ridingOff(game, me, w);
   // My half: opposite my partner, along whichever axis they're furthest out on.
   let all = halves.get(game);
   if (!all) halves.set(game, (all = new Map()));

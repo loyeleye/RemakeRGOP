@@ -75,8 +75,8 @@ export interface FrostfireView {
   taking: [number, Element, number][];
   /** Wisps burning or frosted: id, element, ticks left. */
   wisps: [number, Element, number][];
-  /** Trapped wisps: id, what holds it. */
-  trapped: [number, "block" | "tangle"][];
+  /** Trapped wisps: id, which of the plan's traps holds it. */
+  trapped: [number, number][];
   /** Freed wisps nobody has taken yet. */
   loose: number[];
 }
@@ -280,7 +280,7 @@ export class Frostfire {
       charges: [...this.charges].map(([id, c]) => [id, c.kind, c.uses]),
       taking: [...this.taking].map(([id, c]) => [id, c.kind, c.n]),
       wisps: [...this.lit].map(([id, e]) => [id, e.kind, e.until - tick]),
-      trapped: [...this.trapped].map(([id, k]) => [id, this.traps[k]!.kind]),
+      trapped: [...this.trapped],
       loose: [...this.loose],
     };
   }

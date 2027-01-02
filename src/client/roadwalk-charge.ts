@@ -48,19 +48,21 @@ const BOX = (() => {
 
 export class RimeSheet {
   readonly mesh: THREE.Mesh;
-  private born = new Float32Array(BOX.w * BOX.h).fill(-1);
+  private born: Float32Array<ArrayBuffer>;
   private map: THREE.DataTexture;
   private time = { value: 0 };
   private placed = false;
 
-  constructor() {
-    this.map = new THREE.DataTexture(this.born, BOX.w, BOX.h, THREE.RedFormat, THREE.FloatType);
+  /** `box`: the tiles that can ever freeze. `day`: paler, for plain daylight (the walk's lamps are strong). */
+  constructor(private box: { x0: number; y0: number; w: number; h: number } = BOX, day = false) {
+    this.born = new Float32Array(box.w * box.h).fill(-1);
+    this.map = new THREE.DataTexture(this.born, this.box.w, this.box.h, THREE.RedFormat, THREE.FloatType);
     this.map.minFilter = this.map.magFilter = THREE.NearestFilter;
     this.map.needsUpdate = true;
     const mat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, { uBorn: { value: this.map }, uNow: this.time });
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vTile;").replace("#include <begin_vertex>", `#include <begin_vertex>\nvTile = uv * vec2(${BOX.w}.0, ${BOX.h}.0);`);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vTile;").replace("#include <begin_vertex>", `#include <begin_vertex>\nvTile = uv * vec2(${box.w}.0, ${box.h}.0);`);
       sh.fragmentShader = sh.fragmentShader
         .replace(
           "#include <common>",
@@ -72,7 +74,7 @@ export class RimeSheet {
             vec2 c = floor(p); float f = 0.0;
             for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
               vec2 q = c + vec2(float(i), float(j));
-              if (q.x < 0.0 || q.y < 0.0 || q.x >= ${BOX.w}.0 || q.y >= ${BOX.h}.0) continue;
+              if (q.x < 0.0 || q.y < 0.0 || q.x >= ${box.w}.0 || q.y >= ${box.h}.0) continue;
               float b = texelFetch(uBorn, ivec2(q), 0).r;
               if (b < 0.0) continue;
               vec2 d = p - q - 0.5;
@@ -122,7 +124,7 @@ export class RimeSheet {
             col = mix(col, vec3(0.90, 0.97, 1.0), smoothstep(0.030, 0.010, crack) * 0.5);
             col = mix(col, vec3(0.12, 0.25, 0.36), smoothstep(0.008, 0.002, crack) * 0.6);
             // (The walk's lamps are strong: a white this dark comes out as snow under them, and keeps its grain.)
-            diffuseColor.rgb = col * col * vec3(0.17, 0.27, 0.42);
+            diffuseColor.rgb = col * col * ${day ? "vec3(0.50, 0.60, 0.66)" : "vec3(0.17, 0.27, 0.42)"};
             diffuseColor.a = ice * mix(0.72, 0.98, cover);
             rimeRough = mix(0.62, 0.95, cover);
             rimeTilt = vec2(cNoise(p * 9.0) - 0.5, cNoise(p * 9.0 + 31.0) - 0.5) * (0.35 + cover * 0.5);
@@ -135,15 +137,15 @@ export class RimeSheet {
           `#include <emissivemap_fragment>
           {
             // Its own faint cold, so it reads blue-white under amber lamps, and a grain of it that catches the light now and then.
-            totalEmissiveRadiance += diffuseColor.rgb * vec3(0.25, 0.55, 0.80);
+            totalEmissiveRadiance += diffuseColor.rgb * vec3(0.25, 0.55, 0.80) * ${day ? "0.35" : "1.0"};
             vec2 g = floor(vTile * 15.0); float s = cHash(g + 2.0);
             totalEmissiveRadiance += vec3(0.5, 0.65, 0.8) * step(0.982, s) * pow(0.5 + 0.5 * sin(uNow * (0.8 + s * 1.7) + s * 900.0), 10.0) * smoothstep(0.5, 0.1, length(fract(vTile * 15.0) - 0.5));
           }`,
         );
     };
-    mat.customProgramCacheKey = () => "rime";
+    mat.customProgramCacheKey = () => `rime:${box.w}x${box.h}:${day}`;
     // (Its rows run south with z, as the board's do.)
-    const geo = new THREE.PlaneGeometry(BOX.w, BOX.h).rotateX(-Math.PI / 2), uv = geo.getAttribute("uv");
+    const geo = new THREE.PlaneGeometry(this.box.w, this.box.h).rotateX(-Math.PI / 2), uv = geo.getAttribute("uv");
     for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
     this.mesh = new THREE.Mesh(geo, mat);
     // Just over the water (order 0), under his feet and the plane of dark (y 0.14, order 2).
@@ -153,19 +155,20 @@ export class RimeSheet {
     this.mesh.visible = false;
   }
 
-  /** `tiles`: every frozen tile. The ones there when he comes in are frozen already; a new one creeps over. */
-  step(tiles: readonly (readonly [number, number])[], half: { w: number; h: number }, time: number) {
+  /** `tiles`: every frozen tile, with how whole it still is as it melts (1, if left out). The ones there when he comes in are frozen already; a new one creeps over. */
+  step(tiles: readonly (readonly [number, number, number?])[], half: { w: number; h: number }, time: number) {
     this.time.value = time;
     this.mesh.visible = tiles.length > 0;
-    this.mesh.position.x = BOX.x0 + BOX.w / 2 - half.w;
-    this.mesh.position.z = BOX.y0 + BOX.h / 2 - half.h;
+    this.mesh.position.x = this.box.x0 + this.box.w / 2 - half.w;
+    this.mesh.position.z = this.box.y0 + this.box.h / 2 - half.h;
     const on = new Set<number>();
     let changed = false;
-    for (const [x, y] of tiles) {
-      const i = (y - BOX.y0) * BOX.w + x - BOX.x0;
-      if (x < BOX.x0 || y < BOX.y0 || x >= BOX.x0 + BOX.w || y >= BOX.y0 + BOX.h) continue;
+    for (const [x, y, whole] of tiles) {
+      const i = (y - this.box.y0) * this.box.w + x - this.box.x0;
+      if (x < this.box.x0 || y < this.box.y0 || x >= this.box.x0 + this.box.w || y >= this.box.y0 + this.box.h) continue;
       on.add(i);
-      if (this.born[i]! < 0) (this.born[i] = this.placed ? time : 0), (changed = true);
+      if (whole !== undefined && whole < 1) (this.born[i] = time - CHARGE_LOOK.grow * (0.45 + 0.4 * whole)), (changed = true);
+      else if (this.born[i]! < 0) (this.born[i] = this.placed ? time : 0), (changed = true);
     }
     // A new play: the water is open again.
     for (let i = 0; i < this.born.length; i++) if (this.born[i]! >= 0 && !on.has(i)) (this.born[i] = -1), (changed = true);
