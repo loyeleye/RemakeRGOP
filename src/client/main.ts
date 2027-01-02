@@ -4089,7 +4089,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (ice?.heard.some((h) => h[0] === me)) fx.push("They have found you: get to a light!");
   for (const [id, left] of ice?.iced ?? []) {
     const q = snap!.players.find((o) => o.id === id);
-    if (q && q.guild === p?.guild) fx.push(id === me ? `Shut in ice ${secs(left)}: a burning wisp breaks it` : `${q.name} is in the ice ${secs(left)}`);
+    if (q && q.guild === p?.guild) fx.push(id === me ? `Shut in ice ${secs(left)}: ${p?.items?.some((i) => i?.kind === "solar") ? "use Solar to melt it" : "a burning wisp or Solar breaks it"}` : `${q.name} is in the ice ${secs(left)}`);
   }
   if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%${ice?.iced.some((i) => i[0] === me) ? "" : ": find light"}`);
   for (const e of snap?.power?.eyes ?? []) {
@@ -4575,9 +4575,9 @@ function iceNews(was: GameSnapshot | null, now: GameSnapshot) {
   for (const [id] of now.blocks.iced) {
     const p = now.players.find((q) => q.id === id);
     if (!p || p.guild !== mine.guild || was?.blocks?.iced.some((i) => i[0] === id)) continue;
-    toast(id === me ? "The children have shut you in ice. A burning wisp breaks it" : `${p.name} is shut in ice! Bring a burning wisp past them`);
+    toast(id === me ? "The children have shut you in ice. A burning wisp or Solar breaks it" : `${p.name} is shut in ice! Bring a burning wisp past them`);
   }
-  for (const [id, saved] of now.blocks.out) if (id === me) toast(saved ? "A burning wisp broke the ice" : "The ice has melted");
+  for (const [id, saved] of now.blocks.out) if (id === me) toast(saved === 2 ? "Solar melted the ice" : saved ? "A burning wisp broke the ice" : "The ice has melted");
 }
 
 let shadeTold = 0;

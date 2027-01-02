@@ -297,6 +297,30 @@ describe("Bramble Mere: the nightshade children", () => {
       expect(day.iceBlocks!.iced.size).toBe(0);
     });
 
+    it("lets go at once of whoever uses Solar in there", () => {
+      const g = dark(), me = g.players[0]!;
+      for (let i = 0; i < ICE_BLOCK.dark; i++) g.step();
+      expect(g.iceBlocks!.iced.has(me.id)).toBe(true);
+      me.items[0] = { kind: "solar", until: g.tick + 99 };
+      g.command(me.id, { use: {} });
+      g.step();
+      expect(g.iceBlocks!.iced.has(me.id)).toBe(false);
+      expect(g.snapshot().blocks!.out).toContainEqual([me.id, 2]);
+      expect(me.heldUntil).toBeLessThanOrEqual(g.tick);
+      expect(g.lit(me.pos)).toBe(true);
+      // And it stays that way while Solar lasts.
+      for (let i = 0; i < ICE_BLOCK.spare + ICE_BLOCK.dark - 1; i++) g.step();
+      expect(g.iceBlocks!.iced.has(me.id)).toBe(false);
+    });
+
+    it("leaves whoever has Solar on alone", () => {
+      const g = dark(), me = g.players[0]!;
+      me.solarUntil = g.tick + 99;
+      for (let i = 0; i < ICE_BLOCK.dark + 2; i++) g.step();
+      expect(g.iceBlocks!.iced.has(me.id)).toBe(false);
+      expect(me.warmth).toBe(100);
+    });
+
     it("lasts as long as the host says", () => {
       const g = dark({ iceSeconds: 6 });
       for (let i = 0; i < ICE_BLOCK.dark; i++) g.step();

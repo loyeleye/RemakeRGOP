@@ -159,7 +159,7 @@ export class ShadeKids {
 
 /**
  * What the children do to whoever is caught in the dark (Ladi, 2 Jan): while Darkness is on, a couple of seconds out of
- * the light and they shut you in a block of ice. It melts by itself after a while. A burning wisp breaks it at once.
+ * the light and they shut you in a block of ice. It melts by itself after a while. A burning wisp, or using Solar in there, breaks it at once.
  */
 export const ICE_BLOCK = {
   /** Ticks in the dark (just over two seconds), and how many of them have gone by when you hear them. */
@@ -183,10 +183,10 @@ export interface IceBlockView {
   /** Alone in the dark with the children close: who, and ticks left to get to a light. */
   heard: [number, number][];
   /** Out of it on this tick: who, and whether a wisp got them out (1) or it melted (0). */
-  out: [number, 0 | 1][];
+  out: [number, 0 | 1 | 2][];
 }
 
-interface Caught { id: number; pos: Pt; heldUntil: number }
+interface Caught { id: number; pos: Pt; heldUntil: number; solarUntil: number }
 
 export class IceBlocks {
   readonly iced = new Map<number, number>();
@@ -203,10 +203,12 @@ export class IceBlocks {
       const until = this.iced.get(p.id);
       if (until !== undefined) {
         const saved = fires.some((f) => Math.max(Math.abs(f.x - p.pos.x), Math.abs(f.y - p.pos.y)) <= ICE_BLOCK.reach);
-        if (!saved && until > tick) continue;
+        // Solar thaws whoever puts it on in there (Ladi, 2 Jan).
+        const sun = p.solarUntil > tick;
+        if (!saved && !sun && until > tick) continue;
         this.iced.delete(p.id);
         this.spare.set(p.id, tick + ICE_BLOCK.spare);
-        this.out.push([p.id, saved ? 1 : 0]);
+        this.out.push([p.id, sun ? 2 : saved ? 1 : 0]);
         p.heldUntil = 0;
       }
       if (!lit || lit(p.pos) || (this.spare.get(p.id) ?? 0) > tick) {

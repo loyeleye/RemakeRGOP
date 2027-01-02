@@ -14,8 +14,11 @@ export interface Patch {
   r: number;
 }
 
-/** What is lit while Darkness is down: the fire, your guild's wisps and any solar ones. `at` is where each wisp is drawn. */
-export function darkLights(snap: GameSnapshot, centre: { x: number; y: number }, me: number, at: (w: GameSnapshot["wisps"][number]) => { x: number; y: number }): Patch[] {
+/**
+ * What is lit while Darkness is down: the fire, your guild's wisps, any solar ones, and anyone with Solar on.
+ * `at` is where each wisp is drawn, and `stood` where each lamplighter is.
+ */
+export function darkLights(snap: GameSnapshot, centre: { x: number; y: number }, me: number, at: (w: GameSnapshot["wisps"][number]) => { x: number; y: number }, stood = (p: { id: number; x: number; y: number }) => ({ x: p.x + 0.5, y: p.y + 0.5 })): Patch[] {
   const guild = snap.players.find((p) => p.id === me)?.guild;
   // The fire's own light: the brazier in the middle, or in Bonfire the fire itself, wherever it has got to.
   const bf = snap.bonfire, from = bf?.state === "moving" ? bf.from : undefined;
@@ -24,6 +27,7 @@ export function darkLights(snap: GameSnapshot, centre: { x: number; y: number },
   const out: Patch[] = [{ x: fire.x + 0.5, y: fire.y + 0.5, r: POWER.lightBrazier }];
   const solar = new Set((snap.power?.solar ?? []).map(([id]) => id));
   for (const w of snap.wisps) if (solar.has(w.id) || w.guild === guild) out.push({ ...at(w), r: solar.has(w.id) ? POWER.lightSolar : POWER.lightOrb });
+  for (const p of snap.players) if (p.solar) out.push({ ...stood(p), r: POWER.lightWorn });
   return out;
 }
 
