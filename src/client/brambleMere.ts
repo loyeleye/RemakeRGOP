@@ -176,7 +176,7 @@ export class BrambleMere {
 
     // Low mist lying in the wood.
     for (let k = 0; k < (low ? 8 : 18); k++) {
-      const a = k * 2.4, r = 13.5 + hash(k, 4, 9) * 6, s = glow("#93a59b", 7, 0.13);
+      const a = k * 2.4, r = c.x - 8.5 + hash(k, 4, 9) * 6, s = glow("#93a59b", 7, 0.13);
       s.scale.set(8, 2.6, 1);
       s.position.set(toX(c.x) + Math.cos(a) * r, 0.7, toZ(c.y) + Math.sin(a) * r);
       this.mist.push({ s, a, r });
@@ -224,10 +224,11 @@ export class BrambleMere {
     // The wood and the old camp: whatever else stops feet. Trees on most, a torn tent or a cold lantern on some.
     const taken = new Set(plan.stones.map(({ at: [x, y] }) => (c.y + y) * W + c.x + x));
     const bark = new THREE.MeshStandardMaterial({ color: "#c9cdc6", roughness: 1, flatShading: true });
+    const starts = shrine.starts.flat();
     b.tiles.forEach((t, i) => {
       if (t !== Tile.Rock || taken.has(i)) return;
       const x = i % W, y = Math.floor(i / W), dx = x - c.x, dy = y - c.y;
-      if (Math.abs(dy) < 6) {
+      if (starts.some((p) => Math.hypot(p.x - x, p.y - y) < 5.5)) {
         load("six-hearths/caravan-tent", (o) => {
           // Long empty: its cloth has gone grey, and it has sunk a little to one side.
           const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()), g = new THREE.Group();

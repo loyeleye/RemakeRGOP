@@ -55,6 +55,60 @@ describe("Bramble Mere: fire and ice stones", () => {
     expect(a).toBeLessThan(35);
   });
 
+  describe.each([3, 4])("with %i guilds", (teams) => {
+    const s = shrineFor("bramble-mere", teams), b = s.board, c = b.center, plan = s.gimmicks.frostfire!;
+    const near = (from: { x: number; y: number }, to: { x: number; y: number }[]) => {
+      // Steps to the nearest tile that is beside any of these.
+      const beside = to.flatMap((t) => [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => pt(t.x + dx, t.y + dy)))).filter((q) => b.passable(q, Mover.Walker));
+      return Math.min(...beside.map((q) => way({ board: b } as G, from, q)));
+    };
+    // The middle of each start's four tiles: the one the other three are next to.
+    const starts = s.starts.slice(0, teams).map((at) => at.find((p) => at.every((q) => Math.abs(p.x - q.x) + Math.abs(p.y - q.y) <= 1))!);
+
+    it("every guild has a like way in, and like walks to the stones", () => {
+      const spread = (n: number[]) => Math.max(...n) - Math.min(...n);
+      const open = starts.map((p) => near(p, [c, pt(c.x + 1, c.y), pt(c.x - 1, c.y), pt(c.x, c.y + 1), pt(c.x, c.y - 1)]));
+      expect(Math.max(...open)).toBeLessThan(35);
+      expect(spread(open)).toBeLessThanOrEqual(teams === 4 ? 0 : 2);
+      for (const pair of [0, 1]) {
+        const walk = (kind?: string) => starts.map((p) => near(p, plan.stones.filter((t) => t.pair === pair && (!kind || t.kind === kind)).map((t) => pt(c.x + t.at[0], c.y + t.at[1]))));
+        // With four, the near stone is fire for two guilds and ice for the other two, and they swap each turn.
+        if (teams === 4) expect(spread(walk())).toBe(0);
+        else for (const kind of ["fire", "ice"]) expect(spread(walk(kind)), `${pair} ${kind}`).toBeLessThanOrEqual(3);
+      }
+    });
+
+    it("has its stones on rock, its blocks on the lake and its tangles on land, as many of each element in a set", () => {
+      const tile = ([x, y]: [number, number]) => b.tile(pt(c.x + x, c.y + y));
+      for (const t of plan.stones) expect(tile(t.at)).toBe(Tile.Rock);
+      for (const t of plan.traps) expect(tile(t.at)).toBe(t.kind === "block" ? Tile.Water : Tile.Floor);
+      for (const pair of [0, 1]) expect(plan.stones.filter((t) => t.pair === pair && t.kind === "fire").length).toBe(plan.stones.filter((t) => t.pair === pair && t.kind === "ice").length);
+    });
+
+    it("plays: bots of every guild bank, and a child for each guild rings the fire before a freeze", () => {
+      const seats = starts.map((_, k) => ({ id: k + 1, name: "B", guild: k })) as unknown as JoinSpec[];
+      const banked = Array<number>(teams).fill(0);
+      let most = 0;
+      for (let seed = 1; seed <= 3; seed++) {
+        const g = new Game(s, seats, seed);
+        let r = seed;
+        const rand = () => (r = (r * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+        for (let t = 0; t < 200; t++) {
+          for (const p of g.players) {
+            const cmd = botCommand(g, p.id, BOT_HARD, rand);
+            if (cmd) g.command(p.id, cmd);
+          }
+          g.step();
+          most = Math.max(most, g.shadeKids!.view().kids.filter((k) => k[3] === 3).length);
+          for (const p of g.players) expect(g.board.passable(p.pos, Mover.Walker)).toBe(true);
+        }
+        g.scores.forEach((n, k) => (banked[k]! += n));
+      }
+      expect(Math.min(...banked)).toBeGreaterThan(3);
+      expect(most).toBe(teams);
+    });
+  });
+
   it("wakes east and west, then north and south, and charges whoever waits by an awake stone", () => {
     expect(stoneTurn(1).pair).toBe(0);
     expect(stoneTurn(FROSTFIRE.turn).pair).toBe(1);

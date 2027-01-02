@@ -3858,7 +3858,7 @@ function renderHud() {
     // Fire and ice stones: the cold snap when it is near or on, or else which sides are awake and for how long.
     const ff = room.phase === "playing" && s?.frostfire ? { turn: stoneTurn(s.tick), snap: coldSnapAt(s.tick) } : null;
     const secs = (n: number) => Math.max(1, Math.ceil((n * tickMs) / 1000));
-    const stoneNote = !ff ? "" : ff.snap?.in ? ` · Cold snap in ${secs(ff.snap.in)}` : ff.snap ? ` · Lake frozen ${secs(ff.snap.left)}` : ` · ${ff.turn.pair ? "North and south" : "East and west"} stones ${secs(ff.turn.left)}`;
+    const stoneNote = !ff ? "" : ff.snap?.in ? ` · Cold snap in ${secs(ff.snap.in)}` : ff.snap ? ` · Lake frozen ${secs(ff.snap.left)}` : ` · ${(room.teams === 3 ? ["Stones by the starts", "Stones between the starts"] : ["East and west stones", "North and south stones"])[ff.turn.pair]} ${secs(ff.turn.left)}`;
     const circleNote = !circle ? "" : circle.rush ? ` · Rush! ${Math.max(1, Math.round((circle.rush * tickMs) / 1000))}` : ` · Stones ${circle.lit}/8`;
     $("ticks").textContent =
       room.phase === "loading"
