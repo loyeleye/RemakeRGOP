@@ -46,7 +46,6 @@ const STAND_IN: Record<string, string> = {
   "fairy-glade": "fairy-ring",
   "misty-moor": "misty-stones",
   "tidepool-tide": "tidepool-steps",
-  "bramble-mere": "night-glade",
   "sundial-observatory": "sundial-court",
   "glacier-floe": "glacier",
   "castle-keep": "castle-rise",

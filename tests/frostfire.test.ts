@@ -144,3 +144,53 @@ describe("Bramble Mere: fire and ice stones", () => {
     expect(fires).toBeGreaterThan(3);
   });
 });
+
+describe("Bramble Mere: the nightshade children", () => {
+  /** A round with nobody moving and every wisp out of the way. */
+  const quiet = (seed = 1) => {
+    const g = make(seed);
+    for (const w of g.wisps) if (!g.frostfire!.strays.has(w.id)) (w.pos = w.prev = off(g, 0, 11)), (w.target = null);
+    return g;
+  };
+  const kids = (g: G) => g.shadeKids!.view().kids;
+
+  it("play by the stones, two groups at a time, and never on top of anything", () => {
+    for (const seed of [1, 2, 3]) {
+      const g = quiet(seed), games = new Set<number>();
+      let most = 0;
+      for (let t = 0; t < 200; t++) {
+        g.step();
+        const out = kids(g).filter((k) => k[3] !== 3);
+        most = Math.max(most, out.length);
+        for (const [, x, y, game] of out) {
+          games.add(game);
+          const at = pt(Math.round(x / 10), Math.round(y / 10));
+          expect(Math.hypot(x / 10 - g.board.center.x, y / 10 - g.board.center.y)).toBeGreaterThan(16);
+          expect(g.board.tile(at)).not.toBe(Tile.Hedge);
+        }
+      }
+      expect(games.size).toBeGreaterThan(1);
+      expect(most).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it("one for each guild circles the brazier before the lake freezes, and is gone soon after", () => {
+    const g = quiet();
+    const circling = () => kids(g).filter((k) => k[3] === 3).length;
+    while (g.tick < FROSTFIRE.snapFirst - 1) g.step();
+    expect(circling()).toBe(2);
+    while (g.tick < FROSTFIRE.snapFirst + 4) g.step();
+    expect(circling()).toBe(0);
+  });
+
+  it("a wisp pulled past one puts it out, and a wisp lying still does not", () => {
+    const g = quiet();
+    while (!kids(g).length) g.step();
+    const [id, x, y] = kids(g)[0]!, at = pt(Math.round(x / 10), Math.round(y / 10)), still = { pos: at, prev: at };
+    g.shadeKids!.tick(g.tick, [], [still]);
+    expect(kids(g).some((k) => k[0] === id)).toBe(true);
+    g.shadeKids!.tick(g.tick, [], [{ pos: at, prev: pt(at.x + 1, at.y) }]);
+    expect(kids(g).some((k) => k[0] === id)).toBe(false);
+    expect(g.shadeKids!.view().faded.some((k) => k[0] === id)).toBe(true);
+  });
+});
