@@ -130,7 +130,8 @@ describe("shrines", () => {
       // The star fort draws its own ring, with corners that sink.
       // The geode has its mirrors round the fire instead.
       // The castle's own wall and gatehouses stand round its fire.
-      if (!s.hearthRoute && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle && !s.gimmicks.geode && !s.gimmicks.plateHold) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // Bramble Mere's fire is on an island in its lake, inside a ring of brambles.
+      if (!s.hearthRoute && !s.gimmicks.frostfire && !s.gimmicks.harvest && !s.gimmicks.floe && !s.gimmicks.sandbars && !s.gimmicks.stags && !s.gimmicks.garden && !s.gimmicks.blowholes && !s.gimmicks.sluice && !s.gimmicks.castle && !s.gimmicks.geode && !s.gimmicks.plateHold) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)

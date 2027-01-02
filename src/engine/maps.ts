@@ -58,6 +58,7 @@ import { KF_FAR, KF_OVAL, KF_LOBES, kfCoast, kfOutline, kiteFellRows } from "./k
 import { TIDEPOOL, TP_FRAME, tidepoolRows, tpCoast, tpOutline, tpTiles } from "./tidepool.js";
 import { COVE, CV_FRAME, CV_ISLE, coveFlats, coveRows, cvCoast, cvFromBrazier, cvOutline } from "./cove.js";
 import { HS_CENTRE, HS_FAR, HS_LOBES, horseshoeRows, hsCoast, hsOval } from "./horseshoe.js";
+import { type FrostfirePlan } from "./frostfire.js";
 import { cheb, Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
@@ -208,6 +209,8 @@ export interface Gimmicks {
    * dry. Whoever stands on one when it floods floats to the nearest dry ground. The tide never moves a wisp.
    */
   sandbars?: { low: number; high: number };
+  /** Stones of fire and ice, a ring that burns and a lake that freezes (see frostfire.ts). */
+  frostfire?: FrostfirePlan;
   /** Pools are linked moon ponds: a wisp flying into one comes out of its mirror image across the brazier. */
   ponds?: boolean;
   /** Rivers, each with a gate that sends it down one of two channels (see sluice.ts). */
@@ -978,6 +981,82 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "XXXXXXXXXXXXXXXXX......XXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    ],
+  },
+  {
+    // The map for winning the open walk's hidden fight (Ladi, 1 Jan): a haunted wood round a black lake, after the old camp.
+    id: "bramble-mere",
+    name: "Bramble Mere",
+    blurb: "A dead wood, and a ring of brambles round a black lake with the fire on its island. Stand by a glowing stone to charge your staff. Fire burns gaps in the brambles, ice freezes a path over the water, and only fire frees a trapped wisp. East and west glow together, then north and south.",
+    modes: ["timed", "score", "lastlight"],
+    rings: [],
+    tracedCoast: true,
+    gimmicks: {
+      frostfire: {
+        stones: [
+          { at: [-15, -7], kind: "fire", pair: 0 }, { at: [-15, 7], kind: "ice", pair: 0 },
+          { at: [15, 7], kind: "fire", pair: 0 }, { at: [15, -7], kind: "ice", pair: 0 },
+          { at: [7, -15], kind: "fire", pair: 1 }, { at: [-7, -15], kind: "ice", pair: 1 },
+          { at: [-7, 15], kind: "fire", pair: 1 }, { at: [7, 15], kind: "ice", pair: 1 },
+        ],
+        traps: [
+          { at: [-3, -7], kind: "block" }, { at: [3, 7], kind: "block" }, { at: [7, -1], kind: "block" }, { at: [-7, 1], kind: "block" },
+          { at: [-10, -12], kind: "tangle" }, { at: [10, 12], kind: "tangle" }, { at: [10, -14], kind: "tangle" }, { at: [-10, 14], kind: "tangle" },
+        ],
+        trapped: 2,
+      },
+    },
+    // Half the wisps lie outside the brambles, and half on the bank inside them.
+    spawnBand: [13.8, 18],
+    farSpawns: { band: [8.8, 11.4], share: 0.5 },
+    rows: [],
+    // Drawn whole at play size, and the same turned half round.
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX.........XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX...........o...XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXX....o..............XXXXXXXXXXXXX",
+      "XXXXXXXXXXX.......................XXXXXXXXXXX",
+      "XXXXXXXXXX.....o.............o.....XXXXXXXXXX",
+      "XXXXXXXXX..o........................XXXXXXXXX",
+      "XXXXXXXX.............mmm.............XXXXXXXX",
+      "XXXXXXX..........mmmmmmmmmm...........XXXXXXX",
+      "XXXXXX.........mmmm.................o..XXXXXX",
+      "XXXXXX........mmm......................XXXXXX",
+      "XXXXX........mm...............mm........XXXXX",
+      "XXXXX.......mm......~~~~~~.....mm.......XXXXX",
+      "XXXX...o...mm.......~~~~~~~.....mm...o...XXXX",
+      "XXXX.......mm...~....~~~~~~~~...mm.......XXXX",
+      "XXXX......mm....~~...~~~~~~~~....mm......XXXX",
+      "XXX.......mm...~~~.....~~~~~~~...mm.....o.XXX",
+      "XXX.......m...~~~~~......~~~~~~...m.......XXX",
+      "XXX.......m...~~~~~.......~~~~~...m.......XXX",
+      "XXX.1....mm...~~~~~..BBB..~~~~~...mm....2.XXX",
+      "XXX11....mm...~~~~...BBB...~~~~...mm....22XXX",
+      "XXX.1....mm...~~~~~..BBB..~~~~~...mm....2.XXX",
+      "XXX.......m...~~~~~.......~~~~~...m.......XXX",
+      "XXX.......m...~~~~~~......~~~~~...m.......XXX",
+      "XXX.o.....mm...~~~~~~~.....~~~...mm.......XXX",
+      "XXXX......mm....~~~~~~~~...~~....mm......XXXX",
+      "XXXX.......mm...~~~~~~~~....~...mm.......XXXX",
+      "XXXX...o...mm.....~~~~~~~.......mm...o...XXXX",
+      "XXXXX.......mm.....~~~~~~......mm.......XXXXX",
+      "XXXXX........mm...............mm........XXXXX",
+      "XXXXXX......................mmm........XXXXXX",
+      "XXXXXX..o.................mmmm.........XXXXXX",
+      "XXXXXXX...........mmmmmmmmmm..........XXXXXXX",
+      "XXXXXXXX.............mmm.............XXXXXXXX",
+      "XXXXXXXXX........................o..XXXXXXXXX",
+      "XXXXXXXXXX.....o.............o.....XXXXXXXXXX",
+      "XXXXXXXXXXX.......................XXXXXXXXXXX",
+      "XXXXXXXXXXXXX..............o....XXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX...o...........XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX.........XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
   },
   {
