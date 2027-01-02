@@ -68,6 +68,7 @@ subscription-only billing so no Spark was spent. Sources are in the project file
 | textures/floor-sieve.webp (the Sieve's chalk, run 8) | Drawn in code (noise, soft blotches and faint cut lines, Pillow) in this repo's build thread, 2026-11-24; no model and no outside source |
 | sprites/wall.png | krea2_turbo_fp8_scaled (seamless stone) |
 | sprites/lamplighter-dawn.webp, lamplighter-dusk.webp (lobby figures) | z_image_turbo_bf16, background cut out (the 2026-11-19 dawn/dusk-lamplighter-cut.png), resized to 360 px |
+| sprites/skin-lamp-hand-{0,1,2,3}.webp (the lobby pictures of the lamp hand skin, one a guild) | Drawn from the game's own models/crew-lamp.glb, its cloth recoloured in code, with the staff from models/dawn.glb or dusk.glb (`npx tsx tools/skin-sprites.ts`, 2027-01-01), no new render; the sources and terms are those of each model's own row |
 | ui/*.webp (phone stick and buttons) | z_image_turbo_bf16, cropped to a circle with an alpha mask |
 | ui/offspring/*.webp (an offspring's buttons in Dark Harvest) | Composed in code on 2026-12-23 (0 Spark). The stone is cut from the stick's (z_image_turbo_bf16), the offspring from the masks' concept renders, the lighthouse from its concept art (z_image_turbo_bf16); all are credited above. The rims, cracks, sea and road stones are drawn in code. Script in the project files under `build/drowned-road/skins-src/` |
 | sprites/brazier.png, sprites/wisp-dawn.png (logo and favicon) | z_image_turbo_bf16, background removed with birefnet_image_background_removal_fp16 |

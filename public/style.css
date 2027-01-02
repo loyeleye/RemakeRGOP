@@ -1759,3 +1759,11 @@ canvas#board.picking { cursor: pointer; }
 /* Part 3's town (server/town.ts): a cart ride is a short fade to black. */
 body::after { content: ""; position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 25; }
 body.town-fade::after { opacity: 1; }
+
+/* Player skins: a small picture of each look the player owns. */
+#opt-skin { margin-top: 12px; }
+.skins { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.lineup-lobby .skins .skin { display: grid; justify-items: center; gap: 4px; width: 104px; min-height: 0; padding: 8px 6px; border: 2px solid rgba(255, 255, 255, 0.14); border-radius: 10px; background: rgba(14, 12, 24, 0.7); color: var(--ink); font-family: var(--f-ui); font-weight: 600; font-size: 14px; letter-spacing: 0; text-shadow: none; }
+.lineup-lobby .skins .skin .fig { height: 76px; }
+.lineup-lobby .skins .skin.on { border-color: var(--accent); }
+.lineup-lobby .skins .skin:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

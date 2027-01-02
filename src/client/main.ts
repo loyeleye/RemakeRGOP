@@ -78,6 +78,8 @@ import { BorderRoom } from "../server/border.js";
 import { RoadWalkRoom } from "../server/roadwalk.js";
 import { BORDER } from "../engine/border.js";
 import { ROADWALK } from "../engine/roadwalk.js";
+import { EARNED, skinById } from "../engine/skins.js";
+import { earn, ownSkins, wearSkin, wornSkin } from "./skins.js";
 import { BORDER_LOOK, FEN_FLARE } from "./border-dress.js";
 import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
 import { CAMPS, RUN5, RUN6 } from "../engine/wayside.js";
@@ -269,7 +271,7 @@ function connectOnline(code: string, name: string) {
     } catch {
       /* storage blocked */
     }
-    ws.send(JSON.stringify({ t: "hello", name, token, loads: true } satisfies ClientMsg));
+    ws.send(JSON.stringify({ t: "hello", name, token, loads: true, skin: wornSkin(toolsOn()) } satisfies ClientMsg));
   };
   ws.onmessage = (e) => onServer(JSON.parse(String(e.data)) as ServerMsg);
   ws.onclose = () => {
@@ -294,7 +296,7 @@ function connectPractice(name: string) {
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   panelsFresh();
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
-  link.send({ t: "hello", name, loads: true });
+  link.send({ t: "hello", name, loads: true, skin: wornSkin(toolsOn()) });
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
@@ -1491,10 +1493,19 @@ let optSeen: number | null = null;
  */
 function rewardEarned(runId: string) {
   if (new URLSearchParams(location.search).get("reward") !== "1") return;
+  $("reward").dataset.run = runId;
+  rewardShow("Unlocked for multiplayer", "coming later");
+}
+
+/** The pop-up that says what was earned. */
+let rewardT = 0;
+function rewardShow(head: string, what: string) {
   const el = $("reward");
-  el.dataset.run = runId;
+  el.querySelector("b")!.textContent = head;
+  el.querySelector("span")!.textContent = what;
   el.hidden = false;
-  window.setTimeout(() => (el.hidden = true), 5200);
+  clearTimeout(rewardT);
+  rewardT = window.setTimeout(() => (el.hidden = true), 5200);
 }
 
 /** An optional run has ended: its score is kept, and a first win earns its reward. */
@@ -2281,10 +2292,12 @@ function botControls(p: LobbyPlayer, host: boolean, alone: boolean, noCoop = fal
 }
 
 /** A lamplighter figure for the lineup: Tide and Grove wear the borrowed robes, re-dyed. */
-function figure(g: Guild): HTMLImageElement {
+function figure(g: Guild, skin?: string): HTMLImageElement {
   const img = document.createElement("img");
   img.className = "fig";
   img.alt = "";
+  // A skin has a picture for each guild, its cloth already in that colour (tools/skin-sprites.ts).
+  if (skinById(skin)) return (img.src = `sprites/skin-${skin}-${g}.webp`), img;
   img.src = g === 1 ? "sprites/lamplighter-dusk.webp" : "sprites/lamplighter-dawn.webp";
   if (g === 2) img.style.filter = "hue-rotate(160deg) saturate(1.3)";
   if (g === 3) img.style.filter = "hue-rotate(75deg) saturate(1.2)";
@@ -2313,7 +2326,7 @@ function renderLobby() {
       li.className = "slot";
       const body = document.createElement("div");
       body.className = "body";
-      body.append(figure(g));
+      body.append(figure(g, p?.skin));
       const nm = document.createElement("span");
       nm.className = "nm";
       if (!p) {
@@ -2359,6 +2372,23 @@ function renderLobby() {
       b.title = f;
       b.setAttribute("aria-label", `${f} flame`);
       b.onclick = () => link?.send({ t: "flame", flame: f });
+      return b;
+    }),
+  );
+  // Skins: shown once there is one to choose, so that nobody is told of one they haven't found.
+  const own = ownSkins(toolsOn());
+  $("opt-skin").hidden = !own.length;
+  $("skins").replaceChildren(
+    ...[undefined, ...own].map((s) => {
+      const b = document.createElement("button");
+      const on = mine?.skin === s?.id;
+      b.type = "button";
+      b.className = "skin" + (on ? " on" : "");
+      b.setAttribute("aria-pressed", String(on));
+      const nm = document.createElement("span");
+      nm.textContent = s?.name ?? "Guild robe";
+      b.append(figure(mine?.guild ?? 0, s?.id), nm);
+      b.onclick = () => (wearSkin(s?.id), link?.send({ t: "skin", skin: s?.id }));
       return b;
     }),
   );
@@ -3168,8 +3198,8 @@ function storyTickSound(s: GameSnapshot) {
   if (st.roadwalk) campFilm(st.roadwalk.rescue?.film ?? undefined), roadHerd(st.roadwalk, st.dusk);
   // The town's places with the open road's offspring (server/herd.ts): the same cues.
   if (st.pickers || st.beacon) herdCues((st.pickers ?? st.beacon)!.shard.sapped, st.dusk);
-  // The easter egg's carved stone, once he has it: kept on this device (for now it unlocks nothing).
-  if (st.roadwalk?.egg?.found && localStorage.getItem("lf-egg-stone") !== "1") localStorage.setItem("lf-egg-stone", "1");
+  // The easter egg's carved stone, once he has it: the open walk is beaten, and the lamp hand's skin is his (Ladi, 1 Jan).
+  if (st.roadwalk?.egg?.found) for (const s of earn(EARNED.openWalk)) rewardShow("Unlocked for multiplayer", `${s.name} skin`);
   // The hub's first night: her hand, filmed, while the room waits for it.
   else if (st.hub) campFilm(st.hub.film);
   if (st.dying) dyingSound(st.dying, s);
@@ -5795,7 +5825,7 @@ async function connectShared(code: string, name: string, host: boolean) {
     return;
   }
   link = l;
-  link.send({ t: "hello", name, loads: true });
+  link.send({ t: "hello", name, loads: true, skin: wornSkin(toolsOn()) });
   try {
     history.replaceState(null, "", `#room-${code.toLowerCase()}`);
   } catch {
@@ -7884,7 +7914,8 @@ function draw(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks ?? room?.story?.town?.lantern?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid() || !!room?.story?.roadwalk, /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown || !!room?.story?.town?.lantern?.shard.shown || !!room?.story?.bazaar?.lantern?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, town: room?.story?.town, edge: room?.story?.edge, cue: room?.story?.cue, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const skins = room.story ? undefined : new Map(room.players.flatMap((p) => (p.skin ? [[p.id, p.skin] as const] : [])));
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), skins, hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks ?? room?.story?.town?.lantern?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid() || !!room?.story?.roadwalk, /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown || !!room?.story?.town?.lantern?.shard.shown || !!room?.story?.bazaar?.lantern?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, town: room?.story?.town, edge: room?.story?.edge, cue: room?.story?.cue, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
