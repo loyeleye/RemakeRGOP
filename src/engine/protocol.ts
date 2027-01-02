@@ -23,6 +23,8 @@ export interface LobbyPlayer {
   name: string;
   guild: Guild;
   flame: Flame;
+  /** The skin they wear (engine/skins.ts), when it isn't the guild robe. */
+  skin?: string;
   connected: boolean;
   bot: boolean;
   /** For a bot: its level, and whether it plays as a team with its guild. */
@@ -563,7 +565,7 @@ export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
 export const SCORE_CAP_SECONDS = 600;
 
 export type ClientMsg =
-  | { t: "hello"; name: string; token?: string; loads?: boolean }
+  | { t: "hello"; name: string; token?: string; loads?: boolean; skin?: string }
   /** The map is built and its models are in: this player no longer holds up the round. */
   | { t: "loaded" }
   /** Ready to play, or not after all. */
@@ -572,6 +574,8 @@ export type ClientMsg =
   | { t: "startAnyway" }
   | { t: "guild"; guild: Guild }
   | { t: "flame"; flame: Flame }
+  /** Wear a skin, or the guild robe again with none (lobby only). */
+  | { t: "skin"; skin?: string }
   | { t: "shrine"; shrine: string }
   /** Anyone in the lobby votes for a shrine; the round is played on the one with the most votes. */
   | { t: "vote"; shrine: string }

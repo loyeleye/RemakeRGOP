@@ -7,6 +7,7 @@ import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, inLobby, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { MASK_KINDS, type HarvestOrder, type MaskKind } from "../engine/harvest.js";
+import { skinById } from "../engine/skins.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
 import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, SEATS_PER_GUILD, START_ANYWAY, seatsPerGuild, secondsRange, type WaitState, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
@@ -175,6 +176,8 @@ export class Room {
         loads: !!msg.loads,
         loaded: false,
         ready: false,
+        // (What a player has earned is kept in their own browser, so a skin is taken on their word. It is looks only.)
+        skin: skinById(msg.skin)?.id,
       };
       this.seats.push(seat);
     }
@@ -195,6 +198,10 @@ export class Room {
       case "flame":
         if (!FLAMES.includes(msg.flame as Flame)) return;
         seat.flame = msg.flame;
+        return this.broadcastRoom();
+      case "skin":
+        if (this.phase !== "lobby") return;
+        seat.skin = skinById(msg.skin)?.id;
         return this.broadcastRoom();
       case "shrine":
         if (seat.id !== this.host || this.phase !== "lobby") return;
@@ -555,8 +562,8 @@ export class Room {
       items: this.items,
       match: { ...this.match, mode: this.mode(), seconds: this.seconds(), ...(this.mode() !== this.match.mode ? { modeSetBy: this.leading() } : {}) },
       players: this.seats.map((s) => {
-        const { id, name, guild, flame, connected, bot, botLevel, coop, vote } = s;
-        return { id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}), ...(this.phase === "loading" && !bot ? { wait: this.waitState(s) } : {}) };
+        const { id, name, guild, flame, connected, bot, botLevel, coop, vote, skin } = s;
+        return { id, name, guild, flame, connected, bot: !!bot, ...(skin ? { skin } : {}), ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}), ...(this.phase === "loading" && !bot ? { wait: this.waitState(s) } : {}) };
       }),
       countdown: this.countdown,
       ...(this.phase === "loading" && this.readyCheck ? { readyCheck: true } : {}),
