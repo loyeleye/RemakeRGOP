@@ -56,7 +56,7 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   freeze: "Pick a spot: rival wisps within 8 tiles of it freeze.",
   tide: "Click a spot: a wave 3 tiles wide rolls from there, away from you, carrying every orb it passes.",
   eye: "Pick a spot: an offspring wakes there after 15 s and hunts everyone. Stay out of its gaze.",
-  dark: "After 10 s the whole map goes dark for everyone. Stay near light to keep warm. If it is dark already, this starts its timer again.",
+  dark: "After 10 s the whole map goes dark for everyone. Stay near light to keep warm. Used again, it starts the countdown or the dark over.",
   wall: "Pick a tile to raise a wall that nobody can pass.",
   jump: "Pick anywhere you could stand, and jump straight there.",
   inertia: "Pick a lamplighter within 10 tiles, or yourself: their pulls and pushes keep going.",
