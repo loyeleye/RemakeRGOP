@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile, pt, samePt } from "../src/engine/board.js";
-import { BOT_HARD, BOT_MEDIUM, botCommand, type BotStyle } from "../src/engine/bot.js";
+import { BOT_EASY, BOT_HARD, BOT_MEDIUM, botCommand, type BotStyle } from "../src/engine/bot.js";
 import { FROSTFIRE, snapAt, stoneTurn } from "../src/engine/frostfire.js";
+import { ICE_BLOCK } from "../src/engine/shadeKids.js";
 import { Game, type JoinSpec } from "../src/engine/game.js";
 import { shrineFor } from "../src/engine/maps.js";
 
@@ -61,7 +62,7 @@ describe("Bramble Mere: fire and ice stones", () => {
     me.pos = off(g, -14, -7);
     other.pos = off(g, 7, -14); // a north stone, asleep
     for (let i = 0; i < FROSTFIRE.charge + 1; i++) g.step();
-    expect(g.frostfire!.charges.get(1)).toEqual({ kind: "fire", uses: 3 });
+    expect(g.frostfire!.charges.get(1)).toEqual({ kind: "fire", uses: FROSTFIRE.uses });
     expect(g.frostfire!.charges.has(2)).toBe(false);
   });
 
@@ -192,5 +193,115 @@ describe("Bramble Mere: the nightshade children", () => {
     g.shadeKids!.tick(g.tick, [], [{ pos: at, prev: pt(at.x + 1, at.y) }]);
     expect(kids(g).some((k) => k[0] === id)).toBe(false);
     expect(g.shadeKids!.view().faded.some((k) => k[0] === id)).toBe(true);
+  });
+
+  describe("caught in the dark", () => {
+    const four = [1, 2, 3, 4].map((id) => ({ id, name: `P${id}`, guild: id % 2 ? 0 : 1 })) as unknown as JoinSpec[];
+    /** Dark at once, everyone by the brazier, every wisp far north, and player 1 out in the dark. */
+    const dark = (opts = {}) => {
+      const g = new Game(shrineFor("bramble-mere", 2), four, 1, undefined, { powerups: true, ...opts });
+      for (const w of g.wisps) (w.pos = w.prev = off(g, 0, -18)), (w.target = null);
+      for (const p of g.players) p.pos = p.prev = off(g, p.id === 1 ? -18 : -2, p.id === 1 ? 0 : p.id - 3);
+      g.darkAt = g.tick + 1;
+      g.darkUntil = g.darkAt + 33;
+      return g;
+    };
+    const view = (g: G) => g.snapshot().blocks;
+
+    it("shuts whoever is out of the light in ice after two seconds, and costs no points", () => {
+      const g = dark(), me = g.players[0]!;
+      g.scores[0] = 5;
+      for (let i = 1; i < ICE_BLOCK.dark; i++) g.step();
+      expect(view(g)?.heard.map((h) => h[0])).toEqual([1]);
+      expect(view(g)?.iced).toEqual([]);
+      g.step();
+      expect(view(g)?.iced.map((h) => h[0])).toEqual([1]);
+      const at = me.pos, long = Math.round((ICE_BLOCK.seconds * 1000) / 600);
+      g.command(1, { action: { kind: "walk", to: off(g, -14, 0) } });
+      for (let i = 1; i < long; i++) g.step();
+      expect(samePt(me.pos, at)).toBe(true);
+      expect(view(g)?.iced).toEqual([[1, 1]]);
+      g.step();
+      expect(view(g)?.out).toEqual([[1, 0]]);
+      expect(g.scores[0]).toBe(5);
+      g.command(1, { action: { kind: "walk", to: off(g, -14, 0) } });
+      g.step();
+      expect(samePt(me.pos, at)).toBe(false);
+    });
+
+    it("leaves whoever gets back to a light alone, and nobody is taken with Darkness off", () => {
+      const g = dark(), me = g.players[0]!;
+      for (let i = 1; i < ICE_BLOCK.dark; i++) g.step();
+      me.pos = me.prev = off(g, -3, 0);
+      for (let i = 0; i < 8; i++) g.step();
+      expect(g.iceBlocks!.iced.size).toBe(0);
+      const day = dark();
+      day.darkAt = day.darkUntil = 0;
+      for (let i = 0; i < 12; i++) day.step();
+      expect(day.iceBlocks!.iced.size).toBe(0);
+    });
+
+    it("lasts as long as the host says", () => {
+      const g = dark({ iceSeconds: 6 });
+      for (let i = 0; i < ICE_BLOCK.dark; i++) g.step();
+      expect(view(g)?.iced).toEqual([[1, 10]]);
+    });
+
+    it("breaks at once for a burning wisp, but not for a frosted or a plain one", () => {
+      const g = dark(), me = g.players[0]!;
+      for (let i = 0; i < ICE_BLOCK.dark; i++) g.step();
+      const w = g.wisps.find((w) => !g.frostfire!.strays.has(w.id) && w.guild === 0)!;
+      w.pos = w.prev = pt(me.pos.x, me.pos.y + 1);
+      g.step();
+      g.frostfire!.lit.set(w.id, { kind: "ice", until: g.tick + 20 });
+      g.step();
+      expect(g.iceBlocks!.iced.has(1)).toBe(true);
+      g.frostfire!.lit.set(w.id, { kind: "fire", until: g.tick + 20 });
+      g.step();
+      expect(view(g)?.out).toEqual([[1, 1]]);
+      expect(me.heldUntil).toBe(0);
+    });
+
+    it("is something bots keep out of, and help each other out of", () => {
+      const caught = (style: BotStyle) => {
+        let n = 0, saved = 0, left = 0;
+        for (let s = 1; s <= 6; s++) {
+          const g = new Game(shrineFor("bramble-mere", 2), four, s);
+          let r = s;
+          const rand = () => (r = (r * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+          g.darkAt = 40;
+          g.darkUntil = 73;
+          for (let t = 0; t < 130; t++) {
+            for (const p of g.players) {
+              const cmd = botCommand(g, p.id, style, rand);
+              if (cmd) g.command(p.id, cmd);
+            }
+            g.step();
+            const v = view(g);
+            n += v?.iced.filter((i) => i[1] === 42).length ?? 0;
+            for (const o of v?.out ?? []) o[1] ? saved++ : left++;
+          }
+        }
+        return { n, saved, left };
+      };
+      const hard = caught(BOT_HARD), easy = caught(BOT_EASY);
+      expect(hard.n).toBeLessThan(easy.n);
+    });
+
+    it("has a mate with fire pull a wisp past the ice", () => {
+      const g = dark(), me = g.players[0]!, mate = g.players[2]!;
+      for (let i = 0; i < ICE_BLOCK.dark; i++) g.step();
+      g.darkUntil = g.tick;
+      mate.pos = mate.prev = off(g, -18, 6);
+      g.frostfire!.charges.set(3, { kind: "fire", uses: 3 });
+      const w = g.wisps.find((w) => !g.frostfire!.strays.has(w.id) && w.guild === 0)!;
+      w.pos = w.prev = off(g, -18, -5);
+      for (let i = 0; i < 20 && g.iceBlocks!.iced.has(1); i++) {
+        const cmd = botCommand(g, 3, BOT_HARD, () => 0.5);
+        if (cmd) g.command(3, cmd);
+        g.step();
+      }
+      expect(g.iceBlocks!.iced.has(me.id)).toBe(false);
+    });
   });
 });

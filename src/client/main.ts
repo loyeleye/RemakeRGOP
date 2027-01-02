@@ -210,6 +210,7 @@ function onServer(m: ServerMsg) {
       snap = m.snap;
       ferryRiders(m.snap);
       harvestNews(prevSnap, m.snap);
+      iceNews(prevSnap, m.snap);
       {
         const mine = m.snap.players.find((p) => p.id === me);
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
@@ -2392,12 +2393,14 @@ function renderLobby() {
   timer.disabled = !host;
   timer.checked = m.maskTimer !== false;
   $("opt-target").hidden = m.mode !== "score";
+  // How long the ice holds somebody: only where the children are, and only if there are power-ups to bring the dark.
+  $("opt-ice").hidden = !shrineFor(room.shrine, room.teams, room.seed).gimmicks.frostfire;
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
   const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
   const len = ownLen ? { min: ownLen[0], max: ownLen[1] } : secondsRange(m.mode);
   $<HTMLInputElement>("match-len").min = String(len.min);
   $<HTMLInputElement>("match-len").max = String(len.max);
-  for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target]] as const) {
+  for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target], ["match-ice", m.iceSeconds ?? 25]] as const) {
     const el = $<HTMLInputElement>(id);
     el.disabled = !host;
     if (document.activeElement !== el) el.value = String(v);
@@ -4051,8 +4054,14 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (myBugs) fx.push(`${myBugs} lantern bug${myBugs > 1 ? "s" : ""} fetching`);
   if (p?.solar) fx.push(`Solar ${secs(p.solar)}: touch your wisps (${p.solarLeft ?? 0} left)`);
   const dk = snap?.power?.dark;
-  if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}` : `Dark for ${secs(dk.left)}`);
-  if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
+  if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}${snap?.kids ? ": stay by a light, or the children freeze you" : ""}` : `Dark for ${secs(dk.left)}`);
+  const ice = snap?.blocks;
+  if (ice?.heard.some((h) => h[0] === me)) fx.push("They have found you: get to a light!");
+  for (const [id, left] of ice?.iced ?? []) {
+    const q = snap!.players.find((o) => o.id === id);
+    if (q && q.guild === p?.guild) fx.push(id === me ? `Shut in ice ${secs(left)}: a burning wisp breaks it` : `${q.name} is in the ice ${secs(left)}`);
+  }
+  if (!snap?.kids && p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
   for (const e of snap?.power?.eyes ?? []) {
     if (e.wake > 0) fx.push(`${GUILD_NAMES[e.guild]}'s offspring wakes in ${secs(e.wake)}`);
     else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
@@ -4527,6 +4536,18 @@ function drawRoadMark(g: CanvasRenderingContext2D, t: number, now: number) {
     g.fill();
   }
   g.restore();
+}
+
+/** Bramble Mere in the dark: who of my guild has been shut in ice, and what gets them out. */
+function iceNews(was: GameSnapshot | null, now: GameSnapshot) {
+  const mine = now.players.find((p) => p.id === me);
+  if (!mine || !now.blocks) return;
+  for (const [id] of now.blocks.iced) {
+    const p = now.players.find((q) => q.id === id);
+    if (!p || p.guild !== mine.guild || was?.blocks?.iced.some((i) => i[0] === id)) continue;
+    toast(id === me ? "The children have shut you in ice. A burning wisp breaks it" : `${p.name} is shut in ice! Bring a burning wisp past them`);
+  }
+  for (const [id, saved] of now.blocks.out) if (id === me) toast(saved ? "A burning wisp broke the ice" : "The ice has melted");
 }
 
 let shadeTold = 0;
@@ -7126,6 +7147,7 @@ const SLIDER_TEXT: Record<string, (v: number) => string> = {
   "token-rate": (v) => TOKEN_RATES[v]?.name ?? "",
   "match-len": (v) => fmtTime(v),
   "match-target": (v) => `${v} points`,
+  "match-ice": (v) => `${v} s`,
   perf: (v) => PERF[v]?.name ?? "",
 };
 function showSlider(id: string) {
@@ -7428,6 +7450,7 @@ function applyPerf() {
 }
 $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("match-ice").onchange = (e) => link?.send({ t: "match", iceSeconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
 $<HTMLInputElement>("mask-timer").onchange = (e) => link?.send({ t: "match", maskTimer: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });

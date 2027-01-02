@@ -24,7 +24,7 @@ const POSES: Record<Pose, { head: P; chest: P; hip: P; limbs: P[][]; frock: numb
 
 const made = new Map<string, THREE.CanvasTexture>();
 /** A blurred child in one pose. Every other one wears a frock and has longer hair. */
-function child(pose: Pose, frock: boolean, flip: boolean): THREE.CanvasTexture {
+export function child(pose: Pose, frock: boolean, flip: boolean): THREE.CanvasTexture {
   const key = `${pose}${frock}${flip}`, had = made.get(key);
   if (had) return had;
   const cv = document.createElement("canvas");
