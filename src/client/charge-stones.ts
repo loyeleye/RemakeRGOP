@@ -79,7 +79,7 @@ const ROCK: Record<Kind, string> = { plain: "#cfc8b8", frost: "#cdd3d6", fire: "
 const CUT: Record<Kind, string> = { plain: "#2c2620", frost: "#e9f6ff", fire: "#120c0a" };
 
 /** The faces of the stones that charge, by their place in the world ("x,z"), dark until ChargeFx lights the mark. */
-export const CHARGE_FACES = new Map<string, THREE.MeshStandardMaterial>();
+export const CHARGE_FACES = new Map<string, { elem: "frost" | "fire"; mat: THREE.MeshStandardMaterial }>();
 
 /** The stone's face: its own rock with the mark cut in it, and how deep it is (a bump). */
 function face(s: Stone, kind: Kind, size: number, seed: number) {
@@ -170,7 +170,7 @@ export function chargeStones(ruins: readonly XY[], frost: number, fire: XY, pen:
     };
     const f = face(s, kind, size, 30 + seed);
     const front1 = mat({ map: f.map, bumpMap: f.bump, bumpScale: 4, color: ROCK[kind], flatShading: false, ...(f.lit ? { emissiveMap: f.lit, emissive: kind === "fire" ? "#ff5a14" : "#4fa8ff", emissiveIntensity: 0 } : {}) });
-    if (f.lit) CHARGE_FACES.set(`${x},${z}`, front1);
+    if (f.lit) CHARGE_FACES.set(`${x},${z}`, { elem: kind === "fire" ? "fire" : "frost", mat: front1 });
     mesh(up, geo(front, fuv), front1);
     up.updateMatrix();
     const rock = [geo(rest, ruv).applyMatrix4(up.matrix)];

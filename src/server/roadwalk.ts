@@ -196,6 +196,8 @@ export class RoadWalkRoom {
         return;
       case "fight":
         if (msg.shard && this.playing() && this.sapped < 0) this.shard = !this.shard;
+        // He lets a charge go early (and a stone he still stands at starts over). Lights that took it keep it.
+        if (msg.drop && this.playing() && this.egg.charge) (this.egg.charge = null), (this.egg.held = 0);
         if (msg.hit && this.playing() && this.egg.fight) this.egg.fight.strike();
         return;
       case "on": {
@@ -1266,8 +1268,8 @@ export class RoadWalkRoom {
 
   private eggView(): NonNullable<RoadView["egg"]> {
     const E = this.egg, W = this.game.board.width;
-    // While a stone is filling the shard (not once it is full of that stone's charge, when nothing more comes).
-    const st = E.held > 0 && this.shard ? this.stoneBy() : null, fills = !!st && !(E.charge?.elem === st.elem && E.charge.uses >= R.egg.uses);
+    // Where the look wants it (egg.showFill): while a stone is filling the shard (not once it is full of that stone's charge, when nothing more comes).
+    const st = R.egg.showFill && E.held > 0 && this.shard ? this.stoneBy() : null, fills = !!st && !(E.charge?.elem === st.elem && E.charge.uses >= R.egg.uses);
     return {
       ...(st && fills ? { charging: { elem: st.elem, k: Math.min(1, E.held / R.egg.chargeSec), x: st.at[0], y: st.at[1] } } : {}),
       ...(E.charge ? { charge: { ...E.charge } } : {}),

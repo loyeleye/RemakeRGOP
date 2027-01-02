@@ -591,7 +591,7 @@ export type ClientMsg =
   /** Story run 2: call the partner to a tile. */
   | { t: "call"; x: number; y: number }
   /** Part 2, run 4: show or hide the shard, or pull a wisp out of the offspring's wound. */
-  | { t: "fight"; shard?: boolean; pull?: boolean; /** A tap on its back: a strike from behind with the shard out, or a pull with the wound open. */ hit?: boolean; /** Run 3: the hood-slip pictures are done (`seen`: they were skipped, seen before in this sitting). */ slipDone?: boolean; seen?: boolean }
+  | { t: "fight"; shard?: boolean; /** The open walk: let go of the stone's charge the shard holds. */ drop?: boolean; pull?: boolean; /** A tap on its back: a strike from behind with the shard out, or a pull with the wound open. */ hit?: boolean; /** Run 3: the hood-slip pictures are done (`seen`: they were skipped, seen before in this sitting). */ slipDone?: boolean; seen?: boolean }
   /** A walk: the answer to its "Play ...?" question. */
   | { t: "answer"; yes: boolean; pick?: number }
   /** Part 2, run 9: turn him where he stands, to a way (`x`, `y`: -1, 0 or 1) or one of the eight ways round (`turn` 1 clockwise, -1 the other). */

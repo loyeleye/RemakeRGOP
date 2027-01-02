@@ -150,7 +150,10 @@ export const ROADWALK = {
    * for good (the gameplay thread, 30 Dec; cut hedges still grow back elsewhere). Her meter stops once he is over the water into
    * the camp, with no more warnings there, and goes when the old brazier is lit; an ember wisp into its rim (`rim` tiles from
    * its middle) lights it. The build's: `reach` (tiles from the stone, as the king steps), `light` (the lit brazier's pool, wide enough to light the round's spots),
-   * `ring` (a held charge shows as a frost or fire ring on the shard button, with no count; for Ladi to judge).
+   * `ring` (a held charge shows as a frost or fire ring on the shard button, with no count; for Ladi to judge), `showFill` (the effect while a stone
+   * fills the shard: a ring round him, flecks, the button filling. Off here: "it shouldn't show an effect until it charges it", and
+   * kept "for stones later in the game", Ladi, 2 Jan; `?p2=egg.showFill:1` shows it),
+   * `letGo` (s: hold the shard's button or its key this long and the charge goes, whatever uses were left; Ladi, 2 Jan. The time is the build's).
    * Hidden until found (Ladi, 30 Dec): each of its lights appears once it is within his sight (`see`, Ladi 31 Dec), shard open or
    * not, and the ruins' glow once its clearing is; from the road and the wide ground they are out of it.
    * The round (Ladi: "a 1 to 2 minute round"; he must beat the hard bot's score with the hedges gone): `roundSec` long, every
@@ -160,7 +163,7 @@ export const ROADWALK = {
    * again for another round).
    */
   egg: {
-    on: true, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, roundSec: 90, bar: 19, fire: 6, relight: true,
+    on: true, chargeSec: 5, reach: 1, uses: 5, rim: 2.3, light: 6, ring: true, showFill: false, letGo: 0.8, letGoHint: "Hold the shard button to clear its charge.", roundSec: 90, bar: 19, fire: 6, relight: true,
     /**
      * The fight (server/roadwalk-fight.ts). Ladi's (29 Dec): `bars` 8 and 6; `sizes` 2.2x and 1.6x (the walk's offspring, 5
      * tiles, is the 1.6x); `trickBars` 3; `root` 4 s; `freeze` 1.5 s; `drink` 2 s a light. Run 4's eye (`eye`, its numbers). The

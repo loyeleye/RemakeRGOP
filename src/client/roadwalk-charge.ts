@@ -1,9 +1,10 @@
 // The open walk's stone charges, as they look (server/roadwalk.ts, ROADWALK.egg; Ladi, 2 Jan: the ice "should look like a connected
-// path of real frost", the charging "should get an HD touch up", and the shard's light "should have a different hue and additional
+// path of real frost", the power-up "should get an HD touch up", and the shard's light "should have a different hue and additional
 // effect based on the current charge"). Three things:
 //   RimeSheet  the frozen lanes, one sheet of frost over every frozen tile, creeping out as each tile freezes
-//   ChargeFx   at a stone: the element drawn out of it into his shard, and the ring round him that closes as it fills;
-//              then the stone itself: its mark blazes, a wave goes out from it, and it cools over a few seconds (Ladi, 2 Jan: "an
+//   ChargeFx   while a stone fills the shard: the element drawn out of it, and the ring round him that closes as it fills. Only with
+//              ROADWALK.egg.showFill, off on this walk and kept for stones later in the game (Ladi, 2 Jan);
+//              when the charge takes, the stone itself: its mark blazes, a wave goes out from it, and it cools over a few seconds (Ladi, 2 Jan: "an
 //              effect for a stone that just charged a shard would help too")
 //              after:      the light of a charged shard, pale blue with frost settling round him, or red-orange with embers rising
 // All of it is drawn in code. Nothing here says how many uses are left: that is the button's pips alone (Ladi, 30 Dec).
@@ -253,7 +254,8 @@ export class ChargeFx {
   private fill = 0;
   private ring = 0;
   private flash = 0;
-  private had = "";
+  /** The charge he had last step; null before the first, so one he comes in with is no news. */
+  private had: string | null = null;
   private last = -1;
   private due = 0;
   private burst = 0;
@@ -309,7 +311,7 @@ export class ChargeFx {
     const ch = egg.charging, held = egg.charge?.elem ?? null, now = ch?.elem ?? held;
     // A full charge just taken: the flash. (A charge is new when the element or the count goes up.)
     const has = egg.charge ? `${egg.charge.elem}${egg.charge.uses}` : "";
-    if (has !== this.had && egg.charge?.uses === ROADWALK.egg.uses && this.fill > 0) (this.flash = 1), this.from && (this.from.hot = 1), (this.burst = 26);
+    if (this.had !== null && has !== this.had && egg.charge?.uses === ROADWALK.egg.uses) this.take(egg.charge.elem, rook);
     this.had = has;
     this.flash = Math.max(0, this.flash - dt / L.flash);
     // The room counts in ticks: the ring runs on between them at the same pace, never past the next.
@@ -375,6 +377,20 @@ export class ChargeFx {
     p.uColor!.value.set(C.fleck), (p.uFire!.value = fire), (p.uTime!.value = time), (p.uPx!.value = o.px * 0.5 * (fire ? 0.1 : 0.15));
   }
 
+  /** The charge takes: the flash, and the stone beside him that gave it (none beside him, as after a rewind: nothing shows). */
+  private take(elem: Elem, rook: THREE.Vector3) {
+    let best: { x: number; z: number } | null = null, near = ROADWALK.egg.reach + 1.5;
+    for (const [at, f] of CHARGE_FACES) {
+      const [x, z] = at.split(",").map(Number) as [number, number], d = Math.hypot(x - rook.x, z - rook.z);
+      if (f.elem === elem && d < near) (near = d), (best = { x, z });
+    }
+    if (!best) return;
+    this.dark();
+    this.from = { elem, ...best, hot: 1 };
+    this.flash = 1;
+    this.burst = 26;
+  }
+
   /** The stone that fills him: its mark lights as it gives, blazes when the charge takes, sends out a wave, and cools. */
   private stepStone(o: { egg: Egg; half: { w: number; h: number }; time: number }, dt: number) {
     const ch = o.egg.charging, L = CHARGE_LOOK;
@@ -390,7 +406,7 @@ export class ChargeFx {
     // Hot at first, then a long tail; a fire's wavers, a frost's holds still.
     const burn = S.hot * S.hot * (fire ? 1 + 0.18 * Math.sin(o.time * 9) * Math.sin(o.time * 3.7) : 1);
     const face = CHARGE_FACES.get(`${S.x},${S.z}`);
-    if (face) face.emissiveIntensity = Math.max(L.mark[0] * giving, L.mark[1] * burn);
+    if (face) face.mat.emissiveIntensity = Math.max(L.mark[0] * giving, L.mark[1] * burn);
     this.stone.visible = true;
     this.stone.position.set(S.x, 0.95, S.z + 0.25);
     this.stone.material.color.set(C.hand).multiplyScalar(1.6);
@@ -406,7 +422,7 @@ export class ChargeFx {
   /** Its mark is bare rock again. */
   private dark() {
     const S = this.from, face = S && CHARGE_FACES.get(`${S.x},${S.z}`);
-    if (face) face.emissiveIntensity = 0;
+    if (face) face.mat.emissiveIntensity = 0;
     this.from = null;
   }
 

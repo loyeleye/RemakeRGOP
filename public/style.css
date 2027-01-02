@@ -225,6 +225,12 @@ body:not(.touch) #shard { width: 128px; }
 /* A stone filling it: the element rises up the button, with a bright line at its top. */
 #shard.filling { --c: #6fbcff; --h: #ffffff; transition: --charge 0.6s linear; background-image: linear-gradient(to top, color-mix(in srgb, var(--c) 75%, transparent) calc(var(--charge) - 4%), var(--h) var(--charge), transparent calc(var(--charge) + 3%)); box-shadow: 0 0 18px var(--c); }
 #shard.filling[data-fills="fire"] { --c: #ff7a1e; --h: #fff0b8; }
+/* Held down to let the charge go: it drains out of the button, top to foot, after the time a tap takes. */
+@property --let { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+#shard { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#shard.letting { --let: 100%; transition: --let var(--let-ms, 500ms) linear var(--tap-ms, 300ms); background: linear-gradient(to bottom, #14222e var(--let), var(--lc, #3f8fe0) calc(var(--let) + 2%)); }
+#shard.letting.fire { --lc: #d8531a; }
+#shard.letting .txt { color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 @keyframes shard-glint { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 @keyframes shard-flame { from { transform: scale(0.94, 0.92) skewX(-3deg); opacity: 0.8; } to { transform: scale(1.03, 1.06) skewX(3deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #shard .shard-ico .glint, #shard .shard-ico .flame { animation: none !important; } }
