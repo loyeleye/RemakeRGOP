@@ -804,6 +804,29 @@ describe("power-ups", () => {
     expect(Math.max(Math.abs(after2.x - after1.x), Math.abs(after2.y - after1.y))).toBe(2);
   });
 
+  it("Darkness: a second one starts the timer again from full at once, and never adds to it", () => {
+    const view = (g: Game) => g.snapshot().power!.dark;
+    const cast = (g: Game, id: number) => (give(g, id, "dark"), g.command(id, { use: {} }), g.step());
+    const g = game();
+    cast(g, 1);
+    // While the first is still counting down: nothing changes.
+    for (let i = 0; i < 4; i++) g.step();
+    cast(g, 2);
+    expect(view(g)).toEqual({ in: POWER.darkCountdown - 5, left: POWER.dark });
+    for (let i = 0; i < POWER.darkCountdown + 10; i++) g.step();
+    expect(view(g)).toEqual({ in: 0, left: POWER.dark - 15 });
+    // In the dark: back to full, with no countdown.
+    cast(g, 2);
+    expect(view(g)).toEqual({ in: 0, left: POWER.dark });
+    for (let i = 1; i < POWER.dark; i++) g.step();
+    expect(g.isDark()).toBe(true);
+    g.step();
+    expect(view(g)).toBeNull();
+    // Once it has lifted, the next one counts down as usual.
+    cast(g, 1);
+    expect(view(g)).toEqual({ in: POWER.darkCountdown, left: POWER.dark });
+  });
+
   it("Darkness: whoever has Solar on lights the two tiles round them, for everyone, until it runs out", () => {
     const g = game();
     give(g, 1, "dark");
