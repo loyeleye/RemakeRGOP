@@ -169,3 +169,13 @@ The mid-run picture Ladi approved has all three adults looking straight at the l
 
 ## In one line each
 Fen goes up and forward and his face does the work. Rook looks at the boy, then her, starts after him and stops. Solenne checks the noise, watches the delivery, and goes back to being paid. The Fixer presents the boy, clears the way, and looks down.
+
+## Shot 3, Rook's face at the end (1 Jan 2027, 6:35 PM PT)
+**[L, 6:34 PM, reunion film thread]** "Rooks smile is too much. I'd expect it to be a muted smile, almost unreadable? What do you + the story thread think?" Earlier, as the film thread relays it, Ladi asked why he looked upset that Fen ran to his mother, so he must not read as sad or worried either.
+
+Film 4 had him in an open smile with teeth, aimed at the lens, from about 2.6 s. My note above said "the face eases and stops short of a smile", so the film went past it. I agree with Ladi. Everything below is [S].
+- The lens is the mother's door, so a smile at the lens is a smile at her. Nothing reads as interest between them [D, guard].
+- It isn't his reunion. He is a stranger in the street and says little [Bible].
+- Shot 5 needs the room: there the mouth almost reaches a smile and does not.
+- In place of the smile: the body carries the relief (a breath out through the nose, shoulders down, weight on both feet, the lit fist lowering to his hip). Mouth closed and level, no teeth. Lower lids soften, one slow blink. One short nod to nobody as the boy passes the lens. Eyes stay low on where the boy went and never lift to her face.
+- How readable: enough that nobody asks whether he is unhappy, and no more.
