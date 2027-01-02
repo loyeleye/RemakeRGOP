@@ -11,8 +11,8 @@ export const KIDS = {
   groups: 2,
   stay: [26, 42],
   gap: [5, 11],
-  /** How far out from the brazier they play. */
-  out: 18.4,
+  /** How far in from the board's trees they play. */
+  edge: 3.6,
   /** A moving wisp this close puts one out. Round the brazier, where wisps are always coming in, it has to go through one. */
   reach: 1.8,
   through: 0.9,
@@ -53,14 +53,17 @@ export class ShadeKids {
   /** Angles round the brazier with room to play, by the stones. */
   private spots: number[] = [];
   private r: number;
+  /** How far from the brazier they play by the stones. */
+  private out: number;
 
   /** `seed` is theirs alone, so they change nothing else in a round. */
   constructor(private board: Board, stones: Pt[], private guilds: number, seed: number) {
     this.r = seed >>> 0 || 1;
     const c = board.center;
+    this.out = c.x - KIDS.edge;
     for (const s of stones)
       for (const turn of [-0.2, 0, 0.2]) {
-        const a = Math.atan2(s.y - c.y, s.x - c.x) + turn, m = this.place(a, KIDS.out);
+        const a = Math.atan2(s.y - c.y, s.x - c.x) + turn, m = this.place(a, this.out);
         if (this.open(m.x, m.y)) this.spots.push(a);
       }
     this.next = Array.from({ length: KIDS.groups }, (_, k) => 4 + k * 9);
@@ -84,11 +87,11 @@ export class ShadeKids {
 
   private start(tick: number, near: Pt[]): Group | null {
     const free = this.spots.filter((a) => {
-      const m = this.place(a, KIDS.out);
+      const m = this.place(a, this.out);
       return near.every((p) => Math.hypot(p.x - m.x, p.y - m.y) > KIDS.shy) && this.groups.every((g) => g.game === "brazier" || Math.hypot(g.at.x - m.x, g.at.y - m.y) > 9);
     });
     if (!free.length) return null;
-    const angle = free[Math.floor(this.rand() * free.length)]!, m = this.place(angle, KIDS.out), game = KID_GAMES[Math.floor(this.rand() * 3)]!;
+    const angle = free[Math.floor(this.rand() * free.length)]!, m = this.place(angle, this.out), game = KID_GAMES[Math.floor(this.rand() * 3)]!;
     const size = game === "ring" ? 4 : game === "run" ? 3 : 2;
     return this.group(game, size, tick, tick + this.between(KIDS.stay), m, angle);
   }
@@ -109,7 +112,7 @@ export class ShadeKids {
         (k.x = g.at.x + Math.cos(a) * r), (k.y = g.at.y + Math.sin(a) * r);
       } else if (g.game === "run") {
         // One after another along the edge of the trees, a little way and back.
-        const s = t * 0.085 - k.slot * 0.085, swing = Math.abs(((s + 100) % 0.68) - 0.34) - 0.17, p = this.place(g.angle + g.way * swing, KIDS.out + 0.5 * Math.sin(t * 0.9 + k.slot * 2));
+        const s = t * 0.085 - k.slot * 0.085, swing = Math.abs(((s + 100) % 0.68) - 0.34) - 0.17, p = this.place(g.angle + g.way * swing, this.out + 0.5 * Math.sin(t * 0.9 + k.slot * 2));
         (k.x = p.x), (k.y = p.y);
       } else {
         // Two side by side, turning about each other now and then.

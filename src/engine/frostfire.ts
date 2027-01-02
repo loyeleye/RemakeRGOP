@@ -46,7 +46,10 @@ export interface FrostfirePlan {
   trapped: number;
 }
 
-/** Which pair of sides is awake on this tick (0: east and west, 1: north and south), and how many ticks until it changes. */
+/**
+ * Which set of stones is awake on this tick, and how many ticks until it changes. 0: east and west, 1: north and south;
+ * on the three-guild board, 0: by the starts, 1: midway between them.
+ */
 export function stoneTurn(tick: number) {
   return { pair: (Math.floor(tick / FROSTFIRE.turn) % 2) as 0 | 1, left: FROSTFIRE.turn - (tick % FROSTFIRE.turn) };
 }

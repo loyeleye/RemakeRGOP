@@ -14,15 +14,15 @@ const hash = (x: number, y: number, k: number) => {
 };
 
 export const WOOD = {
-  /** Trunks stand from here... */ from: 22.3,
-  /** ...to here, by when the fog has closed. */ to: 74,
-  /** The fog between the trees: none at the first, whole at the second. */ fog: [23, 66] as const,
+  /** All counted from the edge of play. Trunks stand from here... */ from: 1.9,
+  /** ...to here, by when the fog has closed. */ to: 53.6,
+  /** The fog between the trees: none at the first, whole at the second. */ fog: [2.6, 45.6] as const,
   ground: 150,
 };
 
 /** How high the ground lies out in the wood: level by the clearing, then long low swells. */
-const rise = (x: number, z: number) => {
-  const r = Math.hypot(x, z), k = THREE.MathUtils.smoothstep(r, 24, 50);
+const rise = (x: number, z: number, clear: number) => {
+  const r = Math.hypot(x, z), k = THREE.MathUtils.smoothstep(r, clear + 3.6, clear + 29.6);
   return k * (1.4 + 1.3 * Math.sin(x * 0.11 + 1) * Math.cos(z * 0.13) + 0.9 * Math.sin(x * 0.05 - z * 0.07)) - 0.03;
 };
 
@@ -94,9 +94,9 @@ export class BrambleWood {
           else firs[Math.floor(hash(gx, gz, 15) * 4)]!.push([x, z, h]);
         }
     };
-    stand(WOOD.from, 31, low ? 3.1 : 2.45, 0.24, [7, 12]);
-    stand(31, 48, low ? 4.2 : 3, 0.05, [9, 15]);
-    stand(48, WOOD.to, low ? 6 : 4.2, 0, [11, 17]);
+    stand(clear + WOOD.from, clear + 10.6, low ? 3.1 : 2.45, 0.24, [7, 12]);
+    stand(clear + 10.6, clear + 27.6, low ? 4.2 : 3, 0.05, [9, 15]);
+    stand(clear + 27.6, clear + WOOD.to, low ? 6 : 4.2, 0, [11, 17]);
 
     const col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
     const plant = (geo: THREE.BufferGeometry, mat: THREE.Material, at: [number, number, number][], tints: string[], wide: number, unit = 1) => {
@@ -104,7 +104,7 @@ export class BrambleWood {
       at.forEach(([x, z, h], k) => {
         const w = (h / unit) * (wide + hash(x, z, 21) * 0.35);
         this.q.setFromAxisAngle(up, hash(x, z, 22) * 6.28);
-        im.setMatrixAt(k, this.m.compose(new THREE.Vector3(x, rise(x, z) - 0.1, z), this.q, new THREE.Vector3(w, h / unit, w)));
+        im.setMatrixAt(k, this.m.compose(new THREE.Vector3(x, rise(x, z, clear) - 0.1, z), this.q, new THREE.Vector3(w, h / unit, w)));
         im.setColorAt(k, col.set(tints[Math.floor(hash(x, z, 23) * tints.length)]!));
       });
       im.frustumCulled = false;
@@ -148,7 +148,7 @@ export class BrambleWood {
     for (let i = 0; i <= rings; i++)
       for (let j = 0; j <= spokes; j++) {
         const r = this.clear - 1 + Math.pow(i / rings, 2) * (WOOD.ground - this.clear), a = (j / spokes) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r;
-        at.push(x, rise(x, z), z);
+        at.push(x, rise(x, z, this.clear), z);
         uv.push(x, -z);
         // It goes dark under the first trees: that line is the edge of play.
         const s = 1 - 0.66 * THREE.MathUtils.smoothstep(r + Math.sin(a * 9) * 0.25 + Math.sin(a * 23) * 0.15, this.clear + 0.1, this.clear + 2.2);
@@ -203,7 +203,7 @@ export class BrambleWood {
         .replace(
           "#include <fog_fragment>",
           `#include <fog_fragment>
-          float woodFog = smoothstep(${WOOD.fog[0].toFixed(1)}, ${WOOD.fog[1].toFixed(1)}, length(vWood.xz));
+          float woodFog = smoothstep(${(this.clear + WOOD.fog[0]).toFixed(1)}, ${(this.clear + WOOD.fog[1]).toFixed(1)}, length(vWood.xz));
           woodFog = clamp(woodFog + (1.0 - woodFog) * 0.5 * exp(-max(vWood.y, 0.0) * 0.45) * smoothstep(${(this.clear + 1).toFixed(1)}, ${(this.clear + 12).toFixed(1)}, length(vWood.xz)), 0.0, 1.0);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, woodFog);`,
         );

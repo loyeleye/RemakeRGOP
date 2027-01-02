@@ -16,6 +16,7 @@ import { GARDEN_PLAN, GARDEN_PLAN_FOUR, GARDEN_PLAN_THREE, gardenRows } from "./
 import { type SluicePlan, sluiceLayout, sluiceTile } from "./sluice.js";
 import { GLADE_THREE, GLADE_FOUR } from "./stagBoards.js";
 import { GLADE_COURSE, GLADE_ROWS, type StagCourse, type Stags } from "./stagPlan.js";
+import { BRAMBLE_FOUR, BRAMBLE_THREE } from "./brambleMerePlan.js";
 import { TIDEPOOL_FOUR, TIDEPOOL_THREE } from "./tidepoolPlan.js";
 import { CASCADE_FALLS_FOUR, CASCADE_FALLS_THREE } from "./cascadeFallsPlan.js";
 import { BASTION_FOUR, BASTION_THREE, BASTION_TWO } from "./oldBastionPlan.js";
@@ -98,6 +99,10 @@ export interface BoardPlan {
   sluice?: Pick<SluicePlan, "ends" | "wheel" | "top" | "channels">;
   /** Its own far-out wisps, if they differ from the two-guild board's. */
   farSpawns?: { band: [number, number]; share: number };
+  /** Its own band for the rest, if it differs. */
+  spawnBand?: [number, number];
+  /** Its own fire and ice stones, and where wisps are trapped. */
+  frostfire?: FrostfirePlan;
 }
 
 export interface ShrineDef {
@@ -987,8 +992,9 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // The map for winning the open walk's hidden fight (Ladi, 1 Jan): a haunted wood round a black lake, after the old camp.
     id: "bramble-mere",
     name: "Bramble Mere",
-    blurb: "A dead wood, and a ring of brambles round a black lake with the fire on its island. Stand by a glowing stone to charge your staff. Fire burns gaps in the brambles, ice freezes a path over the water, and only fire frees a trapped wisp. East and west glow together, then north and south.",
+    blurb: "A dead wood, and a ring of brambles round a black lake with the fire on its island. Stand by a glowing stone to charge your staff. Fire burns gaps in the brambles, ice freezes a path over the water, and only fire frees a trapped wisp. Half the stones glow at a time, and they take turns.",
     modes: ["timed", "score", "lastlight"],
+    many: { three: BRAMBLE_THREE, four: BRAMBLE_FOUR },
     rings: [],
     tracedCoast: true,
     gimmicks: {
@@ -3734,10 +3740,10 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
 function drawnFor(def: ShrineDef, teams: 3 | 4): Shrine {
   const plan = teams === 3 ? def.many!.three : def.many!.four;
   const { blowholes, sluice, stags } = def.gimmicks ?? {};
-  const gimmicks = { ...(plan.blowholes && { blowholes: { ...blowholes!, at: plan.blowholes } }), ...(plan.sluice && { sluice: { ...sluice!, ...plan.sluice } }), ...(plan.stags && { stags: { ...stags!, course: plan.stags } }) };
+  const gimmicks = { ...(plan.blowholes && { blowholes: { ...blowholes!, at: plan.blowholes } }), ...(plan.sluice && { sluice: { ...sluice!, ...plan.sluice } }), ...(plan.stags && { stags: { ...stags!, course: plan.stags } }), ...(plan.frostfire && { frostfire: plan.frostfire }) };
   const alcoves = plan.alcoves && { spots: [], four: plan.alcoves, share: def.alcoves!.share };
   const nookSpawns = plan.nooks && { at: plan.nooks, share: def.nookSpawns!.share };
-  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, farSpawns: plan.farSpawns ?? def.farSpawns, four: { whole: true, gimmicks }, alcoves, nookSpawns, wisps: 3 }, 0, teams);
+  return fourWayFrom({ ...def, fullRows: undefined, fourRows: plan.rows, farSpawns: plan.farSpawns ?? def.farSpawns, spawnBand: plan.spawnBand ?? def.spawnBand, four: { whole: true, gimmicks }, alcoves, nookSpawns, wisps: 3 }, 0, teams);
 }
 
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {
