@@ -373,10 +373,13 @@ const EGG_DRAWN = {
   /**
    * The ruins' clearing, and its light on the middle stone (a world light: lit ground, so it warms him). It takes in all six stones
    * (Ladi, 31 Dec; it was 3.5). Ladi, 2 Jan: "expand the radius of the stone to 5 tiles instead of 4": its pool is drawn half a
-   * tile inside this (as every light that stays put), so it was seen reaching 4.5; now 5.5, drawn reaching 5.
+   * tile inside this (as every light that stays put), so it was seen reaching 4.5; now 5.5, drawn reaching 5. Then: "It might
+   * need to be 6 tiles then ... so you can stand on the tile opposite of the frost stone and not feel like the nightshade can get
+   * you there". At 6 the nightshades crowd its edge a tile from him there, so the build's pick is 7 (they wait about 2 off): 7.5,
+   * drawn reaching 7. 6.5 is Ladi's 6.
    */
   ruins: { x0: 26, x1: 34, y0: 38, y1: 47 },
-  ruinLight: { x: 30, y: 42, r: 5.5 },
+  ruinLight: { x: 30, y: 42, r: 7.5 },
   /** The six stones; `frost` is which of them is the frost stone (not the centre one, index 2). */
   stones: [[27, 39], [33, 39], [30, 42], [27, 45], [33, 45], [30, 47]] as readonly (readonly [number, number])[],
   frost: 4,
