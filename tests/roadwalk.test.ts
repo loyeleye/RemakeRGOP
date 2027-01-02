@@ -483,6 +483,50 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     }
   });
 
+  it("the ruins' stone light reaches 5 tiles as drawn (Ladi, 2 Jan: 5, not 4)", () => {
+    const { r, off } = on();
+    try {
+      const q = r as unknown as { egg: { seen: boolean } };
+      q.egg.seen = true;
+      r.onTick();
+      const L = EGG.ruinLight, pool = r.storyView().dusk!.pools.find((p) => p.x === L.x && p.y === L.y)!;
+      expect(pool.r).toBe(5);
+    } finally {
+      off();
+    }
+  });
+
+  it("the nightshades don't follow him to the water (Ladi, 2 Jan): by it, on it or in the camp none takes hold of him, and none comes within 2 tiles of it", () => {
+    const { r, off } = on();
+    try {
+      const q = r as unknown as { shard: boolean; marked: number; shades: { id: number; x: number; y: number; next: number; on: boolean; grip: number; gone: number }[] };
+      r.bot = () => ({ shard: false });
+      const W = EGG.water, k = EGG.shadeBank;
+      // On the water's near bank (the ruins' side), in the middle of it, and in the camp past it.
+      for (const [x, y] of [[W.x0 - 1, 41], [W.x0 + 6, 42], [EGG.camp.x0 + 3, 50]] as const) {
+        place(r, x, y);
+        r.onTick();
+        const mark0 = q.marked;
+        // One right beside him, and one waiting out in the dark beyond the bank.
+        q.shades = [
+          { id: 901, x: x + 0.6, y, next: 0, on: false, grip: 0, gone: -1 },
+          { id: 902, x: W.x0 - k - 3, y: 42, next: 0, on: false, grip: 0, gone: -1 },
+        ];
+        let went = false;
+        for (let i = 0; i < 30; i++) {
+          place(r, x, y);
+          r.onTick();
+          if (q.shades.find((s) => s.id === 901)?.gone !== -1) went = true;
+          expect(q.marked, `at ${x},${y}`).toBe(mark0);
+          for (const s of q.shades) if (s.gone < 0) expect(s.x < W.x0 - k || s.x > EGG.camp.x1 || s.y < W.y0 - k || s.y > W.y1 + k, `shade ${s.id} at ${s.x},${s.y}`).toBe(true);
+        }
+        expect(went, `the one beside him at ${x},${y} went`).toBe(true);
+      }
+    } finally {
+      off();
+    }
+  });
+
   it("the ruins' light takes in all six stones: beside each one, shard shut, he warms up (Ladi, 31 Dec)", () => {
     const { r, off } = on();
     try {

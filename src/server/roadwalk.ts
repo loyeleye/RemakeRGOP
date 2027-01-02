@@ -740,6 +740,16 @@ export class RoadWalkRoom {
     return true;
   }
 
+  /**
+   * Where the road's nightshades don't go (Ladi, 2 Jan: "nightshades shouldn't follow you to the water on the easter egg"): the
+   * egg's water and `shadeBank` tiles round it, and the old camp past it. While he is there none takes hold of him, and one
+   * there goes, as in light.
+   */
+  private shadeBarred(p: XY) {
+    const W = EGG.water, k = EGG.shadeBank;
+    return R.egg.on && ((p.x >= W.x0 - k && p.x <= W.x1 + k && p.y >= W.y0 - k && p.y <= W.y1 + k) || this.campAt(p));
+  }
+
   /** Still water: the egg's gap and its pool (the only water on the walk). */
   private still(x: number, y: number) {
     const inside = (r: { x0: number; x1: number; y0: number; y1: number }) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
@@ -1066,7 +1076,12 @@ export class RoadWalkRoom {
     for (let k = 0; k < 60; k++) {
       const q = this.field[Math.floor(this.rand() * this.field.length)]!;
       const d = Math.hypot(q.x - me.x, q.y - me.y);
-      if (d >= S.near && d <= S.far && !this.inLight(q, 1) && !this.nearBeds(q)) return { x: q.x, y: q.y };
+      if (d >= S.near && d <= S.far && !this.inLight(q, 1) && !this.nearBeds(q) && !this.shadeBarred(q)) return { x: q.x, y: q.y };
+    }
+    // None at his distance (by the egg's water, say): anywhere on the field out of the light and off the ground they keep from.
+    for (let k = 0; k < 200; k++) {
+      const q = this.field[Math.floor(this.rand() * this.field.length)]!;
+      if (!this.inLight(q, 1) && !this.nearBeds(q) && !this.shadeBarred(q)) return { x: q.x, y: q.y };
     }
     const q = this.field[Math.floor(this.rand() * this.field.length)]!;
     return { x: q.x, y: q.y };
@@ -1081,7 +1096,7 @@ export class RoadWalkRoom {
   }
 
   private hunt() {
-    const g = this.game, S = R.shades, me = this.rook(), lit = this.inLight(me.pos);
+    const g = this.game, S = R.shades, me = this.rook(), lit = this.inLight(me.pos) || this.shadeBarred(me.pos);
     for (const s of this.shades) {
       if (s.gone >= 0) {
         if (g.tick >= s.gone) Object.assign(s, this.placeShade(), { gone: -1, on: false, next: g.tick + 1 });
@@ -1092,7 +1107,7 @@ export class RoadWalkRoom {
         continue;
       }
       // Light came over where it stood (his pool opened on it, or a light woke by it): it is gone, and comes back off in the dark.
-      if (this.inLight(s, -0.5)) {
+      if (this.inLight(s, -0.5) || this.shadeBarred(s)) {
         this.snuffed = { tick: g.tick, x: s.x, y: s.y };
         (s.gone = g.tick + S.back), (s.on = false);
         continue;
@@ -1126,7 +1141,7 @@ export class RoadWalkRoom {
         let k = step, moved = false;
         for (; k > 0.2; k -= 0.5) {
           const nx = s.x + Math.cos(a0 + da) * k, ny = s.y + Math.sin(a0 + da) * k;
-          if (!this.inLight({ x: nx, y: ny }) && ny < YARD.y0 && !this.nearBeds({ x: nx, y: ny })) {
+          if (!this.inLight({ x: nx, y: ny }) && !this.shadeBarred({ x: nx, y: ny }) && ny < YARD.y0 && !this.nearBeds({ x: nx, y: ny })) {
             (s.x = nx), (s.y = ny), (moved = true);
             break;
           }
