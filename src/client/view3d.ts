@@ -14079,6 +14079,8 @@ export class World {
       if (st.arrival) rig.root.visible = !st.arrival.gone?.includes(p.id);
       // The hub: whoever has left by the street door, or has not come in yet.
       if (st.hub) rig.root.visible = !st.hub.gone?.includes(p.id);
+      // The town by day: those near his open lantern have gone indoors or stepped back out of its pool.
+      if (st.town?.lantern?.gone.includes(p.id)) rig.root.visible = false;
       // The open walk: she and the boy walk dark, unseen out of every pool.
       if (st.dusk?.gone) rig.root.visible = !st.dusk.gone.includes(p.id);
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
@@ -14846,7 +14848,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
     if (pl.id !== st.me && walkCovers(st, pl.x, pl.y)) continue;
-    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.dusk?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id) || st.house?.untagged?.includes(pl.id)) continue;
+    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.town?.lantern?.gone.includes(pl.id) || st.dusk?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id) || st.house?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     // Their name sits over their head wherever their feet are: up a hill, down in a hollow, or hanging from a lantern line.

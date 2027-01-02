@@ -60,7 +60,16 @@ export interface BazaarView {
   voices: { place: BazaarPlace; x: number; y: number; heard?: true }[];
   lamps: { x: number; y: number }[];
   note?: { text: string; at: number };
+  /**
+   * His lantern by day [L, 1 Jan: "Let it open"]. The Bazaar answers it differently from the streets [S draft, 1 Jan]: no meter and
+   * no cutpurse. While it is open, and for `B_HUSH` s after, the music cuts, the stalls are covered and can't be used, and the
+   * five voices don't speak (`hushed`).
+   */
+  lantern: { shard: { shown: boolean }; hushed?: true };
 }
+
+/** How long the Bazaar stays hushed after he shuts his lantern (s) [S draft]. */
+export const B_HUSH = 4;
 
 export interface BazaarBotView {
   tick: number;
@@ -74,6 +83,9 @@ export type BazaarAct = { to?: XY } | null;
 
 export class BazaarRoom {
   private send: ((m: ServerMsg) => void) | null = null;
+  /** His lantern, and the tick it was last shut (-1 never). */
+  private lanternOpen = false;
+  private shutAt = -1;
   private game!: Game;
   private stop: (() => void) | null = null;
   private lines: StoryLine[] = [];
@@ -131,6 +143,7 @@ export class BazaarRoom {
       return;
     }
     if (!this.game || this.ask) return;
+    if (msg.t === "fight" && msg.shard) return this.lanternToggle();
     if (msg.t !== "act") return;
     const g = this.game;
     const action = cleanAction(msg.action, g);
@@ -189,6 +202,18 @@ export class BazaarRoom {
     this.save();
   }
 
+  /** The lantern's button (outside a round at the stall: the room is waiting while one is asked for). */
+  lanternToggle() {
+    if (!this.game || this.ask) return;
+    this.lanternOpen = !this.lanternOpen;
+    if (!this.lanternOpen) this.shutAt = this.game.tick;
+    this.broadcast();
+  }
+  /** While it is open, and a few seconds after: the stalls covered, the voices quiet, the music cut. */
+  hushed() {
+    return this.lanternOpen || (this.shutAt >= 0 && this.game.tick - this.shutAt < secs(B_HUSH));
+  }
+
   onTick() {
     const g = this.game;
     if (!g) return;
@@ -219,6 +244,7 @@ export class BazaarRoom {
 
   /** Each voice is heard once, when he comes near; the place it points at is marked. */
   private voices() {
+    if (this.hushed()) return;
     const me = this.rook().pos;
     B.voices.forEach((v, i) => {
       if (this.purse.heard.includes(v.place) || Math.hypot(me.x - v.at[0], me.y - v.at[1]) > B.hear) return;
@@ -235,7 +261,7 @@ export class BazaarRoom {
     const me = this.rook().pos, g = this.game;
     const on = (Object.keys(G.mats) as StallLevel[]).find((l) => me.x === G.mats[l][0] && me.y === G.mats[l][1]);
     if (!on) return void (this.spent = false);
-    if (this.spent || g.tick < this.calm) return;
+    if (this.spent || g.tick < this.calm || this.hushed()) return;
     // Fen tells the rules before the first round, and has time to: the round is asked for a few seconds after.
     if (!this.purse.told) return void (this.fen(true), (this.calm = g.tick + Math.round(5000 / TICK_MS)));
     this.spent = true;
@@ -341,12 +367,14 @@ export class BazaarRoom {
       voices: B.voices.map((v) => ({ place: v.place, x: v.at[0], y: v.at[1], ...(p.heard.includes(v.place) ? { heard: true as const } : {}) })),
       lamps: B.lamps.map(([x, y]) => ({ x, y })),
       ...(this.note ? { note: { ...this.note } } : {}),
+      lantern: { shard: { shown: this.lanternOpen }, ...(this.hushed() ? { hushed: true as const } : {}) },
     };
   }
 
   storyView(): StoryView {
     const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: 0 };
-    const pools = B.lamps.map(([x, y]) => ({ x, y, r: B.lampGlow }));
+    const me = this.rook().pos;
+    const pools = [...B.lamps.map(([x, y]) => ({ x, y, r: B.lampGlow })), ...(this.lanternOpen ? [{ x: me.x, y: me.y, r: 2 }] : [])];
     return { run: B.title, movement: 0, title: B.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1, dusk: { pools, sky: 0.55, gone: [] }, bazaar: this.bazaarView() };
   }
 
