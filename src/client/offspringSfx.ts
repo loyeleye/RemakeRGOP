@@ -123,11 +123,11 @@ function kidSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numbe
   if (!now) return;
   // Close in your own ear, and nobody else's: they have found you.
   if (now.heard.some((h) => h[0] === me) && !was?.heard.some((h) => h[0] === me)) playAt(mereBuffers["ice-laugh"], 0.85, 0, 0);
-  // The whole guild hears one of its own taken, wherever they are: once, however many go together, and never loud.
+  // The whole guild hears one of its own taken, wherever they are: loud enough to alarm, but once, however many go together.
   const guild = (id: number) => snap.players.find((p) => p.id === id)?.guild, mine = guild(me);
   if (ctx && now.iced.some(([id]) => guild(id) === mine && !was?.iced.some((i) => i[0] === id)) && ctx.currentTime - screamed > 4) {
     screamed = ctx.currentTime;
-    playAt(mereBuffers["ice-scream"], 0.7, 0, 0, 0.15);
+    playAt(mereBuffers["ice-scream"], 0.85, 0, 0, 0.15);
   }
   for (const [id, saved] of now.out.slice(0, 2)) {
     const p = snap.players.find((q) => q.id === id);

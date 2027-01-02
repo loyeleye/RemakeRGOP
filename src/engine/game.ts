@@ -6216,12 +6216,11 @@ export class Game {
   /** Darkness: out of the light your warmth drains; when it's gone your guild loses a point. */
   private warmUp() {
     for (const p of this.players) {
-      // (In the ice they are past feeling it: being caught there is the price, not points.)
-      if (!this.isDark() || this.lit(p.pos) || this.iceBlocks?.iced.has(p.id)) {
+      if (!this.isDark() || this.lit(p.pos)) {
         p.warmth = 100;
         continue;
       }
-      p.warmth = Math.max(0, p.warmth - POWER.warmthDrain);
+      p.warmth = Math.max(0, p.warmth - (this.iceBlocks?.iced.has(p.id) ? ICE_BLOCK.drain : POWER.warmthDrain));
       if (p.warmth === 0) {
         this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - 1);
         p.warmth = 50;

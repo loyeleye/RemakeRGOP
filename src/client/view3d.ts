@@ -49,6 +49,8 @@ import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
 import { BrambleMere, ELEMENT } from "./brambleMere.js";
 import { stoneTurn } from "../engine/frostfire.js";
+import { ICE_LIFT } from "./iceBlockView.js";
+import { panic } from "./icePose.js";
 import { GladeView } from "./gladeView.js";
 import { GeodeView, geodeSlopes } from "./geodeView.js";
 import { FloeView } from "./floeView.js";
@@ -2260,6 +2262,8 @@ function wardClock() {
 interface MazeBush { group: THREE.Group; thin: THREE.Group; solid: THREE.Group | null; k: number; cells: number[]; kind: string }
 
 interface PlayerRig {
+  /** Shut in ice: what puts their bones back as they were. */
+  thaw?: () => void;
   /** His left hand's bone, looked up once (a heavy light leans toward it). */
   fistL?: THREE.Object3D | null;
   root: THREE.Group;
@@ -12804,6 +12808,14 @@ export class World {
     return rig;
   }
 
+  /** Is this lamplighter shut in ice? Going in, they are caught in a fright; coming out, their bones are handed back to their clips. */
+  private inIce(rig: PlayerRig, id: number, st: DrawState): boolean {
+    const iced = !!st.snap.blocks?.iced.some((i) => i[0] === id);
+    if (iced && !rig.thaw && rig.body) rig.thaw = panic(rig.body, id);
+    else if (!iced && rig.thaw) (rig.thaw(), (rig.thaw = undefined), (rig.ring.position.y = 0.03));
+    return iced;
+  }
+
   /**
    * This frame's pose: stride and bob from walking or running, the staff raised to pull or thrust
    * to push, and a flinch when an offspring's gaze or the nightshades hurt them.
@@ -12814,6 +12826,7 @@ export class World {
     moving: boolean,
     time: number,
     tick: number,
+    stopped = false,
   ) {
     const s = rig.anim;
     const dt = s.last < 0 ? 0 : Math.min(0.1, Math.max(0, time - s.last));
@@ -12853,7 +12866,7 @@ export class World {
         const want = reaching && p.mode === "pull" ? "pull" : pushing ? s.clip : running ? "run" : moving ? "walk" : time < s.cheerUntil ? "celebrate" : "idle";
         this.playClip(s, want);
       }
-      s.mixer.update(dt);
+      if (!stopped) s.mixer.update(dt);
       s.u.uStride.value = 0;
       s.u.uArm.value = 0;
       s.u.uHurt.value = Math.pow(hit, 1.5) * (0.6 + 0.4 * Math.sin(time * 40));
@@ -14200,7 +14213,7 @@ export class World {
         // The stone stays under whoever is on it or getting on or off it, and is gone once they have walked away.
         this.stepSeat(rig, !!st.wayside && (act === "sit" || (!!rig.seat?.visible && !moving && act !== undefined)) && st.wayside.saved === undefined);
         // (Shut in ice they don't so much as breathe.)
-        if (!st.snap.blocks?.iced.some((i) => i[0] === p.id)) anim.update(time);
+        if (!this.inIce(rig, p.id, st)) anim.update(time);
         // A wayside fire's stone is a little higher than a sitting figure's own seat.
         const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
         rig.root.position.set(wx, sitLift + stoneLift, wz);
@@ -14220,7 +14233,7 @@ export class World {
         if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
         // (Legs that were folded to sit go back to how their clip left them, before it runs again.)
         for (const leg of rig.anim.legs) if (leg.turned) (leg.thigh.quaternion.copy(leg.thighWas), leg.shin.quaternion.copy(leg.shinWas), (leg.turned = false));
-        const a = this.pose(rig, p, moving, time, st.snap.tick);
+        const a = this.pose(rig, p, moving, time, st.snap.tick, this.inIce(rig, p.id, st));
         (armTilt = a.arm), (leanTilt = a.lean);
         // How far into the seat they are: 0 standing on the ground, 1 seated. It goes by how far they are from the post
         // they are leaving or coming in to: up over the first tile and a half out, and down over the last, so they
@@ -14273,6 +14286,8 @@ export class World {
           rig.body.scale.y = rig.body.scale.x * a.squash;
         }
       }
+      // In the ice they hang a little off the ground, in the middle of it. Their ring stays on the grass.
+      if (rig.thaw) (rig.root.position.y += ICE_LIFT), (rig.ring.position.y = 0.03 - ICE_LIFT);
       if (this.perch && p.x === this.perch.x && p.y === this.perch.y) rig.root.position.y += this.perch.h;
       // Run 10's last ticks: he goes over the rail.
       if (this.shipFx && st.ship?.over !== undefined) this.shipFx.overRail(rig, st.ship.over, st.t);
@@ -14299,7 +14314,8 @@ export class World {
       // Kes's own staff is long and held across her: a smaller, fainter glow, so that it does not wash her out (cast thread).
       const small = rig.cast === "kes";
       rig.lantern.scale.setScalar(((small ? 0.5 : 0.9) + Math.sin(time * 7 + p.id) * 0.06) * (1 - 0.62 * on));
-      rig.lantern.material.opacity = small ? 0.55 : 1;
+      // (Shut in ice, it has gone out.)
+      rig.lantern.material.opacity = rig.thaw ? 0 : small ? 0.55 : 1;
       // Dark Harvest: a defender carries a warm light of their own, on them and on the ground about them, for
       // everyone who can see them. Each flame they hold makes it stronger. It swells as they kindle a wisp and dies
       // down when the last flame goes.

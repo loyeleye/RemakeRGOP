@@ -169,6 +169,8 @@ export const ICE_BLOCK = {
   spare: 5,
   /** A burning wisp this close breaks it. */
   reach: 1,
+  /** Warmth lost a tick in there while it is dark: a third of the usual, as the ice itself is the price (Ladi, 2 Jan). */
+  drain: 5,
 } as const;
 
 /** What a client is told each tick. */
