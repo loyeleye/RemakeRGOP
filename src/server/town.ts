@@ -14,6 +14,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { storyRoomBase } from "../engine/story-view.js";
 import { PLACES, type PlaceId } from "../engine/crossing.js";
 import { CARAVAN, COVERED, TOWN, TOWN_PLACES, caravanAt, caravanLoop, cartsAt, gateOpen, newTown, nextCaravan, ringPoint, tally, type TownPlace, type TownState, type XY } from "../engine/town.js";
+import { DayLantern, type DayLanternView } from "./day-lantern.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 
@@ -73,6 +74,8 @@ export interface TownView {
   note: { text: string; at: number } | null;
   /** A question for the player [D: the camp's ask]. */
   ask?: { text: string; choices: string[]; no: string };
+  /** His lantern by day (server/day-lantern.ts): open or shut, the meter, who turns or goes in, the cutpurse (board tiles). */
+  lantern: DayLanternView;
   /** The covered way: how far along (0 to 1) and the doorway's light behind him (its radius). */
   led?: { along: number; door: number };
   done?: true;
@@ -105,6 +108,8 @@ export class TownRoom {
   private extra: { stop: number; from: number; t0: number; arrive: number; leave: number } | null = null;
   /** The opening [D]: when he is first free, no caravan moves down the Fixer's row until he leaves it or rides. */
   private opening = false;
+  /** His lantern by day [L, 1 Jan: "Let it open"]: a new room is a new visit to the streets, so the meter starts empty. */
+  readonly lamp = new DayLantern(this.beatMs, 1);
   /** What the carter said at the stop he stands at, kept while he stays. */
   private carterSaid: { stop: number; who: string; text: string } | null = null;
   private note: { text: string; at: number } | null = null;
@@ -139,6 +144,7 @@ export class TownRoom {
         if (msg.t === "ping") return send({ t: "pong", at: Number(msg.at) || 0 });
         if (msg.t === "hello") return (this.send = send), send({ t: "welcome", you: ROOK_ID, token: "" }), this.begin();
         if (msg.t === "act") return this.act(msg);
+        if (msg.t === "fight" && msg.shard) return this.lantern();
         if (msg.t === "answer") return this.answer(!!msg.yes);
       },
       close: () => {
@@ -198,6 +204,8 @@ export class TownRoom {
   private useWindow(ox: number, oy: number, at: Pt) {
     const t0 = performance.now();
     const shrine = shrineById(windowId(ox, oy, true));
+    // The cutpurse keeps his place in the city as the window moves.
+    this.lamp.shift(this.ox - ox, this.oy - oy);
     this.ox = ox;
     this.oy = oy;
     const here = this.figures().filter((f) => this.inWindow(f.at, ox, oy));
@@ -231,6 +239,13 @@ export class TownRoom {
     this.walkTo(pt(action.to.x + this.ox, action.to.y + this.oy));
   }
 
+  /** The lantern's button: on the streets, not while riding or stepping into a place. */
+  lantern() {
+    if (this.phase !== "town" || this.riding || this.enter) return;
+    this.lamp.toggle();
+    this.broadcast();
+  }
+
   /** Walks him toward a city tile: inside the window, straight there; outside it, to the window's nearest tile on the way. */
   private walkTo(city: Pt) {
     const to = pt(city.x - this.ox, city.y - this.oy);
@@ -252,6 +267,7 @@ export class TownRoom {
       return this.save();
     }
     // Through the gate: Solenne is paid, then the covered way.
+    this.lamp.shut();
     this.phase = "paid";
     this.paid = { at: this.game.tick, said: false };
     this.refigure();
@@ -300,6 +316,8 @@ export class TownRoom {
     if (this.phase !== "town" || this.riding || this.enter || at === null || at === i || !T.stops[i] || !this.standing(at)) return false;
     const K = CARAVAN, b = this.beatMs;
     this.riding = { from: at, to: i, k: 0, out: secs(K.out, b), fade: secs(K.fade, b), in: secs(K.in, b), along: caravanLoop().at[at]! };
+    // A ride shuts the lantern [D].
+    this.lamp.shut();
     // He is on the one that stood there: the bent-for one is his now.
     if (this.extra?.stop === at) this.extra = null;
     if (this.opening) this.endOpening();
@@ -360,7 +378,7 @@ export class TownRoom {
     if (me.action.kind !== "walk") this.goal = null;
     this.slide();
     if (this.phase === "paid") this.paidTick();
-    else this.caravanTick(), this.stops(), this.carter(), this.thresholds(), this.people(), this.gate();
+    else this.caravanTick(), this.lanternTick(), this.stops(), this.carter(), this.thresholds(), this.people(), this.gate();
     this.broadcast();
   }
 
@@ -377,6 +395,18 @@ export class TownRoom {
       const to = pt(goal.x - w.ox, goal.y - w.oy);
       if (this.game.board.inside(to)) this.game.command(ROOK_ID, { action: { kind: "walk", to: this.open(to) } });
       else this.goal = null;
+    }
+  }
+
+  /** The lantern by day: the street answers, the meter fills, and full, the cutpurse comes (server/day-lantern.ts). */
+  private lanternTick() {
+    const g = this.game, me = this.rook();
+    const ev = this.lamp.step(g.tick, g.board, me.pos, g.players.filter((p) => p.id !== ROOK_ID), this.state.purse.brass);
+    if (ev?.told) this.flash("Someone hooded has stepped out of a doorway.");
+    if (ev?.took !== undefined) {
+      this.state.purse.brass -= ev.took;
+      if (ev.took) this.flash(`${ev.took} Brass taken.`);
+      this.save();
     }
   }
 
@@ -420,9 +450,10 @@ export class TownRoom {
     const c = this.city();
     const near = ([x, y]: XY) => Math.hypot(c.x - x, c.y - y) <= T.near;
     if (!near(T.fixer)) this.declined.delete("fixer");
-    if (near(T.fixer) && this.state.helped.hunters && !this.state.told.fixer && !this.ask && !this.declined.has("fixer"))
+    const here = (id: number) => !this.lamp.gone.has(id);
+    if (near(T.fixer) && here(FIXER_ID) && this.state.helped.hunters && !this.state.told.fixer && !this.ask && !this.declined.has("fixer"))
       this.ask = { kind: "fixer", text: "Ask the Fixer what was done to the hunters?", choices: ["Ask him"], no: "Not now" };
-    if (near(T.watchman) && !this.state.told.watchman) {
+    if (near(T.watchman) && here(WATCH_ID) && !this.state.told.watchman) {
       this.state.told.watchman = true;
       if (!this.state.seen.includes("beacon")) this.state.seen.push("beacon");
       this.say(WATCH_ID, "(The old watchman points out the beacon, past the outer lamps north of here: the story thread's line.)");
@@ -558,6 +589,7 @@ export class TownRoom {
       at: this.atStop(),
       riding: !!this.riding && this.riding.along === null,
       ...this.caravanView(),
+      lantern: this.lamp.view(),
       places: TOWN_PLACES.map((p) => ({ place: p, name: NAMES[p], x: T.thresholds[p][0], y: T.thresholds[p][1], seen: s.seen.includes(p) || (p !== "beacon" && p !== "bazaar" && s.purse.heard.includes(p as PlaceId)), helped: p === "beacon" ? gateOpen(s) : p !== "bazaar" && s.helped[p as PlaceId] })),
       origin: { x: this.ox, y: this.oy },
       city: { x: c.x, y: c.y },
@@ -613,7 +645,8 @@ export class TownRoom {
       const run1 = { banks: 0, of: 1, lit: 0, warmth: -1, of3: 1, dark: false, shades: [], near: 99, tries: 0 };
       return { ...base, run1, dusk: { pools, sky: 0, gone: [] }, town: v };
     }
-    return { ...base, citywalk: { at: this.city(), origin: { x: this.ox, y: this.oy }, district: shown(districtAt(this.city().x, this.city().y)), pace: T.pace }, town: this.townView() };
+    const cue = this.phase === "town" ? this.lamp.cue(this.rook().pos, this.ox, this.oy) : undefined;
+    return { ...base, citywalk: { at: this.city(), origin: { x: this.ox, y: this.oy }, district: shown(districtAt(this.city().x, this.city().y)), pace: T.pace }, town: this.townView(), ...(cue ? { cue } : {}) };
   }
 
   view(): RoomView {

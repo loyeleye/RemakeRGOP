@@ -816,6 +816,8 @@ function bazaarHud(c: NonNullable<RoomView["story"]>["bazaar"] | undefined) {
   set(".bz-purse", `${c.purse.brass} Brass${c.purse.fragments ? ` · ${c.purse.fragments} Lode Fragment${c.purse.fragments > 1 ? "s" : ""}` : ""}`);
   const last = c.stall.last;
   set(".bz-stall", `The stall game: the gold mat plays ${BAZAAR.game.easy.name.toLowerCase()} (${BAZAAR.game.easy.stake} Brass, pays ${BAZAAR.game.easy.pays}), the red one ${BAZAAR.game.hard.name.toLowerCase()} (${BAZAAR.game.hard.stake}, pays ${BAZAAR.game.hard.pays}).${last ? ` Last round: ${last.won ? `Rook's, paid ${last.paid}${last.fragment ? " and a Lode Fragment" : ""}` : "theirs"}.` : ""}`);
+  // His lantern open, and a few seconds after: the stalls are covered and the voices quiet [S draft, 1 Jan]. (The Bazaar has no music yet to cut.)
+  if (c.lantern.hushed) set(".bz-stall", "The stalls are covered while your light is out.");
   set(".bz-heard", c.heard.length ? `On your map: ${c.heard.map((h) => h.where).join("; ")}.` : "On your map: nothing yet.");
   set(".bz-note", c.note && (room?.story ? true : false) ? c.note.text : "");
 }
@@ -3924,12 +3926,13 @@ function renderPad(s: GameSnapshot | null) {
   hallsHud(room?.story?.halls);
   fallenHud(room?.story?.fallen);
   walkMeter("cwarmth", "Warmth", room?.story?.crossing && room.story.crossing.warmth < 1 ? room.story.crossing.warmth : undefined, true);
+  document.body.classList.toggle("day-lantern", !!room?.story?.town?.lantern && room.story.town.phase === "town");
   document.body.classList.toggle("camp-walk", !!room?.story?.citywalk || !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
-  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention ?? room?.story?.pickers?.attention ?? room?.story?.beacon?.attention ?? room?.story?.edge?.attention);
+  walkMeter("attention", "Attention", room?.story?.roadwalk?.attention ?? room?.story?.pickers?.attention ?? room?.story?.beacon?.attention ?? room?.story?.edge?.attention ?? room?.story?.town?.lantern?.attention);
   const warm = room?.story?.roadwalk?.warmth ?? room?.story?.beacon?.warmth ?? room?.story?.pickers?.warmth;
   walkMeter("warmth", "Warmth", warm !== undefined && warm < 1 ? warm : undefined, true);
-  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard ?? room?.story?.pickers?.shard ?? room?.story?.hunters?.shard ?? room?.story?.edge?.shard ?? room?.story?.fallen?.shard ?? room?.story?.halls?.shard;
+  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard ?? room?.story?.roadwalk?.shard ?? room?.story?.beacon?.shard ?? room?.story?.house?.night?.shard ?? room?.story?.crossing?.shard ?? room?.story?.streetNight?.shard ?? room?.story?.pickers?.shard ?? room?.story?.hunters?.shard ?? room?.story?.edge?.shard ?? room?.story?.fallen?.shard ?? room?.story?.halls?.shard ?? room?.story?.town?.lantern?.shard ?? room?.story?.bazaar?.lantern?.shard;
   $("shard").hidden = !sh;
   if (sh) {
     // The key on the button, on a keyboard (Space; H as well).
@@ -3946,7 +3949,7 @@ function renderPad(s: GameSnapshot | null) {
     const charge = ROADWALK.egg.ring ? room?.story?.roadwalk?.egg?.charge : undefined, ch = charge?.elem;
     $("shard").classList.toggle("frost", ch === "frost");
     $("shard").classList.toggle("fire", ch === "fire");
-    const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (room?.story?.house?.night || room?.story?.crossing || room?.story?.streetNight || room?.story?.pickers || room?.story?.hunters || room?.story?.edge || room?.story?.fallen || room?.story?.halls ? (sh.shown ? "Shut lantern" : "Open lantern") : undefined) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
+    const label = empty ? ROADWALK.sap.button : city9Key(room?.story?.city, sh.shown) ?? (room?.story?.town?.lantern || room?.story?.bazaar?.lantern || room?.story?.house?.night || room?.story?.crossing || room?.story?.streetNight || room?.story?.pickers || room?.story?.hunters || room?.story?.edge || room?.story?.fallen || room?.story?.halls ? (sh.shown ? "Shut lantern" : "Open lantern") : undefined) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") || empty ? "" : "Space";
     const pips = charge ? Array.from({ length: ROADWALK.egg.uses }, (_, i) => `<i${i < charge.uses ? ' class="lit"' : ""}></i>`).join("") : "";
     if ($("shard").dataset.label !== label + key + (ch ?? "") + (charge?.uses ?? "")) {
       $("shard").dataset.label = label + key + (ch ?? "") + (charge?.uses ?? "");
@@ -5513,7 +5516,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
-  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) shardToggle();
+  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.town?.lantern || room.story?.bazaar?.lantern || room.story?.wayside || room.story?.city || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) shardToggle();
   else if (room.story?.city?.lantern && (k === "a" || k === "d" || k === "e")) link?.send({ t: "aim", turn: k === "a" ? -1 : 1 });
   else if (room.story?.city?.lantern && e.shiftKey && k.startsWith("arrow")) link?.send({ t: "aim", x: k === "arrowleft" ? -1 : k === "arrowright" ? 1 : 0, y: k === "arrowup" ? -1 : k === "arrowdown" ? 1 : 0 });
   else if (k === "q") act({ toggleMode: true });
@@ -5543,7 +5546,7 @@ $("mode").onclick = () => act({ toggleMode: true });
 let shardNudge = 0;
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
-  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city || room.story?.roadwalk || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) return;
+  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.town?.lantern || room.story?.bazaar?.lantern || room.story?.wayside || room.story?.city || room.story?.roadwalk || room.story?.beacon || room.story?.house?.night || room.story?.crossing || room.story?.streetNight || room.story?.pickers || room.story?.hunters || room.story?.edge || room.story?.fallen || room.story?.halls)) return;
   if ((room.story?.roadwalk ?? room.story?.pickers ?? room.story?.beacon)?.shard.sapped !== undefined) return;
   link?.send({ t: "fight", shard: true });
 }
@@ -7837,7 +7840,7 @@ function draw(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid() || !!room?.story?.roadwalk, /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, town: room?.story?.town, edge: room?.story?.edge, cue: room?.story?.cue, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, hvAim, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks ?? room?.story?.roadwalk?.looks ?? room?.story?.town?.lantern?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid() || !!room?.story?.roadwalk, /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, tickMs, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, roadEgg: room?.story?.roadwalk?.egg, house: room?.story?.house, roadTrail: room?.story?.roadwalk?.trail, roadSee: room?.story?.roadwalk?.see, roadShard: !!room?.story?.roadwalk?.shard.shown || !!room?.story?.town?.lantern?.shard.shown || !!room?.story?.bazaar?.lantern?.shard.shown, pickers: room?.story?.pickers, hunters: room?.story?.hunters, bazaar: room?.story?.bazaar, town: room?.story?.town, edge: room?.story?.edge, cue: room?.story?.cue, halls: room?.story?.halls, fallen: room?.story?.fallen, beacon: room?.story?.beacon, streetNight: room?.story?.streetNight, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
