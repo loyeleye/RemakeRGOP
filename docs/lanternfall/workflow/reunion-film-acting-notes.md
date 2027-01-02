@@ -185,3 +185,148 @@ Film 4 had him in an open smile with teeth, aimed at the lens, from about 2.6 s.
 - The film thread showed three endings (A barely there, B muted, C small). Ladi tapped A on a card [as relayed], then asked **[L, 8:32 PM, cited]** "Which one does the story thread recommend".
 - I recommended A [S]: B and C lift the cheeks and the mouth corners and are plainly smiles, and a smile at the lens is a smile at Fen's mother; A is the only one where you can't be sure, and it leaves shot 5 its near-smile. Noted for the film thread: in A's close-up the inner brows draw up a little, which could lean toward worry; I would set them level.
 - Lesson for me: a sigh and lowered eyes read as upset on this face. Relief in a short shot is better shown by what stops (the alarm going) than by a new gesture.
+
+---
+
+# Shots 7 to 12, beat by beat (story thread, 2 Jan 2027, 3:20 AM PT)
+
+Asked for by the film thread after Ladi's **[L, 2 Jan 3:16 AM]** "I'm going to sleep. Can you film the rest of the shots and I will look at them in the morning?" Shots 1 to 4 are approved as filmed.
+
+Marks: [L] Ladi's words or ruling. [Bible] the character bible. [S] my suggestion, not judged. Unless a line is marked otherwise, it is [S]. Nothing here approves a render, a voice take or any Spark. The lines are the game's own recordings; my notes on delivery are for timing the faces, not for new takes.
+
+**Directions by the map** (`openings/take-14/shot-3-map.png`, door at the top): from the door, the Fixer is near and to her left, Solenne is further off on the same side, and Rook is to her right, behind where Fen stood. So "she looks at the three" is one turn of her head from near left, to far left, to right.
+
+**What I have learned on this film, applied below:**
+- Ladi checks where every pair of eyes is pointed. Each beat names a target.
+- Everyone in frame does something in every beat. Solenne's coldness is what she looks at and for how long, not stillness.
+- On Rook, a breath out, lowered eyes or a dip of the head reads as upset [L, 1 Jan: "It looks like an upset sigh"], a frown reads as upset [L: "Why does Rook look upset that Fen ran to his mom>?"], and a smile reads as too much [L: "Rooks smile is too much"]. His resting face is ending A, "barely there" [L, 1 Jan 8:31 PM]: head up, eyes open, mouth closed and level, brows level.
+- No grin on Fen [the film's rule after L: "The smile at the end is jarring"].
+- The stain stays the same in 7, 8 and 10: back of his left shoulder, same size and colour [L, 31 Dec 6:35 PM].
+
+**Settled and unchanged:** the lines and their order [L, 4 Dec]. The blood is old and nothing says which night it is from [L]. Fen's hood is up and no light comes from him [L; Bible]. Rook's left fist holds the shard and leaks light [L]. The Fixer's right hand is behind his back [Cast]. Solenne shows no care for Rook and no limit [L]. Nothing in the staging reads as interest between Fen's mother and Rook [D, my guard]. She never asks Rook's business and never says a word about Fen's hood [Bible].
+
+## A note on shots 5 and 6, since my notes for them are older than the lessons above
+- Shot 5 starts from ending A, not from a smile. "The mouth almost moves toward a smile" means the corners lift a hair and stop. If in doubt, less.
+- "The jaw sets, he swallows once" stays, but there is no breath out and no drop of the head. The look down to his hip at the end is a quick look with the eyes only, the head still up. It is there to hand over to shot 6, and it must not read as him sagging.
+- Shot 6: the fist is closed and lit the whole time. It never opens.
+
+## Shot 7: "You're bleeding..." (about 3 s)
+In frame: Fen and his mother, close. Anyone else visible stands as shot 4 left them.
+
+**Fen's mother**
+- 0.0 to 0.6. Picks up exactly where shot 4 ends: still holding him, eyes open and on the stain on the back of his left shoulder. The hand on his back lifts off the stiff cloth, and she looks at her own fingertips for an instant. They are dry.
+- 0.6 to 1.4. She takes him by both shoulders and holds him off at arm's length. Her hand stays off the stain. Her eyes go down his front, chest, arms, hands, looking for where he is hurt. Brows drawn up in the middle, lips parted. This is the fright from the door come back.
+- 1.4 to 2.6. "You're bleeding..." [L]. Low, close, to him only. It starts as a statement and runs out of breath, because she has not found a wound. Her eyes are still moving over him through the first word and reach his face on the last.
+- 2.6 to 3.0. She waits for his answer with her eyes on his face and her hands tight on his shoulders.
+- Hands: five fingers on each, counted [L: "only has 4 fingers"].
+- Avoid: a scream or a gasp, a hand to her own mouth or chest, tears running, shaking him, looking at the strangers. She does not look at Rook, Solenne or the Fixer in this shot. She has no reason to yet.
+
+**Fen**
+- 0.0 to 0.6. Face in her shawl, then lifted off it as she moves him back. Eyes wet, no smile.
+- 0.6 to 1.4. He looks up at her face, puzzled by hers.
+- 1.4 to 2.6. On "bleeding" he looks down at his own front, finds nothing, then twists his head to try to see his own back over his left shoulder. He is thirteen and takes her at her word [Bible: literal].
+- 2.6 to 3.0. His face clears. He has understood what she means, and it is not frightening to him. That is the hand-over to shot 8.
+- Avoid: wincing or touching himself as if hurt, crying harder, a grin.
+
+## Shot 8: "That's his blood, mom." (about 3 s)
+In frame depends on the camera. The acting for all five is below, so use whoever shows.
+
+**Fen**
+- 0.0 to 0.5. He turns out of her hands toward the street. Rook is behind him and a little to his left, so he turns to his left. His back comes round to her, so she has the stain and the man it came from in one look.
+- 0.5 to 1.8. His arm goes out straight, first finger pointing at Rook, eyes on Rook. "That's his blood, mom." [L]. He says it the way a boy passes on a fact he is glad to know: quick, bright, a little too loud for the street. He means it as good news. He is sincere, and he has no idea how it sounds [Bible].
+- 1.8 to 3.0. The arm stays out a beat too long. His head turns back to her to see whether she has understood, eyebrows up. Then the arm comes down.
+- Avoid: a grin, pride, a hero's gesture toward Rook, pointing at Solenne or the Fixer, running to Rook, touching Rook. His hood stays up as he turns.
+
+**Fen's mother**
+- 0.0 to 0.5. Her hands come off his shoulders as he turns and stay in the air where he was.
+- 0.5 to 1.8. Her eyes go from the stain, along his arm, to the man at the end of it. This is the first time she looks at Rook.
+- 1.8 to 3.0. The fright lets go of her face: her brows come down and her mouth closes. What replaces it is sober. She takes in a stranger with a torn coat and a cut on his forehead, whose blood is on her son, and she understands what that means without anyone telling her. One second on him, no more. Her hands lower.
+- Avoid: a step toward him, a hand held out, a smile at him, asking with her face whether he is hurt, a grateful sob. She is careful with strangers [Bible]. The thanks comes in shot 11, once.
+
+**Rook**
+- 0.0 to 0.5. As shot 6 left him: staff grounded in his right hand, left fist against the ring at his hip, eyes on the pair.
+- 0.5 to 1.8. The boy's finger lands on him. His eyes go to the boy. His brows lift a little: he did not expect to be brought into this. His left fist comes away from the ring and lowers to his side, like a man caught with his hand somewhere private. The coat falls back over the ring.
+- 1.8 to 3.0. His eyes go to the stain on the boy's back, which is now turned toward him. Head up, mouth closed.
+- Avoid: looking at the mother, a modest smile, a shrug, a raised hand that says it was nothing, stepping forward, looking to Solenne. He does not speak [L: his only words here are the thought].
+
+**Solenne**
+- She stands where shot 3 left her, turned to the Fixer, waiting to be paid. At the boy's voice her eyes go to him for about half a second, as they did at the shout in shot 3, and return to the Fixer. She does not look at Rook. She knows whose blood it is and it is nothing to her [L: no care shown].
+- Avoid: any look at Rook, a tightening of the mouth, folded arms, a tapping foot, boredom or impatience [Bible: "Never bored, never cross"]. Gloves stay on.
+
+**The Fixer**
+- He follows the boy's finger to Rook, as anyone would, for about a second, with the plain interested face one gives a stranger. Then his eyes go back to the mother and the boy. Left hand loose at his side, right hand behind his back [Cast].
+- Not looking at Rook here would be the odd thing, so this replaces my "he does not look at Rook at any point", which was for shot 3. The rule is only that his look is no longer and no keener than anyone else's [Bible: no beat shows the steering].
+- Avoid: a raised eyebrow, a knowing or weighing look, a smile at Rook.
+
+## Shot 9: Rook, with his thought as a caption (about 3.5 s)
+"It must have been from the offspring the other day..." [L], caption only, not voiced [L, 31 Dec]. His shoulders are in frame [L].
+
+This is a man working out a small fact. It is not guilt, pain, modesty or pride. The third cut had him scowling here, and that reads as upset.
+
+- 0.0 to 0.8. Eyes on the stain on the boy's back, low and toward the door. Brows level, mouth closed.
+- 0.8 to 2.0. The caption comes up. His eyes leave the boy and go off to one side at about his own eye height, looking at nothing, the way people look when they are remembering. The head does not drop. His brows lift a little and his head tips a few degrees. It is the face of "oh, that".
+- 2.0 to 3.5. His eyes come back to the boy. One ordinary blink. The face returns to ending A. He says nothing.
+- Hands: staff grounded in his right. Left fist at his side, closed, leaking light. He does not look at or touch any part of himself, because nothing says where or when he bled [L].
+- Avoid: a frown, a wince, a breath out, eyes dropping to the ground, a hand to a wound, a look at his sleeve, a smile, a look at the mother, a look at Solenne. No flashback and nothing of the fight.
+
+## Shot 10: "Go inside and wash." (about 3.5 s)
+**Fen's mother**
+- 0.0 to 0.8. Her eyes come off Rook and back to Fen. She breathes in through her nose and her face sets: lips together, chin level. She has put the fright away.
+- 0.8 to 2.0. "Go inside and wash." [L]. Brisk and ordinary, in the voice she uses every evening. That is the point of the line: she says the practical thing where the feeling is [Bible]. Eyes on his face. On "wash" her hand turns him by his right shoulder toward the door and gives him a short push between the shoulders, on the clean side.
+- 2.0 to 3.5. She watches him go as far as the door. Her eyes are still wet and she does not wipe them in front of strangers.
+- Avoid: a smile, a kiss, a stroke of his cheek, a laugh of relief, wagging a finger, scolding. It is neither soft nor cross.
+
+**Fen**
+- 0.8 to 2.0. He looks up at her as she says it. Then he looks down at his own hands and turns them over, checking whether they are dirty. He was told to wash [Bible: literal].
+- 2.0 to 3.5. He goes, because he does as he is told [Bible]. He reaches the doorway, stops on the threshold with one hand on the frame, and turns to look back at the street. He stays there for shot 11, which is why both of them can go in together in shot 12. His back, with the stain, is to us as he walks [L: the stain carries].
+- Avoid: arguing, dragging his feet, running in, a wave, a grin. Eyes brown [the film's fix]. Hood up.
+
+**The other three, if in frame:** unchanged from the end of shot 8. Solenne on the Fixer. The Fixer on the mother and boy. Rook on the boy, following him to the door.
+
+## Shot 11: "I can't thank you all enough for bringing him back." (about 4.5 s)
+She "thanks once and plainly", is "careful with strangers" and makes "never a speech" [Bible]. The third cut had her gasping upward with a hand on her chest, and that is the opposite.
+
+**Fen's mother**
+- 0.0 to 0.8. She turns from the door to the street and stands straight. She stays on her own doorstep, with the door and the boy behind her, and does not step out to them. Her hands come together at her waist and hold the ends of her shawl.
+- 0.8 to 4.0. The line [L], level, a little hoarse, at the pace of ordinary talk. "Enough" is the only word she leans on. Her eyes go to each of them in turn: the Fixer first, near and to her left, on "I can't thank you all", because he is the one she knows and paid [L]. Then Solenne, further off on the same side, on "enough". Then Rook, to her right, on "for bringing him back". Each gets about the same time. Rook is last only because he is at the end of the turn of her head.
+- 4.0 to 4.5. A small bow of the head to all of them, eyes down for an instant. Then her head comes up and she is already turning back to the door.
+- Avoid: a hand to her heart, tears running, a wide open mouth, reaching for anyone's hands, going to Rook, a longer or warmer look at Rook than at the other two, asking them in, bowing low.
+
+**The Fixer**
+- He meets her eyes on her first words, with a closed smile and a short bow of the head, the manner of a man for whom it was a pleasure [L: very polite and very respectful]. His left hand may lift a few inches, open, and go down again. Right hand behind his back [Cast].
+- Avoid: a flourish, a smirk, a glance at Rook, any look that takes the credit.
+
+**Solenne**
+- When the mother's eyes reach her, she gives the look back, level, for as long as it lasts. No nod, no smile, no word. Then her eyes return to the Fixer. She has been thanked, and she is waiting to be paid [L: she leaves without a word after the coin].
+- Avoid: warmth, a nod, a softened mouth, a sneer, looking away before the mother does, looking at Rook.
+
+**Rook**
+- When her eyes reach him, he holds them and gives one short nod with his head up, and that is all. Mouth closed and level. Then his eyes go past her to the boy in the doorway.
+- The nod here answers a person who is speaking to him, so it is not the nod I withdrew in shot 3. If it reads as a sigh or a droop on film, cut it and let him only hold her look.
+- Avoid: a smile at her, a word, a hand lifted, looking down, stepping forward.
+
+**Fen**
+- On the threshold behind her, half in the door's light, one hand on the frame. He is looking past her at Rook [Bible: the man who came back for him].
+
+## Shot 12: they go in and the door closes (about 4.5 s)
+**Fen's mother**
+- 0.0 to 2.0. She turns to the door. Her hand goes to the back of his hood, the same hand as in the hug, and she takes him in ahead of her.
+- 2.0 to 3.5. She follows him in and pulls the door to from inside, by its edge. She does not look back at the street. She has thanked them once [Bible].
+- Height: the same as in shot 2 [L, 31 Dec: "looks shorter and stockier in the last shot"].
+
+**Fen**
+- 0.0 to 2.0. As she turns him, he looks back over his shoulder at the street, at Rook first and then toward Solenne. His mouth stays shut.
+- 2.0 to 3.5. He goes in under her hand, still looking back until the door frame takes him.
+- He does not thank anyone, wave or call out. In my draft lines for the town he tells Rook later that he never got to thank Miss Solenne [D, not judged]. This shot works with or without that line.
+
+**The door**
+- 3.5 to 4.5. It shuts. The warm light on the cobbles narrows to a line and goes out, and the street is darker than it has been since shot 2.
+
+**The three left in the street**
+- **Solenne** has turned fully to the Fixer before the door is shut. She takes one step to him and stops, weight even, hands at her sides.
+- **The Fixer** watches the door until it closes, then turns to Solenne and his left hand goes to the inside of his coat. In the game he pays her next and she leaves without a word [L]. The film ends before the purse shows.
+- **Rook** is the last one looking at the door. When the light goes, his lit fist is the brightest thing near him. Then his head turns, level, to the two of them, because he does not know what happens to him now. Head up, eyes open, mouth level. No breath out and no drop of the shoulders.
+- Avoid: Rook smiling at the door, Rook sagging, Solenne looking at Rook, the Fixer looking at Rook, anyone walking off before the door shuts.
+
+## In one line each
+Shot 7: she searches him for a wound and he tries to see his own back. Shot 8: he points, glad to know the answer, and she looks at Rook for the first time. Shot 9: Rook remembers, looking to one side, not down. Shot 10: the fright becomes a chore, and the boy checks his hands. Shot 11: she thanks three people with one turn of her head, and each answers in character. Shot 12: her hand on his hood, the door shuts, and the street's light goes with it.
