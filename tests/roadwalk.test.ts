@@ -483,14 +483,26 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     }
   });
 
-  it("the ruins' stone light reaches 5 tiles as drawn (Ladi, 2 Jan: 5, not 4)", () => {
+  it("the ruins' stone light reaches 6 tiles as drawn (Ladi, 2 Jan), and no nightshade can take him on the tile past the frost stone", () => {
     const { r, off } = on();
     try {
       const q = r as unknown as { egg: { seen: boolean } };
       q.egg.seen = true;
       r.onTick();
       const L = EGG.ruinLight, pool = r.storyView().dusk!.pools.find((p) => p.x === L.x && p.y === L.y)!;
-      expect(pool.r).toBe(5);
+      expect(pool.r).toBe(6);
+      // The tile on the far side of the frost stone from the middle: a nightshade put right beside him there goes, and nothing takes hold of him.
+      const [fx, fy] = EGG.stones[EGG.frost]!, sx = Math.sign(fx - L.x), sy = Math.sign(fy - L.y), at = [fx + sx, fy + sy] as const;
+      const s = r as unknown as { marked: number; shades: { id: number; x: number; y: number; next: number; on: boolean; grip: number; gone: number }[] };
+      r.bot = () => ({ shard: false });
+      place(r, at[0], at[1]);
+      r.onTick();
+      const mark0 = s.marked;
+      for (const [dx, dy] of [[sx, sy], [sx, 0], [0, sy], [sx * 0.8, sy * 0.8]] as const) {
+        s.shades = [{ id: 901, x: at[0] + dx, y: at[1] + dy, next: 0, on: false, grip: 0, gone: -1 }];
+        for (let i = 0; i < 10; i++) (place(r, at[0], at[1]), r.onTick());
+        expect(s.marked, `a nightshade at ${dx},${dy} off him`).toBe(mark0);
+      }
     } finally {
       off();
     }
