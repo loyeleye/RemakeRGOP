@@ -240,7 +240,7 @@ In frame depends on the camera. The acting for all five is below, so use whoever
 **Fen's mother**
 - 0.0 to 0.5. Her hands come off his shoulders as he turns and stay in the air where he was.
 - 0.5 to 1.8. Her eyes go from the stain, along his arm, to the man at the end of it. This is the first time she looks at Rook.
-- 1.8 to 3.0. The fright lets go of her face: her brows come down and her mouth closes. What replaces it is sober. She takes in a stranger with a torn coat and a cut on his forehead, whose blood is on her son, and she understands what that means without anyone telling her. One second on him, no more. Her hands lower.
+- 1.8 to 3.0. The fright lets go of her face: her brows come down and her mouth closes. What replaces it is sober. She takes in a stranger with a torn coat and a scratch on his forehead [Bible], whose blood is on her son, and she understands what that means without anyone telling her. One second on him, no more. Her hands lower.
 - Avoid: a step toward him, a hand held out, a smile at him, asking with her face whether he is hurt, a grateful sob. She is careful with strangers [Bible]. The thanks comes in shot 11, once.
 
 **Rook**
@@ -278,7 +278,7 @@ This is a man working out a small fact. It is not guilt, pain, modesty or pride.
 
 **Fen**
 - 0.8 to 2.0. He looks up at her as she says it. Then he looks down at his own hands and turns them over, checking whether they are dirty. He was told to wash [Bible: literal].
-- 2.0 to 3.5. He goes, because he does as he is told [Bible]. He reaches the doorway, stops on the threshold with one hand on the frame, and turns to look back at the street. He stays there for shot 11, which is why both of them can go in together in shot 12. His back, with the stain, is to us as he walks [L: the stain carries].
+- 2.0 to 3.5. He goes, because he does as she tells him [S; the bible has him obey Solenne and run to his mother]. He reaches the doorway, stops on the threshold with one hand on the frame, and turns to look back at the street. He stays there for shot 11, which is why both of them can go in together in shot 12. His back, with the stain, is to us as he walks [L: the stain carries].
 - Avoid: arguing, dragging his feet, running in, a wave, a grin. Eyes brown [the film's fix]. Hood up.
 
 **The other three, if in frame:** unchanged from the end of shot 8. Solenne on the Fixer. The Fixer on the mother and boy. Rook on the boy, following him to the door.
