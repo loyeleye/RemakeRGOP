@@ -483,14 +483,14 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     }
   });
 
-  it("the ruins' stone light reaches 6 tiles as drawn (Ladi, 2 Jan), and no nightshade can take him on the tile past the frost stone", () => {
+  it("the ruins' stone light reaches 7 tiles as drawn (Ladi asked for 6 on 2 Jan; 7 for the buffer), and no nightshade can take him on the tile past the frost stone", () => {
     const { r, off } = on();
     try {
       const q = r as unknown as { egg: { seen: boolean } };
       q.egg.seen = true;
       r.onTick();
       const L = EGG.ruinLight, pool = r.storyView().dusk!.pools.find((p) => p.x === L.x && p.y === L.y)!;
-      expect(pool.r).toBe(6);
+      expect(pool.r).toBe(7);
       // The tile on the far side of the frost stone from the middle: a nightshade put right beside him there goes, and nothing takes hold of him.
       const [fx, fy] = EGG.stones[EGG.frost]!, sx = Math.sign(fx - L.x), sy = Math.sign(fy - L.y), at = [fx + sx, fy + sy] as const;
       const s = r as unknown as { marked: number; shades: { id: number; x: number; y: number; next: number; on: boolean; grip: number; gone: number }[] };
