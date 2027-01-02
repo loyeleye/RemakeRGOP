@@ -17,7 +17,7 @@ const page = `
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { dyedTexture, giveStaff, holdStaff } from "./src/client/skin-body.ts";
+import { dyedTexture, giveStaff, heldClips } from "./src/client/skin-body.ts";
 import { skinById } from "./src/engine/skins.ts";
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const load = async (b64) => {
@@ -29,7 +29,7 @@ const load = async (b64) => {
   g.scene.scale.multiplyScalar(k);
   g.scene.position.set(-c.x * k, -box.min.y * k, -c.z * k);
   all.add(g.scene);
-  return { scene: all, idle: g.animations.find((a) => a.name === "idle") };
+  return { scene: all, clips: g.animations, idle: g.animations.find((a) => a.name === "idle") };
 };
 window.draw = async (id, color, model, robe) => {
   const m = await load(model), r = await load(robe), skin = skinById(id), body = m.scene;
@@ -41,11 +41,10 @@ window.draw = async (id, color, model, robe) => {
     o.material.emissive = new THREE.Color("#ffffff");
     o.material.emissiveIntensity = 0.45;
   });
-  giveStaff(body, r.scene, r.idle);
+  giveStaff(body, m.clips, r.scene, r.idle);
   const mixer = new THREE.AnimationMixer(body);
-  mixer.clipAction(m.idle).play();
+  mixer.clipAction(heldClips(m.clips)[0]).play();
   mixer.update(0);
-  holdStaff(body, { stride: 0, run: 0, pull: 0, push: 0 });
   const scene = new THREE.Scene();
   const sun = new THREE.DirectionalLight("#fff1dc", 2.6);
   sun.position.set(-2, 4, 5);

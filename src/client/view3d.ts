@@ -116,7 +116,7 @@ import { ambientParticles, CAMP_DAY, campDusk, LIGHTS, mixLook, makeBuilding, ma
 import { DAY, DAY_LAMPS } from "../engine/day.js";
 import { standInDone, tryStandIn, type PerfStep } from "./loading.js";
 import { WILDLIFE, Wildlife } from "./wildlife.js";
-import { dyedTexture, giveStaff, holdStaff } from "./skin-body.js";
+import { dyedTexture, giveStaff, heldClips } from "./skin-body.js";
 import { skinById, type SkinDef } from "../engine/skins.js";
 
 // A flat-shaded face seen edge-on (the needles of rock that hang far under a big island) can lose all precision in
@@ -12848,7 +12848,6 @@ export class World {
         this.playClip(s, want);
       }
       s.mixer.update(dt);
-      if (rig.skin && rig.body) holdStaff(rig.body, s);
       s.u.uStride.value = 0;
       s.u.uArm.value = 0;
       s.u.uHurt.value = Math.pow(hit, 1.5) * (0.6 + 0.4 * Math.sin(time * 40));
@@ -12902,8 +12901,10 @@ export class World {
     // The legs, as they stand at rest, and as they fold to sit: thighs out in front, shins hanging from the knee.
     // (The loader drops the dot from a bone's name: "thigh.L" is "thighL" here.)
     for (const side of ["L", "R"]) {
-      const thigh = body.getObjectByName("thigh" + side), shin = body.getObjectByName("shin" + side);
-      if (thigh && shin) s.legs.push({ thigh, shin, thighSat: thigh.quaternion.clone().premultiply(SIT_THIGH), shinSat: shin.quaternion.clone().multiply(SIT_SHIN), thighWas: new THREE.Quaternion(), shinWas: new THREE.Quaternion(), turned: false });
+      // A skin's are the cast's ("thigh_L"), and its knee bends the other way about its axis.
+      const skin = body.userData.skin as boolean | undefined, name = (skin ? "_" : "") + side, knee = skin ? SIT_SHIN.clone().invert() : SIT_SHIN;
+      const thigh = body.getObjectByName("thigh" + name), shin = body.getObjectByName("shin" + name);
+      if (thigh && shin) s.legs.push({ thigh, shin, thighSat: thigh.quaternion.clone().premultiply(SIT_THIGH), shinSat: shin.quaternion.clone().multiply(knee), thighWas: new THREE.Quaternion(), shinWas: new THREE.Quaternion(), turned: false });
     }
     // The lantern rides on the staff bone: note where it sits in the bone's space, at rest.
     const bone = body.getObjectByName("staff");
@@ -12926,6 +12927,7 @@ export class World {
 
   /** A skin's body: its cloth dyed in the guild's colour, lit as the cast is, with the guild's own staff in its right hand. */
   private dressSkin(body: THREE.Object3D, skin: SkinDef, guild: Guild, robe: "dawn" | "dusk") {
+    body.userData.skin = true;
     body.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -12942,7 +12944,7 @@ export class World {
       });
       m.material = Array.isArray(m.material) ? mats : mats[0]!;
     });
-    giveStaff(body, models[robe]!, modelClips[robe]?.find((a) => a.name === "idle"));
+    giveStaff(body, clips[skin.model] ?? [], models[robe]!, modelClips[robe]?.find((a) => a.name === "idle"));
   }
 
   private dressPlayer(rig: PlayerRig) {
@@ -12997,7 +12999,7 @@ export class World {
     body.rotation.order = "YXZ";
     if (body.userData.real) {
       rigBody(body, rig.anim);
-      this.rigClips(body, rig.anim, (skin ? clips[kind] : modelClips[kind as ModelName]) ?? []);
+      this.rigClips(body, rig.anim, skin ? heldClips(clips[kind] ?? []) : (modelClips[kind as ModelName] ?? []));
     }
     rig.body = body;
     rig.bodyKind = kind;

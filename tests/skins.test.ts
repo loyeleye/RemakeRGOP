@@ -1,27 +1,25 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EARNED, SKINS, dyed, skinById } from "../src/engine/skins.js";
+import { EARNED, HELD_CLIPS, SKINS } from "../src/engine/skins.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
 import { Room } from "../src/server/room.js";
 
 const pub = join(import.meta.dirname, "../public");
 
 describe("skins", () => {
-  it("each has its model, with the clips and the hand a skin needs, and a lobby picture for every guild", () => {
+  it("each has its model, with the clips, bones and marked cloth a skin needs, and a lobby picture for every guild", () => {
     for (const s of SKINS) {
       const b = readFileSync(join(pub, `models/${s.model}.glb`));
       const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { animations: { name: string }[]; nodes: { name: string }[] };
-      expect(j.animations.map((a) => a.name)).toEqual(expect.arrayContaining(["idle", "walk", "run", "pull", "push"]));
-      expect(j.nodes.map((n) => n.name)).toEqual(expect.arrayContaining(["hand_R", "foreArm_R"]));
+      expect(j.animations.map((a) => a.name)).toEqual(expect.arrayContaining(HELD_CLIPS.map((c) => `held-${c}`)));
+      expect(j.nodes.map((n) => n.name)).toEqual(expect.arrayContaining(["prop_R", "thigh_L", "shin_L", "thigh_R", "shin_R"]));
+      // The cloth that takes the guild's colour is marked in the texture's alpha: a WebP says in its header whether it has one.
+      const webp = b.indexOf("WEBPVP8X");
+      expect(webp).toBeGreaterThan(0);
+      expect(b[webp + 12]! & 0x10).toBe(0x10);
       for (const g of [0, 1, 2, 3]) expect(existsSync(join(pub, `sprites/skin-${s.id}-${g}.webp`))).toBe(true);
     }
-  });
-
-  it("dyes the lamp hand's plum cloth, not her skin, jacket or lips", () => {
-    const d = skinById("lamp-hand")!.dye;
-    expect(dyed(d, 285, 0.35)).toBe(true);
-    for (const h of [18, 55, 345]) expect(dyed(d, h, 0.6)).toBe(false);
   });
 });
 
