@@ -5,6 +5,7 @@
 // set it also shoves rival wisps that get close to the rim.
 // Used for practice rivals, tests and (later) story-mode opponents.
 
+import { FROSTFIRE, stoneTurn } from "./frostfire.js";
 import { pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import { linePlace, trackTile } from "./stagPlan.js";
@@ -161,6 +162,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   REACH = game.pullReach;
   const cmd = decide(game, id, style, rand);
   if (game.blowholes.length) return dodgeBlowhole(game, id, rideBlowhole(game, id, cmd), style, rand);
+  if (game.frostfire && !style.straightOnly) return useStones(game, id, cmd);
   return game.shrine.gimmicks.plateHold && !style.straightOnly ? useSlab(game, id, cmd) : cmd;
 }
 
@@ -236,6 +238,69 @@ function useSlab(game: Game, id: number, cmd: Command | null): Command | null {
   if (!best) return cmd;
   note(game, id, { intent: `sink the corner from the slab at ${off(game, best.at)}` });
   return { ...cmd, action: { kind: "walk", to: best.at } };
+}
+
+/** Fire and ice stones: how near a stone has to be, and how long a walk it has to have ahead, for a bot to stop for a charge. */
+const STONE_NEAR = 8, STONE_WALK = 10;
+
+/**
+ * Fire and ice stones (Bramble Mere): with a long way round ahead of it, a bot stops at an awake stone close by. Frost
+ * then does its work as the bot pulls wisps in over the water. With fire, it shoves one of its own wisps into the
+ * brambles (or at a trapped one) from where it stands, if one is in line. A freed stray in reach, it takes. Easy and
+ * Medium bots do none of this on purpose.
+ */
+function useStones(game: Game, id: number, cmd: Command | null): Command | null {
+  const me = game.players.find((p) => p.id === id), f = game.frostfire!;
+  if (!me) return cmd;
+  const b = game.board, c = b.center, act = cmd?.action ?? me.action;
+  const pull = { ...me, mode: "pull" as const }, push = { ...me, mode: "push" as const };
+  for (const s of f.loose) {
+    if (!game.canAffect(pull, game.wisps[s]!) || !game.inReach(pull, game.wisps[s]!)) continue;
+    note(game, id, { intent: `take the freed wisp ${s}` });
+    return { action: { kind: "staff", wisp: s }, toggleMode: me.mode !== "pull" };
+  }
+  const has = f.charges.get(id), out = Math.hypot(me.pos.x - c.x, me.pos.y - c.y);
+  for (const w of game.wisps) {
+    if (w.guild !== me.guild || game.away.has(w.id) || b.inBankZone(w.pos) || !game.inReach(push, w)) continue;
+    const lit = f.lit.get(w.id)?.kind === "fire";
+    if (!lit && has?.kind !== "fire") continue;
+    const dx = Math.sign(w.pos.x - me.pos.x), dy = Math.sign(w.pos.y - me.pos.y);
+    // Only a push straight down a line goes just where it is meant to.
+    if (dx && dy && Math.abs(w.pos.x - me.pos.x) !== Math.abs(w.pos.y - me.pos.y)) continue;
+    let hit = false;
+    for (let k = 0; k <= 6 && !hit; k++) {
+      const at = pt(w.pos.x + dx * k, w.pos.y + dy * k);
+      if (!b.passable(at, Mover.Wisp)) {
+        // From outside it opens the way in; from inside there is nothing to gain.
+        hit = b.tile(at) === Tile.Hedge && out > Math.hypot(at.x - c.x, at.y - c.y);
+        break;
+      }
+      hit = [...f.trapped.values()].some((t) => cheb(f.traps[t]!.pos, at) <= 1);
+    }
+    if (!hit) continue;
+    note(game, id, { intent: `shove burning wisp ${w.id} on` });
+    return { action: { kind: "staff", wisp: w.id }, toggleMode: me.mode !== "push" };
+  }
+  if (has || act.kind !== "walk") return cmd;
+  const turn = stoneTurn(game.tick);
+  const near = f.stones
+    .filter((s) => s.pair === turn.pair && cheb(s.pos, me.pos) <= STONE_NEAR)
+    .sort((p, q) => cheb(p.pos, me.pos) - cheb(q.pos, me.pos));
+  if (!near.length || b.walkPath(me.pos, act.to).length < STONE_WALK) return cmd;
+  for (const s of near) {
+    if (cheb(s.pos, me.pos) <= 1) {
+      if (turn.left <= FROSTFIRE.charge) continue;
+      note(game, id, { intent: `charge at the ${s.kind} stone` });
+      return { ...cmd, action: { kind: "idle" } };
+    }
+    const way = b.walkPath(me.pos, s.pos, true);
+    if (!way.length || way.length > STONE_NEAR + 2 || turn.left < way.length / 2 + FROSTFIRE.charge + 2) continue;
+    const stop = way.find((q) => cheb(q, s.pos) <= 1);
+    if (!stop) continue;
+    note(game, id, { intent: `go to the ${s.kind} stone` });
+    return { ...cmd, action: { kind: "walk", to: stop } };
+  }
+  return cmd;
 }
 
 const slabTiles = new WeakMap<Game, { q: string; at: Pt }[]>();
@@ -2321,7 +2386,7 @@ export function planSpot(game: Game, id: number, me: Pt, wisp: Wisp, rank = 0, s
   if (!mine) plans.set(game, (mine = new Map()));
   const at = wisp.pos.y * W + wisp.pos.x;
   const old = mine.get(id);
-  const version = game.shrine.gimmicks.plateHold ? board.version : 0;
+  const version = game.shrine.gimmicks.plateHold || game.frostfire ? board.version : 0;
   if (old && old.wisp === wisp.id && old.at === at && old.version === version) return old.spot;
 
   const bank = bankDistances(board);

@@ -1896,6 +1896,7 @@ export class Game {
     if (this.frostfire)
       this.frostfire.tick(this.tick, this.players, this.wisps, (id) => {
         this.wisps[id]!.frozen = 0;
+        this.away.delete(id);
       });
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
@@ -3983,6 +3984,8 @@ export class Game {
     w.holder = null;
     w.grip = Grip.Free;
     w.frozen = Number.MAX_SAFE_INTEGER;
+    // Off the board as far as everyone else goes; the map draws it in its trap.
+    this.away.set(w.id, Number.MAX_SAFE_INTEGER);
   }
 
   /** A banked wisp comes back: on a shrine with stags, some do at the end of a stag's line and some in an alcove. */
