@@ -3224,7 +3224,8 @@ function itemUse(game: Game, me: Me, item: HeldItem, it: BotItems, rand: () => n
       return mine.length >= (item.kind === "fetch" ? 1 : 2) || expiring || fumble ? {} : null;
     case "solar":
       // Charge orbs by touching them: worth it when it has some of its own in play.
-      return mine.length >= 1 || expiring ? {} : null;
+      // Or to get out of the ice.
+      return mine.length >= 1 || expiring || game.iceBlocks?.iced.has(me.id) ? {} : null;
     case "mud":
       return rivalPeople.length > 0 ? {} : null;
     case "speed":

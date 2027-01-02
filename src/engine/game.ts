@@ -5948,10 +5948,11 @@ export class Game {
     return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
   }
 
-  /** Is this spot lit: near the fire, any orb, or a solar charged orb? */
+  /** Is this spot lit: near the fire, any orb, a solar charged orb, or a lamplighter with Solar on? */
   lit(at: Pt) {
     const c = this.fireSpot();
     if (Math.hypot(at.x - c.x, at.y - c.y) <= POWER.lightBrazier) return true;
+    if (this.players.some((p) => p.solarUntil > this.tick && Math.hypot(at.x - p.pos.x, at.y - p.pos.y) <= POWER.lightWorn)) return true;
     return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : POWER.lightOrb));
   }
 

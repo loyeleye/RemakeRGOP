@@ -196,7 +196,10 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
   }
 
   // Darkness: everything goes black but the light round your own orbs and the brazier.
-  if (pw.dark && pw.dark.in === 0) darkness(g, cam, board, snap, at, me, now);
+  if (pw.dark && pw.dark.in === 0) darkness(g, cam, board, snap, at, me, now, (p) => {
+    const pv = prev?.players.find((q) => q.id === p.id);
+    return { x: (pv ? lerp(pv.x, p.x) : p.x) + 0.5, y: (pv ? lerp(pv.y, p.y) : p.y) + 0.5 };
+  });
 
   // Aiming: where it can go, and what it will cover.
   const mine = snap.players.find((p) => p.id === me);
@@ -313,7 +316,7 @@ function zap(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: { x: n
 
 let mask: HTMLCanvasElement | null = null;
 
-function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: GameSnapshot, at: Map<number, { x: number; y: number }>, me: number, now: number) {
+function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: GameSnapshot, at: Map<number, { x: number; y: number }>, me: number, now: number, stood: (p: { id: number; x: number; y: number }) => { x: number; y: number }) {
   const mine = snap.players.find((p) => p.id === me);
   const dpr = g.getTransform().a || 1;
   mask ??= document.createElement("canvas");
@@ -347,7 +350,7 @@ function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: 
       m.fill();
     }
   };
-  for (const l of darkLights(snap, board.center, me, (w) => at.get(w.id)!)) hole(l.x, l.y, l.r);
+  for (const l of darkLights(snap, board.center, me, (w) => at.get(w.id)!, stood)) hole(l.x, l.y, l.r);
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(mask, 0, 0);
