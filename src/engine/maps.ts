@@ -58,6 +58,7 @@ import { KF_FAR, KF_OVAL, KF_LOBES, kfCoast, kfOutline, kiteFellRows } from "./k
 import { TIDEPOOL, TP_FRAME, tidepoolRows, tpCoast, tpOutline, tpTiles } from "./tidepool.js";
 import { COVE, CV_FRAME, CV_ISLE, coveFlats, coveRows, cvCoast, cvFromBrazier, cvOutline } from "./cove.js";
 import { HS_CENTRE, HS_FAR, HS_LOBES, horseshoeRows, hsCoast, hsOval } from "./horseshoe.js";
+import { type FrostfirePlan } from "./frostfire.js";
 import { cheb, Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
@@ -208,6 +209,8 @@ export interface Gimmicks {
    * dry. Whoever stands on one when it floods floats to the nearest dry ground. The tide never moves a wisp.
    */
   sandbars?: { low: number; high: number };
+  /** Stones of fire and ice, a ring that burns and a lake that freezes (see frostfire.ts). */
+  frostfire?: FrostfirePlan;
   /** Pools are linked moon ponds: a wisp flying into one comes out of its mirror image across the brazier. */
   ponds?: boolean;
   /** Rivers, each with a gate that sends it down one of two channels (see sluice.ts). */
@@ -978,6 +981,92 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "XXXXXXXXXXXXXXXXX......XXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    ],
+  },
+  {
+    // The map for winning the open walk's hidden fight (Ladi, 1 Jan): a haunted wood round a black lake, after the old camp.
+    id: "bramble-mere",
+    name: "Bramble Mere",
+    blurb: "A dead wood, and a ring of brambles round a black lake with the fire on its island. Stand by a glowing stone to charge your staff. Fire burns gaps in the brambles, ice freezes a path over the water, and only fire frees a trapped wisp. East and west glow together, then north and south.",
+    modes: ["timed", "score", "lastlight"],
+    rings: [],
+    tracedCoast: true,
+    gimmicks: {
+      frostfire: {
+        stones: [
+          { at: [-19, -9], kind: "fire", pair: 0 }, { at: [-19, 9], kind: "ice", pair: 0 },
+          { at: [19, 9], kind: "fire", pair: 0 }, { at: [19, -9], kind: "ice", pair: 0 },
+          { at: [9, -19], kind: "fire", pair: 1 }, { at: [-9, -19], kind: "ice", pair: 1 },
+          { at: [-9, 19], kind: "fire", pair: 1 }, { at: [9, 19], kind: "ice", pair: 1 },
+        ],
+        traps: [
+          { at: [-3, -9], kind: "block" }, { at: [3, 9], kind: "block" }, { at: [9, -1], kind: "block" }, { at: [-9, 1], kind: "block" },
+          { at: [-12, -15], kind: "tangle" }, { at: [12, 15], kind: "tangle" }, { at: [12, -18], kind: "tangle" }, { at: [-12, 18], kind: "tangle" },
+        ],
+        trapped: 2,
+      },
+    },
+    // Most wisps lie outside the brambles; some lie on the bank inside them.
+    spawnBand: [17.5, 22.5],
+    farSpawns: { band: [11.5, 14.6], share: 0.35 },
+    rows: [],
+    // Drawn whole at play size, and the same turned half round.
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXX...........XXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX.................XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX.......................XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX.........................XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXX.............................XXXXXXXXXXXXX",
+      "XXXXXXXXXXXX......o.................o......XXXXXXXXXXXX",
+      "XXXXXXXXXXX.................................XXXXXXXXXXX",
+      "XXXXXXXXXX...................................XXXXXXXXXX",
+      "XXXXXXXXX..............mmmmmmmmm..............XXXXXXXXX",
+      "XXXXXXXX.............mmmmmm.mmmmm..............XXXXXXXX",
+      "XXXXXXX............mmm..........................XXXXXXX",
+      "XXXXXXX..........mmm............................XXXXXXX",
+      "XXXXXX..........mm...................mm..........XXXXXX",
+      "XXXXX..........mm..........~..........mm..........XXXXX",
+      "XXXXX.........mm........~~~~~~~~.......mm.........XXXXX",
+      "XXXXX...o.....m.........~~~~~~~~~~......m.....o...XXXXX",
+      "XXXX.........mm.....~....~~~~~~~~~~.....mm.........XXXX",
+      "XXXX.........m.....~~~...~~~~~~~~~~~.....m.........XXXX",
+      "XXXX........mm....~~~~....~~~~~~~~~~~....mm........XXXX",
+      "XXX.........m.....~~~~~...~.~~~~~~~~~.....m.........XXX",
+      "XXX........mm....~~~~~~........~~~~~~~....mm........XXX",
+      "XXX........mm....~~~~~~.........~~~~~~....mm........XXX",
+      "XXX........mm....~~~~~~.........~~~~~~....mm........XXX",
+      "XXX..1.....mm....~~~~~~...BBB...~~~~~~....mm.....2..XXX",
+      "XXX.11.....m....~~~~~~....BBB....~~~~~~....m.....22.XXX",
+      "XXX..1.....mm....~~~~~~...BBB...~~~~~~....mm.....2..XXX",
+      "XXX........mm....~~~~~~.........~~~~~~....mm........XXX",
+      "XXX........mm....~~~~~~.........~~~~~~....mm........XXX",
+      "XXX........mm....~~~~~~~........~~~~~~....mm........XXX",
+      "XXX.........m.....~~~~~~~~~.~...~~~~~.....m.........XXX",
+      "XXXX........mm....~~~~~~~~~~~....~~~~....mm........XXXX",
+      "XXXX.........m.....~~~~~~~~~~~...~~~.....m.........XXXX",
+      "XXXX.........mm.....~~~~~~~~~~....~.....mm.........XXXX",
+      "XXXXX...o.....m......~~~~~~~~~~.........m.....o...XXXXX",
+      "XXXXX.........mm.......~~~~~~~~........mm.........XXXXX",
+      "XXXXX..........mm..........~..........mm..........XXXXX",
+      "XXXXXX..........mm...................mm..........XXXXXX",
+      "XXXXXXX............................mmm..........XXXXXXX",
+      "XXXXXXX..........................mmm............XXXXXXX",
+      "XXXXXXXX..............mmmmm.mmmmmm.............XXXXXXXX",
+      "XXXXXXXXX..............mmmmmmmmm..............XXXXXXXXX",
+      "XXXXXXXXXX...................................XXXXXXXXXX",
+      "XXXXXXXXXXX.................................XXXXXXXXXXX",
+      "XXXXXXXXXXXX......o.................o......XXXXXXXXXXXX",
+      "XXXXXXXXXXXXX.............................XXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX.........................XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX.......................XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX.................XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXX...........XXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
   },
   {
