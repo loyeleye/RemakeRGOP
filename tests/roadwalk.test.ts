@@ -598,6 +598,30 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
     }
   });
 
+  it("a charge can be let go early: the shard is plain again, the stone starts over, and a light that took it keeps it", () => {
+    const { r, off } = on();
+    try {
+      const fs = EGG.stones[EGG.frost]!, drop = () => r.connect(() => {}).message(JSON.stringify({ t: "fight", drop: true }));
+      place(r, fs[0] - 1, fs[1]);
+      r.bot = () => ({ shard: true });
+      drop(); // None held: nothing happens.
+      for (let i = 0; i < T(5.5); i++) r.onTick();
+      expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 5 });
+      r.state.egg.frosted.add(EGG0);
+      drop();
+      expect(r.state.egg.charge).toBeNull();
+      expect(r.storyView().roadwalk!.egg!.charge).toBeUndefined();
+      expect(r.state.egg.frosted.has(EGG0)).toBe(true);
+      expect(r.botView().shard).toBe(true);
+      for (let i = 0; i < T(4); i++) r.onTick();
+      expect(r.state.egg.charge).toBeNull();
+      for (let i = 0; i < T(1.5); i++) r.onTick();
+      expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 5 });
+    } finally {
+      off();
+    }
+  });
+
   it("frost: held to the frost stone 5 s; each pull spends one; the water freezes to Rime under the light as it comes; a frosted light never sleeps", () => {
     const { r, off } = on();
     try {
@@ -606,8 +630,17 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       r.bot = () => ({ shard: true });
       for (let i = 0; i < T(4); i++) r.onTick();
       expect(r.state.egg.charge).toBeNull();
+      // Nothing shows until the charge takes (Ladi, 2 Jan); with `showFill`, the page is told how far it has come and from which stone.
+      const view = () => (r as unknown as { eggView: () => { charging?: { elem: string; k: number; x: number; y: number } } }).eggView().charging;
+      expect(view()).toBeUndefined();
+      (ROADWALK.egg as { showFill: boolean }).showFill = true;
+      expect(view()).toMatchObject({ elem: "frost", x: fs[0], y: fs[1] });
+      expect(view()!.k).toBeGreaterThan(0.7);
+      expect(view()!.k).toBeLessThan(1);
       for (let i = 0; i < T(1.5); i++) r.onTick();
       expect(r.state.egg.charge).toEqual({ elem: "frost", uses: 5 });
+      expect(view()).toBeUndefined();
+      (ROADWALK.egg as { showFill: boolean }).showFill = false;
       // On the bank, he pulls the first rock's light: the water freezes, the light comes over it, and he can walk the ice.
       const rock = EGG.rocks[0]!, bank = { x: EGG.water.x0 - 1, y: rock[1] };
       place(r, bank.x, bank.y);
@@ -623,6 +656,7 @@ describe("the open walk's easter egg (slice 1: the ground and the charges)", () 
       r.bot = null;
       expect(r.storyView().roadwalk!.egg!.rime.length).toBeGreaterThan(0);
     } finally {
+      (ROADWALK.egg as { showFill: boolean }).showFill = false;
       off();
     }
   });
