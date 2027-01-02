@@ -69,6 +69,7 @@ import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
 import { unsaidName } from "./part2.js";
+import { CHARGE_LOOK, ChargeFx } from "./roadwalk-charge.js";
 import { EggFx } from "./roadwalk-egg.js";
 import { HouseFx } from "./house-dress.js";
 import { TrailFx } from "./roadwalk-trail.js";
@@ -11200,7 +11201,7 @@ export class World {
         }
       }
       // A room with no dusk (Part 3's town by day) after one with it: the run's own dressing goes too.
-      for (const k of ["bazaarFx", "beaconFx", "edgeFx", "eggFx", "houseFx", "huntersFx", "pickersFx", "streetFx", "trailFx"] as const) {
+      for (const k of ["bazaarFx", "beaconFx", "edgeFx", "chargeFx", "eggFx", "houseFx", "huntersFx", "pickersFx", "streetFx", "trailFx"] as const) {
         const fx = this[k] as { all: THREE.Object3D; dispose(): void } | null;
         if (fx) (this.scene.remove(fx.all), fx.dispose(), ((this as unknown as Record<string, null>)[k] = null));
       }
@@ -11244,7 +11245,7 @@ export class World {
       this.waysideFx.darken(night?.dark);
       if (night) {
         if (!this.roadLamps) (this.roadLamps = new RoadLamps(this.low)), this.scene.add(this.roadLamps.all);
-        this.roadLamps.step(dk.pools, { w: b.width / 2, h: b.height / 2 }, rookRoot?.position ?? null, time);
+        this.roadLamps.step(dk.pools, { w: b.width / 2, h: b.height / 2 }, rookRoot?.position ?? null, time, this.chargeTint());
       }
       this.hemi.intensity = this.dayLight.hemi * up;
       this.sun.intensity = this.dayLight.sun * up * 0.6;
@@ -11261,7 +11262,9 @@ export class World {
       });
       this.eggFx.step(st.roadEgg, at, { w: b.width / 2, h: b.height / 2 }, time);
       if (this.waysideFx) this.waysideFx.stepEggBodies(st.roadEgg.fight?.bodies ?? [], { half: { w: b.width / 2, h: b.height / 2 }, t: st.t, time, tick: st.snap.tick });
-    } else if (this.eggFx) (this.eggFx.dispose(), (this.eggFx = null));
+      if (!this.chargeFx) (this.chargeFx = new ChargeFx(glowSprite)), this.scene.add(this.chargeFx.all);
+      if (rookRoot) this.chargeFx.step({ egg: st.roadEgg, rook: rookRoot.position, hand: this.fistGlow?.visible ? this.fistGlow.position : null, open: !!st.roadShard, half: { w: b.width / 2, h: b.height / 2 }, time, px: this.renderer.domElement.height });
+    } else if (this.eggFx) (this.eggFx.dispose(), (this.eggFx = null)), this.chargeFx?.dispose(), (this.chargeFx = null);
     if (st.house) {
       if (!this.houseFx) (this.houseFx = new HouseFx(glowSprite, { w: b.width / 2, h: b.height / 2 })), this.scene.add(this.houseFx.all);
       this.houseFx.step(st.house, time);
@@ -11319,6 +11322,13 @@ export class World {
   }
   private waysideFx: WaysideFx | null = null;
   private eggFx: EggFx | null = null;
+  /** The open walk's stone charges: the shard filling, and the light of a charged one (roadwalk-charge.ts). */
+  private chargeFx: ChargeFx | null = null;
+  /** The colour a charge gives his open light, and how far it has come in. */
+  private chargeTint() {
+    const c = this.chargeFx;
+    return c?.elem && c.tint > 0 ? { color: CHARGE_LOOK[c.elem].lamp, k: c.tint, fire: c.elem === "fire" } : undefined;
+  }
   private houseFx: HouseFx | null = null;
   private trailFx: TrailFx | null = null;
   private beaconFx: BeaconFx | null = null;
@@ -11483,6 +11493,9 @@ export class World {
     const fade = sh && !sh.shown && st.wayside?.run === 6 ? sh.glow : 0;
     g.visible = (fist || !!st.roadShard) && (!!sh?.shown || fade > 0) && !!u.hand;
     g.material.opacity = sh?.shown ? 0.95 : 0.95 * fade;
+    g.material.color.set(WAYSIDE_LOOK.shard.color);
+    if (st.roadShard && this.chargeFx?.elem) g.material.color.lerp(TMP_COLOR.set(CHARGE_LOOK[this.chargeFx.elem].hand), this.chargeFx.tint);
+    g.material.color.multiplyScalar(2);
     if (g.visible) {
       u.hand!.getWorldPosition(g.position);
       g.scale.setScalar((st.roadShard ? 0.8 : 0.45) + 0.12 * Math.sin(performance.now() / 260));
@@ -14037,6 +14050,8 @@ export class World {
         this.players.set(p.id, rig);
       }
       (rig.ring.material as THREE.MeshBasicMaterial).color.set(flame).multiplyScalar(p.id === st.me ? 2.2 : 1.2);
+      // (On the open walk the rings at their feet are drawn after the frozen lanes, or the ice would hide them.)
+      rig.ring.renderOrder = st.roadEgg?.rime.length ? 1 : 0;
       rig.lantern.material.color.set(flame).multiplyScalar(2);
       // A jump (teleport stone or Solar Jump) spends light: the lantern is dim and grey for a moment after.
       if (time < rig.spentUntil) {
