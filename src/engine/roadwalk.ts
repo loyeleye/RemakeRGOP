@@ -370,14 +370,22 @@ export function roadwalkRows(): string[] {
  * Board tiles. The hedges are not drawn in the board's rows (the room sets them, and they burn).
  */
 const EGG_DRAWN = {
-  /** The ruins' clearing, and its light on the middle stone (a world light: lit ground, so it warms him). It takes in all six stones (Ladi, 31 Dec; it was 3.5). */
+  /**
+   * The ruins' clearing, and its light on the middle stone (a world light: lit ground, so it warms him). It takes in all six stones
+   * (Ladi, 31 Dec; it was 3.5). Ladi, 2 Jan: "expand the radius of the stone to 5 tiles instead of 4": its pool is drawn half a
+   * tile inside this (as every light that stays put), so it was seen reaching 4.5; now 5.5, drawn reaching 5.
+   */
   ruins: { x0: 26, x1: 34, y0: 38, y1: 47 },
-  ruinLight: { x: 30, y: 42, r: 5 },
+  ruinLight: { x: 30, y: 42, r: 5.5 },
   /** The six stones; `frost` is which of them is the frost stone (not the centre one, index 2). */
   stones: [[27, 39], [33, 39], [30, 42], [27, 45], [33, 45], [30, 47]] as readonly (readonly [number, number])[],
   frost: 4,
-  /** The flooded gap: still water, its rocks (each with a wisp), and rubble in it so no straight shot crosses. */
+  /**
+   * The flooded gap: still water, its rocks (each with a wisp), and rubble in it so no straight shot crosses. Ladi, 2 Jan:
+   * "nightshades shouldn't follow you to the water": they keep `shadeBank` tiles back from it and out of the camp past it.
+   */
   water: { x0: 13, x1: 25, y0: 38, y1: 47 },
+  shadeBank: 2,
   rocks: [[22, 41], [19, 44], [16, 40]] as readonly (readonly [number, number])[],
   rubble: [[23, 43], [23, 44], [19, 41], [18, 41], [15, 44], [15, 45], [20, 38], [14, 38]] as readonly (readonly [number, number])[],
   /** The camp: its ground (walled by open sky), the wisp at its bank (the fourth lane), the pool, its ledge, the wisp stranded there, the fire stone. */
