@@ -348,11 +348,6 @@ function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: 
     }
   };
   for (const l of darkLights(snap, board.center, me, (w) => at.get(w.id)!)) hole(l.x, l.y, l.r);
-  // A guild mate shut in ice: it shines enough to find them by.
-  for (const [id] of snap.blocks?.iced ?? []) {
-    const p = snap.players.find((q) => q.id === id);
-    if (p && mine && p.guild === mine.guild) hole(p.x + 0.5, p.y + 0.5, 2.6);
-  }
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(mask, 0, 0);

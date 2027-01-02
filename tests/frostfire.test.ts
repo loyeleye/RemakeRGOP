@@ -208,9 +208,9 @@ describe("Bramble Mere: the nightshade children", () => {
     };
     const view = (g: G) => g.snapshot().blocks;
 
-    it("shuts whoever is out of the light in ice after two seconds, and costs no points", () => {
+    it("shuts whoever is out of the light in ice after two seconds, where the cold costs their guild less", () => {
       const g = dark(), me = g.players[0]!;
-      g.scores[0] = 5;
+      g.scores[0] = 20;
       for (let i = 1; i < ICE_BLOCK.dark; i++) g.step();
       expect(view(g)?.heard.map((h) => h[0])).toEqual([1]);
       expect(view(g)?.iced).toEqual([]);
@@ -223,7 +223,9 @@ describe("Bramble Mere: the nightshade children", () => {
       expect(view(g)?.iced).toEqual([[1, 1]]);
       g.step();
       expect(view(g)?.out).toEqual([[1, 0]]);
-      expect(g.scores[0]).toBe(5);
+      // (The dark is over well before the ice melts, and the cold with it.)
+      expect(g.scores[0]).toBe(18);
+      expect(g.scores[1]).toBe(0);
       g.command(1, { action: { kind: "walk", to: off(g, -14, 0) } });
       g.step();
       expect(samePt(me.pos, at)).toBe(false);

@@ -250,7 +250,7 @@ export class BrambleMere {
     this.wood.root.position.set(toX(c.x), 0, toZ(c.y));
     this.root.add(this.wood.root);
     this.kids = new KidsView3d(toX, toZ, glow);
-    this.blocks = new IceBlocksView(toX, toZ, glow);
+    this.blocks = new IceBlocksView(toX, toZ);
     this.root.add(this.blocks.root);
     this.root.add(this.kids.root);
   }

@@ -4061,7 +4061,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
     const q = snap!.players.find((o) => o.id === id);
     if (q && q.guild === p?.guild) fx.push(id === me ? `Shut in ice ${secs(left)}: a burning wisp breaks it` : `${q.name} is in the ice ${secs(left)}`);
   }
-  if (!snap?.kids && p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
+  if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%${ice?.iced.some((i) => i[0] === me) ? "" : ": find light"}`);
   for (const e of snap?.power?.eyes ?? []) {
     if (e.wake > 0) fx.push(`${GUILD_NAMES[e.guild]}'s offspring wakes in ${secs(e.wake)}`);
     else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
