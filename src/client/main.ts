@@ -1,5 +1,6 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
+import { snapAt as coldSnapAt, stoneTurn } from "../engine/frostfire.js";
 import { RUN7 } from "../engine/city.js";
 import { shownName } from "../engine/camp.js";
 import { Tile, type Board, type Pt } from "../engine/board.js";
@@ -211,6 +212,7 @@ function onServer(m: ServerMsg) {
       snap = m.snap;
       ferryRiders(m.snap);
       harvestNews(prevSnap, m.snap);
+      iceNews(prevSnap, m.snap);
       {
         const mine = m.snap.players.find((p) => p.id === me);
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
@@ -2421,12 +2423,14 @@ function renderLobby() {
   timer.disabled = !host;
   timer.checked = m.maskTimer !== false;
   $("opt-target").hidden = m.mode !== "score";
+  // How long the ice holds somebody: only where the children are, and only if there are power-ups to bring the dark.
+  $("opt-ice").hidden = !shrineFor(room.shrine, room.teams, room.seed).gimmicks.frostfire;
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
   const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
   const len = ownLen ? { min: ownLen[0], max: ownLen[1] } : secondsRange(m.mode);
   $<HTMLInputElement>("match-len").min = String(len.min);
   $<HTMLInputElement>("match-len").max = String(len.max);
-  for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target]] as const) {
+  for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target], ["match-ice", m.iceSeconds ?? 25]] as const) {
     const el = $<HTMLInputElement>(id);
     el.disabled = !host;
     if (document.activeElement !== el) el.value = String(v);
@@ -3851,6 +3855,10 @@ function renderHud() {
     const tideNote = bars && s && room.phase === "playing" ? ` · ${sandbarsFlooded(s.tick, bars) ? "high" : "low"} tide ${Math.ceil((tideTurnsIn(s.tick, bars) * tickMs) / 1000)}s` : tide && s && room.phase === "playing" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
     // The lit circle: how many stones are lit, or how long the rush has left.
     const circle = room.phase === "playing" ? s?.circle : undefined;
+    // Fire and ice stones: the cold snap when it is near or on, or else which sides are awake and for how long.
+    const ff = room.phase === "playing" && s?.frostfire ? { turn: stoneTurn(s.tick), snap: coldSnapAt(s.tick) } : null;
+    const secs = (n: number) => Math.max(1, Math.ceil((n * tickMs) / 1000));
+    const stoneNote = !ff ? "" : ff.snap?.in ? ` · Cold snap in ${secs(ff.snap.in)}` : ff.snap ? ` · Lake frozen ${secs(ff.snap.left)}` : ` · ${(room.teams === 3 ? ["Stones by the starts", "Stones between the starts"] : ["East and west stones", "North and south stones"])[ff.turn.pair]} ${secs(ff.turn.left)}`;
     const circleNote = !circle ? "" : circle.rush ? ` · Rush! ${Math.max(1, Math.round((circle.rush * tickMs) / 1000))}` : ` · Stones ${circle.lit}/8`;
     $("ticks").textContent =
       room.phase === "loading"
@@ -3858,10 +3866,10 @@ function renderHud() {
         : room.phase === "countdown"
         ? `Starts in ${room.countdown}`
         : m?.mode === "score"
-          ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
+          ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}${stoneNote}`
           : m?.mode === "lastlight"
-            ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}`
-            : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}${circleNote}`;
+            ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}${circleNote}${stoneNote}`
+            : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}${circleNote}${stoneNote}`;
   }
   renderPad(s);
 }
@@ -4076,8 +4084,14 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (myBugs) fx.push(`${myBugs} lantern bug${myBugs > 1 ? "s" : ""} fetching`);
   if (p?.solar) fx.push(`Solar ${secs(p.solar)}: touch your wisps (${p.solarLeft ?? 0} left)`);
   const dk = snap?.power?.dark;
-  if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}` : `Dark for ${secs(dk.left)}`);
-  if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
+  if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}${snap?.kids ? ": stay by a light, or the children freeze you" : ""}` : `Dark for ${secs(dk.left)}`);
+  const ice = snap?.blocks;
+  if (ice?.heard.some((h) => h[0] === me)) fx.push("They have found you: get to a light!");
+  for (const [id, left] of ice?.iced ?? []) {
+    const q = snap!.players.find((o) => o.id === id);
+    if (q && q.guild === p?.guild) fx.push(id === me ? `Shut in ice ${secs(left)}: ${p?.items?.some((i) => i?.kind === "solar") ? "use Solar to melt it" : "a burning wisp or Solar breaks it"}` : `${q.name} is in the ice ${secs(left)}`);
+  }
+  if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%${ice?.iced.some((i) => i[0] === me) ? "" : ": find light"}`);
   for (const e of snap?.power?.eyes ?? []) {
     if (e.wake > 0) fx.push(`${GUILD_NAMES[e.guild]}'s offspring wakes in ${secs(e.wake)}`);
     else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
@@ -4552,6 +4566,18 @@ function drawRoadMark(g: CanvasRenderingContext2D, t: number, now: number) {
     g.fill();
   }
   g.restore();
+}
+
+/** Bramble Mere in the dark: who of my guild has been shut in ice, and what gets them out. */
+function iceNews(was: GameSnapshot | null, now: GameSnapshot) {
+  const mine = now.players.find((p) => p.id === me);
+  if (!mine || !now.blocks) return;
+  for (const [id] of now.blocks.iced) {
+    const p = now.players.find((q) => q.id === id);
+    if (!p || p.guild !== mine.guild || was?.blocks?.iced.some((i) => i[0] === id)) continue;
+    toast(id === me ? "The children have shut you in ice. A burning wisp or Solar breaks it" : `${p.name} is shut in ice! Bring a burning wisp past them`);
+  }
+  for (const [id, saved] of now.blocks.out) if (id === me) toast(saved === 2 ? "Solar melted the ice" : saved ? "A burning wisp broke the ice" : "The ice has melted");
 }
 
 let shadeTold = 0;
@@ -5192,7 +5218,7 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
     for (const w of focusWisps()) {
       const c = world?.wispScreen(w.id) ?? cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
       const d = Math.hypot(c.x - sx, c.y - sy);
-      const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined));
+      const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined) || !!snap?.frostfire?.loose.includes(w.id));
       const score = d - (usable ? CONTROLS.focus.usablePx : 0);
       if (d <= bigTapRadius() && (!near || score < near.d)) near = { id: w.id, d: score };
     }
@@ -5202,7 +5228,7 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
   for (const w of snap.wisps) {
     const d = Math.hypot(w.x + 0.5 - t.x, w.y + 0.5 - t.y);
     // Prefer wisps your staff can affect right now.
-    const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined));
+    const usable = p && (p.mode === "push" || w.guild === p.guild || (!!w.gold && w.kept === undefined) || !!snap?.frostfire?.loose.includes(w.id));
     const score = d - (usable ? 0.4 : 0);
     if (d <= radius && (!best || score < best.d)) best = { id: w.id, d: score };
   }
@@ -5318,7 +5344,7 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
 function tapWisp(id: number): boolean {
   const p = snap?.players.find((q) => q.id === me), w = snap?.wisps.find((q) => q.id === id);
   if (!p || !w) return true;
-  if (p.mode === "pull" && w.guild !== p.guild && !(!!w.gold && w.kept === undefined)) {
+  if (p.mode === "pull" && w.guild !== p.guild && !(!!w.gold && w.kept === undefined) && !snap?.frostfire?.loose.includes(w.id)) {
     const touch = document.body.classList.contains("touch");
     toast(touch ? "A rival's wisp can only be pushed. Tap Push first" : "A rival's wisp can only be pushed. Press Q for Push first");
     const b = $("mode");
@@ -7151,6 +7177,7 @@ const SLIDER_TEXT: Record<string, (v: number) => string> = {
   "token-rate": (v) => TOKEN_RATES[v]?.name ?? "",
   "match-len": (v) => fmtTime(v),
   "match-target": (v) => `${v} points`,
+  "match-ice": (v) => `${v} s`,
   perf: (v) => PERF[v]?.name ?? "",
 };
 function showSlider(id: string) {
@@ -7453,6 +7480,7 @@ function applyPerf() {
 }
 $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("match-ice").onchange = (e) => link?.send({ t: "match", iceSeconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
 $<HTMLInputElement>("mask-timer").onchange = (e) => link?.send({ t: "match", maskTimer: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
@@ -7593,7 +7621,7 @@ function drawBackdrop(now: number) {
     }
     // For screenshots: ?tideshot=N shows a shrine whose sandbars flood as it stands on tick N.
     const tideshot = Number(new URLSearchParams(location.search).get("tideshot"));
-    if (shrine.gimmicks.sandbars) while (still.tick < tideshot) still.step();
+    if (shrine.gimmicks.sandbars || shrine.gimmicks.frostfire) while (still.tick < tideshot) still.step();
     empty = still.snapshot();
     // For screenshots: ?portshot shows that lamplighter just arrived by a jump from across a few hedges.
     const jumper = empty.players[0];

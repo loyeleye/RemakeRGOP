@@ -47,6 +47,10 @@ import { BASTION_Y, BastionView } from "./bastion.js";
 import { isBush, trackTile } from "../engine/stagPlan.js";
 import { LitCircleView } from "./litCircle.js";
 import { GardenView } from "./garden.js";
+import { BrambleMere, ELEMENT } from "./brambleMere.js";
+import { stoneTurn } from "../engine/frostfire.js";
+import { ICE_LIFT } from "./iceBlockView.js";
+import { panic } from "./icePose.js";
 import { GladeView } from "./gladeView.js";
 import { GeodeView, geodeSlopes } from "./geodeView.js";
 import { FloeView } from "./floeView.js";
@@ -1267,6 +1271,8 @@ void main() {
     float glint = smoothstep(0.72, 0.95, noise(t * 1.4 + vec2(uTime * 0.2, -uTime * 0.15))) * 0.35;
     col = mix(vec3(0.010, 0.020, 0.040), vec3(0.035, 0.075, 0.120), sw) + vec3(0.10, 0.14, 0.20) * glint;
     float surf = body * (1.0 - smoothstep(0.52, 0.60, m)) * (0.55 + 0.45 * sin(uTime * 1.3 + t.x * 0.4 + t.y * 0.3));
+    // (The black lake of Bramble Mere, 5.2: the same water with next to no light in it.)
+    if (uIce > 5.1) col = col * vec3(0.42, 0.36, 0.30) + vec3(0.004, 0.006, 0.006);
     col = mix(col, vec3(0.55, 0.62, 0.70), surf * 0.45);
     gl_FragColor = vec4(mix(vec3(0.05, 0.05, 0.06), col, body), mix(0.35, 0.98, body) * shore);
     return;
@@ -2260,6 +2266,8 @@ function wardClock() {
 interface MazeBush { group: THREE.Group; thin: THREE.Group; solid: THREE.Group | null; k: number; cells: number[]; kind: string }
 
 interface PlayerRig {
+  /** Shut in ice: what puts their bones back as they were. */
+  thaw?: () => void;
   /** His left hand's bone, looked up once (a heavy light leans toward it). */
   fistL?: THREE.Object3D | null;
   root: THREE.Group;
@@ -3187,6 +3195,7 @@ export class World {
   /** The lit circle: its stones and the ground of its rush. */
   private circle: LitCircleView | null = null;
   private garden: GardenView | null = null;
+  private mere: BrambleMere | null = null;
   private glade: GladeView | null = null;
   private castle: CastleView | null = null;
   private sweep: { ground: THREE.Mesh; glare: THREE.Mesh; roads: THREE.Group; bubbles: THREE.InstancedMesh } | null = null;
@@ -7770,6 +7779,7 @@ export class World {
     this.fortOpen.clear();
     this.castle = null;
     this.garden = null;
+    this.mere = null;
     this.glade = null;
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
@@ -7806,7 +7816,7 @@ export class World {
     this.applyTheme(th);
     // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
     // further back, where the same haze would white them out, so it thins as the map grows.
-    (this.scene.fog as THREE.FogExp2).density = 0.0028 * Math.min(1, 75 / Math.max(W, H));
+    (this.scene.fog as THREE.FogExp2).density = 0.0028 * Math.min(1, 75 / Math.max(W, H)) * (shrine.gimmicks.frostfire ? 1.9 : 1);
 
     // The coastline the rules use: tiles past it are open sky. Shrines without one are the
     // old walled rectangle, drawn as a rounded square.
@@ -7992,7 +8002,8 @@ export class World {
     });
     island.position.set(shrine.core?.x ?? 0, -0.03, shrine.core?.y ?? 0);
     if ((!drawnSky || wide) && !floe && !th.fort) g.add(island);
-    if (shrine.deck) island.visible = false;
+    // (Bramble Mere is a clearing in a wood that goes on all round: brambleWood.ts has the land. Ladi, 2 Jan.)
+    if (shrine.deck || shrine.gimmicks.frostfire) island.visible = false;
     // Run 5, the wayside fire: open country to the horizon, not a floating island (wayside-ground.ts draws the land, the road and the pieces).
     const wayside5 = shrine.id === RUN5.shrine, culvert = shrine.id === RUN6.shrine;
     // The far floating islands would stand half sunk in that land: none there.
@@ -8405,8 +8416,8 @@ export class World {
     // (The open walk's edge is its own rough banks: roadwalk-ground.ts.)
     if (shrine.id === ROADWALK.shrine) void 0;
     else if (th.place || th.dressed) this.addPlace(shrine, b);
-    else if (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine) {
-      // Runs 5 and 6: no parapet or monoliths; the land runs on past the board's edge.
+    else if (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine || shrine.gimmicks.frostfire) {
+      // Runs 5 and 6, and Bramble Mere: no parapet or monoliths; the land runs on past the board's edge.
     } else {
       // A low rounded parapet runs round the edge of the flagstones: the limit of play.
       const curbPts: THREE.Vector3[] = [];
@@ -8732,6 +8743,7 @@ export class World {
         // The geode grows its own crystals, and has its own slopes and mirrors (geodeView.ts).
         if (shrine.gimmicks.geode && (t === Tile.Wall || t === Tile.Rock || t === Tile.Stair || t === Tile.CrystalA || t === Tile.CrystalB)) continue;
         // The garden plants its own hedges, beds and trees (garden.ts).
+        if (t === Tile.Rock && shrine.gimmicks.frostfire) continue; // its stones, trees and tents: brambleMere.ts
         if (t === Tile.Rock && (shrine.gimmicks.garden || this.glade)) continue; // (and the glade its stumps: gladeView.ts)
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
@@ -8930,7 +8942,7 @@ export class World {
       if (bars || floe) continue;
       if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
-      const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : kind === Tile.Water && shrine.gimmicks.harvest?.isles ? 5 : ice0;
+      const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : kind === Tile.Water && shrine.gimmicks.frostfire ? 5.2 : kind === Tile.Water && shrine.gimmicks.harvest?.isles ? 5 : ice0;
       // Run 5's stream is wayside-stream.ts's.
       if (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine) continue;
       const mask = poolMask(b, kind, true);
@@ -8987,6 +8999,10 @@ export class World {
     if (shrine.gimmicks.garden) {
       this.garden = new GardenView(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), ring, withModel);
       g.add(this.garden.root);
+    }
+    if (shrine.gimmicks.frostfire) {
+      this.mere = new BrambleMere(shrine, this.low, (x) => this.worldX(b, x), (y) => this.worldZ(b, y), glowSprite, withModel, floorTex);
+      g.add(this.mere.root);
     }
     if (shrine.hearths.length && !shrine.gimmicks.harvest) {
       // Bonfire hearths: a low round dais of stone with a ring of kerb stones and a bed of cold ash.
@@ -12800,6 +12816,14 @@ export class World {
     return rig;
   }
 
+  /** Is this lamplighter shut in ice? Going in, they are caught in a fright; coming out, their bones are handed back to their clips. */
+  private inIce(rig: PlayerRig, id: number, st: DrawState): boolean {
+    const iced = !!st.snap.blocks?.iced.some((i) => i[0] === id);
+    if (iced && !rig.thaw && rig.body) rig.thaw = panic(rig.body, id);
+    else if (!iced && rig.thaw) (rig.thaw(), (rig.thaw = undefined), (rig.ring.position.y = 0.03));
+    return iced;
+  }
+
   /**
    * This frame's pose: stride and bob from walking or running, the staff raised to pull or thrust
    * to push, and a flinch when an offspring's gaze or the nightshades hurt them.
@@ -12810,6 +12834,7 @@ export class World {
     moving: boolean,
     time: number,
     tick: number,
+    stopped = false,
   ) {
     const s = rig.anim;
     const dt = s.last < 0 ? 0 : Math.min(0.1, Math.max(0, time - s.last));
@@ -12849,7 +12874,7 @@ export class World {
         const want = reaching && p.mode === "pull" ? "pull" : pushing ? s.clip : running ? "run" : moving ? "walk" : time < s.cheerUntil && s.actions.has("celebrate") ? "celebrate" : "idle";
         this.playClip(s, want);
       }
-      s.mixer.update(dt);
+      if (!stopped) s.mixer.update(dt);
       s.u.uStride.value = 0;
       s.u.uArm.value = 0;
       s.u.uHurt.value = Math.pow(hit, 1.5) * (0.6 + 0.4 * Math.sin(time * 40));
@@ -13286,6 +13311,7 @@ export class World {
     if (this.observatory) this.observatory.update(st.snap.tick, dt, time);
     else if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     this.garden?.update(st.snap, time, GUILD_COLORS);
+    this.mere?.update(st.snap, st.t, time, dt, st.me);
     this.glade?.update(st.snap, time, GUILD_COLORS);
     if (this.circle) this.circle.update(st.snap.circle ?? { lit: 0, rush: 0 }, this.gimmicks.circle!.rush, st.t, time, dt);
     const steam = this.gimmicks.steam;
@@ -14225,7 +14251,8 @@ export class World {
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
         // The stone stays under whoever is on it or getting on or off it, and is gone once they have walked away.
         this.stepSeat(rig, !!st.wayside && (act === "sit" || (!!rig.seat?.visible && !moving && act !== undefined)) && st.wayside.saved === undefined);
-        anim.update(time);
+        // (Shut in ice they don't so much as breathe.)
+        if (!this.inIce(rig, p.id, st)) anim.update(time);
         // A wayside fire's stone is a little higher than a sitting figure's own seat.
         const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
         rig.root.position.set(wx, sitLift + stoneLift, wz);
@@ -14245,7 +14272,7 @@ export class World {
         if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
         // (Legs that were folded to sit go back to how their clip left them, before it runs again.)
         for (const leg of rig.anim.legs) if (leg.turned) (leg.thigh.quaternion.copy(leg.thighWas), leg.shin.quaternion.copy(leg.shinWas), (leg.turned = false));
-        const a = this.pose(rig, p, moving, time, st.snap.tick);
+        const a = this.pose(rig, p, moving, time, st.snap.tick, this.inIce(rig, p.id, st));
         (armTilt = a.arm), (leanTilt = a.lean);
         // How far into the seat they are: 0 standing on the ground, 1 seated. It goes by how far they are from the post
         // they are leaving or coming in to: up over the first tile and a half out, and down over the last, so they
@@ -14298,6 +14325,8 @@ export class World {
           rig.body.scale.y = rig.body.scale.x * a.squash;
         }
       }
+      // In the ice they hang a little off the ground, in the middle of it. Their ring stays on the grass.
+      if (rig.thaw) (rig.root.position.y += ICE_LIFT), (rig.ring.position.y = 0.03 - ICE_LIFT);
       if (this.perch && p.x === this.perch.x && p.y === this.perch.y) rig.root.position.y += this.perch.h;
       // Run 10's last ticks: he goes over the rail.
       if (this.shipFx && st.ship?.over !== undefined) this.shipFx.overRail(rig, st.ship.over, st.t);
@@ -14324,7 +14353,8 @@ export class World {
       // Kes's own staff is long and held across her: a smaller, fainter glow, so that it does not wash her out (cast thread).
       const small = rig.cast === "kes";
       rig.lantern.scale.setScalar(((small ? 0.5 : 0.9) + Math.sin(time * 7 + p.id) * 0.06) * (1 - 0.62 * on));
-      rig.lantern.material.opacity = small ? 0.55 : 1;
+      // (Shut in ice, it has gone out.)
+      rig.lantern.material.opacity = rig.thaw ? 0 : small ? 0.55 : 1;
       // Dark Harvest: a defender carries a warm light of their own, on them and on the ground about them, for
       // everyone who can see them. Each flame they hold makes it stronger. It swells as they kindle a wisp and dies
       // down when the last flame goes.
@@ -15015,6 +15045,12 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
 export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawState, rect: { x: number; y: number; w: number; h: number }) {
   const b = st.shrine.board;
   const plan = st.shrine.gimmicks.sluice, wet = plan && st.snap.sluice ? sluiceWater(b, plan, st.snap.sluice, st.snap.tick) : null;
+  // Bramble Mere: what is frozen and what is burnt just now.
+  const ff = st.snap.frostfire, now = new Map<number, Tile>();
+  if (ff) {
+    for (let n = 0; n < ff.ice.length; n += 2) now.set(ff.ice[n]!, Tile.Rime);
+    for (let n = 0; n < ff.burnt.length; n += 2) now.set(ff.burnt[n]!, Tile.Floor);
+  }
   const k = rect.w / b.width;
   g.save();
   g.globalAlpha = 0.85;
@@ -15023,15 +15059,23 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
   g.fill();
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
-      const t = wet?.get(y * b.width + x) ?? b.tiles[y * b.width + x];
+      const t = now.get(y * b.width + x) ?? wet?.get(y * b.width + x) ?? b.tiles[y * b.width + x];
       if (t === Tile.Edge) continue;
-      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Well ? (st.ship ? "#262d42" : "#c9d4dc") : t === Tile.Sandbar ? "#b9a46c" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
+      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Hedge ? "#4a3a38" : ff && t === Tile.Water ? "#1c2630" : t === Tile.Water ? "#3f9fa8" : t === Tile.Well ? (st.ship ? "#262d42" : "#c9d4dc") : t === Tile.Sandbar ? "#b9a46c" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));
     }
   for (const s of st.snap.stags ?? []) {
     const at = trackTile(st.shrine.gimmicks.stags!.course, b.center, s.i);
     g.fillStyle = "#ffe3a0";
     g.fillRect(rect.x + (at.x - 1) * k, rect.y + (at.y - 1) * k, k * 3, k * 3);
+  }
+  if (ff) {
+    const turn = stoneTurn(st.snap.tick).pair;
+    for (const o of st.shrine.gimmicks.frostfire!.stones) {
+      if (o.pair !== turn) continue;
+      g.fillStyle = ELEMENT[o.kind].glow;
+      g.fillRect(rect.x + (b.center.x + o.at[0] - 0.5) * k, rect.y + (b.center.y + o.at[1] - 0.5) * k, k * 2, k * 2);
+    }
   }
   for (const w of st.snap.wisps) {
     g.fillStyle = GUILD_COLORS[w.guild]!;

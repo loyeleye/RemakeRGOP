@@ -446,6 +446,26 @@ export const THEMES: Record<string, Theme> = {
       }
     },
   },
+  // A dead wood in pale fog round a black lake. Its trees, brambles, stones and old camp are drawn by brambleMere.ts.
+  "bramble-mere": {
+    name: "Bramble Mere",
+    floor: "bramble-mere",
+    grounded: true,
+    grass: "#78837a",
+    soil: "#4c504c",
+    rock: "#656b69",
+    sky: { zenith: "#3f4c49", sky: "#6f7e78", haze: "#8f9d96", below: "#87958e", stars: 0 },
+    fog: "#87958e",
+    clouds: "#cfd8d0",
+    hemi: ["#c3d0cb", "#3a423e", 0.85],
+    sun: ["#dbe8e6", 1.35],
+    exposure: 0.92,
+    wall: "standing",
+    boulder: "boulder",
+    particles: null,
+    scatter: (size, seed) => makeStoneBlock(size * 0.5, seed),
+    decorate() {},
+  },
   "misty-moor": {
     name: "Misty",
     floor: "misty-moor",

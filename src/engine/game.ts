@@ -10,6 +10,8 @@
 // into reach on one tick only touches the wisp on the tick after.
 
 import { type SluiceEnd, type SluiceLayout, newSluice, sluiceLayout, sluiceTile, sluiceWet } from "./sluice.js";
+import { FROSTFIRE, Frostfire, type FrostfireView } from "./frostfire.js";
+import { ICE_BLOCK, IceBlocks, type IceBlockView, ShadeKids, type KidsView } from "./shadeKids.js";
 import { ANGLE, pullsIn } from "./angles.js";
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import { linePlace, stagOn, trackTile, type Stags } from "./stagPlan.js";
@@ -790,6 +792,8 @@ export interface GameOptions {
   golden?: boolean;
   /** Dark Harvest: each mask comes off by itself after its own time (MASK_TIME). On unless set false. */
   maskTimer?: boolean;
+  /** Bramble Mere: how many seconds the ice holds whoever the children catch in the dark. */
+  iceSeconds?: number;
   /** Inventory slots per lamplighter (default: 2 on the maps built for Bonfire, 1 elsewhere). */
   slots?: number;
   /** How often each random power-up turns up, as ratios of each other (the item screen; 0 or missing is off). Default: all alike. */
@@ -1020,6 +1024,12 @@ export interface GameSnapshot {
   stags?: { i: number; line: number[] }[];
   /** The lit circle: how many of its stones are lit, and the ticks left of the rush (0: no rush on). */
   circle?: { lit: number; rush: number };
+  /** Fire and ice stones (see frostfire.ts). */
+  frostfire?: FrostfireView;
+  /** The nightshade children at play on that map (see shadeKids.ts). */
+  kids?: KidsView;
+  /** Bramble Mere in the dark: who is in the ice, and who is about to be (only when there is something to tell). */
+  blocks?: IceBlockView;
   /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
   ice?: number[];
   /** Sluice gates, clockwise from the north: [the channel the water is sent down, the tick it was, ticks until the wheel turns again]. */
@@ -1560,7 +1570,7 @@ export class Game {
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || gm.sluice || moss || gm.maze || this.opts.powerups || shrine.tidal ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || gm.sandbars || gm.frostfire || gm.sluice || moss || gm.maze || this.opts.powerups || shrine.tidal ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     this.board.gentle = shrine.board.gentle;
     this.board.glide = shrine.board.glide;
     this.board.beds = shrine.board.beds;
@@ -1651,6 +1661,18 @@ export class Game {
         };
         this.placeWisp(w, used);
         this.wisps.push(w);
+      }
+    }
+    if (gm.frostfire) {
+      this.frostfire = new Frostfire(this.board, gm.frostfire, (n) => this.rng.int(n));
+      this.shadeKids = new ShadeKids(this.board, this.frostfire.stones.map((s) => s.pos), this.teams, seed * 7919 + 13);
+      this.iceBlocks = new IceBlocks(Math.round(((this.opts.iceSeconds ?? ICE_BLOCK.seconds) * 1000) / TICK_MS));
+      // The strays are on top of every guild's own, and nobody's until they are freed.
+      for (let i = 0; i < gm.frostfire.trapped; i++) {
+        const w: Wisp = { ...this.wisps[0]!, id: this.wisps.length, guild: (i % this.teams) as Guild, pullers: [] };
+        this.frostfire.strays.add(w.id);
+        this.wisps.push(w);
+        this.trapStray(w);
       }
     }
     const seen = [0, 0, 0, 0];
@@ -1880,6 +1902,13 @@ export class Game {
     for (const p of this.players) this.stepPlayer(p);
     for (const w of this.wisps) w.goldFirst = undefined;
     if (g?.sandbars) this.tideTick(g.sandbars);
+    if (this.frostfire)
+      this.frostfire.tick(this.tick, this.players, this.wisps, (id) => {
+        this.wisps[id]!.frozen = 0;
+        this.away.delete(id);
+      });
+    this.shadeKids?.tick(this.tick, this.players, this.wisps);
+    this.iceBlocks?.tick(this.tick, this.players, this.isDark() ? (p) => this.lit(p) : null, this.wisps.filter((w) => !this.away.has(w.id) && this.frostfire!.lit.get(w.id)?.kind === "fire").map((w) => w.pos));
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
     for (const cv of this.caravans) this.caravanTick(cv);
@@ -2115,6 +2144,7 @@ export class Game {
       w.target = null;
       if (this.tick < back) return;
       this.away.delete(w.id);
+      if (this.frostfire?.strays.has(w.id)) return this.trapStray(w);
       this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
       w.prev = w.pos;
       this.onReturn?.(w);
@@ -3438,7 +3468,7 @@ export class Game {
           p.pathGoal = null;
           // Another guild's orb takes energy; out of it, the staff lets go.
           // (A Dark Harvest defender's staff tires on their own guild's wisps the same way.)
-          if (w.guild !== p.guild || (p.hv && p.hv.defUntil > this.tick)) {
+          if ((w.guild !== p.guild && !(p.mode === "pull" && this.frostfire?.loose.has(w.id))) || (p.hv && p.hv.defUntil > this.tick)) {
             if (p.energy < (w.golden && !w.goldHeld ? FOE_ENERGY.claim : FOE_ENERGY.cost)) {
               p.tiredAt = this.tick;
               p.action = { kind: "idle" };
@@ -3497,8 +3527,8 @@ export class Game {
     }
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       // In the maze a hedge may have grown across the way since the path was found: find another.
-      // (Or the water may have come down a channel.)
-      if ((this.hedges.length || this.sluice) && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
+      // (Or the water may have come down a channel, or the ice melted.)
+      if ((this.hedges.length || this.sluice || this.frostfire) && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
         p.path = !p.pathGoal ? [] : this.sluice ? this.sluiceWay(p.pos, p.pathGoal) : this.board.walkPath(p.pos, p.pathGoal);
         if (p.path.length === 0) break;
         // The way lies down a channel that is still draining: wait on its edge.
@@ -3559,7 +3589,7 @@ export class Game {
     if (this.waves.length && this.waves.some((v) => v.carry.includes(w.id))) return false;
     // A golden wisp on the rim is its bringer's: no rival can knock it off and bank it themselves.
     if (w.golden && w.guild !== p.guild && !this.opts.bonfire && this.board.inBankZone(w.pos)) return false;
-    return p.mode === "push" || w.guild === p.guild || (!!w.golden && !w.goldHeld);
+    return p.mode === "push" || w.guild === p.guild || (!!w.golden && !w.goldHeld) || !!this.frostfire?.loose.has(w.id);
   }
 
   /**
@@ -3700,6 +3730,11 @@ export class Game {
     p.beam = w.id;
     if (p.slipped) return true;
     this.claimGold(p, w);
+    if (this.frostfire) {
+      // A freed stray is its first puller's. A push sends it on and leaves it anybody's.
+      if (p.mode === "pull" && this.frostfire.loose.delete(w.id)) w.guild = p.guild;
+      this.frostfire.gripped(p.id, w.id, this.tick);
+    }
     const off = flingOffset(p.pos, w.pos, p.mode);
     // Already right in front of the puller: the touch holds it but it doesn't move. A jammed
     // wisp doesn't move for one staff either; a second puller joining moves it (above).
@@ -3947,8 +3982,33 @@ export class Game {
 
   // ---------------------------------------------------------------- lantern stags
 
+  /** Fire and ice stones, on a map that has them (see frostfire.ts). */
+  frostfire: Frostfire | null = null;
+  /** Whoever the nightshade children have shut in ice (see shadeKids.ts). */
+  iceBlocks: IceBlocks | null = null;
+  shadeKids: ShadeKids | null = null;
+
+  /** A stray turns up held fast in an empty trap. No staff can touch it until fire frees it. */
+  private trapStray(w: Wisp) {
+    const at = this.frostfire!.trapFor(w.id);
+    if (!at) return void this.away.set(w.id, this.tick + FROSTFIRE.trapAgain);
+    w.pos = w.prev = at;
+    w.target = w.skate = null;
+    w.rimTicks = w.glide = 0;
+    w.holder = null;
+    w.grip = Grip.Free;
+    w.frozen = Number.MAX_SAFE_INTEGER;
+    // Off the board as far as everyone else goes; the map draws it in its trap.
+    this.away.set(w.id, Number.MAX_SAFE_INTEGER);
+  }
+
   /** A banked wisp comes back: on a shrine with stags, some do at the end of a stag's line and some in an alcove. */
   private comeBack(w: Wisp) {
+    if (this.frostfire?.strays.has(w.id)) {
+      // Out of sight for a while, then trapped again somewhere else.
+      this.away.set(w.id, this.tick + FROSTFIRE.trapAgain);
+      return;
+    }
     const stags = this.shrine.gimmicks.stags;
     const taken = new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos)));
     const roll = stags ? this.rng.next() : 1;
@@ -5534,9 +5594,10 @@ export class Game {
         used = true;
         break;
       case "dark":
-        // A second Darkness while one is coming or falling just makes it last longer.
-        if (this.darkUntil > this.tick) this.darkUntil += POWER.dark;
-        else {
+        // A second Darkness never adds time (Ladi, 2 Jan). While it is dark it starts the timer again from full, with no
+        // countdown. While one is still counting down, that one goes on as it was.
+        if (this.isDark()) this.darkUntil = this.tick + POWER.dark;
+        else if (this.darkUntil <= this.tick) {
           this.darkAt = this.tick + POWER.darkCountdown;
           this.darkUntil = this.darkAt + POWER.dark;
         }
@@ -5888,10 +5949,11 @@ export class Game {
     return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
   }
 
-  /** Is this spot lit: near the fire, any orb, or a solar charged orb? */
+  /** Is this spot lit: near the fire, any orb, a solar charged orb, or a lamplighter with Solar on? */
   lit(at: Pt) {
     const c = this.fireSpot();
     if (Math.hypot(at.x - c.x, at.y - c.y) <= POWER.lightBrazier) return true;
+    if (this.players.some((p) => p.solarUntil > this.tick && Math.hypot(at.x - p.pos.x, at.y - p.pos.y) <= POWER.lightWorn)) return true;
     return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : POWER.lightOrb));
   }
 
@@ -6160,7 +6222,7 @@ export class Game {
         p.warmth = 100;
         continue;
       }
-      p.warmth = Math.max(0, p.warmth - POWER.warmthDrain);
+      p.warmth = Math.max(0, p.warmth - (this.iceBlocks?.iced.has(p.id) ? ICE_BLOCK.drain : POWER.warmthDrain));
       if (p.warmth === 0) {
         this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - 1);
         p.warmth = 50;
@@ -6678,6 +6740,9 @@ export class Game {
       stags: this.stags.length ? this.stags.map((s) => ({ i: s.i, line: [...s.line] })) : undefined,
       circle: this.shrine.gimmicks.circle ? { lit: this.stonesLit, rush: Math.max(0, this.rushUntil - this.tick) } : undefined,
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
+      frostfire: this.frostfire?.view(this.tick),
+      kids: this.shadeKids?.view(),
+      blocks: this.iceBlocks?.view(this.tick),
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
       sluice: this.sluice ? this.sluiceEnds.map((e) => [e.open, e.turned, Math.max(0, e.free - this.tick)] as [number, number, number]) : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,

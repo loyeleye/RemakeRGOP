@@ -1,3 +1,4 @@
+import { darkLights } from "../src/client/focus.js";
 import { describe, expect, it } from "vitest";
 import { Mover, Tile, pt } from "../src/engine/board.js";
 import { Game, PULL_REACH, type JoinSpec } from "../src/engine/game.js";
@@ -801,6 +802,52 @@ describe("power-ups", () => {
     const after2 = g.eyes[0]!.pos;
     // Next tick, on cooldown: it walks (2 tiles).
     expect(Math.max(Math.abs(after2.x - after1.x), Math.abs(after2.y - after1.y))).toBe(2);
+  });
+
+  it("Darkness: a second one starts the timer again from full at once, and never adds to it", () => {
+    const view = (g: Game) => g.snapshot().power!.dark;
+    const cast = (g: Game, id: number) => (give(g, id, "dark"), g.command(id, { use: {} }), g.step());
+    const g = game();
+    cast(g, 1);
+    // While the first is still counting down: nothing changes.
+    for (let i = 0; i < 4; i++) g.step();
+    cast(g, 2);
+    expect(view(g)).toEqual({ in: POWER.darkCountdown - 5, left: POWER.dark });
+    for (let i = 0; i < POWER.darkCountdown + 10; i++) g.step();
+    expect(view(g)).toEqual({ in: 0, left: POWER.dark - 15 });
+    // In the dark: back to full, with no countdown.
+    cast(g, 2);
+    expect(view(g)).toEqual({ in: 0, left: POWER.dark });
+    for (let i = 1; i < POWER.dark; i++) g.step();
+    expect(g.isDark()).toBe(true);
+    g.step();
+    expect(view(g)).toBeNull();
+    // Once it has lifted, the next one counts down as usual.
+    cast(g, 1);
+    expect(view(g)).toEqual({ in: POWER.darkCountdown, left: POWER.dark });
+  });
+
+  it("Darkness: whoever has Solar on lights the two tiles round them, for everyone, until it runs out", () => {
+    const g = game();
+    give(g, 1, "dark");
+    g.command(1, { use: {} });
+    for (let i = 0; i <= POWER.darkCountdown; i++) g.step();
+    expect(g.isDark()).toBe(true);
+    for (const w of g.wisps) w.pos = w.prev = pt(13, 3);
+    const a = player(g, 1), z = player(g, 2);
+    a.pos = pt(2, 24);
+    z.pos = pt(4, 24);
+    a.warmth = z.warmth = 100;
+    a.solarUntil = g.tick + 3;
+    expect([pt(2, 24), pt(4, 24), pt(5, 24), pt(4, 23)].map((q) => g.lit(q))).toEqual([true, true, false, false]);
+    g.step();
+    expect([a.warmth, z.warmth]).toEqual([100, 100]);
+    const spot = () => darkLights(g.snapshot(), g.board.center, 2, (w) => w).filter((l) => l.r === POWER.lightWorn);
+    expect(spot()).toEqual([{ x: 2.5, y: 24.5, r: 2 }]);
+    for (let i = 0; i < 3; i++) g.step();
+    expect(spot()).toEqual([]);
+    expect(g.lit(a.pos)).toBe(false);
+    expect(a.warmth).toBeLessThan(100);
   });
 
   it("Darkness: falls after 10 s for everyone; out of the light, warmth runs out and costs a point", () => {

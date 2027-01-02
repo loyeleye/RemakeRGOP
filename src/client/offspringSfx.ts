@@ -96,6 +96,45 @@ export function beamSound() {
   playAt(pointBuffers["beam-sweep"], 0.55, 0, 0);
 }
 
+// Bramble Mere's nightshade children, in audio/mere.pack.json (ElevenLabs sound effects made 2027-01-02, shipped inside the
+// pack as the terms ask): one put out by a wisp, two ways, and a far laugh as they come to circle the brazier.
+const MERE_NAMES = ["kid-fade-1", "kid-fade-2", "kid-laugh", "ice-laugh", "ice-scream", "ice-break"] as const;
+let mereBuffers: Partial<Record<(typeof MERE_NAMES)[number], AudioBuffer>> = {};
+let mereAsked = false;
+
+function askMerePack() {
+  if (mereAsked || !ctx) return;
+  mereAsked = true;
+  loadPack("audio/mere.pack.json", MERE_NAMES)
+    .then((b) => (mereBuffers = b))
+    .catch(() => {
+      /* missing: they come and go in silence */
+    });
+}
+
+let screamed = -Infinity;
+function kidSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: number, me: number) {
+  // (Two at once at most: a whole ring going is one sound and its echo, not four on top of each other.)
+  snap.kids!.faded.slice(0, 2).forEach(([id, x, y], k) => playAt(mereBuffers[id % 2 ? "kid-fade-1" : "kid-fade-2"], 0.9 - k * 0.3, x / 10 - mx, y / 10 - my, k * 0.22));
+  const circling = (s: GameSnapshot) => s.kids?.kids.find((k) => k[3] === 3);
+  // Heard everywhere, as it tells everyone that the lake is about to freeze.
+  if (circling(snap) && !circling(prev)) playAt(mereBuffers["kid-laugh"], 0.55, 0, 0);
+  const now = snap.blocks, was = prev.blocks;
+  if (!now) return;
+  // Close in your own ear, and nobody else's: they have found you.
+  if (now.heard.some((h) => h[0] === me) && !was?.heard.some((h) => h[0] === me)) playAt(mereBuffers["ice-laugh"], 0.85, 0, 0);
+  // The whole guild hears one of its own taken, wherever they are: loud enough to alarm, but once, however many go together.
+  const guild = (id: number) => snap.players.find((p) => p.id === id)?.guild, mine = guild(me);
+  if (ctx && now.iced.some(([id]) => guild(id) === mine && !was?.iced.some((i) => i[0] === id)) && ctx.currentTime - screamed > 4) {
+    screamed = ctx.currentTime;
+    playAt(mereBuffers["ice-scream"], 0.85, 0, 0, 0.15);
+  }
+  for (const [id, saved] of now.out.slice(0, 2)) {
+    const p = snap.players.find((q) => q.id === id);
+    if (p) playAt(mereBuffers["ice-break"], saved ? 0.7 : 0.4, p.x - mx, p.y - my);
+  }
+}
+
 /** Lighthouse Point, between two ticks: the Ferry coming in and paying out, steps on and off it, nightshades, dives. */
 function pointSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: number, me: number) {
   const f = snap.harvest?.ferry, was = prev.harvest?.ferry;
@@ -329,6 +368,7 @@ export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, m
   // Dark Harvest: the masks' own sounds; and a rival cage charging within earshot hums, from no side in particular
   // (the player isn't told where it is), and stops when its charge does.
   if (snap.harvest) (askFistPack(), askMaskPack(), maskSounds(prev, snap, mx, my));
+  if (snap.kids) (askMerePack(), kidSounds(prev, snap, mx, my, me));
   if (snap.harvest?.ferry) (askPointPack(), pointSounds(prev, snap, mx, my, me));
   const heard = !!snap.players.find((p) => p.id === me)?.hv?.hum, had = !!prev.players.find((p) => p.id === me)?.hv?.hum;
   if (heard && !had) {

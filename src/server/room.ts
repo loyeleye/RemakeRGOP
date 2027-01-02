@@ -2,6 +2,7 @@
 // It knows nothing about the transport: the Node server and the Cloudflare Durable Object
 // both hand it a `send` function per connection and feed it parsed messages.
 
+import { ICE_BLOCK } from "../engine/shadeKids.js";
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, inLobby, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
@@ -71,7 +72,7 @@ export class Room {
   /** The item screen: how often each power-up turns up, the multicast odds and the slots. */
   private items: ItemSettings = defaultItems();
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
-  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true };
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true, iceSeconds: ICE_BLOCK.seconds };
   /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
   private lengthSet = false;
 
@@ -243,6 +244,7 @@ export class Room {
         if (msg.mode && msg.mode !== "harvest" && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
         if (typeof msg.maskTimer === "boolean") this.match.maskTimer = msg.maskTimer;
+        if (steps(msg.iceSeconds, ICE_BLOCK.range)) this.match.iceSeconds = msg.iceSeconds!;
         if (steps(msg.seconds, this.range())) {
           this.match.seconds = msg.seconds!;
           this.lengthSet = true;
@@ -446,6 +448,7 @@ export class Room {
         lastLight: this.mode() === "lastlight",
         golden: this.match.golden,
         maskTimer: this.match.maskTimer !== false,
+        iceSeconds: this.match.iceSeconds,
       },
     );
     for (const s of this.seats) s.loaded = s.ready = false;

@@ -56,13 +56,13 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   freeze: "Pick a spot: rival wisps within 8 tiles of it freeze.",
   tide: "Click a spot: a wave 3 tiles wide rolls from there, away from you, carrying every orb it passes.",
   eye: "Pick a spot: an offspring wakes there after 15 s and hunts everyone. Stay out of its gaze.",
-  dark: "After 10 s the whole map goes dark for everyone. Stay near light to keep warm.",
+  dark: "After 10 s the whole map goes dark for everyone. Stay near light to keep warm. If it is dark already, this starts its timer again.",
   wall: "Pick a tile to raise a wall that nobody can pass.",
   jump: "Pick anywhere you could stand, and jump straight there.",
   inertia: "Pick a lamplighter within 10 tiles, or yourself: their pulls and pushes keep going.",
   mud: "For 8 s, rival lamplighters can't run.",
   flare: "Pick a spot: after 5 s, any rival wisp that moves through it vanishes.",
-  solar: "Wisps you touch get a solar charge: each is worth 2, and nothing can stop it.",
+  solar: "Wisps you touch get a solar charge: each is worth 2, and nothing can stop it. You also light up the dark around you, and it melts you out of ice.",
   fetch: "Two lantern bugs each carry one of your wisps home, flying over water and walls. A pull or push on the wisp knocks the bug off. In Bonfire and Dark Harvest, you pick where they bring them.",
   reach: "For 5 s, your pulls and pushes reach twice as far.",
   speed: "For 10 s, you run 50% faster.",
@@ -160,10 +160,11 @@ export const POWER = {
   /** Darkness: a 10 s countdown on every screen, then 20 s of dark. */
   darkCountdown: s(10),
   dark: s(20),
-  /** What gives light in the dark, in tiles: the brazier, any orb, a solar charged orb. */
+  /** What gives light in the dark, in tiles: the brazier, any orb, a solar charged orb, a lamplighter with Solar on (Ladi, 2 Jan). */
   lightBrazier: 8,
   lightOrb: 5,
   lightSolar: 8,
+  lightWorn: 2,
   /** Warmth drains 25% a second out of the light (100% lasts 4 s, 50% lasts 2 s). */
   warmthDrain: 15,
   /** Tokens: first one at tick 20, then one every 14 s on average (see TOKEN_RATES), each gone after 30 ticks. */
