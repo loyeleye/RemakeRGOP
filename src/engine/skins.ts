@@ -12,8 +12,8 @@ export interface SkinDef {
   name: string;
   /** Its model (public/models/<model>.glb). */
   model: string;
-  /** What earns it: a key that the page marks as done (client/skins.ts, `earn`). */
-  from: string;
+  /** What earns it: a key that the page marks as done (client/skins.ts, `earn`). Without one, only the testing tools give it. */
+  from?: string;
 }
 
 /** What a player can earn on the way through the story. The open walk's is the carved stone, kept after its last fight. */
@@ -21,6 +21,11 @@ export const EARNED = { openWalk: "open-walk" } as const;
 
 export const SKINS: readonly SkinDef[] = [
   { id: "lamp-hand", name: "Lamp hand", model: "skin-lamp-hand", from: EARNED.openWalk },
+  // The rest of the camp's crew (Ladi, 1 Jan: the story keeps its old models, these are for multiplayer). What earns each is still to be chosen.
+  { id: "outrider", name: "Outrider", model: "skin-outrider" },
+  { id: "gate-man", name: "Gate man", model: "skin-gate-man" },
+  { id: "lantern-man", name: "Lantern man", model: "skin-lantern-man" },
+  { id: "cook", name: "Cook", model: "skin-cook" },
 ];
 
 /** The skin by its id, or undefined for the guild robe and for anything this build doesn't know. */

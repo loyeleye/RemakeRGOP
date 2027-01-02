@@ -77,6 +77,13 @@ describe("what this player has earned", () => {
     expect(wornSkin()).toBeUndefined();
   });
 
+  it("leaves out the skins nothing earns yet, but for the testing tools", async () => {
+    const { earn, ownSkins } = await import("../src/client/skins.js");
+    earn(EARNED.openWalk);
+    expect(ownSkins().every((s) => s.from)).toBe(true);
+    expect(ownSkins(true)).toEqual(SKINS);
+  });
+
   it("counts a carved stone found before it earned anything, and survives a bad save", async () => {
     const { ownSkins } = await import("../src/client/skins.js");
     kept.set("lanternfall.skins", "{");

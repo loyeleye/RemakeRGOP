@@ -51,7 +51,7 @@ export function earn(what: string): SkinDef[] {
 /** The skins this player can wear. With the testing tools on, all of them. */
 export function ownSkins(all = false): SkinDef[] {
   const k = load();
-  return SKINS.filter((s) => all || k.earned.includes(s.from));
+  return SKINS.filter((s) => all || (!!s.from && k.earned.includes(s.from)));
 }
 
 /** The skin worn, if it is still theirs. */
