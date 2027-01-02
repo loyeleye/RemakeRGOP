@@ -5595,9 +5595,9 @@ export class Game {
         break;
       case "dark":
         // A second Darkness never adds time (Ladi, 2 Jan). While it is dark it starts the timer again from full, with no
-        // countdown. While one is still counting down, the countdown starts over.
+        // countdown. While one is still counting down, that one goes on as it was.
         if (this.isDark()) this.darkUntil = this.tick + POWER.dark;
-        else {
+        else if (this.darkUntil <= this.tick) {
           this.darkAt = this.tick + POWER.darkCountdown;
           this.darkUntil = this.darkAt + POWER.dark;
         }

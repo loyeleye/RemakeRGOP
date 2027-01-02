@@ -809,11 +809,11 @@ describe("power-ups", () => {
     const cast = (g: Game, id: number) => (give(g, id, "dark"), g.command(id, { use: {} }), g.step());
     const g = game();
     cast(g, 1);
-    // While the first is still counting down: the countdown starts over.
+    // While the first is still counting down: nothing changes.
     for (let i = 0; i < 4; i++) g.step();
     cast(g, 2);
-    expect(view(g)).toEqual({ in: POWER.darkCountdown, left: POWER.dark });
-    for (let i = 0; i < POWER.darkCountdown + 15; i++) g.step();
+    expect(view(g)).toEqual({ in: POWER.darkCountdown - 5, left: POWER.dark });
+    for (let i = 0; i < POWER.darkCountdown + 10; i++) g.step();
     expect(view(g)).toEqual({ in: 0, left: POWER.dark - 15 });
     // In the dark: back to full, with no countdown.
     cast(g, 2);
